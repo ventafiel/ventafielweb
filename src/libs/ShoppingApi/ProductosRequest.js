@@ -105,7 +105,8 @@ export const UpdateProductos = async params => {
         estadoId: params.estadoId,
         purchasePrice: params.purchasePrice,
         isEnable: params.isEnable,
-        usuarioid: params.usuarioid
+        usuarioid: params.usuarioid,
+        productImages: params.productImages
       })
     })
   } catch (error) {

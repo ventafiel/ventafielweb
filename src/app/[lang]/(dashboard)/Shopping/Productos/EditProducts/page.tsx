@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import {
   Alert,
   AlertTitle,
+  Box,
   Button,
   Card,
   CardContent,
@@ -17,7 +18,6 @@ import {
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
-import Avatar from '@mui/material/Avatar'
 import Typography from '@mui/material/Typography'
 
 // Third-party Imports
@@ -26,14 +26,13 @@ import Typography from '@mui/material/Typography'
 
 // MUI Imports
 
-import ListItem from '@mui/material/ListItem'
 import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
-import { useDropzone } from 'react-dropzone'
 import type {
   ProductosTypes2, ProductSizes, ProductColors, productConfg,
-  productConfgFood
+  productConfgFood,
+  ProductImageInfo
 } from '@/types/apps/Shopping/ProductosTypes'
 
 // import type { status } from '@/types/apps/Shopping/ProductosTypes'
@@ -67,13 +66,6 @@ import { useAtom } from 'jotai'
 import DeleteIcon from '@mui/icons-material/Delete';
 
 //import EditIcon from '@mui/icons-material/Edit';
-
-type FileProp = {
-  name: string
-  type: string
-  size: number
-  data?: ProductosTypes2
-}
 
 
 const paginationModel = { page: 0, pageSize: 5 }
@@ -127,6 +119,7 @@ function EditProductos() {
         unidad_medida: data.unidad_medida || '',
         isEnable: data.isEnable || false,
         puntos: data.puntos || 0,
+        productImages: data.productImages || [],
         puntosTotal: data.puntos || 0,
         nombreCategoria: data.nombreCategoria || '',
         nombreEstados: data.nombreEstados || '',
@@ -137,6 +130,10 @@ function EditProductos() {
         productConfg: data.productConfg,
         productConfgFood: data.productConfgFood
       })
+
+      if (data.productImages != undefined) {
+        setImagePreviews(data.productImages.map(img => img.imageUrl))
+      }
 
       const productConfigFood: (number | undefined)[] = data.productConfgFood?.map(pcf => pcf.config_id) || [];
 
@@ -152,7 +149,6 @@ function EditProductos() {
 
   const params = useParams()
   const { lang: locale } = useParams()
-  const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter()
@@ -222,6 +218,57 @@ function EditProductos() {
     }
   }, [DataRequest.data])
 
+  const [imageFiles, setImageFiles] = useState<File[]>([])
+
+  const [imagePreviews, setImagePreviews] = useState<string[]>([])
+
+
+  const removeImageAt = (idx: number) => {
+    setImageFiles(prev => prev.filter((_, i) => i !== idx))
+
+    setImagePreviews(prev => prev.filter((_, i) => i !== idx))
+
+    setValue(prev => {
+      const updatedImages = prev.productImages?.filter(img =>
+        imagePreviews.filter((_, i) => i !== idx).includes(img.imageUrl)
+      )
+
+      return { ...prev, productImages: updatedImages }
+    })
+  }
+
+  const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+
+    const files = Array.from(event.target.files || [])
+
+    if (!files.length) return
+    const total = imageFiles.length + files.length
+
+    if (total > 10) {
+      setAlert({ severity: 'warning', message: 'Máximo 10 imágenes' })
+      setTimeout(() => setAlert(null), 4000)
+    }
+
+    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+
+    const readers = allowed.map(f => new Promise<string>(res => {
+      const reader = new FileReader()
+
+      reader.onload = () => res(reader.result as string)
+      reader.readAsDataURL(f)
+    }))
+
+    Promise.all(readers).then(previews => {
+      setImagePreviews(prev => [...prev, ...previews])
+      setImageFiles(prev => [...prev, ...allowed])
+    })
+
+  };
+
+  useEffect(() => {
+    console.log("Again" + JSON.stringify(imageFiles.map(x => x.name)))
+  }, [imageFiles])
+
   const initialgeneralData: ProductosTypes2 = {
     id: data.id,
     ID: data.ID,
@@ -242,6 +289,7 @@ function EditProductos() {
     puntos: data.puntos,
     puntosTotal: data.puntosTotal,
     unidad_medida: data.unidad_medida,
+    productImages: data.productImages || [],
 
     itbis: data.itbis,
     nombreCategoria: data.nombreCategoria,
@@ -266,7 +314,7 @@ function EditProductos() {
   // })
 
 
-  const { getRootProps, getInputProps } = useDropzone({
+  /*const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
     accept: {
@@ -281,29 +329,29 @@ function EditProductos() {
       rejectedFiles.forEach((file) => {
         file.errors.forEach((error) => {
           if (error.code === 'file-too-large') {
-            setAlert({ 
-              severity: 'error', 
-              message: 'La imagen es muy pesada.' 
+            setAlert({
+              severity: 'error',
+              message: 'La imagen es muy pesada.'
             })
           } else if (error.code === 'file-invalid-type') {
-            setAlert({ 
-              severity: 'error', 
-              message: 'Formato de archivo no válido. Solo se permiten imágenes PNG, JPG, JPEG y GIF.' 
+            setAlert({
+              severity: 'error',
+              message: 'Formato de archivo no válido. Solo se permiten imágenes PNG, JPG, JPEG y GIF.'
             })
           } else if (error.code === 'too-many-files') {
-            setAlert({ 
-              severity: 'error', 
-              message: 'Solo se permite subir una imagen a la vez.' 
+            setAlert({
+              severity: 'error',
+              message: 'Solo se permite subir una imagen a la vez.'
             })
           }
         })
       })
-      
+
       setTimeout(() => {
         setAlert(null)
       }, 5000)
     }
-  })
+  })*/
 
 
   const AddVariantToList = (newVariant: productConfg) => {
@@ -488,28 +536,6 @@ function EditProductos() {
     }
   ]
 
-  const renderFilePreview = (file: FileProp) => {
-    if (file.type.startsWith('image')) {
-      return <img width={320} height={270} alt={file.name} src={URL.createObjectURL(file as any)} />
-    } else {
-      return <i className='tabler-file-description' />
-    }
-  }
-
-  const handleRemoveFile = (file: FileProp) => {
-    const uploadedFiles = files
-    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
-
-    setFiles([...filtered])
-
-    // setFiles([...filtered])
-  }
-
-  const rem = () => {
-    setValue({ ...value, imagenUrl: '' })
-
-  }
-
   const Descartar = async () => {
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
   }
@@ -577,7 +603,7 @@ function EditProductos() {
       return
     }
 
-    if (files.length == 0 && !value.imagenUrl) {
+    if (data.productImages?.length == 0) {
       setAlert({ severity: 'error', message: 'Por favor seleccione una imagen' })
 
       setTimeout(() => {
@@ -586,6 +612,25 @@ function EditProductos() {
 
       return
     }
+
+    const uploadedInfos: ProductImageInfo[] = [];
+
+    for (const file of imageFiles) {
+      const resp = await UploadSingleFile(file);
+
+      const imageUrl = resp?.url || resp;
+      const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
+
+      uploadedInfos.push({
+        id,
+        date: new Date().toISOString(),
+        productId: '',
+        imageUrl: String(imageUrl || ''),
+        empresaid: valor.empresaId
+      })
+    }
+
+    params.productImages = [...(value.productImages || []), ...uploadedInfos];
 
     const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent())
 
@@ -608,7 +653,7 @@ function EditProductos() {
     params.estadoId = value.estadoId
     params.code = value.code
     params.itbis = value.itbis
-    params.imagenUrl = !value.imagenUrl ? await UploadFile() : value.imagenUrl
+    params.imagenUrl = value.productImages?.[0]?.imageUrl || ""
     params.purchasePrice = value.purchasePrice
     params.productConfg = value.productConfg
     params.isEnable = value.isEnable
@@ -621,26 +666,20 @@ function EditProductos() {
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
   }
 
-  const UploadFile = async () => {
-    if (files.length > 0 && files.length == 1) {
-      const file = files[0]
+  const UploadSingleFile = async (file: File) => {
+    const formulario = new FormData()
 
-      const formulario = new FormData()
+    formulario.append('file', file)
 
-      formulario.append('file', file)
+    const resp = await fetch('/api/Empresa', {
+      body: formulario,
+      method: 'POST'
+    })
 
-      const resp = await fetch('/api/Empresa', {
-        body: formulario,
-        method: 'POST'
-      })
+    const res = await resp.json()
 
-      const res = await resp.json()
 
-      const { url } = res
-
-      return url
-    } else {
-    }
+    return res
   }
 
   const sendTextToEditor = (text: string) => {
@@ -649,25 +688,6 @@ function EditProductos() {
 
     setDescriptionValue(newEditorState)
   }
-
-  const fileList = files.map((file: FileProp) => (
-    <ListItem key={file.name}>
-      <div className='file-details'>
-        <div className='file-preview'>{renderFilePreview(file)}</div>
-        <div>
-          <Typography className='file-name'>{file.name}</Typography>
-          <Typography className='file-size' variant='body2'>
-            {Math.round(file.size / 100) / 10 > 1000
-              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-          </Typography>
-        </div>
-      </div>
-      <IconButton onClick={() => handleRemoveFile(file)}>
-        <i className='tabler-x text-xl' />
-      </IconButton>
-    </ListItem>
-  ))
 
   localStorage.setItem('currentStep', String(currentStep))
 
@@ -848,46 +868,89 @@ function EditProductos() {
         </Grid>
 
         <Grid item xs={12} sm={8} md={7} lg={7} className='step-29'>
-          <Card className='' style={{ height: '100%', marginBottom: '16px' }}>
+          <Card style={{ height: '100%', marginBottom: '16px', display: 'flex', flexDirection: 'column' }}>
             <CardHeader
-              title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.ImagenProducto}
-            ></CardHeader>
-            <CardContent>
-              <div {...getRootProps({ className: 'dropzone' })} style={{ display: 'flex', justifyContent: 'center' }}>
-                <input {...getInputProps()} />
-                <div className='flex items-center flex-col'>
-
-                  {value.imagenUrl ? (
-                    <div>
-
-                      <img src={String(value.imagenUrl)} alt='Uploaded' height={400} width={500} />
-                      <IconButton onClick={() => rem()}>
-                        <i className='tabler-x text-xl' />
-                      </IconButton>
-                    </div>
-                  ) : files.length ? (
-                    fileList
-                  ) : (
-                    <div className='flex items-center flex-col'>
-                      <br />
-                      <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                        <i className='tabler-camera-plus' />
-                      </Avatar>
-                    </div>
-                  )}
-                  <Typography variant='h4' className='mbe-2.5'>
-                    {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropFiles}
+              title='Imagen de Producto'
+              titleTypographyProps={{ fontSize: 16 }}
+            />
+            <CardContent
+              className='mx-6 mb-6 py-6'
+              sx={{
+                border: '2px dashed #ccc',
+                borderRadius: '8px',
+                textAlign: 'center',
+                cursor: 'pointer',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              onDragOver={(e) => e.preventDefault()}
+            >
+              <input id="hidden-input" type="file" accept="image/*" hidden multiple onChange={handleBrowseImage} />
+              {imagePreviews.length === 0 ? (
+                <>
+                  <Box
+                    sx={{
+                      margin: '1rem',
+                      width: '40px',
+                      height: '40px',
+                      backgroundColor: '#f5f5f5',
+                      display: 'inline-flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: '0.5rem',
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => document.getElementById('hidden-input')?.click()}
+                  >
+                    <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
+                  </Box>
+                  <Typography variant='body1'>
+                    Arrastre y suelte su imagen aquí
                   </Typography>
-                  <Typography>
-                    {' '}
-                    <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropSub}
-                    </a>{' '}
+                  <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
+                    o
                   </Typography>
-                </div>
-              </div>
+                  <Button variant='tonal' component='label' color='primary'>
+                    Explorar Imagen
+                    <input
+                      type='file'
+                      accept='image/*'
+                      hidden
+                      multiple
+                      onChange={handleBrowseImage}
+                    />
+                  </Button>
+                </>
+              ) : (
+                <Box sx={{ width: '100%' }}>
+                  <Grid container spacing={2}>
+                    {imagePreviews.map((src, idx) => (
+                      <Grid item xs={6} sm={4} md={3} key={idx}>
+                        <Box sx={{ position: 'relative' }}>
+                          <img src={src} alt={`img-${idx}`} style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }} />
+                          <IconButton size='small' onClick={() => removeImageAt(idx)} sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'white' }}>
+                            <i className='tabler-x' />
+                          </IconButton>
+                        </Box>
+                      </Grid>
+                    ))}
+                    {imagePreviews.length < 10 && (
+                      <Grid item xs={12}>
+                        <Button variant='tonal' component='label' color='primary'>
+                          Agregar más imágenes (máx 10)
+                          <input type='file' accept='image/*' hidden multiple onChange={handleBrowseImage} />
+                        </Button>
+                      </Grid>
+                    )}
+                  </Grid>
+                </Box>
+              )}
             </CardContent>
           </Card>
+
         </Grid>
         <Grid item xs={12} sm={4} md={5} lg={5}>
           <Card style={{ height: '600px', position: 'relative' }}>

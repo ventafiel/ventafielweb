@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import {
   Alert,
   AlertTitle,
+  Box,
   Button,
   Card,
   CardContent,
@@ -17,20 +18,14 @@ import {
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
-import Avatar from '@mui/material/Avatar'
-import Typography from '@mui/material/Typography'
-
 // Third-party Imports
 
 // React Imports
 
 // MUI Imports
 
-import ListItem from '@mui/material/ListItem'
-import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
-import { useDropzone } from 'react-dropzone'
 import type { ProductosTypes2, ProductSizes, ProductColors } from '@/types/apps/Shopping/ProductosTypes'
 
 // import type { status } from '@/types/apps/Shopping/ProductosTypes'
@@ -62,12 +57,6 @@ import Paper from '@mui/material/Paper'
 import { ProductsDataAtom } from '@/components/E-Commerce/Products/ProductsAtoms'
 import { useAtom } from 'jotai'
 
-type FileProp = {
-  name: string
-  type: string
-  size: number
-  data?: ProductosTypes2
-}
 
 const columns: GridColDef[] = [
   { field: 'config_id', headerName: 'ID', minWidth: 100 },
@@ -139,14 +128,14 @@ function ViewProducts() {
         purchasePrice: data.purchasePrice,
         variantCategory: data.variantCategory || 0,
         productConfgFood: data.productConfgFood,
-        productConfg: data.productConfg
+        productConfg: data.productConfg,
+        productImages: data.productImages || []
       })
     }
   }, [data])
 
   const params = useParams()
   const { lang: locale } = useParams()
-  const [files, setFiles] = useState<File[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter()
@@ -212,6 +201,7 @@ function ViewProducts() {
     puntos: data.puntos,
     puntosTotal: data.puntosTotal,
     unidad_medida: data.unidad_medida,
+    productImages: data.productImages,
 
     itbis: data.itbis,
     nombreCategoria: data.nombreCategoria,
@@ -228,27 +218,7 @@ function ViewProducts() {
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
   // Hooks
-  const { getRootProps, getInputProps } = useDropzone({
-    onDrop: (acceptedFiles: File[]) => {
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
-      setValue({ ...value, imagenUrl: files[0].name })
-    }
-  })
 
-  const renderFilePreview = (file: FileProp) => {
-    if (file.type.startsWith('image')) {
-      return <img width={320} height={270} alt={file.name} src={URL.createObjectURL(file as any)} />
-    } else {
-      return <i className='tabler-file-description' />
-    }
-  }
-
-  const handleRemoveFile = (file: FileProp) => {
-    const uploadedFiles = files
-    const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
-
-    setFiles([...filtered])
-  }
 
   const Descartar = async () => {
     router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
@@ -261,24 +231,6 @@ function ViewProducts() {
     setDescriptionValue(newEditorState)
   }
 
-  const fileList = files.map((file: FileProp) => (
-    <ListItem key={file.name}>
-      <div className='file-details'>
-        <div className='file-preview'>{renderFilePreview(file)}</div>
-        <div>
-          <Typography className='file-name'>{file.name}</Typography>
-          <Typography className='file-size' variant='body2'>
-            {Math.round(file.size / 100) / 10 > 1000
-              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
-              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
-          </Typography>
-        </div>
-      </div>
-      <IconButton onClick={() => handleRemoveFile(file)}>
-        <i className='tabler-x text-xl' />
-      </IconButton>
-    </ListItem>
-  ))
 
   localStorage.setItem('currentStep', String(currentStep))
 
@@ -466,37 +418,43 @@ function ViewProducts() {
         </Grid>
 
         <Grid item xs={12} sm={8} md={7} lg={7} className='step-29'>
-          <Card className='' style={{ height: '100%', marginBottom: '16px' }}>
+          <Card style={{ height: '100%', marginBottom: '16px', display: 'flex', flexDirection: 'column' }}>
             <CardHeader
-              title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.ImagenProducto}
-            ></CardHeader>
-            <CardContent>
-              <div {...getRootProps({ className: 'dropzone' })} style={{ display: 'flex', justifyContent: 'center' }}>
-                <input {...getInputProps()} disabled />
-                <div className='flex items-center flex-col'>
-                  {value.imagenUrl ? (
-                    <img src={String(value.imagenUrl)} alt='Uploaded' height={400} width={500} />
-                  ) : files.length ? (
-                    fileList
-                  ) : (
-                    <div className='flex items-center flex-col'>
-                      <br />
-                      <Avatar variant='rounded' className='bs-12 is-12 mbe-9'>
-                        <i className='tabler-camera-plus' />
-                      </Avatar>
-                    </div>
-                  )}
-                  <Typography variant='h4' className='mbe-2.5'>
-                    {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropFiles}
-                  </Typography>
-                  <Typography>
-                    {' '}
-                    <a href='/' onClick={e => e.preventDefault()} className='text-textPrimary no-underline'>
-                      {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.DropSub}
-                    </a>{' '}
-                  </Typography>
-                </div>
-              </div>
+              title='Imagen de Producto'
+              titleTypographyProps={{ fontSize: 16 }}
+            />
+            <CardContent
+              className='mx-6 mb-6 py-6'
+              sx={{
+                border: '2px dashed #ccc',
+                borderRadius: '8px',
+                textAlign: 'center',
+                cursor: 'pointer',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+              onDragOver={(e) => e.preventDefault()}
+            >
+              <input id="hidden-input" type="file" accept="image/*" hidden multiple />
+              {value.productImages?.length === 0 ? (
+                <>
+                </>
+              ) : (
+                <Box sx={{ width: '100%' }}>
+                  <Grid container spacing={2}>
+                    {value.productImages?.map((src, idx) => (
+                      <Grid item xs={6} sm={4} md={3} key={idx}>
+                        <Box sx={{ position: 'relative' }}>
+                          <img src={src.imageUrl} alt={`img-${idx}`} style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }} />
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
+              )}
             </CardContent>
           </Card>
         </Grid>
