@@ -33,16 +33,16 @@ interface DialogCrearNegociacionProps {
 const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegociacionProps) => {
   const [formData, setFormData] = useState({
     descripcionNegociacion: '',
-    producto: 'VentaFiel',
-    plan: 'Todos los Planes',
+    producto: '',
+    plan: '',
     cantidadTransacciones: 0,
     total: 0,
-    cliente: 'Todos los Clientes',
-    contacto: 'Todos los Contactos',
-    contrato: 'a 1 año',
-    vendedor: 'Todos los Vendedores',
-    servicio: 'Venta de Servicio',
-    moneda: 'US $',
+    cliente: '',
+    contacto: '',
+    contrato: '',
+    vendedor: '',
+    servicio: '',
+    moneda: '',
     dueDate: dayjs().add(1, 'month'),
     servicioAlCliente: 'Todos los Servicios al Cliente'
   })
