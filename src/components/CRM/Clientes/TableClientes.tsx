@@ -63,6 +63,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
 import type { ClientesTableTypes } from '@/types/apps/CRM/ClientesTableTypes'
 import DialogInfo from '@/components/CRM/Clientes/DialogInformacionCliente'
+import DialogCrearNegociacion from '@/components/CRM/Clientes/DialogCrearNegociacion'
 import { GetClientesList } from '@/libs/CRMApi/ClientesRequestApi'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
@@ -183,6 +184,7 @@ const TableCRM = () => {
   //const [FormType, setFormType] = useAtom(ClientCreationFormTypeAtom)
 
   const [DisableClient, setDisableClient] = useState<boolean>(false)
+  const [openCrearNegociacion, setOpenCrearNegociacion] = useState<boolean>(false)
   const [searchTerm, setSearchTerm] = useState('');
   const [total, setTotal] = useState(0);
   const [rows, setRows] = useState(10);
@@ -283,6 +285,11 @@ const TableCRM = () => {
 
   }
 
+  const CreateNegotation = (rowdata: any) => {
+    setDataDatails(rowdata)
+    setOpenCrearNegociacion(true)
+  }
+
   const OnCloseDisableDialog = (val: boolean) => {
     setDisableClient(val)
   }
@@ -305,43 +312,53 @@ const TableCRM = () => {
       columnHelper.accessor('acciones', {
         header: '',
         cell: ({ row }) => (
-          <div className='flex items-center'>
+            <div className='flex items-center'>
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
               options={[
-                {
-                  text: 'Informacion del Cliente',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 0)
-                    }
-                  }
-                },
-                {
-                  text: 'Editar Cliente',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      OpenClientEditForm(row.original, 1)
-                    }
-                  }
-                },
-                {
-                  text: 'Deshabilitar Cliente',
-                  icon: 'tabler-accessible-off text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClientDisable(row.original)
-                    }
-                  }
+              {
+                text: 'Informacion del Cliente',
+                icon: 'tabler-edit text-[22px]',
+                menuItemProps: {
+                className: 'flex items-center gap-2 text-textSecondary',
+                onClick: async () => {
+                  handleClickOpen(row.original, 0)
                 }
+                }
+              },
+              {
+                text: 'Editar Cliente',
+                icon: 'tabler-edit text-[22px]',
+                menuItemProps: {
+                className: 'flex items-center gap-2 text-textSecondary',
+                onClick: async () => {
+                  OpenClientEditForm(row.original, 1)
+                }
+                }
+              },
+              {
+                text: 'Deshabilitar Cliente',
+                icon: 'tabler-accessible-off text-[22px]',
+                menuItemProps: {
+                className: 'flex items-center gap-2 text-textSecondary',
+                onClick: async () => {
+                  handleClientDisable(row.original)
+                }
+                }
+              },
+              {
+                text: 'Crear Negociaciones',
+                icon: 'tabler-plus text-[22px]',
+                menuItemProps: {
+                className: 'flex items-center gap-2 text-textSecondary',
+                onClick: async () => {
+                  CreateNegotation(row.original)
+                }
+                }
+              },
               ]}
             />
-          </div>
+            </div>
         ),
         enableSorting: false
       }),
@@ -603,6 +620,11 @@ const TableCRM = () => {
   return (
     <div>
       <DialogClientDisable ClientData={dataDetails} OpenDisableDialog={DisableClient} CloseDisableDialog={OnCloseDisableDialog} />
+      <DialogCrearNegociacion 
+        open={openCrearNegociacion} 
+        onClose={() => setOpenCrearNegociacion(false)} 
+        clientData={dataDetails} 
+      />
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
       {/* <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} /> */}
       <NewAppDialog OpenDialog={openClientCreation} whatIsThisFor={5} CloseDialog={(val) => OnDIalogCloses(val)} RowDataToEdit={dataDetails} disableProspectSelector={true} />
