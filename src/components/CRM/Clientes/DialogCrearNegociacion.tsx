@@ -10,18 +10,33 @@ import {
   Typography,
   MenuItem,
   Box,
-  IconButton
+  IconButton,
+  Alert
 } from '@mui/material'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs from 'dayjs'
 import CustomTextField from '@/@core/components/mui/TextField'
+import {
+  AddNewNegotiation,
+  GetClientsToSelect,
+  GetContactsToSelect,
+  GetSellersToSelect,
+  GetCustomerServicesToSelect,
+  GetProductsToSelect,
+  GetDeaslsTypesToSelect,
+  GetCurrenciesToSelect,
+  GetPlansVentafielToSelect
+} from '@/libs/CRMApi/NegotiationsRequests'
+import type { PlansVentafielSelector } from '@/types/apps/CRM/Negotiations/NegotiationsTypes'
 
 interface ClientData {
   name?: string
   empresaId?: string
   email?: string
+  customerCode?: string
+  sellerId?: number
 }
 
 interface DialogCrearNegociacionProps {
@@ -44,30 +59,127 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
     servicio: '',
     moneda: '',
     dueDate: dayjs().add(1, 'month'),
-    servicioAlCliente: 'Todos los Servicios al Cliente'
+    servicioAlCliente: ''
   })
 
   const [loading, setLoading] = useState(false)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
-  // Opciones para los selects
-  const productos = ['VentaFiel']
-  const planes = ['Todos los Planes', 'Plan Básico', 'Plan Premium', 'Plan Enterprise']
-  const clientes = ['Todos los Clientes']
-  const contactos = ['Todos los Contactos']
+  // Estados para las opciones de los selects
+  const [productos, setProductos] = useState<any[]>([])
+  const [PlansVentafielForSelect, setPlansVentafielForSelect] = useState<PlansVentafielSelector[]>([]);
+  const [clientes, setClientes] = useState<any[]>([])
+  const [contactos, setContactos] = useState<any[]>([])
+  const [vendedores, setVendedores] = useState<any[]>([])
+  const [servicios, setServicios] = useState<any[]>([])
+  const [monedas, setMonedas] = useState<any[]>([])
+  const [serviciosCliente, setServiciosCliente] = useState<any[]>([])
+
   const contratos = ['a 1 año', 'a 2 años', 'a 3 años']
-  const vendedores = ['Todos los Vendedores']
-  const servicios = ['Venta de Servicio', 'Servicio de Soporte', 'Consultoría']
-  const monedas = ['US $', 'EUR €', 'COP $']
-  const serviciosCliente = ['Todos los Servicios al Cliente']
+
+  // Cargar datos cuando se abre el dialog
+  useEffect(() => {
+    if (open) {
+      loadSelectOptions()
+
+      if (clientData) {
+        setFormData(prev => ({
+          ...prev,
+          cliente: clientData.customerCode || '',
+          vendedor: clientData.sellerId?.toString() || ''
+        }))
+      }
+    }
+  }, [open, clientData])
+
+  const loadSelectOptions = async () => {
+    try {
+      const [
+        productosData,
+        planesData,
+        clientesData,
+        vendedoresData,
+        serviciosData,
+        monedasData,
+        serviciosClienteData
+      ] = await Promise.all([
+        GetProductsToSelect(),
+        GetPlansVentafielToSelect(),
+        GetClientsToSelect(),
+        GetSellersToSelect(),
+        GetDeaslsTypesToSelect(),
+        GetCurrenciesToSelect(),
+        GetCustomerServicesToSelect()
+      ])
+
+      setProductos(productosData)
+      setClientes(clientesData)
+      setVendedores(vendedoresData)
+      setServicios(serviciosData)
+      setMonedas(monedasData)
+      setServiciosCliente(serviciosClienteData)
+
+      // Establecer valores por defecto si hay datos
+      if (productosData.length > 0) {
+        setFormData(prev => ({ ...prev, producto: productosData[0].value || productosData[0].productID }))
+      }
+
+      if (monedasData.length > 0) {
+        setFormData(prev => ({ ...prev, moneda: monedasData[0].value || monedasData[0].currencyID }))
+      }
+
+      if (serviciosData.length > 0) {
+        setFormData(prev => ({ ...prev, servicio: serviciosData[0].value || serviciosData[0].dealsTypeID }))
+      }
+
+      if (serviciosClienteData.length > 0) {
+        setFormData(prev => ({ ...prev, servicioAlCliente: serviciosClienteData[0].value || serviciosClienteData[0].customerServiceID }))
+      }
+
+      if (planesData.length > 0) {
+        setFormData(prev => ({ ...prev, plan: planesData[0].value || planesData[0].planID }))
+      }
+
+    } catch (error) {
+      console.error('Error al cargar opciones:', error)
+      setAlert({
+        message: 'Error al cargar las opciones del formulario',
+        severity: 'error'
+      })
+    }
+  }
 
   useEffect(() => {
-    if (clientData && open) {
-      setFormData(prev => ({
-        ...prev,
-        cliente: clientData.name || 'Todos los Clientes'
-      }))
+    GetPlansVentafielForSelect()
+  }, [])
+
+  const GetPlansVentafielForSelect = async () => {
+    await GetPlansVentafielToSelect().then((resp: PlansVentafielSelector[]) => {
+
+      setPlansVentafielForSelect(resp)
+    })
+  }
+
+  // Cargar contactos cuando cambie el cliente
+  useEffect(() => {
+    if (formData.cliente && formData.cliente !== '') {
+      loadContacts(formData.cliente)
     }
-  }, [clientData, open])
+  }, [formData.cliente])
+
+  const loadContacts = async (customerCode: string) => {
+    try {
+      const contactosData = await GetContactsToSelect(customerCode)
+
+      setContactos(contactosData)
+      
+      if (contactosData.length > 0) {
+        setFormData(prev => ({ ...prev, contacto: contactosData[0].value || contactosData[0].contactID }))
+      }
+    } catch (error) {
+      console.error('Error al cargar contactos:', error)
+    }
+  }
 
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({
@@ -77,39 +189,93 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
   }
 
   const handleGuardar = async () => {
+    // Validación básica
+    if (!formData.descripcionNegociacion || !formData.cliente) {
+      setAlert({
+        message: 'Por favor complete los campos requeridos (Descripción, Cliente)',
+        severity: 'error'
+      })
+
+      return
+    }
+
     setLoading(true)
     
     try {
-      // Aquí iría la lógica para guardar la negociación
-      console.log('Datos de la negociación:', formData)
+      // const valores = JSON.parse(localStorage.getItem('Values') || '{}')
       
-      // Simular delay de API
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      // Preparar el objeto para la API
+      const negotiationObject = {
+          Amount: 1,
+  CompanyID: "TB",
+  ContactCode: "",
+  ContactDocument: "3067",
+  ContactName: "JONATHAN MORA",
+  ContractTimeID: 1,
+  CreatedBy: 1370,
+  CurrencyID: 3,
+  CustomerCode: "CL000016",
+  CustomerServiceId: 95,
+  DealsTypeID: 1,
+  FinalDate: "2025-08-28T04:00:00.000Z",
+  Name: "prueba 201",
+  PhaseID: 1,
+  ProductID: 41,
+  Quantity: 1,
+  ResponsibleID: 1370,
+  SellerID: 238,
+  UnitPrice: 1,
+  UpdatedBy: 1370
+      }
+
+      console.log('Enviando datos de negociación:', negotiationObject)
       
-      onClose()
+      const result = await AddNewNegotiation(negotiationObject)
+      
+      if (result) {
+        setAlert({
+          message: 'Negociación creada exitosamente',
+          severity: 'success'
+        })
+        
+        // Cerrar después de un delay para que el usuario vea el mensaje
+        setTimeout(() => {
+          onClose()
+          resetForm()
+        }, 2000)
+      }
     } catch (error) {
       console.error('Error al crear negociación:', error)
+      setAlert({
+        message: 'Error al crear la negociación. Por favor intente nuevamente.',
+        severity: 'error'
+      })
     } finally {
       setLoading(false)
     }
   }
 
-  const handleCancelar = () => {
+  const resetForm = () => {
     setFormData({
       descripcionNegociacion: '',
-      producto: 'VentaFiel',
-      plan: 'Todos los Planes',
+      producto: '',
+      plan: '',
       cantidadTransacciones: 0,
       total: 0,
-      cliente: 'Todos los Clientes',
-      contacto: 'Todos los Contactos',
-      contrato: 'a 1 año',
-      vendedor: 'Todos los Vendedores',
-      servicio: 'Venta de Servicio',
-      moneda: 'US $',
+      cliente: '',
+      contacto: '',
+      contrato: '',
+      vendedor: '',
+      servicio: '',
+      moneda: '',
       dueDate: dayjs().add(1, 'month'),
-      servicioAlCliente: 'Todos los Servicios al Cliente'
+      servicioAlCliente: ''
     })
+    setAlert(null)
+  }
+
+  const handleCancelar = () => {
+    resetForm()
     onClose()
   }
 
@@ -154,6 +320,12 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
         </DialogTitle>
 
         <DialogContent sx={{ pt: 3 }}>
+          {alert && (
+            <Alert severity={alert.severity} sx={{ mb: 3 }}>
+              {alert.message}
+            </Alert>
+          )}
+          
           <Grid container spacing={3}>
             {/* Primera fila */}
             <Grid item xs={12} md={6}>
@@ -174,8 +346,8 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 onChange={(e) => handleInputChange('producto', e.target.value)}
               >
                 {productos.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                  <MenuItem key={option.productID || option.value} value={option.productID || option.value}>
+                    {option.productName || option.label || option.text}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -190,11 +362,13 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 value={formData.plan}
                 onChange={(e) => handleInputChange('plan', e.target.value)}
               >
-                {planes.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
+                 {
+                    PlansVentafielForSelect?.map((plan) => (
+                    <MenuItem value={plan?.planPrice} key={plan?.planCode}>
+                        {plan?.planNames}
+                    </MenuItem>
+                    ))
+                }
               </CustomTextField>
             </Grid>
             <Grid item xs={12} md={4}>
@@ -228,8 +402,8 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 onChange={(e) => handleInputChange('cliente', e.target.value)}
               >
                 {clientes.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                  <MenuItem key={option.customerCode || option.value} value={option.customerCode || option.value}>
+                    {option.customerName || option.label || option.text}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -243,8 +417,8 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 onChange={(e) => handleInputChange('contacto', e.target.value)}
               >
                 {contactos.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                  <MenuItem key={option.contactID || option.value} value={option.contactID || option.value}>
+                    {option.contactName || option.label || option.text}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -275,8 +449,8 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 onChange={(e) => handleInputChange('vendedor', e.target.value)}
               >
                 {vendedores.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                  <MenuItem key={option.sellerId || option.value} value={option.sellerId || option.value}>
+                    {option.sellerName || option.label || option.text}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -292,8 +466,8 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 onChange={(e) => handleInputChange('servicio', e.target.value)}
               >
                 {servicios.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                  <MenuItem key={option.dealsTypeID || option.value} value={option.dealsTypeID || option.value}>
+                    {option.dealsTypeName || option.label || option.text}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -307,8 +481,8 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 onChange={(e) => handleInputChange('moneda', e.target.value)}
               >
                 {monedas.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                  <MenuItem key={option.currencyID || option.value} value={option.currencyID || option.value}>
+                    {option.currencyName || option.label || option.text}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -333,8 +507,8 @@ const DialogCrearNegociacion = ({ open, onClose, clientData }: DialogCrearNegoci
                 onChange={(e) => handleInputChange('servicioAlCliente', e.target.value)}
               >
                 {serviciosCliente.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
+                  <MenuItem key={option.customerServiceID || option.value} value={option.customerServiceID || option.value}>
+                    {option.customerServiceName || option.label || option.text}
                   </MenuItem>
                 ))}
               </CustomTextField>
