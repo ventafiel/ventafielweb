@@ -43,3 +43,11 @@ export type PlansVentafielSelector = {
   planPrice?: number
 
 }
+
+export type NegotiationProspect = {
+  prospectId: string
+  prospectName: string
+  contactCode: string
+  contactName: string
+  
+}

@@ -64,6 +64,9 @@ import { useAtom } from 'jotai';
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import { ProspectContactCode } from './AppModule/Atoms';
 import { AppFromCRM } from './Atom';
+import NegociacionProspecto from './Clientes/NegociacionProspecto';
+import type { NegotiationProspect } from '@/types/apps/CRM/Negotiations/NegotiationsTypes';
+
 
 
 
@@ -124,6 +127,8 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>();
 
+
+
 const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plantype: string) => void }) => {
   const params = useParams();
   const [rowSelection, setRowSelection] = useState({});
@@ -151,6 +156,13 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   const [supervisorId, setSupervisorId] = useState<number>(0)
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
 
+  const [negociaciones, setNegociaciones] = useState<NegotiationProspect>({
+    prospectId: '',
+    contactCode: '',
+    contactName: '',
+    prospectName: ''
+  })
+
   const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
 
   const [seller, setSeller] = useState(defaultSellerId)
@@ -160,6 +172,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
   const router = useRouter()
   const [, setAppFromCRM] = useAtom(AppFromCRM)
+
+  const [openNegociacion, setOpenNegociacion] = useState<boolean>(false)
 
 
   const LoadData = async () => {
@@ -233,7 +247,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
 
 
- 
+
 
   useEffect(() => {
     setIsLoading(true);
@@ -431,7 +445,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
               iconClassName='text-[22px] text-textSecondary'
               options={[
                 {
-                  text: 'Editar', 
+                  text: 'Editar',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
@@ -453,9 +467,25 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                           fromCRM: true,
                           search: String(row.original.appName)
                         })
-                        router.push('/AppModule') 
+                        router.push('/AppModule')
                       }
 
+                    }
+                  }
+                },
+                {
+                  text: 'Crear negociación',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      setOpenNegociacion(true);
+                      setNegociaciones({
+                        prospectId: String(row.original.id),
+                        prospectName: row.original.companyName || '',
+                        contactCode: row.original.contactCode || '',
+                        contactName: row.original.fullName || ''
+                      });
                     }
                   }
                 },
@@ -467,8 +497,8 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                     onClick: async () => {
                       handleClickOpen(row.original, 1);
                     }
-                  } 
-                }, 
+                  }
+                },
                 ...(
                   userInfo.correo == "abalaguer@tennosbusiness.com" ? [
                     {
@@ -1002,6 +1032,11 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   return (
     <div>
       {/* Diálogos */}
+      <NegociacionProspecto
+        open={openNegociacion}
+        onClose={() => { setOpenNegociacion(false) }}
+        prospect={negociaciones}
+      />
       <DialogGenerarLink
         open={openGenerar}
         onClose={handleClose}
@@ -1027,84 +1062,84 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
       <Card>
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={2}>
-                    {/* Business Information */}
-                    
-          <div className='flex items-center justify-between gap-4'>
-            <div className='flex items-center gap-2'>
-              <DebouncedInput
-                value={globalFilter ?? ''}
-                onChange={value => setGlobalFilter(String(value))}
-                placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-                className='is-[250px]'
-              />
-              {
-                valor.sellerId == '4' ? (
-                  <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'
-                    onInput={e => e.stopPropagation()}
-                    onKeyDown={e => e.stopPropagation()}
-                    onKeyDownCapture={e => e.stopPropagation()}
-                    onKeyUp={e => e.stopPropagation()}
-                    onKeyUpCapture={e => e.stopPropagation()}
-                    SelectProps={{
-                      MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                    }}
-                  >
+            {/* Business Information */}
+
+            <div className='flex items-center justify-between gap-4'>
+              <div className='flex items-center gap-2'>
+                <DebouncedInput
+                  value={globalFilter ?? ''}
+                  onChange={value => setGlobalFilter(String(value))}
+                  placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
+                  className='is-[250px]'
+                />
+                {
+                  valor.sellerId == '4' ? (
+                    <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'
+                      onInput={e => e.stopPropagation()}
+                      onKeyDown={e => e.stopPropagation()}
+                      onKeyDownCapture={e => e.stopPropagation()}
+                      onKeyUp={e => e.stopPropagation()}
+                      onKeyUpCapture={e => e.stopPropagation()}
+                      SelectProps={{
+                        MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                      }}
+                    >
 
 
-                    {/* Campo de búsqueda */}
-                    <MenuItem>
-                      <TextField
-                        autoFocus
-                        placeholder="Buscar..."
-                        size="small"
-                        fullWidth
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        onClick={e => e.stopPropagation()} // Evita que el menú se cierre
-                        onMouseDown={e => e.stopPropagation()} // También evita el cierre
-                      />
-                    </MenuItem>
-                    <MenuItem value={0} >
-                      Todos los Supervisores
-                    </MenuItem>
-                    {filteredSupervisors.map(option => (
-                      <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
-                        <div className='flex items-center'>
-                          <div className='mr-2'>
-                            {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                          </div>
-                          <span>{option.supervisorData.nombre}</span>
-                        </div>
+                      {/* Campo de búsqueda */}
+                      <MenuItem>
+                        <TextField
+                          autoFocus
+                          placeholder="Buscar..."
+                          size="small"
+                          fullWidth
+                          value={searchTerm}
+                          onChange={e => setSearchTerm(e.target.value)}
+                          onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                          onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                        />
                       </MenuItem>
-                    ))}
-                  </CustomTextField>) : (<div></div>)
-              }
-              <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
-              <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
+                      <MenuItem value={0} >
+                        Todos los Supervisores
+                      </MenuItem>
+                      {filteredSupervisors.map(option => (
+                        <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                          <div className='flex items-center'>
+                            <div className='mr-2'>
+                              {getFilterAvatar({ avatar: option.supervisorData.foto })}
+                            </div>
+                            <span>{option.supervisorData.nombre}</span>
+                          </div>
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>) : (<div></div>)
+                }
+                <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
+                <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
 
-              <br />
-              <br />
-              <br />
+                <br />
+                <br />
+                <br />
 
+              </div>
             </div>
-          </div>
-          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
-              className='is-[70px]'
-            >
-              <MenuItem value={10}>10</MenuItem>
-              <MenuItem value={25}>25</MenuItem>
-              <MenuItem value={50}>50</MenuItem>
-              <MenuItem value={100}>100</MenuItem>
-            </CustomTextField>
-            <Buttonexport data={data} />
-            <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
-              <i className='tabler-plus text-[24px]'></i>Nuevo
-            </Button>
-          </div>
+            <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+              >
+                <MenuItem value={10}>10</MenuItem>
+                <MenuItem value={25}>25</MenuItem>
+                <MenuItem value={50}>50</MenuItem>
+                <MenuItem value={100}>100</MenuItem>
+              </CustomTextField>
+              <Buttonexport data={data} />
+              <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+                <i className='tabler-plus text-[24px]'></i>Nuevo
+              </Button>
+            </div>
           </Grid>
         </CardContent>
         <div className='overflow-x-auto'>
