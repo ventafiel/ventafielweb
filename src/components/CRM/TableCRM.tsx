@@ -64,8 +64,9 @@ import { useAtom } from 'jotai';
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import { ProspectContactCode } from './AppModule/Atoms';
 import { AppFromCRM } from './Atom';
-import NegociacionProspecto from './Clientes/NegociacionProspecto';
+
 import type { NegotiationProspect } from '@/types/apps/CRM/Negotiations/NegotiationsTypes';
+import NegociacionProspecto from './Clientes/NegociacionProspecto';
 
 
 
@@ -481,7 +482,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                     onClick: async () => {
                       setOpenNegociacion(true);
                       setNegociaciones({
-                        prospectId: String(row.original.id),
+                        prospectId: String(row.original.contactCode),
                         prospectName: row.original.companyName || '',
                         contactCode: row.original.contactCode || '',
                         contactName: row.original.fullName || ''
