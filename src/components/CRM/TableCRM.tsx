@@ -624,31 +624,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
-      columnHelper.accessor('sucursalesAmount', {
-        header: 'Sucursales',
-        cell: ({ row }) => (
-          <div className='flex items-center justify-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {formatAmount(Number(row.original.sucursalesAmount))}
-
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('transacciones_diarias', {
-        header: 'Transacciones Diarias',
-        cell: ({ row }) => (
-          <div className='flex items-center justify-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {formatAmount(Number(row.original.transacciones_diarias))}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      
       columnHelper.accessor('appStatus', {
         header: "Apps", //TraduccionPages(params).AppModule.Tabla.Encabezados[3],
         cell: ({ row }) => (
@@ -839,6 +815,22 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
+      
+      columnHelper.accessor('sellerName', {
+        header: 'Vendedor',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div>
+              {getAvatar({ avatar: row.original.prospectPhoto })}
+            </div>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.sellerName}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('facturacionTransaccion', {
         header: 'Facturación por transacciones',
         cell: ({ row }) => (
@@ -851,17 +843,26 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
-
-      columnHelper.accessor('sellerName', {
-        header: 'Vendedor',
+      columnHelper.accessor('sucursalesAmount', {
+        header: 'Sucursales',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div>
-              {getAvatar({ avatar: row.original.prospectPhoto })}
-            </div>
+          <div className='flex items-center justify-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.sellerName}
+                {formatAmount(Number(row.original.sucursalesAmount))}
+
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('transacciones_diarias', {
+        header: 'Transacciones Diarias',
+        cell: ({ row }) => (
+          <div className='flex items-center justify-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {formatAmount(Number(row.original.transacciones_diarias))}
               </Typography>
             </div>
           </div>
