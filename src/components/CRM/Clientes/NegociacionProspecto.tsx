@@ -184,7 +184,7 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
       ContractTimeID: contractsSelected,
       Quantity: quantity,
       FinalDate: date ? new Date(date) : new Date(),
-      CreatedBy: Number(SellersSelected),
+      CreatedBy: Number(valor.sellerId),
       ProductID: productsSelected,
       SellerId: SellersSelected,
       SupportSellerId: null,
