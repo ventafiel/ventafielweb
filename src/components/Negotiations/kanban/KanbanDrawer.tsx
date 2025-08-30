@@ -27,7 +27,7 @@ import TextField from '@mui/material/TextField';
 // Third-party Imports
 import { useForm, Controller } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { /*description,*/ minLength, nonEmpty, object, pipe, string, number } from 'valibot'
+import { /*description,*/ minLength, nonEmpty, object, pipe, string, number, minValue } from 'valibot'
 import type { InferInput } from 'valibot'
 
 // Type Imports
@@ -76,7 +76,7 @@ type KanbanDrawerProps = {
 
 type FormData = InferInput<typeof schema>
 
-import { minValue } from 'valibot';
+
 
 const schema = object({
   description: pipe(string(), nonEmpty('La descripción de la negociación es requerida'), minLength(1)),
@@ -253,13 +253,13 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
         NegotiantionCreated();
         handleClose();
         Swal.fire({
-            icon: 'success',
-            title: 'Negociacion Editada',
-            text: 'Se a editado la negociacion ' + data.description + " con exito",
-            confirmButtonText: 'Aceptar'
-          }).then(() => {
-            handleClose();
-          })
+          icon: 'success',
+          title: 'Negociacion Editada',
+          text: 'Se a editado la negociacion ' + data.description + " con exito",
+          confirmButtonText: 'Aceptar'
+        }).then(() => {
+          handleClose();
+        })
       })
     }
   }
@@ -348,7 +348,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     if (drawerOpen) {
 
 
-      if (whatsFor === "edit"){
+      if (whatsFor === "edit") {
         currentNegotiation?.customerCode !== null ? setClientSelected(currentNegotiation?.customerCode || "Todos") : setProspectSelected(currentNegotiation?.contactDocument)
         setPlanventafielSelected(currentNegotiation?.unitPrice || 0)
         setContactSelected(currentNegotiation?.contactDocument || "")
