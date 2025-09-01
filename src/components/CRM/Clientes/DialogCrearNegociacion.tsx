@@ -50,7 +50,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import {
   GetCustomerServicesToSelect, GetProductsToSelect,
   GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
-  AddNewNegotiation, /*UpdateNegotiation*/
+  AddNewNegotiation, GetUserIDBySeller 
 } from '@/libs/CRMApi/NegotiationsRequests'
 import Swal from 'sweetalert2'
 
@@ -82,6 +82,7 @@ const DialogCrearNegociacion = (props: NegociacionProspectoProps) => {
   // States
   const [date, setDate] = useState<Date | undefined>(new Date())
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [userMagynet, setUserMagynet] = useState<number>(0);
 
   // const [badgeText, setBadgeText] = useState(task.badgeText || [])
   // const [fileName, setFileName] = useState<string>('')
@@ -90,7 +91,6 @@ const DialogCrearNegociacion = (props: NegociacionProspectoProps) => {
 
   // const [Data, SetData] = useState<string>();
   const [contractsSelected, setContractSelected] = useState<number>(1);
-  const [SellersSelected] = useState<string>();
   const [, setCustServForSelect] = useState<CustomerServiceSelector[]>([]);
   const [custServSelected, ] = useState<number>(0);
   const [productsForSelect, setProductsForSelect] = useState<ProductSelector[]>([]);
@@ -156,6 +156,20 @@ const DialogCrearNegociacion = (props: NegociacionProspectoProps) => {
     }
   }
 
+  const getUserId = async () => {
+    await GetUserIDBySeller(valor.sellerId)
+      .then((resp) => {
+        setUserMagynet(Number(resp));
+      })
+      .catch((error) => {
+        console.error('Error fetching user ID:', error);
+      });
+  }
+
+  useEffect(() => {
+    getUserId();
+  }, [])
+
   // Update Task
   const updateTask = async () => {
     // dispatch(editTask({ id: task.id, title: data.title, badgeText, dueDate: date }))
@@ -177,10 +191,10 @@ const DialogCrearNegociacion = (props: NegociacionProspectoProps) => {
       ContractTimeID: contractsSelected,
       Quantity: quantity,
       FinalDate: date ? new Date(date) : new Date(),
-      CreatedBy: 1370,
-      SellerID: SellersSelected,
+      CreatedBy: userMagynet,
+      SellerID: Number(valor.sellerId),
       ResponsibleID: Number(valor.sellerId),
-      UpdatedBy: 1370
+      UpdatedBy: userMagynet
 
       
       // Comment: "",
