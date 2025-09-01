@@ -49,6 +49,8 @@ export type NegotiationProspect = {
   prospectName: string
   contactCode: string
   contactName: string
+  customServiceCode: string
+  sellerId: number
   
 }
 

@@ -21,7 +21,6 @@ import Button from '@mui/material/Button'
 // import InputAdornment from '@mui/material/InputAdornment'
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
-import TextField from '@mui/material/TextField';
 
 //import type { SelectChangeEvent } from '@mui/material/Select'
 
@@ -35,8 +34,7 @@ import type { InferInput } from 'valibot'
 // import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanTypes'
 // import type { AppDispatch } from '@/redux-store'
 import type {
-  SellersSelector, CustomerServiceSelector, PlansVentafielSelector,
-  ProductSelector, ServiceTypeSelector, CurrencySelector,
+  PlansVentafielSelector, ServiceTypeSelector, CurrencySelector,
   NegotiationProspect,
 } from '@/types/apps/CRM/Negotiations/NegotiationsTypes'
 
@@ -44,13 +42,11 @@ import type {
 // import { /*editTask,*/ deleteTask } from '@/redux-store/slices/kanban'
 
 // Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 // import FiltroTipoPlan from '@/components/CRM/FiltroTipoPlan'
 import {
-  GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
   GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
   AddNewNegotiation,
   GetUserIDBySeller, /*UpdateNegotiation*/
@@ -93,14 +89,6 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
 
   // const [Data, SetData] = useState<string>();
   const [contractsSelected, setContractSelected] = useState<number>(1);
-  const [sellersForSelect, setSellersForSelect] = useState<SellersSelector[]>([]);
-  const [SellersSelected, setSellersSelected] = useState<string>("Todos");
-  const [sellerSearchTerm, setSellerSearchTerm] = useState<string>('');
-  const [custServForSelect, setCustServForSelect] = useState<CustomerServiceSelector[]>([]);
-  const [custServSelected, setCustServSelected] = useState<number>(0);
-  const [custServSearchTerm, setCustServSearchTerm] = useState<string>("");
-  const [productsForSelect, setProductsForSelect] = useState<ProductSelector[]>([]);
-  const [productsSelected, ProductsServSelected] = useState<string | number>(28);
   const [quantity, setQuantity] = useState<number>(0);
   const [description, setDescription] = useState<string>('');
 
@@ -203,9 +191,9 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
       FinalDate: date ? new Date(date) : new Date(),
       CreatedBy: userMagynet,
       ProductID: 28,
-      SellerId: SellersSelected,
+      SellerId: prospect.sellerId,
       SupportSellerId: null,
-      CustomerServiceId: custServSelected,
+      CustomerServiceId: prospect.customServiceCode,
       ResponsibleID: userMagynet,
       UpdatedBy: userMagynet
 
@@ -243,27 +231,6 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
   //   setColumns(updatedColumns)
   // }
 
-  const GetSellersForSelect = async () => {
-    await GetSellersToSelect().then((resp: SellersSelector[]) => {
-
-      setSellersForSelect(resp)
-    })
-  }
-
-  const GetCustomerServicesForSelect = async () => {
-    await GetCustomerServicesToSelect().then((resp: CustomerServiceSelector[]) => {
-
-      setCustServForSelect(resp)
-    })
-  }
-
-  const GetProductsForSelect = async () => {
-    await GetProductsToSelect().then((resp: ProductSelector[]) => {
-
-      setProductsForSelect(resp)
-    })
-  }
-
   const GetDeaslsTypesForSelect = async () => {
     await GetDeaslsTypesToSelect().then((resp: ServiceTypeSelector[]) => {
 
@@ -287,9 +254,6 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
 
 
   useEffect(() => {
-    GetSellersForSelect();
-    GetCustomerServicesForSelect();
-    GetProductsForSelect();
     GetDeaslsTypesForSelect();
     GetCurrenciesForSelect();
     GetPlansVentafielForSelect();
@@ -309,38 +273,16 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
 
   // }
 
-  const OnSellerSelected = (sellerCode: string) => {
 
-    setSellersSelected(sellerCode);
-  }
 
   const OnContractSelected = (contractCode: number) => {
 
     setContractSelected(contractCode);
   }
 
-  const OnCustServSelected = (custServCode: number) => {
-
-    setCustServSelected(custServCode);
-  }
-
   const OnPlanventafielSelected = (custServCode: string) => {
 
     setPlanventafielSelected(custServCode);
-  }
-
-  const filteredsellersForSelect = sellersForSelect.filter(option =>
-    option?.sellerName?.toLowerCase().includes(sellerSearchTerm.toLowerCase())
-  );
-
-  const filteredCustServForSelect = custServForSelect.filter(option =>
-    option?.customerServiceName?.toLowerCase().includes(custServSearchTerm.toLowerCase())
-  );
-
-  const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
-    const { avatar } = params
-
-    return <CustomAvatar src={avatar} size={22} />
   }
 
   // const onSwitchChange = (value: boolean) => {
@@ -474,84 +416,8 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
 
                   </Grid>
                   <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      select
-                      fullWidth
-                      label='Vendedor'
-                      value={SellersSelected}
-                      onChange={x => {
-                        OnSellerSelected(x.target.value)
-                      }}
-                      onInput={e => e.stopPropagation()}
-                      onKeyDown={e => e.stopPropagation()}
-                      onKeyDownCapture={e => e.stopPropagation()}
-                      onKeyUp={e => e.stopPropagation()}
-                      onKeyUpCapture={e => e.stopPropagation()}
-                      SelectProps={{
-                        MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                      }}
-                    >
-                      {/* Campo de búsqueda */}
-                      <MenuItem>
-                        <TextField
-                          autoFocus
-                          placeholder="Buscar..."
-                          size="small"
-                          fullWidth
-                          value={sellerSearchTerm}
-                          onChange={e => setSellerSearchTerm(e.target.value)}
-                          onClick={e => e.stopPropagation()} // Evita que el menú se cierre
-                          onMouseDown={e => e.stopPropagation()} // También evita el cierre
-                        />
-                      </MenuItem>
-                      <MenuItem value={"Todos"} >
-                        Todos los Vendedores
-                      </MenuItem>
-                      {
-                        filteredsellersForSelect.map(seller => (
-                          <MenuItem key={seller.sellerCode} value={seller.sellerCode}>
-                            <div className='flex items-center'>
-                              <div className='mr-2'>
-                                {getFilterAvatar({ avatar: seller.sellerPhoto })}
-                              </div>
-                              <span>{seller.sellerName}</span>
-                            </div>
-                          </MenuItem>
-                        ))
-                      }
-                    </CustomTextField>
-
-                  </Grid>
                 </Grid>
                 <Grid item xs={6}>
-                  <Grid item xs={12}>
-                    <CustomTextField
-                      select
-                      label="Producto"
-                      onChange={x => {
-                        ProductsServSelected(x.target.value)
-                      }}
-                      value={productsSelected}
-                      fullWidth
-                      disabled={true}
-                    >
-                      <MenuItem value="Todos">
-                        Todos los Productos
-                      </MenuItem>
-                      {
-                        productsForSelect.map(product => (
-                          <MenuItem key={product?.productCode} value={product?.productCode} >
-                            {product?.producName}
-                          </MenuItem>
-                        ))
-                      }
-
-
-                    </CustomTextField>
-                  </Grid>
-                  <br />
                   <Grid item xs={12}>
 
                     <CustomTextField
@@ -629,56 +495,6 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
                     />
                   </Grid>
                   <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      select
-                      fullWidth
-                      label='Servicio al Cliente'
-                      value={custServSelected}
-                      onChange={x => {
-                        OnCustServSelected(Number(x.target.value))
-                      }}
-                      onInput={e => e.stopPropagation()}
-                      onKeyDown={e => e.stopPropagation()}
-                      onKeyDownCapture={e => e.stopPropagation()}
-                      onKeyUp={e => e.stopPropagation()}
-                      onKeyUpCapture={e => e.stopPropagation()}
-                      SelectProps={{
-                        MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                      }}
-                    >
-                      {/* Campo de búsqueda */}
-                      <MenuItem>
-                        <TextField
-                          autoFocus
-                          placeholder="Buscar..."
-                          size="small"
-                          fullWidth
-                          value={custServSearchTerm}
-                          onChange={e => setCustServSearchTerm(e.target.value)}
-                          onClick={e => e.stopPropagation()} // Evita que el menú se cierre
-                          onMouseDown={e => e.stopPropagation()} // También evita el cierre
-                        />
-                      </MenuItem>
-                      <MenuItem value={0} >
-                        Todos los Servicios al Cliente
-                      </MenuItem>
-                      {
-                        filteredCustServForSelect.map(custServ => (
-                          <MenuItem key={custServ.employeeId} value={custServ.employeeId}>
-                            <div className='flex items-center'>
-                              <div className='mr-2'>
-                                {getFilterAvatar({ avatar: custServ.customerServicePhoto })}
-                              </div>
-                              <span>{custServ.customerServiceName}</span>
-                            </div>
-                          </MenuItem>
-                        ))
-                      }
-                    </CustomTextField>
-
-                  </Grid>
                 </Grid>
               </Grid>
             </Box>
