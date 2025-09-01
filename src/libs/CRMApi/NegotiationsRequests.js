@@ -227,6 +227,26 @@ export const GetPlansVentafielToSelect = async () => {
   }
 }
 
+export const GetUserIDBySeller = async (sellerId) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetUserIDBySeller?SellerId=${sellerId}`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching Ventafiel Plans:', error);
+    throw error;
+  }
+}
+
 
 export const AddNewNegotiation = async ( negotiationObject ) => {
   try {

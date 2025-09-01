@@ -52,7 +52,8 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import {
   GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
   GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
-  AddNewNegotiation, /*UpdateNegotiation*/
+  AddNewNegotiation,
+  GetUserIDBySeller, /*UpdateNegotiation*/
 } from '@/libs/CRMApi/NegotiationsRequests'
 import Swal from 'sweetalert2'
 
@@ -115,6 +116,8 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
   const [PlansVentafielForSelect, setPlansVentafielForSelect] = useState<PlansVentafielSelector[]>([]);
   const [planventafielSelected, setPlanventafielSelected] = useState<string | number>(0);
 
+  const [userMagynet, setUserMagynet] = useState<number>(0);
+
   // const [clientProspect, setClientProspect] = useState<boolean>(false);
 
   // const [currencySearchTerm, setCurrencySearchTerm] = useState<string>('');
@@ -161,6 +164,20 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
     }
   }
 
+  const getUserId = async () => {
+    await GetUserIDBySeller(valor.sellerId)
+      .then((resp) => {
+        setUserMagynet(Number(resp));
+      })
+      .catch((error) => {
+        console.error('Error fetching user ID:', error);
+      });
+  }
+
+  useEffect(() => {
+    getUserId();
+  }, [])
+
   // Update Task
   const updateTask = async () => {
     // dispatch(editTask({ id: task.id, title: data.title, badgeText, dueDate: date }))
@@ -184,12 +201,14 @@ const NegociacionProspecto = (props: NegociacionProspectoProps) => {
       ContractTimeID: contractsSelected,
       Quantity: quantity,
       FinalDate: date ? new Date(date) : new Date(),
-      CreatedBy: Number(valor.sellerId),
-      ProductID: productsSelected,
+      CreatedBy: userMagynet,
+      ProductID: 28,
       SellerId: SellersSelected,
       SupportSellerId: null,
       CustomerServiceId: custServSelected,
-      ResponsibleID: valor.sellerId
+      ResponsibleID: userMagynet,
+      UpdatedBy: userMagynet
+
     })
       .then(() => {
 
