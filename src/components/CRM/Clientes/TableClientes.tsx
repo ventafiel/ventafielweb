@@ -78,6 +78,7 @@ import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
 import NewAppDialog from '@/components/CRM/AppModule/DialogCreation/AppDialogCreation'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import type { NegotiationClient } from '@/types/apps/CRM/Negotiations/NegotiationsTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -189,6 +190,14 @@ const TableCRM = () => {
   const [total, setTotal] = useState(0);
   const [rows, setRows] = useState(10);
   const [page, setPage] = useState(1);
+
+  const [negociaciones, setNegociaciones] = useState<NegotiationClient>({
+    ClienteId: '',
+    contactCode: '',
+    contactName: '',
+    ClienteName: '',
+    clientCode: ''
+  })
 
   useEffect(() => {
     if (!openClientCreation) {
@@ -353,6 +362,16 @@ const TableCRM = () => {
                 className: 'flex items-center gap-2 text-textSecondary',
                 onClick: async () => {
                   CreateNegotation(row.original)
+                  setNegociaciones({
+                        ClienteId: String(row.original.empresaId) || '',
+                        ClienteName: row.original.name || '',
+                        contactCode: row.original.correoVendedor || '',
+                        contactName: row.original.salesPersonName || '',
+                        salesPersonName: row.original.salesPersonName || '',
+                        customerService: row.original.customerService || '',
+                        clientCode: row.original.clientCode || '',
+                        salesPersonCode: row.original.salesPersonCode || ''
+                      });
                 }
                 }
               },
@@ -623,7 +642,7 @@ const TableCRM = () => {
       <DialogCrearNegociacion 
         open={openCrearNegociacion} 
         onClose={() => setOpenCrearNegociacion(false)} 
-        clientData={dataDetails} 
+        prospect={negociaciones} 
       />
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
       {/* <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} /> */}
