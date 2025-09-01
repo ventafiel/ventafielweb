@@ -51,3 +51,14 @@ export type NegotiationProspect = {
   contactName: string
   
 }
+
+export type NegotiationClient = {
+  ClienteId: string
+  ClienteName: string
+  contactCode: string
+  contactName: string
+  salesPersonName?: string
+  customerService?: string
+  clientCode?: string
+  salesPersonCode?: string
+}
