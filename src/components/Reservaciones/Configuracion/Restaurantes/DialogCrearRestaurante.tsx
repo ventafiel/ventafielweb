@@ -488,14 +488,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               value={formData.Descripcion}
               onChange={e => setFormData({ ...formData, Descripcion: e.target.value })}
             />
-            <CustomTextField
+            {/*<CustomTextField
               label={'Cantidad de Sillas'}
               variant='outlined'
               fullWidth
               type='number'
               value={formData.Cantidad}
               onChange={e => setFormData({ ...formData, Cantidad: Number(e.target.value) })}
-            />
+            />*/}
             <CustomTextField
               label={'Capacidad de personas'}
               variant='outlined'
