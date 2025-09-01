@@ -90,7 +90,6 @@ const DialogCrearNegociacion = (props: NegociacionProspectoProps) => {
 
   // const [Data, SetData] = useState<string>();
   const [contractsSelected, setContractSelected] = useState<number>(1);
-  const [SellersSelected] = useState<string>();
   const [, setCustServForSelect] = useState<CustomerServiceSelector[]>([]);
   const [custServSelected, ] = useState<number>(0);
   const [productsForSelect, setProductsForSelect] = useState<ProductSelector[]>([]);
@@ -178,7 +177,7 @@ const DialogCrearNegociacion = (props: NegociacionProspectoProps) => {
       Quantity: quantity,
       FinalDate: date ? new Date(date) : new Date(),
       CreatedBy: 1370,
-      SellerID: SellersSelected,
+      SellerID: Number(valor.sellerId),
       ResponsibleID: Number(valor.sellerId),
       UpdatedBy: 1370
 
