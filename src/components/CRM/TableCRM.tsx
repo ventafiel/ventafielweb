@@ -161,7 +161,9 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
     prospectId: '',
     contactCode: '',
     contactName: '',
-    prospectName: ''
+    prospectName: '',
+    customServiceCode: '',
+    sellerId: 0
   })
 
   const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
@@ -485,7 +487,9 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
                         prospectId: String(row.original.contactCode),
                         prospectName: row.original.companyName || '',
                         contactCode: row.original.contactCode || '',
-                        contactName: row.original.fullName || ''
+                        contactName: row.original.fullName || '',
+                        customServiceCode: row.original.supportSellerId || '',
+                        sellerId: row.original.sellerId || 0
                       });
                     }
                   }
@@ -624,7 +628,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
-      
+
       columnHelper.accessor('appStatus', {
         header: "Apps", //TraduccionPages(params).AppModule.Tabla.Encabezados[3],
         cell: ({ row }) => (
@@ -815,7 +819,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </div>
         )
       }),
-      
+
       columnHelper.accessor('sellerName', {
         header: 'Vendedor',
         cell: ({ row }) => (
