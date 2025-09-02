@@ -400,10 +400,6 @@ function AddProductos() {
         return showAlert('error', 'Por favor seleccione una categoría');
       }
 
-      if (!value?.code) {
-        return showAlert('error', 'Por favor digite el código de barra del producto');
-      }
-
       if (imageFiles.length === 0) {
         return showAlert('error', 'Por favor seleccione una imagen');
       }
