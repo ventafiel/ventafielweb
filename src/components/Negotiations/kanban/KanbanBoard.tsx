@@ -103,7 +103,7 @@ const KanbanBoard = () => {
   // }, [columns])
 
   useEffect(() => {
-    
+
     if ((negotiationsToTasks?.length ?? 0) > 0) {
 
       fn_setKanbanData();
@@ -116,7 +116,7 @@ const KanbanBoard = () => {
 
   useEffect(() => {
     setKanbanToInitialState();
-    
+
     const negotiation = negotiationList
     let negotiationFiltered = negotiation
 
@@ -164,8 +164,8 @@ const KanbanBoard = () => {
   useEffect(() => {
   setNewKanbanData(negotiationListFiltered);
 
-  
-  
+
+
   }, [negotiationListFiltered])
 
   const setNewKanbanData = (negotiationFiltered: NegotiationType[]) => {
@@ -362,7 +362,7 @@ const KanbanBoard = () => {
       setWhatsTheFormFor("edit")
   }
 
- 
+
 
 const setKanbanToInitialState = () => {
     setColumns(kanbanStore.columns);
@@ -384,9 +384,11 @@ const setKanbanToInitialState = () => {
 
           <br />
 
-          <div className='flex items-start gap-6'>
-            <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6'>
-              {columns.map(column => (
+          <div className='flex items-start gap-6 overflow-x-auto w-full'>
+            {/* Horizontal scroller wrapper */}
+            {/* <div className='overflow-x-auto w-full'> */}
+              <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6 min-w-max'>
+                {columns.map(column => (
                 <SimpleKanbanList
                   key={column.id}
                   dispatch={dispatch}
@@ -405,6 +407,7 @@ const setKanbanToInitialState = () => {
                   }
                 />
               ))}
+              {/* </div> */}
             </div>
             <NewColumn addNewColumn={addNewColumn} />
             {/*currentTask &&*/ drawerOpen && (
