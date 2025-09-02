@@ -37,8 +37,6 @@ export const IsReadNotification = async params => {
 
 
 export const NotificationFirebaseApps = async params => {
-  console.log('params test: ', params);
-
   try {
     const response = await fetch(`${notificacionesApi}/notifications/send-massive`, {
       method: 'POST',
@@ -50,7 +48,7 @@ export const NotificationFirebaseApps = async params => {
 
     return response.json();
   } catch (error) {
-    console.log('error en notificaciones: ', error);
+   
     throw new Error(error);
   }
 };
