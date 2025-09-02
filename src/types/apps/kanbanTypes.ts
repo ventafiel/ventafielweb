@@ -10,6 +10,7 @@ export type TaskType = {
   image?: string
   dueDate?: Date
   phaseId?: number
+  appStatus?: number
 }
 
 export type ColumnType = {
@@ -97,5 +98,5 @@ export type NegotiationType = {
   "december": null,
   "total": null,
   "navSalesPerson": boolean
-
+  "appStatusProspect": number
 }

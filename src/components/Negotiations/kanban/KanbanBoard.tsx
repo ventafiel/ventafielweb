@@ -231,7 +231,8 @@ const KanbanBoard = () => {
 
         ],
         dueDate: new Date(negotiation.finalDate),
-        phaseId: negotiation.phaseId
+        phaseId: negotiation.phaseId,
+        appStatus: negotiation.appStatusProspect,
       }
 
       // setNegotiationsToTasks(prevState => [...(prevState ?? []), NewTask])
