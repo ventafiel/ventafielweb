@@ -34,7 +34,7 @@ export const db: KanbanType = {
     },
     {
       id: 5,
-      title: 'En el cliente',
+      title: 'Cliente',
       taskIds: [],
       color: 'info',
       icon: 'tabler-user-cog'
