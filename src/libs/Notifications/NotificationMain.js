@@ -1,6 +1,6 @@
 'use client'
 
-import { EmpresaApI } from '../ApiConfi'
+import { EmpresaApI, notificacionesApi } from '../ApiConfi'
 
 export const NotificationList = async params => {
   try {
@@ -33,3 +33,24 @@ export const IsReadNotification = async params => {
     throw new Error(error)
   }
 }
+
+
+
+export const NotificationFirebaseApps = async params => {
+  console.log('params test: ', params);
+
+  try {
+    const response = await fetch(`${notificacionesApi}/notifications/send-massive`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    });
+
+    return response.json();
+  } catch (error) {
+    console.log('error en notificaciones: ', error);
+    throw new Error(error);
+  }
+};
