@@ -91,3 +91,6 @@ export const MagyNetApi = 'https://apicloud.magycorp.com:48028/api'
 export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
 
 export const evento = 'https://eventos.api.tennosbusiness.com/api'
+
+export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
+

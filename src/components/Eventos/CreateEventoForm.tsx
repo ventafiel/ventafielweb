@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation';
 import UploadIcon from '@mui/icons-material/CloudUpload';
 import CloseIcon from '@mui/icons-material/Close';
 import { CreateEvento } from '@/libs/EventoApi/eventoApiRequest';
+import { NotificationFirebaseApps } from '@/libs/Notifications/NotificationMain';
 
 interface CreateReferidoFormProps {
   onSubmit?: (data: any) => void;
@@ -179,6 +180,28 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
       const response = await CreateEvento(eventoData);
 
       if (response) {
+
+
+        const userInfo = localStorage.getItem('Userinfo');
+        const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {};
+
+        
+        const notificationData = {
+          empresaId: parsedUserInfo.empresaId,
+          title: `Nuevo Evento o Curso ${form.Titulo}`,
+          body: `Se ha creado un nuevo evento o curso: ${form.Titulo}. ¡No te lo pierdas!`,
+          imageUrl: imagenBase64 ? `data:image/jpeg;base64,${imagenBase64}` : ''
+        };
+
+        
+        try {
+          await NotificationFirebaseApps(notificationData);
+        } catch (notificationError) {
+          console.error('Error al enviar notificación:', notificationError);
+
+          
+        }
+
 
         handleOnSubmit(form);
         router.push('/es/eventos');
