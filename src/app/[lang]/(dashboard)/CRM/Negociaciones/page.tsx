@@ -1,29 +1,11 @@
-'use client'
 
-// Third-party Imports
-import classnames from 'classnames'
+import Navigation from '@/components/CRM/Negociaciones/Navigation'
+import React from 'react'
 
-// Component Imports
-import KanbanBoard from '@/components/Negotiations/kanban/KanbanBoard'
-
-// Util Imports
-import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
-
-// Styles Imports
-import styles from '@/components/Negotiations/kanban/styles.module.css'
-
-const KanbanPage = () => {
+const page = () => {
   return (
-    <div
-      className={classnames(
-        commonLayoutClasses.contentHeightFixed,
-        styles.scroll,
-        'is-full overflow-auto pis-2 -mis-2'
-      )}
-    >
-      <KanbanBoard />
-    </div>
+    <Navigation />
   )
 }
 
-export default KanbanPage
+export default page
