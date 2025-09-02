@@ -907,7 +907,7 @@
         "Pedidosrealizados": "Pedidos realizados en tus tiendas",
         "Nombre": "Nombre",
         "SKU": "SKU",
-        "Code": "Codigo de Barra",
+        "Code": "Codigo de Barra(Opcional)",
         "Descripcion": "Descripcion(Opcional)",
         "Precios": "Precios",
         "ProductsDetails": "Detalles del producto",
