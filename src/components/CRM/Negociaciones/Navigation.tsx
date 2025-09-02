@@ -1,0 +1,36 @@
+'use client'
+
+// React Imports
+import type { ReactElement } from 'react'
+
+// Next Imports
+import dynamic from 'next/dynamic'
+
+// Type Imports
+
+// Component Imports
+import UserRight from './ButtonNavigation'
+
+
+const Negotiation = dynamic(() => import('@/components/CRM/Negociaciones/Negociaciones'))
+
+const Supervision = dynamic(() => import('@/components/CRM/Negociaciones/Supervision'))
+
+
+// Vars
+const tabContentList = (): { [key: string]: ReactElement } => ({
+  negociacion: <Negotiation />,
+  supervision: <Supervision />
+})
+
+const UserViewTab = () => {
+  // Vars
+
+  return (
+    <div>
+      <UserRight tabContentList={tabContentList()} />
+    </div>
+  )
+}
+
+export default UserViewTab

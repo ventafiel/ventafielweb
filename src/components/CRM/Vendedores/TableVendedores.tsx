@@ -364,7 +364,7 @@ const TableVendedores = () => {
     } else if (estado === 'INA') {
       filtrados = filtrados.filter(item => item.status === 'INA');
     }
- 
+
 
     setFilterData(filtrados);
   }, [supervisorId, data, estado]);
