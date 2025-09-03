@@ -51,6 +51,7 @@ import DialogDeliveryAsing from './DialogDeliveryAsing'
 import { ACTION_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../PermisosAcciones'
 import AccionPermisoWrapper from '../AccionPermisoWrapper'
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -180,8 +181,29 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       cancelButtonText: 'Cancelar',
       confirmButtonText: 'Sí, cambiar',
       preConfirm: () => {
-        return UpdateStatusOrden(params).then(x => {
+        return UpdateStatusOrden(params).then(async (x) => {
           if (x) {
+            // Enviar notificación al usuario sobre el cambio de estado
+            try {
+              const notificationData = {
+                empresaId: valor.empresaId,
+                 usuarioId: 1323,
+                title: `Orden #${values[0]} - ${Descripcion}`,
+                body: `El estado de la orden #${values[0]} ha cambiado a: ${Descripcion}`,
+                imageUrl: ''
+              };
+
+              await NotificationSendUser(notificationData);
+            } catch (notificationError) {
+              
+            
+            // No bloqueamos el flujo principal si falla la notificación
+            sweealert.fire({
+              text: 'Error al enviar notificación',
+              icon: 'error'
+            });
+            }
+
             sweealert.fire({
               text: 'Status actualizado correctamente',
               icon: 'success',
@@ -253,9 +275,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setdatosparams(params)
   }
 
-  const handleClick = (status: number, description: string) => {
+  /*const handleClick = (status: number, description: string) => {
     handlerClickEvent(orders.map(x => x.ID), status, description)
-  };
+  };*/
 
   const handleClickEvent = (event: any) => {
     setAnchorEl(event.currentTarget);
@@ -639,9 +661,36 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   >
                     <AccionPermisoWrapper accionId={ACTION_IDS.PREPARANDO}>
                       <MenuItem
-                        onClick={() => {
+                        onClick={async () => {
                           if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
-                            handleClick(16, 'Listo para Recoger');
+                            const result = await UpdateStatusOrden({
+                              Empresaid: valor.empresaId,
+                              StatusId: 16,
+                              usuarioID: valor.usuarioid,
+                              Descripcion: 'Listo para Recoger',
+                              orders: orders.map(x => x.ID)
+                            });
+
+                            if (result) {
+                              // Enviar notificación para cada orden
+                              try {
+                                for (const order of orders) {
+                                  const notificationData = {
+                                    empresaId: valor.empresaId,
+                                    usuarioId: 1323,
+                                    title: `Orden #${order.ID} - Listo para Recoger`,
+                                    body: `El estado de la orden #${order.ID} ha cambiado a: Listo para Recoger`,
+                                    imageUrl: ''
+                                  };
+
+                                  await NotificationSendUser(notificationData);
+                                }
+                              } catch (notificationError) {
+                                console.error('Error al enviar notificaciones:', notificationError);
+                              }
+
+                              location.reload();
+                            }
                           } else {
                             sweealert.fire({
                               text: 'No puedes saltar estados en tus órdenes',
@@ -657,9 +706,36 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     </AccionPermisoWrapper>
                     <AccionPermisoWrapper accionId={ACTION_IDS.LISTO_PARA_ENTREGAR}>
                       <MenuItem
-                        onClick={() => {
+                        onClick={async () => {
                           if (orders[0].StatusID === 16) {
-                            handleClick(17, 'En salida para Entrega');
+                            const result = await UpdateStatusOrden({
+                              Empresaid: valor.empresaId,
+                              StatusId: 17,
+                              usuarioID: valor.usuarioid,
+                              Descripcion: 'En salida para Entrega',
+                              orders: orders.map(x => x.ID)
+                            });
+
+                            if (result) {
+                              // Enviar notificación para cada orden
+                              try {
+                                for (const order of orders) {
+                                  const notificationData = {
+                                    empresaId:valor.empresaId,
+                                    usuarioId: 1323,
+                                    title: `Orden #${order.ID} - En salida para Entrega`,
+                                    body: `El estado de la orden #${order.ID} ha cambiado a: En salida para Entrega`,
+                                    imageUrl: ''
+                                  };
+
+                                  await NotificationSendUser(notificationData);
+                                }
+                              } catch (notificationError) {
+                                console.error('Error al enviar notificaciones:', notificationError);
+                              }
+
+                              location.reload();
+                            }
                           } else {
                             sweealert.fire({
                               text: 'No puedes saltar estados en tus órdenes',
@@ -672,12 +748,39 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       >
                         <i className='tabler-truck-delivery'></i> En salida para Entrega
                       </MenuItem>
-                    </AccionPermisoWrapper>
+                   </AccionPermisoWrapper>
                     <AccionPermisoWrapper accionId={ACTION_IDS.DESPACHADO}>
                       <MenuItem
-                        onClick={() => {
+                        onClick={async () => {
                           if (orders[0].StatusID === 17) {
-                            handleClick(18, 'Despachado');
+                            const result = await UpdateStatusOrden({
+                              Empresaid: valor.empresaId,
+                              StatusId: 18,
+                              usuarioID: valor.usuarioid,
+                              Descripcion: 'Despachado',
+                              orders: orders.map(x => x.ID)
+                            });
+
+                            if (result) {
+                              // Enviar notificación para cada orden
+                              try {
+                                for (const order of orders) {
+                                  const notificationData = {
+                                    empresaId: valor.empresaId,
+                                    usuarioId: 1323,
+                                    title: `Orden #${order.ID} - Despachado`,
+                                    body: `El estado de la orden #${order.ID} ha cambiado a: Despachado`,
+                                    imageUrl: ''
+                                  };
+
+                                  await NotificationSendUser(notificationData);
+                                }
+                              } catch (notificationError) {
+                                console.error('Error al enviar notificaciones:', notificationError);
+                              }
+
+                              location.reload();
+                            }
                           } else {
                             sweealert.fire({
                               text: 'No puedes saltar estados en tus órdenes',
@@ -708,12 +811,39 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       >
                         <i className='tabler-user-check'></i> Asignacion de Delivery
                       </MenuItem>
-                    </AccionPermisoWrapper>
+                   </AccionPermisoWrapper>
                     <AccionPermisoWrapper accionId={ACTION_IDS.EN_RUTA}>
                       <MenuItem
-                        onClick={() => {
+                        onClick={async () => {
                           if (orders[0].StatusID === 19) {
-                            handleClick(20, 'En ruta');
+                            const result = await UpdateStatusOrden({
+                              Empresaid: valor.empresaId,
+                              StatusId: 20,
+                              usuarioID: valor.usuarioid,
+                              Descripcion: 'En ruta',
+                              orders: orders.map(x => x.ID)
+                            });
+
+                            if (result) {
+                              // Enviar notificación para cada orden
+                              try {
+                                for (const order of orders) {
+                                  const notificationData = {
+                                     empresaId: valor.empresaId,
+                                    usuarioId: 1323,
+                                    title: `Orden #${order.ID} - En ruta`,
+                                    body: `El estado de la orden #${order.ID} ha cambiado a: En ruta`,
+                                    imageUrl: ''
+                                  };
+
+                                  await NotificationSendUser(notificationData);
+                                }
+                              } catch (notificationError) {
+                                console.error('Error al enviar notificaciones:', notificationError);
+                              }
+
+                              location.reload();
+                            }
                           } else {
                             sweealert.fire({
                               text: 'No puedes saltar estados en tus órdenes',
@@ -727,11 +857,39 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         <i className='tabler-home-check'></i> En ruta
                       </MenuItem>
                     </AccionPermisoWrapper>
-                    <AccionPermisoWrapper accionId={ACTION_IDS.ENTREGADO}>
+                   <AccionPermisoWrapper accionId={ACTION_IDS.ENTREGADO}>
                       <MenuItem
-                        onClick={() => {
+                        onClick={async () => {
                           if (orders[0].StatusID === 20) {
-                            handleClick(21, 'Entregado');
+                            const result = await UpdateStatusOrden({
+                              Empresaid: valor.empresaId,
+                              StatusId: 21,
+                              usuarioID: valor.usuarioid,
+                              Descripcion: 'Entregado',
+                              orders: orders.map(x => x.ID)
+                            });
+
+                            if (result) {
+                              // Enviar notificación para cada orden
+                              try {
+                                for (const order of orders) {
+                                  const notificationData = {
+                                     empresaId: valor.empresaId,
+                                    usuarioId: 1323,
+                                    title: `Orden #${order.ID} - Entregado`,
+                                    body: `El estado de la orden #${order.ID} ha cambiado a: Entregado`,
+                                    imageUrl: ''
+                                  };
+
+                                  await NotificationSendUser(notificationData);
+
+                                }
+                              } catch (notificationError) {
+                                console.error('Error al enviar notificaciones:', notificationError);
+                              }
+
+                              location.reload();
+                            }
                           } else {
                             sweealert.fire({
                               text: 'No puedes saltar estados en tus órdenes',
