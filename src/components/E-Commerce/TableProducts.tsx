@@ -324,7 +324,7 @@ const TableProducts = ({ tableData, params }: Props) => {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre })}
+            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.nombre, productImages: row.original.productImages })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 <strong>{row.original.nombre}</strong>
@@ -466,11 +466,14 @@ const TableProducts = ({ tableData, params }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const getAvatar = (params: Pick<ProductosTypes2, 'imagenUrl' | 'nombre'>) => {
-    const { imagenUrl } = params
+  const getAvatar = (params: Pick<ProductosTypes2, 'imagenUrl' | 'nombre' | 'productImages'>) => {
+    const { imagenUrl, productImages } = params
 
-    if (imagenUrl) {
-      return <CustomAvatar src={imagenUrl} skin='light' size={34} variant='square' />
+    // Usar imagenUrl si existe, sino usar la primera imagen de productImages
+    const imageUrl = imagenUrl || (productImages && productImages.length > 0 ? productImages[0].imageUrl : null)
+
+    if (imageUrl) {
+      return <CustomAvatar src={imageUrl} skin='light' size={34} variant='square' />
     } else {
       return (
         <CustomAvatar skin='light' size={34} variant='square'>

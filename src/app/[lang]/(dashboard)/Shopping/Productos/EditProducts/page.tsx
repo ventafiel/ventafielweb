@@ -603,15 +603,15 @@ function EditProductos() {
       return
     }
 
-    if (data.productImages?.length == 0) {
-      setAlert({ severity: 'error', message: 'Por favor seleccione una imagen' })
+    // if (data.productImages?.length == 0) {
+    //   setAlert({ severity: 'error', message: 'Por favor seleccione una imagen' })
 
-      setTimeout(() => {
-        setAlert(null)
-      }, 10000)
+    //   setTimeout(() => {
+    //     setAlert(null)
+    //   }, 10000)
 
-      return
-    }
+    //   return
+    // }
 
     const uploadedInfos: ProductImageInfo[] = [];
 
