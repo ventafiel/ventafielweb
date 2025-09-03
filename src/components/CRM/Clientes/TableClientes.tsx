@@ -437,7 +437,20 @@ const TableCRM = () => {
           </div>
         )
       }),
-
+      columnHelper.accessor('dealsCount', {
+        header: 'Negociaciones',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3 justify-center '>
+            <div className='flex flex-col'>
+              <Grid item xs={12}>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.dealsCount}
+                </Typography>
+              </Grid>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('nombreSupervisor', {
         header: 'Supervisor',
         cell: ({ row }) => (
@@ -639,10 +652,10 @@ const TableCRM = () => {
   return (
     <div>
       <DialogClientDisable ClientData={dataDetails} OpenDisableDialog={DisableClient} CloseDisableDialog={OnCloseDisableDialog} />
-      <DialogCrearNegociacion 
-        open={openCrearNegociacion} 
-        onClose={() => setOpenCrearNegociacion(false)} 
-        prospect={negociaciones} 
+      <DialogCrearNegociacion
+        open={openCrearNegociacion}
+        onClose={() => setOpenCrearNegociacion(false)}
+        prospect={negociaciones}
       />
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
       {/* <ClientCreationForm openClientCreationModal={openClientCreation} ClientFormType={ClientCreationFormType} RowDataToEdit={dataDetails} closeClientCreationModal={(val) => setOpenClientCreation(val)} /> */}
