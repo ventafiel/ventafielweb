@@ -197,7 +197,6 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         try {
           await NotificationFirebaseApps(notificationData);
         } catch (notificationError) {
-          console.error('Error al enviar notificación:', notificationError);
 
           
         }

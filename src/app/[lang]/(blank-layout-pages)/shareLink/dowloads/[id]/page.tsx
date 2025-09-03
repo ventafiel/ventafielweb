@@ -77,7 +77,7 @@ export default function OrderIDPage({ params }: Props) {
           <CardContent>
             <Box className="flex justify-center mb-6">
               <Image
-                src="/images/Logo/1.png"
+                src="/images/LogoVentafielTechnologiesBlue.png"
                 width={200}
                 height={70}
                 alt="Logo"
