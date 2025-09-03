@@ -52,3 +52,25 @@ export const NotificationFirebaseApps = async params => {
     throw new Error(error);
   }
 };
+
+
+
+export const NotificationSendUser = async params => {
+  
+  console.log('params', params);
+
+  try {
+    const response = await fetch(`${notificacionesApi}/send-user`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    });
+
+    return response.json();
+  } catch (error) {
+    console.log('params',error);
+    throw new Error(error);
+  }
+};
