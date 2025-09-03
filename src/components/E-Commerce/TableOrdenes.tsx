@@ -195,10 +195,13 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
               await NotificationSendUser(notificationData);
             } catch (notificationError) {
-              console.error('Error al enviar notificación:', notificationError);
+              
             
             // No bloqueamos el flujo principal si falla la notificación
-            
+            sweealert.fire({
+              text: 'Error al enviar notificación',
+              icon: 'error'
+            });
             }
 
             sweealert.fire({
