@@ -253,6 +253,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
 
   useEffect(() => {
+
     setIsLoading(true);
     LoadData()
   }, [typePlanFilter, seller, update, supervisorId])
@@ -393,7 +394,6 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   }, [valor.sellerId, supervisorId])
 
   useEffect(() => {
-
 
     if (seller.length === 0) {
 
@@ -830,6 +830,18 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.sellerName}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('dealsCount', {
+        header: 'Negociaciones',
+        cell: ({ row }) => (
+          <div className='flex items-center justify-center gap-3 column-width'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {Number(row.original.dealsCount)}
               </Typography>
             </div>
           </div>

@@ -30,6 +30,7 @@ export type ClientesTableTypes = {
   customerService?: string
   clientCode?: string
   salesPersonCode?: string
+  dealsCount?: number
 }
 
 type PrincipalContact = {
