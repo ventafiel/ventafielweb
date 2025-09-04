@@ -28,6 +28,7 @@ import type {
 
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { InsertProducts, GetProductsSizes, GetProductsColors } from '@/libs/ShoppingApi/ProductosRequest'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 import { useParams, useRouter } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -115,6 +116,7 @@ function AddProductos() {
   const [openStockDialog, setOpenStockDialog] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<productConfg | null>(null);
   const [stockSucursal, setStockSucursal] = useState([0, 0, 0]);
+  const [sucursales, setSucursales] = useState<any[]>([]);
 
   const theme = useTheme();
 
@@ -274,6 +276,35 @@ function AddProductos() {
 
   }, [value.productConfg, value?.productConfgFood, VariantCategory])
 
+  useEffect(() => {
+    if (openStockDialog) {
+      const loadSucursales = async () => {
+        try {
+          const params = {
+            rnc: valor.rnc,
+            status: 'ACT'
+          };
+
+          const response = await GetSucursales(params);
+          
+          if (Array.isArray(response) && response.length > 0) {
+            setSucursales(response);
+            setStockSucursal(new Array(response.length).fill(0));
+          } else {
+            setSucursales([]);
+            setStockSucursal([0]);
+          }
+        } catch (error) {
+          console.error('Error loading sucursales:', error);
+          setSucursales([]);
+          setStockSucursal([0]);
+        }
+      };
+      
+      loadSucursales();
+    }
+  }, [openStockDialog, valor.rnc]);
+
   // useEffect(() => {
 
   // }, [value?.productConfg])
@@ -316,8 +347,13 @@ function AddProductos() {
             variant="text"
             size="small"
             onClick={() => {
-              setSelectedVariant(params.row);
-              setStockSucursal([params.row.quantity || 0, 0, 0]);
+              setSelectedVariant(params.row)
+
+              const initialStock = sucursales.length > 0 
+                ? new Array(sucursales.length).fill(0)
+                : [params.row.quantity || 0];
+
+              setStockSucursal(initialStock);
               setOpenStockDialog(true);
             }}
             startIcon={<Inventory2OutlinedIcon sx={{ color: theme.palette.primary.main, mr: 0.5 }} />}
@@ -1121,13 +1157,13 @@ function AddProductos() {
               </Box>
             )}
             <Box display="flex" flexDirection="column" gap={4} minWidth={350}>
-              {[0, 1, 2].map(idx => (
+              {sucursales.map((sucursal, idx) => (
                 <Box key={idx} display="flex" alignItems="center" justifyContent="space-between" gap={3}>
-                  <Typography sx={{ fontSize: 16, minWidth: 90, color: theme.palette.text.primary }}>{`Sucursal ${idx + 1}`}</Typography>
+                  <Typography sx={{ fontSize: 16, minWidth: 90, color: theme.palette.text.primary }}>{sucursal.nombre || `Sucursal ${idx + 1}`}</Typography>
                   <TextField
                     label="Cantidad"
                     type="number"
-                    value={stockSucursal[idx]}
+                    value={stockSucursal[idx] || 0}
                     onChange={e => {
                       const val = Number(e.target.value);
                       const newArr = [...stockSucursal];
