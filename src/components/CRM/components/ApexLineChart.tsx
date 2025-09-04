@@ -70,7 +70,7 @@ const ApexLineChart = ({ series }: { series: Array<{ data: number[] }> }) => {
     return (
         <Card>
             <CardHeader
-                title='Balance'
+                title=''
                 subheader=''
                 sx={{
                     flexDirection: ['column', 'row'],
