@@ -43,6 +43,12 @@ export type ProductImageInfo = {
   empresaid: number
 }
 
+export type SucursalStock = {
+  empresaid: number
+  nombre: string
+  cantidad: number
+}
+
 export type productConfg = {
   config_id?: number
   product_id?: number
@@ -50,6 +56,7 @@ export type productConfg = {
   color?: string
   size?: string
   quantity?: number
+  sucursalesStock?: SucursalStock[]
 }
 
 export type productConfgFood = {
@@ -59,6 +66,7 @@ export type productConfgFood = {
   productOption?: string
   quantity?: number
   priceAdded?: number
+  sucursalesStock?: SucursalStock[]
 }
 
 export type ProductSizes = {
