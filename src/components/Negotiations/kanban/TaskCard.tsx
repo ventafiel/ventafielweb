@@ -71,6 +71,7 @@ const TaskCard = (props: TaskCardProps) => {
   const params = useParams();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [type, setType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
 
   // Handle menu click
   const handleClick = (e: any) => {
@@ -121,7 +122,7 @@ const TaskCard = (props: TaskCardProps) => {
 
   return (
     <>
-      <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} dealId={task.id} />
+      <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} dealId={task.id} type={type} />
       <NewTaskDialog
         open={handleNewTask}
         onClose={() => { setHandleNewTask(false) }}
@@ -161,7 +162,8 @@ const TaskCard = (props: TaskCardProps) => {
               {/* <MenuItem onClick={handleClose}>Duplicate Task</MenuItem>
               <MenuItem onClick={handleClose}>Copy Task Link</MenuItem> */}
               <MenuItem onClick={() => { handleTaskClick() }}>Editar Negociación</MenuItem>
-              <MenuItem onClick={() => { setHandleNewInteraction(true) }}>Nueva Iteraccion</MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>Nueva Iteraccion de llamada</MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('VISITA'); }}>Nueva Iteraccion de visita</MenuItem>
               <MenuItem onClick={() => { setHandleNewTask(true) }}>Nueva Tarea</MenuItem>
               <MenuItem
                 onClick={() => {
@@ -177,7 +179,7 @@ const TaskCard = (props: TaskCardProps) => {
           <Typography color='text.primary' fontWeight={700} className='max-is-[100%] break-words'>
             {task.title}
           </Typography>
-          <br/>
+          <br />
           {/* <Typography color='text.primary' className='max-is-[100%] break-words' fontSize={12}>
             {task.description}
           </Typography> */}
@@ -193,201 +195,201 @@ const TaskCard = (props: TaskCardProps) => {
 
           )}
           <div className='flex items-center gap-3' style={{ width: 200 }}>
-                      <div className='flex flex-col m2'>
-                        {
-                          task.appStatus === 5 &&
-                          (
-                            <>
+            <div className='flex flex-col m2'>
+              {
+                task.appStatus === 5 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[1]} style={{ color: 'grey' }} variant='tonal' />
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[1]} style={{ color: 'grey' }} variant='tonal' />
 
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 0 &&
-                          (
-                            <>
+                  </>
+                )
+              }
+              {
+                task.appStatus === 0 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[2]} color='info' variant='tonal' />
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[2]} color='info' variant='tonal' />
 
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 1 &&
-                          (
-                            <>
+                  </>
+                )
+              }
+              {
+                task.appStatus === 1 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[3]} color='warning' variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 2 &&
-                          (
-                            <>
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[3]} color='warning' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 2 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[4]} color='success' variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 3 &&
-                          (
-                            <>
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[4]} color='success' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 3 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[5]} color='primary' variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 4 &&
-                          (
-                            <>
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[5]} color='primary' variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 4 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
 
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[10]} style={{
-                                backgroundColor: "#2196F3",
-                                color: "white"
-                              }} variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 6 &&
-                          (
-                            <>
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[10]} style={{
+                      backgroundColor: "#2196F3",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 6 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
 
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[6]} style={{
-                                backgroundColor: "#4CAF50",
-                                color: "white"
-                              }} variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 7 &&
-                          (
-                            <>
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[6]} style={{
+                      backgroundColor: "#4CAF50",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 7 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
 
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[7]} style={{
-                                backgroundColor: "#FF9800",
-                                color: "white"
-                              }} variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 8 &&
-                          (
-                            <>
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[7]} style={{
+                      backgroundColor: "#FF9800",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 8 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
 
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[8]} style={{
-                                backgroundColor: "#9C27B0",
-                                color: "white"
-                              }} variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 9 &&
-                          (
-                            <>
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[8]} style={{
+                      backgroundColor: "#9C27B0",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 9 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
 
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[9]} style={{
-                                backgroundColor: "#E91E63",
-                                color: "white"
-                              }} variant='tonal' />
-                            </>
-                          )
-                        }
-                        {
-                          task.appStatus === 10 &&
-                          (
-                            <>
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[9]} style={{
+                      backgroundColor: "#E91E63",
+                      color: "white"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
+              {
+                task.appStatus === 10 &&
+                (
+                  <>
 
-                              <Chip sx={{
-                                height: 'auto',
-                                '& .MuiChip-label': {
-                                  display: 'block',
-                                  whiteSpace: 'normal',
+                    <Chip sx={{
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        display: 'block',
+                        whiteSpace: 'normal',
 
-                                },
-                              }} label={TraduccionPages(params).AppModule.Status_list[11]} style={{
-                                backgroundColor: "#ffe043",
-                                color: "black"
-                              }} variant='tonal' />
-                            </>
-                          )
-                        }
+                      },
+                    }} label={TraduccionPages(params).AppModule.Status_list[11]} style={{
+                      backgroundColor: "#ffe043",
+                      color: "black"
+                    }} variant='tonal' />
+                  </>
+                )
+              }
 
-                      </div>
-                    </div>
+            </div>
+          </div>
 
           {(task.attachments !== undefined && task.attachments >= 0) ||
             (task.comments !== undefined && task.comments >= 0) ||

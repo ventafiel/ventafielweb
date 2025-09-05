@@ -13,10 +13,10 @@ import { useAtomValue } from 'jotai'
 import { negotiationsAtom } from '@/atoms/negotiationsAtom'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 
-interface InteractionType {
+/*interface InteractionType {
     InteractionTemplateCode: string;
     InteractionTemplateDescription: string;
-}
+}*/
 
 interface ContactProspect {
     FullName: string;
@@ -27,9 +27,10 @@ type Prop = {
     open: boolean
     onClose: () => void
     dealId: number
+    type: 'LLAMADA' | 'VISITA'
 }
 
-const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
+const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
     const negotiations = useAtomValue(negotiationsAtom)
 
     const currentNegotiation = negotiations.find(n => n.dealsId === dealId)
@@ -43,7 +44,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
         descripcion: ''
     })
 
-    const [interactionTypes, setInteractionTypes] = useState<InteractionType[]>([])
+    //const [interactionTypes, setInteractionTypes] = useState<InteractionType[]>([])
     const [contacts, setContacts] = useState<ContactProspect[]>([])
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -66,10 +67,8 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
     const fetchData = async () => {
         const token = await getToken()
 
-        const fetchInteractionTypes = async () => {
+        /*const fetchInteractionTypes = async () => {
             try {
-                //const token = await getToken()
-
                 const response = await fetch('https://apicloud.magycorp.com:48028/api/interactions/getInteractionCode?criteria.companyId=TB&criteria.page=1&criteria.limit=999&currentUserId=1369&CompanySelected=TB', {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -78,18 +77,16 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
 
                 const data = await response.json()
 
-                setInteractionTypes((data.Items as InteractionType[]).filter(i => String(i.InteractionTemplateCode).includes("LLAMADA") /*|| String(i.InteractionTemplateDescription).includes("VISITA")*/))
+                setInteractionTypes((data.Items as InteractionType[]).filter(i => String(i.InteractionTemplateCode).includes(type)))
             } catch (error) {
                 console.error('Error fetching interaction types:', error)
             }
-        }
+        }*/
 
         const fetchContacts = async () => {
             if (!currentNegotiation) return
 
             try {
-                // const token = await getToken()
-
                 const response = await fetch(`https://apicloud.magycorp.com:48028/api/contacts/GetContactByProspect?contactCode=${currentNegotiation.contactDocument}&companyCode=TB`, {
                     method: 'GET',
                     headers: {
@@ -106,7 +103,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
             }
         }
 
-        fetchInteractionTypes()
+        //fetchInteractionTypes()
         fetchContacts()
     }
 
@@ -132,7 +129,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
                 Date: currentDate,
                 Description: data.descripcion.replace(/<p>/g, '').replace(/<\/p>/g, ''),
                 InitiatedBy: data.iniciadaPor,
-                InteractionTemplate: data.tipoInteraccion,
+                InteractionTemplate: type === 'LLAMADA' ? 'LLAMADA' : 'VISITA',
                 Subject: data.objetivo,
                 UserName: 'Ventafiel web',
                 Time: currentDate,
@@ -201,7 +198,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
                     sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
                 >
                     <Typography variant='h3' component='span'>
-                        New Interaction
+                        Nueva interacción de {type === 'LLAMADA' ? 'llamada' : 'visita'}
                     </Typography>
 
                     <DialogCloseButton
@@ -216,7 +213,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
                 <DialogContent>
                     <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-10'>
                         <Grid container spacing={6}>
-                            <Grid item xs={12} sm={6} md={6} lg={6}>
+                            {/*<Grid item xs={12} sm={6} md={6} lg={6}>
                                 <FormControl fullWidth required>
                                     <InputLabel>Tipo de interacción</InputLabel>
                                     <Select
@@ -231,7 +228,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
                                         ))}
                                     </Select>
                                 </FormControl>
-                            </Grid>
+                            </Grid>*/}
 
                             <Grid item xs={12} sm={6} md={6} lg={6}>
                                 <FormControl fullWidth required>
@@ -284,7 +281,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
 
                             <Grid item xs={12}>
                                 <CustomTextField
-                                    label="Objetivo"
+                                    label={`Objetivo de la ${type === 'LLAMADA' ? 'llamada' : 'visita'}`}
                                     fullWidth
                                     required
                                     value={data.objetivo}
@@ -294,7 +291,7 @@ const NewInteractionDialog = ({ open, onClose, dealId }: Prop) => {
 
                             <Grid item xs={12}>
                                 <CustomTextField
-                                    label="Descripción de la interacción"
+                                    label="Conclusión"
                                     fullWidth
                                     multiline
                                     rows={4}

@@ -59,6 +59,8 @@ import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import SupervisionDetailByMonth from './SupervisionDetailByMonth'
+import CustomSelectVendedores from '../CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -158,8 +160,17 @@ const SupervisionTable = () => {
     const [loading, setLoading] = useState(true)
     const [UserID, setUserID] = useState<number>(0)
 
+    const [openDetails, setOpenDetails] = useState<boolean>(false)
+    const [selectedMonth, setSelectedMonth] = useState<number>(0)
+    const [selectedDetail, setSelectedDetail] = useState<string>('')
+
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+
+    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
+
+
     useEffect(() => {
-        GetUserIDBySeller().then(userId => {
+        GetUserIDBySeller(valor.sellerId).then(userId => {
             setUserID(userId)
         })
     }, [])
@@ -176,7 +187,7 @@ const SupervisionTable = () => {
             const token = await getToken()
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisor?CompanyId=TB&year=2025&month=0&deparmentId=0&SalesCode=0&currentUserId=${UserID}&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisor?CompanyId=TB&year=2025&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -219,7 +230,17 @@ const SupervisionTable = () => {
 
     useEffect(() => {
         fetchSupervisionData()
-    }, [])
+    }, [selectedSellerId])
+
+    const handleSupervisionDetail = (month: number, detail: string) => {
+        setSelectedMonth(month)
+        setSelectedDetail(detail)
+        setOpenDetails(true)
+    }
+
+    const handleSellerSelected = (selectedSellerId: string) => {
+        setSelectedSellerId(selectedSellerId);
+    }
 
     const columns = useMemo<ColumnDef<SupervisionDataType, any>[]>(
         () => [
@@ -254,7 +275,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('enero', {
                 header: 'Enero',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(1, row.original.titulo)}>
                         {row.original.enero || '-'}
                     </Typography>
                 )
@@ -262,7 +283,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('febrero', {
                 header: 'Febrero',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(2, row.original.titulo)}>
                         {row.original.febrero || '-'}
                     </Typography>
                 )
@@ -270,7 +291,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('marzo', {
                 header: 'Marzo',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(3, row.original.titulo)}>
                         {row.original.marzo || '-'}
                     </Typography>
                 )
@@ -278,7 +299,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('abril', {
                 header: 'Abril',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(4, row.original.titulo)}>
                         {row.original.abril || '-'}
                     </Typography>
                 )
@@ -286,7 +307,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('mayo', {
                 header: 'Mayo',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(5, row.original.titulo)}>
                         {row.original.mayo || '-'}
                     </Typography>
                 )
@@ -294,7 +315,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('junio', {
                 header: 'Junio',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(6, row.original.titulo)}>
                         {row.original.junio || '-'}
                     </Typography>
                 )
@@ -302,7 +323,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('julio', {
                 header: 'Julio',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(7, row.original.titulo)}>
                         {row.original.julio || '-'}
                     </Typography>
                 )
@@ -310,7 +331,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('agosto', {
                 header: 'Agosto',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(8, row.original.titulo)}>
                         {row.original.agosto || '-'}
                     </Typography>
                 )
@@ -318,7 +339,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('septiembre', {
                 header: 'Septiembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(1, row.original.titulo)}>
                         {row.original.septiembre || '-'}
                     </Typography>
                 )
@@ -326,7 +347,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('octubre', {
                 header: 'Octubre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(10, row.original.titulo)}>
                         {row.original.octubre || '-'}
                     </Typography>
                 )
@@ -334,7 +355,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('noviembre', {
                 header: 'Noviembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(11, row.original.titulo)}>
                         {row.original.noviembre || '-'}
                     </Typography>
                 )
@@ -342,7 +363,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('diciembre', {
                 header: 'Diciembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(12, row.original.titulo)}>
                         {row.original.diciembre || '-'}
                     </Typography>
                 )
@@ -389,6 +410,12 @@ const SupervisionTable = () => {
 
     return (
         <div>
+            <SupervisionDetailByMonth
+                open={openDetails}
+                onClose={() => setOpenDetails(false)}
+                month={selectedMonth}
+                detail={selectedDetail}
+            />
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
@@ -400,6 +427,7 @@ const SupervisionTable = () => {
                                 className='is-[180px]'
                                 disabled={loading}
                             />
+                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
