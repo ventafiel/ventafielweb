@@ -198,7 +198,6 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
       const formData = new FormData()
 
       formData.append('image', file)
-      
 
       return imagen
     } catch (error) {
@@ -238,7 +237,11 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         TypePlan: TypePlan == "" ? "Plan Avanzado USD 10,000" : TypePlan,
         daily_transactions: data.daily_transactions,
         SucursalesAmount: data.SucursalesAmount,
-        imageUrl: imageUrl 
+        imageUrl: imageUrl,
+        usuarioid: valor.usuarioid,
+        usuarioNombre: valor.empresaName,
+        usuarioCorreo: valor.correo,
+        usuarioFoto: valor.imageURL
       }
 
       await handlerUpdateOrInsert(params)
@@ -270,7 +273,6 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
   }
 
   const OnblurEmail = (email: string) => {
-    //console.log(email)
     if (email) { }
   }
 

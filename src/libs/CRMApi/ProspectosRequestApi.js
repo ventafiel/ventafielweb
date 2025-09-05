@@ -74,7 +74,11 @@ export const InsertProspecto = async params => {
     TypePlan: params.TypePlan,
     salesPersonName: params.salesPersonName,
     daily_transactions: params.daily_transactions,
-    SucursalesAmount: params.SucursalesAmount
+    SucursalesAmount: params.SucursalesAmount,
+    usuarioid: params.usuarioid,
+    usuarioNombre: params.usuarioNombre,
+    usuarioCorreo: params.usuarioCorreo,
+    usuarioFoto: params.usuarioFoto
   }
 
   try {
