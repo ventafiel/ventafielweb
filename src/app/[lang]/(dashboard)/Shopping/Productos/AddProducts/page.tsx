@@ -174,7 +174,7 @@ function AddProductos() {
       setProductSizes(sizes || [])
       setProductColors(colors || [])
     } catch (error) {
-      console.error('❌ Error cargando dropdown info:', error);
+      console.error('Error cargando dropdown info:', error);
     }
   }
 
@@ -581,7 +581,6 @@ function AddProductos() {
             })),
           };
 
-          console.log(`Insertando producto para sucursal ${sucursal.nombre} (ID: ${sucursal.empresaid}) con cantidad: ${sucursal.cantidad}`);
 
           const res = await InsertProducts(newParams);
           
@@ -611,7 +610,6 @@ function AddProductos() {
       }
 
     } catch (error) {
-      console.error('Error guardando producto:', error);
       showAlert('error', 'Error inesperado al guardar el producto');
     }
   };
@@ -1305,7 +1303,6 @@ function AddProductos() {
                     }))
                     .filter(s => s.cantidad > 0);
 
-                  console.log('💾 Guardando stock para variante:', selectedVariant.config_id, 'Sucursales:', sucursalesConStock);
 
                   if (Number(VariantCategory) === 1) {
 
