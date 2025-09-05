@@ -23,7 +23,7 @@ import IconButton from '@mui/material/IconButton'
 // Third-party Imports
 import type {
   ProductosTypes2, ProductSizes, ProductColors, productConfg,
-  productConfgFood, ProductImageInfo
+  productConfgFood, ProductImageInfo, SucursalStock
 } from '@/types/apps/Shopping/ProductosTypes'
 
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
@@ -114,7 +114,7 @@ function AddProductos() {
   // const [variantcantidad, setvariantcantidad] = useState(0)
 
   const [openStockDialog, setOpenStockDialog] = useState(false);
-  const [selectedVariant, setSelectedVariant] = useState<productConfg | null>(null);
+  const [selectedVariant, setSelectedVariant] = useState<productConfg | productConfgFood | null>(null);
   const [stockSucursal, setStockSucursal] = useState([0, 0, 0]);
   const [sucursales, setSucursales] = useState<any[]>([]);
 
@@ -167,11 +167,15 @@ function AddProductos() {
   }
 
   const GetDropDownsInfo = async () => {
-    const sizes = await GetProductsSizes()
-    const colors = await GetProductsColors()
+    try {
+      const sizes = await GetProductsSizes()
+      const colors = await GetProductsColors()
 
-    setProductSizes(sizes)
-    setProductColors(colors)
+      setProductSizes(sizes || [])
+      setProductColors(colors || [])
+    } catch (error) {
+      console.error('❌ Error cargando dropdown info:', error);
+    }
   }
 
   useEffect(() => {
@@ -295,7 +299,6 @@ function AddProductos() {
             setStockSucursal([0]);
           }
         } catch (error) {
-          console.error('Error loading sucursales:', error);
           setSucursales([]);
           setStockSucursal([0]);
         }
@@ -384,6 +387,27 @@ function AddProductos() {
       minWidth: 100
     },
     {
+      field: 'stock',
+      headerName: 'Stock',
+      width: 100,
+      renderCell: (params: any) => (
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<Inventory2OutlinedIcon />}
+          onClick={() => {
+            setSelectedVariant(params.row);
+
+            // loadSucursales();
+            setOpenStockDialog(true);
+          }}
+          sx={{ fontSize: '0.75rem', px: 1 }}
+        >
+          Gestionar
+        </Button>
+      ),
+    },
+    {
       field: 'actions',
       headerName: 'Actions',
       width: 150,
@@ -452,36 +476,13 @@ function AddProductos() {
 
       const descripcionTexto = descriptionValue ? getPlainTextFromEditor(descriptionValue) : '';
 
-      const newParams: ProductosTypes2 = {
-        ...params,
-        empresaid: valor.empresaId,
-        nombre: value.nombre,
-        descripcion: descripcionTexto,
-        categoryId: value.categoryId,
-        stock: value.stock,
-        sku: value.sku,
-        precio: value.precio,
-        quantity: value.quantity,
-        estadoId: value.estadoId,
-        code: value.code,
-        itbis: value.itbis,
-        variantCategory: Number(VariantCategory),
-        productConfg: value.productConfg,
-        productConfgFood: value.productConfgFood,
-        purchasePrice: value.purchasePrice,
-        imagenUrl: '',
-        productImages: [],
-      };
-
+      // Subir imágenes una vez
       const uploadedInfos: ProductImageInfo[] = [];
-
 
       for (const file of imageFiles) {
         const resp = await UploadSingleFile(file);
-
         const imageUrl = resp?.url || resp;
         const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
-
 
         uploadedInfos.push({
           id,
@@ -493,19 +494,123 @@ function AddProductos() {
       }
 
 
-      newParams.imagenUrl = uploadedInfos[0]?.imageUrl || '';
-      newParams.productImages = uploadedInfos;
+      const sucursalesConStock: Array<{empresaid: number, cantidad: number, nombre: string}> = [];
 
-      const res = await InsertProducts(newParams);
+      if (Number(VariantCategory) === 1) {
+        value.productConfg.forEach(variant => {
+          if (variant.sucursalesStock && variant.sucursalesStock.length > 0) {
+            variant.sucursalesStock.forEach((sucursalStock) => {
+              if (sucursalStock.cantidad > 0) {
 
-      if (res) {
-        showAlert('success', 'Producto guardado correctamente', 800);
+                const existingSucursal = sucursalesConStock.find(s => s.empresaid === sucursalStock.empresaid);
+                
+                if (existingSucursal) {
+
+                  existingSucursal.cantidad += sucursalStock.cantidad;
+                } else {
+
+                  sucursalesConStock.push({
+                    empresaid: sucursalStock.empresaid,
+                    cantidad: sucursalStock.cantidad,
+                    nombre: sucursalStock.nombre
+                  });
+                }
+              }
+            });
+          }
+        });
+      }
+
+
+      else if (Number(VariantCategory) === 2) {
+        value.productConfgFood.forEach(variant => {
+          if (variant.sucursalesStock && variant.sucursalesStock.length > 0) {
+            variant.sucursalesStock.forEach((sucursalStock) => {
+              if (sucursalStock.cantidad > 0) {
+                const existingSucursal = sucursalesConStock.find(s => s.empresaid === sucursalStock.empresaid);
+                
+                if (existingSucursal) {
+                  existingSucursal.cantidad += sucursalStock.cantidad;
+                } else {
+                  sucursalesConStock.push({
+                    empresaid: sucursalStock.empresaid,
+                    cantidad: sucursalStock.cantidad,
+                    nombre: sucursalStock.nombre
+                  });
+                }
+              }
+            });
+          }
+        });
+      }
+
+
+      if (sucursalesConStock.length === 0) {
+        sucursalesConStock.push({
+          empresaid: valor.empresaId,
+          cantidad: value.quantity,
+          nombre: 'Principal'
+        });
+      }
+
+      let sucessCount = 0;
+      let errorCount = 0;
+
+      for (const sucursal of sucursalesConStock) {
+        try {
+          const newParams: ProductosTypes2 = {
+            ...params,
+            empresaid: sucursal.empresaid, 
+            nombre: value.nombre,
+            descripcion: descripcionTexto,
+            categoryId: value.categoryId,
+            stock: value.stock,
+            sku: value.sku,
+            precio: value.precio,
+            quantity: sucursal.cantidad, 
+            estadoId: value.estadoId,
+            code: value.code,
+            itbis: value.itbis,
+            variantCategory: Number(VariantCategory),
+            productConfg: value.productConfg,
+            productConfgFood: value.productConfgFood,
+            purchasePrice: value.purchasePrice,
+            imagenUrl: uploadedInfos[0]?.imageUrl || '',
+            productImages: uploadedInfos.map(img => ({
+              ...img,
+              empresaid: sucursal.empresaid 
+            })),
+          };
+
+          console.log(`Insertando producto para sucursal ${sucursal.nombre} (ID: ${sucursal.empresaid}) con cantidad: ${sucursal.cantidad}`);
+
+          const res = await InsertProducts(newParams);
+          
+          if (res) {
+            sucessCount++;
+
+          } else {
+            errorCount++;
+            
+          }
+        } catch (error) {
+          errorCount++;
+        
+        }
+      }
+
+      // Mostrar resultado final
+      if (sucessCount > 0 && errorCount === 0) {
+        showAlert('success', `Producto guardado correctamente en ${sucessCount} sucursal(es)`, 800);
         setTimeout(() => {
           router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
         }, 800);
+      } else if (sucessCount > 0 && errorCount > 0) {
+        showAlert('error', `Producto guardado en ${sucessCount} sucursal(es), pero falló en ${errorCount}`, 800);
       } else {
-        showAlert('error', 'Error al guardar el producto', 800);
+        showAlert('error', 'Error al guardar el producto en todas las sucursales', 800);
       }
+
     } catch (error) {
       console.error('Error guardando producto:', error);
       showAlert('error', 'Error inesperado al guardar el producto');
@@ -1152,7 +1257,12 @@ function AddProductos() {
                   Variante:
                 </Typography>
                 <Typography component="span" sx={{ fontWeight: 700, color: theme.palette.text.primary, fontSize: 16, ml: 1 }}>
-                  {selectedVariant.size} / {selectedVariant.color}
+                  {('size' in selectedVariant && 'color' in selectedVariant) 
+                    ? `${selectedVariant.size} / ${selectedVariant.color}`
+                    : ('productOption' in selectedVariant) 
+                      ? selectedVariant.productOption
+                      : 'Variante'
+                  }
                 </Typography>
               </Box>
             )}
@@ -1185,16 +1295,46 @@ function AddProductos() {
             <Button
               onClick={() => {
                 if (selectedVariant) {
-
                   const total = stockSucursal.reduce((a, b) => a + b, 0);
 
-                  const updated = value.productConfg.map(v =>
-                    v.config_id === selectedVariant.config_id
-                      ? { ...v, quantity: total }
-                      : v
-                  );
+                  
+                  const sucursalesConStock: SucursalStock[] = sucursales
+                    .map((sucursal, idx) => ({
+                      empresaid: sucursal.empresaid,
+                      nombre: sucursal.nombre,
+                      cantidad: stockSucursal[idx] || 0
+                    }))
+                    .filter(s => s.cantidad > 0);
 
-                  setValue({ ...value, productConfg: updated });
+                  console.log('💾 Guardando stock para variante:', selectedVariant.config_id, 'Sucursales:', sucursalesConStock);
+
+                  if (Number(VariantCategory) === 1) {
+
+                    const updated = value.productConfg.map(v =>
+                      v.config_id === selectedVariant.config_id
+                        ? { 
+                            ...v, 
+                            quantity: total,
+                            sucursalesStock: sucursalesConStock
+                          }
+                        : v
+                    );
+
+                    setValue({ ...value, productConfg: updated });
+                  } else if (Number(VariantCategory) === 2) {
+                    // Variantes de comida
+                    const updated = value.productConfgFood.map(v =>
+                      v.config_id === selectedVariant.config_id
+                        ? { 
+                            ...v, 
+                            quantity: total,
+                            sucursalesStock: sucursalesConStock
+                          }
+                        : v
+                    );
+
+                    setValue({ ...value, productConfgFood: updated });
+                  }
 
                   setOpenStockDialog(false);
                 }
