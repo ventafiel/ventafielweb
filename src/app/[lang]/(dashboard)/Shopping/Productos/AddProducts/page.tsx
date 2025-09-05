@@ -476,7 +476,6 @@ function AddProductos() {
 
       const descripcionTexto = descriptionValue ? getPlainTextFromEditor(descriptionValue) : '';
 
-      // Subir imágenes una vez
       const uploadedInfos: ProductImageInfo[] = [];
 
       for (const file of imageFiles) {
