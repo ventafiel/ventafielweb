@@ -535,6 +535,65 @@ export const CrearSolicitudMercadeo = async params => {
   }
 }
 
+export const CrearSolicitudInnovacionApp = async (params) => {
+  try {
+    const response = await fetch(
+      `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=${params.currentUserId}&CompanySelected=TB`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          Descripcion: `<p>Se debe crear la aplicación de ${params.appName}</p>`,
+          Tipo: 392,
+          Responsable: 210,
+          ResponsableID: 210,
+          Status: 1,
+          Supervisor: 103,
+          Valoracion: 0,
+          Company: "TB",
+          UserCreator: 210,
+          Attachment: null,
+          DescriptionShort: `Creación de aplicación - ${params.appName}`,
+          PaymentDate: null,
+          DirectionsTI: null,
+          DirecctionID: 55,
+          DepartmentId: null
+        })
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ReasignarSolicitudInnovacion = async (params) => {
+  try {
+    const response = await fetch(
+      `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/SetResponsable?internalRequestId=${params.internalRequestId}&responsableId=210&supervisorId=210&currentUserId=247&CompanySelected=TB`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Error en la solicitud')
+    }
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const ContratoExiste = async clientCode => {
   try {
     const response = await fetch(

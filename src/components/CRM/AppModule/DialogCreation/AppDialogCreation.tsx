@@ -25,12 +25,12 @@ import TabPanel from '@mui/lab/TabPanel';
 
 //import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
-import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector , Product, AppCategory,ReservationType,ClientParams} from '@/types/apps/CRM/AppCRMTypes';
+import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector, Product, AppCategory, ReservationType, ClientParams } from '@/types/apps/CRM/AppCRMTypes';
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { /*GetAppInfoByProspect,*/ PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography, TextField } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
-import {initialFormData,ValidationErrorsAtom,ClientInformationForm,initialFormvalidationData} from '@/types/apps/CRM/AppCRMTypes';
+import { initialFormData, ValidationErrorsAtom, ClientInformationForm, initialFormvalidationData } from '@/types/apps/CRM/AppCRMTypes';
 
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
@@ -40,7 +40,7 @@ import Grid from '@mui/material/Grid';
 import TableHistoryStatusApp from './TableHistoryStatusAppCRM';
 import AppInformationForm from './AppInformationForm';
 import CustomTextField from '@/@core/components/mui/TextField'
-import {  useAtom } from 'jotai';
+import { useAtom } from 'jotai';
 import { atomWithReset, useResetAtom } from 'jotai/utils';
 import { /*moduleFromAtom,*/ ProspectContactCode } from '../Atoms';
 import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
@@ -62,7 +62,9 @@ import {
   GetEmpresaByRnc,
   CrearSolicitudMercadeo,
   CrearSolicitudContabilidad,
-  ContratoExiste
+  ContratoExiste,
+  CrearSolicitudInnovacionApp,
+  ReasignarSolicitudInnovacion
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -79,6 +81,7 @@ import Radio from '@mui/material/Radio';
 // import { FormLabel } from 'react-bootstrap';
 import Divider from '@mui/material/Divider';
 import type { ClientesInfo } from '@/types/apps/CRM/ClientesTableTypes'
+import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests';
 
 
 
@@ -138,6 +141,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const resetFormValidation = useResetAtom(initialvalidation)
   const params = useParams();
   const [searchTerm, setSearchTerm] = useState('');
+  const [userId, setUserId] = useState<number>(0);
 
   // const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
   const [prospectSelect, setProspectSelect] = useState<ProspectsSelector[]>([])
@@ -164,6 +168,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const [Category, setCategory] = React.useState<AppCategory[]>([]);
   const [Products, setProducts] = React.useState<Product[]>([]);
   const [, setReservation] = React.useState<ReservationType[]>([]);
+
+  useEffect(() => {
+    GetUserIDBySeller(valor.sellerId).then(id => setUserId(id))
+  }, [valor.sellerId])
 
   useEffect(() => {
     resetValidationErrors()
@@ -705,6 +713,18 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
       whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
+
+        if (formData.appStatus == 1) {
+          CrearSolicitudInnovacionApp({
+            appName: formData.appName,
+            currentUserId: userId
+          }).then((e) => {
+            ReasignarSolicitudInnovacion({
+              internalRequestId: Number(e.Id),
+            })
+          })
+        }
+
         Swal.fire({
           icon: 'success',
           title: TraduccionPages(params).Messages.CambioEstado.Titulo,
@@ -1024,7 +1044,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
   const ValidateForm = () => {
     const validationResult = validateForm(clientInformationForm);
-    
+
     setValidationErrors(validationResult.errors);
 
     if (!validationResult.isValid && validationResult.firstErrorTab) {
@@ -1036,7 +1056,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
   const ValidateFormApp = () => {
     const validationResult = validateFormApp(clientInformationForm);
-    
+
     setValidationErrors(validationResult.errors);
 
     if (!validationResult.isValid && validationResult.firstErrorTab) {
@@ -1345,20 +1365,20 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
                               <MenuItem value={0} >
                                 {/* Ventafiel-R */}
-                                    Restaurante
-                                </MenuItem>
-                                <MenuItem value={1} >
+                                Restaurante
+                              </MenuItem>
+                              <MenuItem value={1} >
                                 {/* Ventafiel-PS */}
-                                    Servicios Profesionales
-                                </MenuItem>
-                                <MenuItem value={2} >
+                                Servicios Profesionales
+                              </MenuItem>
+                              <MenuItem value={2} >
                                 {/* Ventafiel-ES */}
                                 Servicios Empresariales
-                                </MenuItem>
-                                <MenuItem value={3} >
+                              </MenuItem>
+                              <MenuItem value={3} >
                                 Industria
-                                </MenuItem>
-                                <MenuItem value={4} >
+                              </MenuItem>
+                              <MenuItem value={4} >
                                 Tienda
                               </MenuItem>
 
@@ -1401,7 +1421,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
               </TabPanel>}
 
-                {/* Tab Información del Cliente */}
+              {/* Tab Información del Cliente */}
               <TabPanel value="Cliente">
                 <ClientInfoTab
                   clientInformationForm={clientInformationForm}
@@ -1449,7 +1469,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 />
               </TabPanel>
 
-              
+
               <TabPanel value="Product">
                 <>
                   <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center'>
