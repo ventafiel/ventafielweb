@@ -59,6 +59,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedores from '../CustomSelectVendedores'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -144,10 +145,10 @@ const ReporteDeCierre = () => {
     const [data, setData] = useState<ReportDto[]>([])
     const [loading, setLoading] = useState(true)
     const [UserID, setUserID] = useState<number>(0)
+    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
+    const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
-
-    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
 
     const handleSellerSelected = (selectedSellerId: string) => {
         setSelectedSellerId(selectedSellerId);
@@ -170,7 +171,7 @@ const ReporteDeCierre = () => {
         const token = await getToken()
 
         const response = await fetch(
-            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=2025&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=0&ServiceRequestOption=A&currentUserId=${UserID}`,
+            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=2025&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -183,29 +184,37 @@ const ReporteDeCierre = () => {
 
         setData(data)
         setLoading(false)
-
     }
-
 
     useEffect(() => {
         fetchSupervisionData()
-    }, [selectedSellerId])
+    }, [selectedSellerId, selectedPhaseId])
 
+    const getAvatar = (params: Pick<any, 'avatar'>) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={34} />
+    }
 
     const columns = useMemo<ColumnDef<ReportDto, any>[]>(
         () => [
             columnHelper.accessor('SalesPersonName', {
                 header: 'Vendedor',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.SalesPersonName}
-                    </Typography>
+                    <div className='flex items-center gap-4'>
+                        {getAvatar({ avatar: row.original.SalesPersonPhoto })}
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.SalesPersonName}
+                            </Typography>
+                        </div>
+                    </div>
                 )
             }),
             columnHelper.accessor('January', {
                 header: 'Enero',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.January || '-'}
                     </Typography>
                 )
@@ -213,7 +222,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('February', {
                 header: 'Febrero',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.February || '-'}
                     </Typography>
                 )
@@ -221,7 +230,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('March', {
                 header: 'Marzo',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.March || '-'}
                     </Typography>
                 )
@@ -229,7 +238,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('April', {
                 header: 'Abril',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.April || '-'}
                     </Typography>
                 )
@@ -237,7 +246,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('May', {
                 header: 'Mayo',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.May || '-'}
                     </Typography>
                 )
@@ -245,7 +254,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('June', {
                 header: 'Junio',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.June || '-'}
                     </Typography>
                 )
@@ -253,7 +262,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('July', {
                 header: 'Julio',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.July || '-'}
                     </Typography>
                 )
@@ -261,7 +270,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('August', {
                 header: 'Agosto',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.August || '-'}
                     </Typography>
                 )
@@ -269,7 +278,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('September', {
                 header: 'Septiembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.September || '-'}
                     </Typography>
                 )
@@ -277,7 +286,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('October', {
                 header: 'Octubre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' >
+                    <Typography className='font-small text-center cursor-pointer' color='primary' >
                         {row.original.October || '-'}
                     </Typography>
                 )
@@ -285,7 +294,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('November', {
                 header: 'Noviembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.November || '-'}
                     </Typography>
                 )
@@ -293,7 +302,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('December', {
                 header: 'Diciembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary'>
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
                         {row.original.December || '-'}
                     </Typography>
                 )
@@ -301,7 +310,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('Total', {
                 header: 'Total',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography className='font-small text-center' color='text.primary'>
                         {row.original.Total || '-'}
                     </Typography>
                 )
@@ -352,6 +361,21 @@ const ReporteDeCierre = () => {
                                 disabled={loading}
                             />
                             <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            <CustomTextField
+                                select
+                                value={selectedPhaseId}
+                                onChange={e => setSelectedPhaseId(e.target.value)}
+                                className='is-[150px]'
+                                disabled={loading}
+                            >
+                                <MenuItem value='0'>Todas</MenuItem>
+                                <MenuItem value='1'>Nueva</MenuItem>
+                                <MenuItem value='2'>Presentación</MenuItem>
+                                <MenuItem value='3'>Cotización</MenuItem>
+                                <MenuItem value='5'>En el cliente</MenuItem>
+                                <MenuItem value='6'>Ganadas</MenuItem>
+                                <MenuItem value='8'>Perdida</MenuItem>
+                            </CustomTextField>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
