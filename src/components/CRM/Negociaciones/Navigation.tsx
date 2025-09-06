@@ -15,12 +15,14 @@ import UserRight from './ButtonNavigation'
 const Negotiation = dynamic(() => import('@/components/CRM/Negociaciones/Negociaciones'))
 
 const Supervision = dynamic(() => import('@/components/CRM/Negociaciones/Supervision'))
+const ReporteDeCierre = dynamic(() => import('@/components/CRM/Negociaciones/ReporteDeCierre'))
 
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
   negociacion: <Negotiation />,
-  supervision: <Supervision />
+  supervision: <Supervision />,
+  cierre: <ReporteDeCierre />
 })
 
 const UserViewTab = () => {
