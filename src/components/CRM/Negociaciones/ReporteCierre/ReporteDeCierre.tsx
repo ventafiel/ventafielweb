@@ -58,7 +58,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
-import CustomSelectVendedores from '../CustomSelectVendedores'
+import CustomSelectVendedores from '../../CustomSelectVendedores'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 declare module '@tanstack/table-core' {
@@ -185,6 +185,7 @@ const ReporteDeCierre = () => {
         setData(data)
         setLoading(false)
     }
+
 
     useEffect(() => {
         fetchSupervisionData()

@@ -14,8 +14,8 @@ import UserRight from './ButtonNavigation'
 
 const Negotiation = dynamic(() => import('@/components/CRM/Negociaciones/Negociaciones'))
 
-const Supervision = dynamic(() => import('@/components/CRM/Negociaciones/Supervision'))
-const ReporteDeCierre = dynamic(() => import('@/components/CRM/Negociaciones/ReporteDeCierre'))
+const Supervision = dynamic(() => import('@/components/CRM/Negociaciones/SupervisionReport/Supervision'))
+const ReporteDeCierre = dynamic(() => import('@/components/CRM/Negociaciones/ReporteCierre/ReporteDeCierre'))
 
 
 // Vars

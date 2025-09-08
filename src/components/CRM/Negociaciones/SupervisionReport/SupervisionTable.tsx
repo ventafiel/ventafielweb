@@ -60,7 +60,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import SupervisionDetailByMonth from './SupervisionDetailByMonth'
-import CustomSelectVendedores from '../CustomSelectVendedores'
+import CustomSelectVendedores from '../../CustomSelectVendedores'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
