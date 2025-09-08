@@ -51,6 +51,7 @@ import { GetOrdersByClients } from '@/libs/Ecommerce/UsersPurchasesApi'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
+import OrdenCliente from './OrdenCliente'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -83,7 +84,7 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableClients = () => {
     const [rowSelection, setRowSelection] = useState({})
-
+    const [openOrden, setOpenOrden] = useState(false)
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [data, setData] = useState<OrdersByClientsType[]>([]);
@@ -156,7 +157,21 @@ const TableClients = () => {
                                                 console.error(row)
                                             }
                                         }
+                                    },
+                                    {
+                                        text: 'Crear Orden de Compra',
+                                        icon: 'tabler-calendar text-[22px]',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => {
+                                                setOpenOrden(true)
+                                            }
+                                        }
                                     }
+
                                 ]}
                             >
                                 {(filteredOptions) => (
@@ -256,8 +271,8 @@ const TableClients = () => {
     })
 
     return (
-
         <>
+            <OrdenCliente open={openOrden} onClose={() => { setOpenOrden(false) }} />
             <Card className='mt-5'>
                 <CardHeader title={'Listado de Clientes'} />
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
