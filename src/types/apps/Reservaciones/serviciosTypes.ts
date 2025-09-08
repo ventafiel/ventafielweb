@@ -2,6 +2,8 @@
 export type ServiciosTypes = {
   editar: string
   Id: number
+  productImages?: string[]
+  
   Empresaid: number
   Nombre: string
   Descripcion: string
