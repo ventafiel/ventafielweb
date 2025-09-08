@@ -1,0 +1,474 @@
+'use client'
+
+// React Imports
+import { useState, useEffect, useMemo } from 'react'
+
+// Next Imports
+// import Link from 'next/link'
+// import { useParams } from 'next/navigation'
+
+// MUI Imports
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+
+// import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
+import MenuItem from '@mui/material/MenuItem'
+
+import TablePagination from '@mui/material/TablePagination'
+
+import type { TextFieldProps } from '@mui/material/TextField'
+
+// Third-party Imports
+import classnames from 'classnames'
+import { rankItem } from '@tanstack/match-sorter-utils'
+import {
+    createColumnHelper,
+    flexRender,
+    getCoreRowModel,
+    useReactTable,
+    getFilteredRowModel,
+    getFacetedRowModel,
+    getFacetedUniqueValues,
+    getFacetedMinMaxValues,
+    getPaginationRowModel,
+    getSortedRowModel
+} from '@tanstack/react-table'
+import type { ColumnDef, FilterFn } from '@tanstack/react-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
+
+import Buttonexport from '@/components/utils/Buttonexport'
+
+// Type Imports
+import TablePaginationComponent from '@components/TablePaginationComponent'
+
+// import type { ThemeColor } from '@core/types'
+
+// import type { Locale } from '@configs/i18n'
+
+// Component Imports
+
+import CustomTextField from '@core/components/mui/TextField'
+
+// Util Imports
+// import { getLocalizedUrl } from '@/utils/i18n'
+
+// Style Imports
+import tableStyles from '@core/styles/table.module.css'
+
+import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
+import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import CustomSelectVendedores from '../CustomSelectVendedores'
+import CustomAvatar from '@/@core/components/mui/Avatar'
+
+declare module '@tanstack/table-core' {
+    interface FilterFns {
+        fuzzy: FilterFn<unknown>
+    }
+    interface FilterMeta {
+        itemRank: RankingInfo
+    }
+}
+type ReportDto = {
+    SalesPersonId: number;
+    SalesPersonPhoto: string;
+    SalesPersonName: string;
+    InitialDate: string;
+    FinalDate: string;
+    LastUpdatedAT: string;
+    SellerPersonId: number;
+    DealsId: number;
+    January: string;
+    February: string;
+    March: string;
+    April: string;
+    May: string;
+    June: string;
+    July: string;
+    August: string;
+    September: string;
+    October: string;
+    November: string;
+    December: string;
+    Total: string;
+    PhaseId: number;
+    NavSalesPerson: boolean;
+};
+
+const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
+    // Rank the item
+    const itemRank = rankItem(row.getValue(columnId), value)
+
+    // Store the itemRank info
+    addMeta({
+        itemRank
+    })
+
+    // Return if the item should be filtered in/out
+    return itemRank.passed
+}
+
+const DebouncedInput = ({
+    value: initialValue,
+    onChange,
+    debounce = 500,
+    ...props
+}: {
+    value: string | number
+    onChange: (value: string | number) => void
+    debounce?: number
+} & Omit<TextFieldProps, 'onChange'>) => {
+    // States
+    const [value, setValue] = useState(initialValue)
+
+    useEffect(() => {
+        setValue(initialValue)
+    }, [initialValue])
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            onChange(value)
+        }, debounce)
+
+        return () => clearTimeout(timeout)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value])
+
+    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
+const columnHelper = createColumnHelper<ReportDto>()
+
+const ReporteDeCierre = () => {
+    const [rowSelection, setRowSelection] = useState({})
+    const [globalFilter, setGlobalFilter] = useState('')
+    const [data, setData] = useState<ReportDto[]>([])
+    const [loading, setLoading] = useState(true)
+    const [UserID, setUserID] = useState<number>(0)
+    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
+    const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
+
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+
+    const handleSellerSelected = (selectedSellerId: string) => {
+        setSelectedSellerId(selectedSellerId);
+    }
+
+    useEffect(() => {
+        GetUserIDBySeller(valor.sellerId).then(userId => {
+            setUserID(userId)
+        })
+    }, [])
+
+    useEffect(() => {
+        if (UserID !== 0) {
+            fetchSupervisionData()
+        }
+    }, [UserID])
+
+    const fetchSupervisionData = async () => {
+        setLoading(true)
+        const token = await getToken()
+
+        const response = await fetch(
+            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=2025&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            }
+        )
+
+        const data = await response.json()
+
+        setData(data)
+        setLoading(false)
+    }
+
+    useEffect(() => {
+        fetchSupervisionData()
+    }, [selectedSellerId, selectedPhaseId])
+
+    const getAvatar = (params: Pick<any, 'avatar'>) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={34} />
+    }
+
+    const columns = useMemo<ColumnDef<ReportDto, any>[]>(
+        () => [
+            columnHelper.accessor('SalesPersonName', {
+                header: 'Vendedor',
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-4'>
+                        {getAvatar({ avatar: row.original.SalesPersonPhoto })}
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.SalesPersonName}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
+            columnHelper.accessor('January', {
+                header: 'Enero',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.January || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('February', {
+                header: 'Febrero',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.February || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('March', {
+                header: 'Marzo',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.March || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('April', {
+                header: 'Abril',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.April || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('May', {
+                header: 'Mayo',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.May || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('June', {
+                header: 'Junio',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.June || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('July', {
+                header: 'Julio',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.July || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('August', {
+                header: 'Agosto',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.August || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('September', {
+                header: 'Septiembre',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.September || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('October', {
+                header: 'Octubre',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary' >
+                        {row.original.October || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('November', {
+                header: 'Noviembre',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.November || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('December', {
+                header: 'Diciembre',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center cursor-pointer' color='primary'>
+                        {row.original.December || '-'}
+                    </Typography>
+                )
+            }),
+            columnHelper.accessor('Total', {
+                header: 'Total',
+                cell: ({ row }) => (
+                    <Typography className='font-small text-center' color='text.primary'>
+                        {row.original.Total || '-'}
+                    </Typography>
+                )
+            })
+        ],
+        []
+    )
+
+    const table = useReactTable({
+        data: data,
+        columns,
+        filterFns: {
+            fuzzy: fuzzyFilter
+        },
+        state: {
+            rowSelection,
+            globalFilter
+        },
+        initialState: {
+            pagination: {
+                pageSize: 10
+            }
+        },
+        enableRowSelection: true,
+        globalFilterFn: fuzzyFilter,
+        onRowSelectionChange: setRowSelection,
+        getCoreRowModel: getCoreRowModel(),
+        onGlobalFilterChange: setGlobalFilter,
+        getFilteredRowModel: getFilteredRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        getFacetedRowModel: getFacetedRowModel(),
+        getFacetedUniqueValues: getFacetedUniqueValues(),
+        getFacetedMinMaxValues: getFacetedMinMaxValues()
+    })
+
+    return (
+        <div>
+            <Card>
+                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+                    <div className='flex items-center justify-between gap-4'>
+                        <div className='flex items-center gap-2'>
+                            <DebouncedInput
+                                value={globalFilter ?? ''}
+                                onChange={value => setGlobalFilter(String(value))}
+                                placeholder="Buscar"
+                                className='is-[180px]'
+                                disabled={loading}
+                            />
+                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            <CustomTextField
+                                select
+                                value={selectedPhaseId}
+                                onChange={e => setSelectedPhaseId(e.target.value)}
+                                className='is-[150px]'
+                                disabled={loading}
+                            >
+                                <MenuItem value='0'>Todas</MenuItem>
+                                <MenuItem value='1'>Nueva</MenuItem>
+                                <MenuItem value='2'>Presentación</MenuItem>
+                                <MenuItem value='3'>Cotización</MenuItem>
+                                <MenuItem value='5'>En el cliente</MenuItem>
+                                <MenuItem value='6'>Ganadas</MenuItem>
+                                <MenuItem value='8'>Perdida</MenuItem>
+                            </CustomTextField>
+                            <CustomTextField
+                                select
+                                value={table.getState().pagination.pageSize}
+                                onChange={e => table.setPageSize(Number(e.target.value))}
+                                className='is-[70px]'
+                                disabled={loading}
+                            >
+                                <MenuItem value='10'>10</MenuItem>
+                                <MenuItem value='25'>25</MenuItem>
+                                <MenuItem value='50'>50</MenuItem>
+                            </CustomTextField>
+                        </div>
+                    </div>
+                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                        <Buttonexport data={data} />
+                    </div>
+                </CardContent>
+                <div className='overflow-x-auto'>
+                    <table className={tableStyles.table}>
+                        <thead>
+                            {table.getHeaderGroups().map(headerGroup => (
+                                <tr key={headerGroup.id}>
+                                    {headerGroup.headers.map(header => (
+                                        <th key={header.id}>
+                                            {header.isPlaceholder ? null : (
+                                                <>
+                                                    <div
+                                                        className={classnames({
+                                                            'flex items-center': header.column.getIsSorted(),
+                                                            'cursor-pointer select-none': header.column.getCanSort()
+                                                        })}
+                                                        onClick={header.column.getToggleSortingHandler()}
+                                                    >
+                                                        {flexRender(header.column.columnDef.header, header.getContext())}
+                                                        {{
+                                                            asc: <i className='tabler-chevron-up text-xl' />,
+                                                            desc: <i className='tabler-chevron-down text-xl' />
+                                                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                                    </div>
+                                                </>
+                                            )}
+                                        </th>
+                                    ))}
+                                </tr>
+                            ))}
+                        </thead>
+                        {loading ? (
+                            <tbody>
+                                <tr>
+                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                        Cargando...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        ) : table.getFilteredRowModel().rows.length === 0 ? (
+                            <tbody>
+                                <tr>
+                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                        No data available
+                                    </td>
+                                </tr>
+                            </tbody>
+                        ) : (
+                            <tbody>
+                                {table
+                                    .getRowModel()
+                                    .rows.slice(0, table.getState().pagination.pageSize)
+                                    .map(row => {
+                                        return (
+                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                                {row.getVisibleCells().map(cell => (
+                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                                ))}
+                                            </tr>
+                                        )
+                                    })}
+                            </tbody>
+                        )}
+                    </table>
+                </div>
+                <TablePagination
+                    component={() => <TablePaginationComponent table={table} />}
+                    count={table.getFilteredRowModel().rows.length}
+                    rowsPerPage={table.getState().pagination.pageSize}
+                    page={table.getState().pagination.pageIndex}
+                    onPageChange={(_, page) => {
+                        table.setPageIndex(page)
+                    }}
+                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                />
+            </Card>
+        </div>
+    )
+}
+
+export default ReporteDeCierre
