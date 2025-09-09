@@ -56,11 +56,11 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
-import OptionMenu from '@/@core/components/option-menu'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
-import SupervisionDetailByMonth from './SupervisionDetailByMonth'
-import CustomSelectVendedores from '../CustomSelectVendedores'
+import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomAvatar from '@/@core/components/mui/Avatar'
+import ReporteCierreDetails from './ReporteCierreDetails'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -70,44 +70,31 @@ declare module '@tanstack/table-core' {
         itemRank: RankingInfo
     }
 }
-
-type SupervisionDataType = {
-    titulo: string
-    enero: number | string
-    febrero: number | string
-    marzo: number | string
-    abril: number | string
-    mayo: number | string
-    junio: number | string
-    julio: number | string
-    agosto: number | string
-    septiembre: number | string
-    octubre: number | string
-    noviembre: number | string
-    diciembre: number | string
-    total: number | string
-    action?: string
-}
-
-type ApiResponseType = {
-    Titulo: string
-    Salesperson: string | null
-    imageUrl: string | null
-    SalesCode: number
-    january: number
-    february: number
-    march: number
-    april: number
-    may: number
-    june: number
-    july: number
-    august: number
-    september: number
-    october: number
-    november: number
-    december: number
-    Totals: number
-}
+type ReportDto = {
+    SalesPersonId: number;
+    SalesPersonPhoto: string;
+    SalesPersonName: string;
+    InitialDate: string;
+    FinalDate: string;
+    LastUpdatedAT: string;
+    SellerPersonId: number;
+    DealsId: number;
+    January: string;
+    February: string;
+    March: string;
+    April: string;
+    May: string;
+    June: string;
+    July: string;
+    August: string;
+    September: string;
+    October: string;
+    November: string;
+    December: string;
+    Total: string;
+    PhaseId: number;
+    NavSalesPerson: boolean;
+};
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     // Rank the item
@@ -151,23 +138,25 @@ const DebouncedInput = ({
     return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const columnHelper = createColumnHelper<SupervisionDataType>()
+const columnHelper = createColumnHelper<ReportDto>()
 
-const SupervisionTable = () => {
+const ReporteDeCierre = () => {
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
-    const [data, setData] = useState<SupervisionDataType[]>([])
+    const [data, setData] = useState<ReportDto[]>([])
     const [loading, setLoading] = useState(true)
     const [UserID, setUserID] = useState<number>(0)
+    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
+    const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
 
-    const [openDetails, setOpenDetails] = useState<boolean>(false)
-    const [selectedMonth, setSelectedMonth] = useState<number>(0)
-    const [selectedDetail, setSelectedDetail] = useState<string>('')
+    const [open, setOpen] = useState(false)
+    const [month, setMonth] = useState<number>(0)
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
-
+    const handleSellerSelected = (selectedSellerId: string) => {
+        setSelectedSellerId(selectedSellerId);
+    }
 
     useEffect(() => {
         GetUserIDBySeller(valor.sellerId).then(userId => {
@@ -182,197 +171,157 @@ const SupervisionTable = () => {
     }, [UserID])
 
     const fetchSupervisionData = async () => {
-        try {
-            setLoading(true)
-            const token = await getToken()
+        setLoading(true)
+        const token = await getToken()
 
-            const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisor?CompanyId=TB&year=2025&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
+        const response = await fetch(
+            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=2025&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
                 }
-            )
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch data')
             }
+        )
 
-            const apiData: ApiResponseType[] = await response.json()
+        const data = await response.json()
 
-            const transformedData: SupervisionDataType[] = apiData.map(item => ({
-                titulo: item.Titulo,
-                enero: item.january || '',
-                febrero: item.february || '',
-                marzo: item.march || '',
-                abril: item.april || '',
-                mayo: item.may || '',
-                junio: item.june || '',
-                julio: item.july || '',
-                agosto: item.august || '',
-                septiembre: item.september || '',
-                octubre: item.october || '',
-                noviembre: item.november || '',
-                diciembre: item.december || '',
-                total: item.Totals || ''
-            }))
-
-            setData(transformedData)
-        } catch (error) {
-            console.error('Error fetching supervision data:', error)
-            setData([])
-        } finally {
-            setLoading(false)
-        }
+        setData(data)
+        setLoading(false)
     }
+
 
     useEffect(() => {
         fetchSupervisionData()
-    }, [selectedSellerId])
+    }, [selectedSellerId, selectedPhaseId])
 
-    const handleSupervisionDetail = (month: number, detail: string) => {
-        setSelectedMonth(month)
-        setSelectedDetail(detail)
-        setOpenDetails(true)
+    const getAvatar = (params: Pick<any, 'avatar'>) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={34} />
     }
 
-    const handleSellerSelected = (selectedSellerId: string) => {
-        setSelectedSellerId(selectedSellerId);
+    const handleOpen = (e: number) => {
+        setMonth(e)
+        setOpen(true)
     }
 
-    const columns = useMemo<ColumnDef<SupervisionDataType, any>[]>(
+    const columns = useMemo<ColumnDef<ReportDto, any>[]>(
         () => [
-            columnHelper.accessor('action', {
-                header: '',
-                cell: ({ }) => (
-                    <OptionMenu
-                        iconClassName='text-[22px] text-textSecondary'
-                        options={[
-                            {
-                                text: 'Editar',
-                                icon: 'tabler-edit text-[22px]',
-                                menuItemProps: {
-                                    className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: async () => {
-                                    }
-                                }
-                            }
-                        ]}
-                    />
-                ),
-                enableSorting: false
-            }),
-            columnHelper.accessor('titulo', {
-                header: 'Título',
+            columnHelper.accessor('SalesPersonName', {
+                header: 'Vendedor',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.titulo}
-                    </Typography>
+                    <div className='flex items-center gap-4'>
+                        {getAvatar({ avatar: row.original.SalesPersonPhoto })}
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.SalesPersonName}
+                            </Typography>
+                        </div>
+                    </div>
                 )
             }),
-            columnHelper.accessor('enero', {
+            columnHelper.accessor('January', {
                 header: 'Enero',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(1, row.original.titulo)}>
-                        {row.original.enero || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(1)}>
+                        {Number(row.original.January) > 0 ? row.original.January : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('febrero', {
+            columnHelper.accessor('February', {
                 header: 'Febrero',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(2, row.original.titulo)}>
-                        {row.original.febrero || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(2)}>
+                        {Number(row.original.February) > 0 ? row.original.February : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('marzo', {
+            columnHelper.accessor('March', {
                 header: 'Marzo',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(3, row.original.titulo)}>
-                        {row.original.marzo || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(3)}>
+                        {Number(row.original.March) > 0 ? row.original.March : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('abril', {
+            columnHelper.accessor('April', {
                 header: 'Abril',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(4, row.original.titulo)}>
-                        {row.original.abril || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(4)}>
+                        {Number(row.original.April) > 0 ? row.original.April : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('mayo', {
+            columnHelper.accessor('May', {
                 header: 'Mayo',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(5, row.original.titulo)}>
-                        {row.original.mayo || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(5)}>
+                        {Number(row.original.May) > 0 ? row.original.May : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('junio', {
+            columnHelper.accessor('June', {
                 header: 'Junio',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(6, row.original.titulo)}>
-                        {row.original.junio || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(6)}>
+                        {Number(row.original.June) > 0 ? row.original.June : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('julio', {
+            columnHelper.accessor('July', {
                 header: 'Julio',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(7, row.original.titulo)}>
-                        {row.original.julio || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(7)}>
+                        {Number(row.original.July) > 0 ? row.original.July : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('agosto', {
+            columnHelper.accessor('August', {
                 header: 'Agosto',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(8, row.original.titulo)}>
-                        {row.original.agosto || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(8)}>
+                        {Number(row.original.August) > 0 ? row.original.August : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('septiembre', {
+            columnHelper.accessor('September', {
                 header: 'Septiembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(1, row.original.titulo)}>
-                        {row.original.septiembre || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(9)}>
+                        {Number(row.original.September) > 0 ? row.original.September : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('octubre', {
+            columnHelper.accessor('October', {
                 header: 'Octubre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(10, row.original.titulo)}>
-                        {row.original.octubre || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(10)}>
+                        {Number(row.original.October) > 0 ? row.original.October : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('noviembre', {
+            columnHelper.accessor('November', {
                 header: 'Noviembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(11, row.original.titulo)}>
-                        {row.original.noviembre || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(11)}>
+                        {Number(row.original.November) > 0 ? row.original.November : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('diciembre', {
+            columnHelper.accessor('December', {
                 header: 'Diciembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(12, row.original.titulo)}>
-                        {row.original.diciembre || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(12)}>
+                        {Number(row.original.December) > 0 ? row.original.December : '-'}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('total', {
+            columnHelper.accessor('Total', {
                 header: 'Total',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.total || '-'}
+                    <Typography className='font-small text-center' color='text.primary'>
+                        {Number(row.original.Total) > 0 ? row.original.Total : '-'}
                     </Typography>
                 )
             })
@@ -410,11 +359,10 @@ const SupervisionTable = () => {
 
     return (
         <div>
-            <SupervisionDetailByMonth
-                open={openDetails}
-                onClose={() => setOpenDetails(false)}
-                month={selectedMonth}
-                detail={selectedDetail}
+            <ReporteCierreDetails
+                open={open}
+                onClose={() => setOpen(false)}
+                month={month}
             />
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -428,6 +376,21 @@ const SupervisionTable = () => {
                                 disabled={loading}
                             />
                             <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            <CustomTextField
+                                select
+                                value={selectedPhaseId}
+                                onChange={e => setSelectedPhaseId(e.target.value)}
+                                className='is-[150px]'
+                                disabled={loading}
+                            >
+                                <MenuItem value='0'>Todas</MenuItem>
+                                <MenuItem value='1'>Nueva</MenuItem>
+                                <MenuItem value='2'>Presentación</MenuItem>
+                                <MenuItem value='3'>Cotización</MenuItem>
+                                <MenuItem value='5'>En el cliente</MenuItem>
+                                <MenuItem value='6'>Ganadas</MenuItem>
+                                <MenuItem value='8'>Perdida</MenuItem>
+                            </CustomTextField>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
@@ -523,4 +486,4 @@ const SupervisionTable = () => {
     )
 }
 
-export default SupervisionTable
+export default ReporteDeCierre

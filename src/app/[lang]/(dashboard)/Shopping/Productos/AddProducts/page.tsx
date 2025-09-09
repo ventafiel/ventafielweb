@@ -568,7 +568,7 @@ function AddProductos() {
             precio: value.precio,
             quantity: sucursal.cantidad, 
             estadoId: value.estadoId,
-            code: value.code,
+            code: value.code || '1',
             itbis: value.itbis,
             variantCategory: Number(VariantCategory),
             productConfg: value.productConfg,
