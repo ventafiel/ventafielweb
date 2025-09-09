@@ -110,6 +110,92 @@ const DebouncedInput = ({
 
 // Vars
 
+// Function to get avatar
+const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, nombre?: string, productImages?: string[] }) => {
+  // Ensure nombre has a default value
+  const safeName = nombre || 'Servicio';
+  
+  // Try to get image from imagenUrl first
+  if (imagenUrl) {
+    return (
+      <img
+        src={imagenUrl}
+        alt={safeName}
+        style={{
+          width: '40px',
+          height: '40px',
+          borderRadius: '8px',
+          objectFit: 'cover',
+          border: '2px solid #e0e0e0'
+        }}
+        onError={(e) => {
+          // If image fails to load, show initials
+          const target = e.target as HTMLImageElement;
+
+          target.style.display = 'none';
+
+          if (target.nextElementSibling) {
+            (target.nextElementSibling as HTMLElement).style.display = 'flex';
+          }
+        }}
+      />
+    );
+  }
+  
+  // Try to get image from productImages array
+  if (productImages && productImages.length > 0 && productImages[0]) {
+    return (
+      <img
+        src={productImages[0]}
+        alt={safeName}
+        style={{
+          width: '40px',
+          height: '40px',
+          borderRadius: '8px',
+          objectFit: 'cover',
+          border: '2px solid #e0e0e0'
+        }}
+        onError={(e) => {
+          const target = e.target as HTMLImageElement;
+
+          target.style.display = 'none';
+
+          if (target.nextElementSibling) {
+            (target.nextElementSibling as HTMLElement).style.display = 'flex';
+          }
+        }}
+      />
+    );
+  }
+  
+  // Fallback to initials
+  const initials = safeName
+    .split(' ')
+    .map(word => word.charAt(0))
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+    
+  return (
+    <div
+      style={{
+        width: '40px',
+        height: '40px',
+        borderRadius: '8px',
+        backgroundColor: '#fbfbfcff',
+        color: 'white',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: 'bold',
+        fontSize: '0px'
+      }}
+    >
+      {initials}
+    </div>
+  );
+};
+
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
@@ -157,6 +243,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
       columnHelper.accessor('editar', {
         header: '',
         cell: ({ row }) => (
+
           <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
             <EditDeleteDropdown
               tipoNegocio={'servicio'}
@@ -164,15 +251,21 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
               title='Editar Servicio'
               finish={setOnDelete}
             />
+
           </AccionPermisoWrapper>
         )
       }),
       columnHelper.accessor('Nombre', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
         cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
-            {row.original.Nombre}
-          </Typography>
+          <div className='flex items-center gap-4'>
+            {getAvatar({ imagenUrl: row.original.imagenUrl, nombre: row.original.Nombre, productImages: row.original.productImages })}
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                <strong>{row.original.Nombre}</strong>
+              </Typography>
+            </div>
+          </div>
         )
       }),
       columnHelper.accessor('Duracion', {
@@ -208,7 +301,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
         )
       })
     ],
-    []
+    [params]
   )
 
   const table = useReactTable({
