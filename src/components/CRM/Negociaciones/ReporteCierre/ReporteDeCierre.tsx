@@ -60,6 +60,7 @@ import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedores from '../../CustomSelectVendedores'
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import ReporteCierreDetails from './ReporteCierreDetails'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -148,6 +149,9 @@ const ReporteDeCierre = () => {
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
     const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
 
+    const [open, setOpen] = useState(false)
+    const [month, setMonth] = useState<number>(0)
+
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const handleSellerSelected = (selectedSellerId: string) => {
@@ -197,6 +201,11 @@ const ReporteDeCierre = () => {
         return <CustomAvatar src={avatar} size={34} />
     }
 
+    const handleOpen = (e: number) => {
+        setMonth(e)
+        setOpen(true)
+    }
+
     const columns = useMemo<ColumnDef<ReportDto, any>[]>(
         () => [
             columnHelper.accessor('SalesPersonName', {
@@ -215,96 +224,96 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('January', {
                 header: 'Enero',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.January || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(1)}>
+                        {Number(row.original.January) > 0 ? row.original.January : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('February', {
                 header: 'Febrero',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.February || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(2)}>
+                        {Number(row.original.February) > 0 ? row.original.February : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('March', {
                 header: 'Marzo',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.March || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(3)}>
+                        {Number(row.original.March) > 0 ? row.original.March : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('April', {
                 header: 'Abril',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.April || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(4)}>
+                        {Number(row.original.April) > 0 ? row.original.April : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('May', {
                 header: 'Mayo',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.May || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(5)}>
+                        {Number(row.original.May) > 0 ? row.original.May : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('June', {
                 header: 'Junio',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.June || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(6)}>
+                        {Number(row.original.June) > 0 ? row.original.June : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('July', {
                 header: 'Julio',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.July || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(7)}>
+                        {Number(row.original.July) > 0 ? row.original.July : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('August', {
                 header: 'Agosto',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.August || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(8)}>
+                        {Number(row.original.August) > 0 ? row.original.August : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('September', {
                 header: 'Septiembre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.September || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(9)}>
+                        {Number(row.original.September) > 0 ? row.original.September : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('October', {
                 header: 'Octubre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' >
-                        {row.original.October || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(10)}>
+                        {Number(row.original.October) > 0 ? row.original.October : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('November', {
                 header: 'Noviembre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.November || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(11)}>
+                        {Number(row.original.November) > 0 ? row.original.November : '-'}
                     </Typography>
                 )
             }),
             columnHelper.accessor('December', {
                 header: 'Diciembre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary'>
-                        {row.original.December || '-'}
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(12)}>
+                        {Number(row.original.December) > 0 ? row.original.December : '-'}
                     </Typography>
                 )
             }),
@@ -312,7 +321,7 @@ const ReporteDeCierre = () => {
                 header: 'Total',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center' color='text.primary'>
-                        {row.original.Total || '-'}
+                        {Number(row.original.Total) > 0 ? row.original.Total : '-'}
                     </Typography>
                 )
             })
@@ -350,6 +359,11 @@ const ReporteDeCierre = () => {
 
     return (
         <div>
+            <ReporteCierreDetails
+                open={open}
+                onClose={() => setOpen(false)}
+                month={month}
+            />
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
