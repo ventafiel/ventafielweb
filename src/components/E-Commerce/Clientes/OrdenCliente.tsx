@@ -16,7 +16,7 @@ type SupervisionDetailByMonthProps = {
 
 
 const OrdenCliente = ({ open, onClose }: SupervisionDetailByMonthProps) => {
-    const valor = JSON.parse(localStorage.getItem('Values')!)
+    //const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const handleClose = () => {
         onClose()
