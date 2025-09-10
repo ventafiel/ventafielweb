@@ -3,10 +3,8 @@
 import Drawer from '@mui/material/Drawer'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
-import { Card, Grid } from '@mui/material'
+import { Grid } from '@mui/material'
 
-
-import CardContent from '@mui/material/CardContent'
 import BillingAddress from './details/BillingAddressCard'
 import ShippingAddress from './details/ShippingAddressCard'
 import CustomerDetails from './details/CustomerDetailsCard'
@@ -43,42 +41,38 @@ const OrdenCliente = ({ open, onClose }: props) => {
                     </IconButton>
                 </div>
                 <div>
-                    <Card>
-                        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                            <div className='flex items-center justify-between gap-4'>
-                                <div className='flex items-center gap-2'>
+                    <div className=''>
+                        <div className='flex items-center gap-2'>
+                            <Grid container spacing={6}>
+                                <Grid xs={12}>
+                                    <OrderDetailHeader />
+                                </Grid>
+                                <Grid xs={12} md={8}>
                                     <Grid container spacing={6}>
                                         <Grid xs={12}>
-                                            <OrderDetailHeader />
+                                            <OrderDetailsCard />
                                         </Grid>
-                                        <Grid xs={12} md={8}>
-                                            <Grid container spacing={6}>
-                                                <Grid xs={12}>
-                                                    <OrderDetailsCard />
-                                                </Grid>
-                                                <Grid xs={12}>
-                                                    <ShippingActivity />
-                                                </Grid>
-                                            </Grid>
-                                        </Grid>
-                                        <Grid xs={12} md={4}>
-                                            <Grid container spacing={6}>
-                                                <Grid xs={12}>
-                                                    <CustomerDetails />
-                                                </Grid>
-                                                <Grid xs={12}>
-                                                    <ShippingAddress />
-                                                </Grid>
-                                                <Grid xs={12}>
-                                                    <BillingAddress />
-                                                </Grid>
-                                            </Grid>
+                                        <Grid xs={12}>
+                                            <ShippingActivity />
                                         </Grid>
                                     </Grid>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
+                                </Grid>
+                                <Grid xs={12} md={4}>
+                                    <Grid container spacing={6}>
+                                        <Grid xs={12}>
+                                            <CustomerDetails />
+                                        </Grid>
+                                        <Grid xs={12}>
+                                            <ShippingAddress />
+                                        </Grid>
+                                        <Grid xs={12}>
+                                            <BillingAddress />
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </div>
+                    </div>
                 </div>
             </Drawer>
         </div>
