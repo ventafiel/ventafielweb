@@ -382,7 +382,6 @@ const ReporteDeCierre = () => {
                                 onChange={e => setSelectedPhaseId(e.target.value)}
                                 className='is-[150px]'
                                 disabled={loading}
-                                label="Estado"
                             >
                                 <MenuItem value='0'>Todas</MenuItem>
                                 <MenuItem value='1'>Nueva</MenuItem>
