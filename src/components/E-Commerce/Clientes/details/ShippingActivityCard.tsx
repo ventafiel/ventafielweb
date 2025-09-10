@@ -39,7 +39,7 @@ const Timeline = styled(MuiTimeline)<TimelineProps>({
 const ShippingActivity = () => {
   return (
     <Card>
-      <CardHeader title='Shipping Activity' />
+      <CardHeader title='Actividad de envío' />
       <CardContent>
         <Timeline>
           <TimelineItem>
@@ -67,7 +67,7 @@ const ShippingActivity = () => {
                 <Typography color='text.primary' className='font-medium'>
                   Pick-up
                 </Typography>
-                <Typography variant='caption'>Wednesday 11:29 AM</Typography>
+                <Typography variant='caption'>Miércoles 11:29 AM</Typography>
               </div>
               <Typography className='mbe-2'>Pick-up scheduled with courier</Typography>
             </TimelineContent>
@@ -82,7 +82,7 @@ const ShippingActivity = () => {
                 <Typography color='text.primary' className='font-medium'>
                   Dispatched
                 </Typography>
-                <Typography variant='caption'>Thursday 8:15 AM</Typography>
+                <Typography variant='caption'>Jueves 8:15 AM</Typography>
               </div>
               <Typography className='mbe-2'>Item has been picked up by courier.</Typography>
             </TimelineContent>
@@ -97,7 +97,7 @@ const ShippingActivity = () => {
                 <Typography color='text.primary' className='font-medium'>
                   Package arrived
                 </Typography>
-                <Typography variant='caption'>Saturday 15:20 AM</Typography>
+                <Typography variant='caption'>Sábado 15:20 AM</Typography>
               </div>
               <Typography className='mbe-2'>Package arrived at an Amazon facility, NY</Typography>
             </TimelineContent>
@@ -112,7 +112,7 @@ const ShippingActivity = () => {
                 <Typography color='text.primary' className='font-medium'>
                   Dispatched for delivery
                 </Typography>
-                <Typography variant='caption'>Today 14:12 PM</Typography>
+                <Typography variant='caption'>Hoy 14:12 PM</Typography>
               </div>
               <Typography className='mbe-2'>Package has left an Amazon facility , NY</Typography>
             </TimelineContent>

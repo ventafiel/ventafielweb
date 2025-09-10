@@ -272,120 +272,123 @@ const TableClients = () => {
 
     return (
         <>
-            <OrdenCliente open={openOrden} onClose={() => { setOpenOrden(false) }} />
-            <Card className='mt-5'>
-                <CardHeader title={'Listado de Clientes'} />
-                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
-                            <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
-                                    setPage(1)
-                                    setRows(Number(e.target.value))
-                                }}
-                                className='is-[70px]'
-                            >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField>
+            {openOrden ? (
+                <OrdenCliente onClose={() => { setOpenOrden(false) }} />
+            ) : (
+                <Card className='mt-5'>
+                    <CardHeader title={'Listado de Clientes'} />
+                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+                        <div className='flex items-center justify-between gap-4'>
+                            <div className='flex items-center gap-2'>
+                                <Typography className='hidden sm:block'>Show</Typography>
+                                <CustomTextField
+                                    select
+                                    value={table.getState().pagination.pageSize}
+                                    onChange={(e) => {
+                                        table.setPageSize(Number(e.target.value))
+                                        setPage(1)
+                                        setRows(Number(e.target.value))
+                                    }}
+                                    className='is-[70px]'
+                                >
+                                    <MenuItem value='10'>10</MenuItem>
+                                    <MenuItem value='25'>25</MenuItem>
+                                    <MenuItem value='50'>50</MenuItem>
+                                </CustomTextField>
+                            </div>
                         </div>
+                        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+
+                            <CustomTextField
+                                variant='outlined'
+                                placeholder='Buscar'
+                                className='is-[250px]'
+                                onChange={(e) => { setSearch(e.target.value) }}
+                            />
+
+
+                            <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
+                            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_ECOMMERCE}>
+                                <Buttonexport data={{ ...data }} />
+                            </AccionPermisoWrapper>
+                        </div>
+                    </CardContent>
+                    <div className='overflow-x-auto'>
+                        <table className={tableStyles.table}>
+                            <thead>
+                                {table.getHeaderGroups().map(headerGroup => (
+                                    <tr key={headerGroup.id}>
+                                        {headerGroup.headers.map(header => (
+                                            <th key={header.id}>
+                                                {header.isPlaceholder ? null : (
+                                                    <>
+                                                        <div
+                                                            className={classnames({
+                                                                'flex items-center': header.column.getIsSorted(),
+                                                                'cursor-pointer select-none': header.column.getCanSort()
+                                                            })}
+                                                            onClick={header.column.getToggleSortingHandler()}
+                                                        >
+                                                            {flexRender(header.column.columnDef.header, header.getContext())}
+                                                            {{
+                                                                asc: <i className='tabler-chevron-up text-xl' />,
+                                                                desc: <i className='tabler-chevron-down text-xl' />
+                                                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </thead>
+                            {table.getFilteredRowModel().rows.length === 0 ? (
+                                <tbody>
+                                    <tr>
+                                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                            {(isLoading) ? <CircularProgress disableShrink /> : 'No data'}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            ) : (
+                                <tbody>
+                                    {table
+                                        .getRowModel()
+                                        .rows.slice(0, table.getState().pagination.pageSize)
+                                        .map(row => {
+                                            return (
+                                                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                                    {row.getVisibleCells().map(cell => (
+                                                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                                    ))}
+                                                </tr>
+                                            )
+                                        })}
+                                </tbody>
+                            )}
+                        </table>
                     </div>
-                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-
-                        <CustomTextField
-                            variant='outlined'
-                            placeholder='Buscar'
-                            className='is-[250px]'
-                            onChange={(e) => { setSearch(e.target.value) }}
-                        />
-
-
-                        <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
-                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_ECOMMERCE}>
-                            <Buttonexport data={{ ...data }} />
-                        </AccionPermisoWrapper>
-                    </div>
-                </CardContent>
-                <div className='overflow-x-auto'>
-                    <table className={tableStyles.table}>
-                        <thead>
-                            {table.getHeaderGroups().map(headerGroup => (
-                                <tr key={headerGroup.id}>
-                                    {headerGroup.headers.map(header => (
-                                        <th key={header.id}>
-                                            {header.isPlaceholder ? null : (
-                                                <>
-                                                    <div
-                                                        className={classnames({
-                                                            'flex items-center': header.column.getIsSorted(),
-                                                            'cursor-pointer select-none': header.column.getCanSort()
-                                                        })}
-                                                        onClick={header.column.getToggleSortingHandler()}
-                                                    >
-                                                        {flexRender(header.column.columnDef.header, header.getContext())}
-                                                        {{
-                                                            asc: <i className='tabler-chevron-up text-xl' />,
-                                                            desc: <i className='tabler-chevron-down text-xl' />
-                                                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                                                    </div>
-                                                </>
-                                            )}
-                                        </th>
-                                    ))}
-                                </tr>
-                            ))}
-                        </thead>
-                        {table.getFilteredRowModel().rows.length === 0 ? (
-                            <tbody>
-                                <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {(isLoading) ? <CircularProgress disableShrink /> : 'No data'}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        ) : (
-                            <tbody>
-                                {table
-                                    .getRowModel()
-                                    .rows.slice(0, table.getState().pagination.pageSize)
-                                    .map(row => {
-                                        return (
-                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                                                {row.getVisibleCells().map(cell => (
-                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                                                ))}
-                                            </tr>
-                                        )
-                                    })}
-                            </tbody>
-                        )}
-                    </table>
-                </div>
-                <TablePagination
-                    component={() =>
-                        <TablePaginationComponentv2
-                            table={table}
-                            total={total}
-                            onChange={(e) => {
-                                setPage(Number(e))
-                            }}
-                            selectedPage={page}
-                        />}
-                    count={table.getFilteredRowModel().rows.length}
-                    rowsPerPage={table.getState().pagination.pageSize}
-                    page={table.getState().pagination.pageIndex}
-                    onPageChange={(_, page) => {
-                        table.setPageIndex(page)
-                        setPage(page)
-                    }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-                />
-            </Card>
+                    <TablePagination
+                        component={() =>
+                            <TablePaginationComponentv2
+                                table={table}
+                                total={total}
+                                onChange={(e) => {
+                                    setPage(Number(e))
+                                }}
+                                selectedPage={page}
+                            />}
+                        count={table.getFilteredRowModel().rows.length}
+                        rowsPerPage={table.getState().pagination.pageSize}
+                        page={table.getState().pagination.pageIndex}
+                        onPageChange={(_, page) => {
+                            table.setPageIndex(page)
+                            setPage(page)
+                        }}
+                        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                    />
+                </Card>
+            )}
         </>
     )
 }

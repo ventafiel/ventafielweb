@@ -1,82 +1,49 @@
-'use client'
+// MUI Imports
+import Grid from '@mui/material/Grid'
+import Button from '@mui/material/Button'
 
-import Drawer from '@mui/material/Drawer'
-import Typography from '@mui/material/Typography'
-import IconButton from '@mui/material/IconButton'
-import { Grid } from '@mui/material'
 
-import BillingAddress from './details/BillingAddressCard'
-import ShippingAddress from './details/ShippingAddressCard'
-import CustomerDetails from './details/CustomerDetailsCard'
-import OrderDetailHeader from './details/OrderDetailHeader'
-import OrderDetailsCard from './details/OrderDetailsCard'
-import ShippingActivity from './details/ShippingActivityCard'
+import OrderDetailsCard from './details/OrderDetailsCard';
+import ShippingActivity from './details/ShippingActivityCard';
+import CustomerDetails from './details/CustomerDetailsCard';
+import ShippingAddress from './details/ShippingAddressCard';
+import BillingAddress from './details/BillingAddressCard';
 
-// Component Imports
-type props = {
-    open: boolean
+interface props {
     onClose: () => void
 }
 
-
-const OrdenCliente = ({ open, onClose }: props) => {
-    const handleClose = () => {
-        onClose()
-    }
-
+const OrderDetails = ({ onClose }: props) => {
     return (
-        <div>
-            <Drawer
-                open={open}
-                anchor='right'
-                variant='temporary'
-                ModalProps={{ keepMounted: true }}
-                sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
-                onClose={handleClose}
-            >
-                <div className='flex justify-between items-center pli-6 plb-5 border-be'>
-                    <Typography variant='h5'>Crear orden de compra</Typography>
-                    <IconButton size='small' onClick={handleClose}>
-                        <i className='tabler-x text-2xl text-textPrimary' />
-                    </IconButton>
-                </div>
-                <div>
-                    <div className=''>
-                        <div className='flex items-center gap-2'>
-                            <Grid container spacing={6}>
-                                <Grid xs={12}>
-                                    <OrderDetailHeader />
-                                </Grid>
-                                <Grid xs={12} md={8}>
-                                    <Grid container spacing={6}>
-                                        <Grid xs={12}>
-                                            <OrderDetailsCard />
-                                        </Grid>
-                                        <Grid xs={12}>
-                                            <ShippingActivity />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                                <Grid xs={12} md={4}>
-                                    <Grid container spacing={6}>
-                                        <Grid xs={12}>
-                                            <CustomerDetails />
-                                        </Grid>
-                                        <Grid xs={12}>
-                                            <ShippingAddress />
-                                        </Grid>
-                                        <Grid xs={12}>
-                                            <BillingAddress />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-                        </div>
-                    </div>
-                </div>
-            </Drawer>
-        </div>
+        <Grid container spacing={6}>
+            <Grid item xs={12}>
+                <Button variant='outlined' onClick={onClose}>Volver</Button>
+            </Grid>
+            <Grid item xs={12} md={8}>
+                <Grid container spacing={6}>
+                    <Grid item xs={12}>
+                        <OrderDetailsCard />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <ShippingActivity />
+                    </Grid>
+                </Grid>
+            </Grid>
+            <Grid item xs={12} md={4}>
+                <Grid container spacing={6}>
+                    <Grid item xs={12}>
+                        <CustomerDetails />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <ShippingAddress />
+                    </Grid>
+                    <Grid item xs={12}>
+                        <BillingAddress />
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
     )
 }
 
-export default OrdenCliente
+export default OrderDetails

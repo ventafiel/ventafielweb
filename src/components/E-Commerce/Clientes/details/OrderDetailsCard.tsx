@@ -1,14 +1,15 @@
 'use client'
 
-// React Imports
 import { useState, useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import CardContent from '@mui/material/CardContent'
-import Checkbox from '@mui/material/Checkbox'
+
 import Typography from '@mui/material/Typography'
+import MenuItem from '@mui/material/MenuItem'
+import Button from '@mui/material/Button'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -28,10 +29,9 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 
 // Component Imports
-import Link from '@components/Link'
-
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import CustomTextField from '@core/components/mui/TextField'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -55,40 +55,6 @@ type dataType = {
   total: number
 }
 
-const orderData: dataType[] = [
-  {
-    productName: 'OnePlus 7 Pro',
-    productImage: '/images/apps/ecommerce/product-21.png',
-    brand: 'OnePluse',
-    price: 799,
-    quantity: 1,
-    total: 799
-  },
-  {
-    productName: 'Magic Mouse',
-    productImage: '/images/apps/ecommerce/product-22.png',
-    brand: 'Google',
-    price: 89,
-    quantity: 1,
-    total: 89
-  },
-  {
-    productName: 'Wooden Chair',
-    productImage: '/images/apps/ecommerce/product-23.png',
-    brand: 'Insofar',
-    price: 289,
-    quantity: 2,
-    total: 578
-  },
-  {
-    productName: 'Air Jorden',
-    productImage: '/images/apps/ecommerce/product-24.png',
-    brand: 'Nike',
-    price: 299,
-    quantity: 2,
-    total: 598
-  }
-]
 
 // Column Definitions
 const columnHelper = createColumnHelper<dataType>()
@@ -97,35 +63,13 @@ const OrderTable = () => {
   // States
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[orderData])
+  const [data, setData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
 
   const columns = useMemo<ColumnDef<dataType, any>[]>(
     () => [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
       columnHelper.accessor('productName', {
-        header: 'Product',
+        header: 'Producto',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <img src={row.original.productImage} alt={row.original.productName} height={34} className='rounded' />
@@ -138,13 +82,13 @@ const OrderTable = () => {
           </div>
         )
       }),
-      columnHelper.accessor('price', {
-        header: 'Price',
-        cell: ({ row }) => <Typography>{`$${row.original.price}`}</Typography>
-      }),
       columnHelper.accessor('quantity', {
-        header: 'Qty',
+        header: 'Cantidad',
         cell: ({ row }) => <Typography>{`${row.original.quantity}`}</Typography>
+      }),
+      columnHelper.accessor('price', {
+        header: 'Precio',
+        cell: ({ row }) => <Typography>{`$${row.original.price}`}</Typography>
       }),
       columnHelper.accessor('total', {
         header: 'Total',
@@ -244,16 +188,51 @@ const OrderTable = () => {
 }
 
 const OrderDetailsCard = () => {
+  // UI superior de selección de producto/cantidad para asemejar el diseño
+  const [selectedProduct, setSelectedProduct] = useState<string>('')
+  const [qty, setQty] = useState<number>(1)
+
   return (
     <Card>
       <CardHeader
-        title='Order Details'
-        action={
-          <Typography component={Link} color='primary.main' className='font-medium'>
-            Edit
-          </Typography>
-        }
+        title='Crear orden de compra'
       />
+      <CardContent className='flex flex-col gap-4'>
+        <div className='grid grid-cols-12 gap-4 items-center'>
+          <div className='col-span-12 md:col-span-6'>
+            <Typography variant='caption' className='block mb-2'>PRODUCTO</Typography>
+            <CustomTextField
+              select
+              fullWidth
+              placeholder='Producto'
+              value={selectedProduct}
+              onChange={(e) => setSelectedProduct(e.target.value)}
+            >
+              <MenuItem value=''>Producto</MenuItem>
+              <MenuItem value='oneplus'>OnePlus 7 Pro</MenuItem>
+              <MenuItem value='mouse'>Magic Mouse</MenuItem>
+              <MenuItem value='chair'>Wooden Chair</MenuItem>
+              <MenuItem value='jorden'>Air Jorden</MenuItem>
+            </CustomTextField>
+          </div>
+          <div className='col-span-6 md:col-span-2'>
+            <Typography variant='caption' className='block mb-2'>CANTIDAD</Typography>
+            <CustomTextField
+              type='number'
+              fullWidth
+              placeholder='Cantidad'
+              inputProps={{ min: 1 }}
+              value={qty}
+              onChange={(e) => setQty(Number(e.target.value))}
+            />
+          </div>
+          <div className='col-span-6 md:col-span-2 flex items-end '>
+            <Button variant='contained' fullWidth>
+              + Añadir Producto
+            </Button>
+          </div>
+        </div>
+      </CardContent>
       <OrderTable />
       <CardContent className='flex justify-end'>
         <div>
@@ -267,7 +246,7 @@ const OrderDetailsCard = () => {
           </div>
           <div className='flex items-center gap-12'>
             <Typography color='text.primary' className='min-is-[100px]'>
-              Shipping Fee:
+              Tarifa de envío:
             </Typography>
             <Typography color='text.primary' className='font-medium'>
               $2
@@ -275,7 +254,7 @@ const OrderDetailsCard = () => {
           </div>
           <div className='flex items-center gap-12'>
             <Typography color='text.primary' className='min-is-[100px]'>
-              Tax:
+              Impuestos:
             </Typography>
             <Typography color='text.primary' className='font-medium'>
               $28

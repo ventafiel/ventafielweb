@@ -10,8 +10,8 @@ const ShippingAddress = () => {
     <Card>
       <CardContent className='flex flex-col gap-6'>
         <div className='flex justify-between items-center'>
-          <Typography variant='h5'>Shipping Address</Typography>
         </div>
+        <Typography variant='h5'>Dirección de Envío</Typography>
         <div className='flex flex-col'>
           <Typography>45 Roker Terrace</Typography>
           <Typography>Latheronwheel</Typography>

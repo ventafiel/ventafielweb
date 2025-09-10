@@ -1,5 +1,4 @@
 /// MUI Imports
-import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 
 // Type Imports
@@ -33,21 +32,8 @@ const OrderDetailHeader = () => {
     <div className='flex flex-wrap justify-between sm:items-center max-sm:flex-col gap-y-4'>
       <div className='flex flex-col items-start gap-1'>
         <div className='flex items-center gap-2'>
-          <Typography variant='h5'>{`Order #1`}</Typography>
-          <Chip
-            variant='tonal'
-            label={'hi'}
-            color={'primary'}
-            size='small'
-          />
-          <Chip
-            variant='tonal'
-            label={'hi'}
-            color={'primary'}
-            size='small'
-          />
+          <Typography variant='h5'>Crear orden de compra</Typography>
         </div>
-        <Typography>{`${new Date('9/9/2025').toDateString()}, UTC (ET)`}</Typography>
       </div>
     </div>
   )

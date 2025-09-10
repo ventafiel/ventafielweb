@@ -13,7 +13,7 @@ const BillingAddress = () => {
       <CardContent className='flex flex-col gap-6'>
         <div className='flex flex-col gap-2'>
           <div className='flex justify-between items-center'>
-            <Typography variant='h5'>Billing Address</Typography>
+            <Typography variant='h5'>Datos de pago</Typography>
           </div>
           <div className='flex flex-col'>
             <Typography>45 Roker Terrace</Typography>

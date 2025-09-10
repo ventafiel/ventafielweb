@@ -29,14 +29,14 @@ const CustomerDetails = () => {
   return (
     <Card>
       <CardContent className='flex flex-col gap-6'>
-        <Typography variant='h5'>Customer details</Typography>
+        <Typography variant='h5'>Detalles del cliente</Typography>
         <div className='flex items-center gap-3'>
           {/*getAvatar({ avatar: orderData?.avatar ?? '', customer: orderData?.customer ?? '' })*/}
           <div className='flex flex-col'>
             <Typography color='text.primary' className='font-medium'>
               Juan
             </Typography>
-            <Typography>Customer ID: #47389</Typography>
+            <Typography>ID de cliente: #47389</Typography>
           </div>
         </div>
         <div className='flex items-center gap-3'>
@@ -44,17 +44,17 @@ const CustomerDetails = () => {
             <i className='tabler-shopping-cart' />
           </CustomAvatar>
           <Typography color='text.primary' className='font-medium'>
-            12 Orders
+            12 Ordenes
           </Typography>
         </div>
         <div className='flex flex-col gap-1'>
           <div className='flex justify-between items-center'>
             <Typography color='text.primary' className='font-medium'>
-              Contact info
+              Información de contacto
             </Typography>
           </div>
           <Typography>Email: 123@example.com</Typography>
-          <Typography>Mobile: +1 (609) 972-22-22</Typography>
+          <Typography>Teléfono: +1 (609) 972-22-22</Typography>
         </div>
       </CardContent>
     </Card>
