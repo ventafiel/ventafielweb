@@ -246,7 +246,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
 
           <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
             <EditDeleteDropdown
-              tipoNegocio={'servicio'}
+              tipoNegocio={'servicios-profesionales'}
               data={row.original}
               title='Editar Servicio'
               finish={setOnDelete}

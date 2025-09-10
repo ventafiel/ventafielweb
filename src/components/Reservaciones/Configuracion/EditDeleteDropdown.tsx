@@ -27,7 +27,7 @@ import DialogLocalidades from './Localidades/DialogLocalidades'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
-import { DeleteMesas } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { DeleteMesas, DeleteReservationService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import Swal from 'sweetalert2'
 
 
@@ -64,10 +64,8 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
   }
 
   const handleEliminar = () => {
-    console.log(data)
-
     const params = {
-      ServicioId: data.id,
+      ServicioId: data.Id || data.id,
       EmpresaId: infoUSer.empresaId,
       usuarioid: infoUSer.usuarioid
     }
@@ -79,7 +77,13 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
       showCancelButton: true,
       preConfirm: async () => {
         try {
-          const result = await DeleteMesas(params)
+          let result;
+
+          if (tipoNegocio === 'servicios-profesionales') {
+            result = await DeleteReservationService(params);
+          } else {
+            result = await DeleteMesas(params);
+          }
 
           if (result) {
             Swal.fire({
@@ -109,10 +113,10 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
   }
 
   useEffect(() => {
-    if (finish != undefined) {
+    if (finish != undefined && modalOpen === false) {
       finish(true)
     }
-  }, [modalOpen])
+  }, [modalOpen, finish])
 
   const getModeIcon = () => {
     return 'tabler-dots-vertical'
@@ -123,7 +127,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
       case 'restaurante':
         return <DialogCrearRestaurante open={modalOpen} setOpen={setModalOpen} data={data} title={title} />
       case 'servicios-profesionales':
-        return <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={data} />
+        return <DialogCrearServicio open={modalOpen} setOpen={setModalOpen} data={data} title={title} />
       case 'empresa-servicios':
         return <DialogCrearEmpresaServicio open={modalOpen} setOpen={setModalOpen} data={data} />
       case 'Localizacion':
