@@ -1,7 +1,7 @@
 // components/Renta/ActivosContent.tsx
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
@@ -16,7 +16,7 @@ import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivo
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
 import ActivosTable from './ActivosTable'
 import EditarActivo from '../EditarActivo';
-import type { RentaActivos, Activo, Categoria } from '@/libs/Renta/RentaConfiguraciones';
+import type { Activo, Categoria } from '@/libs/Renta/RentaConfiguraciones';
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
 
@@ -48,7 +48,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   const valor = JSON.parse(localStorage.getItem('Values') || '{}')
   const empresaId = valor.empresaId
 
-  const fetchActivos = async () => {
+  const fetchActivos = useCallback(async () => {
     if (!empresaId) {
       setError('No se encontró el ID de la empresa.')
       setLoading(false)
@@ -61,16 +61,17 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setError(null)
       const data = await GetAllActivosByEmpresaId(empresaId)
 
-      const formattedActivos: Activo[] = data.map((item: RentaActivos) => ({
+      const formattedActivos: Activo[] = data.map((item: any) => ({
         id: item.id,
         numero: item.codigoSerial || item.referenciaPlaca || 'N/A',
-        nombre: item.nombre,
-        categoria: item.categoriaName,
-        precio: `$${item.precio.toLocaleString()}`,
+        nombre: item.nombre || 'Sin nombre',
+        categoria: item.categoriaName || item.categoria || 'Sin categoría',
+        precio: `$${(item.precio || 0).toLocaleString()}`,
         estado: item.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
-        descripcion: item.descripcion,
-        avatar: item.imagen?.url || undefined,
+        descripcion: item.descripcion || 'Sin descripción',
+        avatar: item.imagen?.url || item.imagenUrl || undefined,
       }))
+
 
       setActivos(formattedActivos)
       setTotalActivos(formattedActivos.length)
@@ -82,9 +83,9 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setError('Error al cargar los datos. Por favor, intenta de nuevo.')
       setLoading(false)
     }
-  }
+  }, [])
 
-  const fetchCategorias = async () => {
+  const fetchCategorias = useCallback(async () => {
     if (!empresaId) {
       setError('No se encontró el ID de la empresa para cargar categorías.')
 
@@ -100,7 +101,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setCategorias([])
       setError('Error al cargar las categorías. Por favor, intenta de nuevo.')
     }
-  }
+  }, [])
 
   const handleDeleteActivo = async (id: number) => {
     try {
@@ -239,7 +240,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   useEffect(() => {
     fetchActivos()
     fetchCategorias()
-  }, [empresaId])
+  }, [empresaId, fetchActivos, fetchCategorias])
 
   const handleExport = () => {
     const headers = ['NUMERO', 'NOMBRE', 'CATEGORIA', 'PRECIO', 'ESTADO', 'DESCRIPCION']
