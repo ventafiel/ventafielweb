@@ -67,25 +67,22 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [image, setImage] = useState<string | null>(null)
   const [, setFiles] = useState<File[]>([])
   const [newFoto, setNewFoto] = useState<string>("")
-  const [userMagynet, setUserMagynet] = useState<number>(0);
 
 
   const classes = useStyles()
 
-  const getUserId = async () => {
-    await GetUserIDBySeller(dataProp?.SellerId ?? 0)
-      .then((resp) => {
-        setUserMagynet(Number(resp));
-      })
-      .catch((error) => {
-        console.error('Error fetching user ID:', error);
-      });
+  const getUserId = async (): Promise<number> => {
+    try {
+      const resp = await GetUserIDBySeller(dataProp?.sellerId);
+
+
+      return Number(resp);
+    } catch (error) {
+      console.error('Error fetching user ID:', error);
+
+      return 0;
+    }
   }
-
-  useEffect(() => {
-    getUserId();
-  }, [])
-
 
   useEffect(() => {
     setPaisId(Number(dataProp?.paisid))
@@ -93,12 +90,14 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   }, [dataProp])
 
   useEffect(() => {
-    if (open == true) {
-      GetEmpleadoByID(userMagynet).then(response => {
-        setEditData(response)
+    if (open == true && dataProp?.sellerId != 0) {
+      getUserId().then((e) => {
+        GetEmpleadoByID(e).then(response => {
+          setEditData(response)
+        })
       })
     }
-  }, [open])
+  }, [open, dataProp?.sellerId])
 
   useEffect(() => {
     if (open == true) {
