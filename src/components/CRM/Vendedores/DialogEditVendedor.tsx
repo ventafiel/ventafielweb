@@ -31,6 +31,7 @@ import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
 import CustomSelectSellers from '../CustomSelectSellers'
 import { makeStyles } from '@mui/styles'
+import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 
 type PropCreate = {
   open: boolean
@@ -66,9 +67,24 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   const [image, setImage] = useState<string | null>(null)
   const [, setFiles] = useState<File[]>([])
   const [newFoto, setNewFoto] = useState<string>("")
+  const [userMagynet, setUserMagynet] = useState<number>(0);
 
 
   const classes = useStyles()
+
+  const getUserId = async () => {
+    await GetUserIDBySeller(dataProp?.SellerId ?? 0)
+      .then((resp) => {
+        setUserMagynet(Number(resp));
+      })
+      .catch((error) => {
+        console.error('Error fetching user ID:', error);
+      });
+  }
+
+  useEffect(() => {
+    getUserId();
+  }, [])
 
 
   useEffect(() => {
@@ -78,7 +94,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
 
   useEffect(() => {
     if (open == true) {
-      GetEmpleadoByID(dataProp?.empleadoid).then(response => {
+      GetEmpleadoByID(userMagynet).then(response => {
         setEditData(response)
       })
     }
