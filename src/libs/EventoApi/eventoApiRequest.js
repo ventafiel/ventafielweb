@@ -65,6 +65,25 @@ export const GetCategorias = async (params) => {
     }
 }
 
+export const CreateCategoria = async (params) => {
+    try {
+        const token = localStorage.getItem('Token');
+
+        const response = await fetch(`${evento}/Eventos/CreateCategoria`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token.slice(1, -1)}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(params)
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new error(error)
+    }
+}
+
 export const GetBoletos = async (params) => {
     try {
         const token = localStorage.getItem('Token');
