@@ -147,7 +147,9 @@ const ReporteDeCierre = () => {
     const [loading, setLoading] = useState(true)
     const [UserID, setUserID] = useState<number>(0)
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
-    const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
+    const [selectedPhaseId, setSelectedPhaseId] = useState<string>('1')
+
+    const [selectedSellerDetail, setSelectedSellerDetail] = useState<number>(0)
 
     const [open, setOpen] = useState(false)
     const [month, setMonth] = useState<number>(0)
@@ -224,7 +226,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('January', {
                 header: 'Enero',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(1)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(1); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.January.replace(/,/g, '')) > 0 ? row.original.January : '-'}
                     </Typography>
                 )
@@ -232,7 +234,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('February', {
                 header: 'Febrero',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(2)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(2); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.February.replace(/,/g, '')) > 0 ? row.original.February : '-'}
                     </Typography>
                 )
@@ -240,7 +242,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('March', {
                 header: 'Marzo',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(3)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(3); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.March.replace(/,/g, '')) > 0 ? row.original.March : '-'}
                     </Typography>
                 )
@@ -248,7 +250,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('April', {
                 header: 'Abril',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(4)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(4); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.April.replace(/,/g, '')) > 0 ? row.original.April : '-'}
                     </Typography>
                 )
@@ -256,7 +258,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('May', {
                 header: 'Mayo',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(5)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(5); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.May.replace(/,/g, '')) > 0 ? row.original.May : '-'}
                     </Typography>
                 )
@@ -264,7 +266,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('June', {
                 header: 'Junio',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(6)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(6); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.June.replace(/,/g, '')) > 0 ? row.original.June : '-'}
                     </Typography>
                 )
@@ -272,7 +274,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('July', {
                 header: 'Julio',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(7)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(7); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.July.replace(/,/g, '')) > 0 ? row.original.July : '-'}
                     </Typography>
                 )
@@ -280,7 +282,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('August', {
                 header: 'Agosto',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(8)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(8); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.August.replace(/,/g, '')) > 0 ? row.original.August : '-'}
                     </Typography>
                 )
@@ -288,7 +290,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('September', {
                 header: 'Septiembre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(9)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(9); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.September.replace(/,/g, '')) > 0 ? row.original.September : '-'}
                     </Typography>
                 )
@@ -296,7 +298,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('October', {
                 header: 'Octubre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(10)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(10); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.October.replace(/,/g, '')) > 0 ? row.original.October : '-'}
                     </Typography>
                 )
@@ -304,7 +306,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('November', {
                 header: 'Noviembre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(11)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(11); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.November.replace(/,/g, '')) > 0 ? row.original.November : '-'}
                     </Typography>
                 )
@@ -312,7 +314,7 @@ const ReporteDeCierre = () => {
             columnHelper.accessor('December', {
                 header: 'Diciembre',
                 cell: ({ row }) => (
-                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => handleOpen(12)}>
+                    <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(12); setSelectedSellerDetail(row.original.SalesPersonId) }}>
                         {parseFloat(row.original.December.replace(/,/g, '')) > 0 ? row.original.December : '-'}
                     </Typography>
                 )
@@ -363,6 +365,8 @@ const ReporteDeCierre = () => {
                 open={open}
                 onClose={() => setOpen(false)}
                 month={month}
+                phaseId={Number(selectedPhaseId)}
+                sellerId={selectedSellerDetail}
             />
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
