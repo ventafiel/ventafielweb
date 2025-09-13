@@ -10,12 +10,14 @@ export const GetProspectosList = async params => {
       body: JSON.stringify({
         companyCode: params.companyCode,
         pageNumber: params.pageNumber,
+        limit: params.limit,
         typePlan: params.typePlan,
         sellerId: params.sellerId,
         supervisorId: params.supervisorId,
         currentUserEmail: params.currentUserEmail,
         supervisorId: params.supervisorId,
-        currentUserEmail: params.currentUserEmail
+        currentUserEmail: params.currentUserEmail,
+        search: params.search
       })
     })
 
