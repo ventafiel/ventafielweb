@@ -78,4 +78,5 @@ export type ProspectosTableTypes = {
   supervisorFoto?: string
   appStatus?: number
   dealsCount?: number
+  totalPages?: number
 }
