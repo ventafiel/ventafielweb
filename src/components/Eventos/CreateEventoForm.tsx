@@ -263,7 +263,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                     />
                   </Grid>
                   <Grid item xs={12} sm={6}>
-                    <InputLabel>Código de Barra</InputLabel>
+                    <InputLabel>Código de Barra (Opcional)</InputLabel>
                     <CustomTextField
                       name="codigoDeBarra"
                       value={form.codigoDeBarra}
@@ -292,7 +292,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
           </Grid>
           <Grid item xs={12} md={5}>
             <Card>
-              <CardHeader title="Precios" />
+              <CardHeader title="Categoria" />
               <CardContent>
                 <InputLabel>Categoría</InputLabel>
                 <CustomTextField
@@ -404,7 +404,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
               
               <Card>
               <CardHeader 
-                title="Fecha" 
+                title="Tickets" 
                 subheader="Debe crearse al menos un tipo de ticket para crear un evento o curso"
               />
               <CardContent>
