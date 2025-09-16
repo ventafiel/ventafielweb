@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
+import {  Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
@@ -172,12 +172,7 @@ const TableEventosComponent = () => {
     // const [create, setCreate] = useState<boolean>(false)
 
 
-    const handleOnClick = () => {
-        
-        // setCreate(true)
-
-        
-    }
+ 
 
     // const handleClose = () => {
     //     setCreate(false)
@@ -372,14 +367,7 @@ const TableEventosComponent = () => {
                             <Buttonexport data={data} />
                         </AccionPermisoWrapper>
 
-                        <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
-                            <Button
-                                variant='contained'
-                                onClick={handleOnClick}
-                            >
-                                + Crear 
-                            </Button>
-                        </AccionPermisoWrapper>
+                     
 
                     </div>
                 </CardContent>
