@@ -35,14 +35,13 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils';
 
 // Component Imports
 import Buttonexport from '@/components/utils/Buttonexport';
-import TablePaginationComponent from '@components/TablePaginationComponent';
+
 import CustomTextField from '@core/components/mui/TextField';
 import OptionMenu from '@/@core/components/option-menu';
 import DialogGenerarLink from '@/components/CRM/DialogGenerarLink';
 import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto';
 import DialogEditProspecto from '@/components/CRM/DialogEditProspecto';
 import FiltroTipoPlan from './FiltroTipoPlan';
-import type { TextFieldProps } from '@mui/material/TextField'
 import NewAppDialog from '@/components/CRM/AppModule/DialogCreation/AppDialogCreation';
 
 
@@ -67,6 +66,7 @@ import { AppFromCRM } from './Atom';
 
 import type { NegotiationProspect } from '@/types/apps/CRM/Negotiations/NegotiationsTypes';
 import NegociacionProspecto from './Clientes/NegociacionProspecto';
+import TablePaginationComponentv2 from '../TablePaginationComponentv2';
 
 
 
@@ -96,35 +96,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed;
 };
 
-
-
-// Componente de entrada con debounce
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number;
-  onChange: (value: string | number) => void;
-  debounce?: number;
-} & Omit<TextFieldProps, 'onChange'>) => {
-  const [value, setValue] = useState(initialValue);
-
-  useEffect(() => {
-    setValue(initialValue);
-  }, [initialValue]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value);
-    }, debounce);
-
-    return () => clearTimeout(timeout);
-  }, [value, debounce, onChange]);
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />;
-};
 
 const columnHelper = createColumnHelper<ProductsTypesWithAction>();
 
@@ -178,6 +149,14 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
   const [openNegociacion, setOpenNegociacion] = useState<boolean>(false)
 
+  //pagination
+  const [page, setPage] = useState(1)
+  const [rows, setRows] = useState(10)
+
+  const [total, setTotal] = useState(0)
+  const [search, setSearch] = useState('')
+
+
 
   const LoadData = async () => {
 
@@ -191,11 +170,13 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
       const param = {
         companyCode: valor.companycode,
-        pageNumber: 1,
+        pageNumber: page,
+        limit: rows,
         typePlan: typePlanFilter,
         sellerId: vendorCode,
         supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId,
-        currentUserEmail: valor.correo
+        currentUserEmail: valor.correo,
+        search: search
       };
 
       // aplicando algunas validaciones de campos
@@ -237,6 +218,7 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
       if (Array.isArray(response)) {
         setData(response)
+        setTotal(response[0]?.totalPages || 0)
       }
 
     } catch (error) {
@@ -250,10 +232,12 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
 
 
-
+  useEffect(() => {
+    setIsLoading(true);
+    LoadData();
+  }, [rows, page])
 
   useEffect(() => {
-
     setIsLoading(true);
     LoadData()
   }, [typePlanFilter, seller, update, supervisorId])
@@ -1084,12 +1068,18 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
 
             <div className='flex items-center justify-between gap-4'>
               <div className='flex items-center gap-2'>
-                <DebouncedInput
-                  value={globalFilter ?? ''}
-                  onChange={value => setGlobalFilter(String(value))}
-                  placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-                  className='is-[250px]'
+                <CustomTextField
+                  placeholder='Buscar...'
+                  fullWidth
+                  className='is-full sm:is-auto'
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
                 />
+
+                <Button variant='contained' color='primary' onClick={() => { LoadData(); setPage(1) }}>
+                  <i className='tabler-search text-[24px]'></i> Buscar
+                </Button>
+
                 {
                   valor.sellerId == '4' ? (
                     <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'
@@ -1145,7 +1135,11 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
               <CustomTextField
                 select
                 value={table.getState().pagination.pageSize}
-                onChange={e => table.setPageSize(Number(e.target.value))}
+                onChange={(e) => {
+                  table.setPageSize(Number(e.target.value))
+                  setPage(1)
+                  setRows(Number(e.target.value))
+                }}
                 className='is-[70px]'
               >
                 <MenuItem value={10}>10</MenuItem>
@@ -1224,12 +1218,21 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
           </table>
         </div>
         <TablePagination
-          component={() => <TablePaginationComponent table={table} />}
+          component={() =>
+            <TablePaginationComponentv2
+              table={table}
+              total={total}
+              onChange={(e) => {
+                setPage(Number(e))
+              }}
+              selectedPage={page}
+            />}
           count={table.getFilteredRowModel().rows.length}
           rowsPerPage={table.getState().pagination.pageSize}
           page={table.getState().pagination.pageIndex}
           onPageChange={(_, page) => {
-            table.setPageIndex(page);
+            table.setPageIndex(page)
+            setPage(page)
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
