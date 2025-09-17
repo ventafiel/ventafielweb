@@ -44,7 +44,6 @@ export const CreateNewDelivery = async params => {
 export const UpdateDelivery = async params => {
   try {
 
-    console.log('Params en UpdateDelivery: ', params) // Agregado para depuración
     const respuesta = await fetch(`${Ecommerce}/Ecommerce/Delevery/UpdateDelivery`, {
       method: 'PUT',
 
