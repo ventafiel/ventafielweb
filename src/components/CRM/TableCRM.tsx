@@ -101,7 +101,7 @@ const columnHelper = createColumnHelper<ProductsTypesWithAction>();
 
 
 
-const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plantype: string) => void }) => {
+const TableCRM = () => {
   const params = useParams();
   const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
@@ -322,12 +322,11 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
   }
 
   useEffect(() => {
-
-    getfilterdatos(seller, typePlanFilter)
-
+    LoadData()
+    setPage(1)
   }, [typePlanFilter])
 
-  // Actualizar columnFilters cuando cambia typePlanFilter
+  /*// Actualizar columnFilters cuando cambia typePlanFilter
   useEffect(() => {
     if (typePlanFilter) {
       setColumnFilters((old) => [
@@ -338,13 +337,15 @@ const TableCRM = ({ getfilterdatos }: { getfilterdatos: (sellerId: string, plant
       setColumnFilters((old) => old.filter((f) => f.id !== 'typePlan'));
     }
 
-  }, [typePlanFilter]);
+  }, [typePlanFilter]);*/
 
   const handleSellerSelect = (selectedSellerId: string) => {
 
     setSeller(selectedSellerId)
 
-    getfilterdatos(selectedSellerId, typePlanFilter)
+    //getfilterdatos(selectedSellerId, typePlanFilter)
+    LoadData()
+    setPage(1)
   }
 
   useEffect(() => {
