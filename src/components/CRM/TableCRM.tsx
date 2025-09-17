@@ -120,9 +120,8 @@ const TableCRM = () => {
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dataForClient, setDataForClient] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dialogType /* setDialogType */] = useState<number>(0);
-  const [contador, setContador] = useState(1);
   const [isLoading, setIsLoading] = useState(true)
-  const [, setUpdate] = useState(false)
+  const [update, setUpdate] = useState(false)
   const [, setUpdateCards] = useAtom(updateCards)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
   const [supervisorId, setSupervisorId] = useState<number>(0)
@@ -157,15 +156,15 @@ const TableCRM = () => {
   const [search, setSearch] = useState('')
 
 
-
   const LoadData = async () => {
 
+    setData([]);
 
     setIsLoading(true);
 
     try {
 
-      let vendorCode = seller;
+      const vendorCode = seller;
 
       const param = {
         companyCode: valor.companycode,
@@ -180,30 +179,36 @@ const TableCRM = () => {
 
       // aplicando algunas validaciones de campos
 
-      if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
+      /* if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
+ 
+         param.sellerId = '0';
+         vendorCode = '0';
+ 
+       }
+ 
+       if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
+ 
+         setIsLoading(false)
+ 
+         return;
+       }
+ 
+       /* if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
+         setIsLoading(false);
+ 
+         return;
+       } */
 
-        param.sellerId = '0';
-        vendorCode = '0';
-
-      }
-
-      if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
-
-        setIsLoading(false)
-
-        return;
-      }
-
-      /* if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
-        setIsLoading(false);
-
-        return;
-      } */
-
-      if (param.sellerId === '') {
-
-        param.sellerId = '0';
-      }
+      /* if (param.sellerId === '') {
+ 
+         param.sellerId = '0';
+       }
+ 
+       if (param.sellerId === '') {
+         setData([]);
+ 
+         return;
+       }*/
 
       const response = await GetProspectosList(param);
 
@@ -230,6 +235,10 @@ const TableCRM = () => {
     LoadData();
   }, [rows, page])
 
+  useEffect(() => {
+    setIsLoading(true);
+    LoadData()
+  }, [typePlanFilter, seller, update, supervisorId])
 
 
   useEffect(() => {
@@ -364,10 +373,11 @@ const TableCRM = () => {
     if (valor.sellerId !== '4') {
 
       setSupervisorId(valor.sellerId)
+      setSeller(String(valor.sellerId))
     }
   }, [valor.sellerId, supervisorId])
 
-  useEffect(() => {
+  /*useEffect(() => {
 
     if (seller.length === 0) {
 
@@ -383,9 +393,7 @@ const TableCRM = () => {
     setIsLoading(true);
     LoadData();
 
-
-
-  }, [supervisorId])
+  }, [supervisorId])*/
 
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
@@ -996,19 +1004,7 @@ const TableCRM = () => {
     globalFilterFn: fuzzyFilter,
   });
 
-  useEffect(() => {
-    const handlePageChange = () => {
-      const pagina = table.getState().pagination.pageIndex + 1;
-      const resultado = pagina / 10;
-      const entero = Number.isInteger(resultado);
 
-      if (entero && resultado >= contador) {
-        setContador(resultado + 1);
-      }
-    };
-
-    handlePageChange();
-  }, [table.getState().pagination.pageIndex, contador]);
 
   const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
