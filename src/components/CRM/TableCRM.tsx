@@ -122,7 +122,7 @@ const TableCRM = () => {
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [contador, setContador] = useState(1);
   const [isLoading, setIsLoading] = useState(true)
-  const [update, setUpdate] = useState(false)
+  const [, setUpdate] = useState(false)
   const [, setUpdateCards] = useAtom(updateCards)
   const userInfo = JSON.parse(localStorage.getItem("Values")!)
   const [supervisorId, setSupervisorId] = useState<number>(0)
@@ -160,7 +160,6 @@ const TableCRM = () => {
 
   const LoadData = async () => {
 
-    setData([]);
 
     setIsLoading(true);
 
@@ -206,12 +205,6 @@ const TableCRM = () => {
         param.sellerId = '0';
       }
 
-      if (param.sellerId === '') {
-        setData([]);
-
-        return;
-      }
-
       const response = await GetProspectosList(param);
 
       setIsLoading(false);
@@ -237,10 +230,6 @@ const TableCRM = () => {
     LoadData();
   }, [rows, page])
 
-  useEffect(() => {
-    setIsLoading(true);
-    LoadData()
-  }, [typePlanFilter, seller, update, supervisorId])
 
 
   useEffect(() => {
