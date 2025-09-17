@@ -1,4 +1,4 @@
-import { Ecommerce } from '../ApiConfi'
+import { Ecommerce, AuthApI } from '../ApiConfi'
 
 export const GetDelivery = async params => {
   try {
@@ -26,7 +26,7 @@ export const GetDeliveryDisponible = async params => {
 
 export const CreateNewDelivery = async params => {
   try {
-    const respuesta = await fetch(`${Ecommerce}/Ecommerce/Delevery/CreateNewDelivery`, {
+    const respuesta = await fetch(`${AuthApI}/Fidelizacion/customer/newCustomer`, {
       method: 'POST',
 
       headers: {
@@ -43,6 +43,8 @@ export const CreateNewDelivery = async params => {
 
 export const UpdateDelivery = async params => {
   try {
+
+    console.log('Params en UpdateDelivery: ', params) // Agregado para depuración
     const respuesta = await fetch(`${Ecommerce}/Ecommerce/Delevery/UpdateDelivery`, {
       method: 'PUT',
 

@@ -33,6 +33,7 @@ type Delivery = {
   placa?: string
   createdDate?: string
   trackerId?: string
+  email?: string
 }
 type Prop = {
   open: boolean
@@ -76,7 +77,8 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
     empresaid: valueslocal.empresaId,
     status: '',
     placa: '',
-    trackerId: ''
+    trackerId: '',
+    email: ''
   })
 
   useEffect(() => {
@@ -114,7 +116,8 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         empresaid: valueslocal.empresaId,
         status: '',
         placa: '',
-        trackerId: ''
+        trackerId: '',
+        email: ''
       });
       setImage(null);
       setFiles([]);
@@ -170,7 +173,8 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       empresaid: valueslocal.empresaId,
       status: '',
       placa: '',
-      trackerId: ''
+      trackerId: '',
+      email: ''
     }
 
     SetData(initialData)
@@ -240,7 +244,8 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       usuarioid: valueslocal.usuarioid,
       status: Data.status,
       placa: Data.placa,
-      trackerId: Data.trackerId
+      trackerId: Data.trackerId,
+      email: Data.email
     }
 
     if (dataupdate.id != 0) {
@@ -249,17 +254,36 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         handleClose()
         Refrescardata()
       }).catch((error) => {
-        setAlert({ message: error, severity: 'error' })
+        setAlert({ message: error?.message || String(error), severity: 'error' })
         handleClose()
       })
     } else {
-      CreateNewDelivery(datos).then((resp) => {
+      const createModel = {
+        // id: datos.id,
+        Nombre: Data.name,
+        Telefono: Data.phone,
+        Correo: Data.email,
+        ImageUrl: Data.photo ,
+        password: 'tennos',
+        confirmPassword: 'tennos',
+        empresaId: Data.empresaid,
+        Fecha_nac: Data.createdDate,
+        Sexo: Data.sexo,
+        Placa: Data.placa,
+        TrackerId: Data.trackerId,
+        Tipo: "d"
+      }
+
+      console.log('Modelo creado: ', createModel)
+
+      CreateNewDelivery(createModel).then((resp) => {
         handleClose()
         setAlert({ message: resp, severity: 'success' })
         Refrescardata()
       }).catch((error) => {
+        console.log(error)
         handleClose()
-        setAlert({ message: error, severity: 'error' })
+        setAlert({ message: error?.message || String(error), severity: 'error' })
       })
     }
   }
@@ -369,6 +393,16 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
                   value={Data.trackerId}
                   onChange={x => {
                     SetData({ ...Data, trackerId: x.target.value })
+                  }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+                <TextField
+                  label={"Email"}
+                  value={Data.email}
+                  onChange={x => {
+                    SetData({ ...Data, email: x.target.value })
                   }}
                   fullWidth
                 />
