@@ -52,25 +52,87 @@ import tableStyles from '@core/styles/table.module.css'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 
+import CustomAvatar from '@/@core/components/mui/Avatar'
+
 type ReporteCierreDetailsProps = {
     open: boolean
     onClose: () => void
     month: number
+    sellerId: number
+    phaseId: number
+}
+export type NegotiationType2 = {
+    DealsId: number
+    Cod_Vendor: null
+    PhaseDescription: null
+    DealDescription: string
+    PhaseId: number
+    TypeUser: string
+    ContactName: string
+    PhaseName: null
+    CustomerName: null
+    ContactCustomerName: string
+    CompanyName: string
+    CustomerCode: null
+    ContactDocument: string
+    VatRegistrationNumberContact: string
+    VatRegistrationNumberCustomer: null
+    AddressCustomer: null
+    Address2Customer: null
+    CityCustomer: null
+    AddressContact: string
+    Address2Contact: string
+    CityContact: string
+    AccountReceivableExecCustomer: null
+    CustomerServiceExecCustomer: null
+    CustomerServiceExecContact: number
+    CustomerEmail: null
+    ContactEmail: string
+    CustomerPhone: null
+    ContactPhone: string
+    ProductID: number
+    ProductName: string
+    UnitPrice: number
+    Quantity: number
+    TotalAmount: number
+    CurrencyID: number
+    InitialDate: string
+    DaysLate: number
+    FinalDate: string
+    LastUpdatedAt: string
+    DayOnPhase: number
+    SellerId: number
+    CalendarId: null
+    SalesPersonName: string
+    SalesPersonPhoto: string
+    CreatedBy: number
+    CreatedPersonName: string
+    CreatedPersonPhoto: string
+    SupportSellerId: number
+    SupportSellerName: string
+    SupportSellerPhoto: string
+    Reason: null
+    Question1: null
+    Question2: null
+    CompanyID: string
+    Clasificacion: string
+    January: null
+    February: null
+    March: null
+    April: null
+    May: null
+    June: null
+    July: null
+    August: null
+    September: null
+    October: null
+    November: null
+    December: null
+    Total: null
+    NavSalesPerson: boolean
 }
 
-interface CierreDto {
-    no: number
-    Description: string
-    Amount: number
-    Probability: number
-    Contact: string
-    ProposalDate: string
-    CloseDate: string
-    Seller: string
-    SalesSupport: string
-}
-
-const columnHelper = createColumnHelper<CierreDto>()
+const columnHelper = createColumnHelper<NegotiationType2>()
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -82,8 +144,8 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-const ReporteCierreDetails = ({ open, onClose, month }: ReporteCierreDetailsProps) => {
-    const [data, setData] = useState<CierreDto[]>([])
+const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: ReporteCierreDetailsProps) => {
+    const [data, setData] = useState<NegotiationType2[]>([])
     const [loading, setLoading] = useState(false)
     const [globalFilter, setGlobalFilter] = useState('')
     const [rowSelection, setRowSelection] = useState({})
@@ -114,7 +176,7 @@ const ReporteCierreDetails = ({ open, onClose, month }: ReporteCierreDetailsProp
             const token = await getToken()
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/DealReportByPhase?companyID=TB&Year=2025&DealsMonth=${month}&SellerId=${UserID}&PhaseID=0&DateFilter=3&Close=true&limit=9999&Page=1&currentUserId=1369&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/DealReportByPhase?companyID=TB&Year=2025&DealsMonth=${month}&SellerId=${sellerId}&PhaseID=${phaseId}&DateFilter=3&Close=true&limit=9999&Page=1&currentUserId=1369&CompanySelected=TB`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -125,7 +187,7 @@ const ReporteCierreDetails = ({ open, onClose, month }: ReporteCierreDetailsProp
             if (response.ok) {
                 const result = await response.json()
 
-                setData(result || [])
+                setData(result.Items || [])
             } else {
                 console.error('Error fetching data:', response.statusText)
                 setData([])
@@ -145,89 +207,104 @@ const ReporteCierreDetails = ({ open, onClose, month }: ReporteCierreDetailsProp
         }
     }, [open, month])
 
-    const columns = useMemo<ColumnDef<CierreDto, any>[]>(
+    const getAvatar = (params: Pick<any, 'avatar'>) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={34} />
+    }
+
+    const columns = useMemo<ColumnDef<NegotiationType2, any>[]>(
         () => [
-            columnHelper.accessor('no', {
+            columnHelper.accessor('DealsId', {
                 header: 'NO',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.no}
+                        {row.original.DealsId}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('Description', {
+            columnHelper.accessor('DealDescription', {
                 header: 'Descripción de Oportunidad',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.Description}
+                        {row.original.DealDescription}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('Amount', {
+            columnHelper.accessor('Quantity', {
                 header: 'Cantidad',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.Amount}
+                        {row.original.Quantity}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('Probability', {
+            columnHelper.accessor('UnitPrice', {
                 header: 'P.Unitario',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.Probability}%
+                        {row.original.UnitPrice}
                     </Typography>
                 )
             }),
-            columnHelper.display({
-                id: 'MontoTotal',
-                header: 'Monto Total',
+            columnHelper.accessor('UnitPrice', {
+                header: 'P.Unitario',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {(row.original.Amount * (row.original.Probability / 100)).toFixed(2)}
+                        {row.original.UnitPrice}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('Contact', {
+            columnHelper.accessor('ContactName', {
                 header: 'Contacto',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.Contact}
+                        {row.original.ContactName}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('ProposalDate', {
+            columnHelper.accessor('InitialDate', {
                 header: 'Fecha de Propuesta',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.ProposalDate}
+                        {row.original.InitialDate}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('CloseDate', {
+            columnHelper.accessor('FinalDate', {
                 header: 'Fecha de Cierre',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.CloseDate}
+                        {row.original.FinalDate}
                     </Typography>
                 )
             }),
-            columnHelper.accessor('Seller', {
+            columnHelper.accessor('SalesPersonName', {
                 header: 'Vendedor',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.Seller}
-                    </Typography>
+                    <div className='flex items-center gap-4'>
+                        {getAvatar({ avatar: row.original.SalesPersonPhoto })}
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.SalesPersonName}
+                            </Typography>
+                        </div>
+                    </div>
                 )
             }),
-            columnHelper.accessor('SalesSupport', {
+            columnHelper.accessor('SupportSellerName', {
                 header: 'Soporte de Venta',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.SalesSupport}
-                    </Typography>
+                    <div className='flex items-center gap-4'>
+                        {getAvatar({ avatar: row.original.SupportSellerPhoto })}
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.SupportSellerName}
+                            </Typography>
+                        </div>
+                    </div>
                 )
-            })
+            }),
         ],
         []
     )

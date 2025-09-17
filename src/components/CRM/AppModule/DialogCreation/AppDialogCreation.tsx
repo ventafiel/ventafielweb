@@ -168,6 +168,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const [Category, setCategory] = React.useState<AppCategory[]>([]);
   const [Products, setProducts] = React.useState<Product[]>([]);
   const [, setReservation] = React.useState<ReservationType[]>([]);
+  const [initialStatus, setInitialStatus] = useState(0)
 
   useEffect(() => {
     GetUserIDBySeller(valor.sellerId).then(id => setUserId(id))
@@ -185,6 +186,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   useEffect(() => {
     if (dataForForm.appStatus != null) {
       setStateSelected(dataForForm.appStatus)
+      setInitialStatus(dataForForm.appStatus)
     }
   }, [dataForForm.appStatus])
 
@@ -714,7 +716,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
       whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
 
-        if (formData.appStatus == 1) {
+        if (formData.appStatus == 1 && initialStatus != 1) {
           CrearSolicitudInnovacionApp({
             appName: formData.appName,
             currentUserId: userId
