@@ -98,8 +98,8 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData }) => {
             iconClassName='text-[22px] text-textSecondary'
             options={[
               {
-                text: 'Mensaje',
-                icon: 'tabler-message',
+                text: '',
+                icon: '',
                 linkProps: {
                   className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },
