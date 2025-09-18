@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, Checkbox, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Card, CardContent, Checkbox, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -11,7 +11,8 @@ import type { AutorizacionesType, MisReferidosType } from '@/types/apps/MisRefer
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
-import CreateRefDialog from '../MisReferidosComponents/CreateRefDialog'
+
+// import CreateRefDialog from '../MisReferidosComponents/CreateRefDialog'
 import OptionMenu from '@/@core/components/option-menu'
 import DetalleClienteDialog from './DialogDetalleCliente'
 import AprovationDialog from './AprovationDialog'
@@ -263,16 +264,17 @@ const TableAutorizaciones = () => {
     const [page] = useState(1)
 
     const [total, setTotal] = useState(0)
-    const [create, setCreate] = useState<boolean>(false)
+
+    // const [create, setCreate] = useState<boolean>(false)
 
 
-    const handleOnClick = () => {
-        setCreate(true)
-    }
+    // const handleOnClick = () => {
+    //     setCreate(true)
+    // }
 
-    const handleClose = () => {
-        setCreate(false)
-    }
+    // const handleClose = () => {
+    //     setCreate(false)
+    // }
 
 
 
@@ -327,13 +329,14 @@ const TableAutorizaciones = () => {
 
     return (
         <div>
-            <CreateRefDialog
+
+            {/* <CreateRefDialog
                 open={create}
                 onClose={handleClose}
                 Refrescardata={fetchData}
                 usuarioId={params.usuarioId}
                 empresaid={params.empresaId}
-            />
+            /> */}
 
             <DetalleClienteDialog
                 open={open}
@@ -453,14 +456,14 @@ const TableAutorizaciones = () => {
                             className='is-[250px]'
                         /> */}
 
-                        <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_NUEVO_USUARIO_AUTORIZACIONES}>
-                            <Button
+                        {/* <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_NUEVO_USUARIO_AUTORIZACIONES}> */}
+                            {/* <Button
                                 variant='contained'
                                 onClick={handleOnClick}
                             >
                                 Agregar Nuevo Usuario
-                            </Button>
-                        </AccionPermisoWrapper>
+                            </Button> */}
+                        {/* </AccionPermisoWrapper> */}
 
                         <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_AUTORIZACIONES}>
                             <Buttonexport data={data} />
