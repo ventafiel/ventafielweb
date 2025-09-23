@@ -89,3 +89,60 @@ export const CreateNewKeyCompany = async params => {
     throw new Error(error)
   }
 }
+
+
+export const GetPreguntas = async params => {
+    try{
+        const response = await fetch(`${EmpresaApI}/Empresas/PreguntasRespuestas?empresaId=${params}`, {
+            method: 'GET'
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new Error(error)
+    }
+}
+
+export const CreatePregunta = async (params) => {
+    try{
+        const response = await fetch(`${EmpresaApI}/Empresas/InsertPreguntaFrecuente`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(params)
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new Error(error)
+    }
+}
+
+export const UpdatePregunta = async (params) => {
+    try{
+        const response = await fetch(`${EmpresaApI}/Empresas/UpdatePreguntaFrecuente`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(params)
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new Error(error)
+    }
+}
+
+export const DeletePregunta = async (id) => {
+    try{
+        const response = await fetch(`${EmpresaApI}/Empresas/DeletePreguntaFrecuente?id=${id}`, {
+            method: 'DELETE'
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new Error(error)
+    }
+}
