@@ -34,7 +34,7 @@ export const CreateLocalidad = async params => {
         empresaId: params.empresaId,
         nombre: params.nombre,
         price: params.price,
-        imG_url: params.imG_url || null
+        IMG_url: params.image || null
       })
     )
     await fetch(`${ReservacionesApi}/Localidades/CreateLocalidad`, {
