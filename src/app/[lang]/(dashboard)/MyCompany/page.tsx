@@ -9,6 +9,7 @@ import ContactosMyCompany from '@/components/MyCompanyComponets/ContactosMyCompa
 import KeysCompany from '@/components/MyCompanyComponets/KeysCompany'
 
 import FormApp from '@/components/MyCompanyComponets/FormApp'
+import PreguntasFrecuentes from '@/components/MyCompanyComponets/PreguntasFrecuentes'
 
 // import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
 
@@ -114,11 +115,19 @@ export default function MyCompany() {
             }}
           />
           <Tab
-            label='Auditoria'
+            label='Preguntas Frecuentes'
             {...a11yProps(5)}
-            className='step-9'
+            className='step-10'
             onClick={() => {
-              setCurrentStep(9)
+              setCurrentStep(10)
+            }}
+          />
+          <Tab
+            label='Auditoria'
+            {...a11yProps(6)}
+            className='step-11'
+            onClick={() => {
+              setCurrentStep(11)
             }}
           />
         </Tabs>
@@ -140,6 +149,9 @@ export default function MyCompany() {
         <KeysCompany params={useParams()} />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={4}>
+        <PreguntasFrecuentes />
+      </CustomTabPanel>
+      <CustomTabPanel value={value} index={5}>
         <UserViewTab params={params} />
       </CustomTabPanel>
     </div>
