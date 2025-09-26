@@ -34,7 +34,6 @@ type RoleDialogProps = {
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   useEffect(() => {
     if (open && data == undefined) {
@@ -49,12 +48,18 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
   const initialData: ArticulosType = {
     Nombre: data?.Nombre || '',
-    Img_url: '',
+    Img_url: data?.IMG_url || '',
     Price: data?.Precio || 0,
     Enable_Precio: data?.Enable_Precio || false
   }
 
   const [formData, setFormData] = useState<ArticulosType>(initialData)
+  const [imagePreview, setImagePreview] = useState<string | null>(initialData.Img_url || null)
+
+  useEffect(() => {
+    setFormData(initialData)
+    setImagePreview(initialData.Img_url || null)
+  }, [open, data])
 
   // Nueva función para subir archivo
   const uploadFile = async (file: File): Promise<string> => {
@@ -102,7 +107,6 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       image: imgUrl
     }
 
-    console.log(params)
 
     if (title != null) {
       await UpdateLocalidad({ ...params, usuarioid: InfoUser.usuarioid })
@@ -225,6 +229,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                     src={imagePreview}
                     alt="Preview"
                     className="max-w-full max-h-32 object-contain rounded"
+
                   />
                   <Button
                     size="small"
