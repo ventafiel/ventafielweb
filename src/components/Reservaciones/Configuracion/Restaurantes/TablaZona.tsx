@@ -136,7 +136,8 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
       empresaId: InfoUser.empresaId,
       isEnable: value.isEnable == true ? false : true,
       Enable_Precio: value.Enable_Precio == true ? false : true,
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      IMG_url: value.IMG_url
     }
   }
 
@@ -209,6 +210,21 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
           <Typography className='capitalize' color='text.primary'>
             ${row.original.Precio}
           </Typography>
+        )
+      }),
+      columnHelper.accessor('IMG_url', {
+        header: 'Imagen',
+        cell: ({ row }) => (
+          row.original.IMG_url ? (
+            <img
+              src={row.original.IMG_url}
+              alt={row.original.Nombre}
+              style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8 }}
+              onError={e => { (e.target as HTMLImageElement).src = '/images/placeholder.png' }}
+            />
+          ) : (
+            <span>-</span>
+          )
         )
       })
     ],

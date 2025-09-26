@@ -93,7 +93,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
         };
 
         setFormData(dataForEdit);
-        
+
         // Set image preview if there's an existing image
         if (data.imagenUrl) {
           setImagePreview(data.imagenUrl);
@@ -124,7 +124,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
       const file = acceptedFiles[0];
 
       setSelectedImages([file]);
-      
+
 
       const reader = new FileReader();
 
@@ -132,7 +132,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
         setImagePreview(reader.result as string);
 
       };
-      
+
       reader.readAsDataURL(file);
     }
   };
@@ -167,7 +167,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
         setOpen(false);
         setAlert({ message: 'Servicio actualizado correctamente', severity: 'success' });
       } else {
-        
+
         await CreateServices(datosAEnviar as any).then((res) => {
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
@@ -185,6 +185,8 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
       console.error(error);
     }
   };
+
+
 
 
   const UploadFile = async (files: File[]) => {
@@ -284,7 +286,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                       value={formData?.Duracion}
                       onChange={(e) => {
                         const value = Number(e.target.value);
-                        
+
                         if (value >= 0) {
                           setFormData({ ...formData, Duracion: value });
                         }
@@ -336,26 +338,25 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                   </Grid>
                 </Grid>
               </Grid>
-              
+
               {/* Columna derecha - Upload de imagen */}
               <Grid item xs={12} md={5}>
                 <Box className="flex flex-col items-center gap-4">
                   <Typography variant="h6" className="text-center">
                   </Typography>
-                  
+
                   <Box
                     {...getRootProps()}
-                    className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors min-h-[255px] w-full flex flex-col items-center justify-center ${
-                      isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
-                    }`}
+                    className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors min-h-[255px] w-full flex flex-col items-center justify-center ${isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
+                      }`}
                   >
                     <input {...getInputProps()} />
-                    
+
                     {imagePreview ? (
                       <Box className="relative">
-                        <img 
-                          src={imagePreview} 
-                          alt="Preview" 
+                        <img
+                          src={imagePreview}
+                          alt="Preview"
                           className="max-w-full max-h-32 object-contain rounded"
                         />
                         <Button
