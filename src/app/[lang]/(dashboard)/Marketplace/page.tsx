@@ -9,11 +9,12 @@ import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
 import Avatar from '@mui/material/Avatar'
 import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
+
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -123,6 +124,8 @@ const MarketplacePage = () => {
   // States
   const [data] = useState(demoData)
   const [globalFilter, setGlobalFilter] = useState('')
+  const [page, setPage] = useState(0)
+  const total = data.length
 
   // Column Definitions
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
@@ -293,16 +296,13 @@ const MarketplacePage = () => {
             </tbody>
           </table>
         </div>
-        <TablePagination
-          count={table.getFilteredRowModel().rows.length}
-          rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
+        <TablePaginationComponentv2
+          table={table}
+          total={total}
+          onChange={(e) => {
+            setPage(Number(e))
           }}
-          onRowsPerPageChange={e => {
-            table.setPageSize(Number(e.target.value))
-          }}
+          selectedPage={page}
         />
         <div className='flex justify-between items-center mt-4'>
           <Typography variant='body2' color='text.secondary'>

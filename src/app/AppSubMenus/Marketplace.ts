@@ -32,8 +32,8 @@ export default function Marketplace(locale: string): RouteItem[] {
 
 
   return [
+    { name: 'Tiendas', route: '/Marketplace/Tiendas' },   
     { name: 'Renglones', route: '/Marketplace/Renglones' },
-    { name: 'Tiendas', route: '/Marketplace/Tiendas' },
     { name: 'Tutoriales', route: '/Marketplace/Tutoriales' },
   ]
 }

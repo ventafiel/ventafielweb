@@ -1,5 +1,7 @@
-export const page = () => {
+const page = () => {
     return (
-        <div>Marketplace</div>
+        <div>Tiendas</div>
     )
 }
+
+export default page
