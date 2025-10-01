@@ -45,6 +45,7 @@ import { getGiftcardC } from '@/app/AppSubMenus/GiftcardC'
 import { getMisReferidos } from '@/app/AppSubMenus/MisReferidos'
 import getAutorizaciones from '@/app/AppSubMenus/Autorizaciones'
 import Eventos from '@/app/AppSubMenus/eventos'
+import Marketplace from '@/app/AppSubMenus/Marketplace'
 
 
 // Importaciones de utilidades
@@ -166,6 +167,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/eventos'):
           data = await Eventos(locale)
+          break
+        case pathname.includes('/Marketplace'):
+          data = await Marketplace(locale)
           break
         default:
           data = await getHome(locale)
