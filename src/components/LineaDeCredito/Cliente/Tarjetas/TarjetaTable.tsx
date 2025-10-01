@@ -131,6 +131,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                 pageNumber: page,
                 pageSize: rows,
                 body: {
+                    "usuarioid": valor.usuarioid,
                     "empresaid": valor.empresaId,
                     "clienteid": valor.clienteId,
                     "grupoid": null,
