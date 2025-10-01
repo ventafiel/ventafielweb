@@ -99,23 +99,34 @@ const TableTicketsGenerar = ({ handleValueChangeCantidad }: any) => {
   }, [response])
 
   const handleValueChange = (index: number, newValue: number, valor: number) => {
+
+    if (newValue < 0) newValue = 0
     setInputValues(prevValues => ({
       ...prevValues,
       [index]: newValue
     }))
 
     handleValueChangeCantidad(index, newValue, valor)
+  }
+
+  const calculateTotals = () => {
     setparametrosPost((prevState: TicketState) => {
       const updatedTickets = [...prevState.ticketsACrear]
-      const updatedTicket = { ...updatedTickets[index] }
 
-      updatedTicket.total = valor * newValue
-      updatedTicket.cantidad = newValue
-      updatedTicket.monto = valor
+      for (const index in inputValues) {
+        const cantidad = inputValues[index]
 
-      updatedTickets[index] = updatedTicket
+        if (cantidad > 0 && data[index]) {
+          const valor = Number(data[index].valor)
+          const updatedTicket = { ...updatedTickets[index] }
 
-      console.log(parametrosPost)
+          updatedTicket.total = valor * cantidad
+          updatedTicket.cantidad = cantidad
+          updatedTicket.monto = valor
+
+          updatedTickets[index] = updatedTicket
+        }
+      }
 
       return {
         ...prevState,
@@ -136,6 +147,19 @@ const TableTicketsGenerar = ({ handleValueChangeCantidad }: any) => {
     }))
   }
 
+  const validateCalculatedAmounts = () => {
+    const hasInputValues = Object.values(inputValues).some(value => value > 0)
+    const hasCalculatedTotals = parametrosPost.ticketsACrear.some(ticket => ticket.total > 0)
+
+    return hasInputValues && hasCalculatedTotals
+  }
+
+  useEffect(() => {
+    if (handleValueChangeCantidad.validateAmounts) {
+      handleValueChangeCantidad.validateAmounts(validateCalculatedAmounts)
+    }
+  }, [inputValues, parametrosPost.ticketsACrear])
+
   const columns = useMemo<ColumnDef<DenominacionesWithAction, any>[]>(
     () => [
       columnHelper.accessor('Action', {
@@ -143,6 +167,7 @@ const TableTicketsGenerar = ({ handleValueChangeCantidad }: any) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <CustomTextField
+              type='number'
               value={inputValues[row.index] || ''}
               onChange={e => handleValueChange(row.index, Number(e.target.value), Number(row.original.valor))}
               className='is-[70px]'
@@ -165,15 +190,13 @@ const TableTicketsGenerar = ({ handleValueChangeCantidad }: any) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <Typography className='font-medium' color='text.primary'>
-              {Number(row.original.valor) * Number(inputValues[row.index])
-                ? Number(row.original.valor) * Number(inputValues[row.index])
-                : 0}
+              {parametrosPost.ticketsACrear[row.index]?.total || 0}
             </Typography>
           </div>
         )
       })
     ],
-    [inputValues]
+    [inputValues, parametrosPost.ticketsACrear]
   )
 
   const table = useReactTable({
@@ -273,7 +296,18 @@ const TableTicketsGenerar = ({ handleValueChangeCantidad }: any) => {
           <Button
             sx={{
               width: '30%',
-              marginLeft: '20px'
+              marginLeft: '20px',
+              marginRight: '10px'
+            }}
+            variant='contained'
+            color='success'
+            onClick={calculateTotals}
+          >
+            Calcular
+          </Button>
+          <Button
+            sx={{
+              width: '30%'
             }}
             variant='contained'
             color='primary'
