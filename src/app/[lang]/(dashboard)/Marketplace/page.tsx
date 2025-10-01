@@ -1,0 +1,322 @@
+'use client'
+
+// React Imports
+import { useState, useEffect, useMemo } from 'react'
+
+// MUI Imports
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import CardHeader from '@mui/material/CardHeader'
+import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
+import Chip from '@mui/material/Chip'
+import Avatar from '@mui/material/Avatar'
+import IconButton from '@mui/material/IconButton'
+import TextField from '@mui/material/TextField'
+
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+
+// Third-party Imports
+import classnames from 'classnames'
+import { rankItem } from '@tanstack/match-sorter-utils'
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getFilteredRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFacetedMinMaxValues,
+  getPaginationRowModel,
+  getSortedRowModel
+} from '@tanstack/react-table'
+import type { ColumnDef, FilterFn } from '@tanstack/react-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
+
+// Component Imports
+import OptionMenu from '@/@core/components/option-menu'
+
+// Style Imports
+import tableStyles from '@core/styles/table.module.css'
+
+declare module '@tanstack/table-core' {
+  interface FilterFns {
+    fuzzy: FilterFn<unknown>
+  }
+  interface FilterMeta {
+    itemRank: RankingInfo
+  }
+}
+
+// Tipo para las tiendas de Marketplace
+type TiendaType = {
+  id: number
+  nombre: string
+  renglón: string
+  estado: 'ACTIVO' | 'INACTIVO'
+  logo?: string
+}
+
+type TerminalsTypeWithAction = TiendaType & {
+  action?: string
+}
+
+const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
+
+// Filter function
+const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
+  const itemRank = rankItem(row.getValue(columnId), value)
+
+  addMeta({
+    itemRank
+  })
+
+  return itemRank.passed
+}
+
+// Datos de ejemplo
+const demoData: TiendaType[] = [
+  {
+    id: 1,
+    nombre: 'Pizzarelli',
+    renglón: 'Plaza',
+    estado: 'ACTIVO',
+    logo: undefined
+  },
+  {
+    id: 2,
+    nombre: 'Supermercados Nacional',
+    renglón: 'Holding',
+    estado: 'ACTIVO',
+    logo: undefined
+  }
+]
+
+const DebouncedInput = ({
+  value: initialValue,
+  onChange,
+  debounce = 500,
+  ...props
+}: {
+  value: string | number
+  onChange: (value: string | number) => void
+  debounce?: number
+} & Omit<React.ComponentProps<typeof TextField>, 'onChange'>) => {
+  const [value, setValue] = useState(initialValue)
+
+  useEffect(() => {
+    setValue(initialValue)
+  }, [initialValue])
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onChange(value)
+    }, debounce)
+
+    return () => clearTimeout(timeout)
+  }, [value, debounce, onChange])
+
+  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+}
+
+const MarketplacePage = () => {
+  // States
+  const [data] = useState(demoData)
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [page, setPage] = useState(0)
+  const total = data.length
+
+  // Column Definitions
+  const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
+    () => [
+      {
+        id: 'select',
+        header: () => <></>,
+        cell: () => (
+          <IconButton size='small'>
+            <i className='tabler-dots-vertical' />
+          </IconButton>
+        ),
+        enableSorting: false,
+        enableGlobalFilter: false
+      },
+      columnHelper.accessor('nombre', {
+        header: 'TÍTULO',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <Avatar 
+              src={row.original.logo} 
+              alt={row.original.nombre}
+              sx={{ width: 34, height: 34 }}
+            >
+              {row.original.nombre.charAt(0)}
+            </Avatar>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.nombre}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('renglón', {
+        header: 'RENGLÓN',
+        cell: ({ row }) => (
+          <Typography>{row.original.renglón}</Typography>
+        )
+      }),
+      columnHelper.accessor('estado', {
+        header: 'ESTADO',
+        cell: ({ row }) => (
+          <Chip
+            label={row.original.estado}
+            color={row.original.estado === 'ACTIVO' ? 'success' : 'default'}
+            size='small'
+            sx={{ minWidth: 80 }}
+          />
+        )
+      }),
+      {
+        id: 'action',
+        header: 'ACTION',
+        cell: () => (
+          <OptionMenu
+            iconButtonProps={{ size: 'medium' }}
+            iconClassName='text-textSecondary'
+            options={[
+              {
+                text: 'Editar',
+                icon: 'tabler-edit text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary'
+                }
+              },
+              {
+                text: 'Eliminar',
+                icon: 'tabler-trash text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary'
+                }
+              }
+            ]}
+          />
+        ),
+        enableSorting: false
+      }
+    ],
+    []
+  )
+
+  const table = useReactTable({
+    data,
+    columns,
+    filterFns: {
+      fuzzy: fuzzyFilter
+    },
+    state: {
+      globalFilter
+    },
+    initialState: {
+      pagination: {
+        pageSize: 10
+      }
+    },
+    enableRowSelection: true,
+    globalFilterFn: fuzzyFilter,
+    onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFacetedMinMaxValues: getFacetedMinMaxValues()
+  })
+
+  return (
+    <Card>
+      <CardHeader 
+        title='Tiendas'
+        action={
+          <div className='flex items-center gap-4'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Buscar'
+              size='small'
+            />
+            <Button variant='contained' startIcon={<i className='tabler-plus' />}>
+              Agregar Tienda
+            </Button>
+          </div>
+        }
+      />
+      <CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='tabler-chevron-up text-xl' />,
+                            desc: <i className='tabler-chevron-down text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table
+                .getRowModel()
+                .rows.slice(0, table.getState().pagination.pageSize)
+                .map(row => {
+                  return (
+                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      ))}
+                    </tr>
+                  )
+                })}
+            </tbody>
+          </table>
+        </div>
+        <TablePaginationComponentv2
+          table={table}
+          total={total}
+          onChange={(e) => {
+            setPage(Number(e))
+          }}
+          selectedPage={page}
+        />
+        <div className='flex justify-between items-center mt-4'>
+          <Typography variant='body2' color='text.secondary'>
+            Showing {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to{' '}
+            {Math.min(
+              (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
+              table.getFilteredRowModel().rows.length
+            )}{' '}
+            of {table.getFilteredRowModel().rows.length} entries
+          </Typography>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+export default MarketplacePage
