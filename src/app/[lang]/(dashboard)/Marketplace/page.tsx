@@ -11,7 +11,6 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import Avatar from '@mui/material/Avatar'
-import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
@@ -36,6 +35,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Component Imports
 import OptionMenu from '@/@core/components/option-menu'
+import AgregarTiendaDialog from '@/components/Marketplace/AgregarTiendaDialog'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -51,7 +51,7 @@ declare module '@tanstack/table-core' {
 
 // Tipo para las tiendas de Marketplace
 type TiendaType = {
-  id: number
+  id?: number
   nombre: string
   renglón: string
   estado: 'ACTIVO' | 'INACTIVO'
@@ -120,26 +120,53 @@ const DebouncedInput = ({
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const MarketplacePage = () => {
+export const MarketplacePage = () => {
   // States
-  const [data] = useState(demoData)
+  const [data, setData] = useState(demoData)
   const [globalFilter, setGlobalFilter] = useState('')
   const [page, setPage] = useState(0)
+  const [dialogOpen, setDialogOpen] = useState(false)
   const total = data.length
+
+  // Función para agregar nueva tienda
+  const handleAddTienda = (newTienda: TiendaType) => {
+    const tiendaWithId = {
+      ...newTienda,
+      id: newTienda.id || Math.max(...data.map(t => t.id || 0), 0) + 1
+    }
+    
+    setData(prev => [...prev, tiendaWithId])
+  }
 
   // Column Definitions
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
     () => [
       {
-        id: 'select',
-        header: () => <></>,
+        id: 'action',
+        header: 'ACTION',
         cell: () => (
-          <IconButton size='small'>
-            <i className='tabler-dots-vertical' />
-          </IconButton>
+          <OptionMenu
+            iconButtonProps={{ size: 'medium' }}
+            iconClassName='text-textSecondary'
+            options={[
+              {
+                text: 'Editar',
+                icon: 'tabler-edit text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary'
+                }
+              },
+              {
+                text: 'Eliminar',
+                icon: 'tabler-trash text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary'
+                }
+              }
+            ]}
+          />
         ),
-        enableSorting: false,
-        enableGlobalFilter: false
+        enableSorting: false
       },
       columnHelper.accessor('nombre', {
         header: 'TÍTULO',
@@ -177,33 +204,7 @@ const MarketplacePage = () => {
           />
         )
       }),
-      {
-        id: 'action',
-        header: 'ACTION',
-        cell: () => (
-          <OptionMenu
-            iconButtonProps={{ size: 'medium' }}
-            iconClassName='text-textSecondary'
-            options={[
-              {
-                text: 'Editar',
-                icon: 'tabler-edit text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
-                }
-              },
-              {
-                text: 'Eliminar',
-                icon: 'tabler-trash text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
-                }
-              }
-            ]}
-          />
-        ),
-        enableSorting: false
-      }
+      
     ],
     []
   )
@@ -246,7 +247,7 @@ const MarketplacePage = () => {
               placeholder='Buscar'
               size='small'
             />
-            <Button variant='contained' startIcon={<i className='tabler-plus' />}>
+            <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setDialogOpen(true)}>
               Agregar Tienda
             </Button>
           </div>
@@ -315,6 +316,13 @@ const MarketplacePage = () => {
           </Typography>
         </div>
       </CardContent>
+      
+      {/* Dialog para agregar tienda */}
+      <AgregarTiendaDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSave={handleAddTienda}
+      />
     </Card>
   )
 }
