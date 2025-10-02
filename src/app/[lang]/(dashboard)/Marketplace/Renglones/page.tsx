@@ -131,7 +131,7 @@ const DebouncedInput = ({
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-export const RenglonesPage = () => {
+const RenglonesPage = () => {
   // States
   const [data] = useState(demoData)
   const [globalFilter, setGlobalFilter] = useState('')
