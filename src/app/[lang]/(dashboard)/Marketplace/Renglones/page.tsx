@@ -50,9 +50,7 @@ declare module '@tanstack/table-core' {
 type RenglonType = {
   id: number
   categoria: string
-  descripcion?: string
-  estado: 'ACTIVO' | 'INACTIVO'
-  icon?: string
+  
 }
 
 type RenglonesTypeWithAction = RenglonType & {
@@ -77,30 +75,22 @@ const demoData: RenglonType[] = [
   {
     id: 1,
     categoria: 'Ropa',
-    descripcion: 'Prendas de vestir y accesorios',
-    estado: 'ACTIVO',
-    icon: '👕'
+   
   },
   {
     id: 2,
     categoria: 'Maquillaje',
-    descripcion: 'Productos de belleza y cosméticos',
-    estado: 'ACTIVO',
-    icon: '💄'
+    
   },
   {
     id: 3,
     categoria: 'Zapatos',
-    descripcion: 'Calzado para toda ocasión',
-    estado: 'ACTIVO',
-    icon: '👞'
+    
   },
   {
     id: 4,
     categoria: 'Comida',
-    descripcion: 'Alimentos y bebidas',
-    estado: 'ACTIVO',
-    icon: '🍽️'
+    
   }
 ]
 
