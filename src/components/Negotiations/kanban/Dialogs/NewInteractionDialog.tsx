@@ -126,7 +126,6 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
             const body = {
                 ContactNumber: currentNegotiation.contactDocument,
                 ContactCompanyNumber: currentNegotiation.contactDocument,
-                ContactCompanyNumber: currentNegotiation.contactDocument,
                 Date: currentDate,
                 Description: data.descripcion.replace(/<p>/g, '').replace(/<\/p>/g, ''),
                 InitiatedBy: data.iniciadaPor,
@@ -276,7 +275,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                                                 {contact.FullName}
                                             </MenuItem>
                                         ))}
-                                        ))}
+
                                     </Select>
                                 </FormControl>
                             </Grid>
