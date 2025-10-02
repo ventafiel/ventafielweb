@@ -1,6 +1,8 @@
+import MarketplacePage from "../page"
+
 const page = () => {
     return (
-        <div>Tiendas</div>
+        <MarketplacePage />
     )
 }
 
