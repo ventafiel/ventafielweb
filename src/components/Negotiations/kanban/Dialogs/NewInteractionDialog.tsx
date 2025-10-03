@@ -275,6 +275,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                                                 {contact.FullName}
                                             </MenuItem>
                                         ))}
+
                                     </Select>
                                 </FormControl>
                             </Grid>
