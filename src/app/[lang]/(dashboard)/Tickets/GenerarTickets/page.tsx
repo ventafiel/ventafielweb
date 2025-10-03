@@ -108,6 +108,8 @@ export default function GenerarTickets() {
     null
   )
 
+  const [validateAmountsFn, setValidateAmountsFn] = useState<(() => boolean) | null>(null)
+
   const handleValueChangeCantidad = (index: any, newValue: any, valor: any) => {
     setparametrosPost(prevState => {
       const updatedTickets = [...prevState.ticketsACrear]
@@ -125,6 +127,10 @@ export default function GenerarTickets() {
     })
   }
 
+  handleValueChangeCantidad.validateAmounts = (validateFn: () => boolean) => {
+    setValidateAmountsFn(() => validateFn)
+  }
+
   const FiltroChange = (key: any, value: any) => {
     setparametrosPost(prevState => ({
       ...prevState,
@@ -137,6 +143,19 @@ export default function GenerarTickets() {
   }, [parametrosPost])
 
   const handleOnclick = () => {
+    // Validacion antes de enviar
+    if (!validateAmountsFn || !validateAmountsFn()) {
+      setAlert({
+        message: 'Debe ingresar cantidades y calcular los montos antes de generar los tickets',
+        severity: 'warning'
+      })
+      setTimeout(() => {
+        setAlert(null)
+      }, 5000)
+
+      return
+    }
+
     setLoading(true)
     GenerarTicketsAPi(parametrosPost)
       .then(respuesta => {
@@ -145,12 +164,16 @@ export default function GenerarTickets() {
         setTimeout(() => {
           setAlert(null)
           window.open('/print', '_blank')
-          window.location.reload()
         }, 5000)
       })
       .catch(error => {
         console.error('Error generating tickets:', error)
-        setAlert({ message: error, severity: 'error' })
+        const errorMessage = error?.message || error?.toString() || 'Error desconocido al generar tickets'
+
+        setAlert({ message: errorMessage, severity: 'error' })
+        setTimeout(() => {
+          setAlert(null)
+        }, 5000)
       })
       .finally(() => {
         setLoading(false)
@@ -177,8 +200,8 @@ export default function GenerarTickets() {
     {
       stats: String(
         ticketsCardsRequest.activeTicketsThisYear.count +
-          ticketsCardsRequest.inactiveTicketsThisYear.count +
-          ticketsCardsRequest.consumedTicketsThisYear.count
+        ticketsCardsRequest.inactiveTicketsThisYear.count +
+        ticketsCardsRequest.consumedTicketsThisYear.count
       ),
       title: TraduccionPages(params)?.Tickets.TicketsCardPrincipal.Titulo1,
       color: 'primary',
@@ -257,7 +280,17 @@ export default function GenerarTickets() {
           </Grid>
           <Grid item>
             <Box sx={{ width: '30%' }}>
-              <Button variant='contained' color='primary' fullWidth onClick={handleOnclick} disabled={loading}>
+              <Button
+                variant='contained'
+                color='primary'
+                fullWidth
+                onClick={handleOnclick}
+                disabled={loading}
+                sx={{
+                  pointerEvents: loading ? 'none' : 'auto',
+                  opacity: loading ? 0.6 : 1
+                }}
+              >
                 {loading ? (
                   <CircularProgress size={24} color='inherit' />
                 ) : (

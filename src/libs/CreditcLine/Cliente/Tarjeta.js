@@ -155,3 +155,53 @@ export const ReporteModificarTarjeta = async params => {
     throw new Error(error)
   }
 }
+
+export const GetGrupos = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/GetGrupos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        clienteid: params,
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetSubgrupos = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/GetSubgrupos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetClienteEmpresaByUsuario = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/GetClienteEmpresaByUsuario`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
