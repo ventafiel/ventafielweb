@@ -70,7 +70,6 @@ const SupervisionNegociacionesTable = () => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [selectedEtapa, setSelectedEtapa] = useState<string>('')
     const [selectedProducto, setSelectedProducto] = useState<string>('')
-    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
     const [selectedSellerName, setSelectedSellerName] = useState<string>('')
     const [selectedTipo, setSelectedTipo] = useState<string>('')
     const [data, setData] = useState<SupervidorNegociacionDTO[]>([])
@@ -121,8 +120,6 @@ const SupervisionNegociacionesTable = () => {
     }
 
     const handleSellerSelected = (selectedSellerId: string) => {
-        setSelectedSellerId(selectedSellerId)
-
         // Encontrar el nombre del vendedor seleccionado
         if (selectedSellerId === '0' || !selectedSellerId) {
             setSelectedSellerName('')
@@ -150,7 +147,7 @@ const SupervisionNegociacionesTable = () => {
     }, [data, selectedEtapa, selectedProducto, selectedSellerName, selectedTipo])
 
     const getAvatar = (params: { avatar: string; name: string }) => {
-        const { avatar, name:string } = params
+        const { avatar } = params
 
         return <CustomAvatar src={avatar} size={34} />
     }
