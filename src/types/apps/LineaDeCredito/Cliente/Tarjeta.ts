@@ -7,6 +7,7 @@ export interface TarjetaInfo {
   fecha_emision?: string
   fecha_vence?: string
   tarjetahabienteid?: number
+  tarjetaHabiente?: string
   status?: string
   grupo?: string
   subgrupo?: string
