@@ -413,3 +413,26 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
         throw error;
     }
 }
+
+
+
+
+export const GetSupervisionNegociaciones = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones`, {
+      method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error negociaciones:', error);
+    throw error;
+  }
+}
