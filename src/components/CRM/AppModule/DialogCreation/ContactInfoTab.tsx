@@ -2,10 +2,11 @@ import React from 'react';
 import { Grid } from '@mui/material';
 import CustomTextField from '@core/components/mui/TextField';
 import type { ClientInformation } from '@/types/apps/CRM/AppCRMTypes';
+import type { SetStateAction } from 'jotai';
 
 interface ContactInfoTabProps {
   clientInformationForm: ClientInformation;
-  setclientInformationForm: (value: (prevForm: ClientInformation) => ClientInformation) => void;
+  setclientInformationForm: (update: SetStateAction<ClientInformation>) => void;
   validationErros: Record<string, string>;
   whatIsThisFor: number;
   TraduccionPages: (params: any) => any;

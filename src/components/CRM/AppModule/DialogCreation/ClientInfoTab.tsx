@@ -221,6 +221,27 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
 
         <Grid item xs={3}>
           <CustomTextField
+            select
+            error={!!validationErros.TipoEmpresaMarketplace}
+            fullWidth
+            label="Tipo de Empresa (Marketplace)"
+            defaultValue={clientInformationForm.TipoEmpresaMarketplace}
+            helperText={validationErros.TipoEmpresaMarketplace || ''}
+            id='validation-error-helper-text'
+            value={clientInformationForm.TipoEmpresaMarketplace}
+            onChange={(e) => setclientInformationForm(prevForm => ({
+              ...prevForm,
+              TipoEmpresaMarketplace: e.target.value
+            }))}
+          >
+            <MenuItem value="">Seleccionar...</MenuItem>
+            <MenuItem value="Mall">Mall</MenuItem>
+            <MenuItem value="Holding">Holding</MenuItem>
+          </CustomTextField>
+        </Grid>
+
+        <Grid item xs={3}>
+          <CustomTextField
             error={!!validationErros.ClientType}
             select
             fullWidth
