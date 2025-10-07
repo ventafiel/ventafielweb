@@ -228,7 +228,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           AppPrivacyPolices: '',
           AppInstagram: '',
           ProductType: [],
-          ReservationType: '0'
+          ReservationType: '0',
+          TipoEmpresaMarketplace: '',
         })
       }
 
@@ -277,7 +278,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
-        ReservationType: RowDataToEdit?.reservationId?.toString() || ''
+        ReservationType: RowDataToEdit?.reservationId?.toString() || '',
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace|| ''
       })
 
       setProductsSelected(RowDataToEdit?.productsNames || [])
@@ -320,7 +322,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
-        ReservationType: RowDataToEdit?.reservationId?.toString() || ''
+        ReservationType: RowDataToEdit?.reservationId?.toString() || '',
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || ''
       })
       setProductsSelected(RowDataToEdit?.productsNames || [])
     }
@@ -591,7 +594,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
           const clientParams: ClientParams = {
             clientCode: client.No,
-            contactCode: client.Primary_Contact_No
+            contactCode: client.Primary_Contact_No,
           }
 
           /*const NewNoticficationParams = {
@@ -968,6 +971,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         BusinessState: clientInformationForm.BusinessState,
         BusinessCountry: clientInformationForm.BusinessCountry,
         ReservationType: clientInformationForm.ReservationType,
+        TipoEmpresaMarketplace: clientInformationForm.TipoEmpresaMarketplace,
         clientCode: clientParams.clientCode,
         contactCode: clientParams.contactCode
 
