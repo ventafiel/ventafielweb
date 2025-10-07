@@ -215,8 +215,13 @@ const MarketplaceCRM = () => {
       setIsLoading(false);
 
       if (Array.isArray(response)) {
-        setData(response)
-        setTotal(response[0]?.totalPages || 0)
+        // Filtrar solo los datos que sean tipo Mall o Holding
+        const filteredData = response.filter(item => 
+          item.tipoMarketplace === 'Mall' || item.tipoMarketplace === 'Holding'
+        );
+
+        setData(filteredData)
+        setTotal(filteredData[0]?.totalPages || 0)
       }
 
     } catch (error) {
@@ -418,6 +423,48 @@ const MarketplaceCRM = () => {
     }).format(value);
 
     return `${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
+  };
+
+  const getMarketplaceChip = (tipoMarketplace: string | undefined) => {
+    if (tipoMarketplace === 'Mall') {
+      return (
+        <Chip 
+          label='Mall' 
+          color='success' 
+          variant='tonal'
+          sx={{
+            height: 'auto',
+            '& .MuiChip-label': {
+              display: 'block',
+              whiteSpace: 'normal',
+            },
+          }}
+        />
+      );
+    }
+    
+    if (tipoMarketplace === 'Holding') {
+      return (
+        <Chip 
+          label='Holding' 
+          color='info' 
+          variant='tonal'
+          sx={{
+            height: 'auto',
+            '& .MuiChip-label': {
+              display: 'block',
+              whiteSpace: 'normal',
+            },
+          }}
+        />
+      );
+    }
+    
+    return (
+      <Typography className='font-medium' color='text.primary'>
+        {tipoMarketplace}
+      </Typography>
+    );
   };
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -801,7 +848,16 @@ const MarketplaceCRM = () => {
           </div>
         )
       }),
-
+      columnHelper.accessor('tipoMarketplace', {
+        header: 'Tipo Marketplace',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              {getMarketplaceChip(row.original.tipoMarketplace)}
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('sellerName', {
         header: 'Vendedor',
         cell: ({ row }) => (
