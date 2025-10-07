@@ -31,6 +31,37 @@ export const GetProspectosList = async params => {
   }
 }
 
+export const GetProspectosMarketplace = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        companyCode: params.companyCode,
+        pageNumber: params.pageNumber,
+        limit: params.limit,
+        typePlan: params.typePlan,
+        sellerId: params.sellerId,
+        supervisorId: params.supervisorId,
+        currentUserEmail: params.currentUserEmail,
+        supervisorId: params.supervisorId,
+        currentUserEmail: params.currentUserEmail,
+        search: params.search
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Error fetching prospectos list')
+    }
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error.message)
+  }
+}
+
 export const GetSellers = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/Vendedores/GetVendedorNCFMovil?SuperViserSellerId=${params}`, {

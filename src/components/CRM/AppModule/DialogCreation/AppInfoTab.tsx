@@ -2,10 +2,11 @@ import React from 'react';
 import { Grid, MenuItem } from '@mui/material';
 import CustomTextField from '@core/components/mui/TextField';
 import type { ClientInformation, AppCategory } from '@/types/apps/CRM/AppCRMTypes';
+import type { SetStateAction } from 'jotai';
 
 interface AppInfoTabProps {
   clientInformationForm: ClientInformation;
-  setclientInformationForm: (value: (prevForm: ClientInformation) => ClientInformation) => void;
+  setclientInformationForm: (update: SetStateAction<ClientInformation>) => void;
   validationErros: Record<string, string>;
   Category: AppCategory[];
   onChangingAppName: (value: string) => void;
