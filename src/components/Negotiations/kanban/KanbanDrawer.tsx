@@ -72,6 +72,7 @@ type KanbanDrawerProps = {
   setColumns: (value: ColumnType[]) => void
   NegotiantionCreated: () => void
   whatsFor: string
+  readOnly?: boolean
 }
 
 type FormData = InferInput<typeof schema>
@@ -85,7 +86,7 @@ const schema = object({
 
 const KanbanDrawer = (props: KanbanDrawerProps) => {
   // Props
-  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, currentNegotiation, NegotiantionCreated, whatsFor /*columns, setColumns*/ } = props
+  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, currentNegotiation, NegotiantionCreated, whatsFor, readOnly = false /*columns, setColumns*/ } = props
 
   // States
   const [date, setDate] = useState<Date | undefined>(task.dueDate)
@@ -469,16 +470,22 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
             <Typography variant='h5'>Crear Negociación</Typography>
           }
           {
-            whatsFor === "edit" &&
+            whatsFor === "edit" && !readOnly &&
             <Typography variant='h5'>Editar Negociación</Typography>
           }
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Typography>Prospectos</Typography>
-            <Switch checked={clientProspect} color="default" onChange={x => {
-              onSwitchChange(x.target.checked)
-            }} />
-            <Typography>Clientes</Typography>
-          </Stack>
+          {
+            readOnly &&
+            <Typography variant='h5'>Ver Negociación</Typography>
+          }
+          {!readOnly && (
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Typography>Prospectos</Typography>
+              <Switch checked={clientProspect} color="default" onChange={x => {
+                onSwitchChange(x.target.checked)
+              }} />
+              <Typography>Clientes</Typography>
+            </Stack>
+          )}
           <IconButton size='small' onClick={handleClose}>
             <i className='tabler-x text-2xl text-textPrimary' />
           </IconButton>
@@ -501,6 +508,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                           {...field}
                           error={Boolean(errors.description)}
                           helperText={errors.description?.message}
+                          disabled={readOnly}
                         />
                       )}
                     />
@@ -518,6 +526,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         onChange={x => {
                           OnPlanventafielSelected(x.target.value)
                         }}
+                        disabled={readOnly}
                       >
                         {/* Campo de búsqueda */}
 
@@ -544,6 +553,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                             {...field}
                             error={Boolean(errors.quantity)}
                             helperText={errors.quantity?.message}
+                            disabled={readOnly}
                           />
                         )}
                       />
@@ -571,6 +581,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         SelectProps={{
                           MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                         }}
+                        disabled={readOnly}
                       >
                         {/* Campo de búsqueda */}
                         <MenuItem>
@@ -621,6 +632,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         SelectProps={{
                           MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                         }}
+                        disabled={readOnly}
                       >
                         {/* Campo de búsqueda */}
                         <MenuItem>
@@ -670,6 +682,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       SelectProps={{
                         MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                       }}
+                      disabled={readOnly}
                     >
                       {/* Campo de búsqueda */}
                       <MenuItem>
@@ -708,6 +721,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       onChange={x => {
                         OnContractSelected(Number(x.target.value))
                       }}
+                      disabled={readOnly}
                     >
 
                       {
@@ -739,6 +753,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       SelectProps={{
                         MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                       }}
+                      disabled={readOnly}
                     >
                       {/* Campo de búsqueda */}
                       <MenuItem>
@@ -873,6 +888,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       placeholderText='Click to select a date'
                       dateFormat={'d MMMM, yyyy'}
                       customInput={<CustomTextField label='Due Date' fullWidth />}
+                      disabled={readOnly}
                     />
                   </Grid>
                   <br />
@@ -894,6 +910,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       SelectProps={{
                         MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                       }}
+                      disabled={readOnly}
                     >
                       {/* Campo de búsqueda */}
                       <MenuItem>
@@ -931,22 +948,24 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
             </Box>
 
             <br />
-            <div className='flex gap-4'>
+            {!readOnly && (
+              <div className='flex gap-4'>
 
 
-              <Button variant='tonal' color='secondary' type='button' onClick={handleClose}>
-                Cancelar
-              </Button>
+                <Button variant='tonal' color='secondary' type='button' onClick={handleClose}>
+                  Cancelar
+                </Button>
 
-              <Button variant='contained' color='primary' type='submit'>
-                Guardar
-              </Button>
+                <Button variant='contained' color='primary' type='submit'>
+                  Guardar
+                </Button>
 
-              {/*
-              <Button variant='tonal' color='error' type='reset' onClick={handleReset}>
-                Eliminar
-              </Button> */}
-            </div>
+                {/*
+                <Button variant='tonal' color='error' type='reset' onClick={handleReset}>
+                  Eliminar
+                </Button> */}
+              </div>
+            )}
           </form>
         </div>
       </Drawer>
