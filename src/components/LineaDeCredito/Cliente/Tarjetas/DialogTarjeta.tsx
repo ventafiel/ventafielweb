@@ -2,6 +2,7 @@ import Typography from '@mui/material/Typography'
 import { Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
 import { useEffect, useState } from 'react'
+import { useAtom } from 'jotai'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -15,15 +16,18 @@ import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
 import type { RecargaTarjeta } from '@/types/apps/LineaDeCredito/Cliente/Tarjeta'
 import { DisminuirBalance, recargarTarjeta } from '@/libs/CreditcLine/Cliente/Tarjeta'
+import { misTarjetasNavigation } from './atom'
+
 
 type Prop = {
     open: boolean
     onClose: () => void
     isDisminuir: boolean
     tarjetaId: string
+    empresaid: number
 }
 
-const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId }: Prop) => {
+const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId, empresaid }: Prop) => {
     const Values = JSON.parse(localStorage.getItem('Values')!)
 
     const params = useParams()
@@ -32,24 +36,33 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId }: Prop) => {
         onClose()
     }
 
+    const [misTarjetas] = useAtom(misTarjetasNavigation)
+
+    const [selectedEmpresa, setSelectedEmpresa] = useState<number>(empresaid || Number(misTarjetas?.empresaid) || Values.empresaId || 0)
+
+    useEffect(() => {
+        const newEmpresaId = empresaid || Number(misTarjetas?.empresaid) || Values.empresaId || 0
+
+        setSelectedEmpresa(newEmpresaId)
+    }, [empresaid, misTarjetas?.empresaid, Values.empresaId])
 
     const [data, setData] = useState<RecargaTarjeta>({
         tarjetaid: String(tarjetaId),
         clienteid: Values.clienteId,
-        empresaid: Values.empresaId,
+        empresaid: selectedEmpresa,
         monto: 1,
         concepto: '',
         accion: 'A',
         usuarioid: Values.usuarioid
     })
 
-
-    const handleInputChange = (field: keyof RecargaTarjeta, value: string | number) => {
+    // Update data when selectedEmpresa changes
+    useEffect(() => {
         setData(prevData => ({
             ...prevData,
-            [field]: value
+            empresaid: selectedEmpresa
         }))
-    }
+    }, [selectedEmpresa])
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -82,6 +95,13 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId }: Prop) => {
     useEffect(() => {
         handleInputChange('concepto', (isDisminuir ? 'Disminución' : 'Recarga'))
     }, [isDisminuir])
+
+    const handleInputChange = (field: keyof RecargaTarjeta, value: string | number) => {
+        setData(prevData => ({
+            ...prevData,
+            [field]: value
+        }))
+    }
 
     return (
         <>
