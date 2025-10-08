@@ -85,6 +85,14 @@ interface SalesSupervision {
     Stage: string | null
     PhaseId: number
     CreatedAt: string
+    StarDate: string | null
+    EndDate: string | null
+    iterationDescription: string | null
+    Date: string | null
+    Conclusion: string | null
+    ClientName: string | null
+    AppoimentId: number | null
+    AppoimentTitle: string | null
 }
 
 const columnHelper = createColumnHelper<SalesSupervision>()
@@ -408,6 +416,80 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         cell: ({ row }) => <Typography>{row.original.SellerName || '-'}</Typography>
                     })
                 ]
+
+            case 'Llamadas':
+                return [
+                    baseActionColumn,
+                    columnHelper.accessor('Date', {
+                        header: 'Fecha',
+                        cell: ({ row }) => <Typography>{new Date(row.original.Date || '').toLocaleDateString() || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Date', {
+                        header: 'Hora',
+                        cell: ({ row }) => {
+                            const date = new Date(row.original.Date || '')
+                            const hours = date.getHours().toString().padStart(2, '0')
+                            const minutes = date.getMinutes().toString().padStart(2, '0')
+
+
+                            return <Typography>{`${hours}:${minutes}` || '-'}</Typography>
+                        }
+                    }),
+                    columnHelper.accessor('iterationDescription', {
+                        header: 'Tipo',
+                        cell: ({ row }) => <Typography>{row.original.iterationDescription || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('ClientName', {
+                        header: 'Cliente',
+                        cell: ({ row }) => <Typography>{row.original.ClientName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Description', {
+                        header: 'Descripción',
+                        cell: ({ row }) => <Typography>{row.original.Description || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Conclusion', {
+                        header: 'Conclusión',
+                        cell: ({ row }) => <Typography>{row.original.Conclusion || '-'}</Typography>
+                    })
+                ]
+
+            case 'Citas':
+                return [
+                    baseActionColumn,
+                    columnHelper.accessor('AppoimentId', {
+                        header: 'ID',
+                        cell: ({ row }) => <Typography>{row.original.AppoimentId || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('AppoimentTitle', {
+                        header: 'Titulo',
+                        cell: ({ row }) => <Typography>{row.original.AppoimentTitle || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Description', {
+                        header: 'Descripcion',
+                        cell: ({ row }) => <Typography>{row.original.Description || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('ContactName', {
+                        header: 'Prospecto',
+                        cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('StarDate', {
+                        header: 'Fecha inicio',
+                        cell: ({ row }) => <Typography>{new Date(row.original.StarDate || '').toLocaleDateString() || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('EndDate', {
+                        header: 'Fecha fin',
+                        cell: ({ row }) => <Typography>{new Date(row.original.EndDate || '').toLocaleDateString() || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Amount', {
+                        header: 'Monto',
+                        cell: ({ row }) => <Typography className='text-center'>{row.original.Amount || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
+                        cell: ({ row }) => <Typography>{row.original.SellerName || '-'}</Typography>
+                    })
+                ]
+
 
             default:
                 return [baseActionColumn]
