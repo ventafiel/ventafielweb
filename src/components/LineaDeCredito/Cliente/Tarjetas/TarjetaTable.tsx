@@ -132,18 +132,27 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
         }
     }, 5000)
 
+    useEffect(() => {
+        loadEmpresas();
+    }, [])
 
+    useEffect(() => {
+        getData();
+    }, [selectedEmpresa])
 
     const getData = async () => {
         try {
             setIsLoading(true);
+
+            // Ensure we have a valid empresa ID
+            const empresaIdToUse = selectedEmpresa || String(valor.empresaId) || '';
 
             const res = await ReporteTarjetas({
                 pageNumber: page,
                 pageSize: rows,
                 body: {
                     "usuarioid": valor.usuarioid,
-                    "empresaid": selectedEmpresa,
+                    "empresaid": empresaIdToUse,
                     "clienteid": valor.clienteId,
                     "grupoid": selectedGrupo || null,
                     "subgrupoid": selectedSubgrupo || null,
@@ -203,7 +212,17 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
             });
 
             setEmpresas(res || []);
-            setSelectedEmpresa(String(res[0]?.empresaid));
+
+            // Set the first empresa as default if no empresa is selected
+            if (res && res.length > 0 && !selectedEmpresa) {
+                const firstEmpresa = String(res[0]?.empresaid);
+
+                setSelectedEmpresa(firstEmpresa);
+                setMisTarjetas((prev) => ({
+                    ...prev,
+                    empresaid: Number(res[0]?.empresaid)
+                }))
+            }
         } catch (error) {
             console.error('Error loading empresas:', error);
             setEmpresas([]);
@@ -218,7 +237,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
         const grupoId = event.target.value;
 
         setSelectedGrupo(grupoId);
-        setSelectedSubgrupo(''); // Reset subgrupo when grupo changes
+        setSelectedSubgrupo('');
 
         if (grupoId) {
             loadSubgrupos(grupoId);
@@ -693,7 +712,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                         </Alert>
                     </div>
                 )}
-                <DialogTarjeta tarjetaId={String(tarjetaId)} open={showCreateRecargaAutomatica} onClose={hideCreateRecargaAutomatica} isDisminuir={isDisminuir} />
+                <DialogTarjeta tarjetaId={String(tarjetaId)} open={showCreateRecargaAutomatica} onClose={hideCreateRecargaAutomatica} isDisminuir={isDisminuir} empresaid={Number(selectedEmpresa)} />
                 <DialogAppBalance tarjetaId={String(tarjetaId)} open={showAppBalance} onClose={hideAppBalance} />
                 <DialogAuditoriaEstado open={showAuditoriaEstado} onClose={hideAuditoriaEstado} tarjetaId={String(tarjetaId)} />
                 <Card className='mt-5'>
@@ -777,7 +796,14 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                     select
                                     fullWidth
                                     value={selectedEmpresa}
-                                    onChange={(e) => setSelectedEmpresa(e.target.value)}
+                                    onChange={(e) => {
+                                        setSelectedEmpresa(e.target.value)
+                                        setMisTarjetas((prev) => ({
+                                            ...prev,
+                                            empresaid: Number(e.target.value)
+                                        }))
+                                    }
+                                    }
                                     label="Empresa"
                                 >
                                     <MenuItem value=''>Todas las Empresas</MenuItem>

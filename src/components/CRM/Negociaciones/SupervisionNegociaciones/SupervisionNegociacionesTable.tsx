@@ -34,6 +34,12 @@ import CustomSelectVendedores from '../../CustomSelectVendedores'
 import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
+import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
+import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
+import type { ThemeColor } from '@core/types'
+import { useDispatch } from 'react-redux'
+import type { AppDispatch } from '@/redux-store'
+import { getCurrentTask } from '@/redux-store/slices/kanban'
 
 
 export interface SupervidorNegociacionDTO {
@@ -65,7 +71,49 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
+const getPhaseConfig = (phase: string): { color: ThemeColor; icon: string } => {
+    const phaseMap: Record<string, { color: ThemeColor; icon: string }> = {
+        'Nueva': { color: 'secondary', icon: 'tabler-plus' },
+        'Presentación': { color: 'warning', icon: 'tabler-presentation' },
+        'Cotización': { color: 'info', icon: 'tabler-file-invoice' },
+        'Propuesta': { color: 'primary', icon: 'tabler-presentation-analytics' },
+        'Cliente': { color: 'info', icon: 'tabler-user-cog' },
+        'Ganadas': { color: 'success', icon: 'tabler-progress-check' },
+        'Firmado': { color: 'primary', icon: 'tabler-certificate' },
+        'Perdida': { color: 'error', icon: 'tabler-x' },
+        'Producción': { color: 'info', icon: 'tabler-thumb-up' }
+    }
+
+    return phaseMap[phase] || { color: 'secondary', icon: 'tabler-circle' }
+}
+
+// Función para obtener el color de cada producto
+const getProductColor = (product: string): ThemeColor => {
+    const productColorMap: Record<string, ThemeColor> = {
+        'VentaFiel': 'success',           // Verde
+        'CRM': 'primary',                 // Morado
+        'MagyTrack': 'warning',           // Naranja
+        'NCF Movil': 'secondary',         // Gris
+        'APP': 'primary',                 // Morado
+        'Fuel Manager': 'info',           // Azul
+        'NCF Movil Electronica': 'secondary' // Gris
+    }
+
+    return productColorMap[product] || 'info'
+}
+
+// Función para obtener el color según el monto (para Chip)
+const getAmountColor = (amount: number): ThemeColor => {
+    if (amount >= 10000) return 'primary'              // Azul más intenso
+    if (amount >= 7000) return 'info'               // Azul
+    if (amount >= 4000) return 'warning'            // Naranja
+    if (amount < 2000) return 'secondary'           // Gris
+   
+    return 'secondary'                              // Default gris
+}
+
 const SupervisionNegociacionesTable = () => {
+    const dispatch = useDispatch<AppDispatch>()
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     const [selectedEtapa, setSelectedEtapa] = useState<string>('')
@@ -78,13 +126,31 @@ const SupervisionNegociacionesTable = () => {
     const [openInteractionDialog, setOpenInteractionDialog] = useState(false)
     const [selectedDealId, setSelectedDealId] = useState<number>(0)
     const [interactionType, setInteractionType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
+    const [drawerOpen, setDrawerOpen] = useState(false)
+    const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
+    const [currentTask, setCurrentTask] = useState<TaskType | undefined>(undefined)
+    const [kanbanColumns, setKanbanColumns] = useState<any[]>([])
+    const [negotiationsList, setNegotiationsList] = useState<NegotiationType[]>([])
+    const [isReadOnly, setIsReadOnly] = useState(false)
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     useEffect(() => {
         fetchData()
         fetchSellers()
+        fetchNegotiations()
     }, [])
+
+    const fetchNegotiations = async () => {
+        try {
+            const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
+            const response = await GetNegotiations()
+
+            setNegotiationsList(response)
+        } catch (error) {
+            console.error('Error al cargar negociaciones:', error)
+        }
+    }
 
     const fetchData = async () => {
         try {
@@ -98,6 +164,58 @@ const SupervisionNegociacionesTable = () => {
         } finally {
             setLoading(false)
         }
+    }
+
+    const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
+        // Si la lista está vacía, intentar cargarla primero
+        let negotiation = negotiationsList.find(n => n.dealsId === dealId)
+
+        if (!negotiation && negotiationsList.length === 0) {
+            try {
+                const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
+                const response = await GetNegotiations()
+
+                setNegotiationsList(response)
+                negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
+            } catch (error) {
+                console.error('Error al cargar negociaciones:', error)
+                
+                return
+            }
+        }
+
+        if (negotiation) {
+            setCurrentNegotiation(negotiation)
+
+            // Crear el task correspondiente
+            const task: TaskType = {
+                id: negotiation.dealsId,
+                title: negotiation.companyName,
+                description: negotiation.dealDescription,
+                PlanPrice: negotiation.totalAmount,
+                badgeText: [negotiation.productName, negotiation.totalAmount.toString()],
+                attachments: 0,
+                comments: 0,
+                assigned: [
+                    { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName }
+                ],
+                dueDate: new Date(negotiation.finalDate),
+                phaseId: negotiation.phaseId,
+                appStatus: negotiation.appStatusProspect
+            }
+
+            setCurrentTask(task)
+            setIsReadOnly(readOnly)
+            dispatch(getCurrentTask(dealId))
+            setDrawerOpen(true)
+        } else {
+            console.error('No se encontró la negociación con ID:', dealId)
+        }
+    }
+
+    const handleNegotiationUpdated = () => {
+        fetchData()
+        fetchNegotiations()
     }
 
     const fetchSellers = async () => {
@@ -162,6 +280,26 @@ const SupervisionNegociacionesTable = () => {
                         iconClassName='text-[22px] text-textSecondary'
                         options={[
                             {
+                                text: 'Ver Negociación',
+                                icon: 'tabler-eye text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        handleEditNegotiation(row.original.number, true)
+                                    }
+                                }
+                            },
+                            {
+                                text: 'Editar Negociación',
+                                icon: 'tabler-edit text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        handleEditNegotiation(row.original.number, false)
+                                    }
+                                }
+                            },
+                            {
                                 text: '+ Llamadas',
                                 icon: 'tabler-phone text-[22px]',
                                 menuItemProps: {
@@ -222,7 +360,7 @@ const SupervisionNegociacionesTable = () => {
                 )
             }),
             columnHelper.accessor('description', {
-                header: 'NEGOCIACIONES',
+                header: 'Nombre',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.description}
@@ -231,24 +369,33 @@ const SupervisionNegociacionesTable = () => {
             }),
             columnHelper.accessor('phase', {
                 header: 'ETAPA',
-                cell: ({ row }) => (
-                    <div className='flex justify-center'>
-                        <Chip
-                            label={row.original.phase}
-                            color='success'
-                            variant='tonal'
-                            size='small'
-                            icon={<i className='tabler-circle-check' />}
-                        />
-                    </div>
-                )
+                cell: ({ row }) => {
+                    const phaseConfig = getPhaseConfig(row.original.phase)
+
+                    return (
+                        <div className='flex justify-center'>
+                            <Chip
+                                label={row.original.phase}
+                                color={phaseConfig.color}
+                                variant='tonal'
+                                size='small'
+                                icon={<i className={phaseConfig.icon} />}
+                            />
+                        </div>
+                    )
+                }
             }),
             columnHelper.accessor('amount', {
                 header: 'MONTO',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='warning.main'>
-                        ${row.original.amount.toLocaleString()}
-                    </Typography>
+                    <div className='flex justify-center'>
+                        <Chip
+                            label={`$${row.original.amount.toLocaleString()}`}
+                            color={getAmountColor(row.original.amount)}
+                            variant='tonal'
+                            size='small'
+                        />
+                    </div>
                 )
             }),
             columnHelper.accessor('product', {
@@ -257,7 +404,7 @@ const SupervisionNegociacionesTable = () => {
                     <div className='flex justify-center'>
                         <Chip
                             label={row.original.product}
-                            color='success'
+                            color={getProductColor(row.original.product)}
                             variant='tonal'
                             size='small'
                         />
@@ -284,7 +431,7 @@ const SupervisionNegociacionesTable = () => {
                 header: 'LLAMADAS',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.callings}
+                        {row.original.callings > 0 ? row.original.callings : '-'}
                     </Typography>
                 )
             }),
@@ -292,7 +439,7 @@ const SupervisionNegociacionesTable = () => {
                 header: 'VISITAS',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.visits}
+                        {row.original.visits > 0 ? row.original.visits : '-'}
                     </Typography>
                 )
             }),
@@ -300,7 +447,7 @@ const SupervisionNegociacionesTable = () => {
                 header: 'TAREAS',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.tasks}
+                        {row.original.tasks > 0 ? row.original.tasks : '-'}
                     </Typography>
                 )
             }),
@@ -308,7 +455,7 @@ const SupervisionNegociacionesTable = () => {
                 header: 'SOLICITUDES',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.solicitudes}
+                        {row.original.solicitudes > 0 ? row.original.solicitudes : '-'}
                     </Typography>
                 )
             })
@@ -328,7 +475,7 @@ const SupervisionNegociacionesTable = () => {
         },
         initialState: {
             pagination: {
-                pageSize: 10
+                pageSize: 100
             }
         },
         enableRowSelection: true,
@@ -352,6 +499,22 @@ const SupervisionNegociacionesTable = () => {
                 dealId={selectedDealId}
                 type={interactionType}
             />
+
+            {drawerOpen && currentTask && (
+                <KanbanDrawer
+                    task={currentTask}
+                    currentNegotiation={currentNegotiation}
+                    drawerOpen={drawerOpen}
+                    setDrawerOpen={setDrawerOpen}
+                    dispatch={dispatch}
+                    columns={kanbanColumns}
+                    setColumns={setKanbanColumns}
+                    NegotiantionCreated={handleNegotiationUpdated}
+                    whatsFor="edit"
+                    readOnly={isReadOnly}
+                />
+            )}
+
             <Card>
                 <CardContent>
                     <Typography variant='h5' className='mb-6'>
@@ -390,8 +553,15 @@ const SupervisionNegociacionesTable = () => {
                             <MenuItem value='Nueva'>Nueva</MenuItem>
                             <MenuItem value='Presentación'>Presentación</MenuItem>
                             <MenuItem value='Cotización'>Cotización</MenuItem>
+                            <MenuItem value='Propuesta'>Propuesta</MenuItem>
+                             <MenuItem value='Ganadas'>Ganadas</MenuItem>
+                             <MenuItem value='Firmado'>Firmado</MenuItem>
+                             <MenuItem value='Perdida'>Perdida</MenuItem>
+                             <MenuItem value='Producción'>Producción</MenuItem>
                             <MenuItem value='Firmado y Cerrado'>Firmado y Cerrado</MenuItem>
                             <MenuItem value='En el cliente'>En el cliente</MenuItem>
+
+
                         </CustomTextField>
 
                         <CustomTextField
@@ -409,7 +579,9 @@ const SupervisionNegociacionesTable = () => {
                             <MenuItem value='VentaFiel'>VentaFiel</MenuItem>
                             <MenuItem value='CRM'>CRM</MenuItem>
                             <MenuItem value='MagyTrack'>MagyTrack</MenuItem>
-                             <MenuItem value='NCF Movil'>NCF Movil</MenuItem>
+                            <MenuItem value='NCF Movil'>NCF Movil</MenuItem>
+                            <MenuItem value='Fuel Manager'>Fuel Manager</MenuItem>
+                            <MenuItem value='NCF Movil Electronica'>NCF Movil Electronica</MenuItem>
                              <MenuItem value='APP'>APP</MenuItem>
                         </CustomTextField>
 
@@ -433,9 +605,9 @@ const SupervisionNegociacionesTable = () => {
                                 className='is-[70px]'
                                 disabled={loading}
                             >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
+                                <MenuItem value='100'>100</MenuItem>
+                                <MenuItem value='200'>200</MenuItem>
+                                <MenuItem value='500'>500</MenuItem>
                             </CustomTextField>
 
                             <Buttonexport data={filteredData} />
