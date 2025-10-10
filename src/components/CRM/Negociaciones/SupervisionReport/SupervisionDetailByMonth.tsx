@@ -504,6 +504,40 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                             </div>
                     })
                 ]
+
+            case 'Perdidas':
+                return [
+                    baseActionColumn,
+                    columnHelper.accessor('DealsId', {
+                        header: 'ID',
+                        cell: ({ row }) => <Typography>{row.original.DealsId || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Negociacion', {
+                        header: 'Negociación',
+                        cell: ({ row }) => <Typography>{row.original.Negociacion || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Quantity', {
+                        header: 'Cantidad',
+                        cell: ({ row }) => <Typography className='text-center'>{row.original.Quantity || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Amount', {
+                        header: 'Monto',
+                        cell: ({ row }) => <Typography className='text-center'>{row.original.Amount || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('ContactName', {
+                        header: 'Contacto',
+                        cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('SupportSellerId', {
+                        header: 'Soporte de Venta',
+                        cell: ({ row }) => <Typography>{row.original.SupportSellerId || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('CustomerServiceName', {
+                        header: 'Servicio al Cliente',
+                        cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
+                    })
+
+                ]
             case 'Indice de Cierre':
                 return [
                     baseActionColumn,
