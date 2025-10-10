@@ -3,7 +3,7 @@
 import Drawer from '@mui/material/Drawer'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
-import { Card, TablePagination } from '@mui/material'
+import { Card, TablePagination, Button, Box } from '@mui/material'
 import TablePaginationComponent from '@/components/TablePaginationComponent'
 
 
@@ -53,6 +53,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import ApexLineChart from '../../components/ApexLineChart'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type SupervisionDetailByMonthProps = {
     open: boolean
@@ -75,8 +76,6 @@ interface SalesSupervision {
     ContactName: string | null
     SupportSellerId: string | null
     ImageSupportSeller: string | null
-    SellerName: string | null
-    SellerImage: string | null
     CustomerServiceName: string | null
     CustomerServiceImage: string | null
     NameDeals: string | null
@@ -93,6 +92,10 @@ interface SalesSupervision {
     ClientName: string | null
     AppoimentId: number | null
     AppoimentTitle: string | null
+    ImageCreator: string | null
+    CreatorName: string | null
+    SellerImage: string | null
+    SellerName: string | null
 }
 
 const columnHelper = createColumnHelper<SalesSupervision>()
@@ -114,6 +117,13 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
     const [rowSelection, setRowSelection] = useState({})
     const [chartData, setChartData] = useState<number[]>([])
     const [UserID, setUserID] = useState<number>(0)
+    const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
+
+    const getFilterAvatar = (params: Pick<any, 'avatar'>) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={22} />
+    }
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -210,6 +220,93 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
         }
     }, [open, month, detail])
 
+    const toggleRowExpansion = (rowId: string) => {
+        const newExpandedRows = new Set(expandedRows)
+
+        if (newExpandedRows.has(rowId)) {
+            newExpandedRows.delete(rowId)
+        } else {
+            newExpandedRows.add(rowId)
+        }
+
+        setExpandedRows(newExpandedRows)
+    }
+
+    const renderExpandableCell = (text: string | null, rowId: string, maxLength: number = 80) => {
+        if (!text) return <Typography>-</Typography>
+
+        const isExpanded = expandedRows.has(rowId)
+        const shouldTruncate = text.length > maxLength
+
+        const formatText = (fullText: string, expanded: boolean) => {
+            if (expanded) {
+                return fullText.split('\n').map((paragraph, index) => (
+                    <Typography
+                        key={index}
+                        sx={{
+                            marginBottom: '8px',
+                            lineHeight: 1.5,
+                            wordBreak: 'break-word',
+                            whiteSpace: 'pre-wrap'
+                        }}
+                    >
+                        {paragraph}
+                    </Typography>
+                ));
+            } else {
+                const truncated = fullText.substring(0, maxLength);
+
+
+                return (
+                    <Typography sx={{
+                        lineHeight: 1.5,
+                        wordBreak: 'break-word',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                    }}>
+                        {truncated}
+                        {shouldTruncate && '...'}
+                    </Typography>
+                );
+            }
+        };
+
+        return (
+            <Box sx={{
+                maxWidth: '300px',
+                minWidth: '200px',
+                width: '100%'
+            }}>
+                <Box sx={{
+                    maxHeight: isExpanded ? 'none' : '1.5rem',
+                    overflow: 'hidden'
+                }}>
+                    {formatText(text, isExpanded)}
+                </Box>
+                {shouldTruncate && (
+                    <Button
+                        size="small"
+                        onClick={() => toggleRowExpansion(rowId)}
+                        sx={{
+                            minWidth: 'auto',
+                            padding: '4px 8px',
+                            fontSize: '0.75rem',
+                            marginTop: '4px',
+                            textTransform: 'none'
+                        }}
+                        endIcon={
+                            <i className={isExpanded ? 'tabler-chevron-up' : 'tabler-chevron-down'}
+                                style={{ fontSize: '14px' }} />
+                        }
+                    >
+                        {isExpanded ? 'Contraer' : 'Expandir'}
+                    </Button>
+                )}
+            </Box>
+        )
+    }
+
     const getColumnsByDetail = (): ColumnDef<SalesSupervision, any>[] => {
         const baseActionColumn = columnHelper.accessor('DealsId', {
             header: '',
@@ -242,11 +339,26 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     }),
                     columnHelper.accessor('Description', {
                         header: 'Descripción',
-                        cell: ({ row }) => <Typography>{row.original.Description || '-'}</Typography>
+                        cell: ({ row }) => renderExpandableCell(row.original.Description, `neg_desc_${row.original.DealsId || row.index}`)
                     }),
                     columnHelper.accessor('ContactName', {
                         header: 'Contacto',
                         cell: ({ row }) => <Typography>{row.original.ContacName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
                     }),
                     columnHelper.accessor('Stage', {
                         header: 'Etapa',
@@ -262,7 +374,9 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     }),
                     columnHelper.accessor('CreatedAt', {
                         header: 'Fecha de Creación',
-                        cell: ({ row }) => <Typography>{new Date(row.original.CreatedAt).toLocaleDateString() || '-'}</Typography>
+                        cell: ({ row }) => <>
+                            <Typography>{new Date(row.original.CreatedAt).toLocaleDateString() || '-'}</Typography>
+                        </>
                     })
                 ]
 
@@ -287,7 +401,12 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     }),
                     columnHelper.accessor('SellerName', {
                         header: 'Creador',
-                        cell: ({ row }) => <Typography>{row.original.SellerName || '-'}</Typography>
+                        cell: ({ row }) => (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
+                        )
                     })
                 ]
             case 'Presentación':
@@ -320,6 +439,21 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     columnHelper.accessor('CustomerServiceName', {
                         header: 'Servicio al Cliente',
                         cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
                     })
                 ]
 
@@ -353,6 +487,21 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     columnHelper.accessor('CustomerServiceName', {
                         header: 'Servicio al Cliente',
                         cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
                     })
                 ]
             case 'Indice de Cierre':
@@ -385,6 +534,21 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     columnHelper.accessor('CustomerServiceName', {
                         header: 'Servicio al Cliente',
                         cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
                     })
                 ]
 
@@ -414,10 +578,115 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     columnHelper.accessor('SellerName', {
                         header: 'Vendedor',
                         cell: ({ row }) => <Typography>{row.original.SellerName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
                     })
                 ]
 
             case 'Llamadas':
+                return [
+                    baseActionColumn,
+                    columnHelper.accessor('Date', {
+                        header: 'Fecha',
+                        cell: ({ row }) => <Typography>{new Date(row.original.Date || '').toLocaleDateString() || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Date', {
+                        header: 'Hora',
+                        cell: ({ row }) => {
+                            const date = new Date(row.original.Date || '')
+                            const hours = date.getHours().toString().padStart(2, '0')
+                            const minutes = date.getMinutes().toString().padStart(2, '0')
+
+                            return <Typography>{`${hours}:${minutes}` || '-'}</Typography>
+                        }
+                    }),
+                    columnHelper.accessor('iterationDescription', {
+                        header: 'Tipo',
+                        cell: ({ row }) => <Typography>{row.original.iterationDescription || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('ClientName', {
+                        header: 'Cliente',
+                        cell: ({ row }) => <Typography>{row.original.ClientName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Description', {
+                        header: 'Descripción',
+                        cell: ({ row }) => renderExpandableCell(row.original.Description, `call_desc_${row.original.DealsId || row.index}`)
+                    }),
+                    columnHelper.accessor('Conclusion', {
+                        header: 'Conclusión',
+                        cell: ({ row }) => renderExpandableCell(row.original.Conclusion, `call_conc_${row.original.DealsId || row.index}`)
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
+                    })
+                ]
+
+            case 'Citas':
+                return [
+                    baseActionColumn,
+                    columnHelper.accessor('AppoimentId', {
+                        header: 'ID',
+                        cell: ({ row }) => <Typography>{row.original.AppoimentId || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('AppoimentTitle', {
+                        header: 'Titulo',
+                        cell: ({ row }) => <Typography>{row.original.AppoimentTitle || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Description', {
+                        header: 'Descripcion',
+                        cell: ({ row }) => renderExpandableCell(row.original.Description, `appt_desc_${row.original.AppoimentId || row.index}`)
+                    }),
+                    columnHelper.accessor('ContactName', {
+                        header: 'Prospecto',
+                        cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('StarDate', {
+                        header: 'Fecha inicio',
+                        cell: ({ row }) => <Typography>{new Date(row.original.StarDate || '').toLocaleDateString() || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('EndDate', {
+                        header: 'Fecha fin',
+                        cell: ({ row }) => <Typography>{new Date(row.original.EndDate || '').toLocaleDateString() || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('Amount', {
+                        header: 'Monto',
+                        cell: ({ row }) => <Typography className='text-center'>{row.original.Amount || '-'}</Typography>
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
+                    })
+                ]
+
+            case 'Visitas':
                 return [
                     baseActionColumn,
                     columnHelper.accessor('Date', {
@@ -443,60 +712,33 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Cliente',
                         cell: ({ row }) => <Typography>{row.original.ClientName || '-'}</Typography>
                     }),
-                    columnHelper.accessor('Description', {
-                        header: 'Descripción',
-                        cell: ({ row }) => <Typography>{row.original.Description || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('Conclusion', {
-                        header: 'Conclusión',
-                        cell: ({ row }) => <Typography>{row.original.Conclusion || '-'}</Typography>
-                    })
-                ]
-
-            case 'Citas':
-                return [
-                    baseActionColumn,
-                    columnHelper.accessor('AppoimentId', {
-                        header: 'ID',
-                        cell: ({ row }) => <Typography>{row.original.AppoimentId || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('AppoimentTitle', {
-                        header: 'Titulo',
-                        cell: ({ row }) => <Typography>{row.original.AppoimentTitle || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('Description', {
-                        header: 'Descripcion',
-                        cell: ({ row }) => <Typography>{row.original.Description || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('ContactName', {
-                        header: 'Prospecto',
-                        cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('StarDate', {
-                        header: 'Fecha inicio',
-                        cell: ({ row }) => <Typography>{new Date(row.original.StarDate || '').toLocaleDateString() || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('EndDate', {
-                        header: 'Fecha fin',
-                        cell: ({ row }) => <Typography>{new Date(row.original.EndDate || '').toLocaleDateString() || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('Amount', {
-                        header: 'Monto',
-                        cell: ({ row }) => <Typography className='text-center'>{row.original.Amount || '-'}</Typography>
-                    }),
                     columnHelper.accessor('SellerName', {
                         header: 'Vendedor',
-                        cell: ({ row }) => <Typography>{row.original.SellerName || '-'}</Typography>
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
+                    }),
+                    columnHelper.accessor('CreatorName', {
+                        header: 'Creador',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                            <Typography>{row.original.CreatorName || '-'}</Typography>
+                        </div>
+                    }),
+                    columnHelper.accessor('Description', {
+                        header: 'Descripción',
+                        cell: ({ row }) => renderExpandableCell(row.original.Description, `visit_desc_${row.original.DealsId || row.index}`)
                     })
                 ]
-
 
             default:
                 return [baseActionColumn]
         }
     }
 
-    const columns = useMemo(() => getColumnsByDetail(), [detail])
+    const columns = useMemo(() => getColumnsByDetail(), [detail, expandedRows])
 
     const table = useReactTable({
         data: data,
