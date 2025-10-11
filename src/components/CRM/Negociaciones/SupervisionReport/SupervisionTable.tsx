@@ -56,7 +56,6 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
-import OptionMenu from '@/@core/components/option-menu'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import SupervisionDetailByMonth from './SupervisionDetailByMonth'
@@ -244,26 +243,6 @@ const SupervisionTable = () => {
 
     const columns = useMemo<ColumnDef<SupervisionDataType, any>[]>(
         () => [
-            columnHelper.accessor('action', {
-                header: '',
-                cell: ({ }) => (
-                    <OptionMenu
-                        iconClassName='text-[22px] text-textSecondary'
-                        options={[
-                            {
-                                text: 'Editar',
-                                icon: 'tabler-edit text-[22px]',
-                                menuItemProps: {
-                                    className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: async () => {
-                                    }
-                                }
-                            }
-                        ]}
-                    />
-                ),
-                enableSorting: false
-            }),
             columnHelper.accessor('titulo', {
                 header: 'Título',
                 cell: ({ row }) => (

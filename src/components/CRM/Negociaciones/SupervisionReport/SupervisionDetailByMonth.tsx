@@ -49,7 +49,6 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 
-import OptionMenu from '@/@core/components/option-menu'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import ApexLineChart from '../../components/ApexLineChart'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
@@ -309,24 +308,8 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
 
     const getColumnsByDetail = (): ColumnDef<SalesSupervision, any>[] => {
         const baseActionColumn = columnHelper.accessor('DealsId', {
-            header: '',
-            cell: ({ }) => (
-                <OptionMenu
-                    iconClassName='text-[22px] text-textSecondary'
-                    options={[
-                        {
-                            text: 'Editar',
-                            icon: 'tabler-edit text-[22px]',
-                            menuItemProps: {
-                                className: 'flex items-center gap-2 text-textSecondary',
-                                onClick: async () => {
-                                }
-                            }
-                        }
-                    ]}
-                />
-            ),
-            enableSorting: false
+            header: 'ID',
+            cell: ({ row }) => <Typography>{row.original.DealsId || '-'}</Typography>
         })
 
         switch (detail) {
@@ -337,10 +320,11 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Negociación',
                         cell: ({ row }) => <Typography>{row.original.NameDeals?.replace(/"/g, '') || '-'}</Typography>
                     }),
-                    columnHelper.accessor('Description', {
+
+                    /*columnHelper.accessor('Description', {
                         header: 'Descripción',
                         cell: ({ row }) => renderExpandableCell(row.original.Description, `neg_desc_${row.original.DealsId || row.index}`)
-                    }),
+                    }),*/
                     columnHelper.accessor('ContactName', {
                         header: 'Contacto',
                         cell: ({ row }) => <Typography>{row.original.ContacName || '-'}</Typography>
@@ -356,7 +340,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Vendedor',
                         cell: ({ row }) =>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                {getFilterAvatar({ avatar: row.original.SellerImage || '' })}
                                 <Typography>{row.original.SellerName || '-'}</Typography>
                             </div>
                     }),
@@ -382,7 +366,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
 
             case 'Prospectos':
                 return [
-                    baseActionColumn,
                     columnHelper.accessor('ContactCode', {
                         header: 'Código Prospecto',
                         cell: ({ row }) => <Typography>{row.original.ContactCode || '-'}</Typography>
@@ -399,8 +382,17 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Ciudad',
                         cell: ({ row }) => <Typography>{row.original.City || '-'}</Typography>
                     }),
-                    columnHelper.accessor('SellerName', {
+                    columnHelper.accessor('CreatorName', {
                         header: 'Creador',
+                        cell: ({ row }) => (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
+                                <Typography>{row.original.CreatorName || '-'}</Typography>
+                            </div>
+                        )
+                    }),
+                    columnHelper.accessor('SellerName', {
+                        header: 'Vendedor',
                         cell: ({ row }) => (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
@@ -412,10 +404,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
             case 'Presentación':
                 return [
                     baseActionColumn,
-                    columnHelper.accessor('DealsId', {
-                        header: 'ID',
-                        cell: ({ row }) => <Typography>{row.original.DealsId || '-'}</Typography>
-                    }),
                     columnHelper.accessor('Negociacion', {
                         header: 'Negociación',
                         cell: ({ row }) => <Typography>{row.original.Negociacion || '-'}</Typography>
@@ -432,14 +420,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Contacto',
                         cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
                     }),
-                    columnHelper.accessor('SupportSellerId', {
-                        header: 'Soporte de Venta',
-                        cell: ({ row }) => <Typography>{row.original.SupportSellerId || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('CustomerServiceName', {
-                        header: 'Servicio al Cliente',
-                        cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
-                    }),
                     columnHelper.accessor('CreatorName', {
                         header: 'Creador',
                         cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -451,7 +431,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Vendedor',
                         cell: ({ row }) =>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                {getFilterAvatar({ avatar: row.original.SellerImage || '' })}
                                 <Typography>{row.original.SellerName || '-'}</Typography>
                             </div>
                     })
@@ -460,10 +440,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
             case 'Ganadas':
                 return [
                     baseActionColumn,
-                    columnHelper.accessor('DealsId', {
-                        header: 'ID',
-                        cell: ({ row }) => <Typography>{row.original.DealsId || '-'}</Typography>
-                    }),
                     columnHelper.accessor('Negociacion', {
                         header: 'Negociación',
                         cell: ({ row }) => <Typography>{row.original.Negociacion || '-'}</Typography>
@@ -480,27 +456,19 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Contacto',
                         cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
                     }),
-                    columnHelper.accessor('SupportSellerId', {
-                        header: 'Soporte de Venta',
-                        cell: ({ row }) => <Typography>{row.original.SupportSellerId || '-'}</Typography>
+                    columnHelper.accessor('ImageSupportSeller', {
+                        header: 'Soporte de venta',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageSupportSeller || '' })}
+                            <Typography>{row.original.SupportSellerId || '-'}</Typography>
+                        </div>
                     }),
                     columnHelper.accessor('CustomerServiceName', {
                         header: 'Servicio al Cliente',
-                        cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('CreatorName', {
-                        header: 'Creador',
-                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
-                            <Typography>{row.original.CreatorName || '-'}</Typography>
-                        </div>
-                    }),
-                    columnHelper.accessor('SellerName', {
-                        header: 'Vendedor',
                         cell: ({ row }) =>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
-                                <Typography>{row.original.SellerName || '-'}</Typography>
+                                {getFilterAvatar({ avatar: row.original.CustomerServiceImage || '' })}
+                                <Typography>{row.original.CustomerServiceName || '-'}</Typography>
                             </div>
                     })
                 ]
@@ -508,10 +476,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
             case 'Perdidas':
                 return [
                     baseActionColumn,
-                    columnHelper.accessor('DealsId', {
-                        header: 'ID',
-                        cell: ({ row }) => <Typography>{row.original.DealsId || '-'}</Typography>
-                    }),
+
                     columnHelper.accessor('Negociacion', {
                         header: 'Negociación',
                         cell: ({ row }) => <Typography>{row.original.Negociacion || '-'}</Typography>
@@ -528,23 +493,26 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Contacto',
                         cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
                     }),
-                    columnHelper.accessor('SupportSellerId', {
-                        header: 'Soporte de Venta',
-                        cell: ({ row }) => <Typography>{row.original.SupportSellerId || '-'}</Typography>
+                    columnHelper.accessor('ImageSupportSeller', {
+                        header: 'Soporte de venta',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageSupportSeller || '' })}
+                            <Typography>{row.original.SupportSellerId || '-'}</Typography>
+                        </div>
                     }),
                     columnHelper.accessor('CustomerServiceName', {
                         header: 'Servicio al Cliente',
-                        cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.CustomerServiceImage || '' })}
+                                <Typography>{row.original.CustomerServiceName || '-'}</Typography>
+                            </div>
                     })
 
                 ]
             case 'Indice de Cierre':
                 return [
                     baseActionColumn,
-                    columnHelper.accessor('DealsId', {
-                        header: 'ID',
-                        cell: ({ row }) => <Typography>{row.original.DealsId || '-'}</Typography>
-                    }),
                     columnHelper.accessor('Negociacion', {
                         header: 'Negociación',
                         cell: ({ row }) => <Typography>{row.original.Negociacion || '-'}</Typography>
@@ -561,38 +529,25 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Contacto',
                         cell: ({ row }) => <Typography>{row.original.ContactName || '-'}</Typography>
                     }),
-                    columnHelper.accessor('SupportSellerId', {
-                        header: 'Soporte de Venta',
-                        cell: ({ row }) => <Typography>{row.original.SupportSellerId || '-'}</Typography>
+                    columnHelper.accessor('ImageSupportSeller', {
+                        header: 'Soporte de venta',
+                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            {getFilterAvatar({ avatar: row.original.ImageSupportSeller || '' })}
+                            <Typography>{row.original.SupportSellerId || '-'}</Typography>
+                        </div>
                     }),
                     columnHelper.accessor('CustomerServiceName', {
                         header: 'Servicio al Cliente',
-                        cell: ({ row }) => <Typography>{row.original.CustomerServiceName || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('CreatorName', {
-                        header: 'Creador',
-                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
-                            <Typography>{row.original.CreatorName || '-'}</Typography>
-                        </div>
-                    }),
-                    columnHelper.accessor('SellerName', {
-                        header: 'Vendedor',
                         cell: ({ row }) =>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
-                                <Typography>{row.original.SellerName || '-'}</Typography>
+                                {getFilterAvatar({ avatar: row.original.CustomerServiceImage || '' })}
+                                <Typography>{row.original.CustomerServiceName || '-'}</Typography>
                             </div>
                     })
                 ]
 
             case 'Cotizaciones':
                 return [
-                    baseActionColumn,
-                    columnHelper.accessor('DealsId', {
-                        header: 'ID',
-                        cell: ({ row }) => <Typography>{row.original.DealsId || '-'}</Typography>
-                    }),
                     columnHelper.accessor('CompanyName', {
                         header: 'Empresa',
                         cell: ({ row }) => <Typography>{row.original.CompanyName || '-'}</Typography>
@@ -611,20 +566,16 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                     }),
                     columnHelper.accessor('SellerName', {
                         header: 'Vendedor',
-                        cell: ({ row }) => <Typography>{row.original.SellerName || '-'}</Typography>
-                    }),
-                    columnHelper.accessor('CreatorName', {
-                        header: 'Creador',
-                        cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
-                            <Typography>{row.original.CreatorName || '-'}</Typography>
-                        </div>
+                        cell: ({ row }) =>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {getFilterAvatar({ avatar: row.original.SellerImage || '' })}
+                                <Typography>{row.original.SellerName || '-'}</Typography>
+                            </div>
                     })
                 ]
 
             case 'Llamadas':
                 return [
-                    baseActionColumn,
                     columnHelper.accessor('Date', {
                         header: 'Fecha',
                         cell: ({ row }) => <Typography>{new Date(row.original.Date || '').toLocaleDateString() || '-'}</Typography>
@@ -651,10 +602,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Descripción',
                         cell: ({ row }) => renderExpandableCell(row.original.Description, `call_desc_${row.original.DealsId || row.index}`)
                     }),
-                    columnHelper.accessor('Conclusion', {
-                        header: 'Conclusión',
-                        cell: ({ row }) => renderExpandableCell(row.original.Conclusion, `call_conc_${row.original.DealsId || row.index}`)
-                    }),
                     columnHelper.accessor('CreatorName', {
                         header: 'Creador',
                         cell: ({ row }) => <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -666,7 +613,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Vendedor',
                         cell: ({ row }) =>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                {getFilterAvatar({ avatar: row.original.SellerImage || '' })}
                                 <Typography>{row.original.SellerName || '-'}</Typography>
                             </div>
                     })
@@ -674,7 +621,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
 
             case 'Citas':
                 return [
-                    baseActionColumn,
                     columnHelper.accessor('AppoimentId', {
                         header: 'ID',
                         cell: ({ row }) => <Typography>{row.original.AppoimentId || '-'}</Typography>
@@ -699,15 +645,11 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Fecha fin',
                         cell: ({ row }) => <Typography>{new Date(row.original.EndDate || '').toLocaleDateString() || '-'}</Typography>
                     }),
-                    columnHelper.accessor('Amount', {
-                        header: 'Monto',
-                        cell: ({ row }) => <Typography className='text-center'>{row.original.Amount || '-'}</Typography>
-                    }),
                     columnHelper.accessor('SellerName', {
                         header: 'Vendedor',
                         cell: ({ row }) =>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                {getFilterAvatar({ avatar: row.original.SellerImage || '' })}
                                 <Typography>{row.original.SellerName || '-'}</Typography>
                             </div>
                     }),
@@ -722,7 +664,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
 
             case 'Visitas':
                 return [
-                    baseActionColumn,
                     columnHelper.accessor('Date', {
                         header: 'Fecha',
                         cell: ({ row }) => <Typography>{new Date(row.original.Date || '').toLocaleDateString() || '-'}</Typography>
@@ -742,6 +683,10 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Tipo',
                         cell: ({ row }) => <Typography>{row.original.iterationDescription || '-'}</Typography>
                     }),
+                    columnHelper.accessor('Description', {
+                        header: 'Descripción',
+                        cell: ({ row }) => renderExpandableCell(row.original.Description, `visit_desc_${row.original.DealsId || row.index}`)
+                    }),
                     columnHelper.accessor('ClientName', {
                         header: 'Cliente',
                         cell: ({ row }) => <Typography>{row.original.ClientName || '-'}</Typography>
@@ -750,7 +695,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                         header: 'Vendedor',
                         cell: ({ row }) =>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                {getFilterAvatar({ avatar: row.original.ImageSeller || '' })}
+                                {getFilterAvatar({ avatar: row.original.SellerImage || '' })}
                                 <Typography>{row.original.SellerName || '-'}</Typography>
                             </div>
                     }),
@@ -760,10 +705,6 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                             {getFilterAvatar({ avatar: row.original.ImageCreator || '' })}
                             <Typography>{row.original.CreatorName || '-'}</Typography>
                         </div>
-                    }),
-                    columnHelper.accessor('Description', {
-                        header: 'Descripción',
-                        cell: ({ row }) => renderExpandableCell(row.original.Description, `visit_desc_${row.original.DealsId || row.index}`)
                     })
                 ]
 
@@ -810,7 +751,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                 anchor='right'
                 variant='temporary'
                 ModalProps={{ keepMounted: true }}
-                sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
+                sx={{ '& .MuiDrawer-paper': { width: { xs: 400, sm: 600, md: 1200, lg: 1400 } } }}
                 onClose={handleClose}
             >
                 <div className='flex justify-between items-center pli-6 plb-5 border-be'>
@@ -851,12 +792,12 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                             </div>
                         </CardContent>
                         <div className='overflow-x-auto'>
-                            <table className={tableStyles.table}>
+                            <table className={tableStyles.table} style={{ width: '100%', tableLayout: 'auto' }}>
                                 <thead>
                                     {table.getHeaderGroups().map(headerGroup => (
                                         <tr key={headerGroup.id}>
                                             {headerGroup.headers.map(header => (
-                                                <th key={header.id}>
+                                                <th key={header.id} style={{ padding: '16px 24px', minWidth: '150px' }}>
                                                     {header.isPlaceholder ? null : (
                                                         <>
                                                             <div
@@ -882,7 +823,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                                 {loading ? (
                                     <tbody>
                                         <tr>
-                                            <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                            <td colSpan={table.getVisibleFlatColumns().length} className='text-center' style={{ padding: '16px 24px' }}>
                                                 Cargando...
                                             </td>
                                         </tr>
@@ -890,7 +831,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                                 ) : table.getFilteredRowModel().rows.length === 0 ? (
                                     <tbody>
                                         <tr>
-                                            <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                            <td colSpan={table.getVisibleFlatColumns().length} className='text-center' style={{ padding: '16px 24px' }}>
                                                 No data available
                                             </td>
                                         </tr>
@@ -904,7 +845,9 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
                                                 return (
                                                     <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
                                                         {row.getVisibleCells().map(cell => (
-                                                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                                            <td key={cell.id} style={{ padding: '16px 24px', minWidth: '150px' }}>
+                                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                            </td>
                                                         ))}
                                                     </tr>
                                                 )
