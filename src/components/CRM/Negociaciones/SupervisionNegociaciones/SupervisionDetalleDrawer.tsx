@@ -80,10 +80,10 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription }: Su
 
         try {
             const response = await GetDetallesSupervisionNegociaciones(dealId)
-            
+
             setData(response)
         } catch (error) {
-            console.error('Error al cargar detalles de supervisión:', error)
+            throw error
             setData([])
         } finally {
             setLoading(false)

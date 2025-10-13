@@ -184,7 +184,8 @@ const SupervisionNegociacionesTable = () => {
 
             setData(response)
         } catch (error) {
-            console.error('Error al cargar datos de supervisión:', error)
+          
+            throw error
             setData([])
         } finally {
             setLoading(false)
@@ -210,7 +211,7 @@ const SupervisionNegociacionesTable = () => {
                     negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
                     setLoadingNegotiation(false)
                 } catch (error) {
-                    console.error('Error al cargar negociaciones:', error)
+                 
                     setLoadingNegotiation(false)
                     setDrawerOpen(false)
                     
@@ -240,11 +241,11 @@ const SupervisionNegociacionesTable = () => {
                 setCurrentTask(task)
                 dispatch(getCurrentTask(dealId))
             } else {
-                console.error('No se encontró la negociación con ID:', dealId)
+                
                 setDrawerOpen(false)
             }
         } catch (error) {
-            console.error('Error al abrir negociación:', error)
+            
             setLoadingNegotiation(false)
             setDrawerOpen(false)
         }
@@ -274,7 +275,7 @@ const SupervisionNegociacionesTable = () => {
                 setSellers(response)
             }
         } catch (error) {
-            console.error('Error al cargar vendedores:', error)
+          
             setSellers([])
         }
     }
@@ -375,7 +376,8 @@ const SupervisionNegociacionesTable = () => {
                                 menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => {
-                                        console.log('Agregar tarea:', row.original)
+                                        //console.log('Agregar tarea:', row.original)
+                                        // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
                                     }
                                 }
                             }
