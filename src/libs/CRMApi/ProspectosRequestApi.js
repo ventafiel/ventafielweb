@@ -108,6 +108,7 @@ export const InsertProspecto = async params => {
     salesPersonName: params.salesPersonName,
     daily_transactions: params.daily_transactions,
     SucursalesAmount: params.SucursalesAmount,
+    tipoMarketplace: params.tipoMarketplace,
     usuarioid: params.usuarioid,
     usuarioNombre: params.usuarioNombre,
     usuarioCorreo: params.usuarioCorreo,
@@ -150,6 +151,7 @@ export const EditProspecto = async params => {
     type: params.type,
     daily_transactions: params.daily_transactions,
     SucursalesAmount: params.SucursalesAmount,
+    tipoMarketplace: params.tipoMarketplace,
     CountryId: params.CountryId,
     CityId: params.CityId
   }
