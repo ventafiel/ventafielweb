@@ -35,6 +35,7 @@ import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
+import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
@@ -53,11 +54,22 @@ export interface SupervidorNegociacionDTO {
     sellerName: string
     sellerEmail: string
     sellerPhoto: string
+    clientProspectName: string
     callings: number
     visits: number
     tasks: number
     solicitudes: number
 }
+
+export interface InteractionDTO {
+  interactionId: number;
+  interactionTemplateCode: string;
+  fecha: string; // ISO 8601 format (e.g., "2025-07-22T16:41:03.3")
+  nombreCreador: string;
+  objetivo: string;
+  conclusion: string;
+}
+
 
 const columnHelper = createColumnHelper<SupervidorNegociacionDTO>()
 
@@ -132,16 +144,23 @@ const SupervisionNegociacionesTable = () => {
     const [kanbanColumns, setKanbanColumns] = useState<any[]>([])
     const [negotiationsList, setNegotiationsList] = useState<NegotiationType[]>([])
     const [isReadOnly, setIsReadOnly] = useState(false)
+    const [loadingNegotiation, setLoadingNegotiation] = useState(false)
+    const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
+    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{id: number, description: string}>({ id: 0, description: '' })
+    const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     useEffect(() => {
         fetchData()
         fetchSellers()
-        fetchNegotiations()
     }, [])
 
-    const fetchNegotiations = async () => {
+    useEffect(() => {
+        fetchData()
+    }, [selectedYear, selectedSellerName])
+
+    /*const fetchNegotiations = async () => {
         try {
             const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
             const response = await GetNegotiations()
@@ -150,12 +169,18 @@ const SupervisionNegociacionesTable = () => {
         } catch (error) {
             console.error('Error al cargar negociaciones:', error)
         }
-    }
+    }*/
 
     const fetchData = async () => {
         try {
             setLoading(true)
-            const response = await GetSupervisionNegociaciones()
+
+            const response = await GetSupervisionNegociaciones(
+                1, // pageNumber
+                1000, // pageSize
+                selectedYear,
+                selectedSellerName || '' // Si no hay vendedor seleccionado, envía string vacío
+            )
 
             setData(response)
         } catch (error) {
@@ -167,55 +192,72 @@ const SupervisionNegociacionesTable = () => {
     }
 
     const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
-        // Si la lista está vacía, intentar cargarla primero
-        let negotiation = negotiationsList.find(n => n.dealsId === dealId)
-
-        if (!negotiation && negotiationsList.length === 0) {
-            try {
-                const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
-                const response = await GetNegotiations()
-
-                setNegotiationsList(response)
-                negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
-            } catch (error) {
-                console.error('Error al cargar negociaciones:', error)
-                
-                return
-            }
-        }
-
-        if (negotiation) {
-            setCurrentNegotiation(negotiation)
-
-            // Crear el task correspondiente
-            const task: TaskType = {
-                id: negotiation.dealsId,
-                title: negotiation.companyName,
-                description: negotiation.dealDescription,
-                PlanPrice: negotiation.totalAmount,
-                badgeText: [negotiation.productName, negotiation.totalAmount.toString()],
-                attachments: 0,
-                comments: 0,
-                assigned: [
-                    { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName }
-                ],
-                dueDate: new Date(negotiation.finalDate),
-                phaseId: negotiation.phaseId,
-                appStatus: negotiation.appStatusProspect
-            }
-
-            setCurrentTask(task)
+        try {
             setIsReadOnly(readOnly)
-            dispatch(getCurrentTask(dealId))
             setDrawerOpen(true)
-        } else {
-            console.error('No se encontró la negociación con ID:', dealId)
+
+            let negotiation = negotiationsList.find(n => n.dealsId === dealId)
+
+            // Si no está en la lista cargada, cargar solo esa negociación específica
+            if (!negotiation) {
+                setLoadingNegotiation(true)
+
+                try {
+                    const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
+                    const response = await GetNegotiations()
+
+                    setNegotiationsList(response)
+                    negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
+                    setLoadingNegotiation(false)
+                } catch (error) {
+                    console.error('Error al cargar negociaciones:', error)
+                    setLoadingNegotiation(false)
+                    setDrawerOpen(false)
+                    
+                    return
+                }
+            }
+
+            if (negotiation) {
+                setCurrentNegotiation(negotiation)
+
+                const task: TaskType = {
+                    id: negotiation.dealsId,
+                    title: negotiation.companyName,
+                    description: negotiation.dealDescription,
+                    PlanPrice: negotiation.totalAmount,
+                    badgeText: [negotiation.productName, negotiation.totalAmount.toString()],
+                    attachments: 0,
+                    comments: 0,
+                    assigned: [
+                        { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName }
+                    ],
+                    dueDate: new Date(negotiation.finalDate),
+                    phaseId: negotiation.phaseId,
+                    appStatus: negotiation.appStatusProspect
+                }
+
+                setCurrentTask(task)
+                dispatch(getCurrentTask(dealId))
+            } else {
+                console.error('No se encontró la negociación con ID:', dealId)
+                setDrawerOpen(false)
+            }
+        } catch (error) {
+            console.error('Error al abrir negociación:', error)
+            setLoadingNegotiation(false)
+            setDrawerOpen(false)
         }
     }
 
     const handleNegotiationUpdated = () => {
         fetchData()
-        fetchNegotiations()
+        setNegotiationsList([])
+    }
+
+    const handleOpenDetalle = (dealId: number, description: string) => {
+        setSelectedDealForDetalle({ id: dealId, description })
+        setDetalleDrawerOpen(true)
     }
 
     const fetchSellers = async () => {
@@ -238,15 +280,19 @@ const SupervisionNegociacionesTable = () => {
     }
 
     const handleSellerSelected = (selectedSellerId: string) => {
-        // Encontrar el nombre del vendedor seleccionado
-        if (selectedSellerId === '0' || !selectedSellerId) {
+        if (selectedSellerId === '0' || selectedSellerId === '00' || !selectedSellerId) {
             setSelectedSellerName('')
-        } else {
-            const seller = sellers.find(s => String(s.sellerId) === selectedSellerId)
 
-            if (seller) {
-                setSelectedSellerName(seller.nombre)
-            }
+            return
+        }
+
+        const seller = sellers.find(s =>
+            String(s.sellerId) === selectedSellerId ||
+            String(s.sellerId).padStart(2, '0') === selectedSellerId
+        )
+
+        if (seller) {
+            setSelectedSellerName(seller.nombre)
         }
     }
 
@@ -359,11 +405,11 @@ const SupervisionNegociacionesTable = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('description', {
+            columnHelper.accessor('clientProspectName', {
                 header: 'Nombre',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
-                        {row.original.description}
+                        {row.original.clientProspectName}
                     </Typography>
                 )
             }),
@@ -430,7 +476,17 @@ const SupervisionNegociacionesTable = () => {
             columnHelper.accessor('callings', {
                 header: 'LLAMADAS',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography
+                        className={`font-medium text-center ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                        color={row.original.callings > 0 ? 'primary' : 'text.primary'}
+                        onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description)}
+                        sx={row.original.callings > 0 ? {
+                            textDecoration: 'underline',
+                            '&:hover': {
+                                fontWeight: 'bold'
+                            }
+                        } : {}}
+                    >
                         {row.original.callings > 0 ? row.original.callings : '-'}
                     </Typography>
                 )
@@ -438,7 +494,17 @@ const SupervisionNegociacionesTable = () => {
             columnHelper.accessor('visits', {
                 header: 'VISITAS',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography
+                        className={`font-medium text-center ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                        color={row.original.visits > 0 ? 'primary' : 'text.primary'}
+                        onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description)}
+                        sx={row.original.visits > 0 ? {
+                            textDecoration: 'underline',
+                            '&:hover': {
+                                fontWeight: 'bold'
+                            }
+                        } : {}}
+                    >
                         {row.original.visits > 0 ? row.original.visits : '-'}
                     </Typography>
                 )
@@ -500,7 +566,14 @@ const SupervisionNegociacionesTable = () => {
                 type={interactionType}
             />
 
-            {drawerOpen && currentTask && (
+            <SupervisionDetalleDrawer
+                open={detalleDrawerOpen}
+                onClose={() => setDetalleDrawerOpen(false)}
+                dealId={selectedDealForDetalle.id}
+                dealDescription={selectedDealForDetalle.description}
+            />
+
+            {drawerOpen && (
                 <KanbanDrawer
                     task={currentTask}
                     currentNegotiation={currentNegotiation}
@@ -512,6 +585,7 @@ const SupervisionNegociacionesTable = () => {
                     NegotiantionCreated={handleNegotiationUpdated}
                     whatsFor="edit"
                     readOnly={isReadOnly}
+                    loading={loadingNegotiation}
                 />
             )}
 
@@ -522,6 +596,28 @@ const SupervisionNegociacionesTable = () => {
                     </Typography>
 
                     <div className='flex items-center gap-4 mb-6'>
+                        <CustomTextField
+                            select
+                            value={selectedYear}
+                            onChange={e => setSelectedYear(Number(e.target.value))}
+                            className='is-[120px]'
+                            SelectProps={{
+                                displayEmpty: true
+                            }}
+                            disabled={loading}
+                        >
+                              <MenuItem value={2020}>2020</MenuItem>
+                             <MenuItem value={2021}>2021</MenuItem>
+                            <MenuItem value={2022}>2022</MenuItem>
+                            <MenuItem value={2023}>2023</MenuItem>
+                            <MenuItem value={2024}>2024</MenuItem>
+                            <MenuItem value={2025}>2025</MenuItem>
+                            <MenuItem value={2026}>2026</MenuItem>
+                            <MenuItem value={2027}>2027</MenuItem>
+                            <MenuItem value={2028}>2028</MenuItem>
+                            <MenuItem value={2029}>2029</MenuItem>
+                        </CustomTextField>
+
                         <CustomTextField
                             select
                             value={selectedTipo}
@@ -590,7 +686,7 @@ const SupervisionNegociacionesTable = () => {
 
                     <div className='flex justify-between items-center'>
                         <CustomTextField
-                            placeholder='Vendedor'
+                            placeholder='Buscar por nombre'
                             value={globalFilter ?? ''}
                             onChange={e => setGlobalFilter(e.target.value)}
                             className='is-[250px]'

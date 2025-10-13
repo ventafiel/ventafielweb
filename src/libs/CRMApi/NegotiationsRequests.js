@@ -417,10 +417,15 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
 
 
 
-export const GetSupervisionNegociaciones = async () => {
+export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025,sellerName='Carlos Planas') => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones`, {
-      method: 'GET'
+    const url = `${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones?pageNumber=${pageNumber}&pageSize=${pageSize}&year=${year}&sellerName=${sellerName} `;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
     });
 
     if (!response.ok) {
@@ -428,11 +433,36 @@ export const GetSupervisionNegociaciones = async () => {
     }
 
     const data = await response.json();
-
+    
     return data;
-  }
-  catch (error) {
-    console.error('Error negociaciones:', error);
+  } catch (error) {
+    console.error('Error al obtener negociaciones:', error);
     throw error;
   }
-}
+};
+
+
+
+export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber) => {
+  try {
+    const url = `${CrmApi}/CRM/Negociaciones/GetDetallesSupervisionNegociaciones?negociacionNumber=${NegociacionNumber} `;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    
+    return data;
+  } catch (error) {
+    console.error('Error al obtener negociaciones:', error);
+    throw error;
+  }
+};

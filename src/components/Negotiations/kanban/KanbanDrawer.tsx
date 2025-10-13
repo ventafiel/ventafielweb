@@ -9,6 +9,8 @@ import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch';
 import Stack from '@mui/material/Stack';
+import CircularProgress from '@mui/material/CircularProgress';
+import Backdrop from '@mui/material/Backdrop';
 
 // import Checkbox from '@mui/material/Checkbox'
 // import ListItemText from '@mui/material/ListItemText'
@@ -66,13 +68,14 @@ type KanbanDrawerProps = {
   drawerOpen: boolean
   dispatch: AppDispatch
   setDrawerOpen: (value: boolean) => void
-  task: TaskType
+  task: TaskType | undefined
   currentNegotiation: NegotiationType | undefined
   columns: ColumnType[]
   setColumns: (value: ColumnType[]) => void
   NegotiantionCreated: () => void
   whatsFor: string
   readOnly?: boolean
+  loading?: boolean
 }
 
 type FormData = InferInput<typeof schema>
@@ -86,10 +89,10 @@ const schema = object({
 
 const KanbanDrawer = (props: KanbanDrawerProps) => {
   // Props
-  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, currentNegotiation, NegotiantionCreated, whatsFor, readOnly = false /*columns, setColumns*/ } = props
+  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, currentNegotiation, NegotiantionCreated, whatsFor, readOnly = false, loading = false /*columns, setColumns*/ } = props
 
   // States
-  const [date, setDate] = useState<Date | undefined>(task.dueDate)
+  const [date, setDate] = useState<Date | undefined>(task?.dueDate)
 
   // const [badgeText, setBadgeText] = useState(task.badgeText || [])
   // const [fileName, setFileName] = useState<string>('')
@@ -142,7 +145,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     formState: { errors }
   } = useForm<FormData>({
     defaultValues: {
-      description: task.description,
+      description: task?.description || '',
       quantity: currentNegotiation?.quantity || 0
     },
     resolver: valibotResolver(schema)
@@ -164,7 +167,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     // reset({ title: task.title })
 
     // setBadgeText(task.badgeText || [])
-    setDate(task.dueDate)
+    setDate(task?.dueDate)
 
     // setFileName('')
     // setComment('')
@@ -224,7 +227,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
         ;
 
     }
-    else if (whatsFor === "edit") {
+    else if (whatsFor === "edit" && task) {
       await UpdateNegotiation({
         Id: task.id,
         CurrencyID: currencySelected,
@@ -375,13 +378,18 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     GetContactsForSelect(clientSelected);
   }, [clientSelected])
 
-  // To set the initial values according to the task
+  
   useEffect(() => {
-    // reset({ title: task.title })
+    if (task && currentNegotiation) {
+      reset({
+        description: task.description || '',
+        quantity: currentNegotiation.quantity || 0
+      })
 
-    // setBadgeText(task.badgeText || [])
-    setDate(task.dueDate)
-  }, [task, reset])
+      // setBadgeText(task.badgeText || [])
+      setDate(task.dueDate)
+    }
+  }, [task, currentNegotiation, reset])
 
   // const ValorData = (datos: number) => {
   //   setTypePlanFilter(datos);
@@ -455,15 +463,34 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   return (
-    <div>
-      <Drawer
-        open={drawerOpen}
-        anchor='right'
-        variant='temporary'
-        ModalProps={{ keepMounted: true }}
-        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
-        onClose={handleClose}
-      >
+    <Drawer
+      open={drawerOpen}
+      anchor='right'
+      variant='temporary'
+      ModalProps={{ keepMounted: true }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
+      onClose={handleClose}
+    >
+        {/* Loading Overlay */}
+        {loading && (
+          <Backdrop
+            sx={{
+              color: '#fff',
+              zIndex: (theme) => theme.zIndex.drawer + 2,
+              position: 'absolute',
+              backgroundColor: 'rgba(0, 0, 0, 0.7)'
+            }}
+            open={loading}
+          >
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+              <CircularProgress color="inherit" size={60} />
+              <Typography variant="h6">
+                {readOnly ? 'Cargando negociación...' : 'Preparando edición...'}
+              </Typography>
+            </Box>
+          </Backdrop>
+        )}
+
         <div className='flex justify-between items-center pli-6 plb-5 border-be'>
           {
             whatsFor === "create" &&
@@ -968,8 +995,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
             )}
           </form>
         </div>
-      </Drawer>
-    </div>
+    </Drawer>
   )
 }
 
