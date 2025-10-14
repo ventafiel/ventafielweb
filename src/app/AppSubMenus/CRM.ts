@@ -34,8 +34,8 @@ export function CRM(locale: string): RouteItem[] {
   return [
     { name: crm.submenu.prospecto, route: '/CRM' },
     { name: crm.submenu.Negociaciones, route: '/CRM/Negociaciones' },
-    { name: 'Marketplace', route: '/CRM/Marketplace' },
     { name: crm.submenu.cliente, route: '/CRM/Cliente' },
+    { name: 'Marketplace', route: '/CRM/Marketplace' },
     { name: crm.submenu.ventas, route: '/CRM/ventas' },
     { name: crm.submenu.comisiones, route: '/CRM/Comisiones' },
     { name: crm.submenu.vendedores, route: '/CRM/Vendedores' },

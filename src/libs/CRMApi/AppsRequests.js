@@ -30,6 +30,39 @@ export const GetAppsList = async params => {
   }
 }
 
+
+export const GetAppsInfoMarketplace = async params => {
+  try {
+    let url = `${CrmApi}/CRM/AppsInfo/GetAppsInfoMarketplace?AppStatus=${params.AppStatus}`
+
+    //url += `&creatorId=${params.CreatorId}`
+
+    url += `&sellerId=${params.CreatorId}`
+
+    url += `&responsibleId=${params.ResponsibleId}`
+
+    url += `&AllMonths=${params.AllMonths}`
+
+    if (params.MonthAndYear !== null) {
+      url += `&MonthAndYear=${encodeURIComponent(params.MonthAndYear)}`
+    }
+
+    const response = await fetch(url, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
 export const GetAppInfoByProspect = async params => {
   try {
     let url = `${CrmApi}/CRM/AppsInfo/GetAppInfoByProspect?ProspectCode=${params.ProspectCode}`
