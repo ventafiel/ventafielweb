@@ -220,7 +220,8 @@ const SupervisionTable = () => {
 
             setData(transformedData)
         } catch (error) {
-            console.error('Error fetching supervision data:', error)
+          
+            throw error
             setData([])
         } finally {
             setLoading(false)
