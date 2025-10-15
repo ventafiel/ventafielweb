@@ -1,18 +1,15 @@
 'use client'
 
+import { useState, useEffect, useMemo } from 'react'
 import Drawer from '@mui/material/Drawer'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import { Card, TablePagination } from '@mui/material'
 import TablePaginationComponent from '@/components/TablePaginationComponent'
-
-// React Imports
-import { useState, useEffect, useMemo } from 'react'
-
 import CardContent from '@mui/material/CardContent'
 import MenuItem from '@mui/material/MenuItem'
-
-// Third-party Imports
+import Button from '@mui/material/Button'
+import Box from '@mui/material/Box'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
@@ -40,6 +37,7 @@ type SupervisionDetalleDrawerProps = {
     onClose: () => void
     dealId: number
     dealDescription: string
+    interactionType?: 'LLAMADA' | 'VISITA'
 }
 
 export type DetalleSupervisionDTO = {
@@ -63,7 +61,41 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription }: SupervisionDetalleDrawerProps) => {
+const ExpandableTextCell = ({ text, maxLength = 150, maxLines = 3 }: { text: string; maxLength?: number; maxLines?: number }) => {
+    const [expanded, setExpanded] = useState(false)
+
+    const shouldShowButton = text.length > maxLength
+
+    return (
+        <Box sx={{ maxWidth: 400 }}>
+            <Typography
+                className='font-medium'
+                color='text.primary'
+                sx={{
+                    whiteSpace: 'normal',
+                    wordBreak: 'break-word',
+                    display: expanded ? 'block' : '-webkit-box',
+                    WebkitLineClamp: expanded ? 'unset' : maxLines,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden'
+                }}
+            >
+                {text}
+            </Typography>
+            {shouldShowButton && (
+                <Button
+                    size='small'
+                    onClick={() => setExpanded(!expanded)}
+                    sx={{ mt: 0.5, textTransform: 'none', padding: 0, minWidth: 'auto' }}
+                >
+                    {expanded ? 'Ver menos' : 'Ver más'}
+                </Button>
+            )}
+        </Box>
+    )
+}
+
+const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, interactionType }: SupervisionDetalleDrawerProps) => {
     const [data, setData] = useState<DetalleSupervisionDTO[]>([])
     const [loading, setLoading] = useState(false)
     const [globalFilter, setGlobalFilter] = useState('')
@@ -81,9 +113,14 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription }: Su
         try {
             const response = await GetDetallesSupervisionNegociaciones(dealId)
 
-            setData(response)
+         
+            const filteredData = interactionType
+                ? response.filter(item => item.interactionTemplateCode.includes(interactionType))
+                : response
+
+            setData(filteredData)
         } catch (error) {
-            throw error
+            throw new Error('Error fetching data')
             setData([])
         } finally {
             setLoading(false)
@@ -94,7 +131,7 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription }: Su
         if (open && dealId) {
             fetchData()
         }
-    }, [open, dealId])
+    }, [open, dealId, interactionType])
 
     const columns = useMemo<ColumnDef<DetalleSupervisionDTO, any>[]>(
         () => [
@@ -116,19 +153,11 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription }: Su
             }),
             columnHelper.accessor('objetivo', {
                 header: 'Objetivo',
-                cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.objetivo}
-                    </Typography>
-                )
+                cell: ({ row }) => <ExpandableTextCell text={row.original.objetivo} maxLength={40} maxLines={2} />
             }),
             columnHelper.accessor('conclusion', {
                 header: 'Conclusión',
-                cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.conclusion}
-                    </Typography>
-                )
+                cell: ({ row }) => <ExpandableTextCell text={row.original.conclusion} maxLength={150} maxLines={3} />
             })
         ],
         []
@@ -173,7 +202,9 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription }: Su
         >
             <div className='flex justify-between items-center pli-6 plb-5 border-be'>
                 <div>
-                    <Typography variant='h5'>Detalle de Supervisión</Typography>
+                    <Typography variant='h5'>
+                        Detalle de {interactionType === 'LLAMADA' ? 'Llamadas' : interactionType === 'VISITA' ? 'Visitas' : 'Supervisión'}
+                    </Typography>
                     <Typography variant='body2' color='text.secondary'>
                         Negociación #{dealId} - {dealDescription}
                     </Typography>
