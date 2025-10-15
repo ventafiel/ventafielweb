@@ -15,6 +15,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 // API utils
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import CrearEventoCalendarioDialog from './AgendarCitaCalendar'
+import { GetEmployeeBySellerId, GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 
 type AgendarCitaProps = {
     open: boolean
@@ -41,18 +42,22 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
     const [error, setError] = useState<string>('')
     const [openCrear, setOpenCrear] = useState<boolean>(false)
 
+    const valor = JSON.parse(localStorage.getItem('Values')!);
+
+
+
     const fetchCalendars = async () => {
         setLoading(true)
         setError('')
 
         try {
             const token = await getToken()
-
-            const employeeID = 1334
-            const currentUserId = 1369
             const CompanySelected = 'TB'
 
-            const url = `https://apicloud.magycorp.com:48028/api/Calendario/GetCalendariosByEmployeeID?employeeID=${employeeID}&currentUserId=${currentUserId}&CompanySelected=${CompanySelected}`
+            const userId = await GetUserIDBySeller(valor.sellerId)
+            const employeeID = await GetEmployeeBySellerId(valor.sellerId)
+
+            const url = `https://apicloud.magycorp.com:48028/api/Calendario/GetCalendariosByEmployeeID?employeeID=${employeeID}&currentUserId=${userId}&CompanySelected=${CompanySelected}`
 
             const response = await fetch(url, {
                 method: 'GET',
@@ -70,6 +75,7 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
 
             setCalendars(data)
             setSelectedCalendarId((calendarId !== undefined ? calendarId : (data?.[0]?.ID ?? '')) as any)
+            setSelectedCalendarId(data?.[0]?.ID ?? '')
         } catch (error) {
             console.error('Error', error)
         } finally {

@@ -53,7 +53,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
 
     useEffect(() => {
         GetUserIDBySeller(valor.sellerId).then(id => setUserId(id))
-    }, [valor.sellerId])
+    }, [])
 
     const handleSave = async () => {
         setError('')
@@ -129,7 +129,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
             }}
         >
             <DialogTitle id='crear-evento-dialog-title' sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
-                <Typography variant='h3' component='span'>Nuevo evento</Typography>
+                <Typography variant='h3' component='span'>Agendar Llamada de cita</Typography>
                 <DialogCloseButton onClick={onClose} disableRipple sx={{ position: 'absolute', top: '8px', right: '8px' }}>
                     <i className='tabler-x' />
                 </DialogCloseButton>
