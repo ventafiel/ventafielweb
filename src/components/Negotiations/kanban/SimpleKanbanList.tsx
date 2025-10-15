@@ -95,31 +95,31 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
 
   // Handle drag and drop
   const handleDragDrop = (dragInfo: any) => {
-    
+
     if (onCardDragDrop) {
       onCardDragDrop(dragInfo)
     }
   }
 
   useEffect(() => {
-  // Cuando cambian las columnas, actualiza la lista de tareas de la columna actual
-  const col = columns.find(col => col.id === column.id);
+    // Cuando cambian las columnas, actualiza la lista de tareas de la columna actual
+    const col = columns.find(col => col.id === column.id);
 
-  if (col) {
-    const newTasks = col.taskIds
-      .map(id => tasks.find(t => t?.id === id))
-      .filter(Boolean);
+    if (col) {
+      const newTasks = col.taskIds
+        .map(id => tasks.find(t => t?.id === id))
+        .filter(Boolean);
 
-    setTasksList(newTasks);
-  }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [columns]);
+      setTasksList(newTasks);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columns]);
 
   useEffect(() => {
-    if(tasks.length > 0 && !tasks.some(t => tasksList.some(ta => ta?.id === t?.id))) {
+    if (tasks.length > 0 && !tasks.some(t => tasksList.some(ta => ta?.id === t?.id))) {
       setTasksList(tasks)
     }
-  },[tasks])
+  }, [tasks])
 
   // Update column taskIds on drag and drop
   useEffect(() => {
@@ -180,7 +180,7 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
               targetIndex: 0
             }
 
-                handleDragDrop(dragInfo)
+            handleDragDrop(dragInfo)
           }
         } catch (error) {
           console.error("❌ Error processing drop:", error)
@@ -241,52 +241,52 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
       )}
 
       <div className="flex-1 overflow-auto" style={{ maxHeight: 'calc(95vh - 10rem)' }}>
-      {tasksList?.map(
-        task =>
-          task && (
-            <div
-              key={task?.id}
-              draggable={true}
-              data-task-id={task.id}
-              data-task-title={task.title}
-              className='item-draggable cursor-grab active:cursor-grabbing mbe-4'
-              style={{
-                cursor: 'grab',
-                userSelect: 'none'
-              }}
-              onDragStart={(e) => {
+        {tasksList?.map(
+          task =>
+            task && (
+              <div
+                key={task?.id}
+                draggable={true}
+                data-task-id={task.id}
+                data-task-title={task.title}
+                className='item-draggable cursor-grab active:cursor-grabbing mbe-4'
+                style={{
+                  cursor: 'grab',
+                  userSelect: 'none'
+                }}
+                onDragStart={(e) => {
 
-                
-                e.dataTransfer.effectAllowed = 'move'
-                e.dataTransfer.setData('text/plain', task.id.toString())
-                e.dataTransfer.setData('application/json', JSON.stringify({
-                  taskId: task.id,
-                  taskTitle: task.title,
-                  sourceColumnId: column.id,
-                  sourceColumnTitle: column.title
-                }))
-              }}
+
+                  e.dataTransfer.effectAllowed = 'move'
+                  e.dataTransfer.setData('text/plain', task.id.toString())
+                  e.dataTransfer.setData('application/json', JSON.stringify({
+                    taskId: task.id,
+                    taskTitle: task.title,
+                    sourceColumnId: column.id,
+                    sourceColumnTitle: column.title
+                  }))
+                }}
                 onDragEnd={(/*e*/) => {
                 }}
-            >
-              <TaskCard
-                task={task}
-                dispatch={dispatch}
-                column={column}
-                setColumns={setColumns}
-                columns={columns}
-                setDrawerOpen={setDrawerOpen}
-                tasksList={tasksList}
-                setTasksList={setTasksList}
+              >
+                <TaskCard
+                  task={task}
+                  dispatch={dispatch}
+                  column={column}
+                  setColumns={setColumns}
+                  columns={columns}
+                  setDrawerOpen={setDrawerOpen}
+                  tasksList={tasksList}
+                  setTasksList={setTasksList}
 
                 // onClick={() => {
                 //   dispatch(getCurrentTask(task.id));;
                 //   setDrawerOpen(true);
                 // }}
-              />
-            </div>
-          )
-      )}
+                />
+              </div>
+            )
+        )}
       </div>
       <NewTask addTask={addNewTask} />
     </div>

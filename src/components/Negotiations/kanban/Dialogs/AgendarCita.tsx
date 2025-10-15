@@ -16,6 +16,8 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import CrearEventoCalendarioDialog from './AgendarCitaCalendar'
 import { GetEmployeeBySellerId, GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { useAtom } from 'jotai'
+import { sellerListAtom } from '@/atoms/sellerAtom'
 
 type AgendarCitaProps = {
     open: boolean
@@ -41,10 +43,7 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
     const [loading, setLoading] = useState<boolean>(false)
     const [error, setError] = useState<string>('')
     const [openCrear, setOpenCrear] = useState<boolean>(false)
-
-    const valor = JSON.parse(localStorage.getItem('Values')!);
-
-
+    const [sellerList] = useAtom(sellerListAtom)
 
     const fetchCalendars = async () => {
         setLoading(true)
@@ -54,8 +53,8 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
             const token = await getToken()
             const CompanySelected = 'TB'
 
-            const userId = await GetUserIDBySeller(valor.sellerId)
-            const employeeID = await GetEmployeeBySellerId(valor.sellerId)
+            const userId = await GetUserIDBySeller(sellerList.find(s => s.dealId === dealId)?.sellerId || 0)
+            const employeeID = await GetEmployeeBySellerId(sellerList.find(s => s.dealId === dealId)?.sellerId || 0)
 
             const url = `https://apicloud.magycorp.com:48028/api/Calendario/GetCalendariosByEmployeeID?employeeID=${employeeID}&currentUserId=${userId}&CompanySelected=${CompanySelected}`
 

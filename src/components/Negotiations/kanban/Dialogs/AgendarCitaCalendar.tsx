@@ -15,6 +15,8 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 // API utils
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { sellerListAtom } from '@/atoms/sellerAtom'
+import { useAtomValue } from 'jotai'
 
 type CrearEventoCalendarioDialogProps = {
     open: boolean
@@ -51,9 +53,12 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
     const [userId, setUserId] = useState<number>(0);
     const [success, setSuccess] = useState<string>('')
 
+    const sellerList = useAtomValue(sellerListAtom)
+
     useEffect(() => {
-        GetUserIDBySeller(valor.sellerId).then(id => setUserId(id))
-    }, [])
+        GetUserIDBySeller(sellerList.find(s => s.dealId === dealId)?.sellerId || 0).then(id => setUserId(id))
+    }, [sellerList, dealId])
+
 
     const handleSave = async () => {
         setError('')
