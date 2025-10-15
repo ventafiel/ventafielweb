@@ -1,4 +1,4 @@
-
+import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import {CrmApi} from '../ApiConfi';
 
 export const GetNegotiations = async () => {
@@ -211,6 +211,31 @@ export const GetPlansVentafielToSelect = async () => {
   try {
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetPlansVentafiel`, {
       method: 'GET'
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching Ventafiel Plans:', error);
+    throw error;
+  }
+}
+
+export const GetEmployeeBySellerId = async (sellerId) => {
+  const token = await getToken()
+  
+    try {
+    const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
     });
 
     if (!response.ok) {
