@@ -290,3 +290,44 @@ export const GetAppStatusStatistics = async () => {
     throw new Error(error)
   }
 }
+
+export const AddEmpresaTienda = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/AddEmpresaTienda`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        EmpresaIdMarketplace: params.EmpresaIdMarketplace,
+        Cliente_tiendaID: params.Cliente_tiendaID,
+        photoNegocio: params.photoNegocio,
+        Nombre: params.Nombre
+      })
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetEmpresasTiendaByMarketplace = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/GetEmpresasTiendaByMarketplace?empresaIdMarketplace=${params.empresaIdMarketplace}`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

@@ -23,12 +23,15 @@ import {
   ListItem,
   ListItemAvatar,
   ListItemText,
-  ListItemButton
+  ListItemButton,
+  CircularProgress
 } from '@mui/material'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import CloseIcon from '@mui/icons-material/Close'
 import SearchIcon from '@mui/icons-material/Search'
+import { GetAppsList, AddEmpresaTienda } from '@/libs/CRMApi/AppsRequests'
+import type { AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes'
 
 //import type { ProspectosTableTypes } from '../../../types/apps/CRM/ProspectosTableTypes';
 //import { FormDataType } from '../../../types/apps/CRM/ClientesTableTypes';
@@ -91,14 +94,67 @@ type Props = {
   handlerUpdateOrInsert?: (prospecto: any) => void;
   handlerCloseUpdate?: () => void;
   prospeInfo?: FormDataType;
+  marketplaceId?: number;
 }
 
-const ProspectoForm = ({ open ,handleClose, handlerUpdateOrInsert }: Props) => {
+const AddStoreDialog = ({ open, handleClose, handlerUpdateOrInsert, marketplaceId }: Props) => {
   const [tabValue, setTabValue] = useState(0)
   const [tipoMarketplace, setTipoMarketplace] = useState<string>('Mall')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [sharedInfo, setSharedInfo] = useState(true)
+  const [empresas, setEmpresas] = useState<AppCRMTypes[]>([])
+  const [selectedEmpresas, setSelectedEmpresas] = useState<number[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setTabValue(newValue)
+  }
+
+  // Cargar lista de empresas cuando se abre el dialog
+  useEffect(() => {
+    if (open) {
+      loadEmpresas()
+    }
+  }, [open])
+
+  const loadEmpresas = async () => {
+    setIsLoading(true)
+
+    try {
+      const response = await GetAppsList({
+        AppStatus: 10, // Todos
+        CreatorId: 0,
+        ResponsibleId: 0,
+        AllMonths: true,
+        MonthAndYear: null
+      })
+
+      setEmpresas(response)
+    } catch (error) {
+      console.error('Error loading empresas:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleToggleEmpresa = (empresaId: number | undefined) => {
+    if (!empresaId) return
+    
+    setSelectedEmpresas(prev => {
+      if (prev.includes(empresaId)) {
+        return prev.filter(id => id !== empresaId)
+      } else {
+        return [...prev, empresaId]
+      }
+    })
+  }
+
+  const getAvatarColor = (name: string) => {
+    const colors = ['#f44336', '#4caf50', '#ff9800', '#2196f3', '#9c27b0', '#e91e63']
+    const index = name.charCodeAt(0) % colors.length
+
+    return colors[index]
   }
 
   const {
@@ -113,16 +169,43 @@ const ProspectoForm = ({ open ,handleClose, handlerUpdateOrInsert }: Props) => {
   });
 
   const onSubmit = async (data: FormDataType) => {
-    const params = {
-      ...data,
-      tipoMarketplace: tipoMarketplace,
-    }
+    setIsSaving(true)
 
-    if (handlerUpdateOrInsert) {
-      await handlerUpdateOrInsert(params)
-    }
+    try {
+      if (selectedEmpresas.length > 0 && marketplaceId) {
 
-    handleClose()
+        const promises = selectedEmpresas.map(empresaId => {
+          const empresa = empresas.find(e => e.empresaid === empresaId)
+          
+          return AddEmpresaTienda({
+            EmpresaIdMarketplace: marketplaceId,
+            Cliente_tiendaID: empresaId,
+            photoNegocio: empresa?.clientName || '',
+            Nombre: empresa?.clientName || ''
+          })
+        })
+
+        await Promise.all(promises)
+
+      }
+
+      const params = {
+        ...data,
+        tipoMarketplace: tipoMarketplace,
+      }
+
+      if (handlerUpdateOrInsert) {
+        await handlerUpdateOrInsert(params)
+      }
+
+      // Limpiar selección y cerrar
+      setSelectedEmpresas([])
+      handleClose()
+    } catch (error) {
+      console.error('Error al guardar las tiendas:', error)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
 
@@ -237,6 +320,8 @@ const ProspectoForm = ({ open ,handleClose, handlerUpdateOrInsert }: Props) => {
               </Typography>
               <CustomTextField
                 fullWidth
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar empresa por nombre..."
                 InputProps={{
                   startAdornment: (
@@ -250,98 +335,80 @@ const ProspectoForm = ({ open ,handleClose, handlerUpdateOrInsert }: Props) => {
 
             {/* Switch de Informaciones Compartidas */}
             <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Switch defaultChecked color="primary" />
+              <Switch 
+                checked={sharedInfo} 
+                onChange={(e) => setSharedInfo(e.target.checked)}
+                color="primary" 
+              />
               <Typography variant="body2">
                 Informaciones Compartidas
               </Typography>
             </Box>
 
             {/* Lista de Empresas */}
-            <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
-              {/* Empresa 1 - Pizzarelli */}
-              <ListItem disablePadding>
-                <ListItemButton>
-                  <Checkbox edge="start" defaultChecked />
-                  <ListItemAvatar>
-                    <Avatar sx={{ bgcolor: '#f44336' }}>P</Avatar>
-                  </ListItemAvatar>
-                  <ListItemText 
-                    primary="Pizzarelli" 
-                    secondary="pizzarelli@gmail.com"
-                  />
-                </ListItemButton>
-              </ListItem>
-
-              {/* Empresa 2 - Supermercados Nacional */}
-              <ListItem disablePadding>
-                <ListItemButton>
-                  <Checkbox edge="start" defaultChecked />
-                  <ListItemAvatar>
-                    <Avatar sx={{ bgcolor: '#4caf50' }}>S</Avatar>
-                  </ListItemAvatar>
-                  <ListItemText 
-                    primary="Supermercados Nacional" 
-                    secondary="supermercadosnacional@gmail.com"
-                  />
-                </ListItemButton>
-              </ListItem>
-
-              {/* Empresa 3 - Shell */}
-              <ListItem disablePadding>
-                <ListItemButton>
-                  <Checkbox edge="start" />
-                  <ListItemAvatar>
-                    <Avatar sx={{ bgcolor: '#ff9800' }}>S</Avatar>
-                  </ListItemAvatar>
-                  <ListItemText 
-                    primary="Shell" 
-                    secondary="shell@gmail.com"
-                  />
-                </ListItemButton>
-              </ListItem>
-
-              {/* Empresa 4 - Texaco */}
-              <ListItem disablePadding>
-                <ListItemButton>
-                  <Checkbox edge="start" />
-                  <ListItemAvatar>
-                    <Avatar sx={{ bgcolor: '#f44336' }}>T</Avatar>
-                  </ListItemAvatar>
-                  <ListItemText 
-                    primary="Texaco" 
-                    secondary="texaco@gmail.com"
-                  />
-                </ListItemButton>
-              </ListItem>
-
-              {/* Empresa 5 - United Petroleum */}
-              <ListItem disablePadding>
-                <ListItemButton>
-                  <Checkbox edge="start" />
-                  <ListItemAvatar>
-                    <Avatar sx={{ bgcolor: '#2196f3' }}>U</Avatar>
-                  </ListItemAvatar>
-                  <ListItemText 
-                    primary="United Petroleum" 
-                    secondary="unitedpetroleum@gmail.com"
-                  />
-                </ListItemButton>
-              </ListItem>
-            </List>
+            {isLoading ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                <CircularProgress />
+              </Box>
+            ) : (
+              <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
+                {empresas
+                  .filter(empresa => 
+                    empresa.appName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    empresa.empresaUserEmail?.toLowerCase().includes(searchTerm.toLowerCase())
+                  )
+                  .map((empresa) => (
+                    <ListItem key={empresa.empresaid} disablePadding>
+                      <ListItemButton onClick={() => handleToggleEmpresa(empresa.empresaid)}>
+                        <Checkbox 
+                          edge="start" 
+                          checked={selectedEmpresas.includes(empresa.empresaid || 0)}
+                          tabIndex={-1}
+                          disableRipple
+                        />
+                        <ListItemAvatar>
+                          <Avatar sx={{ bgcolor: getAvatarColor(empresa.appName || 'E') }}>
+                            {empresa.appName?.charAt(0).toUpperCase() || 'E'}
+                          </Avatar>
+                        </ListItemAvatar>
+                        <ListItemText 
+                          primary={empresa.appName || 'Sin nombre'} 
+                          secondary={empresa.empresaUserEmail || 'Sin email'}
+                        />
+                      </ListItemButton>
+                    </ListItem>
+                  ))}
+                {empresas.filter(empresa => 
+                  empresa.appName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                  empresa.empresaUserEmail?.toLowerCase().includes(searchTerm.toLowerCase())
+                ).length === 0 && (
+                  <Box sx={{ p: 3, textAlign: 'center' }}>
+                    <Typography variant="body2" color="text.secondary">
+                      No se encontraron empresas
+                    </Typography>
+                  </Box>
+                )}
+              </List>
+            )}
           </Box>
         </TabPanel>
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={handleClose} color="inherit">
+        <Button onClick={handleClose} color="inherit" disabled={isSaving}>
           Cancelar
         </Button>
-        <Button onClick={handleSubmit(onSubmit)} variant="contained" color="primary">
-          Guardar
+        <Button 
+          onClick={handleSubmit(onSubmit)} 
+          variant="contained" 
+          color="primary"
+          disabled={isSaving || selectedEmpresas.length === 0}
+        >
+          {isSaving ? 'Guardando...' : `Guardar (${selectedEmpresas.length} seleccionadas)`}
         </Button>
       </DialogActions>
     </BootstrapDialog>
   )
 }
 
-export default ProspectoForm
+export default AddStoreDialog

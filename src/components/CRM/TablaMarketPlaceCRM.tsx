@@ -88,6 +88,7 @@ import { AppFromCRM } from './Atom';
 import { type AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes';
 
 import AddStoreDialog from './AppModule/DialogCreation/AddStoreDialog';
+import ViewStoresDialog from './AppModule/DialogCreation/ViewStoresDialog';
 import { renderStatusChip } from './utils/renderStatusChip';
 
 
@@ -188,8 +189,9 @@ export const MarketplaceCRM = () => {
   const [CreatorId, setCreatorId] = useState<number>(0)
   const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
   const [OpenAddStoreDialog, setOpenAddStoreDialog] = useState<boolean>(false)
-  const [, setSelectedMarketplaceId] = useState<number | undefined>(undefined)
-  const [, setSelectedMarketplaceName] = useState<string | undefined>(undefined)
+  const [OpenViewStoresDialog, setOpenViewStoresDialog] = useState<boolean>(false)
+  const [selectedMarketplaceId, setSelectedMarketplaceId] = useState<number | undefined>(undefined)
+  const [selectedMarketplaceName, setSelectedMarketplaceName] = useState<string | undefined>(undefined)
 
   const [appFromCRM, setAppFromCRM] = useAtom(AppFromCRM)
 
@@ -332,7 +334,7 @@ export const MarketplaceCRM = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      setSelectedMarketplaceId(row.original.id);
+                      setSelectedMarketplaceId(row.original.empresaid);
                       setSelectedMarketplaceName(row.original.appName);
                       setOpenAddStoreDialog(true);
                     }
@@ -344,7 +346,9 @@ export const MarketplaceCRM = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-
+                      setSelectedMarketplaceId(row.original.empresaid);
+                      setSelectedMarketplaceName(row.original.appName);
+                      setOpenViewStoresDialog(true);
                     }
                   }
                 },
@@ -891,9 +895,20 @@ export const MarketplaceCRM = () => {
 
 
       
+      
+
+      
       <AddStoreDialog
         open={OpenAddStoreDialog}
         handleClose={() => setOpenAddStoreDialog(false)}
+        marketplaceId={selectedMarketplaceId}
+      />
+
+      <ViewStoresDialog
+        open={OpenViewStoresDialog}
+        handleClose={() => setOpenViewStoresDialog(false)}
+        marketplaceId={selectedMarketplaceId}
+        marketplaceName={selectedMarketplaceName}
       />
     </div>
   );
