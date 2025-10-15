@@ -331,3 +331,28 @@ export const GetEmpresasTiendaByMarketplace = async params => {
     throw new Error(error)
   }
 }
+
+export const UpdateEmpresaTienda = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateEmpresaTienda?id=${params.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        EmpresaIdMarketplace: params.EmpresaIdMarketplace,
+        Cliente_tiendaID: params.Cliente_tiendaID,
+        Nombre: params.Nombre,
+        photoNegocio: params.photoNegocio
+      })
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

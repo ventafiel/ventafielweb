@@ -218,8 +218,8 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             }))}
           />
         </Grid>
-
-        <Grid item xs={3}>
+{/* 
+        <Grid item xs={3}> //TODO: habilitar si es necesario que este en la tabla empresa
           <CustomTextField
             select
             error={!!validationErros.TipoEmpresaMarketplace}
@@ -238,7 +238,7 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             <MenuItem value="Mall">Mall</MenuItem>
             <MenuItem value="Holding">Holding</MenuItem>
           </CustomTextField>
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={3}>
           <CustomTextField
