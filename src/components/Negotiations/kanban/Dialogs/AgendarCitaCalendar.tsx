@@ -90,7 +90,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
                 DealId: dealId
             }
 
-            const url = `https://apicloud.magycorp.com:48028/api/Calendar/add?currentUserId=1369&CompanySelected=TB`
+            const url = `https://apicloud.magycorp.com:48028/api/Calendar/add?currentUserId=${userId}&CompanySelected=TB`
 
             const response = await fetch(url, {
                 method: 'POST',
