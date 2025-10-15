@@ -33,6 +33,7 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import styles from './styles.module.css'
 import NewInteractionDialog from './Dialogs/NewInteractionDialog'
 import NewTaskDialog from './Dialogs/NewTaskDialog'
+import AgendarCita from './Dialogs/AgendarCita'
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
@@ -72,6 +73,7 @@ const TaskCard = (props: TaskCardProps) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [type, setType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
+  const [openCita, setOpenCita] = useState(false)
 
   // Handle menu click
   const handleClick = (e: any) => {
@@ -128,6 +130,14 @@ const TaskCard = (props: TaskCardProps) => {
         onClose={() => { setHandleNewTask(false) }}
         negotiationId={task.id}
       />
+      <AgendarCita
+        open={openCita}
+        onClose={() => { setOpenCita(false) }}
+        title={task.title}
+        calendarId={0}
+        dealId={task.id}
+        description={task.description || ''}
+      />
       <Card
         className={classnames(
           'item-draggable is-[16.5rem] cursor-grab active:cursor-grabbing overflow-visible mbe-4',
@@ -163,6 +173,7 @@ const TaskCard = (props: TaskCardProps) => {
               <MenuItem onClick={handleClose}>Copy Task Link</MenuItem> */}
               <MenuItem onClick={() => { handleTaskClick() }}>Editar Negociación</MenuItem>
               <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>Nueva Iteraccion de llamada</MenuItem>
+              <MenuItem onClick={() => { setOpenCita(true); }}>Agendar cita</MenuItem>
               <MenuItem onClick={() => { setHandleNewInteraction(true); setType('VISITA'); }}>Nueva Iteraccion de visita</MenuItem>
               <MenuItem onClick={() => { setHandleNewTask(true) }}>Nueva Tarea</MenuItem>
               <MenuItem
