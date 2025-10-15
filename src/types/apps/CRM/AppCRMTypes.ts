@@ -29,6 +29,7 @@ export type AppCRMTypes = {
   sellerPhonenumber?: string
   empresaUserEmail?: string
   SellerId?: number
+  tipoMarketplace?: string
 
   lastStausUpdatedDate?: Date
   prospectCode?: string | undefined
@@ -232,6 +233,7 @@ export const initialFormData: AppCRMTypes = {
     internalCategory: 0,
     DaysSinceItsCreation: "",
     DaysSinceStatusChanged: "",
+    tipoMarketplace: ""
 }
 
 export const initialFormvalidationData: AppCRMValidationTypes = {

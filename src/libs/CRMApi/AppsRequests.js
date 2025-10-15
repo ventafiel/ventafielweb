@@ -30,6 +30,39 @@ export const GetAppsList = async params => {
   }
 }
 
+
+export const GetAppsInfoMarketplace = async params => {
+  try {
+    let url = `${CrmApi}/CRM/AppsInfo/GetAppsInfoMarketplace?AppStatus=${params.AppStatus}`
+
+    //url += `&creatorId=${params.CreatorId}`
+
+    url += `&sellerId=${params.CreatorId}`
+
+    url += `&responsibleId=${params.ResponsibleId}`
+
+    url += `&AllMonths=${params.AllMonths}`
+
+    if (params.MonthAndYear !== null) {
+      url += `&MonthAndYear=${encodeURIComponent(params.MonthAndYear)}`
+    }
+
+    const response = await fetch(url, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
 export const GetAppInfoByProspect = async params => {
   try {
     let url = `${CrmApi}/CRM/AppsInfo/GetAppInfoByProspect?ProspectCode=${params.ProspectCode}`
@@ -246,6 +279,72 @@ export const GetAppStatusStatistics = async () => {
   try {
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/GetAppStatusStatistics`, {
       method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const AddEmpresaTienda = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/AddEmpresaTienda`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        EmpresaIdMarketplace: params.EmpresaIdMarketplace,
+        Cliente_tiendaID: params.Cliente_tiendaID,
+        photoNegocio: params.photoNegocio,
+        Nombre: params.Nombre
+      })
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetEmpresasTiendaByMarketplace = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/GetEmpresasTiendaByMarketplace?empresaIdMarketplace=${params.empresaIdMarketplace}`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const UpdateEmpresaTienda = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateEmpresaTienda?id=${params.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        EmpresaIdMarketplace: params.EmpresaIdMarketplace,
+        Cliente_tiendaID: params.Cliente_tiendaID,
+        Nombre: params.Nombre,
+        photoNegocio: params.photoNegocio
+      })
     })
 
     if (!response.ok) {

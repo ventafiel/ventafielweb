@@ -1,4 +1,4 @@
-import MarketplaceCRM from "@/components/CRM/TablaMarketPlaceCRM";
+import { MarketplaceCRM } from "@/components/CRM/TablaMarketPlaceCRM";
 
 const MarketplacePage = () => {
   return (

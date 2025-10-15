@@ -162,6 +162,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const [clientInformationForm, setclientInformationForm] = useAtom(ClientInformationForm)
   const [ProductsSelected, setProductsSelected] = useState<string[]>([]);
   const [ProductsSelectedId, setProductsSelectedId] = React.useState<string[]>([]);
+  const [tipoMarketplace, setTipoMarketplace] = useState<string>('');
   const [pais, setPais] = useState<Array<Pais>>([]);
   const [paisid, setPaisId] = useState(0)
   const [, setCiudad] = useState<Array<Ciudad>>([])
@@ -1028,7 +1029,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     await CreateAppForm(params).then(async () => {
 
-      await PostNewApp(formData).then(async () => {
+      await PostNewApp({...formData, TipoMarketplace: tipoMarketplace}).then(async () => {
 
         Swal.fire({
           icon: 'success',
@@ -1469,6 +1470,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                   Category={Category}
                   onChangingAppName={onChangingAppName}
                   OnInstagramChange={OnInstagramChange}
+                  tipoMarketplace={tipoMarketplace}
+                  setTipoMarketplace={setTipoMarketplace}
                   whatIsThisFor={whatIsThisFor}
                   TraduccionPages={TraduccionPages}
                   params={params}

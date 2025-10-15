@@ -482,6 +482,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                 onChange={(e) => setTipoMarketplace(e.target.value)}
               >
                 <MenuItem value="">Seleccionar...</MenuItem>
+                <MenuItem value="Ninguna">Ninguna</MenuItem>
                 <MenuItem value="Mall">Mall</MenuItem>
                 <MenuItem value="Holding">Holding</MenuItem>
               </CustomTextField>
