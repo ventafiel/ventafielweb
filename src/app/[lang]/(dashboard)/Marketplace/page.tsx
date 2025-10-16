@@ -7,7 +7,6 @@ import { useState, useEffect, useMemo } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
-import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import Avatar from '@mui/material/Avatar'
@@ -40,7 +39,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Component Imports
 import OptionMenu from '@/@core/components/option-menu'
-import AgregarTiendaDialog from '@/components/Marketplace/AgregarTiendaDialog'
+
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -58,8 +57,8 @@ declare module '@tanstack/table-core' {
 type TiendaType = {
   id?: number
   nombre?: string
-  renglón?: string
-  estado?: 'ACTIVO' | 'INACTIVO'
+  tipo?: string
+  activo?: boolean
   logo?: string
   photoNegocio?: string
   empresaid?: number
@@ -120,7 +119,6 @@ export const MarketplacePage = () => {
   const [data, setData] = useState<TiendaType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [page, setPage] = useState(0)
-  const [dialogOpen, setDialogOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const total = data.length
 
@@ -154,15 +152,6 @@ export const MarketplacePage = () => {
     loadTiendas()
   }, [])
 
-  // Función para agregar nueva tienda
-  const handleAddTienda = (newTienda: TiendaType) => {
-    const tiendaWithId = {
-      ...newTienda,
-      id: newTienda.id || Math.max(...data.map(t => t.id || 0), 0) + 1
-    }
-    
-    setData(prev => [...prev, tiendaWithId])
-  }
 
   // Column Definitions
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
@@ -201,7 +190,12 @@ export const MarketplacePage = () => {
             <Avatar 
               src={row.original.photoNegocio || row.original.logo} 
               alt={row.original.nombre || row.original.appName}
-              sx={{ width: 34, height: 34 }}
+              sx={{ 
+                width: 34, 
+                height: 34,
+                borderRadius: 2
+              }}
+              variant="rounded"
             >
               {(row.original.nombre || row.original.appName || 'T').charAt(0)}
             </Avatar>
@@ -213,20 +207,25 @@ export const MarketplacePage = () => {
           </div>
         )
       }),
-      columnHelper.accessor('renglón', {
+      columnHelper.accessor('tipo', {
         header: 'RENGLÓN',
         cell: ({ row }) => (
-          <Typography>{row.original.renglón || '-'}</Typography>
+          <Typography>{row.original.tipo || '-'}</Typography>
         )
       }),
-      columnHelper.accessor('estado', {
+
+      columnHelper.accessor('activo', {
         header: 'ESTADO',
         cell: ({ row }) => (
           <Chip
-            label={row.original.estado || 'ACTIVO'}
-            color={(row.original.estado || 'ACTIVO') === 'ACTIVO' ? 'success' : 'default'}
+            label={row.original.activo ? 'ACTIVO' : 'INACTIVO'}
             size='small'
-            sx={{ minWidth: 80 }}
+            sx={{ 
+              minWidth: 80,
+              backgroundColor: row.original.activo ? '#ddf6e8' : '#f5f5f5',
+              color: row.original.activo ? '#28c76f' : '#6c757d',
+              fontWeight: 'medium'
+            }}
           />
         )
       }),
@@ -273,9 +272,7 @@ export const MarketplacePage = () => {
               placeholder='Buscar'
               size='small'
             />
-            <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setDialogOpen(true)}>
-              Agregar Tienda
-            </Button>
+
           </div>
         }
       />
@@ -349,7 +346,7 @@ export const MarketplacePage = () => {
           }}
           selectedPage={page}
         />
-        <div className='flex justify-between items-center mt-4'>
+        {/* <div className='flex justify-between items-center mt-4'>
           <Typography variant='body2' color='text.secondary'>
             Showing {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to{' '}
             {Math.min(
@@ -358,15 +355,9 @@ export const MarketplacePage = () => {
             )}{' '}
             of {table.getFilteredRowModel().rows.length} entries
           </Typography>
-        </div>
+        </div> */}
       </CardContent>
-      
-      {/* Dialog para agregar tienda */}
-      <AgregarTiendaDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onSave={handleAddTienda}
-      />
+
     </Card>
   )
 }

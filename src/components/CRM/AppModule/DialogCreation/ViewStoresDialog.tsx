@@ -16,12 +16,17 @@ import {
   Typography,
   styled,
   Button,
-  TextField
+  TextField,
+  Chip,
+  Tooltip
 } from '@mui/material'
 import React, { useState, useEffect } from 'react'
 import CloseIcon from '@mui/icons-material/Close'
 import EditIcon from '@mui/icons-material/Edit'
-import { GetEmpresasTiendaByMarketplace, UpdateEmpresaTienda } from '@/libs/CRMApi/AppsRequests'
+import ToggleOnIcon from '@mui/icons-material/ToggleOn'
+import ToggleOffIcon from '@mui/icons-material/ToggleOff'
+import { GetEmpresasTiendaByMarketplace, UpdateEmpresaTienda, ToggleEmpresaTiendaStatus } from '@/libs/CRMApi/AppsRequests'
+
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -42,6 +47,7 @@ type Tienda = {
   empresaUserEmail?: string
   empresaIdMarketplace?: number
   cliente_tiendaID?: number
+  activo?: boolean
 }
 
 type Props = {
@@ -161,6 +167,22 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
     }
   }
 
+  const handleToggleActivo = async (tienda: Tienda) => {
+    if (!tienda.id) return
+
+    try {
+      await ToggleEmpresaTiendaStatus({
+        id: tienda.id,
+        activo: !tienda.activo
+      })
+
+      // Recargar la lista después de activar/desactivar
+      await loadTiendas()
+    } catch (error) {
+      console.error('Error toggling tienda status:', error)
+    }
+  }
+
   return (
     <>
       <BootstrapDialog
@@ -210,7 +232,21 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                   </Avatar>
                 </ListItemAvatar>
                 <ListItemText
-                  primary={tienda.nombre || tienda.appName || 'Sin nombre'}
+                  primary={
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography>{tienda.nombre || tienda.appName || 'Sin nombre'}</Typography>
+                      <Chip 
+                        label={tienda.activo ? 'ACTIVO' : 'INACTIVO'}
+                        size="small"
+                        sx={{
+                          backgroundColor: tienda.activo ? '#ddf6e8' : '#ffebee',
+                          color: tienda.activo ? '#28c76f' : '#f44336',
+                          fontWeight: 'bold',
+                          fontSize: '0.7rem'
+                        }}
+                      />
+                    </Box>
+                  }
                   secondary={
                     <>
                       {tienda.empresaUserEmail && (
@@ -227,6 +263,11 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                   }
                 />
                 <ListItemSecondaryAction>
+                  <Tooltip title={tienda.activo ? 'Desactivar' : 'Activar'}>
+                    <IconButton onClick={() => handleToggleActivo(tienda)}>
+                      {tienda.activo ? <ToggleOnIcon color="success" /> : <ToggleOffIcon color="disabled" />}
+                    </IconButton>
+                  </Tooltip>
                   <IconButton edge="end" onClick={() => handleEditClick(tienda)}>
                     <EditIcon />
                   </IconButton>

@@ -356,3 +356,22 @@ export const UpdateEmpresaTienda = async params => {
     throw new Error(error)
   }
 }
+
+export const ToggleEmpresaTiendaStatus = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/ToggleEmpresaTiendaStatus?id=${params.id}&activo=${params.activo}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

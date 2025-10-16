@@ -1,37 +1,16 @@
 'use client'
-import CustomTextField from '@/@core/components/mui/TextField'
 import { 
-  Avatar, 
-  Box, 
-  Button, 
   Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Grid, 
   styled, 
-  Typography, 
-  MenuItem, 
-  IconButton,
-  Tabs,
-  Tab,
-  Checkbox,
-  FormControlLabel,
-  InputAdornment,
-  Switch,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemButton,
-  CircularProgress
+  Box
 } from '@mui/material'
 import React, { useState, useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import CloseIcon from '@mui/icons-material/Close'
-import SearchIcon from '@mui/icons-material/Search'
 import { GetAppsList, AddEmpresaTienda } from '@/libs/CRMApi/AppsRequests'
 import type { AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes'
+import GeneralesTab from './GeneralesTab'
+import SeleccionarEmpresasTab from './SeleccionarEmpresasTab'
 
 //import type { ProspectosTableTypes } from '../../../types/apps/CRM/ProspectosTableTypes';
 //import { FormDataType } from '../../../types/apps/CRM/ClientesTableTypes';
@@ -106,10 +85,6 @@ const AddStoreDialog = ({ open, handleClose, handlerUpdateOrInsert, marketplaceI
   const [selectedEmpresas, setSelectedEmpresas] = useState<number[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
-    setTabValue(newValue)
-  }
 
   // Cargar lista de empresas cuando se abre el dialog
   useEffect(() => {
@@ -215,198 +190,115 @@ const AddStoreDialog = ({ open, handleClose, handlerUpdateOrInsert, marketplaceI
       onClose={handleClose}
       aria-labelledby="add-store-dialog-title"
       open={open}
-      maxWidth="lg"
+      maxWidth="md"
       fullWidth
+      PaperProps={{
+        className: 'rounded-lg shadow-[0px_4px_18px_0px_rgba(47,43,61,0.16)] flex flex-col max-h-[90vh]'
+      }}
     >
-      <DialogTitle sx={{ m: 0, p: 2 }} id="add-store-dialog-title">
-        Crear Cliente Marketplace
-        <IconButton
-          aria-label="close"
+      {/* Header - Sticky */}
+      <div className="sticky top-0 z-10 bg-white self-stretch px-16 pt-9 pb-6 relative flex flex-col justify-center items-center gap-3 rounded-t-lg">
+        <button
           onClick={handleClose}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
+          className="w-[30px] h-[30px] right-2 top-2 absolute bg-white rounded shadow-[0px_1px_6px_0px_rgba(47,43,61,0.10)] hover:bg-gray-100 flex items-center justify-center z-20"
         >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+          <CloseIcon sx={{ fontSize: 20 }} />
+        </button>
+
+        <div className="self-stretch flex flex-col justify-start items-center gap-2">
+          <div className="self-stretch text-center text-2xl font-medium leading-9">
+            Crear Cliente Marketplace
+          </div>
+        </div>
+
+        <div className="border-b border-gray-200 inline-flex justify-start items-start">
+          <div
+            onClick={() => setTabValue(0)}
+            className={`inline-flex flex-col justify-center items-center cursor-pointer ${
+              tabValue === 0 ? 'border-b-2 border-[#436CFF]' : ''
+            }`}
+          >
+            <div className="self-stretch px-5 py-2 inline-flex justify-center items-center gap-1.5">
+              <div
+                className={`text-center text-base font-medium capitalize leading-snug ${
+                  tabValue === 0 ? 'text-[#436CFF]' : 'text-gray-900'
+                }`}
+              >
+                Generales
+              </div>
+            </div>
+          </div>
+          <div
+            onClick={() => setTabValue(1)}
+            className={`inline-flex flex-col justify-center items-center cursor-pointer ${
+              tabValue === 1 ? 'border-b-2 border-[#436CFF]' : ''
+            }`}
+          >
+            <div className="self-stretch px-5 py-2 inline-flex justify-center items-center gap-1.5">
+              <div
+                className={`text-center text-base font-medium capitalize leading-snug ${
+                  tabValue === 1 ? 'text-[#436CFF]' : 'text-gray-900'
+                }`}
+              >
+                Seleccionar Empresas
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       
-      <DialogContent dividers>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <Tabs value={tabValue} onChange={handleTabChange} aria-label="store tabs">
-            <Tab label="Generales" />
-            <Tab label="Seleccionar Empresas" />
-          </Tabs>
-        </Box>
+      {/* Content - Scrollable */}
+      <div className="flex-1 overflow-y-auto pb-6 flex justify-center">
+        <div className="w-full max-w-[540px] px-4">
+          <TabPanel value={tabValue} index={0}>
+            <GeneralesTab 
+              control={control}
+              tipoMarketplace={tipoMarketplace}
+              setTipoMarketplace={setTipoMarketplace}
+            />
+          </TabPanel>
 
-        <TabPanel value={tabValue} index={0}>
-          <Box sx={{ p: 3 }}>
-            <Grid container spacing={3}>
-              {/* Seleccionar Cliente Dropdown */}
-              <Grid item xs={12}>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
-                  Seleccione Cliente
-                </Typography>
-                <Controller
-                  name='companyName'
-                  control={control}
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      fullWidth
-                      placeholder="Seleccione un cliente"
-                    >
-                      <MenuItem value="">Seleccionar...</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-              </Grid>
+          <TabPanel value={tabValue} index={1}>
+            <SeleccionarEmpresasTab
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              sharedInfo={sharedInfo}
+              setSharedInfo={setSharedInfo}
+              isLoading={isLoading}
+              empresas={empresas}
+              selectedEmpresas={selectedEmpresas}
+              handleToggleEmpresa={handleToggleEmpresa}
+              getAvatarColor={getAvatarColor}
+            />
+          </TabPanel>
+        </div>
+      </div>
 
-              {/* Tipo y Nombre de la Tienda */}
-              <Grid item xs={12} sm={6}>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
-                  Tipo
-                </Typography>
-                <CustomTextField
-                  select
-                  fullWidth
-                  value={tipoMarketplace}
-                  onChange={(e) => setTipoMarketplace(e.target.value)}
-                  placeholder="Mall"
-                >
-                  <MenuItem value="Mall">Mall</MenuItem>
-                  <MenuItem value="Holding">Holding</MenuItem>
-                </CustomTextField>
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
-                  Nombre de la Tienda
-                </Typography>
-                <Controller
-                  name='companyName'
-                  control={control}
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      fullWidth
-                      placeholder="Nombre de la tienda"
-                    />
-                  )}
-                />
-              </Grid>
-
-              {/* Estado Checkbox */}
-              <Grid item xs={12}>
-                <FormControlLabel
-                  control={<Checkbox />}
-                  label="Estado"
-                />
-              </Grid>
-            </Grid>
-          </Box>
-        </TabPanel>
-
-        <TabPanel value={tabValue} index={1}>
-          <Box sx={{ p: 3 }}>
-            {/* Buscar Empresa */}
-            <Box sx={{ mb: 3 }}>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
-                Buscar Empresa
-              </Typography>
-              <CustomTextField
-                fullWidth
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Buscar empresa por nombre..."
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Box>
-
-            {/* Switch de Informaciones Compartidas */}
-            <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Switch 
-                checked={sharedInfo} 
-                onChange={(e) => setSharedInfo(e.target.checked)}
-                color="primary" 
-              />
-              <Typography variant="body2">
-                Informaciones Compartidas
-              </Typography>
-            </Box>
-
-            {/* Lista de Empresas */}
-            {isLoading ? (
-              <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-                <CircularProgress />
-              </Box>
-            ) : (
-              <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
-                {empresas
-                  .filter(empresa => 
-                    empresa.appName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    empresa.empresaUserEmail?.toLowerCase().includes(searchTerm.toLowerCase())
-                  )
-                  .map((empresa) => (
-                    <ListItem key={empresa.empresaid} disablePadding>
-                      <ListItemButton onClick={() => handleToggleEmpresa(empresa.empresaid)}>
-                        <Checkbox 
-                          edge="start" 
-                          checked={selectedEmpresas.includes(empresa.empresaid || 0)}
-                          tabIndex={-1}
-                          disableRipple
-                        />
-                        <ListItemAvatar>
-                          <Avatar sx={{ bgcolor: getAvatarColor(empresa.appName || 'E') }}>
-                            {empresa.appName?.charAt(0).toUpperCase() || 'E'}
-                          </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText 
-                          primary={empresa.appName || 'Sin nombre'} 
-                          secondary={empresa.empresaUserEmail || 'Sin email'}
-                        />
-                      </ListItemButton>
-                    </ListItem>
-                  ))}
-                {empresas.filter(empresa => 
-                  empresa.appName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                  empresa.empresaUserEmail?.toLowerCase().includes(searchTerm.toLowerCase())
-                ).length === 0 && (
-                  <Box sx={{ p: 3, textAlign: 'center' }}>
-                    <Typography variant="body2" color="text.secondary">
-                      No se encontraron empresas
-                    </Typography>
-                  </Box>
-                )}
-              </List>
-            )}
-          </Box>
-        </TabPanel>
-      </DialogContent>
-
-      <DialogActions>
-        <Button onClick={handleClose} color="inherit" disabled={isSaving}>
-          Cancelar
-        </Button>
-        <Button 
-          onClick={handleSubmit(onSubmit)} 
-          variant="contained" 
-          color="primary"
-          disabled={isSaving || selectedEmpresas.length === 0}
+      {/* Footer - Sticky */}
+      <div className="sticky bottom-0 z-10 bg-white self-stretch px-16 pt-4 pb-6 inline-flex justify-center items-start gap-4 border-t border-gray-100 rounded-b-lg">
+        <button
+          onClick={handleClose}
+          disabled={isSaving}
+          className="bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 rounded-md inline-flex flex-col justify-center items-center overflow-hidden"
         >
-          {isSaving ? 'Guardando...' : `Guardar (${selectedEmpresas.length} seleccionadas)`}
-        </Button>
-      </DialogActions>
+          <div className="px-5 py-2 inline-flex justify-center items-center gap-2 overflow-hidden">
+            <span className="text-gray-600 text-base font-medium capitalize leading-snug">
+              Cancelar
+            </span>
+          </div>
+        </button>
+        <button
+          onClick={handleSubmit(onSubmit)}
+          disabled={isSaving || selectedEmpresas.length === 0}
+          className="bg-[#436CFF] hover:bg-[#3b5fe5] disabled:bg-gray-300 disabled:text-gray-500 rounded-md shadow-[0px_2px_6px_0px_rgba(115,103,240,0.30)] inline-flex flex-col justify-center items-center overflow-hidden"
+        >
+          <div className="px-5 py-2 inline-flex justify-center items-center gap-2 overflow-hidden">
+            <span className="text-white text-base font-medium capitalize leading-snug">
+              {isSaving ? 'Guardando...' : `Guardar${selectedEmpresas.length > 0 ? ` (${selectedEmpresas.length})` : ''}`}
+            </span>
+          </div>
+        </button>
+      </div>
     </BootstrapDialog>
   )
 }
