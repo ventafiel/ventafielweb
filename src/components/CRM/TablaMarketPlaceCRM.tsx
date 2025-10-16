@@ -54,8 +54,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent';
 import CustomTextField from '@core/components/mui/TextField';
 import OptionMenu from '@/@core/components/option-menu';
 
-import type { TextFieldProps, } from '@mui/material/TextField'
-import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
+
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
@@ -66,17 +65,12 @@ import { GetAppsInfoMarketplace,  GetAppStatusStatistics } from '@/libs/CRMApi/A
 // Style Imports
 import tableStyles from '@core/styles/table.module.css';
 
-// import TableAppCRMStyles from '@/components/CRM/AppModule/TableAppCRMStyles.module.css'
+
 
 // Type Imports
-//import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
+
 import CustomAvatar from '@/@core/components/mui/Avatar';
 
-// import Swal from 'sweetalert2';
-// import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes';
-// import { updateCards } from '@/components/Tutorial/atom';
-// import { useAtom } from 'jotai';
-// import { DataSupSellerState } from '@/store/datafiltroStoreSupVen';
 import YearSelector from '@/components/Years, Moths & Days selectors/YearSelector';
 import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
 
@@ -89,15 +83,6 @@ import { type AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes';
 
 import AddStoreDialog from './AppModule/DialogCreation/AddStoreDialog';
 import ViewStoresDialog from './AppModule/DialogCreation/ViewStoresDialog';
-import { renderStatusChip } from './utils/renderStatusChip';
-
-
-
-
-// import { position } from 'stylis';
-
-// import { Values } from '../../../types/apps/UserInfo';
-// import spacing from '../../../@core/theme/spacing';
 
 
 
@@ -116,10 +101,6 @@ type AppCRMTypesWithAction = AppCRMTypes & {
 };
 
 
-type DateDiferences = {
-  Difference_In_Days: number
-  Difference_In_Hours: number
-}
 
 // Función de filtro fuzzy
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -136,32 +117,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
 
 // Componente de entrada con debounce
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number;
-  onChange: (value: string | number) => void;
-  debounce?: number;
-} & Omit<TextFieldProps, 'onChange'>) => {
-  const [value, setValue] = useState(initialValue);
-
-  useEffect(() => {
-    setValue(initialValue);
-  }, [initialValue]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value);
-    }, debounce);
-
-    return () => clearTimeout(timeout);
-  }, [value, debounce, onChange]);
-
-  return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />;
-};
 
 const columnHelper = createColumnHelper<AppCRMTypesWithAction>();
 
@@ -181,12 +136,12 @@ export const MarketplaceCRM = () => {
   const [contador, setContador] = useState(1);
   const [isLoading, setIsLoading] = useState(true)
 
-  const [AppStatus, setAppStatus] = useState<number>(10) // 10 = Todos
+  const [AppStatus, ] = useState<number>(10) // 10 = Todos
 
 
   const [MonthFilter, setMonthFilter] = useState<number>(new Date().getMonth())
-  const [ResponsibleId, setResponsibleId] = useState<number>(0)
-  const [CreatorId, setCreatorId] = useState<number>(0)
+  const [ResponsibleId, ] = useState<number>(0)
+  const [CreatorId, ] = useState<number>(0)
   const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
   const [OpenAddStoreDialog, setOpenAddStoreDialog] = useState<boolean>(false)
   const [OpenViewStoresDialog, setOpenViewStoresDialog] = useState<boolean>(false)
@@ -282,41 +237,6 @@ export const MarketplaceCRM = () => {
   }
 
 
-  const GetDaysCountFromCreationDate = (date: Date | undefined): DateDiferences => {
-    const actualDay: Date = new Date();
-
-    let countSinceCreation: number = 0
-    let Difference_In_Days: number = 0
-    let Difference_In_Hours: number = 0
-
-    if (date != undefined) {
-      date = new Date(date)
-      countSinceCreation = actualDay.getTime() - date.getTime();
-      Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
-      Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
-    }
-
-    return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
-
-  }
-
-  const GetDaysCountFromStatusChanged = (date: Date | undefined): DateDiferences => {
-    const actualDay: Date = new Date();
-    let countSinceCreation: number = 0
-    let Difference_In_Days: number = 0
-    let Difference_In_Hours: number = 0
-
-    if (date != undefined) {
-      date = new Date(date)
-      countSinceCreation = actualDay.getTime() - date.getTime();
-      Difference_In_Days = Number((countSinceCreation / (1000 * 3600 * 24)).toFixed(0));
-      Difference_In_Hours = Number((countSinceCreation / (1000 * 60 * 60)).toFixed(0));
-    }
-
-    return { Difference_In_Days: Difference_In_Days, Difference_In_Hours: Difference_In_Hours };
-
-  }
-
   const columns = useMemo<ColumnDef<AppCRMTypesWithAction, any>[]>(
     () => [
       columnHelper.accessor('Actions', {
@@ -364,7 +284,7 @@ export const MarketplaceCRM = () => {
 
 
       columnHelper.accessor('appName', {
-        header: TraduccionPages(params).AppModule.Tabla.Encabezados[1],
+        header: 'NAME',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div>
@@ -380,16 +300,6 @@ export const MarketplaceCRM = () => {
         )
       }),
 
-      columnHelper.accessor('appStatus', {
-        header: TraduccionPages(params).AppModule.Tabla.Encabezados[3],
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3' style={{ width: 200 }}>
-            <div className='flex flex-col m2'>
-              {renderStatusChip(row.original.appStatus, TraduccionPages(params).AppModule.Status_list)}
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('tipoMarketplace', {
         header: 'Tipo Marketplace',
         cell: ({ row }) => (
@@ -397,131 +307,19 @@ export const MarketplaceCRM = () => {
             {row.original.tipoMarketplace && (
               <Chip
                 label={row.original.tipoMarketplace}
-                color={row.original.tipoMarketplace === 'Mall' ? 'success' : 'primary'}
                 variant="filled"
                 size="small"
                 sx={{
-                  backgroundColor: row.original.tipoMarketplace === 'Mall' ? '#4caf50' : '#2196f3',
-                  color: 'white',
-                  fontWeight: 'medium'
+                  backgroundColor: row.original.tipoMarketplace === 'Mall' ? '#ddf6e8' : '#e3f2fd',
+                  color: row.original.tipoMarketplace === 'Mall' ? '#28c76f' : '#42a5f5',
+                  fontWeight: 'bold'
                 }}
               />
             )}
           </div>
         )
       }),
-      columnHelper.accessor('DaysSinceItsCreation', {
-        header: TraduccionPages(params).AppModule.Tabla.Encabezados[9],
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-                <span></span>
-                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
-                {/* {row.original.creationDate?.toString()} */}
-                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Days} Días
-                <br />
-                {GetDaysCountFromCreationDate(row.original.creationDate).Difference_In_Hours} Horas
-
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('DaysSinceStatusChanged', {
-        header: TraduccionPages(params).AppModule.Tabla.Encabezados[10],
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-                <span></span>
-                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
-                {/* {row.original.creationDate?.toString()} */}
-                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Days} Días
-                <br />
-                {GetDaysCountFromStatusChanged(row.original.lastStausUpdatedDate).Difference_In_Hours} Horas
-
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('responsibleName', {
-        header: TraduccionPages(params).AppModule.Tabla.Encabezados[4],
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div>
-              {getAvatar({ avatar: row.original.responsiblePhoto || 'person' })}
-            </div>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.responsibleName}
-              </Typography>
-            </div>
-          </div>
-
-        )
-      }),
-      columnHelper.accessor('sellerName', {
-        header: 'Vendedor'/*TraduccionPages(params).AppModule.Tabla.Encabezados[4]*/,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div>
-              {getAvatar({ avatar: row.original.sellerPhoto || 'person' })}
-            </div>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.sellerName}
-              </Typography>
-            </div>
-          </div>
-
-        )
-      }),
-
-      columnHelper.accessor('sellerCellType', {
-        header: 'Tipo de Celular',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              {
-                row.original.sellerCellType === 0 &&
-                <Chip color='success' label='Android' variant='outlined' />
-              }
-              {
-                row.original.sellerCellType === 1 &&
-                <Chip color='info' label='IOS' variant='outlined' />
-              }
-              {
-                row.original.sellerCellType === 2 &&
-                <Chip color='secondary' label='Ambos' variant='outlined' />
-              }
-              {
-                row.original.sellerCellType === null &&
-                <Chip color='error' label='sin tipo' variant='outlined' />
-              }
-            </div>
-          </div>
-
-        )
-      }),
-
-      columnHelper.accessor('sellerPhonenumber', {
-        header: 'Telefono',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.sellerPhonenumber}
-              </Typography>
-            </div>
-          </div>
-
-        )
-      }),
+      
       columnHelper.accessor('empresaUserEmail', {
         header: 'Correo Proveedor',
         cell: ({ row }) => (
@@ -564,21 +362,6 @@ export const MarketplaceCRM = () => {
                 <span></span>
 
                 {formatDate(row.original.lastStausUpdatedDate || "")}
-
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('sellerName', {
-        header: 'Servicio al Cliente',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-
-                {row.original.sellerName}
 
               </Typography>
             </div>
@@ -674,22 +457,6 @@ export const MarketplaceCRM = () => {
 
  
 
-  const handleCreatorSellerSelect = (selectedSellerId: string) => {
-
-    //setSeller(selectedSellerId)
-    setCreatorId(Number(selectedSellerId))
-
-    // getfilterdatos(selectedSellerId, typePlanFilter)
-  }
-
-  const handleResponsibleSellerSelect = (selectedSellerId: string) => {
-
-    //setSeller(selectedSellerId)
-    setResponsibleId(Number(selectedSellerId))
-
-    // getfilterdatos(selectedSellerId, typePlanFilter)
-  }
-
   const onYearChange = (newYear: number) => {
     setYearFilter(newYear)
   }
@@ -724,78 +491,7 @@ export const MarketplaceCRM = () => {
             <Grid item xs={1}>
               <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} />
             </Grid>
-            <Grid item xs={2} sx={{ mr: 10 }}>
-              <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[11]} supervisor={0} onSellerSelect={handleCreatorSellerSelect} creator={true} />
-            </Grid>
-            <Grid item xs={2} sx={{ mr: 10 }}>
-              <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={4} onSellerSelect={handleResponsibleSellerSelect} isProgramerOrDesigner={true} />
-            </Grid>
-            <Grid item xs={4} >
-              <div className='flex items-center justify-between gap-4'>
-
-
-                <div className='flex items-center gap-2' >
-
-                  {/* {
-                                valor.sellerId == '4' ? ( */}
-                  <CustomTextField defaultValue={10} label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]} select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
-
-                    <MenuItem value={10} >
-                      {TraduccionPages(params).AppModule.Status_list[0]}
-                    </MenuItem>
-                    <MenuItem value={5} >
-                      {TraduccionPages(params).AppModule.Status_list[1]}
-                    </MenuItem>
-                    <MenuItem value={0} >
-                      {TraduccionPages(params).AppModule.Status_list[2]}
-                    </MenuItem>
-                    <MenuItem value={1} >
-                      {TraduccionPages(params).AppModule.Status_list[3]}
-                    </MenuItem>
-                    <MenuItem value={4} >
-                      {TraduccionPages(params).AppModule.Status_list[10]}
-                    </MenuItem>
-                    <MenuItem value={2} >
-                      {TraduccionPages(params).AppModule.Status_list[4]}
-                    </MenuItem>
-                    <MenuItem value={6} >
-                      {TraduccionPages(params).AppModule.Status_list[6]}
-                    </MenuItem>
-                    <MenuItem value={8} >
-                      {TraduccionPages(params).AppModule.Status_list[8]}
-                    </MenuItem>
-                    <MenuItem value={3} >
-                      {TraduccionPages(params).AppModule.Status_list[5]}
-                    </MenuItem>
-                    <MenuItem value={7} >
-                      {TraduccionPages(params).AppModule.Status_list[7]}
-                    </MenuItem>
-                    <MenuItem value={9} >
-                      {TraduccionPages(params).AppModule.Status_list[9]}
-                    </MenuItem>
-
-                  </CustomTextField>
-                  <DebouncedInput
-                    label={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-                    value={globalFilter ?? ''}
-                    onChange={value => setGlobalFilter(String(value))}
-
-                    //placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
-                    className='is-[250px]'
-
-                  />
-                  {/* )
-                                    : (<div></div>)
-                            } */}
-
-
-
-                </div>
-
-
-
-              </div>
-            </Grid>
+            
             <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'end', mt: 3 }}>
               <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
                 <CustomTextField
