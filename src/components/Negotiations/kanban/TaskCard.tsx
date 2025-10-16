@@ -169,19 +169,34 @@ const TaskCard = (props: TaskCardProps) => {
               open={Boolean(anchorEl)}
               onClose={handleClose}
             >
-              {/* <MenuItem onClick={handleClose}>Duplicate Task</MenuItem>
-              <MenuItem onClick={handleClose}>Copy Task Link</MenuItem> */}
-              <MenuItem onClick={() => { handleTaskClick() }}>Editar Negociación</MenuItem>
-              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>Nueva Iteraccion de llamada</MenuItem>
-              <MenuItem onClick={() => { setOpenCita(true); }}>Agendar cita</MenuItem>
-              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('VISITA'); }}>Nueva Iteraccion de visita</MenuItem>
-              <MenuItem onClick={() => { setHandleNewTask(true) }}>Nueva Tarea</MenuItem>
+              <MenuItem onClick={() => { handleTaskClick() }}>
+                <i className='tabler-edit text-[22px] me-2' />
+                Editar Negociación
+              </MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>
+                <i className='tabler-phone text-[22px] me-2' />
+                Nueva Iteraccion de llamada
+              </MenuItem>
+              <MenuItem onClick={() => { setOpenCita(true); }}>
+                <i className='tabler-calendar-event text-[22px] me-2' />
+                Agendar cita
+              </MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('VISITA'); }}>
+                <i className='tabler-user-check text-[22px] me-2' />
+                Nueva Iteraccion de visita
+              </MenuItem>
+              <MenuItem onClick={() => { setHandleNewTask(true) }}>
+                <i className='tabler-checkbox text-[22px] me-2' />
+                Nueva Tarea
+              </MenuItem>
               <MenuItem
                 onClick={() => {
                   handleDelete()
                 }}
+                style={{ color: 'red' }}
               >
-                Delete
+                <i className='tabler-trash text-[22px] me-2' style={{ color: 'red' }} />
+                Eliminar
               </MenuItem>
             </Menu>
           </div>

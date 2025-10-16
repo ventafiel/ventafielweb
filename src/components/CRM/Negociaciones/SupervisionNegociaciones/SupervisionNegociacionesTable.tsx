@@ -29,13 +29,14 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import Buttonexport from '@/components/utils/Buttonexport'
 import OptionMenu from '@/@core/components/option-menu'
 import tableStyles from '@core/styles/table.module.css'
-import { GetSupervisionNegociaciones} from '@/libs/CRMApi/NegotiationsRequests'
+import { GetSupervisionNegociaciones } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedores from '../../CustomSelectVendedores'
 import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
+import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
 import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
@@ -62,12 +63,12 @@ export interface SupervidorNegociacionDTO {
 }
 
 export interface InteractionDTO {
-  interactionId: number;
-  interactionTemplateCode: string;
-  fecha: string; // ISO 8601 format (e.g., "2025-07-22T16:41:03.3")
-  nombreCreador: string;
-  objetivo: string;
-  conclusion: string;
+    interactionId: number;
+    interactionTemplateCode: string;
+    fecha: string; // ISO 8601 format (e.g., "2025-07-22T16:41:03.3")
+    nombreCreador: string;
+    objetivo: string;
+    conclusion: string;
 }
 
 
@@ -120,7 +121,7 @@ const getAmountColor = (amount: number): ThemeColor => {
     if (amount >= 7000) return 'info'               // Azul
     if (amount >= 4000) return 'warning'            // Naranja
     if (amount < 2000) return 'secondary'           // Gris
-   
+
     return 'secondary'                              // Default gris
 }
 
@@ -146,8 +147,10 @@ const SupervisionNegociacionesTable = () => {
     const [isReadOnly, setIsReadOnly] = useState(false)
     const [loadingNegotiation, setLoadingNegotiation] = useState(false)
     const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
-    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{id: number, description: string}>({ id: 0, description: '' })
+    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string }>({ id: 0, description: '' })
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
+    const [openAgendarCita, setOpenAgendarCita] = useState(false)
+    const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -184,7 +187,7 @@ const SupervisionNegociacionesTable = () => {
 
             setData(response)
         } catch (error) {
-          
+
             throw error
             setData([])
         } finally {
@@ -211,10 +214,10 @@ const SupervisionNegociacionesTable = () => {
                     negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
                     setLoadingNegotiation(false)
                 } catch (error) {
-                 
+
                     setLoadingNegotiation(false)
                     setDrawerOpen(false)
-                    
+
                     return
                 }
             }
@@ -241,11 +244,11 @@ const SupervisionNegociacionesTable = () => {
                 setCurrentTask(task)
                 dispatch(getCurrentTask(dealId))
             } else {
-                
+
                 setDrawerOpen(false)
             }
         } catch (error) {
-            
+
             setLoadingNegotiation(false)
             setDrawerOpen(false)
         }
@@ -275,7 +278,7 @@ const SupervisionNegociacionesTable = () => {
                 setSellers(response)
             }
         } catch (error) {
-          
+
             setSellers([])
         }
     }
@@ -343,6 +346,21 @@ const SupervisionNegociacionesTable = () => {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => {
                                         handleEditNegotiation(row.original.number, false)
+                                    }
+                                }
+                            },
+                            {
+                                text: 'Agendar Cita',
+                                icon: 'tabler-calendar-plus text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        setSelectedDealForCita({
+                                            id: row.original.number,
+                                            title: row.original.clientProspectName,
+                                            description: row.original.description
+                                        })
+                                        setOpenAgendarCita(true)
                                     }
                                 }
                             },
@@ -575,6 +593,14 @@ const SupervisionNegociacionesTable = () => {
                 dealDescription={selectedDealForDetalle.description}
             />
 
+            <AgendarCita
+                open={openAgendarCita}
+                onClose={() => setOpenAgendarCita(false)}
+                title={selectedDealForCita.title}
+                dealId={selectedDealForCita.id}
+                description={selectedDealForCita.description}
+            />
+
             {drawerOpen && (
                 <KanbanDrawer
                     task={currentTask}
@@ -608,8 +634,8 @@ const SupervisionNegociacionesTable = () => {
                             }}
                             disabled={loading}
                         >
-                              <MenuItem value={2020}>2020</MenuItem>
-                             <MenuItem value={2021}>2021</MenuItem>
+                            <MenuItem value={2020}>2020</MenuItem>
+                            <MenuItem value={2021}>2021</MenuItem>
                             <MenuItem value={2022}>2022</MenuItem>
                             <MenuItem value={2023}>2023</MenuItem>
                             <MenuItem value={2024}>2024</MenuItem>
@@ -652,10 +678,10 @@ const SupervisionNegociacionesTable = () => {
                             <MenuItem value='Presentación'>Presentación</MenuItem>
                             <MenuItem value='Cotización'>Cotización</MenuItem>
                             <MenuItem value='Propuesta'>Propuesta</MenuItem>
-                             <MenuItem value='Ganadas'>Ganadas</MenuItem>
-                             <MenuItem value='Firmado'>Firmado</MenuItem>
-                             <MenuItem value='Perdida'>Perdida</MenuItem>
-                             <MenuItem value='Producción'>Producción</MenuItem>
+                            <MenuItem value='Ganadas'>Ganadas</MenuItem>
+                            <MenuItem value='Firmado'>Firmado</MenuItem>
+                            <MenuItem value='Perdida'>Perdida</MenuItem>
+                            <MenuItem value='Producción'>Producción</MenuItem>
                             <MenuItem value='Firmado y Cerrado'>Firmado y Cerrado</MenuItem>
                             <MenuItem value='En el cliente'>En el cliente</MenuItem>
 
@@ -680,7 +706,7 @@ const SupervisionNegociacionesTable = () => {
                             <MenuItem value='NCF Movil'>NCF Movil</MenuItem>
                             <MenuItem value='Fuel Manager'>Fuel Manager</MenuItem>
                             <MenuItem value='NCF Movil Electronica'>NCF Movil Electronica</MenuItem>
-                             <MenuItem value='APP'>APP</MenuItem>
+                            <MenuItem value='APP'>APP</MenuItem>
                         </CustomTextField>
 
                         <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
