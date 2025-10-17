@@ -490,3 +490,27 @@ export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber) => 
     throw error;
   }
 };
+
+
+export const GetNegotiationbyId = async (negociacionId) => {
+  try {
+    const url = `${CrmApi}/CRM/Negociaciones/GetNegotiationbyId?negociacionId=${negociacionId} `;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};

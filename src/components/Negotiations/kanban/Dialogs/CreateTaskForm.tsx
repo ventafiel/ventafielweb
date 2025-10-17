@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
-import { Grid, MenuItem, Button, Box, Paper, Divider, Checkbox, FormControlLabel, IconButton } from '@mui/material'
+import { Grid, MenuItem, Button, Box, Paper, Divider, Checkbox, FormControlLabel, IconButton, useTheme } from '@mui/material'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -52,6 +52,8 @@ const tipoOptions = [
 ]
 
 const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: CreateTaskFormProps) => {
+    const theme = useTheme()
+
     // Obtener userId desde localStorage
     const usuarioid = parseInt(localStorage.getItem('userId') || '0')
 
@@ -336,17 +338,17 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 <DialogContent sx={{ p: 0 }}>
                     <Box sx={{ p: 4 }}>
                         {/* Información del Responsable */}
-                        <Paper 
-                            elevation={3} 
-                            sx={{ 
-                                p: 3, 
-                                mb: 3, 
+                        <Paper
+                            elevation={3}
+                            sx={{
+                                p: 3,
+                                mb: 3,
                                 borderRadius: 2,
-                                border: '1px solid rgba(25, 118, 210, 0.1)',
-                                backgroundColor: '#fafafa'
+                                border: `1px solid ${theme.palette.divider}`,
+                                backgroundColor: theme.palette.background.paper
                             }}
                         >
-                            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+                            <Typography variant="h6" sx={{ mb: 2, color: theme.palette.primary.main, fontWeight: 600 }}>
                                 <i className='tabler-user-circle' style={{ marginRight: '8px' }} />
                                 Información del Responsable
                             </Typography>
@@ -361,11 +363,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         required
                                         variant="outlined"
                                         disabled={loadingEmployees}
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                backgroundColor: 'white'
-                                            }
-                                        }}
                                     >
                                         {loadingEmployees ? (
                                             <MenuItem disabled>Cargando empleados...</MenuItem>
@@ -389,28 +386,23 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         value={formData.descripcion}
                                         onChange={(e) => handleInputChange('descripcion', e.target.value)}
                                         required
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                backgroundColor: 'white'
-                                            }
-                                        }}
                                     />
                                 </Grid>
                             </Grid>
                         </Paper>
 
                         {/* Configuración de la Tarea */}
-                        <Paper 
-                            elevation={3} 
-                            sx={{ 
-                                p: 3, 
-                                mb: 3, 
+                        <Paper
+                            elevation={3}
+                            sx={{
+                                p: 3,
+                                mb: 3,
                                 borderRadius: 2,
-                                border: '1px solid rgba(25, 118, 210, 0.1)',
-                                backgroundColor: '#fafafa'
+                                border: `1px solid ${theme.palette.divider}`,
+                                backgroundColor: theme.palette.background.paper
                             }}
                         >
-                            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+                            <Typography variant="h6" sx={{ mb: 2, color: theme.palette.primary.main, fontWeight: 600 }}>
                                 <i className='tabler-settings' style={{ marginRight: '8px' }} />
                                 Configuración de la Tarea
                             </Typography>
@@ -422,11 +414,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         fullWidth
                                         value={perspective}
                                         onChange={(e) => setPerspective(e.target.value)}
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                backgroundColor: 'white'
-                                            }
-                                        }}
                                     >
                                         {perspectiveOptions.map((option) => (
                                             <MenuItem key={option} value={option}>
@@ -445,11 +432,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         placeholder="Detalles adicionales"
                                         value={formData.Details}
                                         onChange={(e) => handleInputChange('Details', e.target.value)}
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                backgroundColor: 'white'
-                                            }
-                                        }}
                                     />
                                 </Grid>
 
@@ -460,11 +442,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         fullWidth
                                         value={tipo}
                                         onChange={(e) => setTipo(e.target.value)}
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                backgroundColor: 'white'
-                                            }
-                                        }}
                                     >
                                         {tipoOptions.map((option) => (
                                             <MenuItem key={option} value={option}>
@@ -486,11 +463,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                                 inputProps={{
                                                     min: 0
                                                 }}
-                                                sx={{
-                                                    '& .MuiOutlinedInput-root': {
-                                                        backgroundColor: 'white'
-                                                    }
-                                                }}
                                             />
                                         </Grid>
                                         <Grid item xs={5}>
@@ -500,11 +472,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                                 fullWidth
                                                 value={minutosHoras}
                                                 onChange={(e) => setMinutosHoras(e.target.value)}
-                                                sx={{
-                                                    '& .MuiOutlinedInput-root': {
-                                                        backgroundColor: 'white'
-                                                    }
-                                                }}
                                             >
                                                 <MenuItem value="Horas">Horas</MenuItem>
                                                 <MenuItem value="Minutos">Minutos</MenuItem>
@@ -524,11 +491,6 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                         InputProps={{
                                             endAdornment: '%'
                                         }}
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                backgroundColor: 'white'
-                                            }
-                                        }}
                                     />
                                 </Grid>
 
@@ -543,10 +505,9 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                                 />
                                             }
                                             label="Fijar en Reporte de tareas"
-                                            sx={{ 
-                                                backgroundColor: 'white',
+                                            sx={{
                                                 borderRadius: 1,
-                                                border: '1px solid #e0e0e0',
+                                                border: `1px solid ${theme.palette.divider}`,
                                                 px: 2,
                                                 py: 1,
                                                 m: 0,
@@ -559,17 +520,17 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                         </Paper>
 
                         {/* Fechas */}
-                        <Paper 
-                            elevation={3} 
-                            sx={{ 
-                                p: 3, 
-                                mb: 3, 
+                        <Paper
+                            elevation={3}
+                            sx={{
+                                p: 3,
+                                mb: 3,
                                 borderRadius: 2,
-                                border: '1px solid rgba(25, 118, 210, 0.1)',
-                                backgroundColor: '#fafafa'
+                                border: `1px solid ${theme.palette.divider}`,
+                                backgroundColor: theme.palette.background.paper
                             }}
                         >
-                            <Typography variant="h6" sx={{ mb: 2, color: '#1976d2', fontWeight: 600 }}>
+                            <Typography variant="h6" sx={{ mb: 2, color: theme.palette.primary.main, fontWeight: 600 }}>
                                 <i className='tabler-calendar' style={{ marginRight: '8px' }} />
                                 Fechas de la Tarea
                             </Typography>
@@ -583,12 +544,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                             slotProps={{
                                                 textField: {
                                                     fullWidth: true,
-                                                    variant: 'outlined',
-                                                    sx: {
-                                                        '& .MuiOutlinedInput-root': {
-                                                            backgroundColor: 'white'
-                                                        }
-                                                    }
+                                                    variant: 'outlined'
                                                 }
                                             }}
                                         />
@@ -604,12 +560,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                                             slotProps={{
                                                 textField: {
                                                     fullWidth: true,
-                                                    variant: 'outlined',
-                                                    sx: {
-                                                        '& .MuiOutlinedInput-root': {
-                                                            backgroundColor: 'white'
-                                                        }
-                                                    }
+                                                    variant: 'outlined'
                                                 }
                                             }}
                                         />

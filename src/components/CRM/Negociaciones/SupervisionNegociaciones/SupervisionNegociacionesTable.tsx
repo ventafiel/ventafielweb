@@ -37,6 +37,7 @@ import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewIn
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
@@ -151,6 +152,8 @@ const SupervisionNegociacionesTable = () => {
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
+    const [openTaskDialog, setOpenTaskDialog] = useState(false)
+    const [selectedNegotiationForTask, setSelectedNegotiationForTask] = useState<number>(0)
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -196,33 +199,15 @@ const SupervisionNegociacionesTable = () => {
     }
 
     const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
+        setIsReadOnly(readOnly)
+        setDrawerOpen(true)
+        setLoadingNegotiation(true)
+
         try {
-            setIsReadOnly(readOnly)
-            setDrawerOpen(true)
+            const { GetNegotiationbyId } = await import('@/libs/CRMApi/NegotiationsRequests')
+            const negotiation = await GetNegotiationbyId(dealId)
 
-            let negotiation = negotiationsList.find(n => n.dealsId === dealId)
-
-            // Si no está en la lista cargada, cargar solo esa negociación específica
-            if (!negotiation) {
-                setLoadingNegotiation(true)
-
-                try {
-                    const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
-                    const response = await GetNegotiations()
-
-                    setNegotiationsList(response)
-                    negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
-                    setLoadingNegotiation(false)
-                } catch (error) {
-
-                    setLoadingNegotiation(false)
-                    setDrawerOpen(false)
-
-                    return
-                }
-            }
-
-            if (negotiation) {
+            if (negotiation && typeof negotiation === 'object') {
                 setCurrentNegotiation(negotiation)
 
                 const task: TaskType = {
@@ -244,13 +229,12 @@ const SupervisionNegociacionesTable = () => {
                 setCurrentTask(task)
                 dispatch(getCurrentTask(dealId))
             } else {
-
-                setDrawerOpen(false)
+               throw new Error('Negociación no válida')
             }
         } catch (error) {
-
+          throw new Error('Error al cargar negociación')
+        } finally {
             setLoadingNegotiation(false)
-            setDrawerOpen(false)
         }
     }
 
@@ -414,8 +398,8 @@ const SupervisionNegociacionesTable = () => {
                                 menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => {
-                                        //console.log('Agregar tarea:', row.original)
-                                        // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
+                                        setSelectedNegotiationForTask(row.original.number)
+                                        setOpenTaskDialog(true)
                                     }
                                 }
                             }
@@ -620,6 +604,12 @@ const SupervisionNegociacionesTable = () => {
                 title={selectedDealForCita.title}
                 dealId={selectedDealForCita.id}
                 description={selectedDealForCita.description}
+            />
+
+            <NewTaskDialog
+                open={openTaskDialog}
+                onClose={() => setOpenTaskDialog(false)}
+                negotiationId={selectedNegotiationForTask}
             />
 
             {drawerOpen && (
