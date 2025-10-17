@@ -5,26 +5,17 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemSecondaryAction,
   Avatar,
   CircularProgress,
   Box,
   Typography,
   styled,
   Button,
-  TextField,
-  Chip,
-  Tooltip
+  TextField
 } from '@mui/material'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import CloseIcon from '@mui/icons-material/Close'
-import EditIcon from '@mui/icons-material/Edit'
-import ToggleOnIcon from '@mui/icons-material/ToggleOn'
-import ToggleOffIcon from '@mui/icons-material/ToggleOff'
+import OptionMenu from '@/@core/components/option-menu'
 import { GetEmpresasTiendaByMarketplace, UpdateEmpresaTienda, ToggleEmpresaTiendaStatus } from '@/libs/CRMApi/AppsRequests'
 
 
@@ -60,6 +51,9 @@ type Props = {
 const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }: Props) => {
   const [tiendas, setTiendas] = useState<Tienda[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [rowsPerPage, setRowsPerPage] = useState(10)
+  const [currentPage, setCurrentPage] = useState(1)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [selectedTienda, setSelectedTienda] = useState<Tienda | null>(null)
   const [editNombre, setEditNombre] = useState('')
@@ -91,12 +85,28 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, marketplaceId])
 
-  const getAvatarColor = (name: string) => {
-    const colors = ['#f44336', '#4caf50', '#ff9800', '#2196f3', '#9c27b0', '#e91e63']
-    const index = name.charCodeAt(0) % colors.length
+  // Filtrar y paginar tiendas
+  const filteredTiendas = useMemo(() => {
+    if (!searchTerm || searchTerm.trim() === '') return tiendas
+    const searchLower = searchTerm.toLowerCase().trim()
+    
+    return tiendas.filter(tienda => {
+      const nameMatch = tienda.nombre?.toLowerCase().includes(searchLower)
+      const appNameMatch = tienda.appName?.toLowerCase().includes(searchLower)
+      const emailMatch = tienda.empresaUserEmail?.toLowerCase().includes(searchLower)
+      
+      return nameMatch || appNameMatch || emailMatch
+    })
+  }, [tiendas, searchTerm])
 
-    return colors[index]
-  }
+  const paginatedTiendas = useMemo(() => {
+    const startIndex = (currentPage - 1) * rowsPerPage
+    const endIndex = startIndex + rowsPerPage
+    
+    return filteredTiendas.slice(startIndex, endIndex)
+  }, [filteredTiendas, currentPage, rowsPerPage])
+
+  const totalPages = Math.ceil(filteredTiendas.length / rowsPerPage)
 
   const handleEditClick = (tienda: Tienda) => {
     setSelectedTienda(tienda)
@@ -189,95 +199,222 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
         onClose={handleClose}
         aria-labelledby="view-stores-dialog-title"
         open={open}
-        maxWidth="md"
+        maxWidth="lg"
         fullWidth
+        PaperProps={{
+          className: 'rounded-md shadow-[0px_3px_12px_0px_rgba(47,43,61,0.14)]'
+        }}
       >
-      <DialogTitle sx={{ m: 0, p: 2 }} id="view-stores-dialog-title">
-        Tiendas de {marketplaceName || 'Marketplace'}
-        <IconButton
-          aria-label="close"
-          onClick={handleClose}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+        <div className="w-full bg-white rounded-md inline-flex flex-col">
+          {/* Header */}
+          <div className="self-stretch p-6 border-b border-gray-200 flex flex-col gap-4">
+            <div className="self-stretch flex justify-between items-center">
+              <div className="text-lg font-medium leading-7">
+                Tiendas {marketplaceName && `- ${marketplaceName}`}
+              </div>
+              <IconButton
+                aria-label="close"
+                onClick={handleClose}
+                size="small"
+              >
+                <CloseIcon />
+              </IconButton>
+            </div>
+          </div>
 
-      <DialogContent dividers>
-        {isLoading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-            <CircularProgress />
-          </Box>
-        ) : tiendas.length === 0 ? (
-          <Box sx={{ p: 3, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary">
-              No hay tiendas asociadas a este marketplace
-            </Typography>
-          </Box>
-        ) : (
-          <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
-            {tiendas.map((tienda, index) => (
-              <ListItem key={tienda.id || index} divider={index < tiendas.length - 1}>
-                <ListItemAvatar>
-                  <Avatar 
-                    src={tienda.photoNegocio} 
-                    sx={{ bgcolor: getAvatarColor(tienda.nombre || tienda.appName || 'T') }}
+          {/* Filters */}
+          <div className="p-6 border-b border-gray-200 inline-flex justify-between items-center">
+            <div className="flex items-center gap-6">
+              <select 
+                className="h-9 px-3.5 py-1.5 rounded-md border border-gray-300 text-base"
+                value={rowsPerPage}
+                onChange={(e) => {
+                  setRowsPerPage(Number(e.target.value))
+                  setCurrentPage(1)
+                }}
+              >
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
+            <div className="flex items-center gap-4">
+              <input
+                type="text"
+                placeholder="Buscar"
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value)
+                  setCurrentPage(1)
+                }}
+                className="w-64 h-9 px-3.5 py-1.5 rounded-md border border-gray-300 text-base placeholder:text-gray-400"
+              />
+            </div>
+          </div>
+
+          {/* Table */}
+          {isLoading ? (
+            <div className="flex justify-center p-6">
+              <CircularProgress />
+            </div>
+          ) : filteredTiendas.length === 0 ? (
+            <div className="p-6 text-center">
+              <Typography variant="body2" color="text.secondary">
+                {searchTerm ? 'No se encontraron tiendas con ese criterio de búsqueda' : 'No hay tiendas asociadas a este marketplace'}
+              </Typography>
+            </div>
+          ) : (
+            <>
+              {/* Table Header */}
+              <div className="self-stretch border-b border-gray-200 inline-flex">
+                <div className="w-28 pl-5 pr-4 py-4 bg-gray-50 flex items-center">
+                  <div className="flex-1 text-xs font-medium uppercase tracking-tight">ACTION</div>
+                  <div className="w-0.5 h-3.5 bg-gray-200" />
+                </div>
+                <div className="w-72 pl-5 pr-4 py-4 bg-gray-50 flex items-center">
+                  <div className="flex-1 text-xs font-medium uppercase tracking-tight">TIENDA</div>
+                  <div className="w-0.5 h-3.5 bg-gray-200" />
+                </div>
+                <div className="w-40 pl-5 pr-4 py-4 bg-gray-50 flex items-center">
+                  <div className="flex-1 text-xs font-medium uppercase tracking-tight">ESTADO</div>
+                  <div className="w-0.5 h-3.5 bg-gray-200" />
+                </div>
+              </div>
+
+              {/* Table Body */}
+              {paginatedTiendas.map((tienda, index) => (
+                <div key={tienda.id || index} className="self-stretch border-b border-gray-200 inline-flex items-center">
+                  {/* Actions Column */}
+                  <div className="w-28 self-stretch px-4 py-3 flex items-center">
+                    <OptionMenu
+                      iconClassName='text-[22px] text-textSecondary'
+                      options={[
+                        {
+                          text: tienda.activo ? 'Desactivar' : 'Activar',
+                          icon: tienda.activo ? 'tabler-toggle-right text-[22px]' : 'tabler-toggle-left text-[22px]',
+                          menuItemProps: {
+                            className: 'flex items-center gap-2 text-textSecondary',
+                            onClick: () => handleToggleActivo(tienda)
+                          }
+                        },
+                        {
+                          text: 'Editar',
+                          icon: 'tabler-edit text-[22px]',
+                          menuItemProps: {
+                            className: 'flex items-center gap-2 text-textSecondary',
+                            onClick: () => handleEditClick(tienda)
+                          }
+                        }
+                      ]}
+                    />
+                  </div>
+
+                  {/* Store Info Column */}
+                  <div className="w-64 self-stretch pl-5 pr-4 py-1 flex items-center gap-4">
+                    <img 
+                      className="w-8 h-8 rounded-md object-cover" 
+                      src={tienda.photoNegocio ? tienda.photoNegocio : 'N'} 
+                      alt={tienda.nombre || 'Store'}
+                    />
+                    <div className="inline-flex flex-col">
+                      <div className="text-base font-medium leading-snug">
+                        {tienda.nombre || tienda.appName || 'Sin nombre'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Estado Column */}
+                  <div className="w-40 self-stretch pl-5 pr-4 py-1 flex items-center">
+                    <div 
+                      className={`px-3 py-1 rounded-md text-xs font-bold ${
+                        tienda.activo 
+                          ? 'bg-[#ddf6e8] text-[#28c76f]' 
+                          : 'bg-[#ffebee] text-[#f44336]'
+                      }`}
+                    >
+                      {tienda.activo ? 'ACTIVO' : 'INACTIVO'}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {/* Pagination */}
+              <div className="self-stretch h-16 px-6 inline-flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <div className="text-base text-gray-400 leading-snug">
+                    Showing {filteredTiendas.length === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1} to {Math.min(currentPage * rowsPerPage, filteredTiendas.length)} of {filteredTiendas.length} entries
+                  </div>
+                </div>
+                <div className="flex justify-center items-center gap-1.5">
+                  <button 
+                    className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
                   >
-                    {(tienda.nombre || tienda.appName || 'T').charAt(0).toUpperCase()}
-                  </Avatar>
-                </ListItemAvatar>
-                <ListItemText
-                  primary={
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Typography>{tienda.nombre || tienda.appName || 'Sin nombre'}</Typography>
-                      <Chip 
-                        label={tienda.activo ? 'ACTIVO' : 'INACTIVO'}
-                        size="small"
-                        sx={{
-                          backgroundColor: tienda.activo ? '#ddf6e8' : '#ffebee',
-                          color: tienda.activo ? '#28c76f' : '#f44336',
-                          fontWeight: 'bold',
-                          fontSize: '0.7rem'
-                        }}
-                      />
-                    </Box>
+                    <span className={currentPage === 1 ? 'text-gray-400' : 'text-gray-900'}>«</span>
+                  </button>
+                  <button 
+                    className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                    disabled={currentPage === 1}
+                  >
+                    <span className={currentPage === 1 ? 'text-gray-400' : 'text-gray-900'}>‹</span>
+                  </button>
+                  
+                  {/* Page numbers */}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter(page => {
+                      // Show first page, last page, current page, and pages around current
+                      return page === 1 || 
+                             page === totalPages || 
+                             Math.abs(page - currentPage) <= 1
+                    })
+                    .map((page, idx, arr) => {
+                      // Add ellipsis if there's a gap
+                      const showEllipsisBefore = idx > 0 && page - arr[idx - 1] > 1
+                      
+                      return (
+                        <React.Fragment key={page}>
+                          {showEllipsisBefore && (
+                            <span className="px-2 text-gray-400">...</span>
+                          )}
+                          <button 
+                            className={`min-w-9 px-2 py-2 rounded-md ${
+                              page === currentPage 
+                                ? 'bg-[#436CFF] shadow-[0px_2px_6px_0px_rgba(115,103,240,0.30)]' 
+                                : 'bg-gray-100'
+                            }`}
+                            onClick={() => setCurrentPage(page)}
+                          >
+                            <span className={`text-xs ${page === currentPage ? 'text-white' : 'text-gray-900'}`}>
+                              {page}
+                            </span>
+                          </button>
+                        </React.Fragment>
+                      )
+                    })
                   }
-                  secondary={
-                    <>
-                      {tienda.empresaUserEmail && (
-                        <Typography component="span" variant="body2" color="text.primary">
-                          {tienda.empresaUserEmail}
-                        </Typography>
-                      )}
-                      {tienda.empresaid && (
-                        <Typography component="span" variant="body2" color="text.secondary" display="block">
-                          ID: {tienda.empresaid}
-                        </Typography>
-                      )}
-                    </>
-                  }
-                />
-                <ListItemSecondaryAction>
-                  <Tooltip title={tienda.activo ? 'Desactivar' : 'Activar'}>
-                    <IconButton onClick={() => handleToggleActivo(tienda)}>
-                      {tienda.activo ? <ToggleOnIcon color="success" /> : <ToggleOffIcon color="disabled" />}
-                    </IconButton>
-                  </Tooltip>
-                  <IconButton edge="end" onClick={() => handleEditClick(tienda)}>
-                    <EditIcon />
-                  </IconButton>
-                </ListItemSecondaryAction>
-              </ListItem>
-            ))}
-          </List>
-        )}
-      </DialogContent>
-    </BootstrapDialog>
+                  
+                  <button 
+                    className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                    disabled={currentPage === totalPages}
+                  >
+                    <span className={currentPage === totalPages ? 'text-gray-400' : 'text-gray-900'}>›</span>
+                  </button>
+                  <button 
+                    className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => setCurrentPage(totalPages)}
+                    disabled={currentPage === totalPages}
+                  >
+                    <span className={currentPage === totalPages ? 'text-gray-400' : 'text-gray-900'}>»</span>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </BootstrapDialog>
 
       {/* Dialog de Edición */}
       <Dialog open={editDialogOpen} onClose={() => !isSaving && setEditDialogOpen(false)} maxWidth="sm" fullWidth>

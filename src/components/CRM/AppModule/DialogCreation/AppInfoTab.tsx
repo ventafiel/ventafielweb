@@ -25,8 +25,9 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
   Category,
   onChangingAppName,
   OnInstagramChange,
-  tipoMarketplace,
-  setTipoMarketplace,
+
+  // tipoMarketplace,  //TODO: guardado para usar en marketplace
+  // setTipoMarketplace,
   whatIsThisFor,
   TraduccionPages,
   params
@@ -122,7 +123,7 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
           />
         </Grid>
 
-        <Grid item xs={3}>
+        {/* <Grid item xs={3}>
           <CustomTextField
             select
             fullWidth
@@ -134,7 +135,7 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             <MenuItem value="Mall">Mall</MenuItem>
             <MenuItem value="Holding">Holding</MenuItem>
           </CustomTextField>
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={6}>
           <CustomTextField
