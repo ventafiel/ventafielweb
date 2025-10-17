@@ -36,6 +36,9 @@ import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
+
+//import AgendarLlamada from './dialog/AgendarLLamada'
+
 import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
@@ -148,6 +151,10 @@ const SupervisionNegociacionesTable = () => {
     const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
     const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{id: number, description: string, type?: 'LLAMADA' | 'VISITA'}>({ id: 0, description: '' })
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
+  
+    //  const [agendarLlamadaOpen, setAgendarLlamadaOpen] = useState(false)
+   
+    // const [selectedDealForAgendar, setSelectedDealForAgendar] = useState<{id: number, title: string, description: string}>({ id: 0, title: '', description: '' })
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -261,6 +268,11 @@ const SupervisionNegociacionesTable = () => {
         setDetalleDrawerOpen(true)
     }
 
+    /*const handleOpenAgendarLlamada = (dealId: number, clientName: string, description: string) => {
+        setSelectedDealForAgendar({ id: dealId, title: `Llamada - ${clientName}`, description })
+        setAgendarLlamadaOpen(true)
+    }*/
+
     const fetchSellers = async () => {
         try {
             let supervisorParam = valor.sellerId
@@ -370,6 +382,21 @@ const SupervisionNegociacionesTable = () => {
                                     }
                                 }
                             },
+
+                           /* {
+                                text: 'Agendar Llamada',
+                                icon: 'tabler-calendar-event text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        handleOpenAgendarLlamada(
+                                            row.original.number,
+                                            row.original.clientProspectName,
+                                            row.original.description
+                                        )
+                                    }
+                                }
+                            },*/
                             {
                                 text: '+ Tareas',
                                 icon: 'tabler-checkbox text-[22px]',
@@ -575,6 +602,14 @@ const SupervisionNegociacionesTable = () => {
                 dealDescription={selectedDealForDetalle.description}
                 interactionType={selectedDealForDetalle.type}
             />
+
+        { /*  <AgendarLlamada
+                open={agendarLlamadaOpen}
+                onClose={() => setAgendarLlamadaOpen(false)}
+                title={selectedDealForAgendar.title}
+                description={selectedDealForAgendar.description}
+                dealId={selectedDealForAgendar.id}
+            />*/}
 
             {drawerOpen && (
                 <KanbanDrawer
