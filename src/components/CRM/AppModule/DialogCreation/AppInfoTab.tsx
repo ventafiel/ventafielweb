@@ -11,6 +11,8 @@ interface AppInfoTabProps {
   Category: AppCategory[];
   onChangingAppName: (value: string) => void;
   OnInstagramChange: (value: string) => void;
+  tipoMarketplace: string;
+  setTipoMarketplace: (value: string) => void;
   whatIsThisFor: number;
   TraduccionPages: (params: any) => any;
   params: any;
@@ -23,6 +25,8 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
   Category,
   onChangingAppName,
   OnInstagramChange,
+  tipoMarketplace,
+  setTipoMarketplace,
   whatIsThisFor,
   TraduccionPages,
   params
@@ -116,6 +120,20 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
               AppWebLink: e.target.value
             }))}
           />
+        </Grid>
+
+        <Grid item xs={3}>
+          <CustomTextField
+            select
+            fullWidth
+            label="Tipo Marketplace"
+            value={tipoMarketplace}
+            onChange={(e) => setTipoMarketplace(e.target.value)}
+          >
+            <MenuItem value="">Seleccionar...</MenuItem>
+            <MenuItem value="Mall">Mall</MenuItem>
+            <MenuItem value="Holding">Holding</MenuItem>
+          </CustomTextField>
         </Grid>
 
         <Grid item xs={6}>

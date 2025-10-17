@@ -7,13 +7,17 @@ import { useState, useEffect, useMemo } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
-import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import Avatar from '@mui/material/Avatar'
 import TextField from '@mui/material/TextField'
+import CircularProgress from '@mui/material/CircularProgress'
+import Box from '@mui/material/Box'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+
+// API Imports
+import { GetEmpresasTiendaByMarketplace } from '@/libs/CRMApi/AppsRequests'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -35,7 +39,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Component Imports
 import OptionMenu from '@/@core/components/option-menu'
-import AgregarTiendaDialog from '@/components/Marketplace/AgregarTiendaDialog'
+
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -52,10 +56,15 @@ declare module '@tanstack/table-core' {
 // Tipo para las tiendas de Marketplace
 type TiendaType = {
   id?: number
-  nombre: string
-  renglón: string
-  estado: 'ACTIVO' | 'INACTIVO'
+  nombre?: string
+  tipo?: string
+  activo?: boolean
   logo?: string
+  photoNegocio?: string
+  empresaid?: number
+  appName?: string
+  empresaUserEmail?: string
+  clientName?: string
 }
 
 type TerminalsTypeWithAction = TiendaType & {
@@ -75,23 +84,8 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-// Datos de ejemplo
-const demoData: TiendaType[] = [
-  {
-    id: 1,
-    nombre: 'Pizzarelli',
-    renglón: 'Plaza',
-    estado: 'ACTIVO',
-    logo: undefined
-  },
-  {
-    id: 2,
-    nombre: 'Supermercados Nacional',
-    renglón: 'Holding',
-    estado: 'ACTIVO',
-    logo: undefined
-  }
-]
+// Datos de ejemplo - Ya no se usan, se obtienen del API
+// const demoData: TiendaType[] = []
 
 const DebouncedInput = ({
   value: initialValue,
@@ -122,21 +116,42 @@ const DebouncedInput = ({
 
 export const MarketplacePage = () => {
   // States
-  const [data, setData] = useState(demoData)
+  const [data, setData] = useState<TiendaType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [page, setPage] = useState(0)
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const total = data.length
 
-  // Función para agregar nueva tienda
-  const handleAddTienda = (newTienda: TiendaType) => {
-    const tiendaWithId = {
-      ...newTienda,
-      id: newTienda.id || Math.max(...data.map(t => t.id || 0), 0) + 1
+  // Cargar datos al montar el componente
+  useEffect(() => {
+    const loadTiendas = async () => {
+      setIsLoading(true)
+
+      try {
+        // Obtener empresaid del localStorage
+        const valuesString = localStorage.getItem('Values')
+        
+        if (valuesString) {
+          const valores = JSON.parse(valuesString)
+          const empresaid = valores.empresaId
+
+          if (empresaid) {
+            const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
+
+            setData(response || [])
+          }
+        }
+      } catch (error) {
+        console.error('Error loading tiendas:', error)
+        setData([])
+      } finally {
+        setIsLoading(false)
+      }
     }
-    
-    setData(prev => [...prev, tiendaWithId])
-  }
+
+    loadTiendas()
+  }, [])
+
 
   // Column Definitions
   const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
@@ -173,34 +188,44 @@ export const MarketplacePage = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <Avatar 
-              src={row.original.logo} 
-              alt={row.original.nombre}
-              sx={{ width: 34, height: 34 }}
+              src={row.original.photoNegocio || row.original.logo} 
+              alt={row.original.nombre || row.original.appName}
+              sx={{ 
+                width: 34, 
+                height: 34,
+                borderRadius: 2
+              }}
+              variant="rounded"
             >
-              {row.original.nombre.charAt(0)}
+              {(row.original.nombre || row.original.appName || 'T').charAt(0)}
             </Avatar>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre}
+                {row.original.nombre || row.original.appName || 'Sin nombre'}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('renglón', {
+      columnHelper.accessor('tipo', {
         header: 'RENGLÓN',
         cell: ({ row }) => (
-          <Typography>{row.original.renglón}</Typography>
+          <Typography>{row.original.tipo || '-'}</Typography>
         )
       }),
-      columnHelper.accessor('estado', {
+
+      columnHelper.accessor('activo', {
         header: 'ESTADO',
         cell: ({ row }) => (
           <Chip
-            label={row.original.estado}
-            color={row.original.estado === 'ACTIVO' ? 'success' : 'default'}
+            label={row.original.activo ? 'ACTIVO' : 'INACTIVO'}
             size='small'
-            sx={{ minWidth: 80 }}
+            sx={{ 
+              minWidth: 80,
+              backgroundColor: row.original.activo ? '#ddf6e8' : '#f5f5f5',
+              color: row.original.activo ? '#28c76f' : '#6c757d',
+              fontWeight: 'medium'
+            }}
           />
         )
       }),
@@ -247,9 +272,7 @@ export const MarketplacePage = () => {
               placeholder='Buscar'
               size='small'
             />
-            <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => setDialogOpen(true)}>
-              Agregar Tienda
-            </Button>
+
           </div>
         }
       />
@@ -282,18 +305,36 @@ export const MarketplacePage = () => {
               ))}
             </thead>
             <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
+              {isLoading ? (
+                <tr>
+                  <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
+                    <Box display='flex' justifyContent='center' alignItems='center'>
+                      <CircularProgress />
+                    </Box>
+                  </td>
+                </tr>
+              ) : data.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
+                    <Typography variant='body2' color='text.secondary'>
+                      No hay tiendas registradas
+                    </Typography>
+                  </td>
+                </tr>
+              ) : (
+                table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })
+              )}
             </tbody>
           </table>
         </div>
@@ -305,7 +346,7 @@ export const MarketplacePage = () => {
           }}
           selectedPage={page}
         />
-        <div className='flex justify-between items-center mt-4'>
+        {/* <div className='flex justify-between items-center mt-4'>
           <Typography variant='body2' color='text.secondary'>
             Showing {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to{' '}
             {Math.min(
@@ -314,15 +355,9 @@ export const MarketplacePage = () => {
             )}{' '}
             of {table.getFilteredRowModel().rows.length} entries
           </Typography>
-        </div>
+        </div> */}
       </CardContent>
-      
-      {/* Dialog para agregar tienda */}
-      <AgregarTiendaDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onSave={handleAddTienda}
-      />
+
     </Card>
   )
 }
