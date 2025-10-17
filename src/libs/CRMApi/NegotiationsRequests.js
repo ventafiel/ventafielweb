@@ -1,9 +1,9 @@
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import {CrmApi} from '../ApiConfi';
 
-export const GetNegotiations = async () => {
+export const GetNegotiations = async (params) => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList`, {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.year}`, {
       method: 'GET'
     });
 

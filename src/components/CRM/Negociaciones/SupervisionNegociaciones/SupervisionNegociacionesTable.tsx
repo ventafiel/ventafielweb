@@ -147,7 +147,7 @@ const SupervisionNegociacionesTable = () => {
     const [isReadOnly, setIsReadOnly] = useState(false)
     const [loadingNegotiation, setLoadingNegotiation] = useState(false)
     const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
-    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string }>({ id: 0, description: '' })
+    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' }>({ id: 0, description: '' })
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
@@ -182,7 +182,7 @@ const SupervisionNegociacionesTable = () => {
                 1, // pageNumber
                 1000, // pageSize
                 selectedYear,
-                selectedSellerName || '' // Si no hay vendedor seleccionado, envía string vacío
+                selectedSellerName || '' 
             )
 
             setData(response)
@@ -259,10 +259,15 @@ const SupervisionNegociacionesTable = () => {
         setNegotiationsList([])
     }
 
-    const handleOpenDetalle = (dealId: number, description: string) => {
-        setSelectedDealForDetalle({ id: dealId, description })
+    const handleOpenDetalle = (dealId: number, description: string, type: 'LLAMADA' | 'VISITA') => {
+        setSelectedDealForDetalle({ id: dealId, description, type })
         setDetalleDrawerOpen(true)
     }
+
+    /*const handleOpenAgendarLlamada = (dealId: number, clientName: string, description: string) => {
+        setSelectedDealForAgendar({ id: dealId, title: `Llamada - ${clientName}`, description })
+        setAgendarLlamadaOpen(true)
+    }*/
 
     const fetchSellers = async () => {
         try {
@@ -388,6 +393,21 @@ const SupervisionNegociacionesTable = () => {
                                     }
                                 }
                             },
+
+                           /* {
+                                text: 'Agendar Llamada',
+                                icon: 'tabler-calendar-event text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        handleOpenAgendarLlamada(
+                                            row.original.number,
+                                            row.original.clientProspectName,
+                                            row.original.description
+                                        )
+                                    }
+                                }
+                            },*/
                             {
                                 text: '+ Tareas',
                                 icon: 'tabler-checkbox text-[22px]',
@@ -499,7 +519,7 @@ const SupervisionNegociacionesTable = () => {
                     <Typography
                         className={`font-medium text-center ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
                         color={row.original.callings > 0 ? 'primary' : 'text.primary'}
-                        onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description)}
+                        onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
                         sx={row.original.callings > 0 ? {
                             textDecoration: 'underline',
                             '&:hover': {
@@ -517,7 +537,7 @@ const SupervisionNegociacionesTable = () => {
                     <Typography
                         className={`font-medium text-center ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
                         color={row.original.visits > 0 ? 'primary' : 'text.primary'}
-                        onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description)}
+                        onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
                         sx={row.original.visits > 0 ? {
                             textDecoration: 'underline',
                             '&:hover': {
@@ -591,6 +611,7 @@ const SupervisionNegociacionesTable = () => {
                 onClose={() => setDetalleDrawerOpen(false)}
                 dealId={selectedDealForDetalle.id}
                 dealDescription={selectedDealForDetalle.description}
+                interactionType={selectedDealForDetalle.type}
             />
 
             <AgendarCita

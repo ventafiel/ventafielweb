@@ -52,9 +52,9 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
         try {
             const token = await getToken()
             const CompanySelected = 'TB'
-
-            const userId = await GetUserIDBySeller(sellerList.find(s => s.dealId === dealId)?.sellerId || 0)
-            const employeeID = await GetEmployeeBySellerId(sellerList.find(s => s.dealId === dealId)?.sellerId || 0)
+            const sellerId = sellerList.find(s => s.dealId === dealId)?.sellerId || 0;
+            const userId = await GetUserIDBySeller(sellerId)
+            const employeeID = await GetEmployeeBySellerId(sellerId)
 
             const url = `https://apicloud.magycorp.com:48028/api/Calendario/GetCalendariosByEmployeeID?employeeID=${employeeID}&currentUserId=${userId}&CompanySelected=${CompanySelected}`
 
@@ -71,7 +71,7 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
             }
 
             const data = (await response.json()) as CalendarItem[]
-
+            
             setCalendars(data)
             setSelectedCalendarId((calendarId !== undefined ? calendarId : (data?.[0]?.ID ?? '')) as any)
             setSelectedCalendarId(data?.[0]?.ID ?? '')
