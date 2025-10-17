@@ -147,7 +147,7 @@ const SupervisionNegociacionesTable = () => {
     const [isReadOnly, setIsReadOnly] = useState(false)
     const [loadingNegotiation, setLoadingNegotiation] = useState(false)
     const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
-    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string }>({ id: 0, description: '' })
+    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' }>({ id: 0, description: '' })
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })

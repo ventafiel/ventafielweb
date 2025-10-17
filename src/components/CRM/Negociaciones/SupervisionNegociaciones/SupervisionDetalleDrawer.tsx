@@ -110,12 +110,11 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
 
         setLoading(true)
 
-        try {
-            const response = await GetDetallesSupervisionNegociaciones(dealId)
+            try {
+            const response: DetalleSupervisionDTO[] = await GetDetallesSupervisionNegociaciones(dealId)
 
-         
             const filteredData = interactionType
-                ? response.filter(item => item.interactionTemplateCode.includes(interactionType))
+                ? response.filter((item: DetalleSupervisionDTO) => item.interactionTemplateCode === interactionType)
                 : response
 
             setData(filteredData)
