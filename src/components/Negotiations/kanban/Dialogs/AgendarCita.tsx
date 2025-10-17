@@ -71,9 +71,10 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
             }
 
             const data = (await response.json()) as CalendarItem[]
-            
+
             setCalendars(data)
-            setSelectedCalendarId((calendarId !== undefined ? calendarId : (data?.[0]?.ID ?? '')) as any)
+            setSelectedCalendarId((data?.[0]?.ID ?? ''))
+
             setSelectedCalendarId(data?.[0]?.ID ?? '')
         } catch (error) {
             console.error('Error', error)

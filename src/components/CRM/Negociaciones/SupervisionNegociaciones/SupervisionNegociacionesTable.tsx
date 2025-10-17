@@ -9,6 +9,7 @@ import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
+import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
 import {
     createColumnHelper,
     flexRender,
@@ -37,11 +38,14 @@ import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewIn
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
-import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
+
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
+import { sellerListAtom } from '@/atoms/sellerAtom'
+
+import { useAtom } from 'jotai'
 
 
 export interface SupervidorNegociacionDTO {
@@ -154,6 +158,8 @@ const SupervisionNegociacionesTable = () => {
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
+    const [, setSellerList] = useAtom(sellerListAtom)
+
     useEffect(() => {
         fetchData()
         fetchSellers()
@@ -182,14 +188,27 @@ const SupervisionNegociacionesTable = () => {
                 1, // pageNumber
                 1000, // pageSize
                 selectedYear,
-                selectedSellerName || '' 
+                selectedSellerName || ''
             )
+
+            // Guardar en atom la relación dealId -> sellerId para que AgendarCita y AgendarCitaCalendar puedan resolver el vendedor
+            const sellerMap = response
+                .filter((item: any) => typeof item.number !== 'undefined' && typeof item.sellerId !== 'undefined')
+                .map((item: any) => ({
+                    dealId: Number(item.number),
+                    sellerId: Number(item.sellerId)
+                }))
+
+            setSellerList(sellerMap)
+
+            try {
+                localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
+            } catch { }
 
             setData(response)
         } catch (error) {
 
             throw error
-            setData([])
         } finally {
             setLoading(false)
         }
@@ -394,20 +413,20 @@ const SupervisionNegociacionesTable = () => {
                                 }
                             },
 
-                           /* {
-                                text: 'Agendar Llamada',
-                                icon: 'tabler-calendar-event text-[22px]',
-                                menuItemProps: {
-                                    className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: () => {
-                                        handleOpenAgendarLlamada(
-                                            row.original.number,
-                                            row.original.clientProspectName,
-                                            row.original.description
-                                        )
-                                    }
-                                }
-                            },*/
+                            /* {
+                                 text: 'Agendar Llamada',
+                                 icon: 'tabler-calendar-event text-[22px]',
+                                 menuItemProps: {
+                                     className: 'flex items-center gap-2 text-textSecondary',
+                                     onClick: () => {
+                                         handleOpenAgendarLlamada(
+                                             row.original.number,
+                                             row.original.clientProspectName,
+                                             row.original.description
+                                         )
+                                     }
+                                 }
+                             },*/
                             {
                                 text: '+ Tareas',
                                 icon: 'tabler-checkbox text-[22px]',

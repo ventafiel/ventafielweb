@@ -14,7 +14,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 
 // API utils
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetUserIDBySeller, GetNegotiations } from '@/libs/CRMApi/NegotiationsRequests'
 import { sellerListAtom } from '@/atoms/sellerAtom'
 import { useAtomValue } from 'jotai'
 
@@ -56,7 +56,40 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
     const sellerList = useAtomValue(sellerListAtom)
 
     useEffect(() => {
-        GetUserIDBySeller(sellerList.find(s => s.dealId === dealId)?.sellerId || 0).then(id => setUserId(id))
+        const resolveUser = async () => {
+            let sellerId = (() => {
+                try {
+                    const raw = localStorage.getItem('sellerListByDeal')
+
+                    if (raw) {
+                        const list = JSON.parse(raw) as Array<{ dealId: number; sellerId: number }>
+                        const found = list.find(x => Number(x.dealId) === Number(dealId))
+
+                        if (found?.sellerId) return Number(found.sellerId)
+                    }
+                } catch { }
+
+
+                return sellerList.find(s => s.dealId === dealId)?.sellerId || 0
+            })()
+
+            if (!sellerId && dealId) {
+                try {
+                    const negotiations = await GetNegotiations({ year: new Date().getFullYear() } as any)
+                    const found = Array.isArray(negotiations) ? negotiations.find((n: any) => Number(n.dealsId) === Number(dealId)) : undefined
+
+                    if (found?.sellerId) sellerId = Number(found.sellerId)
+                } catch (e) {
+                    // fallback silencioso
+                }
+            }
+
+            const id = await GetUserIDBySeller(sellerId)
+
+            setUserId(id)
+        }
+
+        resolveUser()
     }, [sellerList, dealId])
 
 
@@ -95,7 +128,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
                 DealId: dealId
             }
 
-            const url = `https://apicloud.magycorp.com:48028/api/Calendar/add?currentUserId=${userId}&CompanySelected=TB`
+            const url = `https://apicloud.magycorp.com:48028/api/Calendar/add?currentUserId=${userId || await GetUserIDBySeller(valor.sellerId)}&CompanySelected=TB`
 
             const response = await fetch(url, {
                 method: 'POST',
