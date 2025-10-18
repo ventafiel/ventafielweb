@@ -195,13 +195,13 @@ const KanbanBoard = () => {
 
       // Guardar relación dealId -> sellerId en atom y en localStorage para búsquedas en diálogos
       const sellerMap = (data || [])
-        .filter((item: any) => typeof item.dealsId !== 'undefined' && typeof item.sellerId !== 'undefined')
         .map((item: any) => ({
           dealId: Number(item.dealsId),
           sellerId: Number(item.sellerId)
         }))
 
       setSellerList(sellerMap)
+
       try {
         localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
       } catch { }

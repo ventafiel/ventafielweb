@@ -147,7 +147,7 @@ const SupervisionNegociacionesTable = () => {
     const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
     const [currentTask, setCurrentTask] = useState<TaskType | undefined>(undefined)
     const [kanbanColumns, setKanbanColumns] = useState<any[]>([])
-    const [, setNegotiationsList] = useState<NegotiationType[]>([])
+    const [negotiationsList, setNegotiationsList] = useState<NegotiationType[]>([])
     const [isReadOnly, setIsReadOnly] = useState(false)
     const [loadingNegotiation, setLoadingNegotiation] = useState(false)
     const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
@@ -156,7 +156,7 @@ const SupervisionNegociacionesTable = () => {
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
 
-
+    const [typeAgenda, setTypeAgenda] = useState<number>(1);
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [, setSellerList] = useAtom(sellerListAtom)
@@ -192,13 +192,11 @@ const SupervisionNegociacionesTable = () => {
                 selectedSellerName || ''
             )
 
-            // Guardar en atom la relación dealId -> sellerId para que AgendarCita y AgendarCitaCalendar puedan resolver el vendedor
-            const sellerMap = response
-                .filter((item: any) => typeof item.number !== 'undefined' && typeof item.sellerId !== 'undefined')
-                .map((item: any) => ({
-                    dealId: Number(item.number),
-                    sellerId: Number(item.sellerId)
-                }))
+
+            const sellerMap = response.map((item: any) => ({
+                dealId: Number(item.number),
+                sellerId: Number(item.sellerId)
+            }))
 
             setSellerList(sellerMap)
 
@@ -216,15 +214,33 @@ const SupervisionNegociacionesTable = () => {
     }
 
     const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
-        setIsReadOnly(readOnly)
-        setDrawerOpen(true)
-        setLoadingNegotiation(true)
-
         try {
-            const { GetNegotiationbyId } = await import('@/libs/CRMApi/NegotiationsRequests')
-            const negotiation = await GetNegotiationbyId(dealId)
+            setIsReadOnly(readOnly)
+            setDrawerOpen(true)
 
-            if (negotiation && typeof negotiation === 'object') {
+            let negotiation = negotiationsList.find(n => n.dealsId === dealId)
+
+            // Si no está en la lista cargada, cargar solo esa negociación específica
+            if (!negotiation) {
+                setLoadingNegotiation(true)
+
+                try {
+                    const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
+                    const response = await GetNegotiations()
+
+                    setNegotiationsList(response)
+                    negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
+                    setLoadingNegotiation(false)
+                } catch (error) {
+
+                    setLoadingNegotiation(false)
+                    setDrawerOpen(false)
+
+                    return
+                }
+            }
+
+            if (negotiation) {
                 setCurrentNegotiation(negotiation)
 
                 const task: TaskType = {
@@ -246,12 +262,13 @@ const SupervisionNegociacionesTable = () => {
                 setCurrentTask(task)
                 dispatch(getCurrentTask(dealId))
             } else {
-                throw new Error('Negociación no válida')
+
+                setDrawerOpen(false)
             }
         } catch (error) {
-            throw new Error('Error al cargar negociación')
-        } finally {
+
             setLoadingNegotiation(false)
+            setDrawerOpen(false)
         }
     }
 
@@ -366,6 +383,23 @@ const SupervisionNegociacionesTable = () => {
                                             title: row.original.clientProspectName,
                                             description: row.original.description
                                         })
+                                        setTypeAgenda(1)
+                                        setOpenAgendarCita(true)
+                                    }
+                                }
+                            },
+                            {
+                                text: 'Agendar Llamada',
+                                icon: 'tabler-call-plus text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        setSelectedDealForCita({
+                                            id: row.original.number,
+                                            title: row.original.clientProspectName,
+                                            description: row.original.description
+                                        })
+                                        setTypeAgenda(3)
                                         setOpenAgendarCita(true)
                                     }
                                 }
@@ -616,6 +650,7 @@ const SupervisionNegociacionesTable = () => {
             />
 
             <AgendarCita
+                type={typeAgenda}
                 open={openAgendarCita}
                 onClose={() => setOpenAgendarCita(false)}
                 title={selectedDealForCita.title}

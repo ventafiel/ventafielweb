@@ -25,6 +25,7 @@ type CrearEventoCalendarioDialogProps = {
     initialDescription: string
     calendarioId: number
     dealId: number
+    type: number
 }
 
 const formatOffsetIso = (date: Date) => {
@@ -39,7 +40,7 @@ const formatOffsetIso = (date: Date) => {
     return `${iso}${sign}${hours}:${mins}`
 }
 
-const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, calendarioId, dealId }: CrearEventoCalendarioDialogProps) => {
+const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, calendarioId, dealId, type }: CrearEventoCalendarioDialogProps) => {
     const [allDay, setAllDay] = useState<boolean>(true)
     const [title, setTitle] = useState<string>(initialTitle)
     const [description, setDescription] = useState<string>(initialDescription)
@@ -80,7 +81,6 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
 
                     if (found?.sellerId) sellerId = Number(found.sellerId)
                 } catch (e) {
-                    // fallback silencioso
                 }
             }
 
@@ -122,7 +122,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
                 Description: description,
                 AllDay: allDay,
                 Color: '#F56C6C',
-                AgendaType: 1,
+                AgendaType: type,
                 clientCode: '',
                 ProspectCode: '',
                 DealId: dealId
@@ -167,7 +167,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
             }}
         >
             <DialogTitle id='crear-evento-dialog-title' sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
-                <Typography variant='h3' component='span'>Agendar Llamada de cita</Typography>
+                <Typography variant='h3' component='span'>Agendar {type === 1 ? 'cita' : 'llamada'}</Typography>
                 <DialogCloseButton onClick={onClose} disableRipple sx={{ position: 'absolute', top: '8px', right: '8px' }}>
                     <i className='tabler-x' />
                 </DialogCloseButton>

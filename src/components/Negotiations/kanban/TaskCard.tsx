@@ -74,6 +74,7 @@ const TaskCard = (props: TaskCardProps) => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [type, setType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
   const [openCita, setOpenCita] = useState(false)
+  const [typeAgendarCita, setTypeAgendarCita] = useState<number>(1);
 
   // Handle menu click
   const handleClick = (e: any) => {
@@ -131,6 +132,7 @@ const TaskCard = (props: TaskCardProps) => {
         negotiationId={task.id}
       />
       <AgendarCita
+        type={typeAgendarCita}
         open={openCita}
         onClose={() => { setOpenCita(false) }}
         title={task.title}
@@ -177,9 +179,13 @@ const TaskCard = (props: TaskCardProps) => {
                 <i className='tabler-phone text-[22px] me-2' />
                 Nueva Iteraccion de llamada
               </MenuItem>
-              <MenuItem onClick={() => { setOpenCita(true); }}>
+              <MenuItem onClick={() => { setOpenCita(true); setTypeAgendarCita(1); }}>
                 <i className='tabler-calendar-event text-[22px] me-2' />
                 Agendar cita
+              </MenuItem>
+              <MenuItem onClick={() => { setOpenCita(true); setTypeAgendarCita(3); }}>
+                <i className='tabler-calendar-event text-[22px] me-2' />
+                Agendar Llamada
               </MenuItem>
               <MenuItem onClick={() => { setHandleNewInteraction(true); setType('VISITA'); }}>
                 <i className='tabler-user-check text-[22px] me-2' />
