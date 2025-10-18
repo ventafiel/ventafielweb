@@ -38,7 +38,6 @@ import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewIn
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
-import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
@@ -148,7 +147,7 @@ const SupervisionNegociacionesTable = () => {
     const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
     const [currentTask, setCurrentTask] = useState<TaskType | undefined>(undefined)
     const [kanbanColumns, setKanbanColumns] = useState<any[]>([])
-    const [negotiationsList, setNegotiationsList] = useState<NegotiationType[]>([])
+    const [, setNegotiationsList] = useState<NegotiationType[]>([])
     const [isReadOnly, setIsReadOnly] = useState(false)
     const [loadingNegotiation, setLoadingNegotiation] = useState(false)
     const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
@@ -156,8 +155,7 @@ const SupervisionNegociacionesTable = () => {
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
-    const [openTaskDialog, setOpenTaskDialog] = useState(false)
-    const [selectedNegotiationForTask, setSelectedNegotiationForTask] = useState<number>(0)
+
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -417,8 +415,8 @@ const SupervisionNegociacionesTable = () => {
                                 menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => {
-                                        setSelectedNegotiationForTask(row.original.number)
-                                        setOpenTaskDialog(true)
+                                        //console.log('Agregar tarea:', row.original)
+                                        // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
                                     }
                                 }
                             }
@@ -623,12 +621,6 @@ const SupervisionNegociacionesTable = () => {
                 title={selectedDealForCita.title}
                 dealId={selectedDealForCita.id}
                 description={selectedDealForCita.description}
-            />
-
-            <NewTaskDialog
-                open={openTaskDialog}
-                onClose={() => setOpenTaskDialog(false)}
-                negotiationId={selectedNegotiationForTask}
             />
 
             {drawerOpen && (
