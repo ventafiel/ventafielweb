@@ -1,8 +1,8 @@
 import { atom } from 'jotai'
 
 export type SellerInfo = {
-    sellerId: number
-    dealId: number
+  dealId: number
+  sellerId: number
 }
 
 export const sellerAtom = atom<SellerInfo | null>(null)

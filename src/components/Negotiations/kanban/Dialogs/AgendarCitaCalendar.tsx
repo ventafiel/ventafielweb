@@ -14,7 +14,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 
 // API utils
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetUserIDBySeller, GetNegotiations } from '@/libs/CRMApi/NegotiationsRequests'
 import { sellerListAtom } from '@/atoms/sellerAtom'
 import { useAtomValue } from 'jotai'
 
@@ -25,6 +25,7 @@ type CrearEventoCalendarioDialogProps = {
     initialDescription: string
     calendarioId: number
     dealId: number
+    type: number
 }
 
 const formatOffsetIso = (date: Date) => {
@@ -39,7 +40,7 @@ const formatOffsetIso = (date: Date) => {
     return `${iso}${sign}${hours}:${mins}`
 }
 
-const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, calendarioId, dealId }: CrearEventoCalendarioDialogProps) => {
+const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, calendarioId, dealId, type }: CrearEventoCalendarioDialogProps) => {
     const [allDay, setAllDay] = useState<boolean>(true)
     const [title, setTitle] = useState<string>(initialTitle)
     const [description, setDescription] = useState<string>(initialDescription)
@@ -56,7 +57,39 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
     const sellerList = useAtomValue(sellerListAtom)
 
     useEffect(() => {
-        GetUserIDBySeller(sellerList.find(s => s.dealId === dealId)?.sellerId || 0).then(id => setUserId(id))
+        const resolveUser = async () => {
+            let sellerId = (() => {
+                try {
+                    const raw = localStorage.getItem('sellerListByDeal')
+
+                    if (raw) {
+                        const list = JSON.parse(raw) as Array<{ dealId: number; sellerId: number }>
+                        const found = list.find(x => Number(x.dealId) === Number(dealId))
+
+                        if (found?.sellerId) return Number(found.sellerId)
+                    }
+                } catch { }
+
+
+                return sellerList.find(s => s.dealId === dealId)?.sellerId || 0
+            })()
+
+            if (!sellerId && dealId) {
+                try {
+                    const negotiations = await GetNegotiations({ year: new Date().getFullYear() } as any)
+                    const found = Array.isArray(negotiations) ? negotiations.find((n: any) => Number(n.dealsId) === Number(dealId)) : undefined
+
+                    if (found?.sellerId) sellerId = Number(found.sellerId)
+                } catch (e) {
+                }
+            }
+
+            const id = await GetUserIDBySeller(sellerId)
+
+            setUserId(id)
+        }
+
+        resolveUser()
     }, [sellerList, dealId])
 
 
@@ -89,13 +122,13 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
                 Description: description,
                 AllDay: allDay,
                 Color: '#F56C6C',
-                AgendaType: 1,
+                AgendaType: type,
                 clientCode: '',
                 ProspectCode: '',
                 DealId: dealId
             }
 
-            const url = `https://apicloud.magycorp.com:48028/api/Calendar/add?currentUserId=${userId}&CompanySelected=TB`
+            const url = `https://apicloud.magycorp.com:48028/api/Calendar/add?currentUserId=${userId || await GetUserIDBySeller(valor.sellerId)}&CompanySelected=TB`
 
             const response = await fetch(url, {
                 method: 'POST',
@@ -134,7 +167,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
             }}
         >
             <DialogTitle id='crear-evento-dialog-title' sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
-                <Typography variant='h3' component='span'>Agendar Llamada de cita</Typography>
+                <Typography variant='h3' component='span'>Agendar {type === 1 ? 'cita' : 'llamada'}</Typography>
                 <DialogCloseButton onClick={onClose} disableRipple sx={{ position: 'absolute', top: '8px', right: '8px' }}>
                     <i className='tabler-x' />
                 </DialogCloseButton>

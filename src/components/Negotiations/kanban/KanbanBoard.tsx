@@ -41,7 +41,6 @@ import KanbanCards from './KanbanCards'
 // api requests import
 import type { TaskType } from '../../../types/apps/kanbanTypes';
 import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
-import type { SellerInfo } from '@/atoms/sellerAtom';
 import { sellerListAtom } from '@/atoms/sellerAtom'
 
 
@@ -184,7 +183,7 @@ const KanbanBoard = () => {
 
   const GetNegotiationsList = async () => {
     const params = {
-      year: selectedYear?? new Date().getFullYear()
+      year: selectedYear ?? new Date().getFullYear()
     };
 
     await GetNegotiations(params).then((data: NegotiationType[]) => {
@@ -193,26 +192,19 @@ const KanbanBoard = () => {
 
       setNegotiationList(data);
       setNegotiations(data);
-      setNegotiationList(data);
-      setNegotiations(data);
 
-      const uniqueSellers: SellerInfo[] = []
-      const sellerMap = new Map()
+      // Guardar relación dealId -> sellerId en atom y en localStorage para búsquedas en diálogos
+      const sellerMap = (data || [])
+        .map((item: any) => ({
+          dealId: Number(item.dealsId),
+          sellerId: Number(item.sellerId)
+        }))
 
-      data.forEach((negotiation: NegotiationType) => {
-        if (!sellerMap.has(negotiation.sellerId)) {
-          sellerMap.set(negotiation.sellerId, {
-            dealId: negotiation.dealsId,
-            sellerId: negotiation.sellerId
-          })
-          uniqueSellers.push({
-            dealId: negotiation.dealsId,
-            sellerId: negotiation.sellerId
-          })
-        }
-      })
+      setSellerList(sellerMap)
 
-      setSellerList(uniqueSellers)
+      try {
+        localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
+      } catch { }
 
       fn_setColumns(data);
       fn_setNegotiationsToTasks(data);

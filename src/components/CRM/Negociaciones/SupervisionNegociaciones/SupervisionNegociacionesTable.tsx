@@ -9,6 +9,7 @@ import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
+import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
 import {
     createColumnHelper,
     flexRender,
@@ -37,12 +38,14 @@ import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewIn
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
-import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
-import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
+
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
+import { sellerListAtom } from '@/atoms/sellerAtom'
+
+import { useAtom } from 'jotai'
 
 
 export interface SupervidorNegociacionDTO {
@@ -152,10 +155,11 @@ const SupervisionNegociacionesTable = () => {
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
-    const [openTaskDialog, setOpenTaskDialog] = useState(false)
-    const [selectedNegotiationForTask, setSelectedNegotiationForTask] = useState<number>(0)
 
+    const [typeAgenda, setTypeAgenda] = useState<number>(1);
     const valor = JSON.parse(localStorage.getItem('Values')!)
+
+    const [, setSellerList] = useAtom(sellerListAtom)
 
     useEffect(() => {
         fetchData()
@@ -185,29 +189,58 @@ const SupervisionNegociacionesTable = () => {
                 1, // pageNumber
                 1000, // pageSize
                 selectedYear,
-                selectedSellerName || '' 
+                selectedSellerName || ''
             )
+
+
+            const sellerMap = response.map((item: any) => ({
+                dealId: Number(item.number),
+                sellerId: Number(item.sellerId)
+            }))
+
+            setSellerList(sellerMap)
+
+            try {
+                localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
+            } catch { }
 
             setData(response)
         } catch (error) {
 
             throw error
-            setData([])
         } finally {
             setLoading(false)
         }
     }
 
     const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
-        setIsReadOnly(readOnly)
-        setDrawerOpen(true)
-        setLoadingNegotiation(true)
-
         try {
-            const { GetNegotiationbyId } = await import('@/libs/CRMApi/NegotiationsRequests')
-            const negotiation = await GetNegotiationbyId(dealId)
+            setIsReadOnly(readOnly)
+            setDrawerOpen(true)
 
-            if (negotiation && typeof negotiation === 'object') {
+            let negotiation = negotiationsList.find(n => n.dealsId === dealId)
+
+            // Si no está en la lista cargada, cargar solo esa negociación específica
+            if (!negotiation) {
+                setLoadingNegotiation(true)
+
+                try {
+                    const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
+                    const response = await GetNegotiations()
+
+                    setNegotiationsList(response)
+                    negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
+                    setLoadingNegotiation(false)
+                } catch (error) {
+
+                    setLoadingNegotiation(false)
+                    setDrawerOpen(false)
+
+                    return
+                }
+            }
+
+            if (negotiation) {
                 setCurrentNegotiation(negotiation)
 
                 const task: TaskType = {
@@ -229,12 +262,13 @@ const SupervisionNegociacionesTable = () => {
                 setCurrentTask(task)
                 dispatch(getCurrentTask(dealId))
             } else {
-               throw new Error('Negociación no válida')
+
+                setDrawerOpen(false)
             }
         } catch (error) {
-          throw new Error('Error al cargar negociación')
-        } finally {
+
             setLoadingNegotiation(false)
+            setDrawerOpen(false)
         }
     }
 
@@ -349,6 +383,23 @@ const SupervisionNegociacionesTable = () => {
                                             title: row.original.clientProspectName,
                                             description: row.original.description
                                         })
+                                        setTypeAgenda(1)
+                                        setOpenAgendarCita(true)
+                                    }
+                                }
+                            },
+                            {
+                                text: 'Agendar Llamada',
+                                icon: 'tabler-call-plus text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        setSelectedDealForCita({
+                                            id: row.original.number,
+                                            title: row.original.clientProspectName,
+                                            description: row.original.description
+                                        })
+                                        setTypeAgenda(3)
                                         setOpenAgendarCita(true)
                                     }
                                 }
@@ -378,28 +429,28 @@ const SupervisionNegociacionesTable = () => {
                                 }
                             },
 
-                           /* {
-                                text: 'Agendar Llamada',
-                                icon: 'tabler-calendar-event text-[22px]',
-                                menuItemProps: {
-                                    className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: () => {
-                                        handleOpenAgendarLlamada(
-                                            row.original.number,
-                                            row.original.clientProspectName,
-                                            row.original.description
-                                        )
-                                    }
-                                }
-                            },*/
+                            /* {
+                                 text: 'Agendar Llamada',
+                                 icon: 'tabler-calendar-event text-[22px]',
+                                 menuItemProps: {
+                                     className: 'flex items-center gap-2 text-textSecondary',
+                                     onClick: () => {
+                                         handleOpenAgendarLlamada(
+                                             row.original.number,
+                                             row.original.clientProspectName,
+                                             row.original.description
+                                         )
+                                     }
+                                 }
+                             },*/
                             {
                                 text: '+ Tareas',
                                 icon: 'tabler-checkbox text-[22px]',
                                 menuItemProps: {
                                     className: 'flex items-center gap-2 text-textSecondary',
                                     onClick: () => {
-                                        setSelectedNegotiationForTask(row.original.number)
-                                        setOpenTaskDialog(true)
+                                        //console.log('Agregar tarea:', row.original)
+                                        // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
                                     }
                                 }
                             }
@@ -599,17 +650,12 @@ const SupervisionNegociacionesTable = () => {
             />
 
             <AgendarCita
+                type={typeAgenda}
                 open={openAgendarCita}
                 onClose={() => setOpenAgendarCita(false)}
                 title={selectedDealForCita.title}
                 dealId={selectedDealForCita.id}
                 description={selectedDealForCita.description}
-            />
-
-            <NewTaskDialog
-                open={openTaskDialog}
-                onClose={() => setOpenTaskDialog(false)}
-                negotiationId={selectedNegotiationForTask}
             />
 
             {drawerOpen && (

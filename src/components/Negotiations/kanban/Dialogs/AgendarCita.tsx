@@ -16,8 +16,6 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import CrearEventoCalendarioDialog from './AgendarCitaCalendar'
 import { GetEmployeeBySellerId, GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
-import { useAtom } from 'jotai'
-import { sellerListAtom } from '@/atoms/sellerAtom'
 
 type AgendarCitaProps = {
     open: boolean
@@ -26,6 +24,7 @@ type AgendarCitaProps = {
     calendarId?: number
     dealId?: number
     description?: string
+    type: number
 }
 
 type CalendarItem = {
@@ -37,13 +36,14 @@ type CalendarItem = {
     DirectionID: number
 }
 
-const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: AgendarCitaProps) => {
+const AgendarCita = ({ open, onClose, title, calendarId, dealId, description, type }: AgendarCitaProps) => {
     const [calendars, setCalendars] = useState<CalendarItem[]>([])
     const [selectedCalendarId, setSelectedCalendarId] = useState<number | ''>(calendarId ?? '')
     const [loading, setLoading] = useState<boolean>(false)
     const [error, setError] = useState<string>('')
     const [openCrear, setOpenCrear] = useState<boolean>(false)
-    const [sellerList] = useAtom(sellerListAtom)
+
+    // const [sellerList] = useAtom(sellerListAtom)
 
     const fetchCalendars = async () => {
         setLoading(true)
@@ -52,7 +52,9 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
         try {
             const token = await getToken()
             const CompanySelected = 'TB'
-            const sellerId = sellerList.find(s => s.dealId === dealId)?.sellerId || 0;
+            const sellers = JSON.parse(localStorage.getItem('sellerListByDeal')!) as { dealId: number; sellerId: number }[];
+
+            const sellerId = sellers.find(s => s.dealId === dealId)?.sellerId || 0;
             const userId = await GetUserIDBySeller(sellerId)
             const employeeID = await GetEmployeeBySellerId(sellerId)
 
@@ -71,9 +73,10 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
             }
 
             const data = (await response.json()) as CalendarItem[]
-            
+
             setCalendars(data)
-            setSelectedCalendarId((calendarId !== undefined ? calendarId : (data?.[0]?.ID ?? '')) as any)
+            setSelectedCalendarId((data?.[0]?.ID ?? ''))
+
             setSelectedCalendarId(data?.[0]?.ID ?? '')
         } catch (error) {
             console.error('Error', error)
@@ -103,7 +106,8 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
             }}
         >
             <DialogTitle id='schedule-appointment-dialog-title' sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
-                <Typography variant='h3' component='span'>Agendar cita</Typography>
+                <Typography variant='h3' component='span'>Agendar {type === 1 ? 'cita' : 'llamada'}
+                </Typography>
                 <DialogCloseButton onClick={onClose} disableRipple sx={{ position: 'absolute', top: '8px', right: '8px' }}>
                     <i className='tabler-x' />
                 </DialogCloseButton>
@@ -150,6 +154,7 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description }: 
                 <CrearEventoCalendarioDialog
                     open={openCrear}
                     onClose={() => { setOpenCrear(false); onClose() }}
+                    type={type}
                     initialTitle={title || ''}
                     initialDescription={description || ''}
                     calendarioId={Number(selectedCalendarId)}
