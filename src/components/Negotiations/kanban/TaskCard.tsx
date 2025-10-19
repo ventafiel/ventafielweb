@@ -75,6 +75,7 @@ const TaskCard = (props: TaskCardProps) => {
   const [type, setType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
   const [openCita, setOpenCita] = useState(false)
   const [typeAgendarCita, setTypeAgendarCita] = useState<number>(1);
+  const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
   // Handle menu click
   const handleClick = (e: any) => {
@@ -195,7 +196,7 @@ const TaskCard = (props: TaskCardProps) => {
                 <i className='tabler-checkbox text-[22px] me-2' />
                 Nueva Tarea
               </MenuItem>
-              <MenuItem
+              {usuarioid == 3077 && <MenuItem
                 onClick={() => {
                   handleDelete()
                 }}
@@ -203,7 +204,8 @@ const TaskCard = (props: TaskCardProps) => {
               >
                 <i className='tabler-trash text-[22px] me-2' style={{ color: 'red' }} />
                 Eliminar
-              </MenuItem>
+              </MenuItem>}
+
             </Menu>
           </div>
 
