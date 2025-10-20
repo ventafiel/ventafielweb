@@ -184,7 +184,7 @@ const KanbanBoard = () => {
 
   const GetNegotiationsList = async () => {
     const params = {
-      SellerId: selectedSellerId,
+      SellerId: selectedSellerId ?? 0,
       Year: selectedYear ?? new Date().getFullYear(),
     }
 
