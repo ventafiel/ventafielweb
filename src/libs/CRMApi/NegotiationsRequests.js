@@ -514,3 +514,6 @@ export const GetNegotiationbyId = async (negociacionId) => {
     throw error;
   }
 };
+
+
+
