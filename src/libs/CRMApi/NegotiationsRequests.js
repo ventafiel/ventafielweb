@@ -1,9 +1,12 @@
 
 import {CrmApi} from '../ApiConfi';
 
-export const GetNegotiations = async () => {
+export const GetNegotiations = async (params) => {
+
+  console.log("Fetching negotiations with params:", params);
+
   try {
-    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList`, {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.Year}&SellerId=${params.SellerId}`, {
       method: 'GET'
     });
 

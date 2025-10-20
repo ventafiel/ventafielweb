@@ -88,6 +88,7 @@ const KanbanBoard = () => {
   const currentNegotiation = negotiationList?.find(neg => neg.dealsId === kanbanStore.currentTaskId)
 
   useEffect(() => {
+
     GetNegotiationsList();
   }, [])
 
@@ -180,7 +181,12 @@ const KanbanBoard = () => {
   // },[selectedSellerId, selectedYear, globalSearchValue])
 
   const GetNegotiationsList = async () => {
-    await GetNegotiations().then((data: NegotiationType[]) => {
+    const params = {
+      SellerId: selectedSellerId,
+      Year: selectedYear,
+    }
+
+    await GetNegotiations(params).then((data: NegotiationType[]) => {
       // Handle the fetched data
       //  console.log('Fetched Negotiations:', data);
 
@@ -334,12 +340,14 @@ const KanbanBoard = () => {
 
     // console.log("Selected Seller ID:", selectedSellerId);
     setSelectedSellerId(selectedSellerId);
+    GetNegotiationsList();
   }
 
   const onYearChanged = (newYear: number) => {
 
     // console.log("New Year Selected:", newYear);
     setSelectedYear(newYear);
+    GetNegotiationsList();
   }
 
   const onGlobalSearchChanged = (value: (string | number)) => {
