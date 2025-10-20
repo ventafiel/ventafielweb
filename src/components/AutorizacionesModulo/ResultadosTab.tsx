@@ -98,8 +98,8 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
             iconClassName='text-[22px] text-textSecondary'
             options={[
               {
-                text: 'Descargar archivo',
-                icon: 'tabler-download',
+                text: '',
+                icon: '',
                 linkProps: {
                   className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },

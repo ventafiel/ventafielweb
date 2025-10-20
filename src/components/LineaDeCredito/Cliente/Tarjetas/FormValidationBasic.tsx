@@ -54,7 +54,7 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
     tarjetaid: tarjetaNav.tarjetaid,
     clienteid: Values.clienteId,
     nombre: '',
-    empresaid: Values.empresaId,
+    empresaid: tarjetaNav.empresaid || 0,
     grupoid: 0,
     subgrupoid: 0,
     celular: '',
@@ -94,7 +94,7 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
     try {
       const response = await GetTarjetaDetalle({
         tarjetaid: tarjetaNav.tarjetaid,
-        empresaid: Values.empresaId,
+        empresaid: tarjetaNav.empresaid,
         clienteid: Values.clienteId,
         usuarioid: Values.usuarioid
       }) as ModificarTarjeta;
@@ -111,7 +111,7 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
     try {
       await ReporteModificarTarjeta({
         ...tarjeta,
-        empresaid: Values.empresaId,
+        empresaid: tarjetaNav.empresaid,
         clienteid: Values.clienteId,
         tarjetaid: tarjetaNav.tarjetaid,
         usuarioid: Values.usuarioid,

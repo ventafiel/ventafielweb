@@ -2,7 +2,6 @@
 import { Grid } from '@mui/material'
 import CardsCrm from '@/components/CRM/CardsCrm'
 import TableCRM from '@/components/CRM/TableCRM'
-import { useDataSeller } from '@/store/datafilterStore';
 import { useAtom } from 'jotai';
 import { moduleFromAtom } from '@/components/CRM/AppModule/Atoms';
 
@@ -10,7 +9,6 @@ import { moduleFromAtom } from '@/components/CRM/AppModule/Atoms';
 
 
 export default function CRM() {
-  const { setSellerId, setPlantype } = useDataSeller();
   const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
 
   // useEffect(() => {
@@ -18,11 +16,6 @@ export default function CRM() {
 
   // })
 
-  const getfilterdatos = (selectedSellerId: string, plantype: string) => {
-
-    setSellerId(selectedSellerId);
-    setPlantype(plantype);
-  }
 
   return (
     <div>
@@ -31,7 +24,7 @@ export default function CRM() {
           <CardsCrm />
         </Grid>
         <Grid item xs={12}>
-          <TableCRM getfilterdatos={getfilterdatos} />
+          <TableCRM />
         </Grid>
       </Grid>
     </div>

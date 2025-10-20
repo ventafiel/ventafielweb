@@ -5,6 +5,7 @@ export type FormDataType = {
   address?: string
   pais?: string
   imageUrl?: string
+  tipoMarketplace?: string
 
   // city: string
   CountryId?: number

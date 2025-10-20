@@ -10,12 +10,45 @@ export const GetProspectosList = async params => {
       body: JSON.stringify({
         companyCode: params.companyCode,
         pageNumber: params.pageNumber,
+        limit: params.limit,
         typePlan: params.typePlan,
         sellerId: params.sellerId,
         supervisorId: params.supervisorId,
         currentUserEmail: params.currentUserEmail,
         supervisorId: params.supervisorId,
-        currentUserEmail: params.currentUserEmail
+        currentUserEmail: params.currentUserEmail,
+        search: params.search
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Error fetching prospectos list')
+    }
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error.message)
+  }
+}
+
+export const GetProspectosMarketplace = async params => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        companyCode: params.companyCode,
+        pageNumber: params.pageNumber,
+        limit: params.limit,
+        typePlan: params.typePlan,
+        sellerId: params.sellerId,
+        supervisorId: params.supervisorId,
+        currentUserEmail: params.currentUserEmail,
+        supervisorId: params.supervisorId,
+        currentUserEmail: params.currentUserEmail,
+        search: params.search
       })
     })
 
@@ -75,6 +108,7 @@ export const InsertProspecto = async params => {
     salesPersonName: params.salesPersonName,
     daily_transactions: params.daily_transactions,
     SucursalesAmount: params.SucursalesAmount,
+    tipoMarketplace: params.tipoMarketplace,
     usuarioid: params.usuarioid,
     usuarioNombre: params.usuarioNombre,
     usuarioCorreo: params.usuarioCorreo,
@@ -117,6 +151,7 @@ export const EditProspecto = async params => {
     type: params.type,
     daily_transactions: params.daily_transactions,
     SucursalesAmount: params.SucursalesAmount,
+    tipoMarketplace: params.tipoMarketplace,
     CountryId: params.CountryId,
     CityId: params.CityId
   }

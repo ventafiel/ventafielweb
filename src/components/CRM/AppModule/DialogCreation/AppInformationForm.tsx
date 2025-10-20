@@ -4,38 +4,8 @@ import CustomTextField from '@/@core/components/mui/TextField';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 import { useParams } from 'next/navigation';
 import { GetAppInformation } from '@/libs/CRMApi/AppsRequests';
-
-// Types
-type AppCategory = {
-    id: number;
-    category: string;
-};
-
-type ClientInformation = {
-    ClientType: number | undefined;
-    ClientCode: string | undefined;
-    BusinessName: string | undefined;
-    BusinessRNC: string | undefined;
-    BusinessAdress: string | undefined;
-    BusinessCountry: string | undefined;
-    BusinessCity: string | undefined;
-    BusinessState: string | undefined;
-    BusinessPhone: string | undefined;
-    BusinessEmail: string | undefined;
-    ContactName: string | undefined;
-    ContactPhone: string | undefined;
-    ContactEmail: string | undefined;
-    SocialNetOrSiteLink: string | undefined;
-    AppName: string | undefined;
-    AppCategory: string | undefined;
-    AppWebLink: string | undefined;
-    AppShortDescription: string | undefined;
-    AppDescription: string | undefined;
-    AppPrivacyPolices: string | undefined;
-    AppInstagram: string | undefined;
-    ProductType: string[] | undefined;
-    ReservationType: string | undefined;
-};
+import type { ClientInformation, AppCategory } from '@/types/apps/CRM/AppCRMTypes';
+import type { SetStateAction } from 'jotai';
 
 type ValidationErrors = {
     ClientType: string;
@@ -60,6 +30,7 @@ type ValidationErrors = {
     AppInstagram: string;
     ProductType: string;
     ReservationType: string;
+    TipoEmpresaMarketplace: string;
 };
 
 /**
@@ -93,13 +64,14 @@ type ValidationErrors = {
  */
 interface AppInformationFormProps {
     clientInformationForm: ClientInformation;
-    setclientInformationForm: (update: (prev: ClientInformation) => ClientInformation) => void;
+    setclientInformationForm: (update: SetStateAction<ClientInformation>) => void;
     validationErros: ValidationErrors;
     Category: AppCategory[];
     OnInstagramChange: (value: string) => void;
     disabled?: boolean;
     empresaid?: number | string; // ID de la empresa para cargar los datos
     loadDataFromAPI?: boolean; // Flag para indicar si cargar datos desde API
+    TipoEmpresaMarketplace?: string;
 }
 
 const AppInformationForm: React.FC<AppInformationFormProps> = ({

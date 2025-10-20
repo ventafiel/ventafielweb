@@ -70,7 +70,7 @@ export const DeleteActivosById = async params => {
   const { token } = localStorage.getItem('Token')
 
   try {
-    const url = `${RentaApi}/Activo/DeleteActivo?id=${params.id}`
+    const url = `${RentaApi}/Activo/DeleteActivo?id=${params.id}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`
 
     const respuesta = await fetch(url, {
       method: 'DELETE',

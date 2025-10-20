@@ -8,6 +8,7 @@ import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 import { fuzzyFilter } from '../GiftCards/GiftcardsTable/ConsumoGiftcardTable'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
+import DialogNuevaCategoria from './DialogNuevaCategoria'
 
 import OptionMenu from '@/@core/components/option-menu'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
@@ -15,7 +16,7 @@ import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
 import type {TextFieldProps} from '@mui/material/TextField'
-import { GetCategorias } from '@/libs/EventoApi/eventoApiRequest'
+import { GetCategorias, CreateCategoria } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -67,6 +68,7 @@ const TableCategoria = () => {
     }
 
     const [loading, setLoading] = useState(false)
+    const [create, setCreate] = useState<boolean>(false)
     
 
 
@@ -205,15 +207,34 @@ const TableCategoria = () => {
 
 
     const handleOnClick = () => {
-        
-        // setCreate(true)
-
-        
+        setCreate(true)
     }
 
-    // const handleClose = () => {
-    //     setCreate(false)
-    // }
+    const handleCloseDialog = () => {
+        setCreate(false)
+    }
+
+    const handleSubmitCategoria = async (data: { nombre: string; descripcion: string }) => {
+        try {
+            
+            const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+            
+            const params = {
+                empresaId: valor.empresaId,
+                titulo: data.nombre 
+            }
+            
+            
+            const response = await CreateCategoria(params)
+                        
+            await fetchData()
+
+            return response;
+            
+        } catch (error) {
+            console.error('Error al crear la categoría:', error)
+        }
+    }
 
 
 
@@ -480,6 +501,13 @@ const TableCategoria = () => {
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
             </Card>
+
+            {/* Diálogo para crear nueva categoría */}
+            <DialogNuevaCategoria
+                open={create}
+                onClose={handleCloseDialog}
+                onSubmit={handleSubmitCategoria}
+            />
         </div>
     )
 }

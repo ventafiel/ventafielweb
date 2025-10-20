@@ -57,6 +57,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
   const [/*User*/, SetUser] = useState({ sellerId: '', salePersonaName: '' })
   const [TypePlan, SetTypePlan] = useState<String>('')
+  const [tipoMarketplace, setTipoMarketplace] = useState<string>('')
   const [files, setFiles] = useState<File[]>([])
   const [imagen, setImagen] = useState<string>('')
 
@@ -119,6 +120,10 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
       if (prospeInfo.imageUrl) {
         setImagen(prospeInfo.imageUrl)
+      }
+
+      if (prospeInfo.tipoMarketplace) {
+        setTipoMarketplace(prospeInfo.tipoMarketplace)
       }
     }
   }, [prospeInfo])
@@ -237,6 +242,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         TypePlan: TypePlan == "" ? "Plan Avanzado USD 10,000" : TypePlan,
         daily_transactions: data.daily_transactions,
         SucursalesAmount: data.SucursalesAmount,
+        tipoMarketplace: tipoMarketplace,
         imageUrl: imageUrl,
         usuarioid: valor.usuarioid,
         usuarioNombre: valor.empresaName,
@@ -466,6 +472,20 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
               <FiltroTipoPlan size='' ValorData={ValorData} valordefecto={String(prospeInfo?.typePlan)} />
 
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Typography>Tipo de Empresa (Marketplace)</Typography>
+              <CustomTextField
+                select
+                fullWidth
+                value={tipoMarketplace}
+                onChange={(e) => setTipoMarketplace(e.target.value)}
+              >
+                <MenuItem value="">Seleccionar...</MenuItem>
+                <MenuItem value="Ninguna">Ninguna</MenuItem>
+                <MenuItem value="Mall">Mall</MenuItem>
+                <MenuItem value="Holding">Holding</MenuItem>
+              </CustomTextField>
             </Grid>
             <Grid item xs={12} sm={4} md={4} lg={4}>
               <Typography>Cantidad de Sucursales</Typography>

@@ -11,13 +11,13 @@ import { Card, CardContent } from '@mui/material'
 
 import { useDispatch, useSelector } from 'react-redux'
 
-import { useSetAtom } from 'jotai'
+import { useAtom, useSetAtom } from 'jotai'
 import { negotiationsAtom } from '@/atoms/negotiationsAtom'
 
 // Type Imports
 import type { RootState } from '@/redux-store'
 
-import type { KanbanType , NegotiationType} from '@/types/apps/kanbanTypes'
+import type { KanbanType, NegotiationType } from '@/types/apps/kanbanTypes'
 
 // Slice Imports
 import { addColumn, updateColumns } from '@/redux-store/slices/kanban'
@@ -41,6 +41,7 @@ import KanbanCards from './KanbanCards'
 // api requests import
 import type { TaskType } from '../../../types/apps/kanbanTypes';
 import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
+import { sellerListAtom } from '@/atoms/sellerAtom'
 
 
 
@@ -59,6 +60,7 @@ const KanbanBoard = () => {
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
   const [globalSearchValue, setGlobalSearchValue] = useState<string | number | null>(null)
   const [whatsTheFormFor, setWhatsTheFormFor] = useState<string>("create")
+  const [, setSellerList] = useAtom(sellerListAtom)
 
   // Hooks
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
@@ -163,7 +165,7 @@ const KanbanBoard = () => {
   }, [selectedSellerId, selectedYear, globalSearchValue, negotiationList])
 
   useEffect(() => {
-  setNewKanbanData(negotiationListFiltered);
+    setNewKanbanData(negotiationListFiltered);
 
 
 
@@ -178,12 +180,12 @@ const KanbanBoard = () => {
 
   // useEffect(() => {
   //   GetNegotiationsList();
-  // },[selectedSellerId, selectedYear, globalSearchValue])
+  // },[selectedSellerId, selectedYear/*, globalSearchValue*/])
 
   const GetNegotiationsList = async () => {
     const params = {
       SellerId: selectedSellerId,
-      Year: selectedYear,
+      Year: selectedYear ?? new Date().getFullYear(),
     }
 
     await GetNegotiations(params).then((data: NegotiationType[]) => {
@@ -192,6 +194,19 @@ const KanbanBoard = () => {
 
       setNegotiationList(data);
       setNegotiations(data);
+
+      // Guardar relación dealId -> sellerId en atom y en localStorage para búsquedas en diálogos
+      const sellerMap = (data || [])
+        .map((item: any) => ({
+          dealId: Number(item.dealsId),
+          sellerId: Number(item.sellerId)
+        }))
+
+      setSellerList(sellerMap)
+
+      try {
+        localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
+      } catch { }
 
       fn_setColumns(data);
       fn_setNegotiationsToTasks(data);
@@ -367,17 +382,17 @@ const KanbanBoard = () => {
   }
 
   const openEditNegotiation = (isOpen: boolean) => {
-      setDrawerOpen(isOpen)
-      setWhatsTheFormFor("edit")
+    setDrawerOpen(isOpen)
+    setWhatsTheFormFor("edit")
   }
 
 
 
-const setKanbanToInitialState = () => {
+  const setKanbanToInitialState = () => {
     setColumns(kanbanStore.columns);
     setNegotiationsToTasks([]);
-    setKanbanData({ columns: [], tasks: [] })
-  }
+    setKanbanData({ columns: [], tasks: [] })
+  }
 
   return (
     <>
@@ -396,14 +411,14 @@ const setKanbanToInitialState = () => {
           <div className='flex items-start gap-6 overflow-x-auto w-full'>
             {/* Horizontal scroller wrapper */}
             {/* <div className='overflow-x-auto w-full'> */}
-              <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6 min-w-max'>
-                {columns.map(column => (
+            <div ref={boardRef as RefObject<HTMLDivElement>} className='flex gap-6 min-w-max'>
+              {columns.map(column => (
                 <SimpleKanbanList
                   key={column.id}
                   dispatch={dispatch}
                   column={column}
                   store={kanbanStore}
-                  setDrawerOpen={ openEditNegotiation }
+                  setDrawerOpen={openEditNegotiation}
                   columns={columns}
                   setColumns={setColumns}
                   currentTask={currentTask}

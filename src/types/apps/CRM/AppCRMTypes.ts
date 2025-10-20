@@ -29,6 +29,7 @@ export type AppCRMTypes = {
   sellerPhonenumber?: string
   empresaUserEmail?: string
   SellerId?: number
+  tipoMarketplace?: string
 
   lastStausUpdatedDate?: Date
   prospectCode?: string | undefined
@@ -171,6 +172,7 @@ export type ClientInformation = {
     AppInstagram: string | undefined,
     ProductType: string[] | undefined,
     ReservationType: string | undefined,
+    TipoEmpresaMarketplace: string | undefined,
 
 }
 
@@ -194,6 +196,7 @@ export type ReservationType = {
 export type ClientParams = {
     clientCode: string
     contactCode: string
+    TipoEmpresaMarketplace?: string
 }
 
 
@@ -230,6 +233,7 @@ export const initialFormData: AppCRMTypes = {
     internalCategory: 0,
     DaysSinceItsCreation: "",
     DaysSinceStatusChanged: "",
+    tipoMarketplace: ""
 }
 
 export const initialFormvalidationData: AppCRMValidationTypes = {
@@ -286,7 +290,8 @@ export const ClientInformationForm = atom<ClientInformation>({
     AppPrivacyPolices: '',
     AppInstagram: '',
     ProductType: [],
-    ReservationType: ''
+    ReservationType: '',
+    TipoEmpresaMarketplace: ''
 });
 
 
@@ -312,7 +317,8 @@ export const ValidationErrorsAtom = atomWithReset({
     AppPrivacyPolices: '',
     AppInstagram: '',
     ProductType: '',
-    ReservationType: ''
+    ReservationType: '',
+    TipoEmpresaMarketplace: ''
 })
 
 export const initialDataToEdit: AppCRMTypes | undefined = {

@@ -162,12 +162,14 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const [clientInformationForm, setclientInformationForm] = useAtom(ClientInformationForm)
   const [ProductsSelected, setProductsSelected] = useState<string[]>([]);
   const [ProductsSelectedId, setProductsSelectedId] = React.useState<string[]>([]);
+  const [tipoMarketplace, setTipoMarketplace] = useState<string>('');
   const [pais, setPais] = useState<Array<Pais>>([]);
   const [paisid, setPaisId] = useState(0)
   const [, setCiudad] = useState<Array<Ciudad>>([])
   const [Category, setCategory] = React.useState<AppCategory[]>([]);
   const [Products, setProducts] = React.useState<Product[]>([]);
   const [, setReservation] = React.useState<ReservationType[]>([]);
+  const [initialStatus, setInitialStatus] = useState(0)
 
   useEffect(() => {
     GetUserIDBySeller(valor.sellerId).then(id => setUserId(id))
@@ -185,6 +187,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   useEffect(() => {
     if (dataForForm.appStatus != null) {
       setStateSelected(dataForForm.appStatus)
+      setInitialStatus(dataForForm.appStatus)
     }
   }, [dataForForm.appStatus])
 
@@ -226,7 +229,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           AppPrivacyPolices: '',
           AppInstagram: '',
           ProductType: [],
-          ReservationType: '0'
+          ReservationType: '0',
+          TipoEmpresaMarketplace: '',
         })
       }
 
@@ -275,7 +279,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
-        ReservationType: RowDataToEdit?.reservationId?.toString() || ''
+        ReservationType: RowDataToEdit?.reservationId?.toString() || '',
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace|| ''
       })
 
       setProductsSelected(RowDataToEdit?.productsNames || [])
@@ -318,7 +323,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppDescription: RowDataToEdit?.appForm?.descripcionCompleta || '',
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
-        ReservationType: RowDataToEdit?.reservationId?.toString() || ''
+        ReservationType: RowDataToEdit?.reservationId?.toString() || '',
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || ''
       })
       setProductsSelected(RowDataToEdit?.productsNames || [])
     }
@@ -589,7 +595,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
           const clientParams: ClientParams = {
             clientCode: client.No,
-            contactCode: client.Primary_Contact_No
+            contactCode: client.Primary_Contact_No,
           }
 
           /*const NewNoticficationParams = {
@@ -714,7 +720,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
       whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
 
-        if (formData.appStatus == 1) {
+        if (formData.appStatus == 1 && initialStatus != 1) {
           CrearSolicitudInnovacionApp({
             appName: formData.appName,
             currentUserId: userId
@@ -966,6 +972,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         BusinessState: clientInformationForm.BusinessState,
         BusinessCountry: clientInformationForm.BusinessCountry,
         ReservationType: clientInformationForm.ReservationType,
+        TipoEmpresaMarketplace: clientInformationForm.TipoEmpresaMarketplace,
         clientCode: clientParams.clientCode,
         contactCode: clientParams.contactCode
 
@@ -1022,7 +1029,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     await CreateAppForm(params).then(async () => {
 
-      await PostNewApp(formData).then(async () => {
+      await PostNewApp({...formData, TipoMarketplace: tipoMarketplace}).then(async () => {
 
         Swal.fire({
           icon: 'success',
@@ -1463,6 +1470,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                   Category={Category}
                   onChangingAppName={onChangingAppName}
                   OnInstagramChange={OnInstagramChange}
+                  tipoMarketplace={tipoMarketplace}
+                  setTipoMarketplace={setTipoMarketplace}
                   whatIsThisFor={whatIsThisFor}
                   TraduccionPages={TraduccionPages}
                   params={params}

@@ -24,6 +24,7 @@ export type ValidationErrors = {
   AppInstagram: string;
   ProductType: string;
   ReservationType: string;
+  TipoEmpresaMarketplace: string;
 }
 
 // Type for validation result
@@ -64,7 +65,8 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     AppPrivacyPolices: '',
     AppInstagram: '',
     ProductType: '',
-    ReservationType: ''
+    ReservationType: '',
+    TipoEmpresaMarketplace: ''
   }
 
   if (!clientInformationForm.ClientType) {
@@ -219,7 +221,8 @@ export const validateFormApp = (clientInformationForm: ClientInformation): Valid
     AppPrivacyPolices: '',
     AppInstagram: '',
     ProductType: '',
-    ReservationType: ''
+    ReservationType: '',
+    TipoEmpresaMarketplace: ''
   }
 
   if (!clientInformationForm.AppCategory) {

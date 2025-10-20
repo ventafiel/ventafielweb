@@ -9,6 +9,8 @@ import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch';
 import Stack from '@mui/material/Stack';
+import CircularProgress from '@mui/material/CircularProgress';
+import Backdrop from '@mui/material/Backdrop';
 
 // import Checkbox from '@mui/material/Checkbox'
 // import ListItemText from '@mui/material/ListItemText'
@@ -66,12 +68,14 @@ type KanbanDrawerProps = {
   drawerOpen: boolean
   dispatch: AppDispatch
   setDrawerOpen: (value: boolean) => void
-  task: TaskType
+  task: TaskType | undefined
   currentNegotiation: NegotiationType | undefined
   columns: ColumnType[]
   setColumns: (value: ColumnType[]) => void
   NegotiantionCreated: () => void
   whatsFor: string
+  readOnly?: boolean
+  loading?: boolean
 }
 
 type FormData = InferInput<typeof schema>
@@ -85,10 +89,10 @@ const schema = object({
 
 const KanbanDrawer = (props: KanbanDrawerProps) => {
   // Props
-  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, currentNegotiation, NegotiantionCreated, whatsFor /*columns, setColumns*/ } = props
+  const { drawerOpen,/* dispatch,*/ setDrawerOpen, task, currentNegotiation, NegotiantionCreated, whatsFor, readOnly = false, loading = false /*columns, setColumns*/ } = props
 
   // States
-  const [date, setDate] = useState<Date | undefined>(task.dueDate)
+  const [date, setDate] = useState<Date | undefined>(task?.dueDate)
 
   // const [badgeText, setBadgeText] = useState(task.badgeText || [])
   // const [fileName, setFileName] = useState<string>('')
@@ -141,7 +145,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     formState: { errors }
   } = useForm<FormData>({
     defaultValues: {
-      description: task.description,
+      description: task?.description || '',
       quantity: currentNegotiation?.quantity || 0
     },
     resolver: valibotResolver(schema)
@@ -163,7 +167,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     // reset({ title: task.title })
 
     // setBadgeText(task.badgeText || [])
-    setDate(task.dueDate)
+    setDate(task?.dueDate)
 
     // setFileName('')
     // setComment('')
@@ -223,7 +227,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
         ;
 
     }
-    else if (whatsFor === "edit") {
+    else if (whatsFor === "edit" && task) {
       await UpdateNegotiation({
         Id: task.id,
         CurrencyID: currencySelected,
@@ -374,13 +378,18 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
     GetContactsForSelect(clientSelected);
   }, [clientSelected])
 
-  // To set the initial values according to the task
+  
   useEffect(() => {
-    // reset({ title: task.title })
+    if (task && currentNegotiation) {
+      reset({
+        description: task.description || '',
+        quantity: currentNegotiation.quantity || 0
+      })
 
-    // setBadgeText(task.badgeText || [])
-    setDate(task.dueDate)
-  }, [task, reset])
+      // setBadgeText(task.badgeText || [])
+      setDate(task.dueDate)
+    }
+  }, [task, currentNegotiation, reset])
 
   // const ValorData = (datos: number) => {
   //   setTypePlanFilter(datos);
@@ -454,31 +463,56 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   return (
-    <div>
-      <Drawer
-        open={drawerOpen}
-        anchor='right'
-        variant='temporary'
-        ModalProps={{ keepMounted: true }}
-        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
-        onClose={handleClose}
-      >
+    <Drawer
+      open={drawerOpen}
+      anchor='right'
+      variant='temporary'
+      ModalProps={{ keepMounted: true }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
+      onClose={handleClose}
+    >
+        {/* Loading Overlay */}
+        {loading && (
+          <Backdrop
+            sx={{
+              color: '#fff',
+              zIndex: (theme) => theme.zIndex.drawer + 2,
+              position: 'absolute',
+              backgroundColor: 'rgba(0, 0, 0, 0.7)'
+            }}
+            open={loading}
+          >
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+              <CircularProgress color="inherit" size={60} />
+              <Typography variant="h6">
+                {readOnly ? 'Cargando negociación...' : 'Preparando edición...'}
+              </Typography>
+            </Box>
+          </Backdrop>
+        )}
+
         <div className='flex justify-between items-center pli-6 plb-5 border-be'>
           {
             whatsFor === "create" &&
             <Typography variant='h5'>Crear Negociación</Typography>
           }
           {
-            whatsFor === "edit" &&
+            whatsFor === "edit" && !readOnly &&
             <Typography variant='h5'>Editar Negociación</Typography>
           }
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Typography>Prospectos</Typography>
-            <Switch checked={clientProspect} color="default" onChange={x => {
-              onSwitchChange(x.target.checked)
-            }} />
-            <Typography>Clientes</Typography>
-          </Stack>
+          {
+            readOnly &&
+            <Typography variant='h5'>Ver Negociación</Typography>
+          }
+          {!readOnly && (
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Typography>Prospectos</Typography>
+              <Switch checked={clientProspect} color="default" onChange={x => {
+                onSwitchChange(x.target.checked)
+              }} />
+              <Typography>Clientes</Typography>
+            </Stack>
+          )}
           <IconButton size='small' onClick={handleClose}>
             <i className='tabler-x text-2xl text-textPrimary' />
           </IconButton>
@@ -501,6 +535,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                           {...field}
                           error={Boolean(errors.description)}
                           helperText={errors.description?.message}
+                          disabled={readOnly}
                         />
                       )}
                     />
@@ -518,6 +553,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         onChange={x => {
                           OnPlanventafielSelected(x.target.value)
                         }}
+                        disabled={readOnly}
                       >
                         {/* Campo de búsqueda */}
 
@@ -544,6 +580,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                             {...field}
                             error={Boolean(errors.quantity)}
                             helperText={errors.quantity?.message}
+                            disabled={readOnly}
                           />
                         )}
                       />
@@ -571,6 +608,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         SelectProps={{
                           MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                         }}
+                        disabled={readOnly}
                       >
                         {/* Campo de búsqueda */}
                         <MenuItem>
@@ -621,6 +659,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         SelectProps={{
                           MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                         }}
+                        disabled={readOnly}
                       >
                         {/* Campo de búsqueda */}
                         <MenuItem>
@@ -670,6 +709,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       SelectProps={{
                         MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                       }}
+                      disabled={readOnly}
                     >
                       {/* Campo de búsqueda */}
                       <MenuItem>
@@ -708,6 +748,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       onChange={x => {
                         OnContractSelected(Number(x.target.value))
                       }}
+                      disabled={readOnly}
                     >
 
                       {
@@ -739,6 +780,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       SelectProps={{
                         MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                       }}
+                      disabled={readOnly}
                     >
                       {/* Campo de búsqueda */}
                       <MenuItem>
@@ -873,6 +915,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       placeholderText='Click to select a date'
                       dateFormat={'d MMMM, yyyy'}
                       customInput={<CustomTextField label='Due Date' fullWidth />}
+                      disabled={readOnly}
                     />
                   </Grid>
                   <br />
@@ -894,6 +937,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       SelectProps={{
                         MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
                       }}
+                      disabled={readOnly}
                     >
                       {/* Campo de búsqueda */}
                       <MenuItem>
@@ -931,26 +975,27 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
             </Box>
 
             <br />
-            <div className='flex gap-4'>
+            {!readOnly && (
+              <div className='flex gap-4'>
 
 
-              <Button variant='tonal' color='secondary' type='button' onClick={handleClose}>
-                Cancelar
-              </Button>
+                <Button variant='tonal' color='secondary' type='button' onClick={handleClose}>
+                  Cancelar
+                </Button>
 
-              <Button variant='contained' color='primary' type='submit'>
-                Guardar
-              </Button>
+                <Button variant='contained' color='primary' type='submit'>
+                  Guardar
+                </Button>
 
-              {/*
-              <Button variant='tonal' color='error' type='reset' onClick={handleReset}>
-                Eliminar
-              </Button> */}
-            </div>
+                {/*
+                <Button variant='tonal' color='error' type='reset' onClick={handleReset}>
+                  Eliminar
+                </Button> */}
+              </div>
+            )}
           </form>
         </div>
-      </Drawer>
-    </div>
+    </Drawer>
   )
 }
 

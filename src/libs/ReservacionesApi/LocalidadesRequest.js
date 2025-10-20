@@ -28,15 +28,6 @@ export const GetLocalida = async params => {
 
 export const CreateLocalidad = async params => {
   try {
-    console.log(
-      JSON.stringify({
-        id: params.Id,
-        empresaId: params.empresaId,
-        nombre: params.nombre,
-        price: params.price,
-        imG_url: params.imG_url || null
-      })
-    )
     await fetch(`${ReservacionesApi}/Localidades/CreateLocalidad`, {
       method: 'POST',
       headers: {
@@ -46,7 +37,7 @@ export const CreateLocalidad = async params => {
         empresaId: params.empresaId,
         nombre: params.nombre,
         price: params.price,
-        imG_url: params.imG_url || null,
+        imG_url: params.image,
         isEnable: true,
         Enable_Precio: false
       })
@@ -69,7 +60,7 @@ export const UpdateLocalidad = async params => {
         empresaId: params.empresaId,
         nombre: params.nombre,
         price: params.price,
-        imG_url: params.imG_url || null,
+        imG_url: params.image,
         usuarioid: params.usuarioid
       })
     })

@@ -12,6 +12,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
+import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -49,7 +50,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { TarjetaInfo } from '@/types/apps/LineaDeCredito/Cliente/Tarjeta'
-import { CancelarTarjeta, ReporteTarjetas } from '@/libs/CreditcLine/Cliente/Tarjeta'
+import { CancelarTarjeta, ReporteTarjetas, GetGrupos, GetSubgrupos, GetClienteEmpresaByUsuario } from '@/libs/CreditcLine/Cliente/Tarjeta'
 import DialogTarjeta from './DialogTarjeta'
 import DialogAppBalance from './DialogAppBalance'
 import DialogAuditoriaEstado from './DialogAuditoriaEstado'
@@ -101,8 +102,16 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
 
     const [search, setSearch] = useState('')
     const [total, setTotal] = useState(0)
-    const [estado, setEstado] = useState('T')
     const [, setMisTarjetas] = useAtom(misTarjetasNavigation)
+
+    // Estados para los nuevos selects
+    const [status, setStatus] = useState('0')
+    const [grupos, setGrupos] = useState<{ areaid: number, nombre: string }[]>([])
+    const [subgrupos, setSubgrupos] = useState<{ subareaid: number, nombre: string }[]>([])
+    const [empresas, setEmpresas] = useState<{ empresaid: number, nombre: string }[]>([])
+    const [selectedGrupo, setSelectedGrupo] = useState('')
+    const [selectedSubgrupo, setSelectedSubgrupo] = useState('')
+    const [selectedEmpresa, setSelectedEmpresa] = useState('')
 
     const [tarjetaId, setTarjetaId] = useState<string>('')
 
@@ -110,6 +119,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const [showCreateRecargaAutomatica, setShowCreateRecargaAutomatica] = useState(false)
     const [showAppBalance, setShowAppBalance] = useState(false)
     const [showAuditoriaEstado, setShowAuditoriaEstado] = useState(false)
+
+    const [balance, setBalance] = useState<number | null>(3);
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -121,23 +132,33 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
         }
     }, 5000)
 
+    useEffect(() => {
+        loadEmpresas();
+    }, [])
 
+    useEffect(() => {
+        getData();
+    }, [selectedEmpresa])
 
     const getData = async () => {
         try {
             setIsLoading(true);
 
+            // Ensure we have a valid empresa ID
+            const empresaIdToUse = selectedEmpresa || String(valor.empresaId) || '';
+
             const res = await ReporteTarjetas({
                 pageNumber: page,
                 pageSize: rows,
                 body: {
-                    "empresaid": valor.empresaId,
+                    "usuarioid": valor.usuarioid,
+                    "empresaid": empresaIdToUse,
                     "clienteid": valor.clienteId,
-                    "grupoid": null,
-                    "subgrupoid": null,
-                    "status": (estado == 'T') ? null : estado,
+                    "grupoid": selectedGrupo || null,
+                    "subgrupoid": selectedSubgrupo || null,
+                    "status": (status == '0') ? null : status,
                     "busqueda": search,
-                    "balance": null
+                    "balance": (balance === 3) ? null : balance
                 }
             })
 
@@ -149,6 +170,79 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
         } catch (error) {
             setData([]);
             setIsLoading(false);
+        }
+    }
+
+    const loadGrupos = async () => {
+        try {
+            const res = await GetGrupos(valor.clienteId);
+
+            setGrupos(res || []);
+        } catch (error) {
+            console.error('Error loading grupos:', error);
+            setGrupos([]);
+        }
+    }
+
+    const loadSubgrupos = async (areaid: string) => {
+        if (!areaid) {
+            setSubgrupos([]);
+
+            return;
+        }
+
+        try {
+            const res = await GetSubgrupos({
+                clienteid: valor.clienteId,
+                areaid: areaid
+            });
+
+            setSubgrupos(res || []);
+        } catch (error) {
+            console.error('Error loading subgrupos:', error);
+            setSubgrupos([]);
+        }
+    }
+
+    const loadEmpresas = async () => {
+        try {
+            const res = await GetClienteEmpresaByUsuario({
+                clienteid: valor.clienteId,
+                usuarioid: valor.usuarioid
+            });
+
+            setEmpresas(res || []);
+
+            // Set the first empresa as default if no empresa is selected
+            if (res && res.length > 0 && !selectedEmpresa) {
+                const firstEmpresa = String(res[0]?.empresaid);
+
+                setSelectedEmpresa(firstEmpresa);
+                setMisTarjetas((prev) => ({
+                    ...prev,
+                    empresaid: Number(res[0]?.empresaid)
+                }))
+            }
+        } catch (error) {
+            console.error('Error loading empresas:', error);
+            setEmpresas([]);
+        }
+    }
+
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setStatus(event.target.value);
+    }
+
+    const handleGrupoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const grupoId = event.target.value;
+
+        setSelectedGrupo(grupoId);
+        setSelectedSubgrupo('');
+
+        if (grupoId) {
+            loadSubgrupos(grupoId);
+        } else {
+            setSubgrupos([]);
         }
     }
 
@@ -203,10 +297,16 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
         getData();
     }, [rows, page])
 
-
     useEffect(() => {
+        loadGrupos();
+        loadEmpresas();
         getData();
     }, [])
+
+    // Llamar getData cuando cambien los filtros
+    useEffect(() => {
+        getData();
+    }, [status, selectedGrupo, selectedSubgrupo, selectedEmpresa, balance])
 
 
     const [globalFilter, setGlobalFilter] = useState('')
@@ -358,13 +458,13 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     </div>
                 )
             }),
-            columnHelper.accessor('tarjetahabienteid', {
+            columnHelper.accessor('tarjetaHabiente', {
                 header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.tarjetahabiente).toUpperCase(),
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.tarjetahabienteid}
+                                {row.original.tarjetaHabiente}
                             </Typography>
                         </div>
                     </div>
@@ -612,7 +712,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                         </Alert>
                     </div>
                 )}
-                <DialogTarjeta tarjetaId={String(tarjetaId)} open={showCreateRecargaAutomatica} onClose={hideCreateRecargaAutomatica} isDisminuir={isDisminuir} />
+                <DialogTarjeta tarjetaId={String(tarjetaId)} open={showCreateRecargaAutomatica} onClose={hideCreateRecargaAutomatica} isDisminuir={isDisminuir} empresaid={Number(selectedEmpresa)} />
                 <DialogAppBalance tarjetaId={String(tarjetaId)} open={showAppBalance} onClose={hideAppBalance} />
                 <DialogAuditoriaEstado open={showAuditoriaEstado} onClose={hideAuditoriaEstado} tarjetaId={String(tarjetaId)} />
                 <Card className='mt-5'>
@@ -621,53 +721,149 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                             {TraduccionPages(useParams())!.CreditLine.Cliente.Tarjetas.title}
                         </Typography>
                     </CardContent>
-                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                        <div className='flex items-center justify-between gap-4'>
-                            <div className='flex items-center gap-2'>
-                                <Typography className='hidden sm:block'>Show</Typography>
+                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
+                        <Grid container spacing={2}>
+
+                            <Grid item xs={12} sm={6} md={3}>
                                 <CustomTextField
                                     select
-                                    value={table.getState().pagination.pageSize}
-                                    onChange={(e) => {
-                                        table.setPageSize(Number(e.target.value))
-                                        setPage(1)
-                                        setRows(Number(e.target.value))
-                                    }}
-                                    className='is-[70px]'
+                                    fullWidth
+                                    value={status}
+                                    onChange={handleChange}
+                                    label="Estado"
                                 >
-                                    <MenuItem value='10'>10</MenuItem>
-                                    <MenuItem value='25'>25</MenuItem>
-                                    <MenuItem value='50'>50</MenuItem>
+                                    <MenuItem value="0">Todas</MenuItem>
+                                    <MenuItem value="ACT">Activas</MenuItem>
+                                    <MenuItem value="VEN">Vencidas</MenuItem>
+                                    <MenuItem value="INA">Inactivas</MenuItem>
+                                    <MenuItem value="PEN">Pendientes</MenuItem>
+                                    <MenuItem value="CAN">Canceladas</MenuItem>
                                 </CustomTextField>
+                            </Grid>
 
-                            </div>
-                        </div>
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={balance}
+                                    onChange={(e) => setBalance(Number(e.target.value))}
+                                    label="Balance"
+                                >
+                                    <MenuItem value={3}>Todas</MenuItem>
+                                    <MenuItem value={1}> {`> 0`}</MenuItem>
+                                    <MenuItem value={0}>{`= 0`}</MenuItem>
 
-                        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                                </CustomTextField>
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={selectedGrupo}
+                                    onChange={(e) => handleGrupoChange(e as any)}
+                                    label="Grupo"
+                                >
+                                    <MenuItem value=''>Todos los Grupos</MenuItem>
+                                    {grupos.map((grupo) => (
+                                        <MenuItem key={grupo.areaid} value={grupo.areaid.toString()}>
+                                            {grupo.nombre}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={selectedSubgrupo}
+                                    onChange={(e) => setSelectedSubgrupo(e.target.value)}
+                                    disabled={!selectedGrupo}
+                                    label="Subgrupo"
+                                >
+                                    <MenuItem value=''>Todos los Subgrupos</MenuItem>
+                                    {subgrupos.map((subgrupo) => (
+                                        <MenuItem key={subgrupo.subareaid} value={subgrupo.subareaid.toString()}>
+                                            {subgrupo.nombre}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={selectedEmpresa}
+                                    onChange={(e) => {
+                                        setSelectedEmpresa(e.target.value)
+                                        setMisTarjetas((prev) => ({
+                                            ...prev,
+                                            empresaid: Number(e.target.value)
+                                        }))
+                                    }
+                                    }
+                                    label="Empresa"
+                                >
+                                    <MenuItem value=''>Todas las Empresas</MenuItem>
+                                    {empresas.map((empresa) => (
+                                        <MenuItem key={empresa.empresaid} value={empresa.empresaid.toString()}>
+                                            {empresa.nombre}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    fullWidth
+                                    label={TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}
+                                    placeholder={TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={3}>
+                                <Button variant='contained' color='inherit' fullWidth onClick={() => { getData() }}>
+                                    {TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}
+                                </Button>
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={3}>
+                                <Buttonexport data={{ ...data }} />
+                            </Grid>
+
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={3}>
+                            <Button variant='contained' fullWidth onClick={() => { }}>
+                                {TraduccionPages(useParams())!.CreditLine.Cliente.Tarjetas.opciones.solicitarNuevaTarjeta}
+                            </Button>
+                        </Grid>
+
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <Typography className='hidden sm:block'>Show</Typography>
                             <CustomTextField
                                 select
-                                className='w-[150px]'
-                                value={estado}
+                                value={table.getState().pagination.pageSize}
                                 onChange={(e) => {
-                                    setEstado(e.target.value)
-                                }}
+                                    table.setPageSize(Number(e.target.value))
+                                    setRows(Number(e.target.value))
+                                }
+                                }
+                                className='is-[70px]'
                             >
-                                <MenuItem value='T'>Todos</MenuItem>
-                                <MenuItem value='ACT'>Activo</MenuItem>
-                                <MenuItem value='INA'>Inactivo</MenuItem>
+                                <MenuItem value='10'>10</MenuItem>
+                                <MenuItem value='25'>25</MenuItem>
+                                <MenuItem value='50'>50</MenuItem>
                             </CustomTextField>
-                            <CustomTextField
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className='w-[250px]'
-                                placeholder={TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}
-                            />
 
-                            <Button variant='contained' color='inherit' onClick={() => { getData() }}>{TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}</Button>
-                            <Buttonexport data={{ ...data }} />
-                            <Button variant='contained' onClick={() => { }}>{TraduccionPages(useParams())!.CreditLine.Cliente.Tarjetas.opciones.solicitarNuevaTarjeta}</Button>
-                        </div>
+                        </Grid>
                     </CardContent>
+
+
                     <div className='overflow-x-auto'>
                         <table className={tableStyles.table}>
                             <thead>

@@ -4,6 +4,7 @@ export type ProspectosTableTypes = {
   name?: string
   phoneNumber?: string
   fullName?: string
+  tipoMarketplace?: string
   email?: string
   contactAddress?: string
   city?: string
@@ -78,4 +79,5 @@ export type ProspectosTableTypes = {
   supervisorFoto?: string
   appStatus?: number
   dealsCount?: number
+  totalPages?: number
 }

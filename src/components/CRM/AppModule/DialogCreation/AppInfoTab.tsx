@@ -2,14 +2,17 @@ import React from 'react';
 import { Grid, MenuItem } from '@mui/material';
 import CustomTextField from '@core/components/mui/TextField';
 import type { ClientInformation, AppCategory } from '@/types/apps/CRM/AppCRMTypes';
+import type { SetStateAction } from 'jotai';
 
 interface AppInfoTabProps {
   clientInformationForm: ClientInformation;
-  setclientInformationForm: (value: (prevForm: ClientInformation) => ClientInformation) => void;
+  setclientInformationForm: (update: SetStateAction<ClientInformation>) => void;
   validationErros: Record<string, string>;
   Category: AppCategory[];
   onChangingAppName: (value: string) => void;
   OnInstagramChange: (value: string) => void;
+  tipoMarketplace: string;
+  setTipoMarketplace: (value: string) => void;
   whatIsThisFor: number;
   TraduccionPages: (params: any) => any;
   params: any;
@@ -22,6 +25,9 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
   Category,
   onChangingAppName,
   OnInstagramChange,
+
+  // tipoMarketplace,  //TODO: guardado para usar en marketplace
+  // setTipoMarketplace,
   whatIsThisFor,
   TraduccionPages,
   params
@@ -116,6 +122,20 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             }))}
           />
         </Grid>
+
+        {/* <Grid item xs={3}>
+          <CustomTextField
+            select
+            fullWidth
+            label="Tipo Marketplace"
+            value={tipoMarketplace}
+            onChange={(e) => setTipoMarketplace(e.target.value)}
+          >
+            <MenuItem value="">Seleccionar...</MenuItem>
+            <MenuItem value="Mall">Mall</MenuItem>
+            <MenuItem value="Holding">Holding</MenuItem>
+          </CustomTextField>
+        </Grid> */}
 
         <Grid item xs={6}>
           <CustomTextField

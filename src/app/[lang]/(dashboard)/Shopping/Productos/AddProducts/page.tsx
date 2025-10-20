@@ -290,7 +290,7 @@ function AddProductos() {
           };
 
           const response = await GetSucursales(params);
-          
+
           if (Array.isArray(response) && response.length > 0) {
             setSucursales(response);
             setStockSucursal(new Array(response.length).fill(0));
@@ -303,7 +303,7 @@ function AddProductos() {
           setStockSucursal([0]);
         }
       };
-      
+
       loadSucursales();
     }
   }, [openStockDialog, valor.rnc]);
@@ -352,7 +352,7 @@ function AddProductos() {
             onClick={() => {
               setSelectedVariant(params.row)
 
-              const initialStock = sucursales.length > 0 
+              const initialStock = sucursales.length > 0
                 ? new Array(sucursales.length).fill(0)
                 : [params.row.quantity || 0];
 
@@ -493,7 +493,7 @@ function AddProductos() {
       }
 
 
-      const sucursalesConStock: Array<{empresaid: number, cantidad: number, nombre: string}> = [];
+      const sucursalesConStock: Array<{ empresaid: number, cantidad: number, nombre: string }> = [];
 
       if (Number(VariantCategory) === 1) {
         value.productConfg.forEach(variant => {
@@ -502,7 +502,7 @@ function AddProductos() {
               if (sucursalStock.cantidad > 0) {
 
                 const existingSucursal = sucursalesConStock.find(s => s.empresaid === sucursalStock.empresaid);
-                
+
                 if (existingSucursal) {
 
                   existingSucursal.cantidad += sucursalStock.cantidad;
@@ -527,7 +527,7 @@ function AddProductos() {
             variant.sucursalesStock.forEach((sucursalStock) => {
               if (sucursalStock.cantidad > 0) {
                 const existingSucursal = sucursalesConStock.find(s => s.empresaid === sucursalStock.empresaid);
-                
+
                 if (existingSucursal) {
                   existingSucursal.cantidad += sucursalStock.cantidad;
                 } else {
@@ -559,17 +559,17 @@ function AddProductos() {
         try {
           const newParams: ProductosTypes2 = {
             ...params,
-            empresaid: sucursal.empresaid, 
+            empresaid: sucursal.empresaid,
             nombre: value.nombre,
             descripcion: descripcionTexto,
             categoryId: value.categoryId,
             stock: value.stock,
             sku: value.sku,
             precio: value.precio,
-            quantity: sucursal.cantidad, 
+            quantity: sucursal.cantidad,
             estadoId: value.estadoId,
             code: value.code || '1',
-            itbis: value.itbis,
+            itbis: value.itbis || 0,
             variantCategory: Number(VariantCategory),
             productConfg: value.productConfg,
             productConfgFood: value.productConfgFood,
@@ -577,23 +577,23 @@ function AddProductos() {
             imagenUrl: uploadedInfos[0]?.imageUrl || '',
             productImages: uploadedInfos.map(img => ({
               ...img,
-              empresaid: sucursal.empresaid 
+              empresaid: sucursal.empresaid
             })),
           };
 
 
           const res = await InsertProducts(newParams);
-          
+
           if (res) {
             sucessCount++;
 
           } else {
             errorCount++;
-            
+
           }
         } catch (error) {
           errorCount++;
-        
+
         }
       }
 
@@ -871,7 +871,6 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
-                      required
                       className='is-[260px]'
                       placeholder='0123-4567'
                       label='ITBIS'
@@ -1254,9 +1253,9 @@ function AddProductos() {
                   Variante:
                 </Typography>
                 <Typography component="span" sx={{ fontWeight: 700, color: theme.palette.text.primary, fontSize: 16, ml: 1 }}>
-                  {('size' in selectedVariant && 'color' in selectedVariant) 
+                  {('size' in selectedVariant && 'color' in selectedVariant)
                     ? `${selectedVariant.size} / ${selectedVariant.color}`
-                    : ('productOption' in selectedVariant) 
+                    : ('productOption' in selectedVariant)
                       ? selectedVariant.productOption
                       : 'Variante'
                   }
@@ -1294,7 +1293,7 @@ function AddProductos() {
                 if (selectedVariant) {
                   const total = stockSucursal.reduce((a, b) => a + b, 0);
 
-                  
+
                   const sucursalesConStock: SucursalStock[] = sucursales
                     .map((sucursal, idx) => ({
                       empresaid: sucursal.empresaid,
@@ -1308,11 +1307,11 @@ function AddProductos() {
 
                     const updated = value.productConfg.map(v =>
                       v.config_id === selectedVariant.config_id
-                        ? { 
-                            ...v, 
-                            quantity: total,
-                            sucursalesStock: sucursalesConStock
-                          }
+                        ? {
+                          ...v,
+                          quantity: total,
+                          sucursalesStock: sucursalesConStock
+                        }
                         : v
                     );
 
@@ -1321,11 +1320,11 @@ function AddProductos() {
                     // Variantes de comida
                     const updated = value.productConfgFood.map(v =>
                       v.config_id === selectedVariant.config_id
-                        ? { 
-                            ...v, 
-                            quantity: total,
-                            sucursalesStock: sucursalesConStock
-                          }
+                        ? {
+                          ...v,
+                          quantity: total,
+                          sucursalesStock: sucursalesConStock
+                        }
                         : v
                     );
 

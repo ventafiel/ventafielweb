@@ -31,6 +31,7 @@ import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
 import CustomSelectSellers from '../CustomSelectSellers'
 import { makeStyles } from '@mui/styles'
+import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 
 type PropCreate = {
   open: boolean
@@ -70,6 +71,18 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
 
   const classes = useStyles()
 
+  const getUserId = async (): Promise<number> => {
+    try {
+      const resp = await GetUserIDBySeller(dataProp?.sellerId);
+
+
+      return Number(resp);
+    } catch (error) {
+      console.error('Error fetching user ID:', error);
+
+      return 0;
+    }
+  }
 
   useEffect(() => {
     setPaisId(Number(dataProp?.paisid))
@@ -77,12 +90,14 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
   }, [dataProp])
 
   useEffect(() => {
-    if (open == true) {
-      GetEmpleadoByID(dataProp?.empleadoid).then(response => {
-        setEditData(response)
+    if (open == true && dataProp?.sellerId != 0) {
+      getUserId().then((e) => {
+        GetEmpleadoByID(e).then(response => {
+          setEditData(response)
+        })
       })
     }
-  }, [open])
+  }, [open, dataProp?.sellerId])
 
   useEffect(() => {
     if (open == true) {
