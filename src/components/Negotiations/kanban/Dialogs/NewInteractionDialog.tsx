@@ -137,9 +137,11 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                 UserID: 0,
                 CustomerServiceExec_: currentNegotiation.customerServiceExecContact,
                 SalesPersonCode: currentNegotiation.sellerId.toString(),
-                CompanyId: 'TB'
+                CompanyId: 'TB',
+                DealId: currentNegotiation.dealsId
             }
 
+            // await fetch('http://localhost:44308/api/interactions', {
             await fetch('https://apicloud.magycorp.com:48028/api/interactions', {
                 method: 'POST',
                 headers: {

@@ -176,10 +176,6 @@ const TaskCard = (props: TaskCardProps) => {
                 <i className='tabler-edit text-[22px] me-2' />
                 Editar Negociación
               </MenuItem>
-              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>
-                <i className='tabler-phone text-[22px] me-2' />
-                Nueva Iteraccion de llamada
-              </MenuItem>
               <MenuItem onClick={() => { setOpenCita(true); setTypeAgendarCita(1); }}>
                 <i className='tabler-calendar-event text-[22px] me-2' />
                 Agendar cita
@@ -191,6 +187,10 @@ const TaskCard = (props: TaskCardProps) => {
               <MenuItem onClick={() => { setHandleNewInteraction(true); setType('VISITA'); }}>
                 <i className='tabler-user-check text-[22px] me-2' />
                 Nueva Iteraccion de visita
+              </MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>
+                <i className='tabler-phone text-[22px] me-2' />
+                Nueva Iteraccion de llamada
               </MenuItem>
               <MenuItem onClick={() => { setHandleNewTask(true) }}>
                 <i className='tabler-checkbox text-[22px] me-2' />
