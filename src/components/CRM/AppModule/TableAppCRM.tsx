@@ -82,6 +82,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar';
 import { type AppCRMTypes, type AppCRMDetailTypes, initialDataToEdit } from '../../../types/apps/CRM/AppCRMTypes';
 import NewAppDialog from './DialogCreation/AppDialogCreation';
 import AppStoresInfoDialog from './StoresInfo/AppStoresInfo';
+import UploadPhotoDialog from './DialogCreation/UploadPhotoDialog';
 import YearSelector from '@/components/Years, Moths & Days selectors/YearSelector';
 import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelector'
 import AppStatusGrid from './AppStatusGrid';
@@ -207,6 +208,8 @@ const TableAppCRM = () => {
   const [CreatorId, setCreatorId] = useState<number>(0)
   const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
   const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
+  const [openUploadPhotoDialog, setOpenUploadPhotoDialog] = useState<boolean>(false)
+  const [selectedAppForPhoto, setSelectedAppForPhoto] = useState<{ id: number | undefined; name: string | undefined }>({ id: undefined, name: undefined })
 
   const [appFromCRM, setAppFromCRM] = useAtom(AppFromCRM)
 
@@ -481,6 +484,20 @@ const TableAppCRM = () => {
                       handleClicOpenAppCreationDialog(3, row.original);
                     }
                   }
+                },
+                {
+                  text: 'Subir Foto',
+                  icon: 'tabler-photo-up text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      setSelectedAppForPhoto({
+                        id: row.original.id,
+                        name: row.original.appName
+                      });
+                      setOpenUploadPhotoDialog(true);
+                    }
+                  }
                 }
 
 
@@ -498,7 +515,13 @@ const TableAppCRM = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div>
-              {getAvatar({ avatar: 'person' })}
+              {row.original.photoApp ? (
+                <CustomAvatar src={row.original.photoApp} size={34} />
+              ) : (
+                <CustomAvatar size={34}>
+                  <i className='tabler-photo' />
+                </CustomAvatar>
+              )}
             </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -1238,6 +1261,21 @@ const TableAppCRM = () => {
 
 
       <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
+      
+      <UploadPhotoDialog
+        open={openUploadPhotoDialog}
+        onClose={() => setOpenUploadPhotoDialog(false)}
+        appId={selectedAppForPhoto.id}
+        appName={selectedAppForPhoto.name}
+        onSuccess={() => {
+          setOpenUploadPhotoDialog(false);
+          
+          // Recargar la lista de apps
+          const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
+          
+          CallGetAppsList(AppStatus, MonthAndYear);
+        }}
+      />
     </div>
   );
 }
