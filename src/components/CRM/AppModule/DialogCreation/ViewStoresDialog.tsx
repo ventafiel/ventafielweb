@@ -33,6 +33,7 @@ type Tienda = {
   empresaid?: number
   nombre?: string
   photoNegocio?: string
+  photoApp?: string
   clientName?: string
   appName?: string
   empresaUserEmail?: string
@@ -313,12 +314,12 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                   <div className="w-64 self-stretch pl-5 pr-4 py-1 flex items-center gap-4">
                     <img 
                       className="w-8 h-8 rounded-md object-cover" 
-                      src={tienda.photoNegocio ? tienda.photoNegocio : 'N'} 
-                      alt={tienda.nombre || 'Store'}
+                      src={tienda.photoApp ? tienda.photoApp : 'N'} 
+                      alt={'S'}
                     />
                     <div className="inline-flex flex-col">
                       <div className="text-base font-medium leading-snug">
-                        {tienda.nombre || tienda.appName || 'Sin nombre'}
+                        {tienda.appName || 'Sin nombre'}
                       </div>
                     </div>
                   </div>

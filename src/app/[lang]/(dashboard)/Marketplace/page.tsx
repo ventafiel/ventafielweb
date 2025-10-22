@@ -17,7 +17,7 @@ import Box from '@mui/material/Box'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 // API Imports
-import { GetEmpresasTiendaByMarketplace } from '@/libs/CRMApi/AppsRequests'
+import { GetEmpresasTiendaByMarketplace, ToggleEmpresaTiendaStatus } from '@/libs/CRMApi/AppsRequests'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -114,6 +114,8 @@ const DebouncedInput = ({
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+const valuesString = localStorage.getItem('Values')
+
 export const MarketplacePage = () => {
   // States
   const [data, setData] = useState<TiendaType[]>([])
@@ -159,33 +161,50 @@ export const MarketplacePage = () => {
       {
         id: 'action',
         header: 'ACTION',
-        cell: () => (
+        cell: ({row}) => (
           <OptionMenu
             iconButtonProps={{ size: 'medium' }}
             iconClassName='text-textSecondary'
             options={[
               {
-                text: 'Editar',
-                icon: 'tabler-edit text-[22px]',
+                text: row.original.activo ? 'Desactivar' : 'Activar',
+                icon: row.original.activo ? 'tabler-toggle-right text-[22px]' : 'tabler-toggle-left text-[22px]',
                 menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
-                }
-              },
-              {
-                text: 'Eliminar',
-                icon: 'tabler-trash text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
-                }
-              }
-            ]}
-          />
-        ),
-        enableSorting: false
-      },
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: async () => {
+                    try {
+                      await ToggleEmpresaTiendaStatus({ 
+                        id: row.original.id, 
+                        activo: !row.original.activo 
+                      })
+                      
+
+                                  
+                      if (valuesString) {
+                        const valores = JSON.parse(valuesString)
+                        const empresaid = valores.empresaId
+                        
+                        empresaid ? (async () => {
+                        const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
+
+                        setData(response || [])
+                        })() : null
+                      }
+                      } catch (error) {
+                        console.error('Error toggling status:', error)
+                      }
+                      }
+                    }
+                    },
+
+                  ]}
+                  />
+                ),
+                enableSorting: false
+                },
       columnHelper.accessor('nombre', {
-        header: 'TÍTULO',
-        cell: ({ row }) => (
+      header: 'TÍTULO',
+      cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <Avatar 
               src={row.original.photoNegocio || row.original.logo} 

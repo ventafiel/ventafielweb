@@ -98,10 +98,25 @@ const SeleccionarEmpresasTab = ({
                   sx={{ 
                     width: 34, 
                     height: 34,
-                    bgcolor: getAvatarColor(empresa.appName || 'E')
+                    bgcolor: empresa.photoApp ? 'transparent' : getAvatarColor(empresa.appName || ''),
+                    border: '1px solid',
+                    borderColor: 'divider'
                   }}
                 >
-                  {empresa.appName?.charAt(0).toUpperCase() || 'E'}
+                  {empresa.photoApp ? (
+                    <img 
+                      src={empresa.photoApp} 
+                      alt={empresa.appName || 'Empresa'} 
+                      style={{ 
+                        width: '100%', 
+                        height: '100%', 
+                        objectFit: 'cover',
+                        borderRadius: 'inherit'
+                      }} 
+                    />
+                  ) : (
+                    empresa.appName?.charAt(0)?.toUpperCase() || <i className='tabler-building' />
+                  )}
                 </Avatar>
                 <div className="inline-flex flex-col">
                   <div className="text-base font-medium leading-snug">

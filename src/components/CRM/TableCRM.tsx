@@ -477,6 +477,25 @@ const TableCRM = () => {
                   }
                 },
                 {
+                  text: (row.original.appStatus == null) ? 'Crear Marketplace' : 'Ir a Marketplace',
+                  icon: `tabler-building-store text-[22px]`,
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      if (row.original.appStatus == null) {
+                        handleClickOpenAppCreationDialog(row.original);
+                      } else {
+                        setAppFromCRM({
+                          fromCRM: true,
+                          search: String(row.original.appName)
+                        })
+                        router.push('/AppModule')
+                      }
+
+                    }
+                  }
+                },
+                {
                   text: 'Generar Link de Venta',
                   icon: 'tabler-external-link text-[22px]',
                   menuItemProps: {
@@ -486,6 +505,7 @@ const TableCRM = () => {
                     }
                   }
                 },
+
                 ...(
                   userInfo.correo == "abalaguer@tennosbusiness.com" ? [
                     {
