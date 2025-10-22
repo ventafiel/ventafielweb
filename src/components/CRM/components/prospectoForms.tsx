@@ -10,9 +10,11 @@ import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
 import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import type { FormDataType } from '@/types/apps/CRM/ProspectFormTypes'
-import CustomSelectSellers from '../CustomSelectSellers'
+
+// import CustomSelectSellers from '../CustomSelectSellers'
 import { useAtom } from 'jotai'
 import { prospectoHasError } from './atom'
+import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
 //import type { ProspectosTableTypes } from '../../../types/apps/CRM/ProspectosTableTypes';
 //import { FormDataType } from '../../../types/apps/CRM/ClientesTableTypes';
@@ -532,9 +534,10 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
               valor.sellerId === '4' && (
                 <><Grid item xs={12} sm={4} md={4} lg={4}>
                   <Typography>Vendedor Asignado</Typography>
-                  <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
+                  <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} />
+                  {/* <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
                     sellerIprop={SupV}
-                  />
+                  /> */}
                 </Grid>
                 </>
               )
