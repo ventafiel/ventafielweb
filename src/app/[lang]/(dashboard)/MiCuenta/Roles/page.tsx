@@ -1,5 +1,4 @@
-
-import RolesList from '@/components/MiCuenta/Cliente/Roles/RolesList'
+import RolesList from '@/components/LoyaltyComponents/MiEmpresa/RolesList'
 import React from 'react'
 
 const page = () => {

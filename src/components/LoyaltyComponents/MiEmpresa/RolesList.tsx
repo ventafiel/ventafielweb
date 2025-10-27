@@ -2,14 +2,15 @@
 import { Grid } from '@mui/material'
 import TableRolessPlataforma from './TableRoles'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetRolesList } from '@/libs/MiEmpresaApi/UserList'
+import { GetRolesByCliente, GetRolesList } from '@/libs/MiEmpresaApi/UserList'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 
 export default function RolesList() {
   const Values = JSON.parse(localStorage.getItem('Values')!)
+  const { tipoUsuariO } = JSON.parse(localStorage.getItem('Values')!)
 
-  const DataRequest = UseFidelizacionHook(GetRolesList, Values.empresaId)
+  const DataRequest = (tipoUsuariO == 'c') ? UseFidelizacionHook(GetRolesByCliente, Values.clienteId) : UseFidelizacionHook(GetRolesList, Values.empresaId)
 
   const [Data, SetData] = useState([DataRequest])
 
@@ -19,10 +20,9 @@ export default function RolesList() {
     }
   }, [DataRequest.data])
 
-  console.log(Data)
-
   const Refrescardata = () => {
-    GetRolesList(Values.empresaId).then(resp => {
+
+    (tipoUsuariO == 'c') ? GetRolesByCliente(Values.clienteId) : GetRolesList(Values.empresaId).then(resp => {
       SetData([])
       setTimeout(() => {
         SetData(resp)

@@ -157,7 +157,7 @@ export const GetProducts = async params => {
 export const GetProductosCliente = async params => {
   try {
     const response = await fetch(
-      `${EmpresaApI}/Roles/GetProductosCliente?tipo=p&RolID=${params.RolId}&EmpresaID=${params.empresaId}`,
+      `${EmpresaApI}/Roles/GetProductosCliente?tipo=p&RolID=${params.RolId}&EmpresaID=${params.EmpresaID}`,
       {
         method: 'GET'
       }
