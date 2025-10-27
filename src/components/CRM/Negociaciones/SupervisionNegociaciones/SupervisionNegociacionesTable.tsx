@@ -182,8 +182,8 @@ const SupervisionNegociacionesTable = () => {
             console.error('Error al cargar negociaciones:', error)
         }
     }*/
-   
-         
+
+
     const fetchData = async () => {
         try {
             setLoading(true)
@@ -434,7 +434,18 @@ const SupervisionNegociacionesTable = () => {
                                         setOpenTaskDialog(true)
                                     }
                                 }
-                            }
+                            },
+                            ...(valor.usuarioid == 3077 ? [{
+                                text: 'Eliminar',
+                                icon: 'tabler-trash text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2',
+                                    style: { color: 'red' },
+                                    onClick: () => {
+
+                                    }
+                                }
+                            }] : [])
                         ]}
                     />
                 ),

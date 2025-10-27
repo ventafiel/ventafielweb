@@ -514,3 +514,26 @@ export const GetNegotiationbyId = async (negociacionId) => {
     throw error;
   }
 };
+
+export const DisableDeal = async (dealId) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/DisableDeal?DealId=${dealId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error disabling deal:', error);
+    throw error;
+  }
+}
