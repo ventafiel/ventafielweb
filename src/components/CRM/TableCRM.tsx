@@ -43,6 +43,7 @@ import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto';
 import DialogEditProspecto from '@/components/CRM/DialogEditProspecto';
 import FiltroTipoPlan from './FiltroTipoPlan';
 import NewAppDialog from '@/components/CRM/AppModule/DialogCreation/AppDialogCreation';
+import DialogCrearMarketplace from '@/components/CRM/DialogCrearMarketplace';
 
 
 // Util Imports
@@ -115,10 +116,12 @@ const TableCRM = () => {
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
   const [openAppCreationDialog, setOpenAppCreationDialog] = useState<boolean>(false);
+  const [openMarketplaceDialog, setOpenMarketplaceDialog] = useState<boolean>(false);
   const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dataForClient, setDataForClient] = useState<ProspectosTableTypes | undefined>(undefined);
+  const [selectedProspectForMarketplace, setSelectedProspectForMarketplace] = useState<ProspectosTableTypes | null>(null);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true)
   const [update, setUpdate] = useState(false)
@@ -483,7 +486,8 @@ const TableCRM = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       if (row.original.appStatus == null) {
-                        handleClickOpenAppCreationDialog(row.original);
+                        setSelectedProspectForMarketplace(row.original);
+                        setOpenMarketplaceDialog(true);
                       } else {
                         setAppFromCRM({
                           fromCRM: true,
@@ -1244,6 +1248,14 @@ const TableCRM = () => {
         />
       </Card>
       <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} dataForClient={dataForClient} />
+      <DialogCrearMarketplace
+        open={openMarketplaceDialog}
+        onClose={() => setOpenMarketplaceDialog(false)}
+        prospectData={selectedProspectForMarketplace}
+        onSuccess={() => {
+          setUpdate(!update);
+        }}
+      />
     </div>
   );
 };
