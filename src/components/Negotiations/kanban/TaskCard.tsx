@@ -137,16 +137,14 @@ const TaskCard = (props: TaskCardProps) => {
 
     try {
       await DisableDeal(task.id)
-      handleDeleteTask()
       setAlert({ message: 'Negociación eliminada exitosamente', severity: 'success' })
+      handleDeleteTask()
 
-      // Auto hide alert after 3 seconds
       setTimeout(() => setAlert(null), 3000)
     } catch (error) {
       console.error('Error disabling deal:', error)
       setAlert({ message: 'Error al eliminar la negociación', severity: 'error' })
 
-      // Auto hide alert after 3 seconds
       setTimeout(() => setAlert(null), 3000)
     }
   }

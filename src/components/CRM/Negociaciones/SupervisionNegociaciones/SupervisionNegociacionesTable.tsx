@@ -7,6 +7,13 @@ import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
+import Alert from '@mui/material/Alert'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import Button from '@mui/material/Button'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
@@ -30,7 +37,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import Buttonexport from '@/components/utils/Buttonexport'
 import OptionMenu from '@/@core/components/option-menu'
 import tableStyles from '@core/styles/table.module.css'
-import { GetSupervisionNegociaciones } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetSupervisionNegociaciones, DisableDeal } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedores from '../../CustomSelectVendedores'
 import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
@@ -47,6 +54,7 @@ import { getCurrentTask } from '@/redux-store/slices/kanban'
 import { sellerListAtom } from '@/atoms/sellerAtom'
 
 import { useAtom } from 'jotai'
+
 
 
 export interface SupervidorNegociacionDTO {
@@ -157,9 +165,12 @@ const SupervisionNegociacionesTable = () => {
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
     const [openTaskDialog, setOpenTaskDialog] = useState(false)
     const [selectedNegotiationForTask, setSelectedNegotiationForTask] = useState<number>(0)
+    const [confirmDelete, setConfirmDelete] = useState(false)
+    const [selectedDealForDelete, setSelectedDealForDelete] = useState<{ id: number, name: string }>({ id: 0, name: '' })
+    const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
-    const [typeAgenda, setTypeAgenda] = useState<number>(1);
     const valor = JSON.parse(localStorage.getItem('Values')!)
+    const [typeAgenda, setTypeAgenda] = useState<number>(1);
 
     const [, setSellerList] = useAtom(sellerListAtom)
 
@@ -442,7 +453,7 @@ const SupervisionNegociacionesTable = () => {
                                     className: 'flex items-center gap-2',
                                     style: { color: 'red' },
                                     onClick: () => {
-
+                                        handleDeleteClick(row.original.number, row.original.clientProspectName)
                                     }
                                 }
                             }] : [])
@@ -624,8 +635,78 @@ const SupervisionNegociacionesTable = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
+    const handleDeleteDeal = async () => {
+        setConfirmDelete(false)
+
+        try {
+            await DisableDeal(selectedDealForDelete.id)
+            setAlert({ message: 'Negociación eliminada exitosamente', severity: 'success' })
+
+            // Refresh data
+            fetchData()
+
+            // Auto hide alert after 3 seconds
+            setTimeout(() => setAlert(null), 3000)
+        } catch (error) {
+            console.error('Error disabling deal:', error)
+            setAlert({ message: 'Error al eliminar la negociación', severity: 'error' })
+
+            // Auto hide alert after 3 seconds
+            setTimeout(() => setAlert(null), 3000)
+        }
+    }
+
+    const handleDeleteClick = (dealId: number, dealName: string) => {
+        setSelectedDealForDelete({ id: dealId, name: dealName })
+        setConfirmDelete(true)
+    }
+
     return (
         <div>
+            {alert && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        zIndex: 9999,
+                        padding: '10px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        pointerEvents: 'none'
+                    }}
+                >
+                    <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+                        {alert.message}
+                    </Alert>
+                </div>
+            )}
+
+            <Dialog
+                open={confirmDelete}
+                onClose={() => setConfirmDelete(false)}
+                aria-labelledby="alert-dialog-title"
+                aria-describedby="alert-dialog-description"
+            >
+                <DialogTitle id="alert-dialog-title">
+                    Confirmar eliminación
+                </DialogTitle>
+                <DialogContent>
+                    <DialogContentText id="alert-dialog-description">
+                        {`¿Estás seguro de que deseas eliminar la negociación de "${selectedDealForDelete.name}"? Esta acción no se puede deshacer.`}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setConfirmDelete(false)} color="primary">
+                        Cancelar
+                    </Button>
+                    <Button onClick={handleDeleteDeal} color="error" autoFocus>
+                        Eliminar
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
             <NewInteractionDialog
                 open={openInteractionDialog}
                 onClose={() => setOpenInteractionDialog(false)}
