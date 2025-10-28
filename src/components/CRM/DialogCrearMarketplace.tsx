@@ -74,7 +74,7 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
   const [Category, setCategory] = useState<AppCategory[]>([]);
   const [Products, setProducts] = useState<Product[]>([]);
   
-  const whatIsThisFor = 0; // Siempre será crear nuevo
+  const whatIsThisFor = 0; 
 
   useEffect(() => {
     if (open) {
@@ -82,7 +82,6 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
       GetAppCategoriesAsync();
       GetProductsAsync();
       
-      // Pre-llenar los datos del prospecto
       if (prospectData) {
         setclientInformationForm(prev => ({
           ...prev,
@@ -112,7 +111,6 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
   }, [ProductsSelected, Products]);
 
   useEffect(() => {
-    // Auto-seleccionar módulos de Ventafiel por defecto
     const nuevos = Products
       .filter(prod =>
         (prod.tipoServicio === 'Ventafiel_Administration' || prod.tipoServicio === 'Ventafiel_Module') &&
@@ -171,7 +169,6 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
     }));
   };
 
-  // Función para crear empresa en Ventafiel
   const fn_CreateEmpresaInVentafiel = async (clientParams: ClientParams) => {
     const params = {
       UriParams: ProductsSelectedId,
@@ -204,7 +201,6 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
     }
   };
 
-  // Función para crear contacto principal
   const fn_CreatePrimaryContact = async (empresaId: number) => {
     const params = {
       EmpresaId: empresaId,
@@ -221,7 +217,6 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
     await fn_CreateAppForm(empresaId);
   };
 
-  // Función para crear formulario de app
   const fn_CreateAppForm = async (empresaId: number) => {
     const params = {
       AppName: clientInformationForm.AppName,
@@ -238,7 +233,6 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
 
     await CreateAppForm(params);
     
-    // Finalmente crear la app en el sistema
     const appData = {
       appName: clientInformationForm.AppName,
       appRNC: clientInformationForm.BusinessRNC,
@@ -259,7 +253,6 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
       let clientCode = '';
       let contactCode = '';
 
-      // 1. Crear Cliente en Business Central (o obtener existente)
 
       const clientParams = {
         ClientType: clientInformationForm.ClientType,
