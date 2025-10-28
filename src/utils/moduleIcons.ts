@@ -21,6 +21,9 @@ const getModuleData = (params: any): { [key: number]: { icon: string; name: stri
     49: { icon: 'tabler-confetti', name: TraduccionPages(params)!.navigation.Eventos },
     50: { icon: 'tabler-building-store', name: 'Marketplace' },
 
+    //Clientes
+    
+
   }
 }
 
