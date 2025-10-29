@@ -468,9 +468,9 @@ export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100
 
 
 
-export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber) => {
+export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber,tipo) => {
   try {
-    const url = `${CrmApi}/CRM/Negociaciones/GetDetallesSupervisionNegociaciones?negociacionNumber=${NegociacionNumber} `;
+    const url = `${CrmApi}/CRM/Negociaciones/GetDetallesSupervisionNegociaciones?negociacionNumber=${NegociacionNumber}&tipo=${tipo}`;
 
     const response = await fetch(url, {
       method: 'GET',

@@ -76,13 +76,21 @@ export interface SupervidorNegociacionDTO {
 }
 
 export interface InteractionDTO {
-    interactionId: number;
-    interactionTemplateCode: string;
-    fecha: string; // ISO 8601 format (e.g., "2025-07-22T16:41:03.3")
-    nombreCreador: string;
-    objetivo: string;
-    conclusion: string;
+    interactionId: number | null;
+    interactionTemplateCode: string | null;
+    fecha: string; // Siempre debería venir como ISO 8601
+    nombreCreador: string | null;
+    objetivo: string | null;
+    conclusion: string | null;
+    taskId: number;
+    taskName: string;
+    taskDescription: string;
+    asignadoA: number;
+    responsableNombre: string | null;
+    registroId: number | null;
+    tipoRegistro: string | null;
 }
+
 
 
 const columnHelper = createColumnHelper<SupervidorNegociacionDTO>()
@@ -159,7 +167,7 @@ const SupervisionNegociacionesTable = () => {
     const [isReadOnly, setIsReadOnly] = useState(false)
     const [loadingNegotiation, setLoadingNegotiation] = useState(false)
     const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
-    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' }>({ id: 0, description: '' })
+    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' }>({ id: 0, description: '' })
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
@@ -269,7 +277,7 @@ const SupervisionNegociacionesTable = () => {
         fetchData()
     }
 
-    const handleOpenDetalle = (dealId: number, description: string, type: 'LLAMADA' | 'VISITA') => {
+    const handleOpenDetalle = (dealId: number, description: string, type: 'LLAMADA' | 'VISITA' | 'TAREA') => {
         setSelectedDealForDetalle({ id: dealId, description, type })
         setDetalleDrawerOpen(true)
     }
@@ -590,7 +598,17 @@ const SupervisionNegociacionesTable = () => {
             columnHelper.accessor('tasks', {
                 header: 'TAREAS',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
+                    <Typography
+                        className={`font-medium text-center ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                        color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
+                        onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
+                        sx={row.original.tasks > 0 ? {
+                            textDecoration: 'underline',
+                            '&:hover': {
+                                fontWeight: 'bold'
+                            }
+                        } : {}}
+                    >
                         {row.original.tasks > 0 ? row.original.tasks : '-'}
                     </Typography>
                 )

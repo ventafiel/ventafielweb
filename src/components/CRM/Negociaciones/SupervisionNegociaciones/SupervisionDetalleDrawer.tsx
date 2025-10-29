@@ -30,23 +30,30 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import Buttonexport from '@/components/utils/Buttonexport'
 import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
-import { GetDetallesSupervisionNegociaciones } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetDetallesSupervisionNegociaciones, getAllEmployees } from '@/libs/CRMApi/NegotiationsRequests'
 
 type SupervisionDetalleDrawerProps = {
     open: boolean
     onClose: () => void
     dealId: number
     dealDescription: string
-    interactionType?: 'LLAMADA' | 'VISITA'
+    interactionType?: 'LLAMADA' | 'VISITA' | 'TAREA'
 }
 
 export type DetalleSupervisionDTO = {
-    interactionId: number
-    interactionTemplateCode: string
+    interactionId: number | null
+    interactionTemplateCode: string | null
     fecha: string
-    nombreCreador: string
-    objetivo: string
-    conclusion: string
+    nombreCreador: string | null
+    objetivo: string | null
+    conclusion: string | null
+    taskId: number
+    taskName: string
+    taskDescription: string
+    asignadoA: number
+    responsableNombre: string | null
+    registroId: number | null
+    tipoRegistro: string | null
 }
 
 const columnHelper = createColumnHelper<DetalleSupervisionDTO>()
@@ -61,10 +68,11 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-const ExpandableTextCell = ({ text, maxLength = 150, maxLines = 3 }: { text: string; maxLength?: number; maxLines?: number }) => {
+const ExpandableTextCell = ({ text, maxLength = 150, maxLines = 3 }: { text: string | null | undefined; maxLength?: number; maxLines?: number }) => {
     const [expanded, setExpanded] = useState(false)
 
-    const shouldShowButton = text.length > maxLength
+    const safeText = text || ''
+    const shouldShowButton = safeText.length > maxLength
 
     return (
         <Box sx={{ maxWidth: 400 }}>
@@ -80,7 +88,7 @@ const ExpandableTextCell = ({ text, maxLength = 150, maxLines = 3 }: { text: str
                     overflow: 'hidden'
                 }}
             >
-                {text}
+                {safeText}
             </Typography>
             {shouldShowButton && (
                 <Button
@@ -100,9 +108,27 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
     const [loading, setLoading] = useState(false)
     const [globalFilter, setGlobalFilter] = useState('')
     const [rowSelection, setRowSelection] = useState({})
+    const [employees, setEmployees] = useState<{ id: number; name: string }[]>([])
 
     const handleClose = () => {
         onClose()
+    }
+
+    const fetchEmployees = async () => {
+        try {
+            const response = await getAllEmployees('TB', 'ACT')
+
+            setEmployees(response)
+        } catch (error) {
+            console.error('Error fetching employees:', error)
+            setEmployees([])
+        }
+    }
+
+    const getEmployeeName = (employeeId: number): string => {
+        const employee = employees.find(emp => emp.id === employeeId)
+        
+        return employee ? employee.name : `ID: ${employeeId}`
     }
 
     const fetchData = async () => {
@@ -110,21 +136,23 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
 
         setLoading(true)
 
-            try {
-            const response: DetalleSupervisionDTO[] = await GetDetallesSupervisionNegociaciones(dealId)
+        try {
+            const response: DetalleSupervisionDTO[] = await GetDetallesSupervisionNegociaciones(dealId, interactionType || '')
 
-            const filteredData = interactionType
-                ? response.filter((item: DetalleSupervisionDTO) => item.interactionTemplateCode === interactionType)
-                : response
-
-            setData(filteredData)
+            setData(response)
         } catch (error) {
-            throw new Error('Error fetching data')
+            console.error('Error fetching data:', error)
             setData([])
         } finally {
             setLoading(false)
         }
     }
+
+    useEffect(() => {
+        if (open) {
+            fetchEmployees()
+        }
+    }, [open])
 
     useEffect(() => {
         if (open && dealId) {
@@ -133,33 +161,70 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
     }, [open, dealId, interactionType])
 
     const columns = useMemo<ColumnDef<DetalleSupervisionDTO, any>[]>(
-        () => [
-            columnHelper.accessor('fecha', {
-                header: 'Fecha',
-                cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
-                        {new Date(row.original.fecha).toLocaleDateString('es-DO')}
-                    </Typography>
-                )
-            }),
-            columnHelper.accessor('nombreCreador', {
-                header: 'Nombre del Creador',
-                cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.nombreCreador}
-                    </Typography>
-                )
-            }),
-            columnHelper.accessor('objetivo', {
-                header: 'Objetivo',
-                cell: ({ row }) => <ExpandableTextCell text={row.original.objetivo} maxLength={40} maxLines={2} />
-            }),
-            columnHelper.accessor('conclusion', {
-                header: 'Conclusión',
-                cell: ({ row }) => <ExpandableTextCell text={row.original.conclusion} maxLength={150} maxLines={3} />
-            })
-        ],
-        []
+        () => {
+            // Columnas para TAREA
+            if (interactionType === 'TAREA') {
+                return [
+                    columnHelper.accessor('fecha', {
+                        header: 'Fecha',
+                        cell: ({ row }) => (
+                            <Typography className='font-medium text-center' color='text.primary'>
+                                {new Date(row.original.fecha).toLocaleDateString('es-DO')}
+                            </Typography>
+                        )
+                    }),
+                    columnHelper.accessor('taskName', {
+                        header: 'Nombre de Tarea',
+                        cell: ({ row }) => (
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.taskName}
+                            </Typography>
+                        )
+                    }),
+                    columnHelper.accessor('taskDescription', {
+                        header: 'Descripción',
+                        cell: ({ row }) => <ExpandableTextCell text={row.original.taskDescription || ''} maxLength={150} maxLines={3} />
+                    }),
+                    columnHelper.accessor('responsableNombre', {
+                        header: 'Asignado a',
+                        cell: ({ row }) => (
+                            <Typography className='font-medium' color='text.primary'>
+                                {getEmployeeName(row.original.asignadoA)}
+                            </Typography>
+                        )
+                    })
+                ]
+            }
+
+            // Columnas para LLAMADA y VISITA
+            return [
+                columnHelper.accessor('fecha', {
+                    header: 'Fecha',
+                    cell: ({ row }) => (
+                        <Typography className='font-medium text-center' color='text.primary'>
+                            {new Date(row.original.fecha).toLocaleDateString('es-DO')}
+                        </Typography>
+                    )
+                }),
+                columnHelper.accessor('nombreCreador', {
+                    header: 'Nombre del Creador',
+                    cell: ({ row }) => (
+                        <Typography className='font-medium' color='text.primary'>
+                            {row.original.nombreCreador}
+                        </Typography>
+                    )
+                }),
+                columnHelper.accessor('objetivo', {
+                    header: 'Objetivo',
+                    cell: ({ row }) => <ExpandableTextCell text={row.original.objetivo || ''} maxLength={40} maxLines={2} />
+                }),
+                columnHelper.accessor('conclusion', {
+                    header: 'Conclusión',
+                    cell: ({ row }) => <ExpandableTextCell text={row.original.conclusion || ''} maxLength={150} maxLines={3} />
+                })
+            ]
+        },
+        [interactionType, employees]
     )
 
     const table = useReactTable({
@@ -202,7 +267,7 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
             <div className='flex justify-between items-center pli-6 plb-5 border-be'>
                 <div>
                     <Typography variant='h5'>
-                        Detalle de {interactionType === 'LLAMADA' ? 'Llamadas' : interactionType === 'VISITA' ? 'Visitas' : 'Supervisión'}
+                        Detalle de {interactionType === 'LLAMADA' ? 'Llamadas' : interactionType === 'VISITA' ? 'Visitas' : interactionType === 'TAREA' ? 'Tareas' : 'Supervisión'}
                     </Typography>
                     <Typography variant='body2' color='text.secondary'>
                         Negociación #{dealId} - {dealDescription}
