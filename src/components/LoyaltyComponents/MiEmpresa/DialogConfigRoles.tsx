@@ -769,8 +769,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       await createNewRol({
         nombre: newRole.nombre,
         usuarioid: newRole.usuarioid,
-        clienteid: valor.clienteId,
-        empresaid: newRole.empresaid,
+        clienteid: (tipoUsuariO == 'c') ? valor.clienteId : 0,
+        empresaid: (tipoUsuariO == 'c') ? 0 : newRole.empresaid,
         permisos: permisos.filter(p => ![...selectAllAdd, ...selectAllDel].includes(p.moduloid)),
         rol: rolid ?? 0,
         isEdit: isEdit,
@@ -808,7 +808,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       try {
         const rolData = await GetRolPermiso({
           rolid: rolid ?? 0,
-          empresaid: valor.empresaId
+          empresaid: (tipoUsuariO == 'c') ? 0 : valor.empresaId,
+          clienteid: (tipoUsuariO == 'c') ? valor.clienteId : 0
         });
 
         if (rolData.length > 0) {
