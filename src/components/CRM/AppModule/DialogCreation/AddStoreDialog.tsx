@@ -7,7 +7,7 @@ import {
 import React, { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import CloseIcon from '@mui/icons-material/Close'
-import { GetAppsList, AddEmpresaTienda } from '@/libs/CRMApi/AppsRequests'
+import { AddEmpresaTienda, GetSeleccionarTienda } from '@/libs/CRMApi/AppsRequests'
 import type { AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes'
 import GeneralesTab from './GeneralesTab'
 import SeleccionarEmpresasTab from './SeleccionarEmpresasTab'
@@ -97,13 +97,7 @@ const AddStoreDialog = ({ open, handleClose, handlerUpdateOrInsert, marketplaceI
     setIsLoading(true)
 
     try {
-      const response = await GetAppsList({
-        AppStatus: 10, // Todos
-        CreatorId: 0,
-        ResponsibleId: 0,
-        AllMonths: true,
-        MonthAndYear: null
-      })
+      const response = await GetSeleccionarTienda()
 
       setEmpresas(response)
     } catch (error) {

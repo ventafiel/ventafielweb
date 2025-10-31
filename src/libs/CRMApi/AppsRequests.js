@@ -31,6 +31,27 @@ export const GetAppsList = async params => {
 }
 
 
+export const GetSeleccionarTienda = async () => {
+  try {
+    let url = `${CrmApi}/CRM/AppsInfo/GetSeleccionarTienda`
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetAppsInfoMarketplace = async params => {
   try {
     let url = `${CrmApi}/CRM/AppsInfo/GetAppsInfoMarketplace?AppStatus=${params.AppStatus}`
@@ -392,5 +413,89 @@ export const UpdateAppPhoto = async params => {
     return response.json()
   } catch (error) {
     throw new Error(error)
+  }
+}
+
+export const GetRenglonesTiendas = async empresaid => {
+  try {
+    if (!empresaid || empresaid <= 0) {
+      throw new Error('empresaid debe ser mayor a 0')
+    }
+
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/GetRenglonesTiendas?empresaid=${empresaid}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      const error = await response.json()
+
+      throw new Error(error.message || 'Error al obtener renglones de tiendas')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al obtener renglones de tiendas')
+  }
+}
+
+export const InsertRenglonesEmpresaTienda = async params => {
+  try {
+
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/InsertRenglonesEmpresaTienda`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        renglones: params.renglonId,
+        cliente_tiendaID: params.cliente_tiendaID
+      })
+    })
+
+    if (!response.ok) {
+      const error = await response.json()
+      
+      throw new Error(error.message || 'Error al insertar renglones en empresa tienda')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al insertar renglones en empresa tienda')
+  }
+}
+
+export const CreateRenglonTienda = async params => {
+  try {
+    if (!params.empresaid || params.empresaid <= 0) {
+      throw new Error('empresaid debe ser mayor a 0')
+    }
+
+    if (!params.NombreRenglon || params.NombreRenglon.trim() === '') {
+      throw new Error('NombreRenglon es requerido')
+    }
+
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/CreateRenglonTienda`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        NombreRenglon: params.NombreRenglon
+      })
+    })
+
+    if (!response.ok) {
+      const error = await response.json()
+      
+      throw new Error(error.message || 'Error al crear renglón de tienda')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al crear renglón de tienda')
   }
 }

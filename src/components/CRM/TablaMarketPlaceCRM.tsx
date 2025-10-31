@@ -210,33 +210,6 @@ export const MarketplaceCRM = () => {
   }
 
 
-
-
-
-  const formatDate = (date: Date | string): number | string => {
-
-
-    let dateFormated: number | string = ""
-
-
-    // if (typeof date !== typeof "") {
-
-    const dateToDate = new Date(date)
-    const month = dateToDate.getMonth() + 1
-
-
-
-    dateFormated = dateToDate.getDate().toString() + "/" + month + "/" + dateToDate.getFullYear().toString()
-
-
-    // }
-
-
-
-    return dateFormated === "NaN/NaN/NaN" ? "" : dateFormated;
-  }
-
-
   const columns = useMemo<ColumnDef<AppCRMTypesWithAction, any>[]>(
     () => [
       columnHelper.accessor('Actions', {
@@ -335,39 +308,7 @@ export const MarketplaceCRM = () => {
         )
       }),
 
-      columnHelper.accessor('creationDate', {
-        header: TraduccionPages(params).AppModule.Tabla.Encabezados[5],
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-                <span></span>
-                {/* {`${row.original.creationDate?.getDate().toString()}/${row.original.creationDate?.getMonth().toString()}/${row.original.creationDate?.getFullYear().toString()}`} */}
-                {/* {row.original.creationDate?.toString()} */}
-                {formatDate(row.original.creationDate || "")}
-
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('lastStausUpdatedDate', {
-        header: TraduccionPages(params).AppModule.Tabla.Encabezados[6],
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {/* <Icon className='tabler-calendar-stats' style={{ position: 'relative', top: 5 }} /> */}
-                <span></span>
-
-                {formatDate(row.original.lastStausUpdatedDate || "")}
-
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      
       columnHelper.accessor('empresaid', {
         header: TraduccionPages(params).AppModule.Tabla.Encabezados[8],
         cell: ({ row }) => (
