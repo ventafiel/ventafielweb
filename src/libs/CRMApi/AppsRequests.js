@@ -31,6 +31,27 @@ export const GetAppsList = async params => {
 }
 
 
+export const GetSeleccionarTienda = async () => {
+  try {
+    let url = `${CrmApi}/CRM/AppsInfo/GetSeleccionarTienda`
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetAppsInfoMarketplace = async params => {
   try {
     let url = `${CrmApi}/CRM/AppsInfo/GetAppsInfoMarketplace?AppStatus=${params.AppStatus}`
@@ -422,16 +443,9 @@ export const GetRenglonesTiendas = async empresaid => {
 
 export const InsertRenglonesEmpresaTienda = async params => {
   try {
-    if (!params.cliente_tiendaID || params.cliente_tiendaID <= 0) {
-      throw new Error('cliente_tiendaID debe ser mayor a 0')
-    }
-
-    if (!params.renglonId || params.renglonId <= 0) {
-      throw new Error('renglonId debe ser mayor a 0')
-    }
 
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/InsertRenglonesEmpresaTienda`, {
-      method: 'POST',
+      method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
