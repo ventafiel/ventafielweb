@@ -68,6 +68,7 @@ export interface SupervidorNegociacionDTO {
     visits: number
     tasks: number
     solicitudes: number
+    LastUpdatedAt: string
 }
 
 export interface InteractionDTO {
@@ -463,7 +464,7 @@ const SupervisionNegociacionesTable = () => {
                                 },
                                 {
                                     text: 'Agendar Llamada',
-                                    icon: 'tabler-call-plus text-[22px]',
+                                    icon: 'tabler-phone-plus text-[22px]',
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: () => {
@@ -585,7 +586,7 @@ const SupervisionNegociacionesTable = () => {
                                         height: '24px'
                                     }}
                                 >
-                                    <i className='tabler-chevron-left text-sm' />
+                                    <i className='tabler-chevron-left text-xl' />
                                 </IconButton>
 
                                 <div className='flex items-center gap-1'>
@@ -618,7 +619,7 @@ const SupervisionNegociacionesTable = () => {
                                         height: '24px'
                                     }}
                                 >
-                                    <i className='tabler-chevron-right text-sm' />
+                                    <i className='tabler-chevron-right text-xl' />
                                 </IconButton>
                             </div>
                         )
@@ -661,6 +662,22 @@ const SupervisionNegociacionesTable = () => {
                                 </Typography>
                                 <Typography variant='body2' color='text.secondary'>
                                     {row.original.sellerEmail}
+                                </Typography>
+                            </div>
+                        </div>
+                    )
+                }),
+                columnHelper.accessor('LastUpdatedAt', {
+                    header: 'FECHA DE CIERRE',
+                    cell: ({ row }) => (
+                        <div className='flex items-center gap-3'>
+                            <div className='flex flex-col'>
+                                <Typography className='font-medium' color='text.primary'>
+                                    {row.original.phase !== 'Ganadas' && row.original.phase !== 'Perdida'
+                                        ? 'Sin fecha de cierre'
+                                        : row.original.LastUpdatedAt && !isNaN(new Date(row.original.LastUpdatedAt).getTime())
+                                            ? new Date(row.original.LastUpdatedAt).toISOString().split('T')[0]
+                                            : 'Sin fecha de cierre'}
                                 </Typography>
                             </div>
                         </div>
