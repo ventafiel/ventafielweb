@@ -10,6 +10,8 @@ import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
 import CheckIcon from '@mui/icons-material/Check'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import Alert from '@mui/material/Alert'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -581,12 +583,16 @@ const SupervisionNegociacionesTable = () => {
                                     onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase)}
                                     sx={{
                                         opacity: canMoveLeft && !isUpdating ? 1 : 0.3,
-                                        minWidth: '24px',
-                                        width: '24px',
-                                        height: '24px'
+                                        minWidth: '32px',
+                                        width: '32px',
+                                        height: '32px',
+                                        backgroundColor: canMoveLeft && !isUpdating ? 'action.hover' : 'transparent',
+                                        '&:hover': {
+                                            backgroundColor: canMoveLeft && !isUpdating ? 'primary.light' : 'transparent',
+                                        }
                                     }}
                                 >
-                                    <i className='tabler-chevron-left text-xl' />
+                                    <ArrowBackIcon sx={{ fontSize: 18, color: canMoveLeft && !isUpdating ? 'primary.main' : 'text.disabled' }} />
                                 </IconButton>
 
                                 <div className='flex items-center gap-1'>
@@ -614,12 +620,16 @@ const SupervisionNegociacionesTable = () => {
                                     onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase)}
                                     sx={{
                                         opacity: canMoveRight && !isUpdating ? 1 : 0.3,
-                                        minWidth: '24px',
-                                        width: '24px',
-                                        height: '24px'
+                                        minWidth: '32px',
+                                        width: '32px',
+                                        height: '32px',
+                                        backgroundColor: canMoveRight && !isUpdating ? 'action.hover' : 'transparent',
+                                        '&:hover': {
+                                            backgroundColor: canMoveRight && !isUpdating ? 'primary.light' : 'transparent',
+                                        }
                                     }}
                                 >
-                                    <i className='tabler-chevron-right text-xl' />
+                                    <ArrowForwardIcon sx={{ fontSize: 18, color: canMoveRight && !isUpdating ? 'primary.main' : 'text.disabled' }} />
                                 </IconButton>
                             </div>
                         )
