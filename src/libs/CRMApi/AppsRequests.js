@@ -499,3 +499,28 @@ export const CreateRenglonTienda = async params => {
     throw new Error(error.message || 'Error al crear renglón de tienda')
   }
 }
+
+export const DeleteEmpresaTienda = async id => {
+  try {
+    if (!id || id <= 0) {
+      throw new Error('ID debe ser mayor a 0')
+    }
+
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/DeleteEmpresaTienda?id=${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      const error = await response.json()
+      
+      throw new Error(error.message || 'Error al eliminar empresa tienda')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al eliminar empresa tienda')
+  }
+}
