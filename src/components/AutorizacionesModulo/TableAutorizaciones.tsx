@@ -7,10 +7,9 @@ import Buttonexport from '../utils/Buttonexport'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { fuzzyFilter } from '../GiftCards/GiftcardsTable/ConsumoGiftcardTable'
-import type { AutorizacionesType, MisReferidosType } from '@/types/apps/MisReferidosType/MisReferidosType'
+import type { AutorizacionesType } from '@/types/apps/MisReferidosType/MisReferidosType'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
-import { GetMisReferidos } from '@/libs/MisReferidosApi/ReferidosRequest'
 
 // import CreateRefDialog from '../MisReferidosComponents/CreateRefDialog'
 import OptionMenu from '@/@core/components/option-menu'
@@ -19,8 +18,7 @@ import AprovationDialog from './AprovationDialog'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
-
-
+import { GetPacientesAutorizaciones } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 
 
@@ -33,14 +31,15 @@ const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableAutorizaciones = () => {
 
-    // const valor = JSON.parse(localStorage.getItem('Values')!)
+    const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [rowSelection, setRowSelection] = useState({})
-    const [data, setData] = useState<MisReferidosType[]>([])
+    const [data, setData] = useState<AutorizacionesType[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [open, setOpen] = useState(false)
     const [openAprovation, setOpenAprovation] = useState(false)
+    const [selectedPaciente, setSelectedPaciente] = useState<AutorizacionesType | null>(null)
 
     const handleOpenAprovation = () => {
         setOpenAprovation(true)
@@ -50,18 +49,17 @@ const TableAutorizaciones = () => {
         setOpenAprovation(false)
     }
 
-
-    useEffect(() => { }, [])
-
-    const [globalFilter, setGlobalFilter] = useState('')
-
-    const handleOpen = () => {
+    const handleOpen = (paciente: AutorizacionesType) => {
+        setSelectedPaciente(paciente)
         setOpen(true)
     }
 
     const handleCloseDetalle = () => {
         setOpen(false)
+        setSelectedPaciente(null)
     }
+
+    const [globalFilter, setGlobalFilter] = useState('')
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -104,7 +102,7 @@ const TableAutorizaciones = () => {
                                         },
                                         menuItemProps: {
                                             disabled: false,
-                                            onClick: () => { handleOpen() }
+                                            onClick: () => { handleOpen(row.original) }
                                         }
                                     },
                                     {
@@ -152,74 +150,50 @@ const TableAutorizaciones = () => {
                 )
             }),
 
-            columnHelper.accessor('nombre', {
-                header: 'Numero',
+            columnHelper.accessor('nombres', {
+                header: 'Nombre',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombre}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('telefono', {
-                header: 'Telefono',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.telefono}
+                                {row.original.nombres   }
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('correo', {
-                header: 'Correo',
+
+            columnHelper.accessor('resultadosPendientes', {
+                header: 'Resultados Pendientes',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.correo}
+                                {row.original.resultadosPendientes || 0}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('UsuarioName', {
-                header: 'Usuario',
+            columnHelper.accessor('resultadosCompletados', {
+                header: 'Resultados Completados',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.UsuarioName}
+                                {row.original.resultadosCompletados || 0}
                             </Typography>
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('UsuarioCorreo', {
-                header: 'Correo',
+            columnHelper.accessor('Indicaciones', {
+                header: 'Indicaciones',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.UsuarioCorreo}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('foto', {
-                header: 'Foto',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.foto}
+                                {row.original.Indicaciones || 0}
                             </Typography>
                         </div>
                     </div>
@@ -230,7 +204,7 @@ const TableAutorizaciones = () => {
     )
 
     const table = useReactTable({
-        data: data as MisReferidosType[],
+        data: data as AutorizacionesType[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -257,11 +231,8 @@ const TableAutorizaciones = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-    const params = JSON.parse(localStorage.getItem('Values')!)
-
-
-    const [rows, setRows] = useState(10)
-    const [page] = useState(1)
+    const [, setRows] = useState(10)
+ 
 
     const [total, setTotal] = useState(0)
 
@@ -283,19 +254,17 @@ const TableAutorizaciones = () => {
             setLoading(true)
             setError(null)
 
-            const response = await GetMisReferidos(params.empresaId)
+            const response = await GetPacientesAutorizaciones(valor.empresaId)
 
+            if (!response || response.length === 0) {
+                setData([])
+                setTotal(0)
 
-            if (response.length === 0) {
-                setData([]);
-                setTotal(0);
-
-                return;
-
+                return
             }
 
-            setData(response as MisReferidosType[]);
-            setTotal(Number(response.numberOfPages));
+            setData(response as AutorizacionesType[])
+            setTotal(response.length)
         } catch (err) {
             console.error("Error fetching data:", err)
             setError(err instanceof Error ? err.message : 'Error al obtener los datos')
@@ -304,7 +273,7 @@ const TableAutorizaciones = () => {
         } finally {
             setLoading(false)
         }
-    };
+    }
 
 
 
@@ -317,15 +286,13 @@ const TableAutorizaciones = () => {
         page: 1
     })
 
-    const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
-    const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-
-
-
+    const [fecha_desde, setfecha_desde] = useState<Date>(new Date())
+    const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date())
 
     useEffect(() => {
-        fetchData();
-    }, [page, rows]);
+        fetchData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     return (
         <div>
@@ -341,7 +308,7 @@ const TableAutorizaciones = () => {
             <DetalleClienteDialog
                 open={open}
                 onClose={handleCloseDetalle}
-                data={data}
+                data={selectedPaciente}
             />
 
             <AprovationDialog
@@ -355,6 +322,11 @@ const TableAutorizaciones = () => {
                     <Typography variant='h2' component='h2'>
                         Autorizaciones
                     </Typography>
+                    {loading && (
+                        <div className="flex justify-center mt-4">
+                            <CircularProgress />
+                        </div>
+                    )}
                     {error && (
                         <Typography color="error" className="mt-2">
                             {error}
