@@ -32,8 +32,9 @@ import { HexColorInput, HexColorPicker } from 'react-colorful'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import { UpdateEmpresasContacsInfo,UpdateEmpresasLogo } from '@/libs/MiEmpresaApi/UserList'
+import { UpdateEmpresasContacsInfo, UpdateEmpresasLogo, UpdateBannerUrl, UpdateLogoUrl } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
+import PageCustomization from './PageCustomization'
 
 type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 type Direction = 'ltr' | 'rtl'
@@ -471,6 +472,72 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
       refresh()
     } catch (error) {
       setAlert({ message: (error as any).message || 'Ocurrió un error', severity: 'error' })
+    }
+  }
+
+  const saveLogoInfo = async (file: File) => {
+    try {
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      const res = await resp.json()
+      const { url } = res
+
+      if (url) {
+        await UpdateLogoUrl(valor.empresaId, url)
+
+        setAlert({
+          message: 'El Logo se ha subido correctamente. La página se recargará en breve.',
+          severity: 'success'
+        })
+
+        setTimeout(() => {
+          window.location.reload()
+        }, 2000)
+      } else {
+        setAlert({ message: 'ERROR al subir el logo', severity: 'error' })
+      }
+    } catch (error) {
+      setAlert({ message: (error as any).message || 'Ocurrió un error al subir el logo', severity: 'error' })
+    }
+  }
+
+  const saveBannerInfo = async (file: File) => {
+    try {
+      const formulario = new FormData()
+
+      formulario.append('file', file)
+
+      const resp = await fetch('/api/Empresa', {
+        body: formulario,
+        method: 'POST'
+      })
+
+      const res = await resp.json()
+      const { url } = res
+
+      if (url) {
+        await UpdateBannerUrl(valor.empresaId, url)
+
+        setAlert({
+          message: 'El Banner se ha subido correctamente. La página se recargará en breve.',
+          severity: 'success'
+        })
+
+        setTimeout(() => {
+          window.location.reload()
+        }, 2000)
+      } else {
+        setAlert({ message: 'ERROR al subir el banner', severity: 'error' })
+      }
+    } catch (error) {
+      setAlert({ message: (error as any).message || 'Ocurrió un error al subir el banner', severity: 'error' })
     }
   }
 
@@ -948,6 +1015,28 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
             </Card>
           </Grid>
         </Grid>
+
+        {/* New Page Customization Component */}
+        <div style={{ marginTop: '20px' }}>
+          <PageCustomization
+            onSaveLogo={(file) => {
+              saveLogoInfo(file)
+            }}
+            onSaveBanner={(file) => {
+              saveBannerInfo(file)
+            }}
+            onSaveColor={(color) => {
+              console.log('Selected color:', color)
+              handleChange('primaryColor', color)
+            }}
+            onDeleteLogo={() => {
+              handleRemoveImag()
+            }}
+            onDeleteBanner={() => {
+              console.log('Delete banner')
+            }}
+          />
+        </div>
       </Grid>
     </div>
   )

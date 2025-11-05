@@ -486,3 +486,47 @@ export const UpdateEmpresasLogo = async (params, empresaid) => {
 //     throw new Error(error)
 //   }
 // }
+
+// Update Banner URL
+export const UpdateBannerUrl = async (empresaId, bannerUrl) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/UpdateBannerUrl?empresaId=${empresaId}&bannerUrl=${encodeURIComponent(bannerUrl)}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status}`)
+    }
+
+    const text = await response.text()
+    
+    return text || 'Banner URL actualizado correctamente.'
+  } catch (error) {
+    throw new Error(`Error al actualizar el banner URL: ${error.message}`)
+  }
+}
+
+// Update Logo URL
+export const UpdateLogoUrl = async (empresaId, logoUrl) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/UpdateLogo?empresaId=${empresaId}&logoUrl=${encodeURIComponent(logoUrl)}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status}`)
+    }
+
+    const text = await response.text()
+    
+    return text || 'Logo actualizado correctamente.'
+  } catch (error) {
+    throw new Error(`Error al actualizar el logo: ${error.message}`)
+  }
+}
