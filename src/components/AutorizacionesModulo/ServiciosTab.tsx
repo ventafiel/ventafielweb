@@ -1,6 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Box, FormControl, InputLabel, Select, MenuItem, TextField } from '@mui/material';
-import MessageIcon from '@mui/icons-material/Message';
+import { Box, FormControl, InputLabel, Select, MenuItem, TextField, CircularProgress } from '@mui/material';
 import {
   useReactTable,
   getCoreRowModel,
@@ -18,13 +17,7 @@ import classnames from 'classnames';
 import tableStyles from '@core/styles/table.module.css';
 import { rankItem } from '@tanstack/match-sorter-utils';
 import OptionMenu from '@/@core/components/option-menu';
-
-interface ServicioType {
-  id: number;
-  solicitud: string;
-  tipo: string;
-  fecha: string;
-}
+import type { SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value);
@@ -34,15 +27,16 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed;
 };
 
-export type ServiciosColumnType = ServicioType;
+export type ServiciosColumnType = SolicitudMedicaType;
 
 interface ServiciosTabProps {
-  serviciosData: ServicioType[];
+  serviciosData: SolicitudMedicaType[];
+  loading?: boolean;
 }
 
 const columnHelper = createColumnHelper<ServiciosColumnType>();
 
-const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData }) => {
+const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = false }) => {
   const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
   const [mesFilter, setMesFilter] = useState('');
@@ -69,23 +63,22 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData }) => {
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
-  // Filtros básicos (puedes personalizar la lógica de filtrado según tus necesidades)
+  // Filtros básicos
   const filteredData = useMemo(() => {
     return serviciosData.filter(row => {
-      const fecha = row.fecha.split('/');
-      const mes = fecha[1];
-      const ano = fecha[2];
-      const estado = 'activa'; // Puedes cambiar esto si tienes un campo de estado
-      const tipo = row.tipo;
+      const fecha = new Date(row.fechaSolicitud)
+      const mes = (fecha.getMonth() + 1).toString()
+      const ano = fecha.getFullYear().toString()
+      const estado = row.estado || ''
+      const tipo = row.nombreSolicitud || ''
 
       return (
-
         (mesFilter ? mes === mesFilter : true) &&
         (anoFilter ? ano === anoFilter : true) &&
-        (estadoFilter ? estado === estadoFilter : true) &&
-        (tipoFilter ? tipo === tipoFilter : true)
-      );
-    });
+        (estadoFilter ? estado.toLowerCase().includes(estadoFilter.toLowerCase()) : true) &&
+        (tipoFilter ? tipo.toLowerCase().includes(tipoFilter.toLowerCase()) : true)
+      )
+    })
   }, [serviciosData, mesFilter, anoFilter, estadoFilter, tipoFilter]);
 
   const columns = useMemo<ColumnDef<ServiciosColumnType, any>[]>(
@@ -98,15 +91,15 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData }) => {
             iconClassName='text-[22px] text-textSecondary'
             options={[
               {
-                text: '',
-                icon: '',
+                text: 'Ver Detalle',
+                icon: 'tabler-eye text-[22px]',
                 linkProps: {
                   className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-                    {row}
+                    console.log('Ver detalle de:', row.original)
                   }
                 }
               }
@@ -114,24 +107,33 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData }) => {
           />
         )
       },
-      columnHelper.accessor('solicitud', {
-        header: 'NOMBRE DEL ARCHIVO O TÍTULO',
+      columnHelper.accessor('nombreSolicitud', {
+        header: 'NOMBRE DE SOLICITUD',
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 24, height: 24, backgroundColor: '#f5f5f5', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <MessageIcon sx={{ fontSize: 16, color: '#757575' }} />
-            </Box>
-            {row.original.solicitud}
+            {row.original.nombreSolicitud}
           </Box>
         )
       }),
-      columnHelper.accessor('tipo', {
-        header: 'TIPO',
-        cell: ({ cell }) => cell.getValue()
+      columnHelper.accessor('estado', {
+        header: 'ESTADO',
+        cell: ({ row }) => row.original.estado || 'N/A'
       }),
-      columnHelper.accessor('fecha', {
+      columnHelper.accessor('fechaSolicitud', {
         header: 'FECHA',
-        cell: ({ cell }) => cell.getValue()
+        cell: ({ row }) => {
+          const fecha = new Date(row.original.fechaSolicitud)
+          
+          return fecha.toLocaleDateString('es-ES')
+        }
+      }),
+      columnHelper.accessor('completado', {
+        header: 'COMPLETADO',
+        cell: ({ row }) => (
+          <span className={row.original.completado ? 'text-success' : 'text-warning'}>
+            {row.original.completado ? 'Sí' : 'No'}
+          </span>
+        )
       })
     ],
     []
@@ -168,6 +170,14 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData }) => {
   useEffect(() => {
     table.setPageSize(rowsPerPage);
   }, [rowsPerPage, table]);
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+        <CircularProgress />
+      </Box>
+    )
+  }
 
   return (
     <>

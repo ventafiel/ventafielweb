@@ -39,6 +39,7 @@ const TableAutorizaciones = () => {
     const [error, setError] = useState<string | null>(null)
     const [open, setOpen] = useState(false)
     const [openAprovation, setOpenAprovation] = useState(false)
+    const [selectedPaciente, setSelectedPaciente] = useState<AutorizacionesType | null>(null)
 
     const handleOpenAprovation = () => {
         setOpenAprovation(true)
@@ -48,18 +49,17 @@ const TableAutorizaciones = () => {
         setOpenAprovation(false)
     }
 
-
-    useEffect(() => { }, [])
-
-    const [globalFilter, setGlobalFilter] = useState('')
-
-    const handleOpen = () => {
+    const handleOpen = (paciente: AutorizacionesType) => {
+        setSelectedPaciente(paciente)
         setOpen(true)
     }
 
     const handleCloseDetalle = () => {
         setOpen(false)
+        setSelectedPaciente(null)
     }
+
+    const [globalFilter, setGlobalFilter] = useState('')
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -102,7 +102,7 @@ const TableAutorizaciones = () => {
                                         },
                                         menuItemProps: {
                                             disabled: false,
-                                            onClick: () => { handleOpen() }
+                                            onClick: () => { handleOpen(row.original) }
                                         }
                                     },
                                     {
@@ -151,14 +151,13 @@ const TableAutorizaciones = () => {
             }),
 
             columnHelper.accessor('nombres', {
-                header: 'Nombres',
+                header: 'Nombre',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombres}
+                                {row.original.nombres   }
                             </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
@@ -309,7 +308,7 @@ const TableAutorizaciones = () => {
             <DetalleClienteDialog
                 open={open}
                 onClose={handleCloseDetalle}
-                data={data}
+                data={selectedPaciente}
             />
 
             <AprovationDialog
