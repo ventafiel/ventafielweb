@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { Box, FormControl, InputLabel, Select, MenuItem, Button, TextField } from '@mui/material';
+import { Box, FormControl, InputLabel, Select, MenuItem, Button, TextField, CircularProgress } from '@mui/material';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import AddIcon from '@mui/icons-material/Add';
 import {
@@ -20,13 +20,7 @@ import tableStyles from '@core/styles/table.module.css';
 import { rankItem } from '@tanstack/match-sorter-utils';
 import OptionMenu from '@/@core/components/option-menu';
 import Buttonexport from '../utils/Buttonexport';
-
-interface ResultadoType {
-  id: number;
-  archivo: string;
-  tipo: string;
-  fecha: string;
-}
+import type { SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value);
@@ -36,10 +30,10 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed;
 };
 
-export type ResultadosColumnType = ResultadoType;
+export type ResultadosColumnType = SolicitudMedicaType;
 
 interface ResultadosTabProps {
-  resultadosData: ResultadoType[];
+  resultadosData: SolicitudMedicaType[];
   mesFilter: string;
   setMesFilter: (v: string) => void;
   anoFilter: string;
@@ -50,6 +44,7 @@ interface ResultadosTabProps {
   setTipoFilter: (v: string) => void;
   rowsPerPage: number;
   setRowsPerPage: (v: number) => void;
+  loading?: boolean;
 }
 
 const columnHelper = createColumnHelper<ResultadosColumnType>();
@@ -65,7 +60,8 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
   tipoFilter,
   setTipoFilter,
   rowsPerPage,
-  setRowsPerPage
+  setRowsPerPage,
+  loading = false
 }) => {
   const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
@@ -116,24 +112,40 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
           />
         )
       },
-      columnHelper.accessor('archivo', {
-        header: 'NOMBRE DEL ARCHIVO O TÍTULO',
+      columnHelper.accessor('nombreSolicitud', {
+        header: 'NOMBRE DE SOLICITUD',
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ width: 24, height: 24, backgroundColor: '#f5f5f5', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <FileDownloadIcon sx={{ fontSize: 16, color: '#757575' }} />
             </Box>
-            {row.original.archivo}
+            {row.original.nombreSolicitud}
           </Box>
         )
       }),
-      columnHelper.accessor('tipo', {
-        header: 'TIPO',
-        cell: ({ cell }) => cell.getValue()
+      columnHelper.accessor('estado', {
+        header: 'ESTADO',
+        cell: ({ row }) => row.original.estado || 'Completado'
       }),
-      columnHelper.accessor('fecha', {
+      columnHelper.accessor('fechaSolicitud', {
         header: 'FECHA',
-        cell: ({ cell }) => cell.getValue()
+        cell: ({ row }) => {
+          const fecha = new Date(row.original.fechaSolicitud)
+          
+          return fecha.toLocaleDateString('es-ES')
+        }
+      }),
+      columnHelper.accessor('descripcion', {
+        header: 'DESCRIPCIÓN',
+        cell: ({ row }) => row.original.descripcion || 'N/A'
+      }),
+      columnHelper.accessor('completado', {
+        header: 'COMPLETADO',
+        cell: ({ row }) => (
+          <span className={row.original.completado ? 'text-success' : 'text-warning'}>
+            {row.original.completado ? 'Sí' : 'No'}
+          </span>
+        )
       })
     ],
     []
@@ -170,6 +182,14 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
   useEffect(() => {
     table.setPageSize(rowsPerPage);
   }, [rowsPerPage, table]);
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+        <CircularProgress />
+      </Box>
+    )
+  }
 
   return (
   <>
