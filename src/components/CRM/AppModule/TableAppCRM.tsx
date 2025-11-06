@@ -209,7 +209,7 @@ const TableAppCRM = () => {
   const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
   const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
   const [openUploadPhotoDialog, setOpenUploadPhotoDialog] = useState<boolean>(false)
-  const [selectedAppForPhoto, setSelectedAppForPhoto] = useState<{ id: number | undefined; name: string | undefined }>({ id: undefined, name: undefined })
+  const [selectedAppForPhoto, setSelectedAppForPhoto] = useState<{ id: number | undefined; empresaId: number | undefined; name: string | undefined }>({ id: undefined, empresaId: undefined, name: undefined })
 
   const [appFromCRM, setAppFromCRM] = useAtom(AppFromCRM)
 
@@ -493,6 +493,7 @@ const TableAppCRM = () => {
                     onClick: async () => {
                       setSelectedAppForPhoto({
                         id: row.original.id,
+                        empresaId: row.original.empresaid,
                         name: row.original.appName
                       });
                       setOpenUploadPhotoDialog(true);
@@ -1266,6 +1267,7 @@ const TableAppCRM = () => {
         open={openUploadPhotoDialog}
         onClose={() => setOpenUploadPhotoDialog(false)}
         appId={selectedAppForPhoto.id}
+        empresaId={selectedAppForPhoto.empresaId}
         appName={selectedAppForPhoto.name}
         onSuccess={() => {
           setOpenUploadPhotoDialog(false);
