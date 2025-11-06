@@ -285,6 +285,7 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
         email?: string
         colorWeb?: string
         ImagUrl?: string
+        bannerUrl?: string
       }
     ]
     countryes: [
@@ -1035,6 +1036,8 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
             onDeleteBanner={() => {
               console.log('Delete banner')
             }}
+            currentBannerUrl={infoEmpresa.infoEmpresa[0].bannerUrl || null}
+            currentLogoUrl={infoEmpresa.infoEmpresa[0].ImagUrl || null}
           />
         </div>
       </Grid>
