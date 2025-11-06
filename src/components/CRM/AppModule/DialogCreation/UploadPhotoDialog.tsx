@@ -20,6 +20,7 @@ interface UploadPhotoDialogProps {
   open: boolean
   onClose: () => void
   appId: number | undefined
+  empresaId: number | undefined
   appName: string | undefined
   onSuccess: () => void
 }
@@ -27,7 +28,7 @@ interface UploadPhotoDialogProps {
 const UploadPhotoDialog: React.FC<UploadPhotoDialogProps> = ({
   open,
   onClose,
-  appId,
+  empresaId,
   appName,
   onSuccess
 }) => {
@@ -75,7 +76,7 @@ const UploadPhotoDialog: React.FC<UploadPhotoDialogProps> = ({
   }
 
   const handleSubmit = async () => {
-    if (!imageFile || !appId) return
+    if (!imageFile || !empresaId) return
 
     setIsUploading(true)
 
@@ -85,7 +86,7 @@ const UploadPhotoDialog: React.FC<UploadPhotoDialogProps> = ({
 
       // Luego actualizar la app con la URL de la foto usando el endpoint
       await UpdateAppPhoto({
-        id: appId,
+        id: empresaId,
         photoApp: photoUrl
       })
 
