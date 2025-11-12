@@ -33,6 +33,7 @@ import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@/@core/components/option-menu'
+import { getDoctoresByEmpresaId } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -77,70 +78,21 @@ const TableDoctores = () => {
     setLoading(true)
 
     try {
-      // Aquí va la llamada a la API para obtener doctores
-      // const response = await GetDoctores()
-      // setData(response || [])
+      // Obtener empresaId del localStorage
+      const values = localStorage.getItem('Values')
+      const empresaId = values ? JSON.parse(values).empresaId : 0
 
-      // Datos de ejemplo temporal
-      const datosEjemplo: DoctorType[] = [
-        {
-          id: 1,
-          nombre: 'Dr. Juan Pérez',
-          especialidad: 'Cardiología',
-          telefono: '809-555-1234',
-          email: 'juan.perez@hospital.com',
-          categoriaId: 1,
-          categoriaNombre: 'Especialista',
-          activo: true,
-          foto: '/images/avatars/1.png'
-        },
-        {
-          id: 2,
-          nombre: 'Dra. María García',
-          especialidad: 'Pediatría',
-          telefono: '809-555-5678',
-          email: 'maria.garcia@hospital.com',
-          categoriaId: 1,
-          categoriaNombre: 'Especialista',
-          activo: true,
-          foto: '/images/avatars/2.png'
-        },
-        {
-          id: 3,
-          nombre: 'Dr. Carlos Rodríguez',
-          especialidad: 'Medicina General',
-          telefono: '809-555-9012',
-          email: 'carlos.rodriguez@hospital.com',
-          categoriaId: 2,
-          categoriaNombre: 'Médico General',
-          activo: true,
-          foto: '/images/avatars/3.png'
-        },
-        {
-          id: 4,
-          nombre: 'Dra. Ana Martínez',
-          especialidad: 'Ginecología',
-          telefono: '809-555-3456',
-          email: 'ana.martinez@hospital.com',
-          categoriaId: 1,
-          categoriaNombre: 'Especialista',
-          activo: false,
-          foto: '/images/avatars/4.png'
-        },
-        {
-          id: 5,
-          nombre: 'Dr. Luis Fernández',
-          especialidad: 'Traumatología',
-          telefono: '809-555-7890',
-          email: 'luis.fernandez@hospital.com',
-          categoriaId: 1,
-          categoriaNombre: 'Especialista',
-          activo: true,
-          foto: '/images/avatars/5.png'
-        }
-      ]
+      if (!empresaId) {
+        console.error('No se encontró empresaId')
+        setData([])
 
-      setData(datosEjemplo)
+        return
+      }
+
+      // Llamada al API para obtener doctores
+      const response = await getDoctoresByEmpresaId(empresaId)
+
+      setData(response || [])
     } catch (error) {
       console.error('Error loading doctores:', error)
       setData([])

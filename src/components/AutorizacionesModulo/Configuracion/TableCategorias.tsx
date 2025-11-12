@@ -32,6 +32,7 @@ import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@/@core/components/option-menu'
+import { getCategoriasServicios } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -73,47 +74,11 @@ const TableCategorias = () => {
     setLoading(true)
 
     try {
-      // Aquí va la llamada a la API para obtener categorías
-      // const response = await GetCategorias()
-      // setData(response || [])
+      // Llamada al API para obtener categorías de servicios
+      const response = await getCategoriasServicios()
 
-      // Datos de ejemplo temporal
-      const datosEjemplo: CategoriaType[] = [
-        {
-          id: 1,
-          nombre: 'Lavandería',
-          descripcion: 'Servicios de lavado y limpieza',
-          color: '#4CAF50',
-          activo: true,
-          cantidadServicios: 12
-        },
-        {
-          id: 2,
-          nombre: 'Tintorería',
-          descripcion: 'Servicios de tintorería profesional',
-          color: '#2196F3',
-          activo: true,
-          cantidadServicios: 8
-        },
-        {
-          id: 3,
-          nombre: 'Planchado',
-          descripcion: 'Servicios de planchado express',
-          color: '#FF9800',
-          activo: true,
-          cantidadServicios: 5
-        },
-        {
-          id: 4,
-          nombre: 'Limpieza en seco',
-          descripcion: 'Limpieza en seco de prendas delicadas',
-          color: '#9C27B0',
-          activo: false,
-          cantidadServicios: 3
-        }
-      ]
-
-      setData(datosEjemplo)
+      setData(response || [])
+        
     } catch (error) {
       console.error('Error loading categorías:', error)
       setData([])

@@ -32,6 +32,7 @@ import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@/@core/components/option-menu'
+import { getCategoriasDoctores } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -73,55 +74,10 @@ const TableCategoriaDoctores = () => {
     setLoading(true)
 
     try {
-      // Aquí va la llamada a la API para obtener categorías de doctores
-      // const response = await GetCategoriasDoctores()
-      // setData(response || [])
+      // Llamada al API para obtener categorías de doctores
+      const response = await getCategoriasDoctores()
 
-      // Datos de ejemplo temporal
-      const datosEjemplo: CategoriaDoctorType[] = [
-        {
-          id: 1,
-          nombre: 'Especialista',
-          descripcion: 'Médicos especialistas en diferentes áreas',
-          color: '#4CAF50',
-          activo: true,
-          cantidadDoctores: 25
-        },
-        {
-          id: 2,
-          nombre: 'Médico General',
-          descripcion: 'Médicos de medicina general',
-          color: '#2196F3',
-          activo: true,
-          cantidadDoctores: 15
-        },
-        {
-          id: 3,
-          nombre: 'Cirujano',
-          descripcion: 'Cirujanos certificados',
-          color: '#FF9800',
-          activo: true,
-          cantidadDoctores: 8
-        },
-        {
-          id: 4,
-          nombre: 'Pediatra',
-          descripcion: 'Especialistas en pediatría',
-          color: '#9C27B0',
-          activo: true,
-          cantidadDoctores: 12
-        },
-        {
-          id: 5,
-          nombre: 'Cardiólogo',
-          descripcion: 'Especialistas en cardiología',
-          color: '#F44336',
-          activo: false,
-          cantidadDoctores: 6
-        }
-      ]
-
-      setData(datosEjemplo)
+      setData(response || [])
     } catch (error) {
       console.error('Error loading categorías de doctores:', error)
       setData([])

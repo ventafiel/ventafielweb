@@ -9,7 +9,7 @@ import {
   CircularProgress,
   Grid,
   TablePagination,
-  Checkbox
+  Checkbox,
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
@@ -32,6 +32,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@/@core/components/option-menu'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { getServiciosByEmpresaId } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -75,85 +76,21 @@ const TableServicios = () => {
     setLoading(true)
 
     try {
-      // Aquí va la llamada a la API para obtener servicios
-      // const response = await GetServicios()
-      // setData(response || [])
+      // Obtener empresaId del localStorage
+      const values = localStorage.getItem('Values')
+      const empresaId = values ? JSON.parse(values).empresaId : 0
 
-      // Datos de ejemplo temporal
-      const datosEjemplo: ServicioType[] = [
-        {
-          id: 1,
-          nombre: 'Secado',
-          tiempo: '1 Hora',
-          precio: 500,
-          descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.',
-          categoriaId: 1,
-          categoriaNombre: 'Lavandería',
-          activo: false
-        },
-        {
-          id: 2,
-          nombre: 'Lavado',
-          tiempo: '1 Hora',
-          precio: 500,
-          descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.',
-          categoriaId: 1,
-          categoriaNombre: 'Lavandería',
-          activo: false
-        },
-        {
-          id: 3,
-          nombre: 'Lavado',
-          tiempo: '1 Hora',
-          precio: 500,
-          descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.',
-          categoriaId: 1,
-          categoriaNombre: 'Lavandería',
-          activo: false
-        },
-        {
-          id: 4,
-          nombre: 'Lavado',
-          tiempo: '1 Hora',
-          precio: 500,
-          descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.',
-          categoriaId: 1,
-          categoriaNombre: 'Lavandería',
-          activo: false
-        },
-        {
-          id: 5,
-          nombre: 'Lavado',
-          tiempo: '1 Hora',
-          precio: 500,
-          descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.',
-          categoriaId: 1,
-          categoriaNombre: 'Lavandería',
-          activo: false
-        },
-        {
-          id: 6,
-          nombre: 'Lavado',
-          tiempo: '1 Hora',
-          precio: 500,
-          descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.',
-          categoriaId: 1,
-          categoriaNombre: 'Lavandería',
-          activo: false
-        },
-        {
-          id: 7,
-          nombre: 'Lavado',
-          tiempo: '1 Hora',
-          precio: 500,
-          descripcion: 'Este ticket ha sido rechazado porque el mismo se encuentra inactivo.',
-          categoriaId: 1,
-          categoriaNombre: 'Lavandería',
-          activo: false
-        }
-      ]
+      if (!empresaId) {
+        console.error('No se encontró empresaId')
+        setData([])
 
-      setData(datosEjemplo)
+        return
+      }
+
+      // Llamada al API para obtener servicios
+      const response = await getServiciosByEmpresaId(empresaId)
+
+      setData(response || [])
     } catch (error) {
       console.error('Error loading servicios:', error)
       setData([])
