@@ -28,7 +28,7 @@ type CategoriaType = {
 const DialogCrearServicio = ({ open, onClose, onSuccess }: DialogCrearServicioProps) => {
   const [loading, setLoading] = useState(false)
   const [categorias, setCategorias] = useState<CategoriaType[]>([])
-  
+
   const [formData, setFormData] = useState({
     nombre: '',
     tiempo: '',
@@ -47,6 +47,7 @@ const DialogCrearServicio = ({ open, onClose, onSuccess }: DialogCrearServicioPr
   const loadCategorias = async () => {
     try {
       const response = await getCategoriasServicios()
+      
       setCategorias(response || [])
     } catch (error) {
       console.error('Error al cargar categorías:', error)
