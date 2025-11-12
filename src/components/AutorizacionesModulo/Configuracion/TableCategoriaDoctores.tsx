@@ -10,11 +10,13 @@ import {
   Chip,
   Grid,
   TablePagination,
-  Checkbox
+  Checkbox,
+  Button
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import DialogCrearCategoriaDoctor from './DialogCrearCategoriaDoctor'
 import {
   useReactTable,
   getCoreRowModel,
@@ -61,6 +63,7 @@ const TableCategoriaDoctores = () => {
   const [loading, setLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowsPerPage, setRowsPerPage] = useState(7)
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   // Estados para filtros
   const [searchTerm, setSearchTerm] = useState('')
@@ -292,6 +295,13 @@ const TableCategoriaDoctores = () => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-plus' />}
+              onClick={() => setDialogOpen(true)}
+            >
+              Crear Categoría
+            </Button>
             <Buttonexport data={data} />
           </div>
         </CardContent>
@@ -377,6 +387,15 @@ const TableCategoriaDoctores = () => {
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
+
+      <DialogCrearCategoriaDoctor
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSuccess={() => {
+          loadCategoriasDoctores()
+          setDialogOpen(false)
+        }}
+      />
     </div>
   )
 }
