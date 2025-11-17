@@ -34,5 +34,6 @@ export default function Autorizaciones(locale: string): RouteItem[] {
 
   return [
     { name: giftcard.Clientes, route: '/Autorizaciones' },
+    { name: giftcard.Configuracion, route: '/Autorizaciones/configuracion' }
   ]
 }
