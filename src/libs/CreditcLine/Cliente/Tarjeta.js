@@ -205,3 +205,73 @@ export const GetClienteEmpresaByUsuario = async params => {
     throw new Error(error)
   }
 }
+
+export const GetAccesosTarjeta = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/GetAccesosTarjeta?clienteid=${encodeURIComponent(params.clienteid)}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetAccesosActivosTarjeta = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/GetAccesosActivosTarjeta?clienteid=${encodeURIComponent(params.clienteid)}&usuarioid=${encodeURIComponent(params.usuarioid)}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const InsertarAccesoTarjetas = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/InsertarAccesoTarjetas?clienteid=${encodeURIComponent(params.clienteid)}&usuarioid=${encodeURIComponent(params.usuarioid)}&tarjetaid=${encodeURIComponent(params.tarjetaid)}`,
+      {
+        method: 'POST'
+      }
+    )
+
+    const text = await respuesta.text()
+
+    return text ? JSON.parse(text) : null
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const EliminarAccesoTarjetas = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/EliminarAccesoTarjetas?clienteid=${encodeURIComponent(params.clienteid)}&usuarioid=${encodeURIComponent(params.usuarioid)}&tarjetaid=${encodeURIComponent(params.tarjetaid)}`,
+      {
+        method: 'DELETE'
+      }
+    )
+
+    const text = await respuesta.text()
+
+    return text ? JSON.parse(text) : null
+  } catch (error) {
+    throw new Error(error)
+  }
+}
