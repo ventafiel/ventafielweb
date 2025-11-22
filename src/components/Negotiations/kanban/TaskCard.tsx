@@ -14,6 +14,13 @@ import Tooltip from '@mui/material/Tooltip'
 import IconButton from '@mui/material/IconButton'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
+import Alert from '@mui/material/Alert'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import Button from '@mui/material/Button'
 
 // Third-Party Imports
 import classnames from 'classnames'
@@ -28,6 +35,9 @@ import { getCurrentTask, deleteTask } from '@/redux-store/slices/kanban'
 
 // Component Imports
 import CustomAvatar from '@core/components/mui/Avatar'
+
+// API Imports
+import { DisableDeal } from '@/libs/CRMApi/NegotiationsRequests'
 
 // Styles Imports
 import styles from './styles.module.css'
@@ -75,6 +85,8 @@ const TaskCard = (props: TaskCardProps) => {
   const [type, setType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
   const [openCita, setOpenCita] = useState(false)
   const [typeAgendarCita, setTypeAgendarCita] = useState<number>(1);
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
   const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
   // Handle menu click
@@ -119,13 +131,75 @@ const TaskCard = (props: TaskCardProps) => {
   }
 
   // Handle Delete
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    setConfirmDelete(false)
     handleClose()
-    handleDeleteTask()
+
+    try {
+      await DisableDeal(task.id)
+      setAlert({ message: 'Negociación eliminada exitosamente', severity: 'success' })
+      handleDeleteTask()
+
+      setTimeout(() => setAlert(null), 3000)
+    } catch (error) {
+      console.error('Error disabling deal:', error)
+      setAlert({ message: 'Error al eliminar la negociación', severity: 'error' })
+
+      setTimeout(() => setAlert(null), 3000)
+    }
+  }
+
+  const handleDeleteClick = () => {
+    setConfirmDelete(true)
+    handleClose()
   }
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
+      <Dialog
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+      >
+        <DialogTitle id="alert-dialog-title">
+          Confirmar eliminación
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            {`¿Estás seguro de que deseas eliminar la negociación '${task.title}'? Esta acción no se puede deshacer.`}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmDelete(false)} color="primary">
+            Cancelar
+          </Button>
+          <Button onClick={handleDelete} color="error" autoFocus>
+            Eliminar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} dealId={task.id} type={type} />
       <NewTaskDialog
         open={handleNewTask}
@@ -176,10 +250,6 @@ const TaskCard = (props: TaskCardProps) => {
                 <i className='tabler-edit text-[22px] me-2' />
                 Editar Negociación
               </MenuItem>
-              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>
-                <i className='tabler-phone text-[22px] me-2' />
-                Nueva Iteraccion de llamada
-              </MenuItem>
               <MenuItem onClick={() => { setOpenCita(true); setTypeAgendarCita(1); }}>
                 <i className='tabler-calendar-event text-[22px] me-2' />
                 Agendar cita
@@ -192,14 +262,16 @@ const TaskCard = (props: TaskCardProps) => {
                 <i className='tabler-user-check text-[22px] me-2' />
                 Nueva Iteraccion de visita
               </MenuItem>
+              <MenuItem onClick={() => { setHandleNewInteraction(true); setType('LLAMADA'); }}>
+                <i className='tabler-phone text-[22px] me-2' />
+                Nueva Iteraccion de llamada
+              </MenuItem>
               <MenuItem onClick={() => { setHandleNewTask(true) }}>
                 <i className='tabler-checkbox text-[22px] me-2' />
                 Nueva Tarea
               </MenuItem>
               {usuarioid == 3077 && <MenuItem
-                onClick={() => {
-                  handleDelete()
-                }}
+                onClick={handleDeleteClick}
                 style={{ color: 'red' }}
               >
                 <i className='tabler-trash text-[22px] me-2' style={{ color: 'red' }} />

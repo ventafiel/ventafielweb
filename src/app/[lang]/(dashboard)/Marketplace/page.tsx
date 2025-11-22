@@ -17,7 +17,7 @@ import Box from '@mui/material/Box'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
 // API Imports
-import { GetEmpresasTiendaByMarketplace } from '@/libs/CRMApi/AppsRequests'
+import { GetEmpresasTiendaByMarketplace, ToggleEmpresaTiendaStatus } from '@/libs/CRMApi/AppsRequests'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -39,6 +39,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Component Imports
 import OptionMenu from '@/@core/components/option-menu'
+import DialogAgregarRenglon from '@/components/Marketplace/DialogAgregarRenglon'
 
 
 // Style Imports
@@ -56,8 +57,10 @@ declare module '@tanstack/table-core' {
 // Tipo para las tiendas de Marketplace
 type TiendaType = {
   id?: number
+  cliente_tiendaID?: number
   nombre?: string
   tipo?: string
+  renglones?: string
   activo?: boolean
   logo?: string
   photoNegocio?: string
@@ -66,6 +69,7 @@ type TiendaType = {
   empresaUserEmail?: string
   clientName?: string
 }
+
 
 type TerminalsTypeWithAction = TiendaType & {
   action?: string
@@ -114,43 +118,47 @@ const DebouncedInput = ({
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
+const valuesString = localStorage.getItem('Values')
+
 export const MarketplacePage = () => {
   // States
   const [data, setData] = useState<TiendaType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [page, setPage] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
+  const [openRenglonDialog, setOpenRenglonDialog] = useState(false)
+  const [selectedTienda, setSelectedTienda] = useState<TiendaType | null>(null)
   const total = data.length
 
   // Cargar datos al montar el componente
   useEffect(() => {
-    const loadTiendas = async () => {
-      setIsLoading(true)
-
-      try {
-        // Obtener empresaid del localStorage
-        const valuesString = localStorage.getItem('Values')
-        
-        if (valuesString) {
-          const valores = JSON.parse(valuesString)
-          const empresaid = valores.empresaId
-
-          if (empresaid) {
-            const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
-
-            setData(response || [])
-          }
-        }
-      } catch (error) {
-        console.error('Error loading tiendas:', error)
-        setData([])
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
     loadTiendas()
   }, [])
+
+  const loadTiendas = async () => {
+    setIsLoading(true)
+
+    try {
+      // Obtener empresaid del localStorage
+      const valuesString = localStorage.getItem('Values')
+      
+      if (valuesString) {
+        const valores = JSON.parse(valuesString)
+        const empresaid = valores.empresaId
+
+        if (empresaid) {
+          const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
+
+          setData(response || [])
+        }
+      }
+    } catch (error) {
+      console.error('Error loading tiendas:', error)
+      setData([])
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
 
   // Column Definitions
@@ -159,33 +167,60 @@ export const MarketplacePage = () => {
       {
         id: 'action',
         header: 'ACTION',
-        cell: () => (
+        cell: ({row}) => (
           <OptionMenu
             iconButtonProps={{ size: 'medium' }}
             iconClassName='text-textSecondary'
             options={[
               {
-                text: 'Editar',
-                icon: 'tabler-edit text-[22px]',
+                text: row.original.activo ? 'Desactivar' : 'Activar',
+                icon: row.original.activo ? 'tabler-toggle-right text-[22px]' : 'tabler-toggle-left text-[22px]',
                 menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
-                }
-              },
-              {
-                text: 'Eliminar',
-                icon: 'tabler-trash text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
-                }
-              }
-            ]}
-          />
-        ),
-        enableSorting: false
-      },
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: async () => {
+                    try {
+                      await ToggleEmpresaTiendaStatus({ 
+                        id: row.original.id, 
+                        activo: !row.original.activo 
+                      })
+                      
+
+                                  
+                      if (valuesString) {
+                        const valores = JSON.parse(valuesString)
+                        const empresaid = valores.empresaId
+                        
+                        empresaid ? (async () => {
+                        const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
+
+                        setData(response || [])
+                        })() : null
+                      }
+                      } catch (error) {
+                        console.error('Error toggling status:', error)
+                      }
+                      }
+                    }
+                    },
+                    {
+                      text: 'Agregar Renglon',
+                      icon: 'tabler-category text-[22px]',
+                      menuItemProps: {
+                        className: 'flex items-center gap-2 text-textSecondary',
+                        onClick: () => {
+                          setSelectedTienda(row.original)
+                          setOpenRenglonDialog(true)
+                        }
+                      }
+                    }
+                  ]}
+                  />
+                ),
+                enableSorting: false
+                },
       columnHelper.accessor('nombre', {
-        header: 'TÍTULO',
-        cell: ({ row }) => (
+      header: 'TÍTULO',
+      cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <Avatar 
               src={row.original.photoNegocio || row.original.logo} 
@@ -207,10 +242,10 @@ export const MarketplacePage = () => {
           </div>
         )
       }),
-      columnHelper.accessor('tipo', {
+      columnHelper.accessor('renglones', {
         header: 'RENGLÓN',
         cell: ({ row }) => (
-          <Typography>{row.original.tipo || '-'}</Typography>
+          <Typography>{row.original.renglones}</Typography>
         )
       }),
 
@@ -261,21 +296,22 @@ export const MarketplacePage = () => {
   })
 
   return (
-    <Card>
-      <CardHeader 
-        title='Tiendas'
-        action={
-          <div className='flex items-center gap-4'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar'
-              size='small'
-            />
+    <>
+      <Card>
+        <CardHeader 
+          title='Tiendas'
+          action={
+            <div className='flex items-center gap-4'>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder='Buscar'
+                size='small'
+              />
 
-          </div>
-        }
-      />
+            </div>
+          }
+        />
       <CardContent>
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
@@ -357,8 +393,18 @@ export const MarketplacePage = () => {
           </Typography>
         </div> */}
       </CardContent>
-
     </Card>
+    
+    {/* Dialog para agregar renglón */}
+    <DialogAgregarRenglon
+      open={openRenglonDialog}
+      onClose={() => setOpenRenglonDialog(false)}
+      tiendaData={selectedTienda}
+      onSuccess={() => {
+        loadTiendas()
+      }}
+    />
+    </>
   )
 }
 

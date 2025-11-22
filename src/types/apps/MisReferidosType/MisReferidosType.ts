@@ -22,13 +22,29 @@ export type MisReferidosType = {
 
 export type AutorizacionesType = {
   Id: number
-  nombre: string
-  telefono: string
-  correo: string
-  fecha: string
-  UsuarioName: string
-  UsuarioCorreo: string
-  foto: string
+  pacienteId?: number  // ID del paciente en el sistema
+  nombres: string
+  telefono?: string
+  correo?: string
+  cedula?: string
+  UsuarioName?: string
+  UsuarioCorreo?: string
+  foto?: string
+  pais?: string
+  estado?: string
+  ciudad?: string
+  aseguradora?: string
+  resultadosPendientes?: number
+  resultadosCompletados?: number
+  Indicaciones?: number
+}
+
+export type SolicitudMedicaType = {
+  idSolicitudMedica: number
+  pacienteId: number
+  nombreSolicitud: string
+  fechaSolicitud: string
+  descripcion?: string | null
+  estado?: string | null
   completado: boolean
-  codigo: string
 }

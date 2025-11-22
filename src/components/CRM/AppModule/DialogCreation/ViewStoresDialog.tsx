@@ -16,7 +16,8 @@ import {
 import React, { useState, useEffect, useMemo } from 'react'
 import CloseIcon from '@mui/icons-material/Close'
 import OptionMenu from '@/@core/components/option-menu'
-import { GetEmpresasTiendaByMarketplace, UpdateEmpresaTienda, ToggleEmpresaTiendaStatus } from '@/libs/CRMApi/AppsRequests'
+import { GetEmpresasTiendaByMarketplace, UpdateEmpresaTienda, ToggleEmpresaTiendaStatus, DeleteEmpresaTienda } from '@/libs/CRMApi/AppsRequests'
+import Swal from 'sweetalert2'
 
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -33,6 +34,7 @@ type Tienda = {
   empresaid?: number
   nombre?: string
   photoNegocio?: string
+  photoApp?: string
   clientName?: string
   appName?: string
   empresaUserEmail?: string
@@ -60,6 +62,19 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string>('')
   const [isSaving, setIsSaving] = useState(false)
+
+  // Configurar z-index alto para SweetAlert2
+  useEffect(() => {
+    const styleId = 'swal2-high-zindex'
+    
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement('style')
+
+      style.id = styleId
+      style.innerHTML = '.swal2-container { z-index: 10000 !important; }'
+      document.head.appendChild(style)
+    }
+  }, [])
 
   const loadTiendas = async () => {
     if (!marketplaceId) return
@@ -193,6 +208,65 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
     }
   }
 
+  const handleDeleteClick = async (tienda: Tienda) => {
+    if (!tienda.id) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'No se encontró el ID de la tienda',
+        backdrop: true,
+        allowOutsideClick: true,
+        heightAuto: false
+      })
+      
+      return
+    }
+
+    // Confirmar eliminación
+    const result = await Swal.fire({
+      title: '¿Estás seguro?',
+      text: `¿Deseas eliminar la tienda "${tienda.nombre || tienda.appName || 'Sin nombre'}"? Esta acción no se puede deshacer.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      backdrop: true,
+      allowOutsideClick: true,
+      heightAuto: false
+    })
+
+    if (result.isConfirmed) {
+      try {
+        await DeleteEmpresaTienda(tienda.id)
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Eliminada',
+          text: 'La tienda ha sido eliminada exitosamente',
+          timer: 2000,
+          showConfirmButton: false,
+          backdrop: true,
+          allowOutsideClick: true,
+          heightAuto: false
+        })
+
+        await loadTiendas()
+      } catch (error: any) {
+        console.error('Error deleting tienda:', error)
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: error.message || 'No se pudo eliminar la tienda',
+          backdrop: true,
+          allowOutsideClick: true,
+          heightAuto: false
+        })
+      }
+    }
+  }
+
   return (
     <>
       <BootstrapDialog
@@ -304,6 +378,14 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                             className: 'flex items-center gap-2 text-textSecondary',
                             onClick: () => handleEditClick(tienda)
                           }
+                        },
+                        {
+                          text: 'Eliminar tienda',
+                          icon: 'tabler-trash text-[22px]',
+                          menuItemProps: {
+                            className: 'flex items-center gap-2 text-textSecondary',
+                            onClick: () => handleDeleteClick(tienda)
+                          }
                         }
                       ]}
                     />
@@ -313,12 +395,12 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                   <div className="w-64 self-stretch pl-5 pr-4 py-1 flex items-center gap-4">
                     <img 
                       className="w-8 h-8 rounded-md object-cover" 
-                      src={tienda.photoNegocio ? tienda.photoNegocio : 'N'} 
-                      alt={tienda.nombre || 'Store'}
+                      src={tienda.photoApp ? tienda.photoApp : 'N'} 
+                      alt={'S'}
                     />
                     <div className="inline-flex flex-col">
                       <div className="text-base font-medium leading-snug">
-                        {tienda.nombre || tienda.appName || 'Sin nombre'}
+                        {tienda.appName || 'Sin nombre'}
                       </div>
                     </div>
                   </div>

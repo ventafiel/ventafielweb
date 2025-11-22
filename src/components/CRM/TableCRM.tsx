@@ -43,6 +43,7 @@ import DialogNuevoProspecto from '@/components/CRM/DialogNuevoProspecto';
 import DialogEditProspecto from '@/components/CRM/DialogEditProspecto';
 import FiltroTipoPlan from './FiltroTipoPlan';
 import NewAppDialog from '@/components/CRM/AppModule/DialogCreation/AppDialogCreation';
+import DialogCrearMarketplace from '@/components/CRM/DialogCrearMarketplace';
 
 
 // Util Imports
@@ -115,10 +116,12 @@ const TableCRM = () => {
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
   const [openAppCreationDialog, setOpenAppCreationDialog] = useState<boolean>(false);
+  const [openMarketplaceDialog, setOpenMarketplaceDialog] = useState<boolean>(false);
   const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
 
   const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
   const [dataForClient, setDataForClient] = useState<ProspectosTableTypes | undefined>(undefined);
+  const [selectedProspectForMarketplace, setSelectedProspectForMarketplace] = useState<ProspectosTableTypes | null>(null);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true)
   const [update, setUpdate] = useState(false)
@@ -477,6 +480,26 @@ const TableCRM = () => {
                   }
                 },
                 {
+                  text: (row.original.appStatus == null) ? 'Crear Marketplace' : 'Ir a Marketplace',
+                  icon: `tabler-building-store text-[22px]`,
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      if (row.original.appStatus == null) {
+                        setSelectedProspectForMarketplace(row.original);
+                        setOpenMarketplaceDialog(true);
+                      } else {
+                        setAppFromCRM({
+                          fromCRM: true,
+                          search: String(row.original.appName)
+                        })
+                        router.push('/AppModule')
+                      }
+
+                    }
+                  }
+                },
+                {
                   text: 'Generar Link de Venta',
                   icon: 'tabler-external-link text-[22px]',
                   menuItemProps: {
@@ -486,6 +509,7 @@ const TableCRM = () => {
                     }
                   }
                 },
+
                 ...(
                   userInfo.correo == "abalaguer@tennosbusiness.com" ? [
                     {
@@ -1224,6 +1248,14 @@ const TableCRM = () => {
         />
       </Card>
       <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} dataForClient={dataForClient} />
+      <DialogCrearMarketplace
+        open={openMarketplaceDialog}
+        onClose={() => setOpenMarketplaceDialog(false)}
+        prospectData={selectedProspectForMarketplace}
+        onSuccess={() => {
+          setUpdate(!update);
+        }}
+      />
     </div>
   );
 };

@@ -3,7 +3,7 @@ import {CrmApi} from '../ApiConfi';
 
 export const GetNegotiations = async (params) => {
   try {
-    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.year}`, {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.Year}&SellerId=${params.SellerId}`, {
       method: 'GET'
     });
 
@@ -16,7 +16,7 @@ export const GetNegotiations = async (params) => {
     return data;
   }
   catch (error) {
-   
+
     throw error;
   }
 }
@@ -40,7 +40,7 @@ export const updateNegotiationPhase = async ( negotiationObject ) => {
     return data;
   }
   catch (error) {
-   
+
     throw error;
   }
 }
@@ -62,7 +62,7 @@ export const GetClientsToSelect = async () => {
     return data;
   }
   catch (error) {
-    
+
     throw error;
   }
 }
@@ -82,7 +82,7 @@ export const GetProspectsToSelect = async () => {
     return data;
   }
   catch (error) {
-  
+
     throw error;
   }
 }
@@ -102,7 +102,7 @@ export const GetContactsToSelect = async (customerCode) => {
     return data;
   }
   catch (error) {
-    
+
     throw error;
   }
 }
@@ -122,7 +122,7 @@ export const GetSellersToSelect = async () => {
     return data;
   }
   catch (error) {
-   
+
     throw error;
   }
 }
@@ -142,7 +142,7 @@ export const GetCustomerServicesToSelect = async () => {
     return data;
   }
   catch (error) {
-    
+
     throw error;
   }
 }
@@ -162,7 +162,7 @@ export const GetProductsToSelect = async () => {
     return data;
   }
   catch (error) {
-   
+
     throw error;
   }
 }
@@ -182,7 +182,7 @@ export const GetDeaslsTypesToSelect = async () => {
     return data;
   }
   catch (error) {
-  
+
     throw error;
   }
 }
@@ -202,7 +202,7 @@ export const GetCurrenciesToSelect = async () => {
     return data;
   }
   catch (error) {
-    
+
     throw error;
   }
 }
@@ -229,7 +229,7 @@ export const GetPlansVentafielToSelect = async () => {
 
 export const GetEmployeeBySellerId = async (sellerId) => {
   const token = await getToken()
-  
+
     try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
       method: 'GET',
@@ -458,7 +458,7 @@ export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100
     }
 
     const data = await response.json();
-    
+
     return data;
   } catch (error) {
     console.error('Error al obtener negociaciones:', error);
@@ -468,9 +468,9 @@ export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100
 
 
 
-export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber) => {
+export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber,tipo) => {
   try {
-    const url = `${CrmApi}/CRM/Negociaciones/GetDetallesSupervisionNegociaciones?negociacionNumber=${NegociacionNumber} `;
+    const url = `${CrmApi}/CRM/Negociaciones/GetDetallesSupervisionNegociaciones?negociacionNumber=${NegociacionNumber}&tipo=${tipo}`;
 
     const response = await fetch(url, {
       method: 'GET',
@@ -484,7 +484,7 @@ export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber) => 
     }
 
     const data = await response.json();
-    
+
     return data;
   } catch (error) {
     throw error;
@@ -508,9 +508,39 @@ export const GetNegotiationbyId = async (negociacionId) => {
     }
 
     const data = await response.json();
-    
+
     return data;
   } catch (error) {
     throw error;
   }
 };
+
+export const DisableDeal = async (dealId) => {
+  const token = await getToken()
+  
+  try {
+    const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        dealId: dealId,
+        Reason: "Eliminación de negociación desde Ventafiel CRM"
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error disabling deal:', error);
+    throw error;
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -19,6 +19,8 @@ import ResultadosTab from './ResultadosTab';
 import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
 import CustomTextField from '@/@core/components/mui/TextField';
+import type { AutorizacionesType, SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
+import { GetSolicitudesMedicasByPacienteId, GetSolicitudesCompletadasByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -56,7 +58,7 @@ function a11yProps(index: number) {
 interface DetalleClienteDialogProps {
   open: boolean;
   onClose: () => void;
-  data?: any;
+  data?: AutorizacionesType | null;
 }
 
 const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
@@ -70,24 +72,63 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [estadoFilter, setEstadoFilter] = useState('');
   const [tipoFilter, setTipoFilter] = useState('');
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [serviciosData, setServiciosData] = useState<SolicitudMedicaType[]>([]);
+  const [resultadosData, setResultadosData] = useState<SolicitudMedicaType[]>([]);
+  const [loadingServicios, setLoadingServicios] = useState(false);
+  const [loadingResultados, setLoadingResultados] = useState(false);
+
+  // Cargar datos cuando se abre el dialog y hay un paciente seleccionado
+  useEffect(() => {
+    const idPaciente = data?.pacienteId || data?.Id
+    
+    if (open && idPaciente) {
+      loadServicios();
+      loadResultados();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, data?.pacienteId, data?.Id]);
+
+  const loadServicios = async () => {
+    const idPaciente = data?.pacienteId || data?.Id
+    
+    if (!idPaciente) return
+    
+    setLoadingServicios(true)
+
+    try {
+      const response = await GetSolicitudesMedicasByPacienteId(idPaciente)
+
+      setServiciosData(response || [])
+    } catch (error) {
+      console.error('Error loading servicios:', error)
+      setServiciosData([])
+    } finally {
+      setLoadingServicios(false)
+    }
+  }
+
+  const loadResultados = async () => {
+    const idPaciente = data?.pacienteId || data?.Id
+    
+    if (!idPaciente) return
+    
+    setLoadingResultados(true)
+
+    try {
+      const response = await GetSolicitudesCompletadasByPacienteId(idPaciente)
+
+      setResultadosData(response || [])
+    } catch (error) {
+      console.error('Error loading resultados:', error)
+      setResultadosData([])
+    } finally {
+      setLoadingResultados(false)
+    }
+  }
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValueTap(newValue);
   };
-
-  // Datos de ejemplo para las tablas
-  const serviciosData = [
-    { id: 1, solicitud: 'SOL001', tipo: 'Consulta', fecha: '2/5/2020' },
-    { id: 2, solicitud: 'SOL002', tipo: 'Seguimiento', fecha: '3/5/2020' },
-  ];
-
-  const resultadosData = [
-    { id: 1, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
-    { id: 2, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
-    { id: 3, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
-    { id: 4, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
-    { id: 5, archivo: 'Resultados: Análisis de Sangre', tipo: '2/5/2020', fecha: '2/5/2020' },
-  ];
 
   const [indicacionesData] = useState([
     {
@@ -124,7 +165,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Typography variant="h4" sx={{ flex: 1, textAlign: 'center', fontWeight: 500 }}>Detalle de Cliente</Typography>
           <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 16 }}>
-            Solicitud #{data?.solicitud || '29329'}
+            ID #{data?.Id || 'N/A'}
           </Typography>
           <IconButton onClick={onClose} sx={{ ml: 2 }}>
             <CloseIcon />
@@ -139,9 +180,11 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
           <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center' }}>
             <Avatar
               sx={{ width: 170, height: 170, boxShadow: 2 }}
-              src={data?.avatar}
-              alt={data?.nombre}
-            />
+              src={data?.foto || undefined}
+              alt={data?.nombres || 'Usuario'}
+            >
+              {!data?.foto && data?.nombres ? data.nombres.charAt(0).toUpperCase() : 'U'}
+            </Avatar>
           </Grid>
           {/* Datos principales */}
           
@@ -166,19 +209,19 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             
               <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Nombre</Typography>
-                <CustomTextField value={data?.nombre} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.nombres || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Correo Electrónico</Typography>
-                <CustomTextField value={data?.email} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.correo || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Teléfono</Typography>
-                <CustomTextField value={data?.telefono} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.telefono || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Cédula (ID)</Typography>
-                <CustomTextField value={data?.cedula} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+                <CustomTextField value={data?.cedula || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
               
               {/* Segunda fila: País, Estado, Ciudad, Aseguradora */}
@@ -254,13 +297,17 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
           {/* Tab Panel - Servicios */}
           <TabPanel value={valueTap} index={0}>
-            <ServiciosTab serviciosData={serviciosData} />
+            <ServiciosTab 
+              serviciosData={serviciosData} 
+              loading={loadingServicios}
+            />
           </TabPanel>
 
           {/* Tab Panel - Resultados */}
           <TabPanel value={valueTap} index={1}>
             <ResultadosTab
               resultadosData={resultadosData}
+              loading={loadingResultados}
               mesFilter={mesFilter}
               setMesFilter={setMesFilter}
               anoFilter={anoFilter}

@@ -7,6 +7,7 @@ export type AppCRMTypes = {
   empresaid?: number
   appName?: string
   appRNC?: string
+  photoApp?: string
   clientName?: string
   appStatus?: number
   creationDate?: Date
