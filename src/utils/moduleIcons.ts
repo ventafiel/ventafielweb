@@ -21,7 +21,6 @@ const getModuleData = (params: any): { [key: number]: { icon: string; name: stri
     49: { icon: 'tabler-confetti', name: TraduccionPages(params)!.navigation.Eventos },
     50: { icon: 'tabler-building-store', name: 'Marketplace' },
 
-<<<<<<< HEAD
     //Clients
     38: { icon: 'tabler-users', name: TraduccionPages(params)!.navigation.Usuario },
     39: { icon: 'tabler-user-circle', name: TraduccionPages(params)!.navigation.MiCuenta },
@@ -29,10 +28,6 @@ const getModuleData = (params: any): { [key: number]: { icon: string; name: stri
     41: { icon: 'tabler-user-plus', name: TraduccionPages(params)!.navigation.Referimientos },
     44: { icon: 'tabler-gift', name: TraduccionPages(params)!.navigation.GiftCard },
     45: { icon: 'tabler-shield-check', name: TraduccionPages(params)!.navigation.Autorizaciones }
-=======
-    //Clientes
-    
->>>>>>> b34cfb302b5c3537ebbfc963870e9ad072f216c5
 
   }
 }
