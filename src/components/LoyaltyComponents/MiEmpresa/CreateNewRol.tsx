@@ -29,8 +29,13 @@ export default function CreateRol({ open, onClose, Filtros, params, Refrescardat
     if (open && currentStep < 29) {
       setCurrentStep(29)
     }
+
   })
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
+
+  useEffect(() => {
+    (valueslocal.tipoUsuariO == 'c') ? isCliente = true : isCliente = false
+  }, [valueslocal])
 
   const [dataFiltro, setDataFiltro] = useState(...[Filtros as Rol])
 

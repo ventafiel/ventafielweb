@@ -686,11 +686,13 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
   const handleClosemodificar = () => {
     setmodificar(false)
+    setdataDialog([])
     _getClientes()
   }
 
   const handleCloseUsuarioD = () => {
     setUsuarioDialog(false)
+    setdataDialog([])
     _getClientes();
   }
 
@@ -779,6 +781,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         open={pagos}
         onClose={() => {
           setpagos(false)
+          setdataDialog([])
           _getClientes()
         }}
       />
@@ -787,6 +790,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         open={disminuirbalance}
         onClose={() => {
           setdisminuirbalance(false)
+          setdataDialog([])
           _getClientes()
         }}
       />
@@ -795,6 +799,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         open={recargabalance}
         onClose={() => {
           setrecargabalance(false);
+          setdataDialog([]);
           _getClientes();
         }}
       />
@@ -803,6 +808,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         open={CxcDialog}
         onClose={() => {
           setCxcDialog(false);
+          setdataDialog([]);
           _getClientes();
         }}
       />

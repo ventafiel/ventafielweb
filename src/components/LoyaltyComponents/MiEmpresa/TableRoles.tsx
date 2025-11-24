@@ -144,6 +144,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
   // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
 
   const Values = JSON.parse(localStorage.getItem('Values')!)
+  const { tipoUsuariO } = JSON.parse(localStorage.getItem('Values')!)
 
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAccesos, SetViewAccesos] = useState(false)
@@ -241,12 +242,14 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
               <PermisosAcciones
-                submoduloId={SUBMODULE_IDS.USUARIOS_MI_EMPRESA}
+                submoduloId={(tipoUsuariO == 'c') ? SUBMODULE_IDS.CLIENT_MY_ACCOUNT :
+                  SUBMODULE_IDS.USUARIOS_MI_EMPRESA
+                }
                 options={[
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Modificar,
                     icon: 'tabler-edit text-[22px]',
-                    accionId: ACTION_IDS.EDITAR_ROL,
+                    accionId: ((tipoUsuariO == 'c') ? ACTION_IDS.CLIENT_MODIFICAR_ROL : ACTION_IDS.EDITAR_ROL),
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -262,7 +265,7 @@ const TableRolessPlataforma = ({ UserTerminalesData, params, Refrescardata }: Pr
                   {
                     text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Eliminar,
                     icon: 'tabler-trash text-[22px]',
-                    accionId: ACTION_IDS.ELIMINAR_ROL,
+                    accionId: (tipoUsuariO == 'c') ? ACTION_IDS.CLIENT_ELIMINAR_ROL : ACTION_IDS.ELIMINAR_ROL,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },

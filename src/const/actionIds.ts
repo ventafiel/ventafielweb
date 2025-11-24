@@ -198,6 +198,10 @@ export const ACTION_IDS = {
   NUEVO_ROL: 204,
   EXPORTAR_ROLES: 205,
 
+  //Clientes
+  CLIENT_MODIFICAR_ROL: 304,
+  CLIENT_ELIMINAR_ROL: 305,
+
   // ***** Usuarios Terminales - Acciones *****
   MODIFICAR_USUARIO_TERMINAL: 207,
   ELIMINAR_USUARIO_TERMINAL: 208,
@@ -348,6 +352,7 @@ export const ACTION_IDS = {
 
 // IDs de submodulos comunes
 export const SUBMODULE_IDS = {
+  CLIENT_MY_ACCOUNT: 152,
   TUTORIALS: 149,
   REFERRED: 150,
   CLIENTES: 151,

@@ -3,7 +3,7 @@
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
-import { createNewRol, GetModulos, GetProducts, GetRolPermiso } from '@/libs/MiEmpresaApi/UserList'
+import { createNewRol, GetModulos, GetProductosCliente, GetProducts, GetRolPermiso } from '@/libs/MiEmpresaApi/UserList'
 import type { Accesos, Acciones, Modulo, ModulosPermiso, opcionesDto, Submodulos } from '@/types/apps/MiEmpresa/RolesTypes'
 import { Box, Button, CardContent, Checkbox, Dialog, DialogTitle, Grid, IconButton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
@@ -56,6 +56,7 @@ type Permiso = {
 const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) => {
   // Obtiene los valores del usuario y módulos desde localStorage
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const { tipoUsuariO } = JSON.parse(localStorage.getItem('Values')!)
   const [modulos, setModulos] = useState<Modulo[]>([])
 
   // Estado para controlar si se deben cargar los submódulos
@@ -104,11 +105,13 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const getModulos = useCallback(async () => {
     try {
 
-      const response = await GetProducts({
-        EmpresaID: valor.empresaId,
+      const params = {
+        EmpresaID: (tipoUsuariO == 'c') ? valor.clienteId : valor.empresaId,
         RolId: Number(valor.usuarioRolId),
         tipo: valor.tipoUsuariO
-      })
+      }
+
+      const response = (tipoUsuariO == 'c') ? await GetProductosCliente(params) : await GetProducts(params)
 
       if (response) {
         setModulos(response)
@@ -132,7 +135,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
   const getSubmodulo = useCallback(async (moduloId: number) => {
     try {
       const response = await GetModulos({
-        EmpresaID: valor.empresaId,
+        EmpresaID: (tipoUsuariO == 'c') ? valor.clienteId : valor.empresaId,
         Rolid: Number(valor.usuarioRolId),
         tipo: valor.tipoUsuariO,
         ProductoId: moduloId
@@ -543,7 +546,7 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
 
   // Variables y funciones para la paginación de módulos
   const modulesPerPage = 10
-  const totalPages = Math.ceil(modulos.length / modulesPerPage)
+  const totalPages = Math.ceil((modulos || []).length / modulesPerPage)
   const startIndex = currentPage * modulesPerPage
   const endIndex = startIndex + modulesPerPage
   const currentModules = modulos.slice(startIndex, endIndex)
@@ -766,8 +769,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       await createNewRol({
         nombre: newRole.nombre,
         usuarioid: newRole.usuarioid,
-        clienteid: valor.clienteId,
-        empresaid: newRole.empresaid,
+        clienteid: (tipoUsuariO == 'c') ? valor.clienteId : 0,
+        empresaid: (tipoUsuariO == 'c') ? 0 : newRole.empresaid,
         permisos: permisos.filter(p => ![...selectAllAdd, ...selectAllDel].includes(p.moduloid)),
         rol: rolid ?? 0,
         isEdit: isEdit,
@@ -805,7 +808,8 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
       try {
         const rolData = await GetRolPermiso({
           rolid: rolid ?? 0,
-          empresaid: valor.empresaId
+          empresaid: (tipoUsuariO == 'c') ? 0 : valor.empresaId,
+          clienteid: (tipoUsuariO == 'c') ? valor.clienteId : 0
         });
 
         if (rolData.length > 0) {

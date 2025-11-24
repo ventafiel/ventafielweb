@@ -252,6 +252,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
 
     const hideCreateRecargaAutomatica = () => {
         setShowCreateRecargaAutomatica(false)
+        setIsDisminuir(false)
         getData()
     }
 

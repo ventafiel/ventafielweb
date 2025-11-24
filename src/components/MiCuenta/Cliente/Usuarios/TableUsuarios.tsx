@@ -50,6 +50,7 @@ import { GetRolesByCliente, DeleteUsuario, GetUser } from '@/libs/MiEmpresaApi/U
 import CustomTextField from '@core/components/mui/TextField'
 import CreateUser from '@/components/LoyaltyComponents/MiEmpresa/CreateNewUser'
 import UsuarioRol from '@/components/LoyaltyComponents/MiEmpresa/UsuarioRol'
+import AccesoTarjetasDialog from '@/components/LoyaltyComponents/MiEmpresa/AccesoTarjetasDialog'
 import CustomAvatar from '@core/components/mui/Avatar'
 import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
 
@@ -143,6 +144,11 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
   const [Asignar, SetAsignar] = useState([])
   const [NewUSer, SetNewUSer] = useState([])
 
+  const [TarjetasAccess, SetTarjetasAccess] = useState<{ open: boolean; usuario: any | null }>({
+    open: false,
+    usuario: null
+  })
+
   const OpenModalCreateNewUser = async () => {
     const DataRequest = await GetRolesByCliente(Values.clienteId)
 
@@ -196,6 +202,20 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
 
     await DeleteUsuario(Params).then(() => {
       Refrescardata()
+    })
+  }
+
+  const HandlerAccesoTarjetas = (row: any) => {
+    SetTarjetasAccess({
+      open: true,
+      usuario: row
+    })
+  }
+
+  const HandleCloseAccesoTarjetas = () => {
+    SetTarjetasAccess({
+      open: false,
+      usuario: null
     })
   }
 
@@ -287,6 +307,19 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
                         ChangePasswordUserPlataforma(row.original, Values.empresaId).then(resp => {
                           setAlert({ message: resp, severity: 'warning' })
                         })
+                      }
+                    }
+                  },
+                  {
+                    text: 'Acceso tarjetas',
+                    icon: 'tabler-credit-card text-[22px]',
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        HandlerAccesoTarjetas(row.original)
                       }
                     }
                   }
@@ -534,6 +567,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
             params={useParams()}
             isCliente={true}
           />
+          <AccesoTarjetasDialog open={TarjetasAccess.open} onClose={HandleCloseAccesoTarjetas} usuario={TarjetasAccess.usuario} />
         </div>
         <TablePagination
           component={() => <TablePaginationComponent table={table} />}
