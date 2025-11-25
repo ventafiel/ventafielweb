@@ -29,6 +29,7 @@ import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import { Grid } from '@mui/material'
 
 // Define the data type aligned with TarjetaHabienteCliente
 export type TarjetahabienteData = {
@@ -44,7 +45,7 @@ export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(String(row.getValue(columnId)), String(value))
 
   addMeta({ itemRank })
-  
+
   return itemRank.passed
 }
 
@@ -53,9 +54,15 @@ const columnHelper = createColumnHelper<TarjetahabienteData>()
 
 interface TarjetahabienteTableProps {
   data?: TarjetahabienteData[]
+  onRefresh?: () => void
+  loading?: boolean
 }
 
-const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }) => {
+const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
+  data = [],
+  onRefresh,
+  loading = false
+}) => {
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
@@ -74,12 +81,12 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
   }, [data])
 
   const handleExport = () => {
-    const dataToExport = statusFilter 
+    const dataToExport = statusFilter
       ? data.filter(item => item.status === statusFilter)
       : data
 
     const headers = ["tarjetahabienteid", "NOMBRE", "IDENTIFICACIÓN", "CORREO ELECTRÓNICO", "ESTATUS"]
-    
+
     const csvContent = [
       headers.join(','),
       ...dataToExport.map(row => [
@@ -90,7 +97,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
         row.status
       ].join(','))
     ].join('\n')
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -139,7 +146,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
     columnHelper.accessor('status', {
       header: 'ESTATUS',
       cell: ({ row }) => (
-        <Chip 
+        <Chip
           label={row.original.status === 'ACT' ? 'Activo' : 'Inactivo'}
           color={row.original.status === 'ACT' ? 'success' : 'error'}
           size="small"
@@ -152,11 +159,11 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
   const filteredData = useMemo(() => {
     if (!data || data.length === 0) return []
     if (!statusFilter) return data
-    
+
     return data.filter(item => item.status === statusFilter)
   }, [data, statusFilter])
 
-  const table = useReactTable({ 
+  const table = useReactTable({
     data: filteredData,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
@@ -201,21 +208,21 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
               <MenuItem value="100">100</MenuItem>
             </CustomTextField>
           </Box>
-          
+
           <Box sx={{ mx: 2 }}>
-          <CustomTextField
-            select
-            label="Estado"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            sx={{ minWidth: '120px' }}
-          >
-            <MenuItem value={""}>Todos</MenuItem>
-            <MenuItem value="ACT">Activo</MenuItem>
-            <MenuItem value="INT">Inactivo</MenuItem>
-          </CustomTextField>
+            <CustomTextField
+              select
+              label="Estado"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              sx={{ minWidth: '120px' }}
+            >
+              <MenuItem value={""}>Todos</MenuItem>
+              <MenuItem value="ACT">Activo</MenuItem>
+              <MenuItem value="INA">Inactivo</MenuItem>
+            </CustomTextField>
           </Box>
-          
+
           <Box>
             <CustomTextField
               placeholder="Buscar"
@@ -231,10 +238,22 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
               }}
             />
           </Box>
+
         </Box>
-        
-        <Button 
-          variant="outlined" 
+        <Grid item xs={12} md={2}>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={onRefresh}
+            sx={{ height: '40px' }}
+            fullWidth
+            disabled={loading}
+          >
+            {loading ? 'Cargando...' : 'Refrescar'}
+          </Button>
+        </Grid>
+        <Button
+          variant="outlined"
           startIcon={<FileDownloadIcon />}
           onClick={handleExport}
           disabled={!data || data.length === 0}
@@ -242,7 +261,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({ data = [] }
           Exportar
         </Button>
       </Box>
-      
+
       <div className='overflow-x-auto'>
         <table className={tableStyles.table}>
           <thead>
