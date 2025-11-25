@@ -240,16 +240,19 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
           </Box>
 
         </Box>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={onRefresh}
-          sx={{ height: '40px' }}
-          fullWidth
-          disabled={loading}
-        >
-          {loading ? 'Cargando...' : 'Refrescar'}
-        </Button>
+        <Box>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={onRefresh}
+            fullWidth
+            sx={{ width: '200px' }}
+            disabled={loading}
+          >
+            {loading ? 'Cargando...' : 'Refrescar'}
+          </Button>
+        </Box>
+
         <Button
           variant="outlined"
           startIcon={<FileDownloadIcon />}
