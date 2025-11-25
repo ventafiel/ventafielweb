@@ -9,16 +9,12 @@ import Box from '@mui/material/Box'
 
 //import MenuItem from '@mui/material/MenuItem'
 
-import Button from '@mui/material/Button'
 
 //import CustomTextField from '@core/components/mui/TextField'
 
 
 import Avatar from '@mui/material/Avatar'
-import IconButton from '@mui/material/IconButton'
 
-//import SearchIcon from '@mui/icons-material/Search'
-import RemoveIcon from '@mui/icons-material/Remove'
 import PersonIcon from '@mui/icons-material/Person'
 
 //import FileDownloadIcon from '@mui/icons-material/FileDownload'
@@ -55,7 +51,7 @@ const TarjetabienteCliente = () => {
   ]*/
 
   const valor = JSON.parse(localStorage.getItem('Values') || '{}')
- 
+
 
   const fetchTarjetahabientes = async (clienteid: number) => {
     try {
@@ -68,7 +64,7 @@ const TarjetabienteCliente = () => {
 
       // Obtener las estadísticas de las tarjetas
       const cardResponse = await GetReporteTarjetBienteClienteCard(clienteid)
-      
+
 
       // Manejar los datos de la tabla
       if (Array.isArray(response)) {
@@ -112,7 +108,7 @@ const TarjetabienteCliente = () => {
   const handleRefresh = () => {
     if (valor.clienteId) {
       fetchTarjetahabientes(valor.clienteId)
-      
+
     }
   }
 
@@ -120,7 +116,7 @@ const TarjetabienteCliente = () => {
     <div>
       {/* Header Cards */}
       <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" component="h1"  color="text.secondary" sx={{  mb: 3 }}>
+        <Typography variant="h4" component="h1" color="text.secondary" sx={{ mb: 3 }}>
           Tarjetahabientes
         </Typography>
 
@@ -187,78 +183,16 @@ const TarjetabienteCliente = () => {
         </Grid>
       </Box>
 
-      {/* Filter Section */}
-      <Card sx={{ mb: 4 }}>
-        <CardContent>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <Typography variant="h6" component="div">
-              Filtro
-            </Typography>
-            <IconButton>
-              <RemoveIcon />
-            </IconButton>
-          </Box>
-
-          <Grid container spacing={3} alignItems="flex-end">
-            <Grid item xs={12} md={4}>
-             {/* <Typography variant="body2" sx={{ mb: 1 }}>
-                Cliente
-              </Typography>
-              <CustomTextField
-                select
-                fullWidth
-                value={selectedCliente}
-                onChange={(e) => setSelectedCliente(e.target.value)}
-              >
-                {clientes.map((cliente) => (
-                  <MenuItem key={cliente} value={cliente}>
-                    {cliente}
-                  </MenuItem>
-                ))}
-              </CustomTextField>*/}
-            </Grid> 
-
-            <Grid item xs={12} md={6}>
-             {/* <Typography variant="body2" sx={{ mb: 1 }}>
-                Búsqueda
-              </Typography>
-              <CustomTextField
-                fullWidth
-                placeholder="Buscar..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                InputProps={{
-                  endAdornment: (
-                    <IconButton size="small">
-                      <SearchIcon />
-                    </IconButton>
-                  ),
-                }} 
-              />*/}
-            </Grid>
-
-            <Grid item xs={12} md={2}>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleRefresh}
-                sx={{ height: '40px' }}
-                fullWidth
-                disabled={loading}
-              >
-                {loading ? 'Cargando...' : 'Refrescar'}
-              </Button>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
       {/* Mostrar estado de carga o error */}
       {loading && <Typography>Cargando datos...</Typography>}
       {error && <Typography color="error">{error}</Typography>}
 
       {/* Table Section */}
-      <TarjetahabienteTable data={tarjetahabientes} />
+      <TarjetahabienteTable
+        data={tarjetahabientes}
+        onRefresh={handleRefresh}
+        loading={loading}
+      />
     </div>
   )
 }
