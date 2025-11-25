@@ -136,8 +136,6 @@ type Props = {
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: Props) => {
-  // const [pais, setPais] = useState<string>('') // Cambiado de string[] a string
-
   const Values = JSON.parse(localStorage.getItem('Values')!)
   const [ViewModal, SetViewModal] = useState(false)
   const [ViewAsignar, SetViewAsignar] = useState(false)

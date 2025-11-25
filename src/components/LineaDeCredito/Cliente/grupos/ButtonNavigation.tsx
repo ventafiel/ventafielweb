@@ -18,7 +18,7 @@ interface props {
 }
 
 export default function ButtonNavigation({ tabContentList }: props) {
-  const [activeTab, setActiveTab] = useState('RecargasPago')
+  const [activeTab, setActiveTab] = useState('GrupoTarjetaCliente')
 
   const handleChange = (event: SyntheticEvent, value: string) => {
     setActiveTab(value)
@@ -30,8 +30,8 @@ export default function ButtonNavigation({ tabContentList }: props) {
         <Grid container spacing={6}>
           <Grid item xs={12}>
             <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
-                  <Tab value='GrupoTarjetaCliente' label='Grupos' className='mr-2' />
-                   <Tab value='SubGrupoTarjetaCliente' label='SubGrupos' className='mr-2' />
+              <Tab value='GrupoTarjetaCliente' label='Grupos' className='mr-2' />
+              <Tab value='SubGrupoTarjetaCliente' label='SubGrupos' className='mr-2' />
             </CustomTabList>
           </Grid>
           <Grid item xs={12}>
