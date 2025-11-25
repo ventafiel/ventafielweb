@@ -25,11 +25,11 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { FilterFn } from '@tanstack/react-table'
+import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
-
-import TablePaginationComponent from '@/components/TablePaginationComponent'
+import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import { Grid } from '@mui/material'
 
 // Define the data type aligned with TarjetaHabienteCliente
 export type TarjetahabienteData = {
@@ -240,19 +240,18 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
           </Box>
 
         </Box>
-        <Box>
+        <Grid item xs={12} md={2}>
           <Button
             variant="contained"
             color="primary"
             onClick={onRefresh}
+            sx={{ height: '40px' }}
             fullWidth
-            sx={{ width: '200px' }}
             disabled={loading}
           >
             {loading ? 'Cargando...' : 'Refrescar'}
           </Button>
-        </Box>
-
+        </Grid>
         <Button
           variant="outlined"
           startIcon={<FileDownloadIcon />}
@@ -302,7 +301,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
             <tbody>
               {table
                 .getRowModel()
-                .rows
+                .rows.slice(0, table.getState().pagination.pageSize)
                 .map(row => {
                   return (
                     <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
@@ -317,13 +316,28 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         </table>
       </div>
 
-      <TablePaginationComponent table={table} />
       <TablePagination
-        component="div"
-        count={table.getFilteredRowModel().rows.length}
+        component={() => (
+          <TablePaginationComponentv2
+            table={table as unknown as Table<unknown>}
+            total={Number(params.total)}
+            onChange={(newPage) => setParams(prev => ({ ...prev, page: newPage }))}
+            selectedPage={params.page}
+          />
+        )}
+        count={filteredData.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => table.setPageIndex(page)}
+        onPageChange={(_, page) => {
+          table.setPageIndex(page)
+          setParams(prev => ({ ...prev, page }))
+        }}
+        onRowsPerPageChange={e => {
+          const newSize = Number(e.target.value)
+
+          table.setPageSize(newSize)
+          setParams(prev => ({ ...prev, rows: newSize }))
+        }}
       />
     </Card>
   )
