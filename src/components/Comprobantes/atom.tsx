@@ -83,8 +83,8 @@ export const ResValoresFiltro = atom<resFiltro>({
         rnc: '',
         allSelected: false
     },
-    mes: /*String((new Date).getMonth() + 1)*/ '8',
-    anio: /*String((new Date).getFullYear())*/'2024',
+    mes: String((new Date).getMonth() + 1),
+    anio: String((new Date).getFullYear()),
     operario: {
         operario: '',
         allSelected: false

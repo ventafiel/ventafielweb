@@ -51,8 +51,8 @@ export const ListTableOptions = ({ FiltroData, title, formaPago }: { FiltroData:
         return yearsList
     }
 
-    const [mesV, setMesV] = useState('8')
-    const [anioV, setAnioV] = useState('2024')
+    const [mesV, setMesV] = useState(String((new Date).getMonth() + 1))
+    const [anioV, setAnioV] = useState(String(new Date().getFullYear()))
 
 
     const metodosPago: formasPago[] = [
