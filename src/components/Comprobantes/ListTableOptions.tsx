@@ -36,7 +36,7 @@ export const ListTableOptions = ({ FiltroData, title, formaPago }: { FiltroData:
 
         const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
 
-        return monthsList
+        return monthsList.sort((a, b) => a.id - b.id)
     }
 
     function getYearsList() {
@@ -44,7 +44,7 @@ export const ListTableOptions = ({ FiltroData, title, formaPago }: { FiltroData:
 
         const yearsList = []
 
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 15; i++) {
             yearsList.push(currentYear - i)
         }
 

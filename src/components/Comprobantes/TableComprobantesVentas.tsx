@@ -170,6 +170,10 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
     }
   }
 
+  useEffect(() => {
+    handleClick()
+  }, []);
+
   const columns = useMemo<ColumnDef<ResumenType, any>[]>(
     () => [
       {

@@ -90,7 +90,7 @@ export default function Giftcard() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const DataRequestCards = UseFidelizacionHook(GetAllConsumosCards, valor.rnc)
-  const DataRequestFiltros = UseFidelizacionHook(GetAllFiltrosConsumos, valor.rnc)
+
 
   const [Data] = useState()
   const [CardData, SetCardData] = useState<VentasCardsType>(initialgenearlData)
@@ -101,10 +101,18 @@ export default function Giftcard() {
       SetCardData(prevState => ({ ...prevState, ...DataRequestCards.data }))
     }
 
-    if (DataRequestFiltros.data && typeof DataRequestFiltros.data === 'object') {
-      SetFiltroData(prev => ({ ...prev, ...DataRequestFiltros.data }))
-    }
+
   }, [DataRequestCards.data])
+
+  useEffect(() => {
+    const FetchDataFiltros = async () => {
+      const FiltrosResponse = await GetAllFiltrosConsumos(valor.rnc)
+
+      SetFiltroData(FiltrosResponse)
+    }
+
+    FetchDataFiltros()
+  }, [])
 
   function GetValuSeriesMonth() {
     let value = [{ data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }]
