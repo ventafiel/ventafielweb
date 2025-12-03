@@ -517,7 +517,7 @@ export const GetNegotiationbyId = async (negociacionId) => {
 
 export const DisableDeal = async (dealId) => {
   const token = await getToken()
-  
+
   try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
       method: 'POST',
@@ -541,6 +541,34 @@ export const DisableDeal = async (dealId) => {
   }
   catch (error) {
     console.error('Error disabling deal:', error);
+    throw error;
+  }
+}
+
+export const GetNegotiationPhases = async () => {
+  try {
+    const token = await getToken();
+
+    /const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/GetDealsPhases`, {
+    
+      //const response = await fetch(`http://localhost:44308/api/deals/GetDealsPhases`, {
+      
+      method: 'GET',
+      headers: {
+        'authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+
+  } catch (error) {
+    console.error('Error getting negotiation phases:', error);
     throw error;
   }
 }

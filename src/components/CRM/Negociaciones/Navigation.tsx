@@ -10,6 +10,25 @@ import dynamic from 'next/dynamic'
 
 // Component Imports
 import UserRight from './ButtonNavigation'
+import {useEffect} from 'react'
+import { useAtom } from 'jotai'
+import { atomWithStorage } from 'jotai/utils'
+import { GetNegotiationPhases } from '@/libs/CRMApi/NegotiationsRequests'
+
+export interface Phases {
+  Name:               string;
+  Description:        null | string;
+  Percentaje:         number;
+  CloseDeals:         boolean;
+  Deals:              null;
+  ActivityConditions: null;
+  Id:                 number;
+  IsEnabled:          boolean;
+  IsNull:             boolean;
+}
+
+export const  PhasesAtom = atomWithStorage<Phases[]>('negotiationPhases', [])
+
 
 
 const Negotiation = dynamic(() => import('@/components/CRM/Negociaciones/Negociaciones'))
@@ -29,6 +48,21 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
 
 const UserViewTab = () => {
   // Vars
+
+  const [, setnPhases] = useAtom<Phases[]>(PhasesAtom)
+
+    useEffect(() => {
+
+          GetPhases()
+        }, [])
+
+    const GetPhases = async () => {
+
+          const resp = await GetNegotiationPhases();
+
+          setnPhases(resp);
+        }
+
 
   return (
     <div>

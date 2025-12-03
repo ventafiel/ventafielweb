@@ -52,12 +52,14 @@ import { getCurrentTask } from '@/redux-store/slices/kanban'
 import { sellerListAtom } from '@/atoms/sellerAtom'
 
 import { useAtom } from 'jotai'
+import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
 
 
 export interface SupervidorNegociacionDTO {
     number: number
     description: string
     tipo: string
+    phaseID: number
     phase: string
     amount: number
     product: string
@@ -82,6 +84,18 @@ export interface InteractionDTO {
     conclusion: string;
 }
 
+export interface Phases {
+  Name:               string;
+  Description:        null | string;
+  Percentaje:         number;
+  CloseDeals:         boolean;
+  Deals:              null;
+  ActivityConditions: null;
+  Id:                 number;
+  IsEnabled:          boolean;
+  IsNull:             boolean;
+}
+
 
 const columnHelper = createColumnHelper<SupervidorNegociacionDTO>()
 
@@ -95,20 +109,24 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-const getPhaseConfig = (phase: string): { color: ThemeColor; icon: string } => {
-    const phaseMap: Record<string, { color: ThemeColor; icon: string }> = {
-        'Nueva': { color: 'secondary', icon: 'tabler-plus' },
-        'Presentación': { color: 'warning', icon: 'tabler-presentation' },
-        'Cotización': { color: 'info', icon: 'tabler-file-invoice' },
-        'Propuesta': { color: 'primary', icon: 'tabler-presentation-analytics' },
-        'Cliente': { color: 'info', icon: 'tabler-user-cog' },
-        'Ganadas': { color: 'success', icon: 'tabler-progress-check' },
-        'Firmado': { color: 'primary', icon: 'tabler-certificate' },
-        'Perdida': { color: 'error', icon: 'tabler-x' },
-        'Producción': { color: 'info', icon: 'tabler-thumb-up' }
+const getPhaseConfig = (phaseId: number): { color: ThemeColor; icon: string } => {
+    const phaseMap: Record<number, {name: string; color: ThemeColor; icon: string }> = {
+        1: { name: 'Nueva', color: 'secondary', icon: 'tabler-plus' },
+        2: { name: 'Presentación', color: 'warning', icon: 'tabler-presentation' },
+        3: { name: 'Cotización',  color: 'info', icon: 'tabler-file-invoice' },
+        4: { name: 'Propuesta',  color: 'primary', icon: 'tabler-presentation-analytics' },
+        5: { name: 'Cliente',  color: 'info', icon: 'tabler-user-cog' },
+        9: { name: 'Creación de app',  color: 'secondary', icon: 'tabler-device-mobile' },
+        10: { name: 'Logística',  color: 'warning', icon: 'tabler-chart-dots' },
+        11: { name: 'Método de pagos',  color: 'success', icon: 'tabler-credit-card' },
+        12: { name: 'Entrenamientos final',  color: 'primary', icon: 'tabler-school' },
+        13: { name: 'Producción',  color: 'info', icon: 'tabler-thumb-up' },
+        6: { name: 'Ganadas',  color: 'success', icon: 'tabler-progress-check' },
+        7: { name: 'Firmado',  color: 'primary', icon: 'tabler-certificate' },
+        8: { name: 'Perdida',  color: 'error', icon: 'tabler-x' },
     }
 
-    return phaseMap[phase] || { color: 'secondary', icon: 'tabler-circle' }
+    return phaseMap[phaseId] || { color: 'secondary', icon: 'tabler-circle' }
 }
 
 // Función para obtener el color de cada producto
@@ -140,7 +158,7 @@ const SupervisionNegociacionesTable = () => {
     const dispatch = useDispatch<AppDispatch>()
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
-    const [selectedEtapa, setSelectedEtapa] = useState<string>('')
+    const [selectedEtapa, setSelectedEtapa] = useState<string|number>(0)
     const [selectedProducto, setSelectedProducto] = useState<string>('')
     const [selectedSellerName, setSelectedSellerName] = useState<string>('')
     const [selectedTipo, setSelectedTipo] = useState<string>('')
@@ -165,19 +183,31 @@ const SupervisionNegociacionesTable = () => {
     const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
     const [phaseUpdateSuccess, setPhaseUpdateSuccess] = useState<{ [key: number]: boolean }>({})
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+    const [nPhases] = useAtom<Phases[]>(PhasesAtom)
 
     const [typeAgenda, setTypeAgenda] = useState<number>(1);
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [, setSellerList] = useAtom(sellerListAtom)
 
+    const phases = [
+      ...nPhases
+    ]
+
     useEffect(() => {
+
+      // GetPhases()
+      fetchSellers()
         fetchData()
-        fetchSellers()
     }, [])
 
     useEffect(() => {
         fetchData()
+
+        // return()=> {
+        //     ///clcear localstorge
+        //     localStorage.removeItem('sellerListByDeal');
+        // }
     }, [selectedYear, selectedSellerName])
 
     /*const fetchNegotiations = async () => {
@@ -190,6 +220,14 @@ const SupervisionNegociacionesTable = () => {
             console.error('Error al cargar negociaciones:', error)
         }
     }*/
+
+    // const GetPhases = async () => {
+    //   console.log('Fetching negotiation phases...');
+    //   const resp = await GetNegotiationPhases();
+
+    //   console.log('Received phases:', resp);
+    //   setnPhases(resp);
+    // }
 
     const fetchData = async () => {
         try {
@@ -222,6 +260,12 @@ const SupervisionNegociacionesTable = () => {
             setLoading(false)
         }
     }
+
+
+
+    // useEffect(() => {
+    //     console.log('nPhases updated:', nPhases);
+    // }, [nPhases]);
 
     const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
         try {
@@ -334,8 +378,12 @@ const SupervisionNegociacionesTable = () => {
     }
 
     const filteredData = useMemo(() => {
+
         return data.filter(item => {
-            const etapaMatch = !selectedEtapa || item.phase === selectedEtapa
+
+            // console.log("item phase: ", item.phaseID);
+
+            const etapaMatch = !selectedEtapa || item.phaseID === selectedEtapa
             const productoMatch = !selectedProducto || item.product === selectedProducto
 
             const vendedorMatch = !selectedSellerName ||
@@ -354,26 +402,32 @@ const SupervisionNegociacionesTable = () => {
     }
 
     // Phase mapping with order
-    const phases = [
-        { name: 'Nueva', id: 1 },
-        { name: 'Presentación', id: 2 },
-        { name: 'Cotización', id: 3 },
-        { name: 'Propuesta', id: 4 },
-        { name: 'Cliente', id: 5 },
-        { name: 'Ganadas', id: 6 },
-        { name: 'Firmado', id: 7 },
-        { name: 'Perdida', id: 8 },
-        { name: 'Producción', id: 9 }
-    ]
 
-    const handlePhaseChange = async (dealId: number, direction: 'left' | 'right', currentPhase: string) => {
-        const currentPhaseIndex = phases.findIndex(phase => phase.name === currentPhase)
+
+    // const phases = [
+    //     { name: 'Nueva', id: 1 },
+    //     { name: 'Presentación', id: 2 },
+    //     { name: 'Cotización', id: 3 },
+    //     { name: 'Propuesta', id: 4 },
+    //     { name: 'Cliente', id: 5 },
+    //     { name: 'Ganadas', id: 6 },
+    //     { name: 'Firmado', id: 7 },
+    //     { name: 'Perdida', id: 8 },
+    //     { name: 'Producción', id: 9 }
+    // ]
+
+    const rerender = () => {
+      table.setOptions((prev) => ({ ...prev }));
+    };
+
+    const handlePhaseChange = async (dealId: number, direction: 'left' | 'right', currentPhase: string, phaseID: number) => {
+        const currentPhaseIndex = phases.findIndex(phase => phase.Id === phaseID)
 
         if (currentPhaseIndex === -1) return
 
         let newPhaseIndex: number
 
-        if (direction === 'left' && currentPhaseIndex > 0) {
+        if (direction === 'left' && currentPhaseIndex > 1) {
             newPhaseIndex = currentPhaseIndex - 1
         } else if (direction === 'right' && currentPhaseIndex < phases.length - 1) {
             newPhaseIndex = currentPhaseIndex + 1
@@ -388,14 +442,17 @@ const SupervisionNegociacionesTable = () => {
         try {
             await updateNegotiationPhase({
                 DealID: dealId,
-                PhaseID: newPhase.id
+
+                //PhaseID: phaseID
+
+                PhaseID: newPhase.Id
             })
 
             // Update local data
             setData(prevData =>
                 prevData.map(item =>
                     item.number === dealId
-                        ? { ...item, phase: newPhase.name }
+                        ? { ...item, phase: newPhase.Name }
                         : item
                 )
             )
@@ -406,7 +463,7 @@ const SupervisionNegociacionesTable = () => {
                 setPhaseUpdateSuccess(prev => ({ ...prev, [dealId]: false }))
             }, 2000)
 
-            setAlert({ message: `Fase actualizada a ${newPhase.name}`, severity: 'success' })
+            setAlert({ message: `Fase actualizada a ${newPhase.Name}`, severity: 'success' })
             setTimeout(() => setAlert(null), 3000)
 
         } catch (error) {
@@ -415,6 +472,7 @@ const SupervisionNegociacionesTable = () => {
             setTimeout(() => setAlert(null), 3000)
         } finally {
             setUpdatingPhase(prev => ({ ...prev, [dealId]: false }))
+            rerender();
         }
     }
 
@@ -567,20 +625,30 @@ const SupervisionNegociacionesTable = () => {
                 columnHelper.accessor('phase', {
                     header: 'ETAPA',
                     cell: ({ row }) => {
-                        const phaseConfig = getPhaseConfig(row.original.phase)
-                        const currentPhaseIndex = phases.findIndex(phase => phase.name === row.original.phase)
+
+
+                        const phaseConfig = getPhaseConfig(row.original.phaseID)
+
+                        const currentPhaseIndex = phases.findIndex(phase => phase.Id === row.original.phaseID)
+
                         const isUpdating = updatingPhase[row.original.number] || false
                         const showSuccess = phaseUpdateSuccess[row.original.number] || false
 
-                        const canMoveLeft = currentPhaseIndex > 0
+
+                        const canMoveLeft = currentPhaseIndex > 1
+
+                        //const canMoveLeft = row.original.phaseID > 1
+
                         const canMoveRight = currentPhaseIndex < phases.length - 1 && currentPhaseIndex !== -1
+
+                        //const canMoveRight = row.original.phaseID < Math.max(...nPhases.map(p => p.Id))
 
                         return (
                             <div className='flex items-center justify-center gap-1'>
                                 <IconButton
                                     size="small"
                                     disabled={!canMoveLeft || isUpdating}
-                                    onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase)}
+                                    onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase, row.original.phaseID)}
                                     sx={{
                                         opacity: canMoveLeft && !isUpdating ? 1 : 0.3,
                                         minWidth: '32px',
@@ -617,7 +685,7 @@ const SupervisionNegociacionesTable = () => {
                                 <IconButton
                                     size="small"
                                     disabled={!canMoveRight || isUpdating}
-                                    onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase)}
+                                    onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase, row.original.phaseID)}
                                     sx={{
                                         opacity: canMoveRight && !isUpdating ? 1 : 0.3,
                                         minWidth: '32px',
@@ -895,7 +963,12 @@ const SupervisionNegociacionesTable = () => {
                             }}
                             disabled={loading}
                         >
-                            <MenuItem value=''>Etapa</MenuItem>
+                          {
+                            nPhases.map(phase => (
+                              <MenuItem key={phase.Id} value={phase.Id}>{phase.Name}</MenuItem>
+                            ))
+                          }
+                            {/* <MenuItem value=''>Etapa</MenuItem>
                             <MenuItem value='Nueva'>Nueva</MenuItem>
                             <MenuItem value='Presentación'>Presentación</MenuItem>
                             <MenuItem value='Cotización'>Cotización</MenuItem>
@@ -905,7 +978,7 @@ const SupervisionNegociacionesTable = () => {
                             <MenuItem value='Perdida'>Perdida</MenuItem>
                             <MenuItem value='Producción'>Producción</MenuItem>
                             <MenuItem value='Firmado y Cerrado'>Firmado y Cerrado</MenuItem>
-                            <MenuItem value='En el cliente'>En el cliente</MenuItem>
+                            <MenuItem value='En el cliente'>En el cliente</MenuItem> */}
 
 
                         </CustomTextField>
