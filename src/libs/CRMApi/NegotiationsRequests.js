@@ -545,14 +545,14 @@ export const DisableDeal = async (dealId) => {
   }
 }
 
+//const response = await fetch(`http://localhost:44308/api/deals/GetDealsPhases`, {
+
 export const GetNegotiationPhases = async () => {
   try {
     const token = await getToken();
 
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/GetDealsPhases`, {
-    
-      //const response = await fetch(`http://localhost:44308/api/deals/GetDealsPhases`, {
-      
+
       method: 'GET',
       headers: {
         'authorization': `Bearer ${token}`
