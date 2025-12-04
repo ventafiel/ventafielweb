@@ -327,6 +327,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 <MenuItem key={'v'} value={'v'} >
                   Vendedor
                 </MenuItem>
+                <MenuItem key={'th'} value={'th'} >
+                  Tarjeta Habiente
+                </MenuItem>
               </CustomTextField>
               <CustomTextField
                 autoFocus
