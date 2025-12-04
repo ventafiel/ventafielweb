@@ -228,7 +228,7 @@ export const GetPlansVentafielToSelect = async () => {
 }
 
 export const GetEmployeeBySellerId = async (sellerId) => {
-  const token = await getToken()
+  const token = await getToken();
 
     try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
@@ -516,7 +516,7 @@ export const GetNegotiationbyId = async (negociacionId) => {
 };
 
 export const DisableDeal = async (dealId) => {
-  const token = await getToken()
+  const token = await getToken();
 
   try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
@@ -543,7 +543,7 @@ export const DisableDeal = async (dealId) => {
     console.error('Error disabling deal:', error);
     throw error;
   }
-}
+};
 
 //const response = await fetch(`http://localhost:44308/api/deals/GetDealsPhases`, {
 
@@ -571,4 +571,4 @@ export const GetNegotiationPhases = async () => {
     console.error('Error getting negotiation phases:', error);
     throw error;
   }
-}
+};
