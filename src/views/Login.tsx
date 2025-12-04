@@ -144,6 +144,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             router.push('/MyCompany')
           } else if (Type == 'c') {
             router.push('/CreditLine/Cliente/Reportes')
+          } else if (Type == 'th') {
+            router.push('/MyCompany')
           } else {
 
             modulos.some((mod: any) => mod.moduloid === 28) && router.push("/CRM")
