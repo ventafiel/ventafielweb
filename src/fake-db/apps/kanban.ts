@@ -33,6 +33,41 @@ export const db: KanbanType = {
       icon: 'tabler-presentation-analytics'
     },
     {
+      id: 9,
+      title: 'Creación de app',
+      taskIds: [],
+      color: 'secondary',
+      icon: 'tabler-device-mobile'
+    },
+    {
+      id: 10,
+      title: 'Logística',
+      taskIds: [],
+      color: 'warning',
+      icon: 'tabler-chart-dots'
+    },
+    {
+      id: 11,
+      title: 'Método de pagos',
+      taskIds: [],
+      color: 'success',
+      icon: 'tabler-credit-card'
+    },
+    {
+      id: 12,
+      title: 'Entrenamientos final',
+      taskIds: [],
+      color: 'primary',
+      icon: 'tabler-school'
+    },
+    {
+      id: 13,
+      title: 'Producción',
+      taskIds: [],
+      color: 'info',
+      icon: 'tabler-thumb-up'
+    },
+    {
       id: 5,
       title: 'Cliente',
       taskIds: [],
@@ -60,13 +95,14 @@ export const db: KanbanType = {
       color: 'error',
       icon: 'tabler-x'
     },
-    {
-      id: 9,
-      title: 'Producción',
-      taskIds: [],
-      color: 'info',
-      icon: 'tabler-thumb-up'
-    }
+
+    // {
+    //   id: 9,
+    //   title: 'Producción',
+    //   taskIds: [],
+    //   color: 'info',
+    //   icon: 'tabler-thumb-up'
+    // }
   ],
 
   tasks: [
