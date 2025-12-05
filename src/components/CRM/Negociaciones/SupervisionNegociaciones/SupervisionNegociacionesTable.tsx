@@ -44,6 +44,7 @@ import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewIn
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
@@ -53,6 +54,7 @@ import { sellerListAtom } from '@/atoms/sellerAtom'
 
 import { useAtom } from 'jotai'
 import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
+
 
 
 export interface SupervidorNegociacionDTO {
@@ -189,6 +191,8 @@ const SupervisionNegociacionesTable = () => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [, setSellerList] = useAtom(sellerListAtom)
+    const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
+    const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
 
     const phases = [
       ...nPhases
@@ -585,6 +589,8 @@ const SupervisionNegociacionesTable = () => {
                                         onClick: () => {
                                             //console.log('Agregar tarea:', row.original)
                                             // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
+                                            setActualDealId(row.original.number)
+                                            setHandleNewTask(true)
                                         }
                                     }
                                 }
@@ -889,6 +895,12 @@ const SupervisionNegociacionesTable = () => {
                 title={selectedDealForCita.title}
                 dealId={selectedDealForCita.id}
                 description={selectedDealForCita.description}
+            />
+
+            <NewTaskDialog
+              open={handleNewTask}
+              onClose={() => { setHandleNewTask(false) }}
+              negotiationId={actualDealId}
             />
 
             {drawerOpen && (
