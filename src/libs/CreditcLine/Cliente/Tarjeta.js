@@ -140,6 +140,8 @@ export const GetTarjetaDetalle = async params => {
   }
 }
 
+
+
 export const ReporteModificarTarjeta = async params => {
   try {
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ModificarTarjeta`, {
@@ -271,6 +273,44 @@ export const EliminarAccesoTarjetas = async params => {
     const text = await respuesta.text()
 
     return text ? JSON.parse(text) : null
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
+//Tarjeta habiente
+
+export const TarjetaHabienteInfo = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/InfoPerfilTarjeta?tarjetaid=${params.tarjetaid}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+export const getMovimientosTarjetaHabiente = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/MovimientosTarjeta?tarjetaid=${params.tarjetaid}&dias=${params.dias}&clienteid=${params.clienteid}`,
+      {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+      }
+    )
+
+    return respuesta.json()
   } catch (error) {
     throw new Error(error)
   }

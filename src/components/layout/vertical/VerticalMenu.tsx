@@ -338,6 +338,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
               </>
 
             )}
+            {datos.tipoUsuariO == 'th' && (
+              <>
+                <MenuSection label={dictionary['navigation'].Productos}>
+                  <MenuItem
+                    href={`/${locale}/TarjetaHabiente`}
+                    icon={<i className='tabler-user-search' />}
+                    className='ts-active'
+                    style={{ display: !VerificarMen('/TarjetaHabiente') ? 'none' : 'flex' }}
+                  >
+                    Tarjeta Habiente
+                  </MenuItem>
+
+                </MenuSection>
+              </>
+
+            )}
 
             {(VerificarLabel('/CreditLine') || VerificarLabel('/Vouchers') || VerificarLabel('/Tickets')) && (
               <MenuSection label={"Otros Servicios"}>
