@@ -40,7 +40,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 // API Imports
-import { getMovimientosTarjetaHabiente, TarjetaHabienteInfo } from '@/libs/CreditcLine/Cliente/Tarjeta'
+import { ConsumosTarjetaHabiente, getMovimientosTarjetaHabiente, RecargarTarjeta, TarjetaHabienteInfo } from '@/libs/CreditcLine/Cliente/Tarjeta'
 import { misTarjetasNavigation } from '@/components/LineaDeCredito/Cliente/Tarjetas/atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponent from '../TablePaginationComponent'
@@ -72,6 +72,49 @@ type TarjetaDetalle = {
     tipo_tarjeta: string
     status: string
 }
+type Recarga = {
+    empresa: string
+    recargaid: number
+    fecha: string
+    monto: number
+    status: string
+    rnc: string
+    nombre: string
+    concepto: string
+    tarjetaid: string
+}
+
+type Consumos = {
+    rnc_empresa: string
+    tipo_comprobante: number
+    sucursal: string
+    ncf: string
+    numero: string
+    fecha: string
+    rnc_cliente: string
+    nombre_cliente: string
+    nombre_tipo: string
+    terminal_nombre: string
+    status: string
+    terminal: string
+    monto: number
+    itbis: number
+    usuario: string
+    producto: string
+    cantidad: number
+    clienteid: number
+    tarjetaid: string
+    nombre_tarjeta: string
+    areaid: number
+    identificacion: string
+    total: number
+    placa: string
+    kilometraje: number
+    vehiculo: string
+    rendimiento: number
+    total_credito: number
+    total_prepago: number
+}
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -89,6 +132,7 @@ const TarjetaHabienteTable = () => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const tarjetaid = JSON.parse(localStorage.getItem('email')!)
     const [tarjetaNav] = useAtom(misTarjetasNavigation)
+    const [title, setTitle] = useState('Movimientos')
 
     // Estados para información de tarjeta
     const [tarjetaInfo, setTarjetaInfo] = useState<TarjetaDetalle>({
@@ -101,13 +145,15 @@ const TarjetaHabienteTable = () => {
     })
 
     // Estados para movimientos
-    const [movimientos, setMovimientos] = useState<Movimiento[]>([])
     const [rowSelection, setRowSelection] = useState({})
     const [isLoading, setIsLoading] = useState(false)
     const [globalFilter, setGlobalFilter] = useState('')
     const [filtroFecha, setFiltroFecha] = useState('30')
     const [tipoMovimiento, setTipoMovimiento] = useState('Movimientos')
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
+    const [columns, setColumns] = useState<ColumnDef<any, any>[]>([])
+    const [data, setData] = useState<any[]>([])
 
     // Obtener información de la tarjeta
     const getTarjetaInfo = async () => {
@@ -136,11 +182,29 @@ const TarjetaHabienteTable = () => {
     // Obtener movimientos
     const getMovimientos = async () => {
         setIsLoading(true)
-        const res = await getMovimientosTarjetaHabiente({ tarjetaid, clienteid: valor.clienteId, dias: Number(filtroFecha) }) as Movimiento[];
 
+        if (tipoMovimiento === 'Movimientos') {
+            setTitle('Movimientos')
+            const res = await getMovimientosTarjetaHabiente({ tarjetaid, clienteid: valor.clienteId, dias: Number(filtroFecha) }) as Movimiento[];
 
-        setMovimientos(res)
-        setIsLoading(false)
+            setData(res)
+            setColumns(columnsMovimientos)
+            setIsLoading(false)
+        } else if (tipoMovimiento === 'Recarga') {
+            setTitle('Recargas')
+            const res = await RecargarTarjeta({ tarjetaid }) as Recarga[];
+
+            setData(res)
+            setColumns(columnsRecarga)
+            setIsLoading(false)
+        } else {
+            setTitle('Consumos')
+            const res = await ConsumosTarjetaHabiente({ tarjetaid, clienteid: valor.clienteId, dias: Number(filtroFecha) }) as Movimiento[];
+
+            setData(res)
+            setColumns(columnsConsumos)
+            setIsLoading(false)
+        }
     }
 
     useEffect(() => {
@@ -157,7 +221,7 @@ const TarjetaHabienteTable = () => {
         }
     }, 5000)
 
-    const columns = useMemo<ColumnDef<Movimiento, any>[]>(
+    const columnsMovimientos = useMemo<ColumnDef<Movimiento, any>[]>(
         () => [
             columnHelper.accessor('fecha', {
                 header: 'FECHA',
@@ -223,8 +287,138 @@ const TarjetaHabienteTable = () => {
         []
     )
 
+    const columnHelperRecarga = createColumnHelper<Recarga>()
+
+    const columnsRecarga = useMemo<ColumnDef<Recarga, any>[]>(
+        () => [
+            columnHelperRecarga.accessor('fecha', {
+                header: 'FECHA',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.fecha ? new Date(row.original.fecha).toLocaleString('es-DO', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        }) : ''}
+                    </Typography>
+                )
+            }),
+            columnHelperRecarga.accessor('monto', {
+                header: 'MONTO',
+                cell: ({ row }) => (
+                    <Typography
+                        className='font-medium'
+                        sx={{ color: 'success.main' }}
+                    >
+                        ${row.original.monto.toLocaleString('es-DO', { minimumFractionDigits: 2 })}
+                    </Typography>
+                )
+            }),
+            columnHelperRecarga.accessor('concepto', {
+                header: 'CONCEPTO',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.concepto}
+                    </Typography>
+                )
+            }),
+            columnHelperRecarga.accessor('empresa', {
+                header: 'EMPRESA',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.empresa}
+                    </Typography>
+                )
+            })
+        ],
+        []
+    )
+
+    const columnHelperConsumos = createColumnHelper<Consumos>()
+
+    const columnsConsumos = useMemo<ColumnDef<Consumos, any>[]>(
+        () => [
+            columnHelperConsumos.accessor('nombre_cliente', {
+                header: 'NOMBRE',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.nombre_cliente}
+                    </Typography>
+                )
+            }),
+            columnHelperConsumos.accessor('numero', {
+                header: 'NÚMERO',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.numero}
+                    </Typography>
+                )
+            }),
+            columnHelperConsumos.accessor('fecha', {
+                header: 'FECHA',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.fecha ? new Date(row.original.fecha).toLocaleString('es-DO', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        }) : ''}
+                    </Typography>
+                )
+            }),
+            columnHelperConsumos.accessor('producto', {
+                header: 'PRODUCTO',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.producto}
+                    </Typography>
+                )
+            }),
+            columnHelperConsumos.accessor('cantidad', {
+                header: 'CANTIDAD',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.cantidad}
+                    </Typography>
+                )
+            }),
+            columnHelperConsumos.accessor('total', {
+                header: 'TOTAL',
+                cell: ({ row }) => (
+                    <Typography
+                        className='font-medium'
+                        sx={{ color: 'error.main' }}
+                    >
+                        ${row.original.total.toLocaleString('es-DO', { minimumFractionDigits: 2 })}
+                    </Typography>
+                )
+            }),
+            columnHelperConsumos.accessor('terminal_nombre', {
+                header: 'TERMINAL',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.terminal_nombre}
+                    </Typography>
+                )
+            }),
+            columnHelperConsumos.accessor('usuario', {
+                header: 'OPERARIO',
+                cell: ({ row }) => (
+                    <Typography className='font-medium' color='text.primary'>
+                        {row.original.usuario}
+                    </Typography>
+                )
+            })
+        ],
+        []
+    )
+
     const table = useReactTable({
-        data: movimientos,
+        data: data,
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -370,7 +564,7 @@ const TarjetaHabienteTable = () => {
 
             {/* Sección de Movimientos */}
             <Card>
-                <CardHeader title='Movimientos' />
+                <CardHeader title={title} />
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
@@ -389,16 +583,17 @@ const TarjetaHabienteTable = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <CustomTextField
-                            select
-                            value={filtroFecha}
-                            onChange={(e) => setFiltroFecha(e.target.value)}
-                            className='is-[180px]'
-                        >
-                            <MenuItem value='30'>Últimos 30 días</MenuItem>
-                            <MenuItem value='60'>Últimos 60 días</MenuItem>
-                            <MenuItem value='90'>Últimos 90 días</MenuItem>
-                        </CustomTextField>
+                        {tipoMovimiento == 'Movimientos' && (
+                            <CustomTextField
+                                select
+                                value={filtroFecha}
+                                onChange={(e) => setFiltroFecha(e.target.value)}
+                                className='is-[180px]'
+                            >
+                                <MenuItem value='30'>Últimos 30 días</MenuItem>
+                                <MenuItem value='60'>Últimos 60 días</MenuItem>
+                                <MenuItem value='90'>Últimos 90 días</MenuItem>
+                            </CustomTextField>)}
                         <CustomTextField
                             select
                             value={tipoMovimiento}
@@ -446,7 +641,7 @@ const TarjetaHabienteTable = () => {
                                     </td>
                                 </tr>
                             </tbody>
-                        ) : movimientos.length === 0 ? (
+                        ) : data.length === 0 ? (
                             <tbody>
                                 <tr>
                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

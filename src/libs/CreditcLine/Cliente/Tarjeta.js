@@ -315,3 +315,39 @@ export const getMovimientosTarjetaHabiente = async params => {
     throw new Error(error)
   }
 }
+
+export const RecargarTarjeta = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/RecargasTarjetaHabiente?tarjetaid=${params.tarjetaid}`,
+      {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ConsumosTarjetaHabiente = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/ConsumosTarjetaHabiente?tarjetaid=${params.tarjetaid}`,
+      {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
