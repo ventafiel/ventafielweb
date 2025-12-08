@@ -29,7 +29,7 @@ import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { Grid } from '@mui/material'
+
 
 // Define the data type aligned with TarjetaHabienteCliente
 export type TarjetahabienteData = {
@@ -240,26 +240,25 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
           </Box>
 
         </Box>
-        <Grid item xs={12} md={2}>
+        <Box sx={{ display: 'flex', gap: 2 }}>
           <Button
             variant="contained"
             color="primary"
             onClick={onRefresh}
             sx={{ height: '40px' }}
-            fullWidth
             disabled={loading}
           >
             {loading ? 'Cargando...' : 'Refrescar'}
           </Button>
-        </Grid>
-        <Button
-          variant="outlined"
-          startIcon={<FileDownloadIcon />}
-          onClick={handleExport}
-          disabled={!data || data.length === 0}
-        >
-          Exportar
-        </Button>
+          <Button
+            variant="outlined"
+            startIcon={<FileDownloadIcon />}
+            onClick={handleExport}
+            disabled={!data || data.length === 0}
+          >
+            Exportar
+          </Button>
+        </Box>
       </Box>
 
       <div className='overflow-x-auto'>
