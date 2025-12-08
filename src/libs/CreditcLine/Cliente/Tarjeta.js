@@ -351,3 +351,42 @@ export const ConsumosTarjetaHabiente = async params => {
     throw new Error(error)
   }
 }
+
+export const ActualizarPinTarjeta = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/ActualizarPinTarjeta`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nuevopin: params.nuevopin,
+        pinanterior: params.pinanterior,
+        tarjetaid: params.tarjetaid,
+        correousuario: params.correousuario
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const SucursalesTarjetaHabiente = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/SucursalesTarjetaHabiente?tarjetaid=${params.tarjetaid}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

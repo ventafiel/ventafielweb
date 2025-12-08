@@ -45,7 +45,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 // API Imports
-import { ConsumosTarjetaHabiente, getMovimientosTarjetaHabiente, RecargarTarjeta, TarjetaHabienteInfo } from '@/libs/CreditcLine/Cliente/Tarjeta'
+import { ActualizarPinTarjeta, ConsumosTarjetaHabiente, getMovimientosTarjetaHabiente, RecargarTarjeta, TarjetaHabienteInfo } from '@/libs/CreditcLine/Cliente/Tarjeta'
 import { misTarjetasNavigation } from '@/components/LineaDeCredito/Cliente/Tarjetas/atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponent from '../TablePaginationComponent'
@@ -513,18 +513,13 @@ const TarjetaHabienteTable = () => {
         setIsLoading(true)
 
         try {
-            const response = await fetch('/api/perfilTarjeta/ActualizarPinTarjeta', {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    nuevopin: pinForm.nuevoPIN,
-                    pinanterior: pinForm.pinActual,
-                    tarjetaid: tarjetaInfo.tarjetaid,
-                    correousuario: valor.correo || ''
-                })
+            const response = await ActualizarPinTarjeta({
+                nuevopin: pinForm.nuevoPIN,
+                pinanterior: pinForm.pinActual,
+                tarjetaid: tarjetaInfo.tarjetaid,
+                correousuario: valor.correo || ''
             })
+
 
             if (response.ok) {
                 setAlert({

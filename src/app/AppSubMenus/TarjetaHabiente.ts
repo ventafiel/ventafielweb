@@ -34,6 +34,6 @@ export function TarjetaHabiente(locale: string): RouteItem[] {
   return [
     { name: 'General', route: '/TarjetaHabiente' },
     { name: 'Sucursales', route: '/TarjetaHabiente/Sucursales' },
-    { name: crm.submenu.Tutoriales, route: '/TarjetaHabiente/Tutoriales' }
+    { name: crm.submenu.Tutoriales, route: '/TarjetaHabiente/Tutorial' }
   ]
 }
