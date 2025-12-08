@@ -46,6 +46,7 @@ import { getMisReferidos } from '@/app/AppSubMenus/MisReferidos'
 import getAutorizaciones from '@/app/AppSubMenus/Autorizaciones'
 import Eventos from '@/app/AppSubMenus/eventos'
 import Marketplace from '@/app/AppSubMenus/Marketplace'
+import { TarjetaHabiente } from '@/app/AppSubMenus/TarjetaHabiente'
 
 
 // Importaciones de utilidades
@@ -63,7 +64,7 @@ const NavbarContent: React.FC = () => {
 
   if (Array.isArray(locale)) locale = locale[0]
 
-  const validLocales: string[] = ['es', 'en', 'fr', 'ar','cn']
+  const validLocales: string[] = ['es', 'en', 'fr', 'ar', 'cn']
 
   if (!validLocales.includes(locale)) {
     locale = 'en'
@@ -137,6 +138,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/CRM'):
           data = await CRM(locale)
+          break
+        case pathname.includes('/TarjetaHabiente'):
+          data = await TarjetaHabiente(locale)
           break
         case pathname.includes('/TutorialesCrm'):
           data = await TutorialesCrm(locale)

@@ -14,6 +14,11 @@ import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import IconButton from '@mui/material/IconButton'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -154,6 +159,21 @@ const TarjetaHabienteTable = () => {
 
     const [columns, setColumns] = useState<ColumnDef<any, any>[]>([])
     const [data, setData] = useState<any[]>([])
+
+    // Estados para el diálogo de PIN
+    const [openPinDialog, setOpenPinDialog] = useState(false)
+
+    const [pinForm, setPinForm] = useState({
+        pinActual: '',
+        nuevoPIN: '',
+        confirmarPIN: ''
+    })
+
+    const [pinErrors, setPinErrors] = useState({
+        pinActual: '',
+        nuevoPIN: '',
+        confirmarPIN: ''
+    })
 
     // Obtener información de la tarjeta
     const getTarjetaInfo = async () => {
@@ -446,9 +466,94 @@ const TarjetaHabienteTable = () => {
     })
 
     const handleNuevoPIN = () => {
-        // TODO: Implementar funcionalidad de nuevo PIN
+        setOpenPinDialog(true)
+        setPinForm({ pinActual: '', nuevoPIN: '', confirmarPIN: '' })
+        setPinErrors({ pinActual: '', nuevoPIN: '', confirmarPIN: '' })
+    }
+
+    const handleClosePinDialog = () => {
+        setOpenPinDialog(false)
+        setPinForm({ pinActual: '', nuevoPIN: '', confirmarPIN: '' })
+        setPinErrors({ pinActual: '', nuevoPIN: '', confirmarPIN: '' })
+    }
+
+    const validatePinForm = () => {
+        const errors = { pinActual: '', nuevoPIN: '', confirmarPIN: '' }
+        let isValid = true
+
+        if (!pinForm.pinActual) {
+            errors.pinActual = 'El PIN actual es requerido'
+            isValid = false
+        }
+
+        if (!pinForm.nuevoPIN) {
+            errors.nuevoPIN = 'El nuevo PIN es requerido'
+            isValid = false
+        } else if (pinForm.nuevoPIN.length < 4) {
+            errors.nuevoPIN = 'El PIN debe tener al menos 4 dígitos'
+            isValid = false
+        }
+
+        if (!pinForm.confirmarPIN) {
+            errors.confirmarPIN = 'Debe confirmar el nuevo PIN'
+            isValid = false
+        } else if (pinForm.nuevoPIN !== pinForm.confirmarPIN) {
+            errors.confirmarPIN = 'Los PINs no coinciden'
+            isValid = false
+        }
+
+        setPinErrors(errors)
+
+        return isValid
+    }
+
+    const handleGuardarPIN = async () => {
+        if (!validatePinForm()) return
+
+        setIsLoading(true)
+
+        try {
+            const response = await fetch('/api/perfilTarjeta/ActualizarPinTarjeta', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    nuevopin: pinForm.nuevoPIN,
+                    pinanterior: pinForm.pinActual,
+                    tarjetaid: tarjetaInfo.tarjetaid,
+                    correousuario: valor.correo || ''
+                })
+            })
+
+            if (response.ok) {
+                setAlert({
+                    message: 'PIN actualizado exitosamente',
+                    severity: 'success'
+                })
+                handleClosePinDialog()
+            } else {
+                const errorData = await response.json()
+
+                setAlert({
+                    message: errorData.message || 'Error al actualizar el PIN',
+                    severity: 'error'
+                })
+            }
+        } catch (error) {
+            console.error('Error al actualizar PIN:', error)
+            setAlert({
+                message: 'Error al actualizar el PIN',
+                severity: 'error'
+            })
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    const handleOlvidoPIN = () => {
         setAlert({
-            message: 'Funcionalidad de nuevo PIN en desarrollo',
+            message: 'Funcionalidad de recuperación de PIN en desarrollo',
             severity: 'info'
         })
     }
@@ -678,6 +783,73 @@ const TarjetaHabienteTable = () => {
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
             </Card>
+
+            {/* Diálogo de Cambio de PIN */}
+            <Dialog open={openPinDialog} onClose={handleClosePinDialog} maxWidth='sm' fullWidth>
+                <DialogTitle>
+                    Cambiar PIN
+                    <IconButton
+                        onClick={handleClosePinDialog}
+                        sx={{ position: 'absolute', right: 8, top: 8 }}
+                    >
+                        <i className='tabler-x' />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Grid container spacing={3} sx={{ mt: 1 }}>
+                        <Grid item xs={12}>
+                            <CustomTextField
+                                fullWidth
+                                type='password'
+                                label='PIN Actual'
+                                value={pinForm.pinActual}
+                                onChange={(e) => setPinForm({ ...pinForm, pinActual: e.target.value })}
+                                error={!!pinErrors.pinActual}
+                                helperText={pinErrors.pinActual}
+                            />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <CustomTextField
+                                fullWidth
+                                type='password'
+                                label='Nuevo PIN'
+                                value={pinForm.nuevoPIN}
+                                onChange={(e) => setPinForm({ ...pinForm, nuevoPIN: e.target.value })}
+                                error={!!pinErrors.nuevoPIN}
+                                helperText={pinErrors.nuevoPIN}
+                            />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <CustomTextField
+                                fullWidth
+                                type='password'
+                                label='Confirmar PIN'
+                                value={pinForm.confirmarPIN}
+                                onChange={(e) => setPinForm({ ...pinForm, confirmarPIN: e.target.value })}
+                                error={!!pinErrors.confirmarPIN}
+                                helperText={pinErrors.confirmarPIN}
+                            />
+                        </Grid>
+                    </Grid>
+                </DialogContent>
+                <DialogActions sx={{ justifyContent: 'space-between', px: 3, pb: 3 }}>
+                    <Button onClick={handleOlvidoPIN} color='info' variant='text'>
+                        Olvidé mi PIN
+                    </Button>
+                    <div>
+                        <Button onClick={handleClosePinDialog} color='secondary' sx={{ mr: 2 }}>
+                            Cancelar
+                        </Button>
+                        <Button
+                            onClick={handleGuardarPIN}
+                            variant='contained'
+                            disabled={isLoading}
+                        >
+                            {isLoading ? <CircularProgress size={24} /> : 'Guardar'}
+                        </Button>
+                    </div>
+                </DialogActions>
+            </Dialog>
         </div>
     )
 }
