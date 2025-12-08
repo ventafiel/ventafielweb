@@ -513,44 +513,30 @@ const TarjetaHabienteTable = () => {
         setIsLoading(true)
 
         try {
-            const response = await ActualizarPinTarjeta({
+            ActualizarPinTarjeta({
                 nuevopin: pinForm.nuevoPIN,
                 pinanterior: pinForm.pinActual,
                 tarjetaid: tarjetaInfo.tarjetaid,
                 correousuario: valor.correo || ''
-            })
-
-
-            if (response.ok) {
+            }).then(() => {
                 setAlert({
                     message: 'PIN actualizado exitosamente',
                     severity: 'success'
                 })
                 handleClosePinDialog()
-            } else {
-                const errorData = await response.json()
-
+            }).catch((error) => {
                 setAlert({
-                    message: errorData.message || 'Error al actualizar el PIN',
+                    message: error.message || 'Error al actualizar el PIN',
                     severity: 'error'
                 })
-            }
+            })
         } catch (error) {
-            console.error('Error al actualizar PIN:', error)
+            console.error('Error al actualizar el PIN:', error)
             setAlert({
                 message: 'Error al actualizar el PIN',
                 severity: 'error'
             })
-        } finally {
-            setIsLoading(false)
         }
-    }
-
-    const handleOlvidoPIN = () => {
-        setAlert({
-            message: 'Funcionalidad de recuperación de PIN en desarrollo',
-            severity: 'info'
-        })
     }
 
     const formatDate = (dateString: string) => {
@@ -828,9 +814,6 @@ const TarjetaHabienteTable = () => {
                     </Grid>
                 </DialogContent>
                 <DialogActions sx={{ justifyContent: 'space-between', px: 3, pb: 3 }}>
-                    <Button onClick={handleOlvidoPIN} color='info' variant='text'>
-                        Olvidé mi PIN
-                    </Button>
                     <div>
                         <Button onClick={handleClosePinDialog} color='secondary' sx={{ mr: 2 }}>
                             Cancelar
