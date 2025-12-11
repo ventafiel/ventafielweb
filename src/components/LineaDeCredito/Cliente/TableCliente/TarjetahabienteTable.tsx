@@ -28,7 +28,8 @@ import {
 import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
-import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+
+import TablePaginationComponent from '@/components/TablePaginationComponent'
 
 
 // Define the data type aligned with TarjetaHabienteCliente
@@ -316,26 +317,12 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
       </div>
 
       <TablePagination
-        component={() => (
-          <TablePaginationComponentv2
-            table={table as unknown as Table<unknown>}
-            total={Number(params.total)}
-            onChange={(newPage) => setParams(prev => ({ ...prev, page: newPage }))}
-            selectedPage={params.page}
-          />
-        )}
-        count={filteredData.length}
+        component={() => <TablePaginationComponent table={table as unknown as Table<unknown>} />}
+        count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => {
           table.setPageIndex(page)
-          setParams(prev => ({ ...prev, page }))
-        }}
-        onRowsPerPageChange={e => {
-          const newSize = Number(e.target.value)
-
-          table.setPageSize(newSize)
-          setParams(prev => ({ ...prev, rows: newSize }))
         }}
       />
     </Card>
