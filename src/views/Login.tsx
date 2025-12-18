@@ -144,6 +144,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             router.push('/MyCompany')
           } else if (Type == 'c') {
             router.push('/CreditLine/Cliente/Reportes')
+          } else if (Type == 'th') {
+
+            router.push('/TarjetaHabiente')
           } else {
 
             modulos.some((mod: any) => mod.moduloid === 28) && router.push("/CRM")
@@ -326,6 +329,9 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
                 <MenuItem key={'v'} value={'v'} >
                   Vendedor
+                </MenuItem>
+                <MenuItem key={'th'} value={'th'} >
+                  Tarjeta Habiente
                 </MenuItem>
               </CustomTextField>
               <CustomTextField

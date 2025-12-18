@@ -140,6 +140,8 @@ export const GetTarjetaDetalle = async params => {
   }
 }
 
+
+
 export const ReporteModificarTarjeta = async params => {
   try {
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ModificarTarjeta`, {
@@ -271,6 +273,119 @@ export const EliminarAccesoTarjetas = async params => {
     const text = await respuesta.text()
 
     return text ? JSON.parse(text) : null
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
+//Tarjeta habiente
+
+export const TarjetaHabienteInfo = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/InfoPerfilTarjeta?tarjetaid=${params.tarjetaid}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+export const getMovimientosTarjetaHabiente = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/MovimientosTarjeta?tarjetaid=${params.tarjetaid}&dias=${params.dias}&clienteid=${params.clienteid}`,
+      {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const RecargarTarjeta = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/RecargasTarjetaHabiente?tarjetaid=${params.tarjetaid}`,
+      {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ConsumosTarjetaHabiente = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/ConsumosTarjetaHabiente?tarjetaid=${params.tarjetaid}`,
+      {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ActualizarPinTarjeta = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/ActualizarPinTarjeta`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nuevopin: params.nuevopin,
+        pinanterior: params.pinanterior,
+        tarjetaid: params.tarjetaid,
+        correousuario: params.correousuario
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const SucursalesTarjetaHabiente = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/SucursalesTarjetaHabiente?tarjetaid=${params.tarjetaid}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return respuesta.json()
   } catch (error) {
     throw new Error(error)
   }

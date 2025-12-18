@@ -84,8 +84,8 @@ const TarjetaCards = () => {
 
                         //Porcentajes
                         porcertaje=''
-                        SubSporcertaje={`${getPercentage(Number(cards.total_prepago), Number(cards.total_credito)).firstNumber}%`}
-                        SubVporcertaje={`${getPercentage(Number(cards.total_credito), Number(cards.total_prepago)).firstNumber}%`}
+                        SubSporcertaje={`${getPercentage(Number(cards.total_prepago), Number(cards.total_credito)).firstNumber || 0}%`}
+                        SubVporcertaje={`${getPercentage(Number(cards.total_credito), Number(cards.total_prepago)).firstNumber || 0}%`}
                         valor={getPercentage(Number(cards.total_credito), Number(cards.total_prepago)).higher}
                     />
                 </Grid>
@@ -127,8 +127,8 @@ const TarjetaCards = () => {
 
                         //Porcentajes
                         porcertaje=''
-                        SubSporcertaje={`${getPercentage(Number(cards.tarjetasInactivasBalance), Number(cards.tarjetasActivasBalance)).firstNumber}%`}
-                        SubVporcertaje={`${getPercentage(Number(cards.tarjetasActivasBalance), Number(cards.tarjetasInactivasBalance)).firstNumber}%`}
+                        SubSporcertaje={`${getPercentage(Number(cards.tarjetasInactivasBalance), Number(cards.tarjetasActivasBalance)).firstNumber || 0}%`}
+                        SubVporcertaje={`${getPercentage(Number(cards.tarjetasActivasBalance), Number(cards.tarjetasInactivasBalance)).firstNumber || 0}%`}
                         valor={getPercentage(Number(cards.tarjetasActivasBalance), Number(cards.tarjetasInactivasBalance)).higher}
                     />
                 </Grid>

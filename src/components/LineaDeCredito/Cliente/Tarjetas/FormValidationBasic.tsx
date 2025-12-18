@@ -115,9 +115,9 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
         clienteid: Values.clienteId,
         tarjetaid: tarjetaNav.tarjetaid,
         usuarioid: Values.usuarioid,
-        asignacionFija: tarjeta.asignacionFija.toFixed(4),
-        montoTope: tarjeta.montoTope.toFixed(4),
-        toleranciaMinuto: tarjeta.toleranciaMinuto.toFixed(2)
+        asignacionFija: tarjeta.asignacionFija,
+        montoTope: tarjeta.montoTope,
+        toleranciaMinuto: tarjeta.toleranciaMinuto
       })
         .then((resp) => {
           if (String(resp).includes("correctamente")) {
@@ -298,7 +298,7 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
                     placeholder='Asginación Fija'
                     type="number"
                     inputProps={{ step: '0.0001' }}
-                    value={tarjeta.asignacionFija.toFixed(4)}
+                    value={tarjeta.asignacionFija}
                     onChange={(e) => setTarjeta({ ...tarjeta, asignacionFija: parseFloat(e.target.value) })}
                   />
                 </Grid>
@@ -309,7 +309,7 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
                     type="number"
                     inputProps={{ step: '0.0001' }}
                     placeholder='State'
-                    value={tarjeta.montoTope.toFixed(4)}
+                    value={tarjeta.montoTope}
                     onChange={(e) => setTarjeta({ ...tarjeta, montoTope: parseFloat(e.target.value) })}
                   />
                 </Grid>
@@ -320,7 +320,7 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
                     type="number"
                     inputProps={{ step: '0.0001' }}
                     placeholder='State'
-                    value={tarjeta.toleranciaMinuto.toFixed(2)}
+                    value={tarjeta.toleranciaMinuto}
                     onChange={(e) => setTarjeta({ ...tarjeta, toleranciaMinuto: parseFloat(e.target.value) })}
                   />
                 </Grid>
@@ -413,10 +413,12 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
               serverMode={serverMode}
               headertitle='Disponibilidad de Combustible en Vehiculo'
               title='Total combustible'
-              subheader={`${tarjeta.capacidadTanque} capacidad de tanque`}
+              subheader={`${tarjeta.capacidadTanque || 0} capacidad de tanque`}
               total={String(formatNumber(tarjeta.cantidad_galon ?? 0))}
               series={[
-                (tarjeta.cantidad_galon ?? 0) / (tarjeta.capacidadTanque ?? 0) * 100
+                tarjeta.capacidadTanque > 0
+                  ? ((tarjeta.cantidad_galon ?? 0) / tarjeta.capacidadTanque * 100)
+                  : 0
               ]}
               percentageTitle='Combustible'
             />
