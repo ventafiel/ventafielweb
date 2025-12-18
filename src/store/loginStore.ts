@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import {CrmApi} from '@/libs/ApiConfi';
 
 interface LoginState {
   user: {} | null
@@ -21,7 +22,9 @@ export const UseLogin = create<LoginState>(set => ({
   setMessage: message => set({ error: message }),
   VerifyEmial: async email => {
     const response = await fetch(
-      `https://crm-vendedores.api.tennosbusiness.com/api/CRM/Vendedores/IsVendor?email=${email}`,
+      `${CrmApi}/CRM/Vendedores/IsVendor?email=${email}`,
+
+      // https://crm-vendedores.api.tennosbusiness.com/api
       {
         method: 'GET',
         headers: {
@@ -47,7 +50,7 @@ export const UseLogin = create<LoginState>(set => ({
       set({ error: null })
 
       const response = await fetch(
-        `https://crm-vendedores.api.tennosbusiness.com/api/CRM/Vendedores/IsActive?email=${email}`,
+        `${CrmApi}/CRM/Vendedores/IsActive?email=${email}`,
         {
           method: 'GET',
           headers: {
@@ -77,7 +80,7 @@ export const UseLogin = create<LoginState>(set => ({
       set({ error: null })
 
       const response = await fetch(
-        `https://crm-vendedores.api.tennosbusiness.com/api/CRM/Vendedores/IsVendor?email=${email}`,
+        `${CrmApi}/CRM/Vendedores/IsVendor?email=${email}`,
         {
           method: 'GET',
           headers: {

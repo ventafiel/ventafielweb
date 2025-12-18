@@ -17,16 +17,16 @@ import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import type { NegotiationType, TaskType } from '@/types/apps/kanbanTypes'
 import {
-    createColumnHelper,
-    flexRender,
-    getCoreRowModel,
-    useReactTable,
-    getFilteredRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
-    getFacetedMinMaxValues,
-    getPaginationRowModel,
-    getSortedRowModel
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getFilteredRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFacetedMinMaxValues,
+  getPaginationRowModel,
+  getSortedRowModel
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 
@@ -45,7 +45,7 @@ import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
 import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
-
+import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
@@ -58,929 +58,948 @@ import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
 
 
 export interface SupervidorNegociacionDTO {
-    number: number
-    description: string
-    tipo: string
-    phaseID: number
-    phase: string
-    amount: number
-    product: string
-    sellerId: number
-    sellerName: string
-    sellerEmail: string
-    sellerPhoto: string
-    clientProspectName: string
-    callings: number
-    visits: number
-    tasks: number
-    solicitudes: number
-    LastUpdatedAt: string
+  number: number
+  description: string
+  tipo: string
+  phaseID: number
+  phase: string
+  amount: number
+  product: string
+  sellerId: number
+  sellerName: string
+  sellerEmail: string
+  sellerPhoto: string
+  clientProspectName: string
+  callings: number
+  visits: number
+  tasks: number
+  solicitudes: number
+  LastUpdatedAt: string
 }
 
 export interface InteractionDTO {
-    interactionId: number;
-    interactionTemplateCode: string;
-    fecha: string; // ISO 8601 format (e.g., "2025-07-22T16:41:03.3")
-    nombreCreador: string;
-    objetivo: string;
-    conclusion: string;
+  interactionId: number;
+  interactionTemplateCode: string;
+  fecha: string; // ISO 8601 format (e.g., "2025-07-22T16:41:03.3")
+  nombreCreador: string;
+  objetivo: string;
+  conclusion: string;
 }
 
 export interface Phases {
-  Name:               string;
-  Description:        null | string;
-  Percentaje:         number;
-  CloseDeals:         boolean;
-  Deals:              null;
+  Name: string;
+  Description: null | string;
+  Percentaje: number;
+  CloseDeals: boolean;
+  Deals: null;
   ActivityConditions: null;
-  Id:                 number;
-  IsEnabled:          boolean;
-  IsNull:             boolean;
+  Id: number;
+  IsEnabled: boolean;
+  IsNull: boolean;
 }
 
 
 const columnHelper = createColumnHelper<SupervidorNegociacionDTO>()
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-    const itemRank = rankItem(row.getValue(columnId), value)
+  const itemRank = rankItem(row.getValue(columnId), value)
 
-    addMeta({
-        itemRank
-    })
+  addMeta({
+    itemRank
+  })
 
-    return itemRank.passed
+  return itemRank.passed
 }
 
 const getPhaseConfig = (phaseId: number): { color: ThemeColor; icon: string } => {
-    const phaseMap: Record<number, {name: string; color: ThemeColor; icon: string }> = {
-        1: { name: 'Nueva', color: 'secondary', icon: 'tabler-plus' },
-        2: { name: 'Presentación', color: 'warning', icon: 'tabler-presentation' },
-        3: { name: 'Cotización',  color: 'info', icon: 'tabler-file-invoice' },
-        4: { name: 'Propuesta',  color: 'primary', icon: 'tabler-presentation-analytics' },
-        5: { name: 'Cliente',  color: 'info', icon: 'tabler-user-cog' },
-        9: { name: 'Creación de app',  color: 'secondary', icon: 'tabler-device-mobile' },
-        10: { name: 'Logística',  color: 'warning', icon: 'tabler-chart-dots' },
-        11: { name: 'Método de pagos',  color: 'success', icon: 'tabler-credit-card' },
-        12: { name: 'Entrenamientos final',  color: 'primary', icon: 'tabler-school' },
-        13: { name: 'Producción',  color: 'info', icon: 'tabler-thumb-up' },
-        6: { name: 'Ganadas',  color: 'success', icon: 'tabler-progress-check' },
-        7: { name: 'Firmado',  color: 'primary', icon: 'tabler-certificate' },
-        8: { name: 'Perdida',  color: 'error', icon: 'tabler-x' },
-    }
+  const phaseMap: Record<number, { name: string; color: ThemeColor; icon: string }> = {
+    1: { name: 'Nueva', color: 'secondary', icon: 'tabler-plus' },
+    2: { name: 'Presentación', color: 'warning', icon: 'tabler-presentation' },
+    3: { name: 'Cotización', color: 'info', icon: 'tabler-file-invoice' },
+    4: { name: 'Propuesta', color: 'primary', icon: 'tabler-presentation-analytics' },
+    5: { name: 'Cliente', color: 'info', icon: 'tabler-user-cog' },
+    9: { name: 'Creación de app', color: 'secondary', icon: 'tabler-device-mobile' },
+    10: { name: 'Logística', color: 'warning', icon: 'tabler-chart-dots' },
+    11: { name: 'Método de pagos', color: 'success', icon: 'tabler-credit-card' },
+    12: { name: 'Entrenamientos final', color: 'primary', icon: 'tabler-school' },
+    13: { name: 'Producción', color: 'info', icon: 'tabler-thumb-up' },
+    6: { name: 'Ganadas', color: 'success', icon: 'tabler-progress-check' },
+    7: { name: 'Firmado', color: 'primary', icon: 'tabler-certificate' },
+    8: { name: 'Perdida', color: 'error', icon: 'tabler-x' },
+  }
 
-    return phaseMap[phaseId] || { color: 'secondary', icon: 'tabler-circle' }
+  return phaseMap[phaseId] || { color: 'secondary', icon: 'tabler-circle' }
 }
 
 // Función para obtener el color de cada producto
 const getProductColor = (product: string): ThemeColor => {
-    const productColorMap: Record<string, ThemeColor> = {
-        'VentaFiel': 'success',           // Verde
-        'CRM': 'primary',                 // Morado
-        'MagyTrack': 'warning',           // Naranja
-        'NCF Movil': 'secondary',         // Gris
-        'APP': 'primary',                 // Morado
-        'Fuel Manager': 'info',           // Azul
-        'NCF Movil Electronica': 'secondary' // Gris
-    }
+  const productColorMap: Record<string, ThemeColor> = {
+    'VentaFiel': 'success',           // Verde
+    'CRM': 'primary',                 // Morado
+    'MagyTrack': 'warning',           // Naranja
+    'NCF Movil': 'secondary',         // Gris
+    'APP': 'primary',                 // Morado
+    'Fuel Manager': 'info',           // Azul
+    'NCF Movil Electronica': 'secondary' // Gris
+  }
 
-    return productColorMap[product] || 'info'
+  return productColorMap[product] || 'info'
 }
 
 // Función para obtener el color según el monto (para Chip)
 const getAmountColor = (amount: number): ThemeColor => {
-    if (amount >= 10000) return 'primary'              // Azul más intenso
-    if (amount >= 7000) return 'info'               // Azul
-    if (amount >= 4000) return 'warning'            // Naranja
-    if (amount < 2000) return 'secondary'           // Gris
+  if (amount >= 10000) return 'primary'              // Azul más intenso
+  if (amount >= 7000) return 'info'               // Azul
+  if (amount >= 4000) return 'warning'            // Naranja
+  if (amount < 2000) return 'secondary'           // Gris
 
-    return 'secondary'                              // Default gris
+  return 'secondary'                              // Default gris
 }
 
 const SupervisionNegociacionesTable = () => {
-    const dispatch = useDispatch<AppDispatch>()
-    const [rowSelection, setRowSelection] = useState({})
-    const [globalFilter, setGlobalFilter] = useState('')
-    const [selectedEtapa, setSelectedEtapa] = useState<string|number>(0)
-    const [selectedProducto, setSelectedProducto] = useState<string>('')
-    const [selectedSellerName, setSelectedSellerName] = useState<string>('')
-    const [selectedTipo, setSelectedTipo] = useState<string>('')
-    const [data, setData] = useState<SupervidorNegociacionDTO[]>([])
-    const [sellers, setSellers] = useState<SellerType[]>([])
-    const [loading, setLoading] = useState(true)
-    const [openInteractionDialog, setOpenInteractionDialog] = useState(false)
-    const [selectedDealId, setSelectedDealId] = useState<number>(0)
-    const [interactionType, setInteractionType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
-    const [drawerOpen, setDrawerOpen] = useState(false)
-    const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
-    const [currentTask, setCurrentTask] = useState<TaskType | undefined>(undefined)
-    const [kanbanColumns, setKanbanColumns] = useState<any[]>([])
-    const [negotiationsList, setNegotiationsList] = useState<NegotiationType[]>([])
-    const [isReadOnly, setIsReadOnly] = useState(false)
-    const [loadingNegotiation, setLoadingNegotiation] = useState(false)
-    const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
-    const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' }>({ id: 0, description: '' })
-    const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
-    const [openAgendarCita, setOpenAgendarCita] = useState(false)
-    const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
-    const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
-    const [phaseUpdateSuccess, setPhaseUpdateSuccess] = useState<{ [key: number]: boolean }>({})
-    const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
-    const [nPhases] = useAtom<Phases[]>(PhasesAtom)
+  const dispatch = useDispatch<AppDispatch>()
+  const [rowSelection, setRowSelection] = useState({})
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [selectedEtapa, setSelectedEtapa] = useState<string | number>(0)
+  const [selectedProducto, setSelectedProducto] = useState<string>('')
+  const [selectedSellerName, setSelectedSellerName] = useState<string>('')
+  const [selectedTipo, setSelectedTipo] = useState<string>('')
+  const [data, setData] = useState<SupervidorNegociacionDTO[]>([])
+  const [sellers, setSellers] = useState<SellerType[]>([])
+  const [loading, setLoading] = useState(true)
+  const [openInteractionDialog, setOpenInteractionDialog] = useState(false)
+  const [selectedDealId, setSelectedDealId] = useState<number>(0)
+  const [interactionType, setInteractionType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
+  const [currentTask, setCurrentTask] = useState<TaskType | undefined>(undefined)
+  const [kanbanColumns, setKanbanColumns] = useState<any[]>([])
+  const [negotiationsList, setNegotiationsList] = useState<NegotiationType[]>([])
+  const [isReadOnly, setIsReadOnly] = useState(false)
+  const [loadingNegotiation, setLoadingNegotiation] = useState(false)
+  const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
+  const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' }>({ id: 0, description: '' })
+  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
+  const [openAgendarCita, setOpenAgendarCita] = useState(false)
+  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
+  const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
+  const [phaseUpdateSuccess, setPhaseUpdateSuccess] = useState<{ [key: number]: boolean }>({})
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+  const [nPhases] = useAtom<Phases[]>(PhasesAtom)
 
-    const [typeAgenda, setTypeAgenda] = useState<number>(1);
-    const valor = JSON.parse(localStorage.getItem('Values')!)
+  const [typeAgenda, setTypeAgenda] = useState<number>(1);
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const [, setSellerList] = useAtom(sellerListAtom)
-    const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
-    const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
+  const [, setSellerList] = useAtom(sellerListAtom)
+  const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
+  const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
+  const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState<boolean>(false)
 
-    const phases = [
-      ...nPhases
-    ]
+  const phases = [
+    ...nPhases
+  ]
 
-    useEffect(() => {
+  useEffect(() => {
 
-      // GetPhases()
-      fetchSellers()
-        fetchData()
-    }, [])
+    // GetPhases()
+    fetchSellers()
+    fetchData()
+  }, [])
 
-    useEffect(() => {
-        fetchData()
+  useEffect(() => {
+    fetchData()
 
-        // return()=> {
-        //     ///clcear localstorge
-        //     localStorage.removeItem('sellerListByDeal');
-        // }
-    }, [selectedYear, selectedSellerName])
-
-    /*const fetchNegotiations = async () => {
-        try {
-            const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
-            const response = await GetNegotiations()
-
-            setNegotiationsList(response)
-        } catch (error) {
-            console.error('Error al cargar negociaciones:', error)
-        }
-    }*/
-
-    // const GetPhases = async () => {
-    //   console.log('Fetching negotiation phases...');
-    //   const resp = await GetNegotiationPhases();
-
-    //   console.log('Received phases:', resp);
-    //   setnPhases(resp);
+    // return()=> {
+    //     ///clcear localstorge
+    //     localStorage.removeItem('sellerListByDeal');
     // }
+  }, [selectedYear, selectedSellerName])
 
-    const fetchData = async () => {
-        try {
-            setLoading(true)
+  /*const fetchNegotiations = async () => {
+      try {
+          const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
+          const response = await GetNegotiations()
 
-            const response = await GetSupervisionNegociaciones(
-                1, // pageNumber
-                1000, // pageSize
-                selectedYear,
-                selectedSellerName || ''
-            )
+          setNegotiationsList(response)
+      } catch (error) {
+          console.error('Error al cargar negociaciones:', error)
+      }
+  }*/
+
+  // const GetPhases = async () => {
+  //   console.log('Fetching negotiation phases...');
+  //   const resp = await GetNegotiationPhases();
+
+  //   console.log('Received phases:', resp);
+  //   setnPhases(resp);
+  // }
+
+  const fetchData = async () => {
+    try {
+      setLoading(true)
+
+      const response = await GetSupervisionNegociaciones(
+        1, // pageNumber
+        1000, // pageSize
+        selectedYear,
+        selectedSellerName || ''
+      )
 
 
-            const sellerMap = response.map((item: any) => ({
-                dealId: Number(item.number),
-                sellerId: Number(item.sellerId)
-            }))
+      const sellerMap = response.map((item: any) => ({
+        dealId: Number(item.number),
+        sellerId: Number(item.sellerId)
+      }))
 
-            setSellerList(sellerMap)
+      setSellerList(sellerMap)
 
-            try {
-                localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
-            } catch { }
+      try {
+        localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
+      } catch { }
 
-            setData(response)
-        } catch (error) {
+      setData(response)
+    } catch (error) {
 
-            throw error
-        } finally {
-            setLoading(false)
-        }
+      throw error
+    } finally {
+      setLoading(false)
     }
+  }
 
 
 
-    // useEffect(() => {
-    //     console.log('nPhases updated:', nPhases);
-    // }, [nPhases]);
+  // useEffect(() => {
+  //     console.log('nPhases updated:', nPhases);
+  // }, [nPhases]);
 
-    const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
-        try {
-            setIsReadOnly(readOnly)
-            setDrawerOpen(true)
+  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
+    try {
+      setIsReadOnly(readOnly)
+      setDrawerOpen(true)
 
-            let negotiation = negotiationsList.find(n => n.dealsId === dealId)
+      let negotiation = negotiationsList.find(n => n.dealsId === dealId)
 
-            // Si no está en la lista cargada, cargar solo esa negociación específica
-            if (!negotiation) {
-                setLoadingNegotiation(true)
-
-                try {
-                    const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
-                    const response = await GetNegotiations()
-
-                    setNegotiationsList(response)
-                    negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
-                    setLoadingNegotiation(false)
-                } catch (error) {
-
-                    setLoadingNegotiation(false)
-                    setDrawerOpen(false)
-
-                    return
-                }
-            }
-
-            if (negotiation) {
-                setCurrentNegotiation(negotiation)
-
-                const task: TaskType = {
-                    id: negotiation.dealsId,
-                    title: negotiation.companyName,
-                    description: negotiation.dealDescription,
-                    PlanPrice: negotiation.totalAmount,
-                    badgeText: [negotiation.productName, negotiation.totalAmount.toString()],
-                    attachments: 0,
-                    comments: 0,
-                    assigned: [
-                        { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName }
-                    ],
-                    dueDate: new Date(negotiation.finalDate),
-                    phaseId: negotiation.phaseId,
-                    appStatus: negotiation.appStatusProspect
-                }
-
-                setCurrentTask(task)
-                dispatch(getCurrentTask(dealId))
-            } else {
-
-                setDrawerOpen(false)
-            }
-        } catch (error) {
-
-            setLoadingNegotiation(false)
-            setDrawerOpen(false)
-        }
-    }
-
-    const handleNegotiationUpdated = () => {
-        fetchData()
-        setNegotiationsList([])
-    }
-
-    const handleOpenDetalle = (dealId: number, description: string, type: 'LLAMADA' | 'VISITA') => {
-        setSelectedDealForDetalle({ id: dealId, description, type })
-        setDetalleDrawerOpen(true)
-    }
-
-    /*const handleOpenAgendarLlamada = (dealId: number, clientName: string, description: string) => {
-        setSelectedDealForAgendar({ id: dealId, title: `Llamada - ${clientName}`, description })
-        setAgendarLlamadaOpen(true)
-    }*/
-
-    const fetchSellers = async () => {
-        try {
-            let supervisorParam = valor.sellerId
-
-            if (valor.sellerId === '4') {
-                supervisorParam = 0
-            }
-
-            const response = await GetFilterVendedorBySupervisorId(supervisorParam)
-
-            if (Array.isArray(response)) {
-                setSellers(response)
-            }
-        } catch (error) {
-
-            setSellers([])
-        }
-    }
-
-    const handleSellerSelected = (selectedSellerId: string) => {
-        if (selectedSellerId === '0' || selectedSellerId === '00' || !selectedSellerId) {
-            setSelectedSellerName('')
-
-            return
-        }
-
-        const seller = sellers.find(s =>
-            String(s.sellerId) === selectedSellerId ||
-            String(s.sellerId).padStart(2, '0') === selectedSellerId
-        )
-
-        if (seller) {
-            setSelectedSellerName(seller.nombre)
-        }
-    }
-
-    const filteredData = useMemo(() => {
-
-        return data.filter(item => {
-
-            // console.log("item phase: ", item.phaseID);
-
-            const etapaMatch = !selectedEtapa || item.phaseID === selectedEtapa
-            const productoMatch = !selectedProducto || item.product === selectedProducto
-
-            const vendedorMatch = !selectedSellerName ||
-                item.sellerName.toLowerCase().includes(selectedSellerName.toLowerCase())
-
-            const tipoMatch = !selectedTipo || item.tipo === selectedTipo
-
-            return etapaMatch && productoMatch && vendedorMatch && tipoMatch
-        })
-    }, [data, selectedEtapa, selectedProducto, selectedSellerName, selectedTipo])
-
-    const getAvatar = (params: { avatar: string; name: string }) => {
-        const { avatar } = params
-
-        return <CustomAvatar src={avatar} size={34} />
-    }
-
-    // Phase mapping with order
-
-
-    // const phases = [
-    //     { name: 'Nueva', id: 1 },
-    //     { name: 'Presentación', id: 2 },
-    //     { name: 'Cotización', id: 3 },
-    //     { name: 'Propuesta', id: 4 },
-    //     { name: 'Cliente', id: 5 },
-    //     { name: 'Ganadas', id: 6 },
-    //     { name: 'Firmado', id: 7 },
-    //     { name: 'Perdida', id: 8 },
-    //     { name: 'Producción', id: 9 }
-    // ]
-
-    const rerender = () => {
-      table.setOptions((prev) => ({ ...prev }));
-    };
-
-    const handlePhaseChange = async (dealId: number, direction: 'left' | 'right', currentPhase: string, phaseID: number) => {
-        const currentPhaseIndex = phases.findIndex(phase => phase.Id === phaseID)
-
-        if (currentPhaseIndex === -1) return
-
-        let newPhaseIndex: number
-
-        if (direction === 'left' && currentPhaseIndex > 1) {
-            newPhaseIndex = currentPhaseIndex - 1
-        } else if (direction === 'right' && currentPhaseIndex < phases.length - 1) {
-            newPhaseIndex = currentPhaseIndex + 1
-        } else {
-            return // No change possible
-        }
-
-        const newPhase = phases[newPhaseIndex]
-
-        setUpdatingPhase(prev => ({ ...prev, [dealId]: true }))
+      // Si no está en la lista cargada, cargar solo esa negociación específica
+      if (!negotiation) {
+        setLoadingNegotiation(true)
 
         try {
-            await updateNegotiationPhase({
-                DealID: dealId,
+          const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
+          const response = await GetNegotiations()
 
-                //PhaseID: phaseID
-
-                PhaseID: newPhase.Id
-            })
-
-            // Update local data
-            setData(prevData =>
-                prevData.map(item =>
-                    item.number === dealId
-                        ? { ...item, phase: newPhase.Name }
-                        : item
-                )
-            )
-
-            // Show success indicator
-            setPhaseUpdateSuccess(prev => ({ ...prev, [dealId]: true }))
-            setTimeout(() => {
-                setPhaseUpdateSuccess(prev => ({ ...prev, [dealId]: false }))
-            }, 2000)
-
-            setAlert({ message: `Fase actualizada a ${newPhase.Name}`, severity: 'success' })
-            setTimeout(() => setAlert(null), 3000)
-
+          setNegotiationsList(response)
+          negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
+          setLoadingNegotiation(false)
         } catch (error) {
-            console.error('Error updating negotiation phase:', error)
-            setAlert({ message: 'Error al actualizar la fase', severity: 'error' })
-            setTimeout(() => setAlert(null), 3000)
-        } finally {
-            setUpdatingPhase(prev => ({ ...prev, [dealId]: false }))
-            rerender();
+
+          setLoadingNegotiation(false)
+          setDrawerOpen(false)
+
+          return
         }
+      }
+
+      if (negotiation) {
+        setCurrentNegotiation(negotiation)
+
+        const task: TaskType = {
+          id: negotiation.dealsId,
+          title: negotiation.companyName,
+          description: negotiation.dealDescription,
+          PlanPrice: negotiation.totalAmount,
+          badgeText: [negotiation.productName, negotiation.totalAmount.toString()],
+          attachments: 0,
+          comments: 0,
+          assigned: [
+            { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName }
+          ],
+          dueDate: new Date(negotiation.finalDate),
+          phaseId: negotiation.phaseId,
+          appStatus: negotiation.appStatusProspect
+        }
+
+        setCurrentTask(task)
+        dispatch(getCurrentTask(dealId))
+      } else {
+
+        setDrawerOpen(false)
+      }
+    } catch (error) {
+
+      setLoadingNegotiation(false)
+      setDrawerOpen(false)
+    }
+  }
+
+  const handleNegotiationUpdated = () => {
+    fetchData()
+    setNegotiationsList([])
+  }
+
+  const handleOpenDetalle = (dealId: number, description: string, type: 'LLAMADA' | 'VISITA') => {
+    setSelectedDealForDetalle({ id: dealId, description, type })
+    setDetalleDrawerOpen(true)
+  }
+
+  /*const handleOpenAgendarLlamada = (dealId: number, clientName: string, description: string) => {
+      setSelectedDealForAgendar({ id: dealId, title: `Llamada - ${clientName}`, description })
+      setAgendarLlamadaOpen(true)
+  }*/
+
+  const fetchSellers = async () => {
+    try {
+      let supervisorParam = valor.sellerId
+
+      if (valor.sellerId === '4') {
+        supervisorParam = 0
+      }
+
+      const response = await GetFilterVendedorBySupervisorId(supervisorParam)
+
+      if (Array.isArray(response)) {
+        setSellers(response)
+      }
+    } catch (error) {
+
+      setSellers([])
+    }
+  }
+
+  const handleSellerSelected = (selectedSellerId: string) => {
+    if (selectedSellerId === '0' || selectedSellerId === '00' || !selectedSellerId) {
+      setSelectedSellerName('')
+
+      return
     }
 
-    const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
-        (
-            () => [
-                columnHelper.display({
-                    id: 'action',
-                    header: '',
-                    cell: ({ row }) => (
-                        <OptionMenu
-                            iconClassName='text-[22px] text-textSecondary'
-                            options={[
-                                {
-                                    text: 'Ver Negociación',
-                                    icon: 'tabler-eye text-[22px]',
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: () => {
-                                            handleEditNegotiation(row.original.number, true)
-                                        }
-                                    }
-                                },
-                                {
-                                    text: 'Editar Negociación',
-                                    icon: 'tabler-edit text-[22px]',
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: () => {
-                                            handleEditNegotiation(row.original.number, false)
-                                        }
-                                    }
-                                },
-                                {
-                                    text: 'Agendar Cita',
-                                    icon: 'tabler-calendar-plus text-[22px]',
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: () => {
-                                            setSelectedDealForCita({
-                                                id: row.original.number,
-                                                title: row.original.clientProspectName,
-                                                description: row.original.description
-                                            })
-                                            setTypeAgenda(1)
-                                            setOpenAgendarCita(true)
-                                        }
-                                    }
-                                },
-                                {
-                                    text: 'Agendar Llamada',
-                                    icon: 'tabler-phone-plus text-[22px]',
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: () => {
-                                            setSelectedDealForCita({
-                                                id: row.original.number,
-                                                title: row.original.clientProspectName,
-                                                description: row.original.description
-                                            })
-                                            setTypeAgenda(3)
-                                            setOpenAgendarCita(true)
-                                        }
-                                    }
-                                },
-                                {
-                                    text: '+ Llamadas',
-                                    icon: 'tabler-phone text-[22px]',
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: () => {
-                                            setSelectedDealId(row.original.number)
-                                            setInteractionType('LLAMADA')
-                                            setOpenInteractionDialog(true)
-                                        }
-                                    }
-                                },
-                                {
-                                    text: '+ Visitas',
-                                    icon: 'tabler-user-check text-[22px]',
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: () => {
-                                            setSelectedDealId(row.original.number)
-                                            setInteractionType('VISITA')
-                                            setOpenInteractionDialog(true)
-                                        }
-                                    }
-                                },
+    const seller = sellers.find(s =>
+      String(s.sellerId) === selectedSellerId ||
+      String(s.sellerId).padStart(2, '0') === selectedSellerId
+    )
 
-                                /* {
-                                     text: 'Agendar Llamada',
-                                     icon: 'tabler-calendar-event text-[22px]',
-                                     menuItemProps: {
-                                         className: 'flex items-center gap-2 text-textSecondary',
-                                         onClick: () => {
-                                             handleOpenAgendarLlamada(
-                                                 row.original.number,
-                                                 row.original.clientProspectName,
-                                                 row.original.description
-                                             )
-                                         }
-                                     }
-                                 },*/
-                                {
-                                    text: '+ Tareas',
-                                    icon: 'tabler-checkbox text-[22px]',
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: () => {
-                                            //console.log('Agregar tarea:', row.original)
-                                            // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
-                                            setActualDealId(row.original.number)
-                                            setHandleNewTask(true)
-                                        }
-                                    }
-                                }
-                            ]}
-                        />
-                    ),
-                    enableSorting: false
-                }),
-                columnHelper.accessor('number', {
-                    header: 'NUMERO',
-                    cell: ({ row }) => (
-                        <Typography className='font-medium text-center' color='text.primary'>
-                            {row.original.number}
-                        </Typography>
-                    )
-                }),
-                columnHelper.accessor('tipo', {
-                    header: 'TIPO',
-                    cell: ({ row }) => (
-                        <div className='flex justify-center'>
-                            <Chip
-                                label={row.original.tipo}
-                                color={row.original.tipo === 'C' ? 'primary' : 'secondary'}
-                                variant='tonal'
-                                size='small'
-                            />
-                        </div>
-                    )
-                }),
-                columnHelper.accessor('clientProspectName', {
-                    header: 'Nombre',
-                    cell: ({ row }) => (
-                        <Typography className='font-medium' color='text.primary'>
-                            {row.original.clientProspectName}
-                        </Typography>
-                    )
-                }),
-                columnHelper.accessor('phase', {
-                    header: 'ETAPA',
-                    cell: ({ row }) => {
+    if (seller) {
+      setSelectedSellerName(seller.nombre)
+    }
+  }
+
+  const filteredData = useMemo(() => {
+
+    return data.filter(item => {
 
 
-                        const phaseConfig = getPhaseConfig(row.original.phaseID)
+      const etapaMatch = !selectedEtapa || item.phaseID === selectedEtapa
+      const productoMatch = !selectedProducto || item.product === selectedProducto
 
-                        const currentPhaseIndex = phases.findIndex(phase => phase.Id === row.original.phaseID)
+      const vendedorMatch = !selectedSellerName ||
+        item.sellerName.toLowerCase().includes(selectedSellerName.toLowerCase())
 
-                        const isUpdating = updatingPhase[row.original.number] || false
-                        const showSuccess = phaseUpdateSuccess[row.original.number] || false
+      const tipoMatch = !selectedTipo || item.tipo === selectedTipo
 
-
-                        const canMoveLeft = currentPhaseIndex > 1
-
-                        //const canMoveLeft = row.original.phaseID > 1
-
-                        const canMoveRight = currentPhaseIndex < phases.length - 1 && currentPhaseIndex !== -1
-
-                        //const canMoveRight = row.original.phaseID < Math.max(...nPhases.map(p => p.Id))
-
-                        return (
-                            <div className='flex items-center justify-center gap-1'>
-                                <IconButton
-                                    size="small"
-                                    disabled={!canMoveLeft || isUpdating}
-                                    onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase, row.original.phaseID)}
-                                    sx={{
-                                        opacity: canMoveLeft && !isUpdating ? 1 : 0.3,
-                                        minWidth: '32px',
-                                        width: '32px',
-                                        height: '32px',
-                                        backgroundColor: canMoveLeft && !isUpdating ? 'action.hover' : 'transparent',
-                                        '&:hover': {
-                                            backgroundColor: canMoveLeft && !isUpdating ? 'primary.light' : 'transparent',
-                                        }
-                                    }}
-                                >
-                                    <ArrowBackIcon sx={{ fontSize: 18, color: canMoveLeft && !isUpdating ? 'primary.main' : 'text.disabled' }} />
-                                </IconButton>
-
-                                <div className='flex items-center gap-1'>
-                                    <Chip
-                                        label={row.original.phase}
-                                        color={phaseConfig.color}
-                                        variant='tonal'
-                                        size='small'
-                                        icon={<i className={phaseConfig.icon} />}
-                                        sx={{ minWidth: '100px' }}
-                                    />
-
-                                    {isUpdating && (
-                                        <CircularProgress size={12} />
-                                    )}
-
-                                    {showSuccess && !isUpdating && (
-                                        <CheckIcon sx={{ color: 'success.main', fontSize: 12 }} />
-                                    )}
-                                </div>
-
-                                <IconButton
-                                    size="small"
-                                    disabled={!canMoveRight || isUpdating}
-                                    onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase, row.original.phaseID)}
-                                    sx={{
-                                        opacity: canMoveRight && !isUpdating ? 1 : 0.3,
-                                        minWidth: '32px',
-                                        width: '32px',
-                                        height: '32px',
-                                        backgroundColor: canMoveRight && !isUpdating ? 'action.hover' : 'transparent',
-                                        '&:hover': {
-                                            backgroundColor: canMoveRight && !isUpdating ? 'primary.light' : 'transparent',
-                                        }
-                                    }}
-                                >
-                                    <ArrowForwardIcon sx={{ fontSize: 18, color: canMoveRight && !isUpdating ? 'primary.main' : 'text.disabled' }} />
-                                </IconButton>
-                            </div>
-                        )
-                    }
-                }),
-                columnHelper.accessor('amount', {
-                    header: 'MONTO',
-                    cell: ({ row }) => (
-                        <div className='flex justify-center'>
-                            <Chip
-                                label={`$${row.original.amount.toLocaleString()}`}
-                                color={getAmountColor(row.original.amount)}
-                                variant='tonal'
-                                size='small'
-                            />
-                        </div>
-                    )
-                }),
-                columnHelper.accessor('product', {
-                    header: 'PRODUCTO',
-                    cell: ({ row }) => (
-                        <div className='flex justify-center'>
-                            <Chip
-                                label={row.original.product}
-                                color={getProductColor(row.original.product)}
-                                variant='tonal'
-                                size='small'
-                            />
-                        </div>
-                    )
-                }),
-                columnHelper.accessor('sellerName', {
-                    header: 'VENDEDOR',
-                    cell: ({ row }) => (
-                        <div className='flex items-center gap-3'>
-                            {getAvatar({ avatar: row.original.sellerPhoto, name: row.original.sellerName })}
-                            <div className='flex flex-col'>
-                                <Typography className='font-medium' color='text.primary'>
-                                    {row.original.sellerName}
-                                </Typography>
-                                <Typography variant='body2' color='text.secondary'>
-                                    {row.original.sellerEmail}
-                                </Typography>
-                            </div>
-                        </div>
-                    )
-                }),
-                columnHelper.accessor('LastUpdatedAt', {
-                    header: 'FECHA DE CIERRE',
-                    cell: ({ row }) => (
-                        <div className='flex items-center gap-3'>
-                            <div className='flex flex-col'>
-                                <Typography className='font-medium' color='text.primary'>
-                                    {row.original.phase !== 'Ganadas' && row.original.phase !== 'Perdida'
-                                        ? 'Sin fecha de cierre'
-                                        : row.original.LastUpdatedAt && !isNaN(new Date(row.original.LastUpdatedAt).getTime())
-                                            ? new Date(row.original.LastUpdatedAt).toISOString().split('T')[0]
-                                            : 'Sin fecha de cierre'}
-                                </Typography>
-                            </div>
-                        </div>
-                    )
-                }),
-                columnHelper.accessor('callings', {
-                    header: 'LLAMADAS',
-                    cell: ({ row }) => (
-                        <Typography
-                            className={`font-medium text-center ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                            color={row.original.callings > 0 ? 'primary' : 'text.primary'}
-                            onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
-                            sx={row.original.callings > 0 ? {
-                                textDecoration: 'underline',
-                                '&:hover': {
-                                    fontWeight: 'bold'
-                                }
-                            } : {}}
-                        >
-                            {row.original.callings > 0 ? row.original.callings : '-'}
-                        </Typography>
-                    )
-                }),
-                columnHelper.accessor('visits', {
-                    header: 'VISITAS',
-                    cell: ({ row }) => (
-                        <Typography
-                            className={`font-medium text-center ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                            color={row.original.visits > 0 ? 'primary' : 'text.primary'}
-                            onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
-                            sx={row.original.visits > 0 ? {
-                                textDecoration: 'underline',
-                                '&:hover': {
-                                    fontWeight: 'bold'
-                                }
-                            } : {}}
-                        >
-                            {row.original.visits > 0 ? row.original.visits : '-'}
-                        </Typography>
-                    )
-                }),
-                columnHelper.accessor('tasks', {
-                    header: 'TAREAS',
-                    cell: ({ row }) => (
-                        <Typography className='font-medium text-center' color='text.primary'>
-                            {row.original.tasks > 0 ? row.original.tasks : '-'}
-                        </Typography>
-                    )
-                }),
-                columnHelper.accessor('solicitudes', {
-                    header: 'SOLICITUDES',
-                    cell: ({ row }) => (
-                        <Typography className='font-medium text-center' color='text.primary'>
-                            {row.original.solicitudes > 0 ? row.original.solicitudes : '-'}
-                        </Typography>
-                    )
-                })
-            ],
-            [updatingPhase, phaseUpdateSuccess]
-        )
-
-    const table = useReactTable({
-        data: filteredData,
-        columns,
-        filterFns: {
-            fuzzy: fuzzyFilter
-        },
-        state: {
-            rowSelection,
-            globalFilter
-        },
-        initialState: {
-            pagination: {
-                pageSize: 100
-            }
-        },
-        enableRowSelection: true,
-        globalFilterFn: fuzzyFilter,
-        onRowSelectionChange: setRowSelection,
-        getCoreRowModel: getCoreRowModel(),
-        onGlobalFilterChange: setGlobalFilter,
-        getFilteredRowModel: getFilteredRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getFacetedRowModel: getFacetedRowModel(),
-        getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedMinMaxValues: getFacetedMinMaxValues()
+      return etapaMatch && productoMatch && vendedorMatch && tipoMatch
     })
+  }, [data, selectedEtapa, selectedProducto, selectedSellerName, selectedTipo])
 
-    return (
-        <div>
-            {alert && (
-                <div
-                    style={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        zIndex: 9999,
-                        padding: '10px',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        pointerEvents: 'none'
-                    }}
+  const getAvatar = (params: { avatar: string; name: string }) => {
+    const { avatar } = params
+
+    return <CustomAvatar src={avatar} size={34} />
+  }
+
+  // Phase mapping with order
+
+
+  // const phases = [
+  //     { name: 'Nueva', id: 1 },
+  //     { name: 'Presentación', id: 2 },
+  //     { name: 'Cotización', id: 3 },
+  //     { name: 'Propuesta', id: 4 },
+  //     { name: 'Cliente', id: 5 },
+  //     { name: 'Ganadas', id: 6 },
+  //     { name: 'Firmado', id: 7 },
+  //     { name: 'Perdida', id: 8 },
+  //     { name: 'Producción', id: 9 }
+  // ]
+
+  const rerender = () => {
+    table.setOptions((prev) => ({ ...prev }));
+  };
+
+  const handlePhaseChange = async (dealId: number, direction: 'left' | 'right', currentPhase: string, phaseID: number) => {
+    const currentPhaseIndex = phases.findIndex(phase => phase.Id === phaseID)
+
+    if (currentPhaseIndex === -1) return
+
+    let newPhaseIndex: number
+
+    if (direction === 'left' && currentPhaseIndex > 1) {
+      newPhaseIndex = currentPhaseIndex - 1
+    } else if (direction === 'right' && currentPhaseIndex < phases.length - 1) {
+      newPhaseIndex = currentPhaseIndex + 1
+    } else {
+      return // No change possible
+    }
+
+    const newPhase = phases[newPhaseIndex]
+
+    setUpdatingPhase(prev => ({ ...prev, [dealId]: true }))
+
+    try {
+      await updateNegotiationPhase({
+        DealID: dealId,
+
+        //PhaseID: phaseID
+
+        PhaseID: newPhase.Id
+      })
+
+      // Update local data
+      setData(prevData =>
+        prevData.map(item =>
+          item.number === dealId
+            ? { ...item, phase: newPhase.Name }
+            : item
+        )
+      )
+
+      // Show success indicator
+      setPhaseUpdateSuccess(prev => ({ ...prev, [dealId]: true }))
+      setTimeout(() => {
+        setPhaseUpdateSuccess(prev => ({ ...prev, [dealId]: false }))
+      }, 2000)
+
+      setAlert({ message: `Fase actualizada a ${newPhase.Name}`, severity: 'success' })
+      setTimeout(() => setAlert(null), 3000)
+
+    } catch (error) {
+      console.error('Error updating negotiation phase:', error)
+      setAlert({ message: 'Error al actualizar la fase', severity: 'error' })
+      setTimeout(() => setAlert(null), 3000)
+    } finally {
+      setUpdatingPhase(prev => ({ ...prev, [dealId]: false }))
+      rerender();
+    }
+  }
+
+  const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
+    (
+      () => [
+        columnHelper.display({
+          id: 'action',
+          header: '',
+          cell: ({ row }) => (
+            <OptionMenu
+              iconClassName='text-[22px] text-textSecondary'
+              options={[
+                {
+                  text: 'Ver Negociación',
+                  icon: 'tabler-eye text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      handleEditNegotiation(row.original.number, true)
+                    }
+                  }
+                },
+                {
+                  text: 'Editar Negociación',
+                  icon: 'tabler-edit text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      handleEditNegotiation(row.original.number, false)
+                    }
+                  }
+                },
+                {
+                  text: 'Agendar Cita',
+                  icon: 'tabler-calendar-plus text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      setSelectedDealForCita({
+                        id: row.original.number,
+                        title: row.original.clientProspectName,
+                        description: row.original.description
+                      })
+                      setTypeAgenda(1)
+                      setOpenAgendarCita(true)
+                    }
+                  }
+                },
+                {
+                  text: 'Agendar Llamada',
+                  icon: 'tabler-phone-plus text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      setSelectedDealForCita({
+                        id: row.original.number,
+                        title: row.original.clientProspectName,
+                        description: row.original.description
+                      })
+                      setTypeAgenda(3)
+                      setOpenAgendarCita(true)
+                    }
+                  }
+                },
+                {
+                  text: '+ Llamadas',
+                  icon: 'tabler-phone text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      setSelectedDealId(row.original.number)
+                      setInteractionType('LLAMADA')
+                      setOpenInteractionDialog(true)
+                    }
+                  }
+                },
+                {
+                  text: '+ Visitas',
+                  icon: 'tabler-user-check text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      setSelectedDealId(row.original.number)
+                      setInteractionType('VISITA')
+                      setOpenInteractionDialog(true)
+                    }
+                  }
+                },
+
+                /* {
+                     text: 'Agendar Llamada',
+                     icon: 'tabler-calendar-event text-[22px]',
+                     menuItemProps: {
+                         className: 'flex items-center gap-2 text-textSecondary',
+                         onClick: () => {
+                             handleOpenAgendarLlamada(
+                                 row.original.number,
+                                 row.original.clientProspectName,
+                                 row.original.description
+                             )
+                         }
+                     }
+                 },*/
+                {
+                  text: '+ Tareas',
+                  icon: 'tabler-checkbox text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      //console.log('Agregar tarea:', row.original)
+                      // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
+                      setActualDealId(row.original.number)
+                      setHandleNewTask(true)
+                    }
+                  }
+                },
+                {
+                  text: '+ Solicitudes',
+                  icon: 'tabler-ticket text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      //console.log('Agregar tarea:', row.original)
+                      // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
+                      setActualDealId(row.original.number)
+                      setInternalServiceRequestsDialogOpen(true)
+                    }
+                  }
+                }
+              ]}
+            />
+          ),
+          enableSorting: false
+        }),
+        columnHelper.accessor('number', {
+          header: 'NUMERO',
+          cell: ({ row }) => (
+            <Typography className='font-medium text-center' color='text.primary'>
+              {row.original.number}
+            </Typography>
+          )
+        }),
+        columnHelper.accessor('tipo', {
+          header: 'TIPO',
+          cell: ({ row }) => (
+            <div className='flex justify-center'>
+              <Chip
+                label={row.original.tipo}
+                color={row.original.tipo === 'C' ? 'primary' : 'secondary'}
+                variant='tonal'
+                size='small'
+              />
+            </div>
+          )
+        }),
+        columnHelper.accessor('clientProspectName', {
+          header: 'Nombre',
+          cell: ({ row }) => (
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.clientProspectName}
+            </Typography>
+          )
+        }),
+        columnHelper.accessor('phase', {
+          header: 'ETAPA',
+          cell: ({ row }) => {
+
+
+            const phaseConfig = getPhaseConfig(row.original.phaseID)
+
+            const currentPhaseIndex = phases.findIndex(phase => phase.Id === row.original.phaseID)
+
+            const isUpdating = updatingPhase[row.original.number] || false
+            const showSuccess = phaseUpdateSuccess[row.original.number] || false
+
+
+            const canMoveLeft = currentPhaseIndex > 1
+
+            //const canMoveLeft = row.original.phaseID > 1
+
+            const canMoveRight = currentPhaseIndex < phases.length - 1 && currentPhaseIndex !== -1
+
+            //const canMoveRight = row.original.phaseID < Math.max(...nPhases.map(p => p.Id))
+
+            return (
+              <div className='flex items-center justify-center gap-1'>
+                <IconButton
+                  size="small"
+                  disabled={!canMoveLeft || isUpdating}
+                  onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase, row.original.phaseID)}
+                  sx={{
+                    opacity: canMoveLeft && !isUpdating ? 1 : 0.3,
+                    minWidth: '32px',
+                    width: '32px',
+                    height: '32px',
+                    backgroundColor: canMoveLeft && !isUpdating ? 'action.hover' : 'transparent',
+                    '&:hover': {
+                      backgroundColor: canMoveLeft && !isUpdating ? 'primary.light' : 'transparent',
+                    }
+                  }}
                 >
-                    <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
-                        {alert.message}
-                    </Alert>
+                  <ArrowBackIcon sx={{ fontSize: 18, color: canMoveLeft && !isUpdating ? 'primary.main' : 'text.disabled' }} />
+                </IconButton>
+
+                <div className='flex items-center gap-1'>
+                  <Chip
+                    label={row.original.phase}
+                    color={phaseConfig.color}
+                    variant='tonal'
+                    size='small'
+                    icon={<i className={phaseConfig.icon} />}
+                    sx={{ minWidth: '100px' }}
+                  />
+
+                  {isUpdating && (
+                    <CircularProgress size={12} />
+                  )}
+
+                  {showSuccess && !isUpdating && (
+                    <CheckIcon sx={{ color: 'success.main', fontSize: 12 }} />
+                  )}
                 </div>
-            )}
 
-            <NewInteractionDialog
-                open={openInteractionDialog}
-                onClose={() => setOpenInteractionDialog(false)}
-                dealId={selectedDealId}
-                type={interactionType}
-            />
+                <IconButton
+                  size="small"
+                  disabled={!canMoveRight || isUpdating}
+                  onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase, row.original.phaseID)}
+                  sx={{
+                    opacity: canMoveRight && !isUpdating ? 1 : 0.3,
+                    minWidth: '32px',
+                    width: '32px',
+                    height: '32px',
+                    backgroundColor: canMoveRight && !isUpdating ? 'action.hover' : 'transparent',
+                    '&:hover': {
+                      backgroundColor: canMoveRight && !isUpdating ? 'primary.light' : 'transparent',
+                    }
+                  }}
+                >
+                  <ArrowForwardIcon sx={{ fontSize: 18, color: canMoveRight && !isUpdating ? 'primary.main' : 'text.disabled' }} />
+                </IconButton>
+              </div>
+            )
+          }
+        }),
+        columnHelper.accessor('amount', {
+          header: 'MONTO',
+          cell: ({ row }) => (
+            <div className='flex justify-center'>
+              <Chip
+                label={`$${row.original.amount.toLocaleString()}`}
+                color={getAmountColor(row.original.amount)}
+                variant='tonal'
+                size='small'
+              />
+            </div>
+          )
+        }),
+        columnHelper.accessor('product', {
+          header: 'PRODUCTO',
+          cell: ({ row }) => (
+            <div className='flex justify-center'>
+              <Chip
+                label={row.original.product}
+                color={getProductColor(row.original.product)}
+                variant='tonal'
+                size='small'
+              />
+            </div>
+          )
+        }),
+        columnHelper.accessor('sellerName', {
+          header: 'VENDEDOR',
+          cell: ({ row }) => (
+            <div className='flex items-center gap-3'>
+              {getAvatar({ avatar: row.original.sellerPhoto, name: row.original.sellerName })}
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.sellerName}
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>
+                  {row.original.sellerEmail}
+                </Typography>
+              </div>
+            </div>
+          )
+        }),
+        columnHelper.accessor('LastUpdatedAt', {
+          header: 'FECHA DE CIERRE',
+          cell: ({ row }) => (
+            <div className='flex items-center gap-3'>
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.phase !== 'Ganadas' && row.original.phase !== 'Perdida'
+                    ? 'Sin fecha de cierre'
+                    : row.original.LastUpdatedAt && !isNaN(new Date(row.original.LastUpdatedAt).getTime())
+                      ? new Date(row.original.LastUpdatedAt).toISOString().split('T')[0]
+                      : 'Sin fecha de cierre'}
+                </Typography>
+              </div>
+            </div>
+          )
+        }),
+        columnHelper.accessor('callings', {
+          header: 'LLAMADAS',
+          cell: ({ row }) => (
+            <Typography
+              className={`font-medium text-center ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+              color={row.original.callings > 0 ? 'primary' : 'text.primary'}
+              onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
+              sx={row.original.callings > 0 ? {
+                textDecoration: 'underline',
+                '&:hover': {
+                  fontWeight: 'bold'
+                }
+              } : {}}
+            >
+              {row.original.callings > 0 ? row.original.callings : '-'}
+            </Typography>
+          )
+        }),
+        columnHelper.accessor('visits', {
+          header: 'VISITAS',
+          cell: ({ row }) => (
+            <Typography
+              className={`font-medium text-center ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+              color={row.original.visits > 0 ? 'primary' : 'text.primary'}
+              onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
+              sx={row.original.visits > 0 ? {
+                textDecoration: 'underline',
+                '&:hover': {
+                  fontWeight: 'bold'
+                }
+              } : {}}
+            >
+              {row.original.visits > 0 ? row.original.visits : '-'}
+            </Typography>
+          )
+        }),
+        columnHelper.accessor('tasks', {
+          header: 'TAREAS',
+          cell: ({ row }) => (
+            <Typography className='font-medium text-center' color='text.primary'>
+              {row.original.tasks > 0 ? row.original.tasks : '-'}
+            </Typography>
+          )
+        }),
+        columnHelper.accessor('solicitudes', {
+          header: 'SOLICITUDES',
+          cell: ({ row }) => (
+            <Typography className='font-medium text-center' color='text.primary'>
+              {row.original.solicitudes > 0 ? row.original.solicitudes : '-'}
+            </Typography>
+          )
+        })
+      ],
+      [updatingPhase, phaseUpdateSuccess]
+    )
 
-            <SupervisionDetalleDrawer
-                open={detalleDrawerOpen}
-                onClose={() => setDetalleDrawerOpen(false)}
-                dealId={selectedDealForDetalle.id}
-                dealDescription={selectedDealForDetalle.description}
-                interactionType={selectedDealForDetalle.type}
-            />
+  const table = useReactTable({
+    data: filteredData,
+    columns,
+    filterFns: {
+      fuzzy: fuzzyFilter
+    },
+    state: {
+      rowSelection,
+      globalFilter
+    },
+    initialState: {
+      pagination: {
+        pageSize: 100
+      }
+    },
+    enableRowSelection: true,
+    globalFilterFn: fuzzyFilter,
+    onRowSelectionChange: setRowSelection,
+    getCoreRowModel: getCoreRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFacetedMinMaxValues: getFacetedMinMaxValues()
+  })
 
-            <AgendarCita
-                type={typeAgenda}
-                open={openAgendarCita}
-                onClose={() => setOpenAgendarCita(false)}
-                title={selectedDealForCita.title}
-                dealId={selectedDealForCita.id}
-                description={selectedDealForCita.description}
-            />
+  return (
+    <div>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
 
-            <NewTaskDialog
-              open={handleNewTask}
-              onClose={() => { setHandleNewTask(false) }}
-              negotiationId={actualDealId}
-            />
+      <NewInteractionDialog
+        open={openInteractionDialog}
+        onClose={() => setOpenInteractionDialog(false)}
+        dealId={selectedDealId}
+        type={interactionType}
+      />
 
-            {drawerOpen && (
-                <KanbanDrawer
-                    task={currentTask}
-                    currentNegotiation={currentNegotiation}
-                    drawerOpen={drawerOpen}
-                    setDrawerOpen={setDrawerOpen}
-                    dispatch={dispatch}
-                    columns={kanbanColumns}
-                    setColumns={setKanbanColumns}
-                    NegotiantionCreated={handleNegotiationUpdated}
-                    whatsFor="edit"
-                    readOnly={isReadOnly}
-                    loading={loadingNegotiation}
-                />
-            )}
+      <SupervisionDetalleDrawer
+        open={detalleDrawerOpen}
+        onClose={() => setDetalleDrawerOpen(false)}
+        dealId={selectedDealForDetalle.id}
+        dealDescription={selectedDealForDetalle.description}
+        interactionType={selectedDealForDetalle.type}
+      />
 
-            <Card>
-                <CardContent>
-                    <Typography variant='h5' className='mb-6'>
-                        Tabla de supervision de negociaciones
-                    </Typography>
+      <AgendarCita
+        type={typeAgenda}
+        open={openAgendarCita}
+        onClose={() => setOpenAgendarCita(false)}
+        title={selectedDealForCita.title}
+        dealId={selectedDealForCita.id}
+        description={selectedDealForCita.description}
+      />
 
-                    <div className='flex items-center gap-4 mb-6'>
-                        <CustomTextField
-                            select
-                            value={selectedYear}
-                            onChange={e => setSelectedYear(Number(e.target.value))}
-                            className='is-[120px]'
-                            SelectProps={{
-                                displayEmpty: true
-                            }}
-                            disabled={loading}
-                        >
-                            <MenuItem value={2020}>2020</MenuItem>
-                            <MenuItem value={2021}>2021</MenuItem>
-                            <MenuItem value={2022}>2022</MenuItem>
-                            <MenuItem value={2023}>2023</MenuItem>
-                            <MenuItem value={2024}>2024</MenuItem>
-                            <MenuItem value={2025}>2025</MenuItem>
-                            <MenuItem value={2026}>2026</MenuItem>
-                            <MenuItem value={2027}>2027</MenuItem>
-                            <MenuItem value={2028}>2028</MenuItem>
-                            <MenuItem value={2029}>2029</MenuItem>
-                        </CustomTextField>
+      <NewTaskDialog
+        open={handleNewTask}
+        onClose={() => { setHandleNewTask(false) }}
+        negotiationId={actualDealId}
+      />
 
-                        <CustomTextField
-                            select
-                            value={selectedTipo}
-                            onChange={e => setSelectedTipo(e.target.value)}
-                            className='is-[200px]'
-                            placeholder='Tipo'
-                            SelectProps={{
-                                displayEmpty: true
-                            }}
-                            disabled={loading}
-                        >
-                            <MenuItem value=''>Todos</MenuItem>
-                            <MenuItem value='C'>Cliente</MenuItem>
-                            <MenuItem value='P'>Prospecto</MenuItem>
-                        </CustomTextField>
+      {drawerOpen && (
+        <KanbanDrawer
+          task={currentTask}
+          currentNegotiation={currentNegotiation}
+          drawerOpen={drawerOpen}
+          setDrawerOpen={setDrawerOpen}
+          dispatch={dispatch}
+          columns={kanbanColumns}
+          setColumns={setKanbanColumns}
+          NegotiantionCreated={handleNegotiationUpdated}
+          whatsFor="edit"
+          readOnly={isReadOnly}
+          loading={loadingNegotiation}
+        />
+      )}
 
-                        <CustomTextField
-                            select
-                            value={selectedEtapa}
-                            onChange={e => setSelectedEtapa(e.target.value)}
-                            className='is-[200px]'
-                            placeholder='Etapa'
-                            SelectProps={{
-                                displayEmpty: true
-                            }}
-                            disabled={loading}
-                        >
-                          {
-                            nPhases.map(phase => (
-                              <MenuItem key={phase.Id} value={phase.Id}>{phase.Name}</MenuItem>
-                            ))
-                          }
-                            {/* <MenuItem value=''>Etapa</MenuItem>
+      <InternalServiceRequestsTable
+        dealId={actualDealId}
+        internalRequestDialogOpen={internalRequestDialogOpen}
+        setInternalServiceRequestsDialogOpen={setInternalServiceRequestsDialogOpen}
+      />
+
+      <Card>
+        <CardContent>
+          <Typography variant='h5' className='mb-6'>
+            Tabla de supervision de negociaciones
+          </Typography>
+
+          <div className='flex items-center gap-4 mb-6'>
+            <CustomTextField
+              select
+              value={selectedYear}
+              onChange={e => setSelectedYear(Number(e.target.value))}
+              className='is-[120px]'
+              SelectProps={{
+                displayEmpty: true
+              }}
+              disabled={loading}
+            >
+              <MenuItem value={2020}>2020</MenuItem>
+              <MenuItem value={2021}>2021</MenuItem>
+              <MenuItem value={2022}>2022</MenuItem>
+              <MenuItem value={2023}>2023</MenuItem>
+              <MenuItem value={2024}>2024</MenuItem>
+              <MenuItem value={2025}>2025</MenuItem>
+              <MenuItem value={2026}>2026</MenuItem>
+              <MenuItem value={2027}>2027</MenuItem>
+              <MenuItem value={2028}>2028</MenuItem>
+              <MenuItem value={2029}>2029</MenuItem>
+            </CustomTextField>
+
+            <CustomTextField
+              select
+              value={selectedTipo}
+              onChange={e => setSelectedTipo(e.target.value)}
+              className='is-[200px]'
+              placeholder='Tipo'
+              SelectProps={{
+                displayEmpty: true
+              }}
+              disabled={loading}
+            >
+              <MenuItem value=''>Todos</MenuItem>
+              <MenuItem value='C'>Cliente</MenuItem>
+              <MenuItem value='P'>Prospecto</MenuItem>
+            </CustomTextField>
+
+            <CustomTextField
+              select
+              value={selectedEtapa}
+              onChange={e => setSelectedEtapa(e.target.value)}
+              className='is-[200px]'
+              placeholder='Etapa'
+              SelectProps={{
+                displayEmpty: true
+              }}
+              disabled={loading}
+            >
+              {
+                nPhases.map(phase => (
+                  <MenuItem key={phase.Id} value={phase.Id}>{phase.Name}</MenuItem>
+                ))
+              }
+              {/* <MenuItem value=''>Etapa</MenuItem>
                             <MenuItem value='Nueva'>Nueva</MenuItem>
                             <MenuItem value='Presentación'>Presentación</MenuItem>
                             <MenuItem value='Cotización'>Cotización</MenuItem>
@@ -993,134 +1012,134 @@ const SupervisionNegociacionesTable = () => {
                             <MenuItem value='En el cliente'>En el cliente</MenuItem> */}
 
 
-                        </CustomTextField>
+            </CustomTextField>
 
-                        <CustomTextField
-                            select
-                            value={selectedProducto}
-                            onChange={e => setSelectedProducto(e.target.value)}
-                            className='is-[200px]'
-                            placeholder='Producto'
-                            SelectProps={{
-                                displayEmpty: true
-                            }}
-                            disabled={loading}
+            <CustomTextField
+              select
+              value={selectedProducto}
+              onChange={e => setSelectedProducto(e.target.value)}
+              className='is-[200px]'
+              placeholder='Producto'
+              SelectProps={{
+                displayEmpty: true
+              }}
+              disabled={loading}
+            >
+              <MenuItem value=''>Productos</MenuItem>
+              <MenuItem value='VentaFiel'>VentaFiel</MenuItem>
+              <MenuItem value='CRM'>CRM</MenuItem>
+              <MenuItem value='MagyTrack'>MagyTrack</MenuItem>
+              <MenuItem value='NCF Movil'>NCF Movil</MenuItem>
+              <MenuItem value='Fuel Manager'>Fuel Manager</MenuItem>
+              <MenuItem value='NCF Movil Electronica'>NCF Movil Electronica</MenuItem>
+              <MenuItem value='APP'>APP</MenuItem>
+            </CustomTextField>
+
+            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+          </div>
+
+          <div className='flex justify-between items-center'>
+            <CustomTextField
+              placeholder='Buscar por nombre'
+              value={globalFilter ?? ''}
+              onChange={e => setGlobalFilter(e.target.value)}
+              className='is-[250px]'
+              disabled={loading}
+            />
+
+            <div className='flex items-center gap-2'>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
+                onChange={e => table.setPageSize(Number(e.target.value))}
+                className='is-[70px]'
+                disabled={loading}
+              >
+                <MenuItem value='100'>100</MenuItem>
+                <MenuItem value='200'>200</MenuItem>
+                <MenuItem value='500'>500</MenuItem>
+              </CustomTextField>
+
+              <Buttonexport data={filteredData} />
+            </div>
+          </div>
+        </CardContent>
+
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
                         >
-                            <MenuItem value=''>Productos</MenuItem>
-                            <MenuItem value='VentaFiel'>VentaFiel</MenuItem>
-                            <MenuItem value='CRM'>CRM</MenuItem>
-                            <MenuItem value='MagyTrack'>MagyTrack</MenuItem>
-                            <MenuItem value='NCF Movil'>NCF Movil</MenuItem>
-                            <MenuItem value='Fuel Manager'>Fuel Manager</MenuItem>
-                            <MenuItem value='NCF Movil Electronica'>NCF Movil Electronica</MenuItem>
-                            <MenuItem value='APP'>APP</MenuItem>
-                        </CustomTextField>
-
-                        <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
-                    </div>
-
-                    <div className='flex justify-between items-center'>
-                        <CustomTextField
-                            placeholder='Buscar por nombre'
-                            value={globalFilter ?? ''}
-                            onChange={e => setGlobalFilter(e.target.value)}
-                            className='is-[250px]'
-                            disabled={loading}
-                        />
-
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={e => table.setPageSize(Number(e.target.value))}
-                                className='is-[70px]'
-                                disabled={loading}
-                            >
-                                <MenuItem value='100'>100</MenuItem>
-                                <MenuItem value='200'>200</MenuItem>
-                                <MenuItem value='500'>500</MenuItem>
-                            </CustomTextField>
-
-                            <Buttonexport data={filteredData} />
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='tabler-chevron-up text-xl' />,
+                            desc: <i className='tabler-chevron-down text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
                         </div>
-                    </div>
-                </CardContent>
-
-                <div className='overflow-x-auto'>
-                    <table className={tableStyles.table}>
-                        <thead>
-                            {table.getHeaderGroups().map(headerGroup => (
-                                <tr key={headerGroup.id}>
-                                    {headerGroup.headers.map(header => (
-                                        <th key={header.id}>
-                                            {header.isPlaceholder ? null : (
-                                                <div
-                                                    className={classnames({
-                                                        'flex items-center': header.column.getIsSorted(),
-                                                        'cursor-pointer select-none': header.column.getCanSort()
-                                                    })}
-                                                    onClick={header.column.getToggleSortingHandler()}
-                                                >
-                                                    {flexRender(header.column.columnDef.header, header.getContext())}
-                                                    {{
-                                                        asc: <i className='tabler-chevron-up text-xl' />,
-                                                        desc: <i className='tabler-chevron-down text-xl' />
-                                                    }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                                                </div>
-                                            )}
-                                        </th>
-                                    ))}
-                                </tr>
-                            ))}
-                        </thead>
-                        {loading ? (
-                            <tbody>
-                                <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        Cargando...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        ) : table.getFilteredRowModel().rows.length === 0 ? (
-                            <tbody>
-                                <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        No data available
-                                    </td>
-                                </tr>
-                            </tbody>
-                        ) : (
-                            <tbody>
-                                {table
-                                    .getRowModel()
-                                    .rows.slice(0, table.getState().pagination.pageSize)
-                                    .map(row => {
-                                        return (
-                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                                                {row.getVisibleCells().map(cell => (
-                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                                                ))}
-                                            </tr>
-                                        )
-                                    })}
-                            </tbody>
-                        )}
-                    </table>
-                </div>
-
-                <TablePagination
-                    component={() => <TablePaginationComponent table={table} />}
-                    count={table.getFilteredRowModel().rows.length}
-                    rowsPerPage={table.getState().pagination.pageSize}
-                    page={table.getState().pagination.pageIndex}
-                    onPageChange={(_, page) => {
-                        table.setPageIndex(page)
-                    }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-                />
-            </Card>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {loading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    Cargando...
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
+          </table>
         </div>
-    )
+
+        <TablePagination
+          component={() => <TablePaginationComponent table={table} />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+          }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        />
+      </Card>
+    </div>
+  )
 }
 
 export default SupervisionNegociacionesTable
