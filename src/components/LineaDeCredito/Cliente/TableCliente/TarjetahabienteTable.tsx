@@ -144,8 +144,9 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
   const getData = async () => {
     try {
       const response = await GetReporteTarjetBienteCliente(valor.clienteId)
-
       setPrincipalData(response)
+      // Llamar a onRefresh para actualizar también el componente padre
+      onRefresh?.()
     } catch (error) {
       console.error('Error al obtener datos:', error)
       setAlert({

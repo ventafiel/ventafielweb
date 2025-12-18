@@ -105,10 +105,9 @@ const TarjetabienteCliente = () => {
     }
   }, [valor.clienteId])
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     if (valor.clienteId) {
-      fetchTarjetahabientes(valor.clienteId)
-
+      await fetchTarjetahabientes(valor.clienteId)
     }
   }
 
