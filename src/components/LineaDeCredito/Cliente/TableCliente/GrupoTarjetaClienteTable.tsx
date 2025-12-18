@@ -17,7 +17,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { FilterFn, Table } from '@tanstack/react-table'
+import type { FilterFn, Table, CellContext } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
@@ -75,7 +75,7 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
       {
         id: 'actions',
         header: () => 'ACCIONES',
-        cell: ({ row }) => (
+        cell: ({ row }: CellContext<GrupoData, unknown>) => (
           <OptionMenu
             iconClassName='text-[22px] text-textSecondary'
             options={[

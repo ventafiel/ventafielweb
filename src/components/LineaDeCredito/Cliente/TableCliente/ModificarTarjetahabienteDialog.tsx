@@ -9,8 +9,6 @@ import Grid from '@mui/material/Grid'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
-import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 import type { TarjetahabienteData } from './TarjetahabienteTable'
 
@@ -18,7 +16,7 @@ interface ModificarTarjetahabienteDialogProps {
     open: boolean
     onClose: () => void
     data: TarjetahabienteData | null
-    onSave: (data: TarjetahabienteData & { imagen?: File }) => Promise<void>
+    onSave: (data: TarjetahabienteData) => Promise<void>
 }
 
 const ModificarTarjetahabienteDialog: React.FC<ModificarTarjetahabienteDialogProps> = ({
@@ -40,8 +38,6 @@ const ModificarTarjetahabienteDialog: React.FC<ModificarTarjetahabienteDialogPro
         correo: ''
     })
 
-    const [imagen, setImagen] = useState<File | null>(null)
-    const [imagenPreview, setImagenPreview] = useState<string>('')
     const [isSubmitting, setIsSubmitting] = useState(false)
 
     useEffect(() => {
@@ -57,46 +53,8 @@ const ModificarTarjetahabienteDialog: React.FC<ModificarTarjetahabienteDialogPro
                 identificacion: '',
                 correo: ''
             })
-            setImagen(null)
-            setImagenPreview('')
         }
     }, [data, open])
-
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-
-        if (file) {
-            // Validar tipo de archivo
-            if (!file.type.startsWith('image/')) {
-                alert('Por favor seleccione una imagen válida')
-
-                return
-            }
-
-            // Validar tamaño (máximo 5MB)
-            if (file.size > 5 * 1024 * 1024) {
-                alert('La imagen no debe superar los 5MB')
-
-                return
-            }
-
-            setImagen(file)
-
-            // Crear preview
-            const reader = new FileReader()
-
-            reader.onloadend = () => {
-                setImagenPreview(reader.result as string)
-            }
-
-            reader.readAsDataURL(file)
-        }
-    }
-
-    const handleRemoveImage = () => {
-        setImagen(null)
-        setImagenPreview('')
-    }
 
     const validateForm = () => {
         const newErrors = {
@@ -137,8 +95,7 @@ const ModificarTarjetahabienteDialog: React.FC<ModificarTarjetahabienteDialogPro
                 ...data,
                 nombre: form.nombre,
                 identificacion: form.identificacion,
-                correo: form.correo || null,
-                imagen: imagen || undefined
+                correo: form.correo || null
             })
             onClose()
         } catch (error) {
@@ -201,62 +158,6 @@ const ModificarTarjetahabienteDialog: React.FC<ModificarTarjetahabienteDialogPro
                             error={!!errors.correo}
                             helperText={errors.correo}
                         />
-                    </Grid>
-                    <Grid item xs={12}>
-                        <Box>
-                            <Typography variant='body2' sx={{ mb: 1 }}>
-                                Subir imagen
-                            </Typography>
-                            <input
-                                accept='image/*'
-                                style={{ display: 'none' }}
-                                id='upload-image-button'
-                                type='file'
-                                onChange={handleImageChange}
-                            />
-                            <label htmlFor='upload-image-button'>
-                                <Button
-                                    variant='outlined'
-                                    component='span'
-                                    startIcon={<i className='tabler-upload' />}
-                                    fullWidth
-                                >
-                                    Seleccionar imagen
-                                </Button>
-                            </label>
-                            {imagenPreview && (
-                                <Box sx={{ mt: 2, position: 'relative' }}>
-                                    <img
-                                        src={imagenPreview}
-                                        alt='Preview'
-                                        style={{
-                                            maxWidth: '100%',
-                                            maxHeight: '200px',
-                                            objectFit: 'contain',
-                                            borderRadius: '8px'
-                                        }}
-                                    />
-                                    <IconButton
-                                        onClick={handleRemoveImage}
-                                        sx={{
-                                            position: 'absolute',
-                                            top: 8,
-                                            right: 8,
-                                            bgcolor: 'background.paper',
-                                            '&:hover': { bgcolor: 'error.light' }
-                                        }}
-                                        size='small'
-                                    >
-                                        <i className='tabler-x' />
-                                    </IconButton>
-                                </Box>
-                            )}
-                            {imagen && (
-                                <Typography variant='caption' sx={{ mt: 1, display: 'block' }}>
-                                    Archivo: {imagen.name} ({(imagen.size / 1024).toFixed(2)} KB)
-                                </Typography>
-                            )}
-                        </Box>
                     </Grid>
                 </Grid>
             </DialogContent>

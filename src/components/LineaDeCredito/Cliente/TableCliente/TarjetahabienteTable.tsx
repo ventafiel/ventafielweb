@@ -38,7 +38,10 @@ import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponent from '@/components/TablePaginationComponent'
 import OptionMenu from '@/@core/components/option-menu'
 import ModificarTarjetahabienteDialog from './ModificarTarjetahabienteDialog'
-
+import { CrearTarjetaHabiente, ModificarTarjetaHabiente, ActualizarEstadoTarjetaHabiente } from '@/libs/CreditcLine/Cliente/Tarjeta'
+import Alert from '@mui/material/Alert'
+import { GetReporteTarjetBienteCliente } from '@/libs/CreditcLine/reportes'
+import type { TarjetaHabienteCliente } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 
 // Define the data type aligned with TarjetaHabienteCliente
 export type TarjetahabienteData = {
@@ -62,7 +65,7 @@ export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const columnHelper = createColumnHelper<TarjetahabienteData>()
 
 interface TarjetahabienteTableProps {
-  data?: TarjetahabienteData[]
+  data?: TarjetaHabienteCliente[]
   onRefresh?: () => void
   loading?: boolean
 }
@@ -99,22 +102,73 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const valor = JSON.parse(localStorage.getItem('Values') || '{}')
 
   // Estados para el diálogo de modificar
   const [openModificarDialog, setOpenModificarDialog] = useState(false)
   const [selectedTarjeta, setSelectedTarjeta] = useState<TarjetahabienteData | null>(null)
 
+  const [principalData, setPrincipalData] = useState<TarjetaHabienteCliente[]>([])
+
+  // Estado para alertas
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
+  // Estado para confirmación
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    open: false,
+    message: '',
+    onConfirm: () => { }
+  })
+
   useEffect(() => {
     setParams(prev => ({
       ...prev,
-      total: data.length.toString()
+      total: principalData.length.toString()
     }))
+  }, [principalData])
+
+  useEffect(() => {
+    if (alert) {
+      const timer = setTimeout(() => {
+        setAlert(null)
+      }, 5000)
+
+      return () => clearTimeout(timer)
+    }
+  }, [alert])
+
+  const getData = async () => {
+    try {
+      const response = await GetReporteTarjetBienteCliente(valor.clienteId)
+
+      setPrincipalData(response)
+    } catch (error) {
+      console.error('Error al obtener datos:', error)
+      setAlert({
+        message: 'Error al cargar los datos',
+        severity: 'error'
+      })
+    }
+  }
+
+  useEffect(() => {
+    getData()
+  }, [])
+
+  useEffect(() => {
+    if (data && data.length > 0) {
+      setPrincipalData(data)
+    }
   }, [data])
 
   const handleExport = () => {
     const dataToExport = statusFilter
-      ? data.filter(item => item.status === statusFilter)
-      : data
+      ? principalData.filter(item => item.status === statusFilter)
+      : principalData
 
     const headers = ["tarjetahabienteid", "NOMBRE", "IDENTIFICACIÓN", "CORREO ELECTRÓNICO", "ESTATUS"]
 
@@ -170,6 +224,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
       identificacion: '',
       correo: ''
     })
+    getData()
   }
 
   const validateCrearForm = () => {
@@ -207,18 +262,41 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     setIsSubmitting(true)
 
     try {
-      // Aquí iría la llamada a la API para crear tarjeta habiente
-      // await CrearTarjetaHabiente({ ... })
+      const valor = JSON.parse(localStorage.getItem('Values') || '{}')
 
-      console.log('Crear tarjeta habiente:', crearForm)
+      const response = await CrearTarjetaHabiente({
+        nombre: crearForm.nombre,
+        identificacion: crearForm.identificacion,
+        correo: crearForm.correo || null,
+        clave: crearForm.identificacion,
+        clienteid: valor.clienteId,
+        usuarioid: valor.usuarioId
+      })
 
-      // Simulación de delay
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      // Verificar si la respuesta contiene 'correctamente'
+      const responseText = JSON.stringify(response).toLowerCase()
 
-      handleCloseCrearDialog()
-      onRefresh?.()
+      const isSuccess = response.success ||
+        response.tarjetahabienteid ||
+        responseText.includes('correctamente') ||
+        responseText.includes('exitosamente')
+
+      if (isSuccess) {
+        console.log('Tarjeta habiente creada:', response)
+        setAlert({
+          message: 'Tarjeta habiente creada exitosamente',
+          severity: 'success'
+        })
+        handleCloseCrearDialog()
+      } else {
+        throw new Error(response.message || 'Error al crear tarjeta habiente')
+      }
     } catch (error) {
       console.error('Error al crear tarjeta habiente:', error)
+      setAlert({
+        message: 'Error al crear tarjeta habiente. Por favor, intenta de nuevo.',
+        severity: 'error'
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -233,23 +311,101 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
   const handleCloseModificarDialog = () => {
     setOpenModificarDialog(false)
     setSelectedTarjeta(null)
+    getData()
   }
 
-  const handleGuardarModificar = async (updatedData: TarjetahabienteData & { imagen?: File }) => {
+  const handleGuardarModificar = async (updatedData: TarjetahabienteData) => {
     try {
-      // Aquí iría la llamada a la API para modificar tarjeta habiente
-      // await ModificarTarjetaHabiente({ ... })
+      const valor = JSON.parse(localStorage.getItem('Values') || '{}')
 
-      console.log('Modificar tarjeta habiente:', updatedData)
+      const response = await ModificarTarjetaHabiente({
+        tarjetahabienteid: updatedData.tarjetahabienteid,
+        codigo: updatedData.tarjetahabienteid.toString(),
+        nombre: updatedData.nombre,
+        identificacion: updatedData.identificacion,
+        correo: updatedData.correo || null,
+        fotoUrl: null,
+        usuarioid: valor.usuarioId,
+        clienteid: valor.clienteId,
+        token: `${Date.now()}_${updatedData.tarjetahabienteid}`
+      })
 
-      // Simulación de delay
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      // Verificar si la respuesta contiene 'correctamente'
+      const responseText = JSON.stringify(response).toLowerCase()
 
-      onRefresh?.()
+      const isSuccess = response.success ||
+        response.TarjetaHabienteId ||
+        responseText.includes('correctamente') ||
+        responseText.includes('exitosamente')
+
+      if (isSuccess) {
+        console.log('Tarjeta habiente modificada:', response)
+        setAlert({
+          message: 'Tarjeta habiente modificada exitosamente',
+          severity: 'success'
+        })
+        handleCloseModificarDialog()
+      } else {
+        throw new Error(response.message || 'Error al modificar tarjeta habiente')
+      }
     } catch (error) {
       console.error('Error al modificar tarjeta habiente:', error)
+      setAlert({
+        message: 'Error al modificar tarjeta habiente. Por favor, intenta de nuevo.',
+        severity: 'error'
+      })
       throw error
     }
+  }
+
+  const handleCambiarEstado = async (tarjeta: TarjetahabienteData, nuevoEstado: string) => {
+    const accion = nuevoEstado === 'ACT' ? 'activar' : 'inactivar'
+
+    setConfirmDialog({
+      open: true,
+      message: `¿Está seguro que desea ${accion} esta tarjeta habiente?`,
+      onConfirm: async () => {
+        setConfirmDialog({ ...confirmDialog, open: false })
+
+        try {
+          const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+
+          const response = await ActualizarEstadoTarjetaHabiente({
+            tarjetahabienteid: tarjeta.tarjetahabienteid,
+            status: nuevoEstado,
+            codigo: tarjeta.tarjetahabienteid.toString(),
+            clienteid: valor.clienteId,
+            usuarioid: valor.usuarioId,
+            token: `EST_${Date.now()}_${tarjeta.tarjetahabienteid}`
+          })
+
+          // Verificar si la respuesta contiene 'correctamente'
+          const responseText = JSON.stringify(response).toLowerCase()
+
+          const isSuccess = response === undefined ||
+            response.success ||
+            responseText.includes('correctamente') ||
+            responseText.includes('exitosamente')
+
+          if (isSuccess) {
+            console.log(`Tarjeta habiente ${accion}da:`, response)
+            setAlert({
+              message: `Tarjeta habiente ${accion}da exitosamente`,
+              severity: 'success'
+            })
+            getData()
+          } else {
+            throw new Error(response.message || `Error al ${accion} tarjeta habiente`)
+          }
+        } catch (error) {
+          console.error(`Error al ${accion} tarjeta habiente:`, error)
+          setAlert({
+            message: `Error al ${accion} tarjeta habiente. Por favor, intenta de nuevo.`,
+            severity: 'error'
+          })
+        }
+      }
+    })
   }
 
   const columns = useMemo(() => [
@@ -271,18 +427,16 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
               text: 'Inactivar',
               icon: 'tabler-ban text-[20px]',
               menuItemProps: {
-                onClick: () => {
-                  console.log('Inactivar:', row.original)
-                }
+                disabled: row.original.status === 'INA',
+                onClick: () => handleCambiarEstado(row.original, 'INA')
               }
             },
             {
               text: 'Activar',
               icon: 'tabler-check text-[20px]',
               menuItemProps: {
-                onClick: () => {
-                  console.log('Activar:', row.original)
-                }
+                disabled: row.original.status === 'ACT',
+                onClick: () => handleCambiarEstado(row.original, 'ACT')
               }
             }
           ]}
@@ -335,11 +489,11 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
   ], [])
 
   const filteredData = useMemo(() => {
-    if (!data || data.length === 0) return []
-    if (!statusFilter) return data
+    if (!principalData || principalData.length === 0) return []
+    if (!statusFilter) return principalData
 
-    return data.filter(item => item.status === statusFilter)
-  }, [data, statusFilter])
+    return principalData.filter(item => item.status === statusFilter)
+  }, [principalData, statusFilter])
 
   const table = useReactTable({
     data: filteredData,
@@ -371,6 +525,26 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
 
   return (
     <Card>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
+
       <Box sx={{ display: 'flex', justifyContent: 'space-between', p: 2, alignItems: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'flex-end' }}>
           <Box sx={{ mr: 2 }}>
@@ -441,7 +615,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
             variant="outlined"
             startIcon={<FileDownloadIcon />}
             onClick={handleExport}
-            disabled={!data || data.length === 0}
+            disabled={!principalData || principalData.length === 0}
           >
             Exportar
           </Button>
@@ -591,6 +765,24 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         data={selectedTarjeta}
         onSave={handleGuardarModificar}
       />
+
+      {/* Diálogo de Confirmación */}
+      <Dialog open={confirmDialog.open} onClose={() => setConfirmDialog({ ...confirmDialog, open: false })} maxWidth='xs' fullWidth>
+        <DialogTitle>
+          Confirmación
+        </DialogTitle>
+        <DialogContent>
+          <Typography>{confirmDialog.message}</Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 3 }}>
+          <Button onClick={() => setConfirmDialog({ ...confirmDialog, open: false })} color='secondary'>
+            Cancelar
+          </Button>
+          <Button onClick={confirmDialog.onConfirm} variant='contained' color='primary'>
+            Confirmar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Card>
   )
 }
