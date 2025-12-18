@@ -21,7 +21,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 
 // import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
+// import DialogTitle from '@mui/material/DialogTitle';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography'
 import OptionMenu from '@/@core/components/option-menu'
@@ -235,7 +235,7 @@ const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, in
         columnHelper.display({
           id: 'action',
           header: '',
-          cell: ({ row }) => (
+          cell: (/*{ row }*/) => (
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
               options={[
