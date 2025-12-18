@@ -12,6 +12,12 @@ import CustomTextField from '@core/components/mui/TextField'
 import IconButton from '@mui/material/IconButton'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import SearchIcon from '@mui/icons-material/Search'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import Grid from '@mui/material/Grid'
+import CircularProgress from '@mui/material/CircularProgress'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   createColumnHelper,
@@ -25,11 +31,13 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { FilterFn, Table } from '@tanstack/react-table'
+import type { FilterFn, Table, Row } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 
 import TablePaginationComponent from '@/components/TablePaginationComponent'
+import OptionMenu from '@/@core/components/option-menu'
+import ModificarTarjetahabienteDialog from './ModificarTarjetahabienteDialog'
 
 
 // Define the data type aligned with TarjetaHabienteCliente
@@ -74,6 +82,28 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     total: '0'
   })
 
+  // Estados para el diálogo de crear
+  const [openCrearDialog, setOpenCrearDialog] = useState(false)
+
+  const [crearForm, setCrearForm] = useState({
+    codigo: '',
+    nombre: '',
+    identificacion: '',
+    correo: ''
+  })
+
+  const [crearErrors, setCrearErrors] = useState({
+    nombre: '',
+    identificacion: '',
+    correo: ''
+  })
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Estados para el diálogo de modificar
+  const [openModificarDialog, setOpenModificarDialog] = useState(false)
+  const [selectedTarjeta, setSelectedTarjeta] = useState<TarjetahabienteData | null>(null)
+
   useEffect(() => {
     setParams(prev => ({
       ...prev,
@@ -111,10 +141,157 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     document.body.removeChild(link)
   }
 
+  // Funciones para crear tarjeta habiente
+  const handleCrearTarjetaHabiente = () => {
+    setOpenCrearDialog(true)
+    setCrearForm({
+      codigo: '[Automatico]',
+      nombre: '',
+      identificacion: '',
+      correo: ''
+    })
+    setCrearErrors({
+      nombre: '',
+      identificacion: '',
+      correo: ''
+    })
+  }
+
+  const handleCloseCrearDialog = () => {
+    setOpenCrearDialog(false)
+    setCrearForm({
+      codigo: '',
+      nombre: '',
+      identificacion: '',
+      correo: ''
+    })
+    setCrearErrors({
+      nombre: '',
+      identificacion: '',
+      correo: ''
+    })
+  }
+
+  const validateCrearForm = () => {
+    const errors = {
+      nombre: '',
+      identificacion: '',
+      correo: ''
+    }
+
+    let isValid = true
+
+    if (!crearForm.nombre.trim()) {
+      errors.nombre = 'El nombre es requerido'
+      isValid = false
+    }
+
+    if (!crearForm.identificacion.trim()) {
+      errors.identificacion = 'La identificación es requerida'
+      isValid = false
+    }
+
+    if (crearForm.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(crearForm.correo)) {
+      errors.correo = 'El correo electrónico no es válido'
+      isValid = false
+    }
+
+    setCrearErrors(errors)
+
+    return isValid
+  }
+
+  const handleGuardarCrear = async () => {
+    if (!validateCrearForm()) return
+
+    setIsSubmitting(true)
+
+    try {
+      // Aquí iría la llamada a la API para crear tarjeta habiente
+      // await CrearTarjetaHabiente({ ... })
+
+      console.log('Crear tarjeta habiente:', crearForm)
+
+      // Simulación de delay
+      await new Promise(resolve => setTimeout(resolve, 1000))
+
+      handleCloseCrearDialog()
+      onRefresh?.()
+    } catch (error) {
+      console.error('Error al crear tarjeta habiente:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  // Funciones para modificar tarjeta habiente
+  const handleModificar = (tarjeta: TarjetahabienteData) => {
+    setSelectedTarjeta(tarjeta)
+    setOpenModificarDialog(true)
+  }
+
+  const handleCloseModificarDialog = () => {
+    setOpenModificarDialog(false)
+    setSelectedTarjeta(null)
+  }
+
+  const handleGuardarModificar = async (updatedData: TarjetahabienteData & { imagen?: File }) => {
+    try {
+      // Aquí iría la llamada a la API para modificar tarjeta habiente
+      // await ModificarTarjetaHabiente({ ... })
+
+      console.log('Modificar tarjeta habiente:', updatedData)
+
+      // Simulación de delay
+      await new Promise(resolve => setTimeout(resolve, 1000))
+
+      onRefresh?.()
+    } catch (error) {
+      console.error('Error al modificar tarjeta habiente:', error)
+      throw error
+    }
+  }
+
   const columns = useMemo(() => [
+    {
+      id: 'actions',
+      header: () => 'ACCIONES',
+      cell: ({ row }: { row: Row<TarjetahabienteData> }) => (
+        <OptionMenu
+          iconClassName='text-[22px] text-textSecondary'
+          options={[
+            {
+              text: 'Modificar',
+              icon: 'tabler-edit text-[20px]',
+              menuItemProps: {
+                onClick: () => handleModificar(row.original)
+              }
+            },
+            {
+              text: 'Inactivar',
+              icon: 'tabler-ban text-[20px]',
+              menuItemProps: {
+                onClick: () => {
+                  console.log('Inactivar:', row.original)
+                }
+              }
+            },
+            {
+              text: 'Activar',
+              icon: 'tabler-check text-[20px]',
+              menuItemProps: {
+                onClick: () => {
+                  console.log('Activar:', row.original)
+                }
+              }
+            }
+          ]}
+        />
+      )
+    },
     columnHelper.accessor('tarjetahabienteid', {
       header: 'CÓDIGO',
-      cell: ({ row }) => (
+      cell: ({ row }: { row: Row<TarjetahabienteData> }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.tarjetahabienteid}
         </Typography>
@@ -122,7 +299,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     }),
     columnHelper.accessor('nombre', {
       header: 'NOMBRE',
-      cell: ({ row }) => (
+      cell: ({ row }: { row: Row<TarjetahabienteData> }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.nombre}
         </Typography>
@@ -130,7 +307,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     }),
     columnHelper.accessor('identificacion', {
       header: 'IDENTIFICACIÓN',
-      cell: ({ row }) => (
+      cell: ({ row }: { row: Row<TarjetahabienteData> }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.identificacion}
         </Typography>
@@ -138,7 +315,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     }),
     columnHelper.accessor('correo', {
       header: 'CORREO ELECTRÓNICO',
-      cell: ({ row }) => (
+      cell: ({ row }: { row: Row<TarjetahabienteData> }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.correo || 'N/A'}
         </Typography>
@@ -146,7 +323,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     }),
     columnHelper.accessor('status', {
       header: 'ESTATUS',
-      cell: ({ row }) => (
+      cell: ({ row }: { row: Row<TarjetahabienteData> }) => (
         <Chip
           label={row.original.status === 'ACT' ? 'Activo' : 'Inactivo'}
           color={row.original.status === 'ACT' ? 'success' : 'error'}
@@ -244,6 +421,15 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         <Box sx={{ display: 'flex', gap: 2 }}>
           <Button
             variant="contained"
+            color="success"
+            onClick={handleCrearTarjetaHabiente}
+            sx={{ height: '40px' }}
+            startIcon={<i className='tabler-plus' />}
+          >
+            Crear Tarjeta Habiente
+          </Button>
+          <Button
+            variant="contained"
             color="primary"
             onClick={onRefresh}
             sx={{ height: '40px' }}
@@ -324,6 +510,86 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         onPageChange={(_, page) => {
           table.setPageIndex(page)
         }}
+      />
+
+      {/* Diálogo de Crear Tarjeta Habiente */}
+      <Dialog open={openCrearDialog} onClose={handleCloseCrearDialog} maxWidth='sm' fullWidth>
+        <DialogTitle>
+          Tarjetahabiente
+          <IconButton
+            onClick={handleCloseCrearDialog}
+            sx={{ position: 'absolute', right: 8, top: 8 }}
+          >
+            <i className='tabler-x' />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <Grid container spacing={3} sx={{ mt: 1 }}>
+            <Grid item xs={12} sm={6}>
+              <CustomTextField
+                fullWidth
+                disabled
+                label='Código'
+                value={crearForm.codigo}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <CustomTextField
+                fullWidth
+                label='Nombre'
+                value={crearForm.nombre}
+                onChange={(e) => setCrearForm({ ...crearForm, nombre: e.target.value })}
+                error={!!crearErrors.nombre}
+                helperText={crearErrors.nombre}
+                required
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <CustomTextField
+                fullWidth
+                label='Identificación'
+                value={crearForm.identificacion}
+                onChange={(e) => setCrearForm({ ...crearForm, identificacion: e.target.value })}
+                error={!!crearErrors.identificacion}
+                helperText={crearErrors.identificacion}
+                required
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <CustomTextField
+                fullWidth
+                label='Correo'
+                type='email'
+                value={crearForm.correo}
+                onChange={(e) => setCrearForm({ ...crearForm, correo: e.target.value })}
+                error={!!crearErrors.correo}
+                helperText={crearErrors.correo}
+              />
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <DialogActions sx={{ justifyContent: 'space-between', px: 3, pb: 3 }}>
+          <div>
+            <Button onClick={handleCloseCrearDialog} color='secondary' sx={{ mr: 2 }}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleGuardarCrear}
+              variant='contained'
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? <CircularProgress size={24} /> : 'Guardar'}
+            </Button>
+          </div>
+        </DialogActions>
+      </Dialog>
+
+      {/* Diálogo de Modificar Tarjeta Habiente */}
+      <ModificarTarjetahabienteDialog
+        open={openModificarDialog}
+        onClose={handleCloseModificarDialog}
+        data={selectedTarjeta}
+        onSave={handleGuardarModificar}
       />
     </Card>
   )
