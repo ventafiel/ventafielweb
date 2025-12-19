@@ -39,11 +39,6 @@ const GrupoTarjetaCliente = () => {
   const [openSubgruposDialog, setOpenSubgruposDialog] = useState(false)
   const [selectedGrupoSubgrupos, setSelectedGrupoSubgrupos] = useState<GrupoTarjetaClienteType | null>(null)
 
-  // Estado para el diálogo de confirmación de eliminación - ELIMINAR
-  // const [openEliminarDialog, setOpenEliminarDialog] = useState(false)
-  const [grupoToDelete, setGrupoToDelete] = useState<GrupoTarjetaClienteType | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
-
   // Estado para alertas
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
@@ -159,8 +154,6 @@ const GrupoTarjetaCliente = () => {
   }
 
   const handleEliminar = async (grupo: GrupoTarjetaClienteType) => {
-    setIsDeleting(true)
-
     try {
       const response = await EliminarGrupo({
         clienteid: valor.clienteId,
@@ -189,8 +182,6 @@ const GrupoTarjetaCliente = () => {
         message: 'Error al eliminar grupo. Por favor, intenta de nuevo.',
         severity: 'error'
       })
-    } finally {
-      setIsDeleting(false)
     }
   }
 
