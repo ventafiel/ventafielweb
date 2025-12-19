@@ -10,17 +10,18 @@ import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
 import CustomTextField from '@core/components/mui/TextField'
+import { CrearGrupo } from '@/libs/CreditcLine/Cliente/Tarjeta'
 
 interface CrearGrupoDialogProps {
     open: boolean
     onClose: () => void
-    onSave: (data: { codigo: string; nombre: string }) => Promise<void>
+    onSuccess?: () => void
 }
 
 const CrearGrupoDialog: React.FC<CrearGrupoDialogProps> = ({
     open,
     onClose,
-    onSave
+    onSuccess
 }) => {
     const [form, setForm] = useState({
         codigo: '[Automatico]',
@@ -67,13 +68,32 @@ const CrearGrupoDialog: React.FC<CrearGrupoDialogProps> = ({
         setIsSubmitting(true)
 
         try {
-            await onSave({
-                codigo: form.codigo,
-                nombre: form.nombre
+            const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+
+            const response = await CrearGrupo({
+                nombre: form.nombre,
+                clienteid: valor.clienteId
             })
-            handleClose()
+
+            // Verificar si la respuesta contiene 'correctamente'
+            const responseText = JSON.stringify(response).toLowerCase()
+
+            const isSuccess =
+                response.success ||
+                response.grupoid ||
+                responseText.includes('correctamente') ||
+                responseText.includes('exitosamente')
+
+            if (isSuccess) {
+                console.log('Grupo creado exitosamente:', response)
+                handleClose()
+                onSuccess?.()
+            } else {
+                throw new Error(response.message || 'Error al crear grupo')
+            }
         } catch (error) {
             console.error('Error al crear grupo:', error)
+            alert('Error al crear grupo. Por favor, intenta de nuevo.')
         } finally {
             setIsSubmitting(false)
         }

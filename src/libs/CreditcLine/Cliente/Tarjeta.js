@@ -463,3 +463,75 @@ export const ActualizarEstadoTarjetaHabiente = async params => {
     throw new Error(error)
   }
 }
+
+export const CrearGrupo = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/CrearGrupo`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nombre: params.nombre,
+        clienteid: params.clienteid
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const EliminarGrupo = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/EliminarGrupo?clienteid=${params.clienteid}&areaid=${params.areaid}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const ModificarGrupo = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/ModificarGrupo`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nombre: params.nombre,
+        clienteid: params.clienteid,
+        areaid: params.areaid
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const VerSubgrupos = async params => {
+  try {
+    const respuesta = await fetch(
+      `${lineacredito}/perfilTarjeta/VerSubgrupos?clienteid=${params.clienteid}&areaid=${params.areaid}&subareaid=${params.subareaid}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

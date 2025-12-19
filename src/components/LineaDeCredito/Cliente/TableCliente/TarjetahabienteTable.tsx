@@ -113,17 +113,6 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
   // Estado para alertas
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
-  // Estado para confirmación
-  const [confirmDialog, setConfirmDialog] = useState<{
-    open: boolean;
-    message: string;
-    onConfirm: () => void;
-  }>({
-    open: false,
-    message: '',
-    onConfirm: () => { }
-  })
-
   useEffect(() => {
     setParams(prev => ({
       ...prev,
@@ -364,51 +353,42 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
   const handleCambiarEstado = async (tarjeta: TarjetahabienteData, nuevoEstado: string) => {
     const accion = nuevoEstado === 'ACT' ? 'activar' : 'inactivar'
 
-    setConfirmDialog({
-      open: true,
-      message: `¿Está seguro que desea ${accion} esta tarjeta habiente?`,
-      onConfirm: async () => {
-        setConfirmDialog({ ...confirmDialog, open: false })
+    try {
+      const valor = JSON.parse(localStorage.getItem('Values') || '{}')
 
-        try {
-          const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+      const response = await ActualizarEstadoTarjetaHabiente({
+        tarjetahabienteid: tarjeta.tarjetahabienteid,
+        status: nuevoEstado === 'ACT' ? 'ACTIVO' : 'INACTIVO',
+        codigo: tarjeta.tarjetahabienteid.toString(),
+        clienteid: valor.clienteId,
+        usuarioid: valor.usuarioId,
+        token: `EST_${Date.now()}_${tarjeta.tarjetahabienteid}`
+      })
 
-          const response = await ActualizarEstadoTarjetaHabiente({
-            tarjetahabienteid: tarjeta.tarjetahabienteid,
-            status: nuevoEstado,
-            codigo: tarjeta.tarjetahabienteid.toString(),
-            clienteid: valor.clienteId,
-            usuarioid: valor.usuarioId,
-            token: `EST_${Date.now()}_${tarjeta.tarjetahabienteid}`
-          })
+      const responseText = JSON.stringify(response).toLowerCase()
 
-          // Verificar si la respuesta contiene 'correctamente'
-          const responseText = JSON.stringify(response).toLowerCase()
+      const isSuccess = response === undefined ||
+        response.success ||
+        responseText.includes('correctamente') ||
+        responseText.includes('exitosamente')
 
-          const isSuccess = response === undefined ||
-            response.success ||
-            responseText.includes('correctamente') ||
-            responseText.includes('exitosamente')
-
-          if (isSuccess) {
-            console.log(`Tarjeta habiente ${accion}da:`, response)
-            setAlert({
-              message: `Tarjeta habiente ${accion}da exitosamente`,
-              severity: 'success'
-            })
-            getData()
-          } else {
-            throw new Error(response.message || `Error al ${accion} tarjeta habiente`)
-          }
-        } catch (error) {
-          console.error(`Error al ${accion} tarjeta habiente:`, error)
-          setAlert({
-            message: `Error al ${accion} tarjeta habiente. Por favor, intenta de nuevo.`,
-            severity: 'error'
-          })
-        }
+      if (isSuccess) {
+        console.log(`Tarjeta habiente ${accion}da:`, response)
+        setAlert({
+          message: `Tarjeta habiente ${accion}da exitosamente`,
+          severity: 'success'
+        })
+        getData()
+      } else {
+        throw new Error(response.message || `Error al ${accion} tarjeta habiente`)
       }
-    })
+    } catch (error) {
+      console.error(`Error al ${accion} tarjeta habiente:`, error)
+      setAlert({
+        message: `Error al ${accion} tarjeta habiente. Por favor, intenta de nuevo.`,
+        severity: 'error'
+      })
+    }
   }
 
   const columns = useMemo(() => [
@@ -768,24 +748,6 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         data={selectedTarjeta}
         onSave={handleGuardarModificar}
       />
-
-      {/* Diálogo de Confirmación */}
-      <Dialog open={confirmDialog.open} onClose={() => setConfirmDialog({ ...confirmDialog, open: false })} maxWidth='xs' fullWidth>
-        <DialogTitle>
-          Confirmación
-        </DialogTitle>
-        <DialogContent>
-          <Typography>{confirmDialog.message}</Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setConfirmDialog({ ...confirmDialog, open: false })} color='secondary'>
-            Cancelar
-          </Button>
-          <Button onClick={confirmDialog.onConfirm} variant='contained' color='primary'>
-            Confirmar
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Card>
   )
 }

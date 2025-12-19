@@ -12,16 +12,16 @@ import CustomTextField from '@core/components/mui/TextField'
 import SearchIcon from '@mui/icons-material/Search'
 import AddIcon from '@mui/icons-material/Add'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
+import Alert from '@mui/material/Alert'
 import { GrupoTarjetaClienteTable } from './TableCliente/GrupoTarjetaClienteTable'
 import { GetReporteGrupoCliente } from '@/libs/CreditcLine/reportes'
+import { EliminarGrupo } from '@/libs/CreditcLine/Cliente/Tarjeta'
 import type { GrupoTarjetaCliente as GrupoTarjetaClienteType } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 import CrearGrupoDialog from './CrearGrupoDialog'
 import ModificarGrupoDialog from './ModificarGrupoDialog'
 import VerSubgruposDialog from './VerSubgruposDialog'
 
 const GrupoTarjetaCliente = () => {
-  // const [selectedCliente, setSelectedCliente] = useState('LEUDI ROSARIO')
-  // const [searchTerm, setSearchTerm] = useState('')
   const [totalGrupos, setTotalGrupos] = useState(0)
   const [totalSubgrupos, setTotalSubgrupos] = useState(0)
   const [grupos, setGrupos] = useState<GrupoTarjetaClienteType[]>([])
@@ -38,6 +38,14 @@ const GrupoTarjetaCliente = () => {
   // Estados para el diálogo de subgrupos
   const [openSubgruposDialog, setOpenSubgruposDialog] = useState(false)
   const [selectedGrupoSubgrupos, setSelectedGrupoSubgrupos] = useState<GrupoTarjetaClienteType | null>(null)
+
+  // Estado para el diálogo de confirmación de eliminación - ELIMINAR
+  // const [openEliminarDialog, setOpenEliminarDialog] = useState(false)
+  const [grupoToDelete, setGrupoToDelete] = useState<GrupoTarjetaClienteType | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  // Estado para alertas
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
   const valor = JSON.parse(localStorage.getItem('Values') || '{}')
 
@@ -113,11 +121,6 @@ const GrupoTarjetaCliente = () => {
     document.body.removeChild(link)
   }
 
-  /* const handleCreateGrupo = () => {
-    
-     // Aquí iría la lógica para crear un nuevo grupo
-   }*/
-
   const handleRefresh = () => {
     if (valor.clienteId) {
       fetchGrupos(valor.clienteId)
@@ -130,24 +133,6 @@ const GrupoTarjetaCliente = () => {
 
   const handleCloseCrearDialog = () => {
     setOpenCrearDialog(false)
-  }
-
-  const handleGuardarGrupo = async (data: { codigo: string; nombre: string }) => {
-    try {
-      // Aquí iría la llamada a la API para crear el grupo
-      // await CrearGrupo({ clienteid: valor.clienteId, ...data })
-
-      console.log('Crear grupo:', data)
-
-      // Simulación de delay
-      await new Promise(resolve => setTimeout(resolve, 1000))
-
-      // Refrescar datos después de crear
-      handleRefresh()
-    } catch (error) {
-      console.error('Error al crear grupo:', error)
-      throw error
-    }
   }
 
   const handleModificar = (grupo: GrupoTarjetaClienteType) => {
@@ -163,24 +148,6 @@ const GrupoTarjetaCliente = () => {
     setSelectedGrupo(null)
   }
 
-  const handleGuardarModificar = async (data: { grupoid: number; nombre: string }) => {
-    try {
-      // Aquí iría la llamada a la API para modificar el grupo
-      // await ModificarGrupo({ clienteid: valor.clienteId, ...data })
-
-      console.log('Modificar grupo:', data)
-
-      // Simulación de delay
-      await new Promise(resolve => setTimeout(resolve, 1000))
-
-      // Refrescar datos después de modificar
-      handleRefresh()
-    } catch (error) {
-      console.error('Error al modificar grupo:', error)
-      throw error
-    }
-  }
-
   const handleVerSubgrupos = (grupo: GrupoTarjetaClienteType) => {
     setSelectedGrupoSubgrupos(grupo)
     setOpenSubgruposDialog(true)
@@ -191,22 +158,73 @@ const GrupoTarjetaCliente = () => {
     setSelectedGrupoSubgrupos(null)
   }
 
-  // Filtrar subgrupos del grupo seleccionado
-  const subgruposDelGrupo = selectedGrupoSubgrupos
-    ? grupos
-      .filter(g => g.grupoid === selectedGrupoSubgrupos.grupoid && g.subgrupoid)
-      .map(g => ({
-        subgrupoid: g.subgrupoid,
-        nombre: g.nombre
-      }))
-      .filter((value, index, self) =>
-        index === self.findIndex(t => t.subgrupoid === value.subgrupoid)
-      )
-    : []
+  const handleEliminar = async (grupo: GrupoTarjetaClienteType) => {
+    setIsDeleting(true)
+
+    try {
+      const response = await EliminarGrupo({
+        clienteid: valor.clienteId,
+        areaid: grupo.grupoid
+      })
+
+      const responseText = JSON.stringify(response).toLowerCase()
+
+      const isSuccess = response.success ||
+        responseText.includes('correctamente') ||
+        responseText.includes('exitosamente') ||
+        responseText.includes('eliminado')
+
+      if (isSuccess) {
+        setAlert({
+          message: 'Grupo eliminado exitosamente',
+          severity: 'success'
+        })
+        handleRefresh()
+      } else {
+        throw new Error(response.message || 'Error al eliminar grupo')
+      }
+    } catch (error) {
+      console.error('Error al eliminar grupo:', error)
+      setAlert({
+        message: 'Error al eliminar grupo. Por favor, intenta de nuevo.',
+        severity: 'error'
+      })
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  useEffect(() => {
+    if (alert) {
+      const timer = setTimeout(() => {
+        setAlert(null)
+      }, 5000)
+
+      return () => clearTimeout(timer)
+    }
+  }, [alert])
 
   return (
     <div>
-
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
 
       <Card sx={{ mb: 4 }}>
         <CardContent>
@@ -343,13 +361,14 @@ const GrupoTarjetaCliente = () => {
         data={grupos}
         onModificar={handleModificar}
         onVerSubgrupos={handleVerSubgrupos}
+        onEliminar={handleEliminar}
       />
 
       {/* Diálogo de Crear Grupo */}
       <CrearGrupoDialog
         open={openCrearDialog}
         onClose={handleCloseCrearDialog}
-        onSave={handleGuardarGrupo}
+        onSuccess={handleRefresh}
       />
 
       {/* Diálogo de Modificar Grupo */}
@@ -357,7 +376,7 @@ const GrupoTarjetaCliente = () => {
         open={openModificarDialog}
         onClose={handleCloseModificarDialog}
         data={selectedGrupo}
-        onSave={handleGuardarModificar}
+        onSuccess={handleRefresh}
       />
 
       {/* Diálogo de Ver Subgrupos */}
@@ -366,8 +385,9 @@ const GrupoTarjetaCliente = () => {
         onClose={handleCloseSubgruposDialog}
         grupoId={selectedGrupoSubgrupos?.grupoid || null}
         grupoNombre={selectedGrupoSubgrupos?.nombre || ''}
-        subgrupos={subgruposDelGrupo}
       />
+
+      {/* ELIMINAR TODO EL DIÁLOGO DE CONFIRMACIÓN */}
     </div>
   )
 }

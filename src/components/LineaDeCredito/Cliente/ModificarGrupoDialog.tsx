@@ -10,24 +10,21 @@ import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
 import CustomTextField from '@core/components/mui/TextField'
-
-interface GrupoData {
-  grupoid: number
-  nombre: string
-}
+import { ModificarGrupo } from '@/libs/CreditcLine/Cliente/Tarjeta'
+import Alert from '@mui/material/Alert'
 
 interface ModificarGrupoDialogProps {
   open: boolean
   onClose: () => void
-  data: GrupoData | null
-  onSave: (data: GrupoData) => Promise<void>
+  data: { grupoid: number; nombre: string } | null
+  onSuccess?: () => void
 }
 
 const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
   open,
   onClose,
   data,
-  onSave
+  onSuccess
 }) => {
   const [form, setForm] = useState({
     codigo: '',
@@ -39,6 +36,7 @@ const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
   })
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' } | null>(null)
 
   useEffect(() => {
     if (data && open) {
@@ -47,8 +45,19 @@ const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
         nombre: data.nombre
       })
       setErrors({ nombre: '' })
+      setAlert(null)
     }
   }, [data, open])
+
+  useEffect(() => {
+    if (alert) {
+      const timer = setTimeout(() => {
+        setAlert(null)
+      }, 5000)
+
+      return () => clearTimeout(timer)
+    }
+  }, [alert])
 
   const handleClose = () => {
     setForm({
@@ -56,11 +65,15 @@ const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
       nombre: ''
     })
     setErrors({ nombre: '' })
+    setAlert(null)
     onClose()
   }
 
   const validateForm = () => {
-    const newErrors = { nombre: '' }
+    const newErrors = {
+      nombre: ''
+    }
+
     let isValid = true
 
     if (!form.nombre.trim()) {
@@ -69,6 +82,7 @@ const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
     }
 
     setErrors(newErrors)
+
     return isValid
   }
 
@@ -76,14 +90,46 @@ const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
     if (!validateForm() || !data) return
 
     setIsSubmitting(true)
+
     try {
-      await onSave({
-        grupoid: data.grupoid,
-        nombre: form.nombre
+      const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+
+      const response = await ModificarGrupo({
+        nombre: form.nombre,
+        clienteid: valor.clienteId,
+        areaid: data.grupoid
       })
-      handleClose()
+
+      // Verificar si la respuesta contiene 'correctamente'
+      const responseText = JSON.stringify(response).toLowerCase()
+
+      const isSuccess =
+        response.success ||
+        responseText.includes('correctamente') ||
+        responseText.includes('exitosamente') ||
+        responseText.includes('modificado')
+
+      if (isSuccess) {
+        console.log('Grupo modificado exitosamente:', response)
+        setAlert({
+          message: 'Grupo modificado exitosamente',
+          severity: 'success'
+        })
+
+        // Esperar un momento para que el usuario vea el mensaje
+        setTimeout(() => {
+          handleClose()
+          onSuccess?.()
+        }, 1500)
+      } else {
+        throw new Error(response.message || 'Error al modificar grupo')
+      }
     } catch (error) {
       console.error('Error al modificar grupo:', error)
+      setAlert({
+        message: 'Error al modificar grupo. Por favor, intenta de nuevo.',
+        severity: 'error'
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -92,7 +138,7 @@ const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
   return (
     <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
       <DialogTitle>
-        Grupo
+        Modificar Grupo
         <IconButton
           onClick={handleClose}
           sx={{ position: 'absolute', right: 8, top: 8 }}
@@ -101,6 +147,11 @@ const ModificarGrupoDialog: React.FC<ModificarGrupoDialogProps> = ({
         </IconButton>
       </DialogTitle>
       <DialogContent>
+        {alert && (
+          <Alert severity={alert.severity} sx={{ mb: 2 }}>
+            {alert.message}
+          </Alert>
+        )}
         <Grid container spacing={3} sx={{ mt: 1 }}>
           <Grid item xs={12}>
             <CustomTextField

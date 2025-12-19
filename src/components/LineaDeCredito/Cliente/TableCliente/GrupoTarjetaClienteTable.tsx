@@ -17,7 +17,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-import type { FilterFn, Table, CellContext } from '@tanstack/react-table'
+import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
@@ -46,12 +46,14 @@ interface GrupoTarjetaClienteTableProps {
   data: GrupoData[]
   onModificar?: (grupo: GrupoData) => void
   onVerSubgrupos?: (grupo: GrupoData) => void
+  onEliminar?: (grupo: GrupoData) => void
 }
 
 export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> = ({
   data,
   onModificar,
-  onVerSubgrupos
+  onVerSubgrupos,
+  onEliminar
 }) => {
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
@@ -70,68 +72,56 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
     }))
   }, [data])
 
-  const columns = useMemo(
-    () => [
-      {
-        id: 'actions',
-        header: () => 'ACCIONES',
-        cell: ({ row }: CellContext<GrupoData, unknown>) => (
-          <OptionMenu
-            iconClassName='text-[22px] text-textSecondary'
-            options={[
-              {
-                text: 'Modificar',
-                icon: 'tabler-edit text-[20px]',
-                menuItemProps: {
-                  onClick: () => onModificar?.(row.original)
-                }
-              },
-              {
-                text: 'Ver Subgrupos',
-                icon: 'tabler-folder text-[20px]',
-                menuItemProps: {
-                  onClick: () => onVerSubgrupos?.(row.original)
-                }
+  const columns = useMemo(() => [
+    {
+      id: 'actions',
+      header: 'ACCIONES',
+      cell: ({ row }: { row: any }) => (
+        <OptionMenu
+          iconClassName='text-[22px] text-textSecondary'
+          options={[
+            {
+              text: 'Ver Subgrupos',
+              icon: 'tabler-list text-[20px]',
+              menuItemProps: {
+                onClick: () => onVerSubgrupos?.(row.original)
               }
-            ]}
-          />
-        )
-      },
-      columnHelper.accessor('clienteid', {
-        header: 'CLIENTE ID',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.clienteid}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('grupoid', {
-        header: 'GRUPO ID',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.grupoid}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('subgrupoid', {
-        header: 'SUBGRUPO ID',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.subgrupoid}
-          </Typography>
-        )
-      }),
-      columnHelper.accessor('nombre', {
-        header: 'NOMBRE DEL GRUPO',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.nombre}
-          </Typography>
-        )
-      })
-    ],
-    [onModificar, onVerSubgrupos]
-  )
+            },
+            {
+              text: 'Modificar',
+              icon: 'tabler-edit text-[20px]',
+              menuItemProps: {
+                onClick: () => onModificar?.(row.original)
+              }
+            },
+            {
+              text: 'Eliminar',
+              icon: 'tabler-trash text-[20px]',
+              menuItemProps: {
+                onClick: () => onEliminar?.(row.original)
+              }
+            }
+          ]}
+        />
+      )
+    },
+    columnHelper.accessor('grupoid', {
+      header: 'GRUPO ID',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.grupoid}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('nombre', {
+      header: 'NOMBRE DEL GRUPO',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.nombre}
+        </Typography>
+      )
+    })
+  ], [onModificar, onVerSubgrupos, onEliminar])
 
   const table = useReactTable({
     data,
