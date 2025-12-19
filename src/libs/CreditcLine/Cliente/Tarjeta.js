@@ -535,3 +535,41 @@ export const VerSubgrupos = async params => {
     throw new Error(error)
   }
 }
+
+export const ActivarTarjeta = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/ActivarTarjeta`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        tarjetaid: params.tarjetaid,
+        usuarioid: params.usuarioid
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const InactivarTarjeta = async params => {
+  try {
+    const respuesta = await fetch(`${lineacredito}/perfilTarjeta/InactivarTarjeta`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        tarjetaid: params.tarjetaid,
+        usuarioid: params.usuarioid
+      })
+    })
+
+    return respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
