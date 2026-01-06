@@ -145,7 +145,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           } else if (Type == 'c') {
             router.push('/CreditLine/Cliente/Reportes')
           } else if (Type == 'th') {
-
+            localStorage.setItem('tarjetaid', params.user)
             router.push('/TarjetaHabiente')
           } else {
 

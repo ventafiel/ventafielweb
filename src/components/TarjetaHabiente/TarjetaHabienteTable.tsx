@@ -135,7 +135,7 @@ const columnHelper = createColumnHelper<Movimiento>()
 
 const TarjetaHabienteTable = () => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
-    const tarjetaid = JSON.parse(localStorage.getItem('email')!)
+    const tarjetaid = JSON.parse(localStorage.getItem('tarjetaid')!)
     const [tarjetaNav] = useAtom(misTarjetasNavigation)
     const [title, setTitle] = useState('Movimientos')
 
