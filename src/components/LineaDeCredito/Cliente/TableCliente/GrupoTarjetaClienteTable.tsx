@@ -4,7 +4,6 @@ import React, { useMemo, useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import Card from '@mui/material/Card'
-import Checkbox from '@mui/material/Checkbox'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   createColumnHelper,
@@ -22,6 +21,7 @@ import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
+import OptionMenu from '@/@core/components/option-menu'
 
 export type GrupoData = {
   clienteid: number
@@ -44,9 +44,17 @@ const columnHelper = createColumnHelper<GrupoData>()
 
 interface GrupoTarjetaClienteTableProps {
   data: GrupoData[]
+  onModificar?: (grupo: GrupoData) => void
+  onVerSubgrupos?: (grupo: GrupoData) => void
+  onEliminar?: (grupo: GrupoData) => void
 }
 
-export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> = ({ data }) => {
+export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> = ({
+  data,
+  onModificar,
+  onVerSubgrupos,
+  onEliminar
+}) => {
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -66,43 +74,42 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
 
   const columns = useMemo(() => [
     {
-      id: 'select',
-      header: ({ table }: { table: any }) => (
-        <Checkbox
-          checked={table.getIsAllRowsSelected()}
-          indeterminate={table.getIsSomeRowsSelected()}
-          onChange={table.getToggleAllRowsSelectedHandler()}
-        />
-      ),
+      id: 'actions',
+      header: 'ACCIONES',
       cell: ({ row }: { row: any }) => (
-        <Checkbox
-          checked={row.getIsSelected()}
-          onChange={row.getToggleSelectedHandler()}
+        <OptionMenu
+          iconClassName='text-[22px] text-textSecondary'
+          options={[
+            {
+              text: 'Ver Subgrupos',
+              icon: 'tabler-list text-[20px]',
+              menuItemProps: {
+                onClick: () => onVerSubgrupos?.(row.original)
+              }
+            },
+            {
+              text: 'Modificar',
+              icon: 'tabler-edit text-[20px]',
+              menuItemProps: {
+                onClick: () => onModificar?.(row.original)
+              }
+            },
+            {
+              text: 'Eliminar',
+              icon: 'tabler-trash text-[20px]',
+              menuItemProps: {
+                onClick: () => onEliminar?.(row.original)
+              }
+            }
+          ]}
         />
-      ),
-      enableSorting: false
-    },
-    columnHelper.accessor('clienteid', {
-      header: 'CLIENTE ID',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.clienteid}
-        </Typography>
       )
-    }),
+    },
     columnHelper.accessor('grupoid', {
       header: 'GRUPO ID',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.grupoid}
-        </Typography>
-      )
-    }),
-    columnHelper.accessor('subgrupoid', {
-      header: 'SUBGRUPO ID',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.subgrupoid}
         </Typography>
       )
     }),
@@ -114,7 +121,7 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
         </Typography>
       )
     })
-  ], [])
+  ], [onModificar, onVerSubgrupos, onEliminar])
 
   const table = useReactTable({
     data,
@@ -214,7 +221,7 @@ export const GrupoTarjetaClienteTable: React.FC<GrupoTarjetaClienteTableProps> =
         }}
         onRowsPerPageChange={e => {
           const newSize = Number(e.target.value)
-          
+
           table.setPageSize(newSize)
           setParams(prev => ({ ...prev, rows: newSize }))
         }}
