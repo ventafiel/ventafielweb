@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { GetInfoKeys, CreateNewKeyCompany } from '@/libs/MiEmpresaApi/UserTerminales'
+import { GetInfoKeys, CreateNewKeyCompany, ActivatePaymentMethod } from '@/libs/MiEmpresaApi/UserTerminales'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { Grid, Button, Tabs, Tab, Box } from '@mui/material'
 import classNames from 'classnames'
@@ -43,7 +43,7 @@ const KeysCompany = ({ params }: { params: any }) => {
           OneSignalAppId: fetchedData.OneSignalAppId || '',
           AppSupplierKey: fetchedData.AppSupplierKey || '',
           CardNetClientKey: fetchedData.CardNetClientKey || '',
-          CardNeSupplierlientKey: fetchedData.CardNeSupplierlientKey || '',
+          CardNetSupplierKey: fetchedData.CardNetSupplierKey || '',
           FidelizacionClientKey: fetchedData.FidelizacionClientKey || '',
           FidelizacionSupplierKey: fetchedData.FidelizacionSupplierKey || '',
           FirebaseServerKey: fetchedData.FirebaseServerKey || '',
@@ -52,14 +52,16 @@ const KeysCompany = ({ params }: { params: any }) => {
           AppClientKey: fetchedData.AppClientKey || '',
           PayPalClientKey: fetchedData.PayPalClientKey || '', 
           PayPalSupplierKey: fetchedData.PayPalSupplierKey || '',
+          StripeClientKey: fetchedData.StripeClientKey || '',
+          MagyPagoSupplierKey: fetchedData.MagyPagoSupplierKey || '',    
+          MagyPagoClientKey: fetchedData.MagyPagoClientKey || '',
           CarnetClientKey: fetchedData.CarnetClientKey || '',
           CarnetSupplierKey: fetchedData.CarnetSupplierKey || '',
-          AzulClientKey: fetchedData.AzulClientKey || '',
-          AzulSupplierKey: fetchedData.AzulSupplierKey || '',
+          AzulMerchantId: fetchedData.AzulMerchantId || '',
+          AzulAuth1: fetchedData.AzulAuth1 || '',
+          AzulAuth2: fetchedData.AzulAuth2 || '',
           StriperClientKey: fetchedData.StriperClientKey || '',
           StriperSupplierKey: fetchedData.StriperSupplierKey || '',
-          MagyPagoClientKey: fetchedData.MagyPagoClientKey || '',
-          MagyPagoSupplierKey: fetchedData.MagyPagoSupplierKey || '',
           PedidosYaClientKey: fetchedData.PedidosYaClientKey || '',
           PedidosYaSupplierKey: fetchedData.PedidosYaSupplierKey || '',
           SpeedyClientKey: fetchedData.SpeedyClientKey || '',
@@ -72,6 +74,7 @@ const KeysCompany = ({ params }: { params: any }) => {
           UPSSupplierKey: fetchedData.UPSSupplierKey || '',
           DHLClientKey: fetchedData.DHLClientKey || '',
           DHLSupplierKey: fetchedData.DHLSupplierKey || '',
+          ActivePaymentMethod:fetchedData.ActivePaymentMethod || '',
           EmpresaId: valor.empresaId
         })
       }
@@ -83,6 +86,23 @@ const KeysCompany = ({ params }: { params: any }) => {
       ...prevState,
       [field]: value
     }))
+  }
+
+  const handleTogglePaymentMethod = async (methodName: string, isActivating: boolean) => {
+    const newMethod = isActivating ? methodName : ''
+
+    try {
+      const response = await ActivatePaymentMethod(valor.empresaId, newMethod)
+
+      setinfoEmpresa(prevState => ({
+        ...prevState,
+        ActivePaymentMethod: newMethod
+      }))
+
+      setAlert({ message: response, severity: 'success' })
+    } catch (error) {
+      setAlert({ message: 'Error al cambiar método de pago', severity: 'error' })
+    }
   }
 
   setTimeout(() => {
@@ -104,7 +124,7 @@ const KeysCompany = ({ params }: { params: any }) => {
       case 0:
         return <EntregaSection infoEmpresa={infoEmpresa} onChange={handleInputChange} />
       case 1:
-        return <PagosSection infoEmpresa={infoEmpresa} onChange={handleInputChange} />
+        return <PagosSection infoEmpresa={infoEmpresa} onChange={handleInputChange} onTogglePayment={handleTogglePaymentMethod} />
       default:
         return <EntregaSection infoEmpresa={infoEmpresa} onChange={handleInputChange} />
     }
