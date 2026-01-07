@@ -1065,9 +1065,9 @@ const SupervisionNegociacionesTable = () => {
           </div>
         </CardContent>
 
-        <div className='overflow-x-auto'>
-          <table className={tableStyles.table}>
-            <thead>
+        <div className='overflow-x-auto' style={{ maxHeight: '600px', overflowY: 'auto', position: 'relative' }}>
+          <table className={tableStyles.table} style={{ position: 'relative' }}>
+            <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--mui-palette-background-paper)', zIndex: 1 }}>
               {table.getHeaderGroups().map(headerGroup => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(header => (
@@ -1112,7 +1112,7 @@ const SupervisionNegociacionesTable = () => {
               <tbody>
                 {table
                   .getRowModel()
-                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .rows
                   .map(row => {
                     return (
                       <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
