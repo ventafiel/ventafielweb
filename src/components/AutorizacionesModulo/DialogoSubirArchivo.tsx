@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
  Dialog,
  DialogTitle,
@@ -11,29 +11,49 @@ import {
  useTheme,
 } from '@mui/material';
 import {
- Close as CloseIcon,
- InsertDriveFile as FileIcon,
+  Close as CloseIcon,
+  Image as ImageIcon,
 } from '@mui/icons-material';
 import CustomTextField from '@/@core/components/mui/TextField';
 
+interface IndicacionEditData {
+  id?: number;
+  titulo?: string;
+  urlArchivo?: string;
+  archivoMedicoId?: number;
+}
+
 interface DialogoSubirArchivoProps {
- open: boolean;
- onClose: () => void;
- onGuardar: (titulo: string, archivo: File | null) => void;
+  open: boolean;
+  onClose: () => void;
+  onGuardar: (titulo: string, archivo: File | null) => void;
+  editData?: IndicacionEditData | null;
+  pacienteId?: number;
 }
 
 const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
- open,
- onClose,
- onGuardar
+  open,
+  onClose,
+  onGuardar,
+  editData
 }) => {
- const theme = useTheme();
- const [titulo, setTitulo] = useState('');
- const [archivo, setArchivo] = useState<File | null>(null);
+  const theme = useTheme();
+  const [titulo, setTitulo] = useState('');
+  const [archivo, setArchivo] = useState<File | null>(null);
+
+  useEffect(() => {
+    if (open && editData) {
+      setTitulo(editData.titulo || '')
+      setArchivo(null)
+    } else if (open && !editData) {
+      setTitulo('')
+      setArchivo(null)
+    }
+  }, [open, editData])
 
  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
    const file = event.target.files?.[0] || null;
-   
+
    setArchivo(file);
  };
 
@@ -58,20 +78,24 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
        sx: { minHeight: '500px', borderRadius: 2 }
      }}
    >
-     <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 2 }}>
-       <Typography variant="h5" sx={{ fontWeight: 500 }}>
-         Subir Archivo
-       </Typography>
-       <IconButton onClick={handleClose} size="small">
-         <CloseIcon />
-       </IconButton>
-     </DialogTitle>
+    <DialogTitle sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', pb: 2, position: 'relative', px: 5 }}>
+      <Typography variant="h5" sx={{ fontWeight: 500 }}>
+        {editData ? 'Editar Indicación' : 'Subir Archivo'}
+      </Typography>
+      <IconButton
+        onClick={handleClose}
+        size="small"
+        sx={{ position: 'absolute', right: 20 }}
+      >
+        <CloseIcon />
+      </IconButton>
+    </DialogTitle>
 
-     <DialogContent sx={{ px: 3, pb: 2 }}>
+     <DialogContent sx={{ px: 10, pb: 2 }}>
        <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
          Nombre del archivo o Título
        </Typography>
-       
+
        <CustomTextField
          fullWidth
          placeholder="Informe Médico Detallado de Consulta General"
@@ -87,8 +111,8 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
            py: 8,
            px: 4,
            textAlign: 'center',
-           backgroundColor: theme.palette.mode === 'dark' 
-             ? theme.palette.grey[700] 
+           backgroundColor: theme.palette.mode === 'dark'
+             ? theme.palette.grey[700]
              : theme.palette.grey[50],
            cursor: 'pointer',
            '&:hover': {
@@ -102,17 +126,17 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
          }}
          onClick={() => document.getElementById('file-input')?.click()}
        >
-         <FileIcon sx={{ 
-           fontSize: 48, 
-           color: theme.palette.text.disabled, 
-           mb: 2 
-         }} />
-         <Typography variant="body1" color="textSecondary" sx={{ mb: 1 }}>
-           Insertar Documento
-         </Typography>
-         <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
-           PDF
-         </Typography>
+        <ImageIcon sx={{
+          fontSize: 48,
+          color: theme.palette.text.disabled,
+          mb: 2
+        }} />
+        <Typography variant="body1" color="textSecondary" sx={{ mb: 1 }}>
+          Insertar Imagen
+        </Typography>
+        <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
+          JPG, PNG, GIF
+        </Typography>
          <Button
            variant="outlined"
            color="primary"
@@ -122,14 +146,14 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
          >
            Buscar Archivo
          </Button>
-         
-         <input
-           id="file-input"
-           type="file"
-           accept=".pdf"
-           style={{ display: 'none' }}
-           onChange={handleFileChange}
-         />
+
+        <input
+          id="file-input"
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={handleFileChange}
+        />
        </Box>
 
        {archivo && (
@@ -139,7 +163,7 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
        )}
      </DialogContent>
 
-     <DialogActions sx={{ px: 3, pb: 3, justifyContent: 'space-between' }}>
+     <DialogActions sx={{ px: 5, pb: 3, justifyContent: 'center', gap: 2 }}>
        <Button
          onClick={handleClose}
          sx={{
@@ -158,17 +182,18 @@ const DialogoSubirArchivo: React.FC<DialogoSubirArchivoProps> = ({
        >
          Cancelar
        </Button>
-       <Button
-         onClick={handleGuardar}
-         variant="contained"
-         color="primary"
-         sx={{
-           textTransform: 'none',
-           px: 3,
-         }}
-       >
-         Guardar
-       </Button>
+      <Button
+        onClick={handleGuardar}
+        variant="contained"
+        color="primary"
+        disabled={!titulo.trim()}
+        sx={{
+          textTransform: 'none',
+          px: 3,
+        }}
+      >
+        Guardar
+      </Button>
      </DialogActions>
    </Dialog>
  );

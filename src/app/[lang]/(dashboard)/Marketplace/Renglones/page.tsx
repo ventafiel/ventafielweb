@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -37,7 +37,10 @@ import OptionMenu from '@/@core/components/option-menu'
 import DialogCrearRenglon from '@/components/Marketplace/DialogCrearRenglon'
 
 // API Imports
-import { GetRenglonesTiendas } from '@/libs/CRMApi/AppsRequests'
+import { GetRenglonesTiendas, DeleteRenglonTienda } from '@/libs/CRMApi/AppsRequests'
+
+// Third-party Imports
+import Swal from 'sweetalert2'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -75,6 +78,14 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
+// Global filter function that searches across all relevant columns
+const globalFuzzyFilter: FilterFn<any> = (row, columnId, value) => {
+  const searchValue = String(value).toLowerCase()
+  const nombreRenglon = String(row.original.nombreRenglon || '').toLowerCase()
+
+  return nombreRenglon.includes(searchValue)
+}
+
 const DebouncedInput = ({
   value: initialValue,
   onChange,
@@ -110,37 +121,33 @@ const RenglonesPage = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [empresaid, setEmpresaid] = useState<number>(0)
   const [openCrearDialog, setOpenCrearDialog] = useState(false)
+  const [renglonEditando, setRenglonEditando] = useState<RenglonType | null>(null)
 
   // Cargar empresaid del localStorage
   useEffect(() => {
     const valuesData = localStorage.getItem('Values')
-    
+
     if (valuesData) {
       const parsedData = JSON.parse(valuesData)
 
-      
+
       setEmpresaid(parsedData.empresaId || 0)
     }
   }, [])
 
-  // Cargar datos de la API
-  useEffect(() => {
-    loadRenglones()
-  }, [empresaid])
-
-  const loadRenglones = async () => {
+  const loadRenglones = useCallback(async () => {
     if (empresaid <= 0) {
 
       setIsLoading(false)
-      
+
       return
     }
 
     setIsLoading(true)
-    
+
     try {
       const result = await GetRenglonesTiendas(empresaid)
-      
+
       setData(result || [])
     } catch (error) {
       console.error('Error al cargar renglones:', error)
@@ -148,9 +155,49 @@ const RenglonesPage = () => {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [empresaid])
 
-  const total = data.length
+  // Cargar datos de la API
+  useEffect(() => {
+    loadRenglones()
+  }, [loadRenglones])
+
+  const handleDeleteRenglon = useCallback(async (renglon: RenglonType) => {
+    const result = await Swal.fire({
+      title: '¿Estás seguro?',
+      text: `¿Deseas eliminar el renglón "${renglon.nombreRenglon}"?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar'
+    })
+
+    if (result.isConfirmed) {
+      try {
+        await DeleteRenglonTienda(renglon.renglonId)
+
+        // Recargar la tabla inmediatamente
+        await loadRenglones()
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Eliminado',
+          text: 'El renglón se eliminó exitosamente',
+          timer: 2000,
+          showConfirmButton: false
+        })
+      } catch (error: any) {
+        console.error('Error al eliminar renglón:', error)
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: error.message || 'Ocurrió un error al eliminar el renglón'
+        })
+      }
+    }
+  }, [loadRenglones])
 
   // Column Definitions
   const columns = useMemo<ColumnDef<RenglonesTypeWithAction, any>[]>(
@@ -158,7 +205,7 @@ const RenglonesPage = () => {
       {
         id: 'action',
         header: 'ACCIÓN',
-        cell: () => (
+        cell: ({ row }) => (
           <OptionMenu
             iconButtonProps={{ size: 'medium' }}
             iconClassName='text-textSecondary'
@@ -167,14 +214,21 @@ const RenglonesPage = () => {
                 text: 'Editar',
                 icon: 'tabler-edit text-[22px]',
                 menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: () => {
+                    setRenglonEditando(row.original)
+                    setOpenCrearDialog(true)
+                  }
                 }
               },
               {
                 text: 'Eliminar',
                 icon: 'tabler-trash text-[22px]',
                 menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary'
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: () => {
+                    handleDeleteRenglon(row.original)
+                  }
                 }
               }
             ]}
@@ -187,7 +241,7 @@ const RenglonesPage = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
+              <Typography className='font-medium' color='text.primary' style={{ textAlign: 'left' }}>
                 {row.original.nombreRenglon}
               </Typography>
             </div>
@@ -195,7 +249,7 @@ const RenglonesPage = () => {
         )
       })
     ],
-    []
+    [handleDeleteRenglon]
   )
 
   const table = useReactTable({
@@ -213,7 +267,7 @@ const RenglonesPage = () => {
       }
     },
     enableRowSelection: true,
-    globalFilterFn: fuzzyFilter,
+    globalFilterFn: globalFuzzyFilter,
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -226,7 +280,7 @@ const RenglonesPage = () => {
 
   return (
     <Card>
-      <CardHeader 
+      <CardHeader
         title='Lista de Renglones'
         action={
           <div className='flex items-center gap-4'>
@@ -236,10 +290,13 @@ const RenglonesPage = () => {
               placeholder='Buscar Categoría'
               size='small'
             />
-            <Button 
-              variant='contained' 
+            <Button
+              variant='contained'
               startIcon={<i className='tabler-plus' />}
-              onClick={() => setOpenCrearDialog(true)}
+              onClick={() => {
+                setRenglonEditando(null)
+                setOpenCrearDialog(true)
+              }}
             >
               Crear Categoría
             </Button>
@@ -289,8 +346,7 @@ const RenglonesPage = () => {
                 <tbody>
                   {table
                     .getRowModel()
-                    .rows.slice(0, table.getState().pagination.pageSize)
-                    .map(row => {
+                    .rows.map(row => {
                       return (
                         <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
                           {row.getVisibleCells().map(cell => (
@@ -302,33 +358,44 @@ const RenglonesPage = () => {
                 </tbody>
               </table>
             </div>
-            <TablePaginationComponentv2
-              table={table}
-              total={total}
-              onChange={(e) => {
-                setPage(Number(e))
-              }}
-              selectedPage={page}
-            />
-            <div className='flex justify-between items-center mt-4'>
-              <Typography variant='body2' color='text.secondary'>
-                Mostrando {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} a{' '}
-                {Math.min(
-                  (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
-                  table.getFilteredRowModel().rows.length
-                )}{' '}
-                de {table.getFilteredRowModel().rows.length} entradas
-              </Typography>
-            </div>
+            {Math.ceil(table.getFilteredRowModel().rows.length / table.getState().pagination.pageSize) > 1 && (
+              <TablePaginationComponentv2
+                table={table}
+                total={table.getFilteredRowModel().rows.length}
+                onChange={(e) => {
+                  setPage(Number(e) - 1)
+                }}
+                selectedPage={page + 1}
+              />
+            )}
           </>
         )}
       </CardContent>
+      {/* {!isLoading && data.length > 0 && (
+        <div className='flex justify-between items-center mt-4 px-6 pb-4'>
+          <Typography variant='body2' color='text.secondary'>
+            Mostrando {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} a{' '}
+            {Math.min(
+              (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
+              table.getFilteredRowModel().rows.length
+            )}{' '}
+            de {table.getFilteredRowModel().rows.length} entidades
+          </Typography>
+        </div>
+      )} */}
 
       <DialogCrearRenglon
         open={openCrearDialog}
-        onClose={() => setOpenCrearDialog(false)}
+        onClose={() => {
+          setOpenCrearDialog(false)
+          setRenglonEditando(null)
+        }}
         empresaid={empresaid}
-        onSuccess={() => loadRenglones()}
+        renglonEditando={renglonEditando}
+        onSuccess={() => {
+          loadRenglones()
+          setRenglonEditando(null)
+        }}
       />
     </Card>
   )
