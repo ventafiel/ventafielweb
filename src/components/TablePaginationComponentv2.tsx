@@ -25,7 +25,7 @@ const TablePaginationComponentv2 = ({ table, total, onChange, selectedPage }: { 
                 count={Math.ceil(total / table.getState().pagination.pageSize)}
                 page={selectedPage}
                 onChange={(_, page) => {
-                    table.setPageIndex(page - 1)
+                    table.setPageIndex(selectedPage)
                     onChange(page)
                 }}
                 showFirstButton

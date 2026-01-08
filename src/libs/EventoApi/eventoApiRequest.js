@@ -28,6 +28,7 @@ export const GetEventos = async params => {
 
 export const CreateEvento = async (params) => {
     try{
+
         const token = localStorage.getItem('Token');
 
         const response = await fetch(`${evento}/Eventos/EventoCreate`,{
@@ -38,18 +39,10 @@ export const CreateEvento = async (params) => {
           },
             body: JSON.stringify(params)
         })
-
-        if (!response.ok) {
-            const errorText = await response.text();
-
-            throw new Error(`Error ${response.status}: ${errorText}`);
-        }
         
-        const result = await response.json();
-        
-        return result;
+        return response.json()
     }catch(error){
-        throw error;
+        throw new error(error)
     }
 }
 

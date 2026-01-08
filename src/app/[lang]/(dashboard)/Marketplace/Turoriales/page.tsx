@@ -61,7 +61,3 @@ const TutorialPage = () => {
 }
 
 export default TutorialPage
-
-
-
-

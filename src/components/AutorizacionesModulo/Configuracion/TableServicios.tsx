@@ -10,8 +10,7 @@ import {
   Grid,
   TablePagination,
   Checkbox,
-  Button,
-  Avatar
+  Button
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
@@ -35,7 +34,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@/@core/components/option-menu'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-import { getServiciosByEmpresaId, deleteServicio, getCategoriasServicios } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { getServiciosByEmpresaId } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -54,7 +53,6 @@ export type ServicioType = {
   categoriaId?: number
   categoriaNombre?: string
   activo?: boolean
-  foto?: string
 }
 
 type ServicioColumnType = ServicioType
@@ -68,31 +66,14 @@ const TableServicios = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowsPerPage, setRowsPerPage] = useState(7)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [editData, setEditData] = useState<any>(null)
-  const [categorias, setCategorias] = useState<any[]>([])
 
   // Estados para filtros
   const [searchTerm, setSearchTerm] = useState('')
 
-  // Cargar categorías primero
-  useEffect(() => {
-    loadCategorias()
-  }, [])
-
   // Cargar datos de servicios
   useEffect(() => {
     loadServicios()
-  }, [categorias])
-
-  const loadCategorias = async () => {
-    try {
-      const response = await getCategoriasServicios()
-
-      setCategorias(response || [])
-    } catch (error) {
-      // Error al cargar categorías
-    }
-  }
+  }, [])
 
   const loadServicios = async () => {
     setLoading(true)
@@ -103,6 +84,7 @@ const TableServicios = () => {
       const empresaId = values ? JSON.parse(values).empresaId : 0
 
       if (!empresaId) {
+        console.error('No se encontró empresaId')
         setData([])
 
         return
@@ -111,77 +93,13 @@ const TableServicios = () => {
       // Llamada al API para obtener servicios
       const response = await getServiciosByEmpresaId(empresaId)
 
-      // Mapear los datos del API al formato esperado por la tabla
-      const mappedData = (response || []).map((servicio: any) => {
-        const categoria = categorias.find(cat => cat.id === servicio.categoriaServicioId)
-
-        return {
-          id: servicio.servicioAutorizacionesID,
-          nombre: servicio.nombreServicio || '',
-          tiempo: servicio.tiempoDisponible ? `${servicio.tiempoDisponible} Hora${servicio.tiempoDisponible > 1 ? 's' : ''}` : 'N/A',
-          precio: servicio.precio || 0,
-          descripcion: servicio.descripcionServicio || '',
-          categoriaId: servicio.categoriaServicioId,
-          categoriaNombre: categoria?.nombre || 'Sin categoría',
-          activo: servicio.estatus === 'ACT' || servicio.estatus === true,
-          foto: servicio.imagesUrl || '',
-          servicioAutorizacionesID: servicio.servicioAutorizacionesID,
-          nombreServicio: servicio.nombreServicio,
-          descripcionServicio: servicio.descripcionServicio,
-          categoriaServicioId: servicio.categoriaServicioId,
-          tiempoDisponible: servicio.tiempoDisponible,
-          imagesUrl: servicio.imagesUrl,
-          estatus: servicio.estatus
-        }
-      })
-
-      setData(mappedData)
+      setData(response || [])
     } catch (error) {
+      console.error('Error loading servicios:', error)
       setData([])
     } finally {
       setLoading(false)
     }
-  }
-
-  const handleEdit = (servicio: any) => {
-    setEditData({
-      servicioAutorizacionesID: servicio.servicioAutorizacionesID,
-      nombreServicio: servicio.nombreServicio,
-      descripcionServicio: servicio.descripcionServicio,
-      categoriaServicioId: servicio.categoriaServicioId,
-      tiempoDisponible: servicio.tiempoDisponible,
-      precio: servicio.precio,
-      imagesUrl: servicio.imagesUrl,
-      estatus: servicio.estatus
-    })
-    setDialogOpen(true)
-  }
-
-  const handleDelete = async (servicio: any) => {
-    if (!servicio.servicioAutorizacionesID) return
-
-    if (window.confirm(`¿Está seguro de que desea eliminar el servicio "${servicio.nombreServicio || servicio.nombre}"?`)) {
-      setLoading(true)
-
-      try {
-        const result = await deleteServicio(servicio.servicioAutorizacionesID)
-
-        if (result) {
-          loadServicios()
-        } else {
-          alert('Error al eliminar el servicio')
-        }
-      } catch (error) {
-        alert('Error al eliminar el servicio')
-      } finally {
-        setLoading(false)
-      }
-    }
-  }
-
-  const handleCloseDialog = () => {
-    setDialogOpen(false)
-    setEditData(null)
   }
 
   const columns = useMemo<ColumnDef<ServicioColumnType, any>[]>(
@@ -220,10 +138,8 @@ const TableServicios = () => {
                 icon: 'tabler-edit text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: (e: React.MouseEvent) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleEdit(row.original)
+                  onClick: () => {
+                    console.log('Editar servicio:', row.original)
                   }
                 }
               },
@@ -232,10 +148,8 @@ const TableServicios = () => {
                 icon: 'tabler-trash text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-error',
-                  onClick: (e: React.MouseEvent) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleDelete(row.original)
+                  onClick: () => {
+                    console.log('Eliminar servicio:', row.original)
                   }
                 }
               }
@@ -247,25 +161,24 @@ const TableServicios = () => {
         header: 'Nombre',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <Avatar
-              src={row.original.foto}
-              alt={row.original.nombre}
-              sx={{ width: 40, height: 40 }}
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 4,
+                backgroundColor: row.original.activo ? '#4CAF50' : '#ccc',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white'
+              }}
             >
-              {row.original.nombre?.charAt(0)}
-            </Avatar>
+              <i className="tabler-briefcase" />
+            </div>
             <Typography className='font-medium' color='text.primary'>
               {row.original.nombre || 'N/A'}
             </Typography>
           </div>
-        )
-      }),
-      columnHelper.accessor('categoriaNombre', {
-        header: 'Categoría',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.categoriaNombre || 'Sin categoría'}
-          </Typography>
         )
       }),
       columnHelper.accessor('tiempo', {
@@ -505,12 +418,11 @@ const TableServicios = () => {
 
       <DialogCrearServicio
         open={dialogOpen}
-        onClose={handleCloseDialog}
+        onClose={() => setDialogOpen(false)}
         onSuccess={() => {
           loadServicios()
-          handleCloseDialog()
+          setDialogOpen(false)
         }}
-        editData={editData}
       />
     </div>
   )

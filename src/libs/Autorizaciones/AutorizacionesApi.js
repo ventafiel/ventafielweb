@@ -8,7 +8,7 @@ export const GetPacientesAutorizaciones = async (empresaId) => {
         headers: {
           'Content-Type': 'application/json'
         }
-      }
+      } 
     )
 
     if (!response.ok) {
@@ -61,163 +61,10 @@ export const GetSolicitudesCompletadasByPacienteId = async (pacienteId) => {
   }
 }
 
-// Archivos Médicos (Indicaciones y Resultados)
-export const GetArchivosMedicosByPacienteId = async (pacienteId) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Pacientes/${pacienteId}/ArchivosMedicos`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
-    if (!response.ok) {
-      throw new Error('Error al obtener archivos médicos')
-    }
-
-    return await response.json()
-  } catch (error) {
-    throw new Error(error.message || 'Error al obtener archivos médicos')
-  }
-}
-
-// Resumen de Solicitudes Médicas
-export const GetResumenSolicitudesMedicas = async (pacienteId) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Pacientes/${pacienteId}/SolicitudesMedicas/Resumen`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
-    if (!response.ok) {
-      throw new Error('Error al obtener resumen de solicitudes médicas')
-    }
-
-    return await response.json()
-  } catch (error) {
-    throw new Error(error.message || 'Error al obtener resumen de solicitudes médicas')
-  }
-}
-
-// Aprobar todas las solicitudes médicas
-export const AprobarTodasSolicitudesMedicas = async (pacienteId) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Pacientes/${pacienteId}/SolicitudesMedicas/AprobarTodas`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
-    if (!response.ok) {
-      return false
-    }
-
-    return true
-  } catch (error) {
-    return false
-  }
-}
-
-// Rechazar todas las solicitudes médicas
-export const RechazarTodasSolicitudesMedicas = async (pacienteId) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Pacientes/${pacienteId}/SolicitudesMedicas/RechazarTodas`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-
-    if (!response.ok) {
-      return false
-    }
-
-    return true
-  } catch (error) {
-    return false
-  }
-}
-
-export const createArchivoMedico = async (archivoData) => {
-  try {
-    const requestData = {
-      pacienteId: archivoData.pacienteId,
-      titulo: archivoData.titulo,
-      urlArchivo: archivoData.urlArchivo || '',
-      tipo: archivoData.tipo || 1
-    }
-
-    const response = await fetch(`${EmpresaApI}/Empresas/ArchivosMedicos`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestData)
-    })
-
-    if (!response.ok) {
-      return false
-    }
-
-    return true
-  } catch (error) {
-    return false
-  }
-}
-
-export const updateArchivoMedico = async (id, archivoData) => {
-  try {
-    const requestData = {
-      pacienteId: archivoData.pacienteId,
-      titulo: archivoData.titulo,
-      urlArchivo: archivoData.urlArchivo || '',
-      tipo: archivoData.tipo || 1
-    }
-
-    const response = await fetch(`${EmpresaApI}/Empresas/ArchivosMedicos/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestData)
-    })
-
-    if (!response.ok) {
-      return false
-    }
-
-    return true
-  } catch (error) {
-    return false
-  }
-}
-
-export const deleteArchivoMedico = async (id) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/ArchivosMedicos/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      }
-    })
-
-    if (!response.ok) {
-      return false
-    }
-
-    return true
-  } catch (error) {
-    return false
-  }
-}
-
 // Servicios - Configuración
 export const getServiciosByEmpresaId = async (empresaId) => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Empresas/${empresaId}/Servicios`, {
+    const response = await fetch(`/Empresas/${empresaId}/Servicios`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -232,13 +79,14 @@ export const getServiciosByEmpresaId = async (empresaId) => {
 
     return data;
   } catch (error) {
+    console.error('Error al obtener los servicios:', error);
     throw error;
   }
 };
 
 export const getCategoriasServicios = async () => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasServicios`, {
+    const response = await fetch('/CategoriasServicios', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -251,17 +99,9 @@ export const getCategoriasServicios = async () => {
 
     const data = await response.json();
 
-    // Mapear los datos del API al formato esperado por los componentes
-    return data.map(item => ({
-      id: item.categoriaServicioId,
-      nombre: item.nombreCategoria,
-      descripcion: item.descripcionCategoria,
-      estatus: item.estatus,
-      categoriaServicioId: item.categoriaServicioId,
-      nombreCategoria: item.nombreCategoria,
-      descripcionCategoria: item.descripcionCategoria
-    }));
+    return data;
   } catch (error) {
+    console.error('Error al obtener las categorías de servicios:', error);
     throw error;
   }
 };
@@ -269,7 +109,7 @@ export const getCategoriasServicios = async () => {
 // Doctores - Configuración
 export const getDoctoresByEmpresaId = async (empresaId) => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Empresas/${empresaId}/Doctores`, {
+    const response = await fetch(`/Empresas/${empresaId}/Doctores`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -284,13 +124,14 @@ export const getDoctoresByEmpresaId = async (empresaId) => {
 
     return data;
   } catch (error) {
+    console.error('Error al obtener los doctores:', error);
     throw error;
   }
 };
 
 export const getCategoriasDoctores = async () => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasDoctores`, {
+    const response = await fetch('/CategoriasDoctores', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -303,207 +144,21 @@ export const getCategoriasDoctores = async () => {
 
     const data = await response.json();
 
-    // Mapear los datos del API al formato esperado por los componentes
-    return data.map(item => ({
-      id: item.categoriaDoctorID,
-      nombre: item.nombreCategoria,
-      descripcion: item.descripcionCategoria,
-      estatus: item.estatus,
-      categoriaDoctorID: item.categoriaDoctorID,
-      nombreCategoria: item.nombreCategoria,
-      descripcionCategoria: item.descripcionCategoria
-    }));
+    return data;
   } catch (error) {
+    console.error('Error al obtener las categorías de doctores:', error);
     throw error;
   }
 };
 
 export const createServicio = async (servicioData) => {
   try {
-    const requestData = {
-      empresaId: servicioData.empresaId,
-      nombreServicio: servicioData.nombreServicio,
-      descripcionServicio: servicioData.descripcionServicio || '',
-      categoriaServicioId: servicioData.categoriaServicioId,
-      tiempoDisponible: servicioData.tiempoDisponible || 0,
-      precio: servicioData.precio || 0,
-      imagesUrl: servicioData.imagesUrl || '',
-      estatus: servicioData.estatus || 'INA'
-    };
-
-    const response = await fetch(`${EmpresaApI}/Empresas/Servicios`, {
+    const response = await fetch('/Servicios', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(requestData)
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
-  }
-};
-
-export const updateServicio = async (id, servicioData) => {
-  try {
-    const requestData = {
-      empresaId: servicioData.empresaId,
-      nombreServicio: servicioData.nombreServicio,
-      descripcionServicio: servicioData.descripcionServicio || '',
-      categoriaServicioId: servicioData.categoriaServicioId,
-      tiempoDisponible: servicioData.tiempoDisponible || 0,
-      precio: servicioData.precio || 0,
-      imagesUrl: servicioData.imagesUrl || '',
-      estatus: servicioData.estatus || 'INA'
-    };
-
-    const response = await fetch(`${EmpresaApI}/Empresas/Servicios/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestData)
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
-  }
-};
-
-export const deleteServicio = async (id) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Servicios/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      }
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
-  }
-};
-
-export const createCategoriaServicio = async (categoriaData) => {
-  try {
-    // Mapear los datos del componente al formato esperado por el API
-    // El API solo acepta 'ACT' o 'INA'
-    const activoValue = categoriaData.activo === 'ACT' || categoriaData.activo === 'INA'
-      ? categoriaData.activo
-      : (categoriaData.activo === true || categoriaData.activo === 'true' || categoriaData.activoString === 'ACT' ? 'ACT' : 'INA')
-
-    const requestData = {
-      nombreCategoria: categoriaData.nombre || categoriaData.nombreCategoria,
-      descripcionCategoria: categoriaData.descripcion || categoriaData.descripcionCategoria,
-      estatus: activoValue
-    };
-
-
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasServicios`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestData)
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
-  }
-};
-
-export const updateCategoriaServicio = async (id, categoriaData) => {
-  try {
-    // Mapear los datos del componente al formato esperado por el API
-    // El API solo acepta 'ACT' o 'INA'
-    const activoValue = categoriaData.activo === 'ACT' || categoriaData.activo === 'INA'
-      ? categoriaData.activo
-      : (categoriaData.activo === true || categoriaData.activo === 'true' || categoriaData.activoString === 'ACT' ? 'ACT' : 'INA')
-
-    const requestData = {
-      nombreCategoria: categoriaData.nombre || categoriaData.nombreCategoria,
-      descripcionCategoria: categoriaData.descripcion || categoriaData.descripcionCategoria,
-      estatus: activoValue
-    };
-
-
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasServicios/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestData)
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
-  }
-};
-
-export const deleteCategoriaServicio = async (id) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasServicios/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      }
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
-  }
-};
-
-export const createDoctor = async (doctorData) => {
-  try {
-    const requestData = {
-      empresaId: doctorData.empresaId,
-      nombreDoctor: doctorData.nombreDoctor,
-      especialidad: doctorData.especialidad || '',
-      categoriaDoctorId: doctorData.categoriaDoctorId,
-      estado: doctorData.estado || 'INA',
-      email: doctorData.email || '',
-      telefono: doctorData.telefono || '',
-      imagesUrl: doctorData.imagesUrl || '',
-      cedula: doctorData.cedula || ''
-    };
-
-    const response = await fetch(`${EmpresaApI}/Empresas/Doctores`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestData)
+      body: JSON.stringify(servicioData)
     });
 
     if (!response.ok) {
@@ -514,142 +169,76 @@ export const createDoctor = async (doctorData) => {
 
     return data;
   } catch (error) {
+    console.error('Error al crear el servicio:', error);
     throw error;
   }
 };
 
-export const updateDoctor = async (id, doctorData) => {
+export const createCategoriaServicio = async (categoriaData) => {
   try {
-    const requestData = {
-      empresaId: doctorData.empresaId,
-      nombreDoctor: doctorData.nombreDoctor,
-      especialidad: doctorData.especialidad || '',
-      categoriaDoctorId: doctorData.categoriaDoctorId,
-      estado: doctorData.estado || 'INA',
-      email: doctorData.email || '',
-      telefono: doctorData.telefono || '',
-      imagesUrl: doctorData.imagesUrl || '',
-      cedula: doctorData.cedula || ''
-    };
-
-    const response = await fetch(`${EmpresaApI}/Empresas/Doctores/${id}`, {
-      method: 'PUT',
+    const response = await fetch('/CategoriasServicios', {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(requestData)
+      body: JSON.stringify(categoriaData)
     });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    return true;
+    const data = await response.json();
+
+    return data;
   } catch (error) {
+    console.error('Error al crear la categoría:', error);
     throw error;
   }
 };
 
-export const deleteDoctor = async (id) => {
+export const createDoctor = async (doctorData) => {
   try {
-    const response = await fetch(`${EmpresaApI}/Empresas/Doctores/${id}`, {
-      method: 'DELETE',
+    const response = await fetch('/Doctores', {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-      }
+      },
+      body: JSON.stringify(doctorData)
     });
 
     if (!response.ok) {
-      return false;
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    return true;
+    const data = await response.json();
+
+    return data;
   } catch (error) {
-    return false;
+    console.error('Error al crear el doctor:', error);
+    throw error;
   }
 };
 
 export const createCategoriaDoctor = async (categoriaData) => {
   try {
-    // Mapear los datos del componente al formato esperado por el API
-    // El API solo acepta 'ACT' o 'INA'
-    const activoValue = categoriaData.activo === 'ACT' || categoriaData.activo === 'INA'
-      ? categoriaData.activo
-      : (categoriaData.activo === true || categoriaData.activo === 'true' || categoriaData.activoString === 'ACT' ? 'ACT' : 'INA')
-
-    const requestData = {
-      nombreCategoria: categoriaData.nombre || categoriaData.nombreCategoria,
-      descripcionCategoria: categoriaData.descripcion || categoriaData.descripcionCategoria,
-      estatus: activoValue
-    };
-
-
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasDoctores`, {
+    const response = await fetch('/CategoriasDoctores', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(requestData)
+      body: JSON.stringify(categoriaData)
     });
 
     if (!response.ok) {
-      return false;
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    return true;
+    const data = await response.json();
+    
+    return data;
   } catch (error) {
-    return false;
-  }
-};
-
-export const updateCategoriaDoctor = async (id, categoriaData) => {
-  try {
-    // Mapear los datos del componente al formato esperado por el API
-    // El API solo acepta 'ACT' o 'INA'
-    const activoValue = categoriaData.activo === 'ACT' || categoriaData.activo === 'INA'
-      ? categoriaData.activo
-      : (categoriaData.activo === true || categoriaData.activo === 'true' || categoriaData.activoString === 'ACT' ? 'ACT' : 'INA')
-
-    const requestData = {
-      nombreCategoria: categoriaData.nombre || categoriaData.nombreCategoria,
-      descripcionCategoria: categoriaData.descripcion || categoriaData.descripcionCategoria,
-      estatus: activoValue
-    };
-
-
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasDoctores/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestData)
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
-  }
-};
-
-export const deleteCategoriaDoctor = async (id) => {
-  try {
-    const response = await fetch(`${EmpresaApI}/Empresas/CategoriasDoctores/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      }
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    return false;
+    console.error('Error al crear la categoría de doctor:', error);
+    throw error;
   }
 };

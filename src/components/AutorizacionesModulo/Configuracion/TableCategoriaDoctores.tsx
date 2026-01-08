@@ -34,7 +34,7 @@ import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@/@core/components/option-menu'
-import { getCategoriasDoctores, deleteCategoriaDoctor } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { getCategoriasDoctores } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -49,7 +49,7 @@ export type CategoriaDoctorType = {
   nombre?: string
   descripcion?: string
   color?: string
-  estatus?: string
+  activo?: boolean
   cantidadDoctores?: number
 }
 
@@ -64,7 +64,6 @@ const TableCategoriaDoctores = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowsPerPage, setRowsPerPage] = useState(7)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [editData, setEditData] = useState<CategoriaDoctorType | null>(null)
 
   // Estados para filtros
   const [searchTerm, setSearchTerm] = useState('')
@@ -83,42 +82,11 @@ const TableCategoriaDoctores = () => {
 
       setData(response || [])
     } catch (error) {
+      console.error('Error loading categorías de doctores:', error)
       setData([])
     } finally {
       setLoading(false)
     }
-  }
-
-  const handleEdit = (categoria: CategoriaDoctorType) => {
-    setEditData(categoria)
-    setDialogOpen(true)
-  }
-
-  const handleDelete = async (categoria: CategoriaDoctorType) => {
-    if (!categoria.id) return
-
-    if (window.confirm(`¿Está seguro de que desea eliminar la categoría "${categoria.nombre}"?`)) {
-      setLoading(true)
-
-      try {
-        const result = await deleteCategoriaDoctor(categoria.id)
-
-        if (result) {
-          loadCategoriasDoctores()
-        } else {
-          alert('Error al eliminar la categoría')
-        }
-      } catch (error) {
-        alert('Error al eliminar la categoría')
-      } finally {
-        setLoading(false)
-      }
-    }
-  }
-
-  const handleCloseDialog = () => {
-    setDialogOpen(false)
-    setEditData(null)
   }
 
   const columns = useMemo<ColumnDef<CategoriaDoctorColumnType, any>[]>(
@@ -157,10 +125,8 @@ const TableCategoriaDoctores = () => {
                 icon: 'tabler-edit text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: (e: React.MouseEvent) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleEdit(row.original)
+                  onClick: () => {
+                    console.log('Editar categoría:', row.original)
                   }
                 }
               },
@@ -169,10 +135,8 @@ const TableCategoriaDoctores = () => {
                 icon: 'tabler-trash text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-error',
-                  onClick: (e: React.MouseEvent) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleDelete(row.original)
+                  onClick: () => {
+                    console.log('Eliminar categoría:', row.original)
                   }
                 }
               }
@@ -227,18 +191,13 @@ const TableCategoriaDoctores = () => {
           />
         )
       }),
-      columnHelper.accessor('estatus', {
+      columnHelper.accessor('activo', {
         header: 'ESTADO',
         cell: ({ row }) => (
           <Chip
-            label={row.original.estatus == "ACT" ? 'Activo' : 'Inactivo'}
+            label={row.original.activo ? 'Activo' : 'Inactivo'}
             size="small"
-            color={row.original.estatus == "ACT" ? 'success' : 'error'}
-            sx={{
-              backgroundColor: row.original.estatus == "ACT" ? '#ddf6e8' : '#ffebee',
-              color: row.original.estatus == "ACT" ? '#28c76f' : '#f44336',
-              fontWeight: 'medium'
-            }}
+            color={row.original.activo ? 'success' : 'default'}
           />
         )
       })
@@ -339,10 +298,7 @@ const TableCategoriaDoctores = () => {
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              onClick={() => {
-                setEditData(null)
-                setDialogOpen(true)
-              }}
+              onClick={() => setDialogOpen(true)}
             >
               Crear Categoría
             </Button>
@@ -434,12 +390,11 @@ const TableCategoriaDoctores = () => {
 
       <DialogCrearCategoriaDoctor
         open={dialogOpen}
-        onClose={handleCloseDialog}
+        onClose={() => setDialogOpen(false)}
         onSuccess={() => {
           loadCategoriasDoctores()
-          handleCloseDialog()
+          setDialogOpen(false)
         }}
-        editData={editData}
       />
     </div>
   )

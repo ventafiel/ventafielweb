@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import {
   Dialog,
   DialogTitle,
@@ -12,47 +12,34 @@ import {
   MenuItem
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { createCategoriaServicio, updateCategoriaServicio } from '@/libs/Autorizaciones/AutorizacionesApi'
-import type { CategoriaType } from './TableCategorias'
+import { createCategoriaServicio } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 type DialogCrearCategoriaProps = {
   open: boolean
   onClose: () => void
   onSuccess: () => void
-  editData?: CategoriaType | null
 }
 
-const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrearCategoriaProps) => {
-  const [loading, setLoading] = useState(false)
+const coloresDisponibles = [
+  { value: '#4CAF50', label: 'Verde' },
+  { value: '#2196F3', label: 'Azul' },
+  { value: '#FF9800', label: 'Naranja' },
+  { value: '#9C27B0', label: 'Morado' },
+  { value: '#F44336', label: 'Rojo' },
+  { value: '#00BCD4', label: 'Cyan' },
+  { value: '#FFC107', label: 'Amarillo' },
+  { value: '#607D8B', label: 'Gris' }
+]
 
+const DialogCrearCategoria = ({ open, onClose, onSuccess }: DialogCrearCategoriaProps) => {
+  const [loading, setLoading] = useState(false)
+  
   const [formData, setFormData] = useState({
     nombre: '',
     descripcion: '',
-    activo: 'ACT' // Usar 'ACT' o 'INA' directamente
+    color: '#4CAF50',
+    activo: true
   })
-
-  // Cargar datos cuando se abre el diálogo en modo edición
-  useEffect(() => {
-    if (open && editData) {
-      // Obtener el valor de activoString o convertir desde activo
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const editDataAny = editData as any
-      const activoValue = editDataAny.activoString || (editData.estatus === "ACT" ? 'ACT' : 'INA')
-
-      setFormData({
-        nombre: editData.nombre || '',
-        descripcion: editData.descripcion || '',
-        activo: activoValue
-      })
-    } else if (open && !editData) {
-      // Limpiar formulario cuando se abre para crear
-      setFormData({
-        nombre: '',
-        descripcion: '',
-        activo: 'ACT'
-      })
-    }
-  }, [open, editData])
 
   const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -65,35 +52,21 @@ const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrea
     setLoading(true)
 
     try {
-      let result
-
-      if (editData && editData.id) {
-        // Modo edición
-        result = await updateCategoriaServicio(editData.id, formData)
-
-        if (!result) {
-          throw new Error('Error al actualizar la categoría')
-        }
-      } else {
-        // Modo creación
-        result = await createCategoriaServicio(formData)
-
-        if (!result) {
-          throw new Error('Error al crear la categoría')
-        }
-      }
+      await createCategoriaServicio(formData)
 
       // Limpiar formulario
       setFormData({
         nombre: '',
         descripcion: '',
-        activo: 'ACT'
+        color: '#4CAF50',
+        activo: true
       })
 
       onSuccess()
       onClose()
     } catch (error) {
-      alert(editData ? 'Error al actualizar la categoría' : 'Error al crear la categoría')
+      console.error('Error al crear categoría:', error)
+      alert('Error al crear la categoría')
     } finally {
       setLoading(false)
     }
@@ -101,7 +74,7 @@ const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrea
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
-      <DialogTitle>{editData ? 'Editar Categoría de Servicio' : 'Crear Nueva Categoría de Servicio'}</DialogTitle>
+      <DialogTitle>Crear Nueva Categoría de Servicio</DialogTitle>
       <DialogContent>
         <Grid container spacing={4} sx={{ mt: 1 }}>
           <Grid item xs={12}>
@@ -125,7 +98,33 @@ const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrea
             />
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid item xs={12} sm={6}>
+            <CustomTextField
+              fullWidth
+              select
+              label='Color'
+              value={formData.color}
+              onChange={handleChange('color')}
+            >
+              {coloresDisponibles.map((color) => (
+                <MenuItem key={color.value} value={color.value}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div
+                      style={{
+                        width: 20,
+                        height: 20,
+                        backgroundColor: color.value,
+                        borderRadius: 4
+                      }}
+                    />
+                    {color.label}
+                  </div>
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
             <CustomTextField
               fullWidth
               select
@@ -133,8 +132,8 @@ const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrea
               value={formData.activo}
               onChange={handleChange('activo')}
             >
-              <MenuItem value="ACT">Activo</MenuItem>
-              <MenuItem value="INA">Inactivo</MenuItem>
+              <MenuItem value={true as any}>Activo</MenuItem>
+              <MenuItem value={false as any}>Inactivo</MenuItem>
             </CustomTextField>
           </Grid>
         </Grid>
@@ -148,7 +147,7 @@ const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrea
           variant='contained'
           disabled={loading || !formData.nombre}
         >
-          {loading ? <CircularProgress size={20} /> : editData ? 'Actualizar Categoría' : 'Crear Categoría'}
+          {loading ? <CircularProgress size={20} /> : 'Crear Categoría'}
         </Button>
       </DialogActions>
     </Dialog>
