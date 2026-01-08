@@ -91,6 +91,24 @@ export const CreateNewKeyCompany = async params => {
 }
 
 
+export const ActivatePaymentMethod = async (empresaId, paymentMethod) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/ActivatePaymentMethod`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ empresaId, paymentMethod })
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
+
 export const GetPreguntas = async params => {
     try{
         const response = await fetch(`${EmpresaApI}/Empresas/PreguntasRespuestas?empresaId=${params}`, {
