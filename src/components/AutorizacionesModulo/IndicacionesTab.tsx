@@ -22,15 +22,12 @@ import { rankItem } from '@tanstack/match-sorter-utils';
 import OptionMenu from '@/@core/components/option-menu';
 import Buttonexport from '../utils/Buttonexport';
 import DialogoSubirArchivo from './DialogoSubirArchivo';
-import { createArchivoMedico, updateArchivoMedico, deleteArchivoMedico } from '@/libs/Autorizaciones/AutorizacionesApi';
 
 interface IndicacionesType {
   id: number;
   titulo: string;
+  tipo: string;
   fecha: string;
-  urlArchivo?: string;
-  archivoMedicoId?: number;
-  pacienteId?: number;
 }
 
 
@@ -52,7 +49,6 @@ export type IndicacionesColumnType = IndicacionesType;
 
 interface IndicacionesTabProps {
   indicacionesData: IndicacionesType[];
-  pacienteId?: number;
   mesFilter: string;
   setMesFilter: (v: string) => void;
   anoFilter: string;
@@ -63,29 +59,26 @@ interface IndicacionesTabProps {
   setTipoFilter: (v: string) => void;
   rowsPerPage: number;
   setRowsPerPage: (v: number) => void;
-  onRefresh: () => void;
 }
 
 const columnHelper = createColumnHelper<IndicacionesColumnType>();
 
 const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
   indicacionesData,
-  pacienteId,
   mesFilter,
   setMesFilter,
   anoFilter,
   setAnoFilter,
   estadoFilter,
   setEstadoFilter,
+  tipoFilter,
+  setTipoFilter,
   rowsPerPage,
-  setRowsPerPage,
-  onRefresh
+  setRowsPerPage
 }) => {
   const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
   const [openSubirArchivo, setOpenSubirArchivo] = useState(false);
-  const [editData, setEditData] = useState<IndicacionesType | null>(null);
-  const [loading, setLoading] = useState(false);
 
 
   const months = [
@@ -116,45 +109,18 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
             iconClassName='text-[22px] text-textSecondary'
             options={[
               {
-                text: 'Editar',
-                icon: 'tabler-edit text-[22px]',
+                text: '',
+                icon: '',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
                 menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: (e: React.MouseEvent) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setEditData(row.original)
-                    setOpenSubirArchivo(true)
-                  }
-                }
-              },
-              {
-                text: 'Eliminar',
-                icon: 'tabler-trash text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-error',
-                  onClick: async (e: React.MouseEvent) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-
-                    if (window.confirm(`¿Está seguro de que desea eliminar la indicación "${row.original.titulo}"?`)) {
-                      setLoading(true)
-
-                      try {
-                        const id = row.original.archivoMedicoId || row.original.id
-                        const result = await deleteArchivoMedico(id)
-
-                        if (result) {
-                          onRefresh()
-                        } else {
-                          alert('Error al eliminar la indicación')
-                        }
-                      } catch (error) {
-                        alert('Error al eliminar la indicación')
-                      } finally {
-                        setLoading(false)
-                      }
-                    }
+                  disabled: false,
+                  onClick: () => {
+                    {row}
+                    
+                    // Aquí puedes agregar la lógica de descarga
+                    // Por ejemplo: descargarArchivo(row.original)
                   }
                 }
               }
@@ -172,6 +138,10 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
             {row.original.titulo}
           </Box>
         )
+      }),
+      columnHelper.accessor('tipo', {
+        header: 'TIPO',
+        cell: ({ cell }) => cell.getValue()
       }),
       columnHelper.accessor('fecha', {
         header: 'FECHA',
@@ -245,91 +215,36 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
             <MenuItem value="completada">Completada</MenuItem>
           </Select>
         </FormControl>
+        <FormControl size="small" sx={{ minWidth: 120 }}>
+          <InputLabel>Tipo</InputLabel>
+          <Select value={tipoFilter} label="Tipo" onChange={e => setTipoFilter(e.target.value)}>
+            <MenuItem value="">Tipo</MenuItem>
+            <MenuItem value="medicamento">Medicamento</MenuItem>
+            <MenuItem value="dieta">Dieta</MenuItem>
+          </Select>
+        </FormControl>
         <Box sx={{ minWidth: 200, ml: 2 }}>
-          <TextField 
-            size="small" 
-            placeholder="Buscar" 
-            fullWidth 
-            value={globalFilter}
-            onChange={(e) => setGlobalFilter(e.target.value)}
-          />
+          <TextField size="small" placeholder="Buscar" fullWidth />
         </Box>
         <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
           <Buttonexport data={indicacionesData}/>
            <DialogoSubirArchivo
           open={openSubirArchivo}
-          onClose={() => {
-            setOpenSubirArchivo(false)
-            setEditData(null)
-          }}
-          editData={editData}
-          pacienteId={pacienteId}
-          onGuardar={async (titulo, archivo) => {
-            if (!pacienteId) return
+          onClose={() => setOpenSubirArchivo(false)}
+          
+          //eslint-disaBless-next-line es para poder compilar sin errores hasta que se agregue la logica de subir archivo 
 
-            setLoading(true)
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          onGuardar={(titulo, archivo) => {
+            //console.log('Título:', titulo);
+            //console.log('Archivo:', archivo);
 
-            try {
-              // Subir archivo si hay uno nuevo
-              let urlArchivo = editData?.urlArchivo || ''
-              
-              if (archivo) {
-                const formData = new FormData()
-
-                formData.append('file', archivo)
-
-                const uploadResponse = await fetch('/api/Empresa', {
-                  method: 'POST',
-                  body: formData
-                })
-
-                if (uploadResponse.ok) {
-                  const uploadResult = await uploadResponse.json()
-
-                  urlArchivo = uploadResult?.url || uploadResult
-                } else {
-                  throw new Error('Error al subir el archivo')
-                }
-              }
-
-              const archivoData = {
-                pacienteId,
-                titulo,
-                urlArchivo,
-                tipo: 2 // Tipo 2 para Indicaciones
-              }
-
-              let result
-
-              if (editData && editData.archivoMedicoId) {
-                // Modo edición
-                result = await updateArchivoMedico(editData.archivoMedicoId, archivoData)
-              } else {
-                // Modo creación
-                result = await createArchivoMedico(archivoData)
-              }
-
-              if (result) {
-                onRefresh()
-                setOpenSubirArchivo(false)
-                setEditData(null)
-              } else {
-                alert(editData ? 'Error al actualizar la indicación' : 'Error al crear la indicación')
-              }
-            } catch (error) {
-              alert(editData ? 'Error al actualizar la indicación' : 'Error al crear la indicación')
-            } finally {
-              setLoading(false)
-            }
+            // Logica para manejar el archivo subido
           }}
         />
            <Button 
             variant='contained'
-            onClick={() => {
-              setEditData(null)
-              setOpenSubirArchivo(true)
-            }}
-            disabled={loading}
+            onClick={() => setOpenSubirArchivo(true)}
           >
             Subir Indicaciones
           </Button>

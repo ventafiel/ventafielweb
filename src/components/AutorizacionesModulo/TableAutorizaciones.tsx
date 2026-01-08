@@ -40,16 +40,13 @@ const TableAutorizaciones = () => {
     const [open, setOpen] = useState(false)
     const [openAprovation, setOpenAprovation] = useState(false)
     const [selectedPaciente, setSelectedPaciente] = useState<AutorizacionesType | null>(null)
-    const [selectedPacienteForAprovation, setSelectedPacienteForAprovation] = useState<AutorizacionesType | null>(null)
 
-    const handleOpenAprovation = (paciente?: AutorizacionesType) => {
-        setSelectedPacienteForAprovation(paciente || null)
+    const handleOpenAprovation = () => {
         setOpenAprovation(true)
     }
 
     const handleCloseAprovation = () => {
         setOpenAprovation(false)
-        setSelectedPacienteForAprovation(null)
     }
 
     const handleOpen = (paciente: AutorizacionesType) => {
@@ -118,7 +115,7 @@ const TableAutorizaciones = () => {
                                         menuItemProps: {
                                             disabled: false,
                                             onClick: () => {
-                                                handleOpenAprovation(row.original)
+                                                handleOpenAprovation()
                                             }
                                         }
                                     },
@@ -132,7 +129,7 @@ const TableAutorizaciones = () => {
                                         menuItemProps: {
                                             disabled: false,
                                             onClick: () => {
-                                                // Acción de editar
+                                                console.log(row.original)
                                             }
                                         }
                                     }
@@ -269,6 +266,7 @@ const TableAutorizaciones = () => {
             setData(response as AutorizacionesType[])
             setTotal(response.length)
         } catch (err) {
+            console.error("Error fetching data:", err)
             setError(err instanceof Error ? err.message : 'Error al obtener los datos')
             setData([])
             setTotal(0)
@@ -316,8 +314,7 @@ const TableAutorizaciones = () => {
             <AprovationDialog
                 open={openAprovation}
                 onClose={handleCloseAprovation}
-                pacienteId={selectedPacienteForAprovation?.pacienteId || selectedPacienteForAprovation?.Id}
-                data={selectedPacienteForAprovation}
+                data={data}
             />
 
             <Card className='mt-5'>
