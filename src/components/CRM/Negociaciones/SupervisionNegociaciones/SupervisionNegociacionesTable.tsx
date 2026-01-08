@@ -73,7 +73,7 @@ export interface SupervidorNegociacionDTO {
   callings: number
   visits: number
   tasks: number
-  solicitudes: number
+  requests: number
   LastUpdatedAt: string
 }
 
@@ -178,7 +178,7 @@ const SupervisionNegociacionesTable = () => {
   const [isReadOnly, setIsReadOnly] = useState(false)
   const [loadingNegotiation, setLoadingNegotiation] = useState(false)
   const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
-  const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' }>({ id: 0, description: '' })
+  const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests' }>({ id: 0, description: '' })
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
   const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
@@ -336,7 +336,7 @@ const SupervisionNegociacionesTable = () => {
     setNegotiationsList([])
   }
 
-  const handleOpenDetalle = (dealId: number, description: string, type: 'LLAMADA' | 'VISITA') => {
+  const handleOpenDetalle = (dealId: number, description: string, type: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests') => {
     setSelectedDealForDetalle({ id: dealId, description, type })
     setDetalleDrawerOpen(true)
   }
@@ -819,16 +819,36 @@ const SupervisionNegociacionesTable = () => {
         columnHelper.accessor('tasks', {
           header: 'TAREAS',
           cell: ({ row }) => (
-            <Typography className='font-medium text-center' color='text.primary'>
+            <Typography
+              className={`font-medium text-center ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+              color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
+              onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
+              sx={row.original.tasks > 0 ? {
+                textDecoration: 'underline',
+                '&:hover': {
+                  fontWeight: 'bold'
+                }
+              } : {}}
+            >
               {row.original.tasks > 0 ? row.original.tasks : '-'}
             </Typography>
           )
         }),
-        columnHelper.accessor('solicitudes', {
+        columnHelper.accessor('requests', {
           header: 'SOLICITUDES',
           cell: ({ row }) => (
-            <Typography className='font-medium text-center' color='text.primary'>
-              {row.original.solicitudes > 0 ? row.original.solicitudes : '-'}
+            <Typography
+              className={`font-medium text-center ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+              color={row.original.requests > 0 ? 'primary' : 'text.primary'}
+              onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
+              sx={row.original.requests > 0 ? {
+                textDecoration: 'underline',
+                '&:hover': {
+                  fontWeight: 'bold'
+                }
+              } : {}}
+            >
+              {row.original.requests > 0 ? row.original.requests : '-'}
             </Typography>
           )
         })
