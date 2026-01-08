@@ -117,8 +117,6 @@ export const AprobarTodasSolicitudesMedicas = async (pacienteId) => {
 
     return true
   } catch (error) {
-    console.error('Error al aprobar todas las solicitudes médicas:', error)
-
     return false
   }
 }
@@ -139,8 +137,6 @@ export const RechazarTodasSolicitudesMedicas = async (pacienteId) => {
 
     return true
   } catch (error) {
-    console.error('Error al rechazar todas las solicitudes médicas:', error)
-
     return false
   }
 }
@@ -168,8 +164,6 @@ export const createArchivoMedico = async (archivoData) => {
 
     return true
   } catch (error) {
-    console.error('Error al crear archivo médico:', error)
-
     return false
   }
 }
@@ -197,8 +191,6 @@ export const updateArchivoMedico = async (id, archivoData) => {
 
     return true
   } catch (error) {
-    console.error('Error al actualizar archivo médico:', error)
-
     return false
   }
 }
@@ -218,8 +210,6 @@ export const deleteArchivoMedico = async (id) => {
 
     return true
   } catch (error) {
-    console.error('Error al eliminar archivo médico:', error)
-
     return false
   }
 }
@@ -242,7 +232,6 @@ export const getServiciosByEmpresaId = async (empresaId) => {
 
     return data;
   } catch (error) {
-    console.error('Error al obtener los servicios:', error);
     throw error;
   }
 };
@@ -273,7 +262,6 @@ export const getCategoriasServicios = async () => {
       descripcionCategoria: item.descripcionCategoria
     }));
   } catch (error) {
-    console.error('Error al obtener las categorías de servicios:', error);
     throw error;
   }
 };
@@ -296,7 +284,6 @@ export const getDoctoresByEmpresaId = async (empresaId) => {
 
     return data;
   } catch (error) {
-    console.error('Error al obtener los doctores:', error);
     throw error;
   }
 };
@@ -327,7 +314,6 @@ export const getCategoriasDoctores = async () => {
       descripcionCategoria: item.descripcionCategoria
     }));
   } catch (error) {
-    console.error('Error al obtener las categorías de doctores:', error);
     throw error;
   }
 };
@@ -359,8 +345,6 @@ export const createServicio = async (servicioData) => {
 
     return true;
   } catch (error) {
-    console.error('Error al crear el servicio:', error);
-
     return false;
   }
 };
@@ -392,8 +376,6 @@ export const updateServicio = async (id, servicioData) => {
 
     return true;
   } catch (error) {
-    console.error('Error al actualizar el servicio:', error);
-
     return false;
   }
 };
@@ -413,8 +395,6 @@ export const deleteServicio = async (id) => {
 
     return true;
   } catch (error) {
-    console.error('Error al eliminar el servicio:', error);
-
     return false;
   }
 };
@@ -448,8 +428,6 @@ export const createCategoriaServicio = async (categoriaData) => {
 
     return true;
   } catch (error) {
-    console.error('Error al crear la categoría:', error);
-
     return false;
   }
 };
@@ -483,8 +461,6 @@ export const updateCategoriaServicio = async (id, categoriaData) => {
 
     return true;
   } catch (error) {
-    console.error('Error al actualizar la categoría:', error);
-
     return false;
   }
 };
@@ -504,8 +480,6 @@ export const deleteCategoriaServicio = async (id) => {
 
     return true;
   } catch (error) {
-    console.error('Error al eliminar la categoría:', error);
-
     return false;
   }
 };
@@ -540,7 +514,6 @@ export const createDoctor = async (doctorData) => {
 
     return data;
   } catch (error) {
-    console.error('Error al crear el doctor:', error);
     throw error;
   }
 };
@@ -573,7 +546,6 @@ export const updateDoctor = async (id, doctorData) => {
 
     return true;
   } catch (error) {
-    console.error('Error al actualizar el doctor:', error);
     throw error;
   }
 };
@@ -593,8 +565,6 @@ export const deleteDoctor = async (id) => {
 
     return true;
   } catch (error) {
-    console.error('Error al eliminar el doctor:', error);
-
     return false;
   }
 };
@@ -628,8 +598,6 @@ export const createCategoriaDoctor = async (categoriaData) => {
 
     return true;
   } catch (error) {
-    console.error('Error al crear la categoría de doctor:', error);
-
     return false;
   }
 };
@@ -663,8 +631,6 @@ export const updateCategoriaDoctor = async (id, categoriaData) => {
 
     return true;
   } catch (error) {
-    console.error('Error al actualizar la categoría de doctor:', error);
-
     return false;
   }
 };
@@ -684,8 +650,6 @@ export const deleteCategoriaDoctor = async (id) => {
 
     return true;
   } catch (error) {
-    console.error('Error al eliminar la categoría de doctor:', error);
-
     return false;
   }
 };

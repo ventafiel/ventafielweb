@@ -77,8 +77,6 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
   setAnoFilter,
   estadoFilter,
   setEstadoFilter,
-  tipoFilter,
-  setTipoFilter,
   rowsPerPage,
   setRowsPerPage,
   onRefresh
@@ -138,18 +136,20 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
                   onClick: async (e: React.MouseEvent) => {
                     e.preventDefault()
                     e.stopPropagation()
+
                     if (window.confirm(`¿Está seguro de que desea eliminar la indicación "${row.original.titulo}"?`)) {
                       setLoading(true)
+
                       try {
                         const id = row.original.archivoMedicoId || row.original.id
                         const result = await deleteArchivoMedico(id)
+
                         if (result) {
                           onRefresh()
                         } else {
                           alert('Error al eliminar la indicación')
                         }
                       } catch (error) {
-                        console.error('Error al eliminar indicación:', error)
                         alert('Error al eliminar la indicación')
                       } finally {
                         setLoading(false)
@@ -268,12 +268,14 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
             if (!pacienteId) return
 
             setLoading(true)
+
             try {
               // Subir archivo si hay uno nuevo
               let urlArchivo = editData?.urlArchivo || ''
               
               if (archivo) {
                 const formData = new FormData()
+
                 formData.append('file', archivo)
 
                 const uploadResponse = await fetch('/api/Empresa', {
@@ -283,6 +285,7 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
 
                 if (uploadResponse.ok) {
                   const uploadResult = await uploadResponse.json()
+
                   urlArchivo = uploadResult?.url || uploadResult
                 } else {
                   throw new Error('Error al subir el archivo')
@@ -297,6 +300,7 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
               }
 
               let result
+
               if (editData && editData.archivoMedicoId) {
                 // Modo edición
                 result = await updateArchivoMedico(editData.archivoMedicoId, archivoData)
@@ -313,7 +317,6 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
                 alert(editData ? 'Error al actualizar la indicación' : 'Error al crear la indicación')
               }
             } catch (error) {
-              console.error('Error al guardar indicación:', error)
               alert(editData ? 'Error al actualizar la indicación' : 'Error al crear la indicación')
             } finally {
               setLoading(false)

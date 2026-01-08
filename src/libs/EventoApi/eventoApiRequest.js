@@ -42,17 +42,13 @@ export const CreateEvento = async (params) => {
         if (!response.ok) {
             const errorText = await response.text();
 
-            console.error('Error en la respuesta:', response.status, errorText);
             throw new Error(`Error ${response.status}: ${errorText}`);
         }
         
         const result = await response.json();
-
-        console.log('Evento creado exitosamente:', result);
         
         return result;
     }catch(error){
-        console.error('Error al crear evento:', error);
         throw error;
     }
 }

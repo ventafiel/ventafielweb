@@ -95,7 +95,7 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
       
       setCategorias(response || [])
     } catch (error) {
-      console.error('Error al cargar categorías:', error)
+      // Error al cargar categorías
     }
   }
 
@@ -125,7 +125,6 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
 
       return result?.url || result
     } catch (error) {
-      console.error('Error uploading file:', error)
       throw error
     }
   }
@@ -204,7 +203,6 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
       onSuccess()
       onClose()
     } catch (error) {
-      console.error('Error al guardar servicio:', error)
       alert(editData ? 'Error al actualizar el servicio' : 'Error al crear el servicio')
     } finally {
       setLoading(false)

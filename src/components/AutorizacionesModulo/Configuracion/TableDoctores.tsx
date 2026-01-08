@@ -87,9 +87,10 @@ const TableDoctores = () => {
   const loadCategorias = async () => {
     try {
       const response = await getCategoriasDoctores()
+
       setCategorias(response || [])
     } catch (error) {
-      console.error('Error al cargar categorías:', error)
+      // Error al cargar categorías
     }
   }
 
@@ -102,7 +103,6 @@ const TableDoctores = () => {
       const empresaId = values ? JSON.parse(values).empresaId : 0
 
       if (!empresaId) {
-        console.error('No se encontró empresaId')
         setData([])
 
         return
@@ -114,6 +114,7 @@ const TableDoctores = () => {
       // Mapear los datos del API al formato esperado por la tabla
       const mappedData = (response || []).map((doctor: any) => {
         const categoria = categorias.find(cat => cat.id === doctor.categoriaDoctorID)
+
         return {
           id: doctor.doctorID,
           nombre: doctor.nombreDoctor || '',
@@ -123,7 +124,6 @@ const TableDoctores = () => {
           categoriaNombre: categoria?.nombre || 'Sin categoría',
           activo: doctor.estado === 'ACT' || doctor.estado === true,
           foto: doctor.imagesUrl || '',
-          // Datos originales para edición
           doctorID: doctor.doctorID,
           nombreDoctor: doctor.nombreDoctor,
           categoriaDoctorID: doctor.categoriaDoctorID,
@@ -135,7 +135,6 @@ const TableDoctores = () => {
 
       setData(mappedData)
     } catch (error) {
-      console.error('Error loading doctores:', error)
       setData([])
     } finally {
       setLoading(false)
@@ -171,7 +170,6 @@ const TableDoctores = () => {
           alert('Error al eliminar el doctor')
         }
       } catch (error) {
-        console.error('Error al eliminar doctor:', error)
         alert('Error al eliminar el doctor')
       } finally {
         setLoading(false)

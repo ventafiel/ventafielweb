@@ -99,7 +99,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
-                    console.log('Ver detalle de:', row.original)
+                    // Ver detalle
                   }
                 }
               }

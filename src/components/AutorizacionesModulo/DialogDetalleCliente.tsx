@@ -20,7 +20,7 @@ import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
 import CustomTextField from '@/@core/components/mui/TextField';
 import type { AutorizacionesType, SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
-import { GetSolicitudesMedicasByPacienteId, GetSolicitudesCompletadasByPacienteId, GetArchivosMedicosByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
+import { GetSolicitudesMedicasByPacienteId,  GetArchivosMedicosByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -76,8 +76,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [resultadosData, setResultadosData] = useState<SolicitudMedicaType[]>([]);
   const [indicacionesData, setIndicacionesData] = useState<any[]>([]);
   const [loadingServicios, setLoadingServicios] = useState(false);
-  const [loadingResultados, setLoadingResultados] = useState(false);
-  const [loadingIndicaciones, setLoadingIndicaciones] = useState(false);
 
   // Cargar datos cuando se abre el dialog y hay un paciente seleccionado
   useEffect(() => {
@@ -103,7 +101,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
       setServiciosData(response || [])
     } catch (error) {
-      console.error('Error loading servicios:', error)
       setServiciosData([])
     } finally {
       setLoadingServicios(false)
@@ -136,7 +133,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
       setResultadosData(mappedData)
     } catch (error) {
-      console.error('Error loading resultados:', error)
       setResultadosData([])
     } finally {
       setLoadingResultados(false)
@@ -169,7 +165,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
       setIndicacionesData(mappedData)
     } catch (error) {
-      console.error('Error loading indicaciones:', error)
       setIndicacionesData([])
     } finally {
       setLoadingIndicaciones(false)

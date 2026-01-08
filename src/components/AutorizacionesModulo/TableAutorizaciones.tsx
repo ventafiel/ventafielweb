@@ -132,7 +132,7 @@ const TableAutorizaciones = () => {
                                         menuItemProps: {
                                             disabled: false,
                                             onClick: () => {
-                                                console.log(row.original)
+                                                // Acción de editar
                                             }
                                         }
                                     }
@@ -269,7 +269,6 @@ const TableAutorizaciones = () => {
             setData(response as AutorizacionesType[])
             setTotal(response.length)
         } catch (err) {
-            console.error("Error fetching data:", err)
             setError(err instanceof Error ? err.message : 'Error al obtener los datos')
             setData([])
             setTotal(0)

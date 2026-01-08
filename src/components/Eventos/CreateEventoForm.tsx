@@ -78,7 +78,6 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         const empresaId = parsedUserInfo.empresaId;
 
         if (!empresaId) {
-          console.error('No se encontró empresaId');
           setCategorias([]);
 
           return;
@@ -94,7 +93,6 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
 
         setCategorias(categoriasMapeadas);
       } catch (error) {
-        console.error('Error al cargar categorías:', error);
         setCategorias([]);
       } finally {
         setLoadingCategorias(false);
@@ -170,8 +168,6 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
 
       return result?.url || result
     } catch (error) {
-      console.error('Error uploading file:', error)
-
       throw error
     }
   }
@@ -180,7 +176,6 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     if (e) {
       e.preventDefault();
     }
-    console.log('handleSubmit called');
 
     setLoading(true);
 
@@ -217,11 +212,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         latitud: parseFloat(form.latitud) || 0
       };
 
-      console.log('Enviando datos del evento:', eventoData);
-
       const response = await CreateEvento(eventoData);
-
-      console.log('Respuesta del servidor:', response);
 
       if (response) {
         const userInfo = localStorage.getItem('Userinfo');
@@ -237,7 +228,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         try {
           await NotificationFirebaseApps(notificationData);
         } catch (notificationError) {
-          console.error('Error al enviar notificación:', notificationError);
+          // Error silencioso en notificación
         }
 
         handleOnSubmit(form);
@@ -246,7 +237,6 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         alert('Error: No se recibió respuesta del servidor');
       }
     } catch (error: any) {
-      console.error('Error al crear el evento:', error);
       alert(`Error al crear el evento: ${error.message || 'Error desconocido. Por favor intente nuevamente.'}`);
     } finally {
       setLoading(false);

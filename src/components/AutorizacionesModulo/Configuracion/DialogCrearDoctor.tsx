@@ -58,6 +58,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
   useEffect(() => {
     if (open) {
       loadCategorias()
+
       if (editData) {
         // Cargar datos para edición
         setFormData({
@@ -94,7 +95,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
       
       setCategorias(response || [])
     } catch (error) {
-      console.error('Error al cargar categorías:', error)
+      // Error al cargar categorías
     }
   }
 
@@ -107,6 +108,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
 
   const uploadFile = async (file: File): Promise<string> => {
     const formData = new FormData()
+    
     formData.append('file', file)
 
     try {
@@ -120,9 +122,9 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
       }
 
       const result = await response.json()
+
       return result?.url || result
     } catch (error) {
-      console.error('Error uploading file:', error)
       throw error
     }
   }
@@ -136,13 +138,16 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
     onDrop: async (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
         const file = acceptedFiles[0]
+
         setImageFile(file)
         
         // Crear preview
         const reader = new FileReader()
+
         reader.onloadend = () => {
           setImagePreview(reader.result as string)
         }
+
         reader.readAsDataURL(file)
       }
     }
@@ -158,6 +163,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
 
       // Subir imagen si hay un archivo nuevo
       let finalImageUrl = imageUrl
+
       if (imageFile) {
         finalImageUrl = await uploadFile(imageFile)
       }
@@ -198,7 +204,6 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
       onSuccess()
       onClose()
     } catch (error) {
-      console.error('Error al guardar doctor:', error)
       alert(editData ? 'Error al actualizar el doctor' : 'Error al crear el doctor')
     } finally {
       setLoading(false)

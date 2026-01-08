@@ -56,11 +56,12 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
     if (!pacienteId) return
 
     setLoading(true)
+
     try {
       const response = await GetResumenSolicitudesMedicas(pacienteId)
+
       setServiceData(response || [])
     } catch (error) {
-      console.error('Error loading resumen solicitudes:', error)
       setServiceData([])
     } finally {
       setLoading(false)
@@ -75,6 +76,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
     }
 
     setLoadingAction(true)
+
     try {
       const result = await AprobarTodasSolicitudesMedicas(pacienteId)
 
@@ -86,8 +88,6 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
         alert('Error al aprobar las solicitudes')
       }
     } catch (error) {
-      console.error('Error al aprobar:', error)
-
       alert('Error al aprobar las solicitudes')
     } finally {
       setLoadingAction(false)
@@ -106,6 +106,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
     }
 
     setLoadingAction(true)
+    
     try {
       const result = await RechazarTodasSolicitudesMedicas(pacienteId)
 
@@ -117,8 +118,6 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
         alert('Error al rechazar las solicitudes')
       }
     } catch (error) {
-      console.error('Error al rechazar:', error)
-
       alert('Error al rechazar las solicitudes')
     } finally {
       setLoadingAction(false)

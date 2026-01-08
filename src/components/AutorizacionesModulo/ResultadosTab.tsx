@@ -69,8 +69,6 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
   setAnoFilter,
   estadoFilter,
   setEstadoFilter,
-  tipoFilter,
-  setTipoFilter,
   rowsPerPage,
   setRowsPerPage,
   onRefresh
@@ -129,18 +127,20 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
                   onClick: async (e: React.MouseEvent) => {
                     e.preventDefault()
                     e.stopPropagation()
+
                     if (window.confirm(`¿Está seguro de que desea eliminar el resultado "${row.original.titulo}"?`)) {
                       setLoading(true)
+
                       try {
                         const id = row.original.archivoMedicoId || row.original.id
                         const result = await deleteArchivoMedico(id)
+
                         if (result) {
                           onRefresh()
                         } else {
                           alert('Error al eliminar el resultado')
                         }
                       } catch (error) {
-                        console.error('Error al eliminar resultado:', error)
                         alert('Error al eliminar el resultado')
                       } finally {
                         setLoading(false)
@@ -257,12 +257,14 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
             if (!pacienteId) return
 
             setLoading(true)
+
             try {
               // Subir archivo si hay uno nuevo
               let urlArchivo = editData?.urlArchivo || ''
               
               if (archivo) {
                 const formData = new FormData()
+
                 formData.append('file', archivo)
 
                 const uploadResponse = await fetch('/api/Empresa', {
@@ -272,6 +274,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
 
                 if (uploadResponse.ok) {
                   const uploadResult = await uploadResponse.json()
+
                   urlArchivo = uploadResult?.url || uploadResult
                 } else {
                   throw new Error('Error al subir el archivo')
@@ -286,6 +289,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
               }
 
               let result
+
               if (editData && editData.archivoMedicoId) {
                 // Modo edición
                 result = await updateArchivoMedico(editData.archivoMedicoId, archivoData)
@@ -302,7 +306,6 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
                 alert(editData ? 'Error al actualizar el resultado' : 'Error al crear el resultado')
               }
             } catch (error) {
-              console.error('Error al guardar resultado:', error)
               alert(editData ? 'Error al actualizar el resultado' : 'Error al crear el resultado')
             } finally {
               setLoading(false)

@@ -37,7 +37,7 @@ const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrea
       // Obtener el valor de activoString o convertir desde activo
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const editDataAny = editData as any
-      const activoValue = editDataAny.activoString || (editData.activo === true ? 'ACT' : 'INA')
+      const activoValue = editDataAny.activoString || (editData.estatus === "ACT" ? 'ACT' : 'INA')
 
       setFormData({
         nombre: editData.nombre || '',
@@ -93,7 +93,6 @@ const DialogCrearCategoria = ({ open, onClose, onSuccess, editData }: DialogCrea
       onSuccess()
       onClose()
     } catch (error) {
-      console.error('Error al guardar categoría:', error)
       alert(editData ? 'Error al actualizar la categoría' : 'Error al crear la categoría')
     } finally {
       setLoading(false)

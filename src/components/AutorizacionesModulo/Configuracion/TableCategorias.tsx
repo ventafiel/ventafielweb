@@ -84,7 +84,6 @@ const TableCategorias = () => {
       setData(response || [])
 
     } catch (error) {
-      console.error('Error loading categorías:', error)
       setData([])
     } finally {
       setLoading(false)
@@ -112,7 +111,6 @@ const TableCategorias = () => {
           alert('Error al eliminar la categoría')
         }
       } catch (error) {
-        console.error('Error al eliminar categoría:', error)
         alert('Error al eliminar la categoría')
       } finally {
         setLoading(false)

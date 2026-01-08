@@ -87,9 +87,10 @@ const TableServicios = () => {
   const loadCategorias = async () => {
     try {
       const response = await getCategoriasServicios()
+
       setCategorias(response || [])
     } catch (error) {
-      console.error('Error al cargar categorías:', error)
+      // Error al cargar categorías
     }
   }
 
@@ -102,7 +103,6 @@ const TableServicios = () => {
       const empresaId = values ? JSON.parse(values).empresaId : 0
 
       if (!empresaId) {
-        console.error('No se encontró empresaId')
         setData([])
 
         return
@@ -114,6 +114,7 @@ const TableServicios = () => {
       // Mapear los datos del API al formato esperado por la tabla
       const mappedData = (response || []).map((servicio: any) => {
         const categoria = categorias.find(cat => cat.id === servicio.categoriaServicioId)
+
         return {
           id: servicio.servicioAutorizacionesID,
           nombre: servicio.nombreServicio || '',
@@ -124,13 +125,11 @@ const TableServicios = () => {
           categoriaNombre: categoria?.nombre || 'Sin categoría',
           activo: servicio.estatus === 'ACT' || servicio.estatus === true,
           foto: servicio.imagesUrl || '',
-          // Datos originales para edición
           servicioAutorizacionesID: servicio.servicioAutorizacionesID,
           nombreServicio: servicio.nombreServicio,
           descripcionServicio: servicio.descripcionServicio,
           categoriaServicioId: servicio.categoriaServicioId,
           tiempoDisponible: servicio.tiempoDisponible,
-          precio: servicio.precio,
           imagesUrl: servicio.imagesUrl,
           estatus: servicio.estatus
         }
@@ -138,7 +137,6 @@ const TableServicios = () => {
 
       setData(mappedData)
     } catch (error) {
-      console.error('Error loading servicios:', error)
       setData([])
     } finally {
       setLoading(false)
@@ -174,7 +172,6 @@ const TableServicios = () => {
           alert('Error al eliminar el servicio')
         }
       } catch (error) {
-        console.error('Error al eliminar servicio:', error)
         alert('Error al eliminar el servicio')
       } finally {
         setLoading(false)
