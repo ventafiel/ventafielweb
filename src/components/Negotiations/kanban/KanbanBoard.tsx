@@ -17,7 +17,7 @@ import { negotiationsAtom } from '@/atoms/negotiationsAtom'
 // Type Imports
 import type { RootState } from '@/redux-store'
 
-import type { KanbanType, NegotiationType } from '@/types/apps/kanbanTypes'
+import type { KanbanType, NegotiationType, ColumnType } from '@/types/apps/kanbanTypes'
 
 // Slice Imports
 import { addColumn, updateColumns } from '@/redux-store/slices/kanban'
@@ -42,6 +42,9 @@ import KanbanCards from './KanbanCards'
 import type { TaskType } from '../../../types/apps/kanbanTypes';
 import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
 import { sellerListAtom } from '@/atoms/sellerAtom'
+import {PhasesAtom} from '@/components/CRM/Negociaciones/Navigation'
+import type {Phases} from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
+import {PhasesColumnsAtom} from '@/components/CRM/Negociaciones/Navigation'
 
 
 
@@ -66,11 +69,13 @@ const KanbanBoard = () => {
   const kanbanStore = useSelector((state: RootState) => state.kanbanReducer)
   const dispatch = useDispatch()
   const setNegotiations = useSetAtom(negotiationsAtom)
+  const [nPhases] = useAtom<Phases[]>(PhasesAtom)
+  const [nPhasesColumns, /*setnPhasesColumns*/] = useAtom<ColumnType[]>(PhasesColumnsAtom)
 
   // const { handleColumnDragEnd } = useKanbanColumnDragDrop()
 
   // Simplificar el drag and drop de columnas temporalmente
-  const [columns, setColumns] = useState(kanbanStore.columns)
+  const [columns, setColumns] = useState<ColumnType[]>(nPhasesColumns)
   const boardRef = { current: null } as RefObject<HTMLDivElement>
 
 
@@ -90,9 +95,28 @@ const KanbanBoard = () => {
   const currentNegotiation = negotiationList?.find(neg => neg.dealsId === kanbanStore.currentTaskId)
 
   useEffect(() => {
-
+    SetInitialColumns();
     GetNegotiationsList();
   }, [])
+
+  const SetInitialColumns = () => {
+    const phasesFromAtom = nPhases;
+
+    const initialColumns: ColumnType[] = phasesFromAtom.map(phase => {
+      const columnsInFakeDb =  kanbanStore.columns.find(col => col.id === phase.Id)
+
+      return ({
+      id: phase.Id,
+      title: phase.Name,
+      color: columnsInFakeDb !== null && columnsInFakeDb !== undefined ? columnsInFakeDb.color : undefined,
+      icon: columnsInFakeDb !== null && columnsInFakeDb !== undefined ? columnsInFakeDb.icon : undefined,
+      taskIds: []
+
+    })
+  })
+
+    setColumns(initialColumns);
+  }
 
   // useEffect(() => {
   //   if(!drawerOpen){

@@ -50,7 +50,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { TarjetaInfo } from '@/types/apps/LineaDeCredito/Cliente/Tarjeta'
-import { CancelarTarjeta, ReporteTarjetas, GetGrupos, GetSubgrupos, GetClienteEmpresaByUsuario } from '@/libs/CreditcLine/Cliente/Tarjeta'
+import { CancelarTarjeta, ReporteTarjetas, GetGrupos, GetSubgrupos, GetClienteEmpresaByUsuario, ActivarTarjeta, InactivarTarjeta } from '@/libs/CreditcLine/Cliente/Tarjeta'
 import DialogTarjeta from './DialogTarjeta'
 import DialogAppBalance from './DialogAppBalance'
 import DialogAuditoriaEstado from './DialogAuditoriaEstado'
@@ -294,6 +294,48 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
         }
     }
 
+    const activarTarjeta = async (tarjetaId: string) => {
+        try {
+            await ActivarTarjeta({
+                tarjetaid: tarjetaId,
+                usuarioid: valor.usuarioid
+            }).then((resp) => {
+                if (String(resp).includes("correctamente")) {
+                    setAlert({ message: resp, severity: 'success' })
+                } else {
+                    setAlert({ message: resp, severity: 'warning' })
+                }
+            }).catch((resp) => {
+                setAlert({ message: resp, severity: 'error' })
+            }).finally(() => {
+                getData()
+            })
+        } catch (error) {
+            throw error
+        }
+    }
+
+    const inactivarTarjeta = async (tarjetaId: string) => {
+        try {
+            await InactivarTarjeta({
+                tarjetaid: tarjetaId,
+                usuarioid: valor.usuarioid
+            }).then((resp) => {
+                if (String(resp).includes("correctamente")) {
+                    setAlert({ message: resp, severity: 'success' })
+                } else {
+                    setAlert({ message: resp, severity: 'warning' })
+                }
+            }).catch((resp) => {
+                setAlert({ message: resp, severity: 'error' })
+            }).finally(() => {
+                getData()
+            })
+        } catch (error) {
+            throw error
+        }
+    }
+
     useEffect(() => {
         getData();
     }, [rows, page])
@@ -378,6 +420,32 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                             onClick: () => {
                                                 setTarjetaId(String(row.original.tarjetaid))
                                                 openCreate()
+                                            }
+                                        }
+                                    },
+                                    {
+                                        text: 'Activar Tarjeta',
+                                        icon: 'tabler-check text-[20px]',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => {
+                                                activarTarjeta(String(row.original.tarjetaid))
+                                            }
+                                        }
+                                    },
+                                    {
+                                        text: 'Inactivar Tarjeta',
+                                        icon: 'tabler-x text-[20px]',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            disabled: false,
+                                            onClick: () => {
+                                                inactivarTarjeta(String(row.original.tarjetaid))
                                             }
                                         }
                                     },

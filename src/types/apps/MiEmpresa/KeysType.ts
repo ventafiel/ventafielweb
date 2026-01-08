@@ -12,13 +12,15 @@ export type AddGeneralsData = {
   AppServerKey: string
   AppClientKey: string
   CardNetClientKey: string
-  CardNeSupplierlientKey: string
+  CardNetSupplierKey: string
   PayPalClientKey: string
   PayPalSupplierKey: string
+  StripeClientKey: string ,
   CarnetClientKey: string
   CarnetSupplierKey: string
-  AzulClientKey: string
-  AzulSupplierKey: string
+  AzulMerchantId: string
+  AzulAuth1: string
+  AzulAuth2: string
   StriperClientKey: string
   StriperSupplierKey: string
   MagyPagoClientKey: string
@@ -35,6 +37,7 @@ export type AddGeneralsData = {
   UPSSupplierKey: string
   DHLClientKey: string
   DHLSupplierKey: string
+  ActivePaymentMethod: string
   EmpresaId: number
 }
 
@@ -44,9 +47,10 @@ export const initialData: AddGeneralsData = {
     FidelizacionSupplierKey: '',
     FidelizacionClientKey: '',
     CardNetClientKey: '',
-    CardNeSupplierlientKey: '',
+    CardNetSupplierKey: '',
     PayPalClientKey: '', 
     PayPalSupplierKey: '',
+    StripeClientKey:'',
     CarnetClientKey: '',
     CarnetSupplierKey: '',
     FirebaseServerKey: '',
@@ -55,8 +59,9 @@ export const initialData: AddGeneralsData = {
     AppSupplierKey: '',
     AppServerKey: '',
     AppClientKey: '',
-    AzulClientKey: '',
-    AzulSupplierKey: '',
+    AzulMerchantId: '',
+    AzulAuth1: '',
+    AzulAuth2: '',
     StriperClientKey: '',
     StriperSupplierKey: '',
     MagyPagoClientKey: '',
@@ -73,6 +78,7 @@ export const initialData: AddGeneralsData = {
     UPSSupplierKey: '',
     DHLClientKey: '',
     DHLSupplierKey: '',
+    ActivePaymentMethod: '',
     EmpresaId: valor.empresaId
 
   }

@@ -4,14 +4,25 @@ import { ComprobantesApI } from '../ApiConfi'
 
 export const GetAllConsumos = async params => {
   try {
-    console.log(params)
-    let url = `${ComprobantesApI}/comprobante/GetConsumos?rnc_empresa=${params.rnc}&mes=${params.mes}&anio=${params.anio}`
+    let url = `${ComprobantesApI}/comprobante/GetConsumos?rnc_empresa=${params.rnc.allSelected ? '' : params.rnc.rnc}&mes=${params.mes}&anio=${params.anio}`
 
-    if (params.operario) url += `&operario=${params.operario}`
-    if (params.terminal) url += `&terminal=${params.terminal}`
-    if (params.producto) url += `&producto=${params.producto}`
-    if (params.tipofactura) url += `&tipofactura=${params.tipofactura}`
-    if (params.nombre_cliente) url += `&nombre_cliente=${params.nombre_cliente}`
+    if (params.operario) {
+      url += params.operario.allSelected ? `&operario=` : `&operario=${params.operario.operario}`
+    }
+
+    if (params.terminal) {
+      url += params.terminal.allSelected ? `&terminal=` : `&terminal=${params.terminal.terminal}`
+    }
+
+    if (params.producto) {
+      url += params.producto.allSelected ? `&producto=` : `&producto=${params.producto.producto}`
+    }
+
+    if (params.tipofactura) {
+      url += params.tipofactura.tipos.allSelected ? `&tipofactura=` : `&tipofactura=${params.tipofactura.nombre}`
+    }
+
+    url += params.nombre_cliente.allSelected ? `&nombre_cliente=` : `&nombre_cliente=${params.nombre_cliente.nombre_cliente}`
 
     const response = await fetch(url, {
       method: 'GET'

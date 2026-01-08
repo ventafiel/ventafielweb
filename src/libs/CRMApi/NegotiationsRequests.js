@@ -228,7 +228,7 @@ export const GetPlansVentafielToSelect = async () => {
 }
 
 export const GetEmployeeBySellerId = async (sellerId) => {
-  const token = await getToken()
+  const token = await getToken();
 
     try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
@@ -516,8 +516,8 @@ export const GetNegotiationbyId = async (negociacionId) => {
 };
 
 export const DisableDeal = async (dealId) => {
-  const token = await getToken()
-  
+  const token = await getToken();
+
   try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
       method: 'POST',
@@ -543,4 +543,148 @@ export const DisableDeal = async (dealId) => {
     console.error('Error disabling deal:', error);
     throw error;
   }
+};
+
+//const response = await fetch(`http://localhost:44308/api/deals/GetDealsPhases`, {
+
+export const GetNegotiationPhases = async () => {
+  try {
+    const token = await getToken();
+
+    const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/GetDealsPhases`, {
+
+      method: 'GET',
+      headers: {
+        'authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+
+  } catch (error) {
+    console.error('Error getting negotiation phases:', error);
+    throw error;
+  }
+};
+
+export const GetInternalServiceRequestsByDealId = async (negociacionId) => {
+  try {
+    const url = `${CrmApi}/CRM/Negociaciones/GetInternalServiceRequestsByDealId?dealId=${negociacionId} `;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const GetDirections = async () => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDirectionsList`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    throw error;
+  }
+}
+
+export const GetDepartments = async (DirectionId) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDepartmentsList?DirectionId=${DirectionId}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    throw error;
+  }
+}
+
+export const GetServiceRequestTypes = async (DirectionId, DepartmentId) => {
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetServiceRequestTypesList?DirectionId=${DirectionId}&DepartmentId=${DepartmentId}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    throw error;
+  }
+}
+
+
+export const addNewInternalServiceRequest = async (requestData) => {
+    try {
+        const url = `${CrmApi}/CRM/Negociaciones/AddNewInternalRequest`;
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(requestData)
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        return result;
+    } catch (error) {
+        console.error('Error adding internal request:', error);
+        throw error;
+    }
 }

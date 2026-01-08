@@ -43,7 +43,9 @@ export const CreateSecuencia = async params => {
         detener: params.detener,
         createdAt: params.createdAt,
         fechaVence: params.fechaVence,
-        estatus: params.estatus
+        estatus: params.estatus,
+        nombre: "",
+        ncfids: 0
       })
     })
 

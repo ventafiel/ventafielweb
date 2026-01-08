@@ -40,7 +40,7 @@ const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
     }
   })
 
-  const [tipo, setTipo] = useState<string>()
+  const [tipo, setTipo] = useState<number>()
   const [fin, setFin] = useState<Boolean>()
   const [secuenciaText, setSecuenciaText] = useState<number>()
   const [secuenciaFijaText, setSecuenciaFijaText] = useState<string>()
@@ -63,7 +63,7 @@ const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
   }
 
   const resetFields = () => {
-    setTipo('')
+    setTipo(0)
 
     setFin(Boolean(0))
     setSecuenciaText(0)
@@ -158,12 +158,12 @@ const DialogCreateNCF = ({ open, onClose, updateTable }: Prop) => {
                   select
                   id='select-country'
                   value={tipo}
-                  onChange={e => setTipo((e.target.value))}
+                  onChange={e => setTipo((Number(e.target.value)))}
                   className='is-[500px]'
                   SelectProps={{ displayEmpty: true }}
                 >
                   {optiostipos.tipos?.map(option => (
-                    <MenuItem key={option.tipo} value={option.nombre}>
+                    <MenuItem key={option.tipo} value={option.tipo}>
                       {option.nombre}
                     </MenuItem>
                   ))}

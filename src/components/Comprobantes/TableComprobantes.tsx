@@ -185,11 +185,12 @@ const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: { FiltroData: FiltroType; handleAnioState: (state: string) => void; handleMesState: (state: string) => void }) => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
   const [ValoresFiltro, setValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [año] = useState<number>(Number(ValoresFiltro.anio) || (new Date()).getFullYear())
-  const [mes] = useState<number>(Number(ValoresFiltro.mes) || (new Date()).getMonth() + 1)
+  const [año, setAnio] = useState<number>(Number(ValoresFiltro.anio))
+  const [mes, setMes] = useState<number>(Number(ValoresFiltro.mes))
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter();
@@ -236,10 +237,12 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   useEffect(() => {
     handleAnioState(String(año))
+    setAnio(Number(ValoresFiltro.anio))
   }, [año])
 
   useEffect(() => {
     handleMesState(String(mes))
+    setMes(Number(ValoresFiltro.mes))
   }, [mes])
 
   // Hooks
@@ -407,57 +410,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
           </>
         )
       },
-
-      columnHelper.accessor('tipoFactura', {
-        header: 'Tipo de Facturas',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.tipoFactura}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('numero', {
-        header: 'Numero',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.numero}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('fecha', {
-        header: 'fecha',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('fecha_vence', {
-        header: 'Vence',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha_vence}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('rnc', {
         header: 'Rnc',
         cell: ({ row }) => (
@@ -481,6 +433,94 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             </div>
           </div>
         )
+      }),
+      columnHelper.accessor('producto', {
+        header: 'Producto',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.producto}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+      columnHelper.accessor('monto', {
+        header: 'Monto',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.monto}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('tipoFactura', {
+        header: 'Tipo de Facturas',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.tipoFactura}
+              </Typography>
+              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('fecha', {
+        header: 'fecha',
+        cell: ({ row }) => {
+          const fecha = row.original.fecha;
+          const isValidDate = fecha && !isNaN(new Date(fecha).getTime());
+          const formattedDate = isValidDate ? new Date(fecha).toISOString().split('T')[0] : 'Cargando...';
+
+          return (
+            <div className='flex items-center gap-3'>
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {formattedDate}
+                </Typography>
+              </div>
+            </div>
+          );
+        }
+      }),
+      columnHelper.accessor('numero', {
+        header: 'Numero',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.numero}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
+
+      columnHelper.accessor('fecha_vence', {
+        header: 'Vence',
+        cell: ({ row }) => {
+          const fecha = row.original.fecha_vence;
+          const isValidDate = fecha && !isNaN(new Date(fecha).getTime());
+          const formattedDate = isValidDate ? new Date(fecha).toISOString().split('T')[0] : 'Cargando...';
+
+          return (
+            <div className='flex items-center gap-3'>
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {formattedDate}
+                </Typography>
+              </div>
+            </div>
+          );
+        }
       }),
       columnHelper.accessor('operario', {
         header: 'Operario',
@@ -506,18 +546,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
           </div>
         )
       }),
-      columnHelper.accessor('producto', {
-        header: 'Producto',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.producto}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
       columnHelper.accessor('cantidad', {
         header: 'Cantidad',
         cell: ({ row }) => (
@@ -525,18 +553,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.cantidad}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('monto', {
-        header: 'Monto',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.monto}
               </Typography>
             </div>
           </div>
