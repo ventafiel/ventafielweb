@@ -52,7 +52,7 @@ export const renta = 'https://renta.api.tennosbusiness.com/api'
 
 export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
-export const EmpresaApI = 'http://localhost:5229/api'
+export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 
@@ -90,7 +90,7 @@ export const MagyNetApi = 'https://apicloud.magycorp.com:48028/api'
 
 export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
 
-export const evento = 'http://localhost:5072/api'
+export const evento = 'https://eventos.api.tennosbusiness.com/api'
 
 export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
 
