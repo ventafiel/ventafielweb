@@ -500,7 +500,7 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
             <div className='flex justify-between items-center pli-6 plb-5 border-be'>
                 <div>
                     <Typography variant='h5'>
-                        Detalle de {interactionType === 'LLAMADA' ? 'Llamadas' : interactionType === 'VISITA' ? 'Visitas' : interactionType === 'TAREA' ? 'Tareas' : interactionType === 'REQUESTS' ? 'Solicitudes' : 'Supervisión'}
+                        Detalle de {interactionType === 'LLAMADA' ? 'Llamadas' : interactionType === 'VISITA' ? 'Visitas' : interactionType === 'TAREA' ? 'Tareas' : interactionType === 'requests' ? 'Solicitudes' : 'Supervisión'}
                     </Typography>
                     <Typography variant='body2' color='text.secondary'>
                         Negociación #{dealId} - {dealDescription}
