@@ -457,7 +457,7 @@ export const InsertRenglonesEmpresaTienda = async params => {
 
     if (!response.ok) {
       const error = await response.json()
-      
+
       throw new Error(error.message || 'Error al insertar renglones en empresa tienda')
     }
 
@@ -490,7 +490,7 @@ export const CreateRenglonTienda = async params => {
 
     if (!response.ok) {
       const error = await response.json()
-      
+
       throw new Error(error.message || 'Error al crear renglón de tienda')
     }
 
@@ -515,12 +515,74 @@ export const DeleteEmpresaTienda = async id => {
 
     if (!response.ok) {
       const error = await response.json()
-      
+
       throw new Error(error.message || 'Error al eliminar empresa tienda')
     }
 
     return response.json()
   } catch (error) {
     throw new Error(error.message || 'Error al eliminar empresa tienda')
+  }
+}
+
+export const UpdateRenglonTienda = async params => {
+  try {
+    if (!params.renglonId || params.renglonId <= 0) {
+      throw new Error('renglonId debe ser mayor a 0')
+    }
+
+    if (!params.empresaid || params.empresaid <= 0) {
+      throw new Error('empresaid debe ser mayor a 0')
+    }
+
+    if (!params.nombreRenglon || params.nombreRenglon.trim() === '') {
+      throw new Error('nombreRenglon es requerido')
+    }
+
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateRenglonTienda?renglonId=${params.renglonId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        empresaid: params.empresaid,
+        nombreRenglon: params.nombreRenglon.trim()
+      })
+    })
+
+    if (!response.ok) {
+      const error = await response.json()
+
+      throw new Error(error.message || 'Error al actualizar renglón de tienda')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al actualizar renglón de tienda')
+  }
+}
+
+export const DeleteRenglonTienda = async renglonId => {
+  try {
+    if (!renglonId || renglonId <= 0) {
+      throw new Error('renglonId debe ser mayor a 0')
+    }
+
+    const response = await fetch(`${CrmApi}/CRM/AppsInfo/DeleteRenglonTienda?renglonId=${renglonId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+
+    if (!response.ok) {
+      const error = await response.json()
+
+      throw new Error(error.message || 'Error al eliminar renglón de tienda')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al eliminar renglón de tienda')
   }
 }

@@ -20,7 +20,7 @@ import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
 import CustomTextField from '@/@core/components/mui/TextField';
 import type { AutorizacionesType, SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
-import { GetSolicitudesMedicasByPacienteId, GetSolicitudesCompletadasByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
+import { GetSolicitudesMedicasByPacienteId, GetSolicitudesCompletadasByPacienteId, GetArchivosMedicosByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -74,8 +74,10 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [serviciosData, setServiciosData] = useState<SolicitudMedicaType[]>([]);
   const [resultadosData, setResultadosData] = useState<SolicitudMedicaType[]>([]);
+  const [indicacionesData, setIndicacionesData] = useState<any[]>([]);
   const [loadingServicios, setLoadingServicios] = useState(false);
   const [loadingResultados, setLoadingResultados] = useState(false);
+  const [loadingIndicaciones, setLoadingIndicaciones] = useState(false);
 
   // Cargar datos cuando se abre el dialog y hay un paciente seleccionado
   useEffect(() => {
@@ -84,6 +86,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
     if (open && idPaciente) {
       loadServicios();
       loadResultados();
+      loadIndicaciones();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, data?.pacienteId, data?.Id]);
@@ -115,9 +118,23 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
     setLoadingResultados(true)
 
     try {
-      const response = await GetSolicitudesCompletadasByPacienteId(idPaciente)
+      const response = await GetArchivosMedicosByPacienteId(idPaciente)
 
-      setResultadosData(response || [])
+      // Filtrar por tipo = 1 (Resultados) y excluir los que tienen tipo null
+      const filteredData = (response || []).filter((archivo: any) => archivo.tipo === 1)
+
+      // Mapear los datos del API al formato esperado por el componente
+      const mappedData = filteredData.map((archivo: any) => ({
+        id: archivo.archivoMedicoId,
+        titulo: archivo.titulo || '',
+        fecha: archivo.fechaSubida ? new Date(archivo.fechaSubida).toLocaleDateString() : '',
+        urlArchivo: archivo.urlArchivo || '',
+        archivoMedicoId: archivo.archivoMedicoId,
+        pacienteId: archivo.pacienteId,
+        tipo: archivo.tipo
+      }))
+
+      setResultadosData(mappedData)
     } catch (error) {
       console.error('Error loading resultados:', error)
       setResultadosData([])
@@ -126,30 +143,42 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
     }
   }
 
+  const loadIndicaciones = async () => {
+    const idPaciente = data?.pacienteId || data?.Id
+    
+    if (!idPaciente) return
+    
+    setLoadingIndicaciones(true)
+
+    try {
+      const response = await GetArchivosMedicosByPacienteId(idPaciente)
+
+      // Filtrar por tipo = 2 (Indicaciones) y excluir los que tienen tipo null
+      const filteredData = (response || []).filter((archivo: any) => archivo.tipo === 2)
+
+      // Mapear los datos del API al formato esperado por el componente
+      const mappedData = filteredData.map((archivo: any) => ({
+        id: archivo.archivoMedicoId,
+        titulo: archivo.titulo || '',
+        fecha: archivo.fechaSubida ? new Date(archivo.fechaSubida).toLocaleDateString() : '',
+        urlArchivo: archivo.urlArchivo || '',
+        archivoMedicoId: archivo.archivoMedicoId,
+        pacienteId: archivo.pacienteId,
+        tipo: archivo.tipo
+      }))
+
+      setIndicacionesData(mappedData)
+    } catch (error) {
+      console.error('Error loading indicaciones:', error)
+      setIndicacionesData([])
+    } finally {
+      setLoadingIndicaciones(false)
+    }
+  }
+
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValueTap(newValue);
   };
-
-  const [indicacionesData] = useState([
-    {
-      id: 1,
-      titulo: 'Ibuprofeno cada 8 horas',
-      tipo: 'Medicamento',
-      fecha: '2/5/2025',
-    },
-    {
-      id: 2,
-      titulo: 'Ibuprofeno cada 8 horas',
-      tipo: 'Medicamento',
-      fecha: '2/5/2025',
-    },
-    {
-      id: 3,
-      titulo: 'Ibuprofeno cada 8 horas',
-      tipo: 'Medicamento',
-      fecha: '2/5/2025',
-    },
-  ]);
 
   return (
     <Dialog
@@ -307,7 +336,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
           <TabPanel value={valueTap} index={1}>
             <ResultadosTab
               resultadosData={resultadosData}
-              loading={loadingResultados}
+              pacienteId={data?.pacienteId || data?.Id}
               mesFilter={mesFilter}
               setMesFilter={setMesFilter}
               anoFilter={anoFilter}
@@ -318,6 +347,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
               setTipoFilter={setTipoFilter}
               rowsPerPage={rowsPerPage}
               setRowsPerPage={setRowsPerPage}
+              onRefresh={loadResultados}
             />
           </TabPanel>
 
@@ -325,6 +355,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
           <TabPanel value={valueTap} index={2}>
             <IndicacionesTab
               indicacionesData={indicacionesData}
+              pacienteId={data?.pacienteId || data?.Id}
               mesFilter={mesFilter}
               setMesFilter={setMesFilter}
               anoFilter={anoFilter}
@@ -335,6 +366,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
               setTipoFilter={setTipoFilter}
               rowsPerPage={rowsPerPage}
               setRowsPerPage={setRowsPerPage}
+              onRefresh={loadIndicaciones}
             />
           </TabPanel>
         </Box>

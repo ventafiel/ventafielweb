@@ -35,7 +35,7 @@ import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@/@core/components/option-menu'
-import { getDoctoresByEmpresaId } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { getDoctoresByEmpresaId, deleteDoctor, getCategoriasDoctores } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -68,14 +68,30 @@ const TableDoctores = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowsPerPage, setRowsPerPage] = useState(7)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [editData, setEditData] = useState<any>(null)
+  const [categorias, setCategorias] = useState<any[]>([])
 
   // Estados para filtros
   const [searchTerm, setSearchTerm] = useState('')
 
+  // Cargar categorías primero
+  useEffect(() => {
+    loadCategorias()
+  }, [])
+
   // Cargar datos de doctores
   useEffect(() => {
     loadDoctores()
-  }, [])
+  }, [categorias])
+
+  const loadCategorias = async () => {
+    try {
+      const response = await getCategoriasDoctores()
+      setCategorias(response || [])
+    } catch (error) {
+      console.error('Error al cargar categorías:', error)
+    }
+  }
 
   const loadDoctores = async () => {
     setLoading(true)
@@ -95,13 +111,77 @@ const TableDoctores = () => {
       // Llamada al API para obtener doctores
       const response = await getDoctoresByEmpresaId(empresaId)
 
-      setData(response || [])
+      // Mapear los datos del API al formato esperado por la tabla
+      const mappedData = (response || []).map((doctor: any) => {
+        const categoria = categorias.find(cat => cat.id === doctor.categoriaDoctorID)
+        return {
+          id: doctor.doctorID,
+          nombre: doctor.nombreDoctor || '',
+          telefono: doctor.telefono || '',
+          email: doctor.email || '',
+          categoriaId: doctor.categoriaDoctorID,
+          categoriaNombre: categoria?.nombre || 'Sin categoría',
+          activo: doctor.estado === 'ACT' || doctor.estado === true,
+          foto: doctor.imagesUrl || '',
+          // Datos originales para edición
+          doctorID: doctor.doctorID,
+          nombreDoctor: doctor.nombreDoctor,
+          categoriaDoctorID: doctor.categoriaDoctorID,
+          estado: doctor.estado,
+          imagesUrl: doctor.imagesUrl,
+          cedula: doctor.cedula || ''
+        }
+      })
+
+      setData(mappedData)
     } catch (error) {
       console.error('Error loading doctores:', error)
       setData([])
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleEdit = (doctor: any) => {
+    setEditData({
+      doctorID: doctor.doctorID,
+      nombreDoctor: doctor.nombreDoctor,
+      categoriaDoctorID: doctor.categoriaDoctorID,
+      estado: doctor.estado,
+      email: doctor.email,
+      telefono: doctor.telefono,
+      imagesUrl: doctor.imagesUrl,
+      cedula: doctor.cedula
+    })
+    setDialogOpen(true)
+  }
+
+  const handleDelete = async (doctor: any) => {
+    if (!doctor.doctorID) return
+
+    if (window.confirm(`¿Está seguro de que desea eliminar el doctor "${doctor.nombreDoctor || doctor.nombre}"?`)) {
+      setLoading(true)
+
+      try {
+        const result = await deleteDoctor(doctor.doctorID)
+
+        if (result) {
+          loadDoctores()
+        } else {
+          alert('Error al eliminar el doctor')
+        }
+      } catch (error) {
+        console.error('Error al eliminar doctor:', error)
+        alert('Error al eliminar el doctor')
+      } finally {
+        setLoading(false)
+      }
+    }
+  }
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false)
+    setEditData(null)
   }
 
   const columns = useMemo<ColumnDef<DoctorColumnType, any>[]>(
@@ -136,22 +216,14 @@ const TableDoctores = () => {
             iconClassName="text-[22px] text-textSecondary"
             options={[
               {
-                text: 'Ver Detalle',
-                icon: 'tabler-eye text-[22px]',
-                menuItemProps: {
-                  className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: () => {
-                    console.log('Ver detalle doctor:', row.original)
-                  }
-                }
-              },
-              {
                 text: 'Editar',
                 icon: 'tabler-edit text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: () => {
-                    console.log('Editar doctor:', row.original)
+                  onClick: (e: React.MouseEvent) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleEdit(row.original)
                   }
                 }
               },
@@ -160,8 +232,10 @@ const TableDoctores = () => {
                 icon: 'tabler-trash text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-error',
-                  onClick: () => {
-                    console.log('Eliminar doctor:', row.original)
+                  onClick: (e: React.MouseEvent) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleDelete(row.original)
                   }
                 }
               }
@@ -180,14 +254,9 @@ const TableDoctores = () => {
             >
               {row.original.nombre?.charAt(0)}
             </Avatar>
-            <div>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre || 'N/A'}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {row.original.especialidad || 'Sin especialidad'}
-              </Typography>
-            </div>
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.nombre || 'N/A'}
+            </Typography>
           </div>
         )
       }),
@@ -421,11 +490,12 @@ const TableDoctores = () => {
 
       <DialogCrearDoctor
         open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
+        onClose={handleCloseDialog}
         onSuccess={() => {
           loadDoctores()
-          setDialogOpen(false)
+          handleCloseDialog()
         }}
+        editData={editData}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -15,94 +15,241 @@ import TableContainer from '@mui/material/TableContainer'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Paper from '@mui/material/Paper'
-import DialogCloseButton from '../utils/DialogCloseButton'
+import IconButton from '@mui/material/IconButton'
 import CloseIcon from '@mui/icons-material/Close'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
+import CustomTextField from '@/@core/components/mui/TextField'
+import CircularProgress from '@mui/material/CircularProgress'
+import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 // Tipos para los datos
-export type ServiceType = {
-  id: number
-  service: string
-  duration: string
-  price: string
-  date: string
-  status: string
-}
-
-export type ServiceTypeWithAction = ServiceType & {
-  action?: string
+export type ResumenSolicitudType = {
+  solicitudMedica: number
+  nombreSolicitud: string
+  fecha: string
+  precio: number
+  montoSeguro: number
+  diferencia: number
 }
 
 interface AprovationDialogProps {
   open: boolean
   onClose: () => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  pacienteId?: number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any;
 }
 
-const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, data }) => {
-  const userData = data?.user || {
-    name: 'Ana Rodriguez',
-    avatar: '/api/placeholder/64/64',
-    email: 'ana.rodriguez@email.com',
-    phone: '+1 (555) 123-4567',
-    address: '123 Main St, Ciudad',
-    joinDate: '15 Marzo 2023'
+const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, pacienteId, data }) => {
+  const [serviceData, setServiceData] = useState<ResumenSolicitudType[]>([])
+  const [loading, setLoading] = useState(false)
+  const [loadingAction, setLoadingAction] = useState(false)
+
+  useEffect(() => {
+    if (open && pacienteId) {
+      loadResumenSolicitudes()
+    }
+  }, [open, pacienteId])
+
+  const loadResumenSolicitudes = async () => {
+    if (!pacienteId) return
+
+    setLoading(true)
+    try {
+      const response = await GetResumenSolicitudesMedicas(pacienteId)
+      setServiceData(response || [])
+    } catch (error) {
+      console.error('Error loading resumen solicitudes:', error)
+      setServiceData([])
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const serviceData: ServiceTypeWithAction[] = data?.services || [
-    { id: 1, service: 'Diseño A', duration: '2 horas', price: '150.00', date: '2024-01-15', status: 'Pendiente' },
-    { id: 2, service: 'Diseño B', duration: '1.5 horas', price: '120.00', date: '2024-01-16', status: 'Pendiente' },
-    { id: 3, service: 'Desarrollo', duration: '3 horas', price: '200.00', date: '2024-01-17', status: 'Pendiente' },
-    { id: 4, service: 'Consultoría', duration: '1 hora', price: '80.00', date: '2024-01-18', status: 'Pendiente' },
-    { id: 5, service: 'Revisión', duration: '0.5 horas', price: '40.00', date: '2024-01-19', status: 'Pendiente' }
-  ]
+  const handleApprove = async () => {
+    if (!pacienteId) {
+      alert('Error: No se encontró el ID del paciente')
 
-  const handleApprove = () => {
-    // Lógica de aprobación
-    onClose()
+      return
+    }
+
+    setLoadingAction(true)
+    try {
+      const result = await AprobarTodasSolicitudesMedicas(pacienteId)
+
+      if (result) {
+        alert('Solicitudes aprobadas exitosamente')
+        await loadResumenSolicitudes()
+        onClose()
+      } else {
+        alert('Error al aprobar las solicitudes')
+      }
+    } catch (error) {
+      console.error('Error al aprobar:', error)
+
+      alert('Error al aprobar las solicitudes')
+    } finally {
+      setLoadingAction(false)
+    }
   }
 
-  const handleReject = () => {
-    // Lógica de rechazo
-    onClose()
+  const handleReject = async () => {
+    if (!pacienteId) {
+      alert('Error: No se encontró el ID del paciente')
+
+      return
+    }
+
+    if (!window.confirm('¿Está seguro de que desea rechazar todas las solicitudes?')) {
+      return
+    }
+
+    setLoadingAction(true)
+    try {
+      const result = await RechazarTodasSolicitudesMedicas(pacienteId)
+
+      if (result) {
+        alert('Solicitudes rechazadas exitosamente')
+        await loadResumenSolicitudes()
+        onClose()
+      } else {
+        alert('Error al rechazar las solicitudes')
+      }
+    } catch (error) {
+      console.error('Error al rechazar:', error)
+
+      alert('Error al rechazar las solicitudes')
+    } finally {
+      setLoadingAction(false)
+    }
   }
 
-  const total = serviceData.reduce((sum, service) => sum + parseFloat(service.price), 0)
+  const formatCurrency = (amount: number) => {
+    return `RD$${amount.toLocaleString('es-DO')}`
+  }
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+
+    return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`
+  }
+
+  const totalPrice = serviceData.reduce((sum, service) => {
+    const precio = typeof service.precio === 'number' && !isNaN(service.precio) ? service.precio : 0
+
+    return sum + precio
+  }, 0)
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', pb: 2 }}>
-        <Typography variant="h6" sx={{ flex: 1, textAlign: 'center' }}>Aprobación Servicio</Typography>
-        <DialogCloseButton onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
-          <CloseIcon />
-        </DialogCloseButton>
+    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+      <DialogTitle sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pb: 0, pt: 4 }}>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Typography variant="h4" sx={{ flex: 1, textAlign: 'center', fontWeight: 500 }}>Detalle de Cliente</Typography>
+          <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 16 }}>
+            ID #{data?.Id || 'N/A'}
+          </Typography>
+          <IconButton onClick={onClose} sx={{ ml: 2 }}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </DialogTitle>
       <DialogContent>
-        {/* User Info Section */}
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
-          <Avatar
-            sx={{ width: 80, height: 80, mr: 3 }}
-            src={userData.avatar}
-            alt={userData.name}
-          />
-          <Grid container spacing={2} sx={{ flexGrow: 1 }}>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Nombre Completo</Typography>
-              <Typography variant="body1">{userData.name}</Typography>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Correo</Typography>
-              <Typography variant="body1">{userData.email}</Typography>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Teléfono</Typography>
-              <Typography variant="body1">{userData.phone}</Typography>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" color="textSecondary">Dirección</Typography>
-              <Typography variant="body1">{userData.address}</Typography>
+        {/* User Info Section - Copiado de DialogDetalleCliente */}
+        <Grid container spacing={2} sx={{ justifyContent: 'left', alignItems: 'center', mb: 3, mt: 2 }}>
+          {/* Foto */}
+          <Grid item xs={12} md={2} sx={{ display: 'flex', justifyContent: 'center' }}>
+            <Avatar
+              sx={{ width: 170, height: 170, boxShadow: 2 }}
+              src={data?.foto || undefined}
+              alt={data?.nombres || 'Usuario'}
+            >
+              {!data?.foto && data?.nombres ? data.nombres.charAt(0).toUpperCase() : 'U'}
+            </Avatar>
+          </Grid>
+          {/* Datos principales */}
+          <Grid item xs={12} md={10}>
+            <div className="flex gap-3 mb-4">
+              <div
+                className="rounded-full w-10 h-10 flex items-center justify-center"
+                style={{ backgroundColor: '#28C76F29' }}
+              >
+                <i className="tabler-id" style={{ color: '#28C76F' }} />
+              </div>
+              <div
+                className="rounded-full w-10 h-10 flex items-center justify-center"
+                style={{ backgroundColor: '#00BAD129' }}
+              >
+                <i className="tabler-id-badge" style={{ color: '#00BAD1' }} />
+              </div>
+            </div>
+
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Nombre</Typography>
+                <CustomTextField value={data?.nombres || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Correo Electrónico</Typography>
+                <CustomTextField value={data?.correo || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Teléfono</Typography>
+                <CustomTextField value={data?.telefono || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Cédula (ID)</Typography>
+                <CustomTextField value={data?.cedula || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
+              </Grid>
+
+              {/* Segunda fila: País, Estado, Ciudad, Aseguradora */}
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>País</Typography>
+                <CustomTextField
+                  value={data?.pais || "República Dominicana"}
+                  size="small"
+                  fullWidth
+                  disabled
+                  InputProps={{ readOnly: true }}
+                  sx={{ mt: 0.5 }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Estado</Typography>
+                <CustomTextField
+                  value={data?.estado || "Santo Domingo"}
+                  size="small"
+                  fullWidth
+                  disabled
+                  InputProps={{ readOnly: true }}
+                  sx={{ mt: 0.5 }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Ciudad</Typography>
+                <CustomTextField
+                  value={data?.ciudad || "Santo Domingo"}
+                  size="small"
+                  fullWidth
+                  disabled
+                  InputProps={{ readOnly: true }}
+                  sx={{ mt: 0.5 }}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Aseguradora</Typography>
+                <CustomTextField
+                  value={data?.aseguradora || "Humano"}
+                  size="small"
+                  fullWidth
+                  disabled
+                  InputProps={{ readOnly: true }}
+                  sx={{ mt: 0.5 }}
+                />
+              </Grid>
             </Grid>
           </Grid>
-        </Box>
+        </Grid>
         {/* Services Table */}
         <Box sx={{ bgcolor: 'grey.50', borderRadius: 2, p: 2 }}>
           <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>Servicios Solicitados</Typography>
@@ -110,42 +257,80 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, data
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>ACTIVIDAD</TableCell>
-                  <TableCell>DURACIÓN</TableCell>
-                  <TableCell>PRECIO</TableCell>
+                  <TableCell>ACTION</TableCell>
+                  <TableCell>SERVICIO</TableCell>
                   <TableCell>FECHA</TableCell>
-                  <TableCell>ESTADO</TableCell>
+                  <TableCell>PRECIO</TableCell>
+                  <TableCell>MONTO SEGURO</TableCell>
+                  <TableCell>DIFERENCIA</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {serviceData.map(service => (
-                  <TableRow key={service.id}>
-                    <TableCell>{service.service}</TableCell>
-                    <TableCell>{service.duration}</TableCell>
-                    <TableCell>${parseFloat(service.price).toFixed(2)}</TableCell>
-                    <TableCell>{service.date}</TableCell>
-                    <TableCell>
-                      <Box sx={{ px: 1.5, py: 0.5, bgcolor: 'warning.light', color: 'warning.dark', borderRadius: 2, display: 'inline-block', fontSize: 12 }}>
-                        {service.status}
-                      </Box>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={6} align="center">
+                      <CircularProgress />
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : serviceData.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} align="center">
+                      <Typography variant="body2" color="textSecondary">
+                        No hay solicitudes médicas disponibles
+                      </Typography>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  serviceData.map((service, index) => (
+                    <TableRow key={service.solicitudMedica || index}>
+                      <TableCell>
+                        <IconButton size="small">
+                          <MoreVertIcon />
+                        </IconButton>
+                      </TableCell>
+                      <TableCell>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                          <Typography variant="body2">{service.nombreSolicitud || `Solicitud #${service.solicitudMedica}`}</Typography>
+                        </Box>
+                      </TableCell>
+                      <TableCell>{formatDate(service.fecha)}</TableCell>
+                      <TableCell>{formatCurrency(service.precio || 0)}</TableCell>
+                      <TableCell>{formatCurrency(service.montoSeguro || 0)}</TableCell>
+                      <TableCell>{formatCurrency(service.diferencia || 0)}</TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </TableContainer>
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Box sx={{ textAlign: 'right' }}>
               <Typography variant="body2" color="textSecondary">Total</Typography>
-              <Typography variant="h6" color="text.primary">${total.toFixed(2)}</Typography>
+              <Typography variant="h6" color="text.primary">{formatCurrency(totalPrice)}</Typography>
             </Box>
           </Box>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ bgcolor: 'grey.50', p: 3, pt: 2 }}>
-        <Button onClick={onClose} variant="outlined">Cancelar</Button>
-        <Button onClick={handleReject} variant="contained" color="error">Rechazar</Button>
-        <Button onClick={handleApprove} variant="contained" color="primary">Aprobar</Button>
+      <DialogActions sx={{ bgcolor: 'grey.50', p: 3, pt: 2, justifyContent: 'space-between' }}>
+        <Button onClick={onClose} variant="outlined" disabled={loadingAction}>Cancelar</Button>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <Button 
+            onClick={handleReject} 
+            variant="contained" 
+            color="error"
+            disabled={loadingAction || serviceData.length === 0}
+          >
+            {loadingAction ? <CircularProgress size={20} /> : 'Rechazar'}
+          </Button>
+          <Button 
+            onClick={handleApprove} 
+            variant="contained" 
+            color="primary"
+            disabled={loadingAction || serviceData.length === 0}
+          >
+            {loadingAction ? <CircularProgress size={20} /> : 'Aprobar'}
+          </Button>
+        </Box>
       </DialogActions>
     </Dialog>
   )

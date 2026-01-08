@@ -52,7 +52,7 @@ export const renta = 'https://renta.api.tennosbusiness.com/api'
 
 export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
-export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
+export const EmpresaApI = 'http://localhost:5229/api'
 
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 
@@ -78,7 +78,7 @@ export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
 export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
-export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
+export const Ecommerce = 'https://cb08fb6de0b4.ngrok-free.app/api'
 
 export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
@@ -90,7 +90,7 @@ export const MagyNetApi = 'https://apicloud.magycorp.com:48028/api'
 
 export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
 
-export const evento = 'https://eventos.api.tennosbusiness.com/api'
+export const evento = 'http://localhost:5072/api'
 
 export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
 

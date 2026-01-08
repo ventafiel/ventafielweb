@@ -9,15 +9,29 @@ import {
   Button,
   Grid,
   CircularProgress,
-  MenuItem
+  MenuItem,
+  Box,
+  Typography,
+  Avatar
 } from '@mui/material'
+import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { createDoctor, getCategoriasDoctores } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { createDoctor, updateDoctor, getCategoriasDoctores } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 type DialogCrearDoctorProps = {
   open: boolean
   onClose: () => void
   onSuccess: () => void
+  editData?: {
+    doctorID?: number
+    nombreDoctor?: string
+    categoriaDoctorID?: number
+    estado?: string | null
+    email?: string | null
+    telefono?: string | null
+    imagesUrl?: string | null
+    cedula?: string | null
+  } | null
 }
 
 type CategoriaType = {
@@ -25,24 +39,54 @@ type CategoriaType = {
   nombre: string
 }
 
-const DialogCrearDoctor = ({ open, onClose, onSuccess }: DialogCrearDoctorProps) => {
+const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDoctorProps) => {
   const [loading, setLoading] = useState(false)
   const [categorias, setCategorias] = useState<CategoriaType[]>([])
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string>('')
+  const [imageUrl, setImageUrl] = useState<string>('')
 
   const [formData, setFormData] = useState({
     nombre: '',
-    especialidad: '',
+    cedula: '',
     telefono: '',
     email: '',
     categoriaId: '',
-    activo: true
+    estado: 'INA'
   })
 
   useEffect(() => {
     if (open) {
       loadCategorias()
+      if (editData) {
+        // Cargar datos para edición
+        setFormData({
+          nombre: editData.nombreDoctor || '',
+          cedula: editData.cedula || '',
+          telefono: editData.telefono || '',
+          email: editData.email || '',
+          categoriaId: editData.categoriaDoctorID?.toString() || '',
+          estado: editData.estado || 'INA'
+        })
+        setImageUrl(editData.imagesUrl || '')
+        setImagePreview(editData.imagesUrl || '')
+        setImageFile(null)
+      } else {
+        // Limpiar formulario para creación
+        setFormData({
+          nombre: '',
+          cedula: '',
+          telefono: '',
+          email: '',
+          categoriaId: '',
+          estado: 'INA'
+        })
+        setImageUrl('')
+        setImagePreview('')
+        setImageFile(null)
+      }
     }
-  }, [open])
+  }, [open, editData])
 
   const loadCategorias = async () => {
     try {
@@ -61,6 +105,49 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess }: DialogCrearDoctorProps)
     })
   }
 
+  const uploadFile = async (file: File): Promise<string> => {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    try {
+      const response = await fetch('/api/Empresa', {
+        method: 'POST',
+        body: formData
+      })
+
+      if (!response.ok) {
+        throw new Error('Error uploading file')
+      }
+
+      const result = await response.json()
+      return result?.url || result
+    } catch (error) {
+      console.error('Error uploading file:', error)
+      throw error
+    }
+  }
+
+  const { getRootProps, getInputProps } = useDropzone({
+    maxFiles: 1,
+    maxSize: 2000000,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+    },
+    onDrop: async (acceptedFiles: File[]) => {
+      if (acceptedFiles.length > 0) {
+        const file = acceptedFiles[0]
+        setImageFile(file)
+        
+        // Crear preview
+        const reader = new FileReader()
+        reader.onloadend = () => {
+          setImagePreview(reader.result as string)
+        }
+        reader.readAsDataURL(file)
+      }
+    }
+  })
+
   const handleSubmit = async () => {
     setLoading(true)
 
@@ -69,29 +156,50 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess }: DialogCrearDoctorProps)
       const values = localStorage.getItem('Values')
       const empresaId = values ? JSON.parse(values).empresaId : 0
 
-      const doctorData = {
-        ...formData,
-        empresaId,
-        categoriaId: parseInt(formData.categoriaId)
+      // Subir imagen si hay un archivo nuevo
+      let finalImageUrl = imageUrl
+      if (imageFile) {
+        finalImageUrl = await uploadFile(imageFile)
       }
 
-      await createDoctor(doctorData)
+      const doctorData = {
+        empresaId,
+        nombreDoctor: formData.nombre,
+        categoriaDoctorId: parseInt(formData.categoriaId),
+        estado: formData.estado,
+        email: formData.email || '',
+        telefono: formData.telefono || '',
+        imagesUrl: finalImageUrl || '',
+        cedula: formData.cedula || '',
+        especialidad: '' // Campo requerido por el API pero no usado en el formulario
+      }
+
+      if (editData && editData.doctorID) {
+        // Modo edición
+        await updateDoctor(editData.doctorID, doctorData)
+      } else {
+        // Modo creación
+        await createDoctor(doctorData)
+      }
 
       // Limpiar formulario
       setFormData({
         nombre: '',
-        especialidad: '',
+        cedula: '',
         telefono: '',
         email: '',
         categoriaId: '',
-        activo: true
+        estado: 'INA'
       })
+      setImageUrl('')
+      setImagePreview('')
+      setImageFile(null)
 
       onSuccess()
       onClose()
     } catch (error) {
-      console.error('Error al crear doctor:', error)
-      alert('Error al crear el doctor')
+      console.error('Error al guardar doctor:', error)
+      alert(editData ? 'Error al actualizar el doctor' : 'Error al crear el doctor')
     } finally {
       setLoading(false)
     }
@@ -99,79 +207,147 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess }: DialogCrearDoctorProps)
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
-      <DialogTitle>Crear Nuevo Doctor</DialogTitle>
+      <DialogTitle>{editData ? 'Editar Doctor' : 'Crear Nuevo Doctor'}</DialogTitle>
       <DialogContent>
         <Grid container spacing={4} sx={{ mt: 1 }}>
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              fullWidth
-              label='Nombre Completo'
-              placeholder='Dr. Juan Pérez'
-              value={formData.nombre}
-              onChange={handleChange('nombre')}
-              required
-            />
+          <Grid item xs={12} sm={8}>
+            <Grid container spacing={4}>
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  label='Nombre del Operador'
+                  placeholder='Dr. Juan Pérez'
+                  value={formData.nombre}
+                  onChange={handleChange('nombre')}
+                  required
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  label='Correo Electrónico'
+                  type='email'
+                  placeholder='doctor@hospital.com'
+                  value={formData.email}
+                  onChange={handleChange('email')}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  select
+                  label='Categoría'
+                  value={formData.categoriaId}
+                  onChange={handleChange('categoriaId')}
+                  required
+                >
+                  {categorias.map((cat) => (
+                    <MenuItem key={cat.id} value={cat.id}>
+                      {cat.nombre}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  label='Cédula'
+                  placeholder='402-342534-8'
+                  value={formData.cedula}
+                  onChange={handleChange('cedula')}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  label='Whatsapp'
+                  placeholder='829-324-5654'
+                  value={formData.telefono}
+                  onChange={handleChange('telefono')}
+                />
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  select
+                  label='Disponibilidad'
+                  value={formData.estado}
+                  onChange={handleChange('estado')}
+                >
+                  <MenuItem value="ACT">Activo</MenuItem>
+                  <MenuItem value="INA">Inactivo</MenuItem>
+                </CustomTextField>
+              </Grid>
+            </Grid>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              fullWidth
-              label='Especialidad'
-              placeholder='Cardiología'
-              value={formData.especialidad}
-              onChange={handleChange('especialidad')}
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              fullWidth
-              select
-              label='Categoría'
-              value={formData.categoriaId}
-              onChange={handleChange('categoriaId')}
-              required
+          <Grid item xs={12} sm={4}>
+            <Box
+              {...getRootProps()}
+              sx={{
+                border: '2px dashed #ccc',
+                borderRadius: 2,
+                p: 4,
+                textAlign: 'center',
+                cursor: 'pointer',
+                minHeight: '274px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                '&:hover': {
+                  borderColor: '#999',
+                  backgroundColor: '#f5f5f5'
+                }
+              }}
             >
-              {categorias.map((cat) => (
-                <MenuItem key={cat.id} value={cat.id}>
-                  {cat.nombre}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              fullWidth
-              label='Teléfono'
-              placeholder='809-555-1234'
-              value={formData.telefono}
-              onChange={handleChange('telefono')}
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              fullWidth
-              label='Email'
-              type='email'
-              placeholder='doctor@hospital.com'
-              value={formData.email}
-              onChange={handleChange('email')}
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              fullWidth
-              select
-              label='Estado'
-              value={formData.activo}
-              onChange={handleChange('activo')}
-            >
-              <MenuItem value={true as any}>Activo</MenuItem>
-              <MenuItem value={false as any}>Inactivo</MenuItem>
-            </CustomTextField>
+              <input {...getInputProps()} />
+              {imagePreview || imageUrl ? (
+                <Box sx={{ textAlign: 'center' }}>
+                  <img
+                    src={imagePreview || imageUrl}
+                    alt='Preview'
+                    style={{
+                      maxWidth: '100%',
+                      maxHeight: '200px',
+                      borderRadius: '8px',
+                      marginBottom: '1rem'
+                    }}
+                  />
+                  <Typography variant='body2' color='text.secondary'>
+                    Click para cambiar la imagen
+                  </Typography>
+                </Box>
+              ) : (
+                <Box sx={{ textAlign: 'center' }}>
+                  <Avatar
+                    variant='rounded'
+                    sx={{
+                      width: 60,
+                      height: 60,
+                      backgroundColor: '#f5f5f5',
+                      marginBottom: 2,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <i className='tabler-camera' style={{ fontSize: '32px', color: '#999' }} />
+                  </Avatar>
+                  <Typography variant='body1' sx={{ mb: 1 }}>
+                    Subir Fotografia del Operador
+                  </Typography>
+                  <Button variant='contained' color='primary' size='small'>
+                    Buscar Imagen
+                  </Button>
+                </Box>
+              )}
+            </Box>
           </Grid>
         </Grid>
       </DialogContent>
@@ -184,7 +360,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess }: DialogCrearDoctorProps)
           variant='contained'
           disabled={loading || !formData.nombre || !formData.categoriaId}
         >
-          {loading ? <CircularProgress size={20} /> : 'Crear Doctor'}
+          {loading ? <CircularProgress size={20} /> : editData ? 'Guardar' : 'Crear Doctor'}
         </Button>
       </DialogActions>
     </Dialog>
