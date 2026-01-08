@@ -30,18 +30,17 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import Buttonexport from '@/components/utils/Buttonexport'
 import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
-import { GetDetallesSupervisionNegociaciones, getAllEmployees, getTasksDetailsObjectivesReport } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetDetallesSupervisionNegociaciones, getAllEmployees, getTasksDetailsObjectivesReport, GetInternalServiceRequestsByDealId } from '@/libs/CRMApi/NegotiationsRequests'
 import Chip from '@mui/material/Chip'
 import type { ThemeColor } from '@core/types'
-
-
+import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type SupervisionDetalleDrawerProps = {
     open: boolean
     onClose: () => void
     dealId: number
     dealDescription: string
-    interactionType?: 'LLAMADA' | 'VISITA' | 'TAREA'
+    interactionType?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests'
 }
 
 export type DetalleSupervisionDTO = {
@@ -66,6 +65,13 @@ export type DetalleSupervisionDTO = {
     avance: number | null
     fechaInicio: string | null
     fechaFin: string | null
+
+    // Campos para REQUESTS
+    id?: number
+    descripcionCorta?: string
+    responsableEmail?: string
+    creadorNombre?: string
+    creadorFoto?: string
 }
 
 const columnHelper = createColumnHelper<DetalleSupervisionDTO>()
@@ -163,6 +169,12 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
         return statusLabels[status] || status
     }
 
+    const getAvatar = (params: { avatar: string; name: string }) => {
+        const { avatar } = params
+
+        return <CustomAvatar src={avatar} size={34} />
+    }
+
     const fetchData = async () => {
         if (!dealId) return
 
@@ -180,7 +192,6 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
                     companySelected: 'TB'
                 })
 
-                // Mapear la respuesta al formato DetalleSupervisionDTO
                 const mappedData: DetalleSupervisionDTO[] = response.map((item: any) => ({
                     interactionId: null,
                     interactionTemplateCode: null,
@@ -198,11 +209,44 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
                     tipoRegistro: 'TAREA',
                     numero: item.combinedTaskId || '',
                     tiempo: item.time || 0,
-                    retraso: '30 días', // Puedes calcular esto basado en las fechas
+                    retraso: '30 días',
                     estado: item.status || '',
                     avance: item.percentageProsposal || 0,
                     fechaInicio: item.initialDate || '',
                     fechaFin: item.limiteDate || ''
+                }))
+
+                setData(mappedData)
+            } else if (interactionType === 'requests') {
+                const response = await GetInternalServiceRequestsByDealId(dealId || 0)
+
+                const mappedData: DetalleSupervisionDTO[] = response.map((item: any) => ({
+                    interactionId: null,
+                    interactionTemplateCode: null,
+                    fecha: item.createdAt || new Date().toISOString(),
+                    nombreCreador: null,
+                    objetivo: null,
+                    conclusion: null,
+                    taskId: 0,
+                    taskName: '',
+                    taskDescription: item.description || '',
+                    asignadoA: item.responsableId || 0,
+                    responsableNombre: item.responsable?.name || '',
+                    responsableFoto: item.responsable?.imageUrl || null,
+                    registroId: null,
+                    tipoRegistro: 'REQUESTS',
+                    numero: item.id?.toString() || '',
+                    tiempo: null,
+                    retraso: null,
+                    estado: null,
+                    avance: null,
+                    fechaInicio: null,
+                    fechaFin: null,
+                    id: item.id,
+                    descripcionCorta: item.descriptionCorta || '',
+                    responsableEmail: item.responsable?.email || '',
+                    creadorNombre: `${item.createdByUser?.firstName || ''} ${item.createdByUser?.lastName || ''}`.trim(),
+                    creadorFoto: item.createdByUser?.imageUrl || null
                 }))
 
                 setData(mappedData)
@@ -233,6 +277,57 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
 
     const columns = useMemo<ColumnDef<DetalleSupervisionDTO, any>[]>(
         () => {
+            // Columnas para REQUESTS
+            if (interactionType === 'requests') {
+                return [
+                    columnHelper.accessor('numero', {
+                        header: 'NUMERO',
+                        cell: ({ row }) => (
+                            <Chip
+                                label={row.original.numero}
+                                color='warning'
+                                variant='tonal'
+                                size='small'
+                                sx={{ minWidth: '100px' }}
+                            />
+                        )
+                    }),
+                    columnHelper.accessor('taskDescription', {
+                        header: 'DESCRIPCIÓN',
+                        cell: ({ row }) => <ExpandableTextCell text={row.original.taskDescription || ''} maxLength={150} maxLines={3} />
+                    }),
+                    columnHelper.accessor('responsableNombre', {
+                        header: 'RESPONSABLE',
+                        cell: ({ row }) => (
+                            <div className='flex items-center gap-3'>
+                                {getAvatar({ avatar: row.original.responsableFoto || '', name: row.original.responsableNombre || '' })}
+                                <div className='flex flex-col'>
+                                    <Typography className='font-medium' color='text.primary'>
+                                        {row.original.responsableNombre}
+                                    </Typography>
+                                    <Typography variant='body2' color='text.secondary'>
+                                        {row.original.responsableEmail}
+                                    </Typography>
+                                </div>
+                            </div>
+                        )
+                    }),
+                    columnHelper.accessor('creadorNombre', {
+                        header: 'CREADO POR',
+                        cell: ({ row }) => (
+                            <div className='flex items-center gap-3'>
+                                {getAvatar({ avatar: row.original.creadorFoto || '', name: row.original.creadorNombre || '' })}
+                                <div className='flex flex-col'>
+                                    <Typography className='font-medium' color='text.primary'>
+                                        {row.original.creadorNombre}
+                                    </Typography>
+                                </div>
+                            </div>
+                        )
+                    })
+                ]
+            }
+
             // Columnas para TAREA
             if (interactionType === 'TAREA') {
                 return [
@@ -286,6 +381,7 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
                         cell: ({ row }) => (
                             <Typography className='font-medium text-center' color='text.primary'>
                                 {row.original.retraso || '-'}
+
                             </Typography>
                         )
                     }),
@@ -404,7 +500,7 @@ const SupervisionDetalleDrawer = ({ open, onClose, dealId, dealDescription, inte
             <div className='flex justify-between items-center pli-6 plb-5 border-be'>
                 <div>
                     <Typography variant='h5'>
-                        Detalle de {interactionType === 'LLAMADA' ? 'Llamadas' : interactionType === 'VISITA' ? 'Visitas' : interactionType === 'TAREA' ? 'Tareas' : 'Supervisión'}
+                        Detalle de {interactionType === 'LLAMADA' ? 'Llamadas' : interactionType === 'VISITA' ? 'Visitas' : interactionType === 'TAREA' ? 'Tareas' : interactionType === 'REQUESTS' ? 'Solicitudes' : 'Supervisión'}
                     </Typography>
                     <Typography variant='body2' color='text.secondary'>
                         Negociación #{dealId} - {dealDescription}
