@@ -121,20 +121,6 @@ const TableAutorizaciones = () => {
                                                 handleOpenAprovation(row.original)
                                             }
                                         }
-                                    },
-                                    {
-                                        text: ' Editar',
-                                        icon: 'tabler-edit text-[22px]',
-                                        accionId: ACTION_IDS.EDITAR_AUTORIZACIONES,
-                                        linkProps: {
-                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                                        },
-                                        menuItemProps: {
-                                            disabled: false,
-                                            onClick: () => {
-                                                // Acción de editar
-                                            }
-                                        }
                                     }
                                 ]}
                             >

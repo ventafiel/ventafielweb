@@ -245,7 +245,7 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
             <MenuItem value="completada">Completada</MenuItem>
           </Select>
         </FormControl>
-        <Box sx={{ minWidth: 200, ml: 2 }}>
+        <Box sx={{ minWidth: 200 }}>
           <TextField 
             size="small" 
             placeholder="Buscar" 
@@ -254,6 +254,13 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
             onChange={(e) => setGlobalFilter(e.target.value)}
           />
         </Box>
+        <FormControl size="small" sx={{ minWidth: 60 }}>
+          <Select value={rowsPerPage} onChange={e => setRowsPerPage(Number(e.target.value))} sx={{ '& .MuiSelect-select': { py: 1 } }}>
+            <MenuItem value={5}>5</MenuItem>
+            <MenuItem value={10}>10</MenuItem>
+            <MenuItem value={25}>25</MenuItem>
+          </Select>
+        </FormControl>
         <Box sx={{ display: 'flex', gap: 1, ml: 'auto' }}>
           <Buttonexport data={indicacionesData}/>
            <DialogoSubirArchivo
@@ -334,16 +341,6 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
             Subir Indicaciones
           </Button>
         </Box>
-      </Box>
-      {/* Selector de filas por página */}
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-        <FormControl size="small" sx={{ minWidth: 60 }}>
-          <Select value={rowsPerPage} onChange={e => setRowsPerPage(Number(e.target.value))} sx={{ '& .MuiSelect-select': { py: 1 } }}>
-            <MenuItem value={5}>5</MenuItem>
-            <MenuItem value={10}>10</MenuItem>
-            <MenuItem value={25}>25</MenuItem>
-          </Select>
-        </FormControl>
       </Box>
       <div className="overflow-x-auto">
         <table className={tableStyles.table}>
