@@ -189,7 +189,7 @@ const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, in
       return; // ⛔ evita ejecutar en el montaje
     }
 
-    if(internalRequestDialogOpen) GetData();
+    if (internalRequestDialogOpen) GetData();
 
     setOpen(internalRequestDialogOpen);
   }, [internalRequestDialogOpen]);
