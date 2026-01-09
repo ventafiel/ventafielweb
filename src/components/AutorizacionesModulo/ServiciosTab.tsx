@@ -16,7 +16,6 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table';
 import classnames from 'classnames';
 import tableStyles from '@core/styles/table.module.css';
 import { rankItem } from '@tanstack/match-sorter-utils';
-import OptionMenu from '@/@core/components/option-menu';
 import type { SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -83,30 +82,6 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
 
   const columns = useMemo<ColumnDef<ServiciosColumnType, any>[]>(
     () => [
-      {
-        id: 'Acciones',
-        header: 'Acciones',
-        cell: ({ }) => (
-          <OptionMenu
-            iconClassName='text-[22px] text-textSecondary'
-            options={[
-              {
-                text: 'Ver Detalle',
-                icon: 'tabler-eye text-[22px]',
-                linkProps: {
-                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                },
-                menuItemProps: {
-                  disabled: false,
-                  onClick: () => {
-                    // Ver detalle
-                  }
-                }
-              }
-            ]}
-          />
-        )
-      },
       columnHelper.accessor('nombreSolicitud', {
         header: 'NOMBRE DE SOLICITUD',
         cell: ({ row }) => (
@@ -217,12 +192,9 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
             <MenuItem value="seguimiento">Seguimiento</MenuItem>
           </Select>
         </FormControl>
-        <Box sx={{ minWidth: 200, ml: 2 }}>
+        <Box sx={{ minWidth: 200 }}>
           <TextField size="small" placeholder="Buscar" fullWidth onChange={e => setGlobalFilter(e.target.value)} />
         </Box>
-      </Box>
-      {/* Selector de filas por página */}
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
         <FormControl size="small" sx={{ minWidth: 60 }}>
           <Select value={rowsPerPage} onChange={e => setRowsPerPage(Number(e.target.value))} sx={{ '& .MuiSelect-select': { py: 1 } }}>
             <MenuItem value={5}>5</MenuItem>
