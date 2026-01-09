@@ -21,7 +21,6 @@ const PagosSection = ({ infoEmpresa, onChange, onTogglePayment }: PagosSectionPr
               control={
                 <Switch
                   checked={infoEmpresa.ActivePaymentMethod === 'PayPal'}
-                  disabled={!infoEmpresa.PayPalClientKey || !infoEmpresa.PayPalSupplierKey}
                   onChange={(e) => onTogglePayment('PayPal', e.target.checked)}
                 />
               }
@@ -68,7 +67,6 @@ const PagosSection = ({ infoEmpresa, onChange, onTogglePayment }: PagosSectionPr
               control={
                 <Switch
                   checked={infoEmpresa.ActivePaymentMethod === 'Cardnet'}
-                  disabled={!infoEmpresa.CardNetClientKey || !infoEmpresa.CardNetSupplierKey}
                   onChange={(e) => onTogglePayment('Cardnet', e.target.checked)}
                 />
               }
@@ -115,7 +113,6 @@ const PagosSection = ({ infoEmpresa, onChange, onTogglePayment }: PagosSectionPr
               control={
                 <Switch
                   checked={infoEmpresa.ActivePaymentMethod === 'AZUL'}
-                  disabled={!infoEmpresa.AzulMerchantId || !infoEmpresa.AzulAuth1 || !infoEmpresa.AzulAuth2}
                   onChange={(e) => onTogglePayment('AZUL', e.target.checked)}
                 />
               }
@@ -172,7 +169,6 @@ const PagosSection = ({ infoEmpresa, onChange, onTogglePayment }: PagosSectionPr
               control={
                 <Switch
                   checked={infoEmpresa.ActivePaymentMethod === 'Stripe'}
-                  disabled={!infoEmpresa.StriperClientKey || !infoEmpresa.StriperSupplierKey}
                   onChange={(e) => onTogglePayment('Stripe', e.target.checked)}
                 />
               }
@@ -219,7 +215,6 @@ const PagosSection = ({ infoEmpresa, onChange, onTogglePayment }: PagosSectionPr
               control={
                 <Switch
                   checked={infoEmpresa.ActivePaymentMethod === 'MagyPago'}
-                  disabled={!infoEmpresa.MagyPagoClientKey || !infoEmpresa.MagyPagoSupplierKey}
                   onChange={(e) => onTogglePayment('MagyPago', e.target.checked)}
                 />
               }

@@ -101,7 +101,7 @@ const KeysCompany = ({ params }: { params: any }) => {
 
       setAlert({ message: response, severity: 'success' })
     } catch (error) {
-      setAlert({ message: 'Error al cambiar método de pago', severity: 'error' })
+      setAlert({ message: 'Error al cambiar método de pago debes guardar una key ', severity: 'error' })
     }
   }
 
