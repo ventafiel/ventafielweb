@@ -86,7 +86,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
       {
         id: 'Acciones',
         header: 'Acciones',
-        cell: ({ row }) => (
+        cell: ({ }) => (
           <OptionMenu
             iconClassName='text-[22px] text-textSecondary'
             options={[
@@ -123,7 +123,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
         header: 'FECHA',
         cell: ({ row }) => {
           const fecha = new Date(row.original.fechaSolicitud)
-          
+
           return fecha.toLocaleDateString('es-ES')
         }
       }),
