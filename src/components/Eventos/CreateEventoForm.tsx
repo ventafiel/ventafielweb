@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Button,
   Grid,
@@ -13,14 +13,16 @@ import {
   Box,
   IconButton,
   Container,
-  Checkbox
+  Checkbox,
+  CircularProgress
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
 import { useRouter } from 'next/navigation';
 import UploadIcon from '@mui/icons-material/CloudUpload';
 import CloseIcon from '@mui/icons-material/Close';
-import { CreateEvento } from '@/libs/EventoApi/eventoApiRequest';
+import { CreateEvento, GetCategorias } from '@/libs/EventoApi/eventoApiRequest';
 import { NotificationFirebaseApps } from '@/libs/Notifications/NotificationMain';
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker';
 
 interface CreateReferidoFormProps {
   onSubmit?: (data: any) => void;
@@ -43,20 +45,14 @@ const initialState = {
   enStock: true,
   latitud: '',
   longitud: '',
-  fechaInicio: '',
-  fechaFin: '',
+  fechaInicio: null as Date | null,
+  fechaFin: null as Date | null,
   imagen: null as File | null,
   tickets: [
     { nombre: '', precio: 0, cantidad: 0 },
     
   ] as TicketType[]
 };
-
-const categorias = [
-  { value: 'MUSICA', label: 'MUSICA' },
-  { value: 'CURSO', label: 'CURSO' },
-  { value: 'EVENTO', label: 'EVENTO' },
-];
 
 const estados = [
   { value: 'ACTIVO', label: 'ACTIVO' },
@@ -67,8 +63,44 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
   const [form, setForm] = useState(initialState);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [categorias, setCategorias] = useState<Array<{ value: string; label: string }>>([]);
+  const [loadingCategorias, setLoadingCategorias] = useState(false);
   const router = useRouter();
   const handleOnSubmit = onSubmit ?? (() => {});
+
+  // Cargar categorías al montar el componente
+  useEffect(() => {
+    const loadCategorias = async () => {
+      try {
+        setLoadingCategorias(true);
+        const userInfo = localStorage.getItem('Userinfo');
+        const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {};
+        const empresaId = parsedUserInfo.empresaId;
+
+        if (!empresaId) {
+          setCategorias([]);
+
+          return;
+        }
+
+        const response = await GetCategorias(empresaId);
+
+        // Mapear las categorías al formato esperado
+        const categoriasMapeadas = (response || []).map((cat: any) => ({
+          value: cat.titulo || cat.nombre || cat.categoria || '',
+          label: cat.titulo || cat.nombre || cat.categoria || ''
+        }));
+
+        setCategorias(categoriasMapeadas);
+      } catch (error) {
+        setCategorias([]);
+      } finally {
+        setLoadingCategorias(false);
+      }
+    };
+
+    loadCategorias();
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -116,45 +148,48 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     }));
   };
 
-  // esta es pa la imagen
-  const convertImageToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
+  // Función para subir imagen y obtener URL
+  const uploadFile = async (file: File): Promise<string> => {
+    const formData = new FormData()
 
-      const reader = new FileReader();
+    formData.append('file', file)
 
-      reader.onload = () => {
-        const result = reader.result as string;
+    try {
+      const response = await fetch('/api/Empresa', {
+        method: 'POST',
+        body: formData
+      })
 
-        
+      if (!response.ok) {
+        throw new Error('Error uploading file')
+      }
 
-        const base64 = result.split(',')[1];
+      const result = await response.json()
 
-        resolve(base64);
-      };
+      return result?.url || result
+    } catch (error) {
+      throw error
+    }
+  }
 
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  };
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) {
+      e.preventDefault();
+    }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('handleSubmit called'); 
     setLoading(true);
 
     try {
-      
       const userInfo = localStorage.getItem('Userinfo');
 
       const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {};
 
-
-      let imagenBase64 = null;
+      // Subir imagen si hay un archivo nuevo
+      let imagenUrl = null;
 
       if (form.imagen) {
-        imagenBase64 = await convertImageToBase64(form.imagen);
+        imagenUrl = await uploadFile(form.imagen);
       }
-
 
       const eventoData = {
         Empresa_Id: parsedUserInfo.empresaId, 
@@ -163,12 +198,12 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         Categoria: form.categoria,
         Cantidad: form.tickets.reduce((total, ticket) => total + ticket.cantidad, 0),
         Cantidad_Faltantes: form.tickets.reduce((total, ticket) => total + ticket.cantidad, 0),
-        Fecha_Inicio: new Date(form.fechaInicio).toISOString(),
-        Fecha_Fin: new Date(form.fechaFin).toISOString(),
+        Fecha_Inicio: form.fechaInicio ? form.fechaInicio.toISOString() : new Date().toISOString(),
+        Fecha_Fin: form.fechaFin ? form.fechaFin.toISOString() : new Date().toISOString(),
         Estado: form.estado,
         Codigo_Barras: form.codigoDeBarra,
         Descripcion: form.descripcion,
-        Imagen: imagenBase64,
+        Imagen: imagenUrl,
         Nombre_Boleta: form.tickets[0]?.nombre || '',
         Precio: form.tickets[0]?.precio || 0, 
         Cobrar_Impuesto: form.cobrarImpuestos,
@@ -180,33 +215,29 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
       const response = await CreateEvento(eventoData);
 
       if (response) {
-
-
         const userInfo = localStorage.getItem('Userinfo');
         const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {};
 
-        
         const notificationData = {
           empresaId: parsedUserInfo.empresaId,
           title: `Nuevo Evento o Curso ${form.Titulo}`,
           body: `Se ha creado un nuevo evento o curso: ${form.Titulo}. ¡No te lo pierdas!`,
-          imageUrl: imagenBase64 ? `data:image/jpeg;base64,${imagenBase64}` : ''
+          imageUrl: imagenUrl || ''
         };
 
-        
         try {
           await NotificationFirebaseApps(notificationData);
         } catch (notificationError) {
-
-          
+          // Error silencioso en notificación
         }
-
 
         handleOnSubmit(form);
         router.push('/es/eventos');
+      } else {
+        alert('Error: No se recibió respuesta del servidor');
       }
-    } catch (error) {
-      console.error('Error al crear el evento:', error);
+    } catch (error: any) {
+      alert(`Error al crear el evento: ${error.message || 'Error desconocido. Por favor intente nuevamente.'}`);
     } finally {
       setLoading(false);
     }
@@ -222,27 +253,13 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     <Container maxWidth="lg" sx={{ mt: 4 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Typography variant="h4">Añadir Nuevo Evento o Curso</Typography>
-        <Box>
-          <Button
-            variant="contained"
-                onClick={handleCancel}
-                className="mr-2 bg-[#F2F2F2] text-[#9E9E9E] px-4 py-2 rounded hover:bg-[#E0E0E0]"
-                >
-                Descartar
-            </Button>
-
-            <Button
-                variant="contained"
-                onClick={handleSubmit}
-                disabled={loading}
-                className="mr-2 bg-[#E3E8FF] text-[#4666FF] px-4 py-2 rounded hover:bg-[#D5DCFF]"
-                >
-                {loading ? 'Guardando...' : 'Guardar Evento O Curso'}
-            </Button>
-          <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
-            {loading ? 'Publicando...' : 'Publicar Evento O Curso'}
-          </Button>
-        </Box>
+        <Button
+          variant="contained"
+          onClick={handleCancel}
+          className="mr-2 bg-[#F2F2F2] text-[#9E9E9E] px-4 py-2 rounded hover:bg-[#E0E0E0]"
+        >
+          Descartar
+        </Button>
       </Box>
       <form onSubmit={handleSubmit}>
         <Grid container spacing={3}>
@@ -295,18 +312,29 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
               <CardHeader title="Categoria" />
               <CardContent>
                 <InputLabel>Categoría</InputLabel>
-                <CustomTextField
-                  select
-                  name="categoria"
-                  value={form.categoria}
-                  onChange={handleChange}
-                  fullWidth
-                >
-                  <MenuItem value="">Seleccionar Categoría</MenuItem>
-                  {categorias.map(option => (
-                    <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
-                  ))}
-                </CustomTextField>
+                {loadingCategorias ? (
+                  <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                    <CircularProgress size={24} />
+                  </Box>
+                ) : (
+                  <CustomTextField
+                    select
+                    name="categoria"
+                    value={form.categoria}
+                    onChange={handleChange}
+                    fullWidth
+                    required
+                  >
+                    <MenuItem value="">Seleccionar Categoría</MenuItem>
+                    {categorias.length === 0 ? (
+                      <MenuItem disabled>No hay categorías disponibles</MenuItem>
+                    ) : (
+                      categorias.map((option, index) => (
+                        <MenuItem key={option.value || index} value={option.value}>{option.label}</MenuItem>
+                      ))
+                    )}
+                  </CustomTextField>
+                )}
                 <Box mt={2} />
                 <InputLabel>Estado</InputLabel>
                 <CustomTextField
@@ -506,29 +534,53 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
               <CardHeader title="Fecha de Venta" />
               <CardContent>
                 <InputLabel>Fecha y hora de inicio</InputLabel>
-                <CustomTextField
-                  name="fechaInicio"
-                  type="datetime-local"
-                  value={form.fechaInicio}
-                  onChange={handleChange}
-                  fullWidth
-                  InputLabelProps={{ shrink: true }}
+                <AppReactDatepicker
+                  selected={form.fechaInicio}
+                  onChange={(date: Date) => setForm(prev => ({ ...prev, fechaInicio: date }))}
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat="yyyy-MM-dd HH:mm"
+                  customInput={<CustomTextField fullWidth />}
+                  placeholderText="Seleccionar fecha y hora de inicio"
                 />
                 <Box mt={2} />
                 <InputLabel>Fecha y hora de fin</InputLabel>
-                <CustomTextField
-                  name="fechaFin"
-                  type="datetime-local"
-                  value={form.fechaFin}
-                  onChange={handleChange}
-                  fullWidth
-                  InputLabelProps={{ shrink: true }}
+                <AppReactDatepicker
+                  selected={form.fechaFin}
+                  onChange={(date: Date) => setForm(prev => ({ ...prev, fechaFin: date }))}
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat="yyyy-MM-dd HH:mm"
+                  minDate={form.fechaInicio || undefined}
+                  customInput={<CustomTextField fullWidth />}
+                  placeholderText="Seleccionar fecha y hora de fin"
                 />
               </CardContent>
             </Card>
           </Grid>
-         
         </Grid>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 4, mb: 4 }}>
+          <Button
+            type="submit"
+            variant="contained"
+            color="primary"
+            disabled={loading}
+            sx={{
+              bgcolor: '#4666FF',
+              color: 'white',
+              px: 4,
+              py: 1.5,
+              '&:hover': {
+                bgcolor: '#3d5ae8'
+              },
+              '&:disabled': {
+                bgcolor: '#ccc'
+              }
+            }}
+          >
+            {loading ? 'Publicando...' : 'Publicar Evento O Curso'}
+          </Button>
+        </Box>
       </form>
     </Container>
   );

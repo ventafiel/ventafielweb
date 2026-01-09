@@ -61,14 +61,14 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
     try {
       // Obtener empresaid del localStorage (del marketplace principal)
       const valuesString = localStorage.getItem('Values')
-      
+
       if (valuesString) {
         const valores = JSON.parse(valuesString)
         const empresaid = valores.empresaId
 
         if (empresaid) {
           const result = await GetRenglonesTiendas(empresaid)
-          
+
           setRenglones(result || [])
         }
       }
@@ -91,7 +91,7 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
         title: 'Atención',
         text: 'Por favor selecciona un renglón'
       })
-      
+
       return
     }
 
@@ -103,7 +103,7 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
         title: 'Error',
         text: 'No se encontró el ID de la tienda'
       })
-      
+
       return
     }
 
@@ -146,10 +146,10 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
   }
 
   return (
-    <Dialog 
-      open={open} 
+    <Dialog
+      open={open}
       onClose={handleClose}
-      maxWidth="sm"
+      maxWidth="md"
       fullWidth
     >
       <DialogTitle>
@@ -162,7 +162,7 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
           </IconButton>
         </div>
       </DialogTitle>
-      
+
       <DialogContent>
         <div className='flex flex-col gap-5 mt-4'>
           <FormControl fullWidth>
@@ -206,17 +206,17 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button 
-          onClick={handleClose} 
-          variant='outlined' 
+        <Button
+          onClick={handleClose}
+          variant='outlined'
           color='secondary'
           disabled={isLoading}
         >
           Cancelar
         </Button>
-        <Button 
-          onClick={handleSubmit} 
-          variant='contained' 
+        <Button
+          onClick={handleSubmit}
+          variant='contained'
           color='primary'
           disabled={isLoading || isLoadingRenglones || !selectedRenglon}
           startIcon={isLoading ? <CircularProgress size={20} /> : <i className='tabler-check' />}

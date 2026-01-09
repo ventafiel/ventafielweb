@@ -31,10 +31,11 @@ export default function Marketplace(locale: string): RouteItem[] {
   }
 
 
+  const empresa = (translations as any).Empresa;
+
   return [
     { name: 'Tiendas', route: '/Marketplace/Tiendas' },   
     { name: 'Renglones', route: '/Marketplace/Renglones' },
-    
-    // { name: 'Tutoriales', route: '/Marketplace/Tutoriales' },
+    { name: empresa.Tutoriales, route: '/Marketplace/Tutoriales' },
   ]
 }
