@@ -48,3 +48,4 @@ export type SolicitudMedicaType = {
   estado?: string | null
   completado: boolean
 }
+
