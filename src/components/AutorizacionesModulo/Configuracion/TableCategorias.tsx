@@ -185,25 +185,9 @@ const TableCategorias = () => {
       columnHelper.accessor('nombre', {
         header: 'Nombre',
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 4,
-                backgroundColor: row.original.color || '#ccc',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'white'
-              }}
-            >
-              <i className="tabler-category" />
-            </div>
-            <Typography className='font-medium' color='text.primary'>
-              {row.original.nombre || 'N/A'}
-            </Typography>
-          </div>
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.nombre || 'N/A'}
+          </Typography>
         )
       }),
       columnHelper.accessor('descripcion', {

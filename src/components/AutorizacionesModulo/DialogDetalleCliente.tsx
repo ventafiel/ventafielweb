@@ -73,7 +73,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [tipoFilter, setTipoFilter] = useState('');
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [serviciosData, setServiciosData] = useState<SolicitudMedicaType[]>([]);
-  const [/*resultadosData*/, setResultadosData] = useState<SolicitudMedicaType[]>([]);
+  const [resultadosData, setResultadosData] = useState<any[]>([]);
   const [indicacionesData, setIndicacionesData] = useState<any[]>([]);
   const [loadingServicios, setLoadingServicios] = useState(false);
 
@@ -183,7 +183,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Typography variant="h4" sx={{ flex: 1, textAlign: 'center', fontWeight: 500 }}>Detalle de Cliente</Typography>
           <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 16 }}>
-            ID #{data?.Id || 'N/A'}
+            ID #{data?.pacienteId || data?.Id || 'N/A'}
           </Typography>
           <IconButton onClick={onClose} sx={{ ml: 2 }}>
             <CloseIcon />
@@ -324,7 +324,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
           {/* Tab Panel - Resultados */}
           <TabPanel value={valueTap} index={1}>
             <ResultadosTab
-              resultadosData={[]}
+              resultadosData={resultadosData}
               pacienteId={data?.pacienteId || data?.Id}
               mesFilter={mesFilter}
               setMesFilter={setMesFilter}

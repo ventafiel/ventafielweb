@@ -146,7 +146,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Typography variant="h4" sx={{ flex: 1, textAlign: 'center', fontWeight: 500 }}>Detalle de Cliente</Typography>
           <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 400, fontSize: 16 }}>
-            ID #{data?.Id || 'N/A'}
+            ID #{data?.pacienteId || data?.Id || 'N/A'}
           </Typography>
           <IconButton onClick={onClose} sx={{ ml: 2 }}>
             <CloseIcon />
