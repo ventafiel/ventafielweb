@@ -77,7 +77,7 @@ type TerminalsTypeWithAction = TiendaType & {
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-// Filter function
+// Filter function for column-specific filtering (mantenida para compatibilidad)
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -113,7 +113,8 @@ const DebouncedInput = ({
     }, debounce)
 
     return () => clearTimeout(timeout)
-  }, [value, debounce, onChange])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value])
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
@@ -123,17 +124,41 @@ const valuesString = localStorage.getItem('Values')
 export const MarketplacePage = () => {
   // States
   const [data, setData] = useState<TiendaType[]>([])
-  const [globalFilter, setGlobalFilter] = useState('')
-  const [page, setPage] = useState(0)
+  const [filteredData, setFilteredData] = useState<TiendaType[]>([])
+  const [searchValue, setSearchValue] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [openRenglonDialog, setOpenRenglonDialog] = useState(false)
   const [selectedTienda, setSelectedTienda] = useState<TiendaType | null>(null)
-  const total = data.length
+
+  // Debounce para el search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchValue)
+    }, 500) // 500ms de debounce
+
+    return () => clearTimeout(timer)
+  }, [searchValue])
 
   // Cargar datos al montar el componente
   useEffect(() => {
     loadTiendas()
   }, [])
+
+  // Filtrar datos cuando cambie el search o los datos originales
+  useEffect(() => {
+    if (!debouncedSearch || debouncedSearch.trim() === '') {
+      setFilteredData(data)
+    } else {
+      const searchLower = debouncedSearch.toLowerCase().trim()
+      const filtered = data.filter(tienda => {
+        const nombre = String(tienda.nombre || '').toLowerCase()
+        const appName = String(tienda.appName || '').toLowerCase()
+        return nombre.includes(searchLower) || appName.includes(searchLower)
+      })
+      setFilteredData(filtered)
+    }
+  }, [debouncedSearch, data])
 
   const loadTiendas = async () => {
     setIsLoading(true)
@@ -141,7 +166,7 @@ export const MarketplacePage = () => {
     try {
       // Obtener empresaid del localStorage
       const valuesString = localStorage.getItem('Values')
-      
+
       if (valuesString) {
         const valores = JSON.parse(valuesString)
         const empresaid = valores.empresaId
@@ -166,7 +191,7 @@ export const MarketplacePage = () => {
     () => [
       {
         id: 'action',
-        header: 'ACTION',
+        header: 'ACCIÓN',
         cell: ({row}) => (
           <OptionMenu
             iconButtonProps={{ size: 'medium' }}
@@ -179,21 +204,22 @@ export const MarketplacePage = () => {
                   className: 'flex items-center gap-2 text-textSecondary',
                   onClick: async () => {
                     try {
-                      await ToggleEmpresaTiendaStatus({ 
-                        id: row.original.id, 
-                        activo: !row.original.activo 
+                      await ToggleEmpresaTiendaStatus({
+                        id: row.original.id,
+                        activo: !row.original.activo
                       })
-                      
 
-                                  
+
+
                       if (valuesString) {
                         const valores = JSON.parse(valuesString)
                         const empresaid = valores.empresaId
-                        
+
                         empresaid ? (async () => {
                         const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
 
                         setData(response || [])
+                        // El useEffect se encargará de actualizar filteredData
                         })() : null
                       }
                       } catch (error) {
@@ -222,11 +248,11 @@ export const MarketplacePage = () => {
       header: 'TÍTULO',
       cell: ({ row }) => (
           <div className='flex items-center gap-3'>
-            <Avatar 
-              src={row.original.photoNegocio || row.original.logo} 
+            <Avatar
+              src={row.original.photoNegocio || row.original.logo}
               alt={row.original.nombre || row.original.appName}
-              sx={{ 
-                width: 34, 
+              sx={{
+                width: 34,
                 height: 34,
                 borderRadius: 2
               }}
@@ -240,13 +266,29 @@ export const MarketplacePage = () => {
               </Typography>
             </div>
           </div>
-        )
+        ),
+        enableColumnFilter: true,
+        enableSorting: true,
+        filterFn: fuzzyFilter,
+        sortingFn: (rowA, rowB) => {
+          const nombreA = String(rowA.original.nombre || rowA.original.appName || '').toLowerCase()
+          const nombreB = String(rowB.original.nombre || rowB.original.appName || '').toLowerCase()
+
+          return nombreA.localeCompare(nombreB)
+        }
       }),
       columnHelper.accessor('renglones', {
         header: 'RENGLÓN',
         cell: ({ row }) => (
           <Typography>{row.original.renglones}</Typography>
-        )
+        ),
+        enableSorting: true,
+        sortingFn: (rowA, rowB) => {
+          const renglonesA = String(rowA.original.renglones || '').toLowerCase()
+          const renglonesB = String(rowB.original.renglones || '').toLowerCase()
+
+          return renglonesA.localeCompare(renglonesB)
+        }
       }),
 
       columnHelper.accessor('activo', {
@@ -255,28 +297,34 @@ export const MarketplacePage = () => {
           <Chip
             label={row.original.activo ? 'ACTIVO' : 'INACTIVO'}
             size='small'
-            sx={{ 
+            sx={{
               minWidth: 80,
-              backgroundColor: row.original.activo ? '#ddf6e8' : '#f5f5f5',
-              color: row.original.activo ? '#28c76f' : '#6c757d',
+              backgroundColor: row.original.activo ? '#ddf6e8' : '#ffebee',
+              color: row.original.activo ? '#28c76f' : '#f44336',
               fontWeight: 'medium'
             }}
           />
-        )
+        ),
+        enableSorting: true,
+        sortingFn: (rowA, rowB) => {
+          // Ordenar por estado: activo primero (true > false)
+          if (rowA.original.activo === rowB.original.activo) {
+            return 0
+          }
+
+          return rowA.original.activo ? 1 : -1
+        }
       }),
-      
+
     ],
     []
   )
 
   const table = useReactTable({
-    data,
+    data: filteredData,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
-    },
-    state: {
-      globalFilter
     },
     initialState: {
       pagination: {
@@ -284,28 +332,23 @@ export const MarketplacePage = () => {
       }
     },
     enableRowSelection: true,
-    globalFilterFn: fuzzyFilter,
-    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    getPaginationRowModel: getPaginationRowModel()
   })
 
   return (
     <>
       <Card>
-        <CardHeader 
+        <CardHeader
           title='Tiendas'
           action={
             <div className='flex items-center gap-4'>
-              <DebouncedInput
-                value={globalFilter ?? ''}
-                onChange={value => setGlobalFilter(String(value))}
-                placeholder='Buscar'
+
+              <TextField
+                value={searchValue}
+                onChange={e => setSearchValue(e.target.value)}
+                placeholder='Buscar por título'
                 size='small'
               />
 
@@ -357,11 +400,18 @@ export const MarketplacePage = () => {
                     </Typography>
                   </td>
                 </tr>
+              ) : filteredData.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
+                    <Typography variant='body2' color='text.secondary'>
+                      No se encontraron tiendas que coincidan con la búsqueda
+                    </Typography>
+                  </td>
+                </tr>
               ) : (
                 table
                   .getRowModel()
-                  .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => {
+                  .rows.map(row => {
                     return (
                       <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
                         {row.getVisibleCells().map(cell => (
@@ -376,11 +426,11 @@ export const MarketplacePage = () => {
         </div>
         <TablePaginationComponentv2
           table={table}
-          total={total}
-          onChange={(e) => {
-            setPage(Number(e))
+          total={filteredData.length}
+          onChange={() => {
+            // La tabla maneja su propio estado de paginación
           }}
-          selectedPage={page}
+          selectedPage={table.getState().pagination.pageIndex + 1}
         />
         {/* <div className='flex justify-between items-center mt-4'>
           <Typography variant='body2' color='text.secondary'>
@@ -394,7 +444,7 @@ export const MarketplacePage = () => {
         </div> */}
       </CardContent>
     </Card>
-    
+
     {/* Dialog para agregar renglón */}
     <DialogAgregarRenglon
       open={openRenglonDialog}
