@@ -20,7 +20,7 @@ import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
 import CustomTextField from '@/@core/components/mui/TextField';
 import type { AutorizacionesType, SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
-import { GetSolicitudesMedicasByPacienteId,  GetArchivosMedicosByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
+import { GetSolicitudesMedicasByPacienteId, GetArchivosMedicosByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -73,14 +73,14 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [tipoFilter, setTipoFilter] = useState('');
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [serviciosData, setServiciosData] = useState<SolicitudMedicaType[]>([]);
-  const [resultadosData, setResultadosData] = useState<SolicitudMedicaType[]>([]);
+  const [/*resultadosData*/, setResultadosData] = useState<SolicitudMedicaType[]>([]);
   const [indicacionesData, setIndicacionesData] = useState<any[]>([]);
   const [loadingServicios, setLoadingServicios] = useState(false);
 
   // Cargar datos cuando se abre el dialog y hay un paciente seleccionado
   useEffect(() => {
     const idPaciente = data?.pacienteId || data?.Id
-    
+
     if (open && idPaciente) {
       loadServicios();
       loadResultados();
@@ -91,9 +91,9 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
   const loadServicios = async () => {
     const idPaciente = data?.pacienteId || data?.Id
-    
+
     if (!idPaciente) return
-    
+
     setLoadingServicios(true)
 
     try {
@@ -109,10 +109,9 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
   const loadResultados = async () => {
     const idPaciente = data?.pacienteId || data?.Id
-    
+
     if (!idPaciente) return
-    
-    setLoadingResultados(true)
+
 
     try {
       const response = await GetArchivosMedicosByPacienteId(idPaciente)
@@ -134,17 +133,14 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
       setResultadosData(mappedData)
     } catch (error) {
       setResultadosData([])
-    } finally {
-      setLoadingResultados(false)
     }
   }
 
   const loadIndicaciones = async () => {
     const idPaciente = data?.pacienteId || data?.Id
-    
+
     if (!idPaciente) return
-    
-    setLoadingIndicaciones(true)
+
 
     try {
       const response = await GetArchivosMedicosByPacienteId(idPaciente)
@@ -166,8 +162,6 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
       setIndicacionesData(mappedData)
     } catch (error) {
       setIndicacionesData([])
-    } finally {
-      setLoadingIndicaciones(false)
     }
   }
 
@@ -211,26 +205,26 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             </Avatar>
           </Grid>
           {/* Datos principales */}
-          
+
           <Grid item xs={12} md={10}>
             <div className="flex gap-3 mb-4">
               <div
-                  className="rounded-full w-10 h-10 flex items-center justify-center"
-                  style={{ backgroundColor: '#28C76F29' }}
-                >
-                  <i className="tabler-id" style={{ color: '#28C76F' }} />
-                </div>
+                className="rounded-full w-10 h-10 flex items-center justify-center"
+                style={{ backgroundColor: '#28C76F29' }}
+              >
+                <i className="tabler-id" style={{ color: '#28C76F' }} />
+              </div>
 
-                <div
-                    className="rounded-full w-10 h-10 flex items-center justify-center"
-                    style={{ backgroundColor: '#00BAD129' }}
-                  >
-                    <i className="tabler-id-badge" style={{ color: '#00BAD1' }} />
-                  </div>
+              <div
+                className="rounded-full w-10 h-10 flex items-center justify-center"
+                style={{ backgroundColor: '#00BAD129' }}
+              >
+                <i className="tabler-id-badge" style={{ color: '#00BAD1' }} />
+              </div>
             </div>
-            
+
             <Grid container spacing={2}>
-            
+
               <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Nombre</Typography>
                 <CustomTextField value={data?.nombres || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
@@ -247,9 +241,9 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Cédula (ID)</Typography>
                 <CustomTextField value={data?.cedula || ''} size="small" fullWidth disabled InputProps={{ readOnly: true }} sx={{ mt: 0.5 }} />
               </Grid>
-              
+
               {/* Segunda fila: País, Estado, Ciudad, Aseguradora */}
-              
+
               <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>País</Typography>
                 <CustomTextField
@@ -262,7 +256,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Estado</Typography>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Estado</Typography>
                 <CustomTextField
                   value={data?.estado || "Santo Domingo"}
                   size="small"
@@ -273,7 +267,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Ciudad</Typography>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Ciudad</Typography>
                 <CustomTextField
                   value={data?.ciudad || "Santo Domingo"}
                   size="small"
@@ -284,7 +278,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Aseguradora</Typography>
+                <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Aseguradora</Typography>
                 <CustomTextField
                   value={data?.aseguradora || "Humano"}
                   size="small"
@@ -294,10 +288,10 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
                   sx={{ mt: 0.5 }}
                 />
               </Grid>
-              
+
             </Grid>
           </Grid>
-          
+
           {/* Botones de contacto */}
           {/* <Grid item xs={12} md={2} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
             <IconButton size="small" sx={{ bgcolor: 'success.main', color: 'white', '&:hover': { bgcolor: 'success.dark' }, mb: 1 }}>
@@ -321,8 +315,8 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
           {/* Tab Panel - Servicios */}
           <TabPanel value={valueTap} index={0}>
-            <ServiciosTab 
-              serviciosData={serviciosData} 
+            <ServiciosTab
+              serviciosData={serviciosData}
               loading={loadingServicios}
             />
           </TabPanel>
@@ -330,7 +324,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
           {/* Tab Panel - Resultados */}
           <TabPanel value={valueTap} index={1}>
             <ResultadosTab
-              resultadosData={resultadosData}
+              resultadosData={[]}
               pacienteId={data?.pacienteId || data?.Id}
               mesFilter={mesFilter}
               setMesFilter={setMesFilter}

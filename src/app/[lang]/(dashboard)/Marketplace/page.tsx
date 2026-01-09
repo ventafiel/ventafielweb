@@ -27,10 +27,6 @@ import {
   flexRender,
   getCoreRowModel,
   useReactTable,
-  getFilteredRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFacetedMinMaxValues,
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
@@ -91,34 +87,6 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 // Datos de ejemplo - Ya no se usan, se obtienen del API
 // const demoData: TiendaType[] = []
 
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<React.ComponentProps<typeof TextField>, 'onChange'>) => {
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-}
-
 const valuesString = localStorage.getItem('Values')
 
 export const MarketplacePage = () => {
@@ -151,11 +119,15 @@ export const MarketplacePage = () => {
       setFilteredData(data)
     } else {
       const searchLower = debouncedSearch.toLowerCase().trim()
+
       const filtered = data.filter(tienda => {
         const nombre = String(tienda.nombre || '').toLowerCase()
         const appName = String(tienda.appName || '').toLowerCase()
+
+
         return nombre.includes(searchLower) || appName.includes(searchLower)
       })
+
       setFilteredData(filtered)
     }
   }, [debouncedSearch, data])
@@ -192,7 +164,7 @@ export const MarketplacePage = () => {
       {
         id: 'action',
         header: 'ACCIÓN',
-        cell: ({row}) => (
+        cell: ({ row }) => (
           <OptionMenu
             iconButtonProps={{ size: 'medium' }}
             iconClassName='text-textSecondary'
@@ -216,37 +188,38 @@ export const MarketplacePage = () => {
                         const empresaid = valores.empresaId
 
                         empresaid ? (async () => {
-                        const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
+                          const response = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: empresaid })
 
-                        setData(response || [])
-                        // El useEffect se encargará de actualizar filteredData
+                          setData(response || [])
+
+                          // El useEffect se encargará de actualizar filteredData
                         })() : null
                       }
-                      } catch (error) {
-                        console.error('Error toggling status:', error)
-                      }
-                      }
+                    } catch (error) {
+                      console.error('Error toggling status:', error)
                     }
-                    },
-                    {
-                      text: 'Agregar Renglon',
-                      icon: 'tabler-category text-[22px]',
-                      menuItemProps: {
-                        className: 'flex items-center gap-2 text-textSecondary',
-                        onClick: () => {
-                          setSelectedTienda(row.original)
-                          setOpenRenglonDialog(true)
-                        }
-                      }
-                    }
-                  ]}
-                  />
-                ),
-                enableSorting: false
-                },
+                  }
+                }
+              },
+              {
+                text: 'Agregar Renglon',
+                icon: 'tabler-category text-[22px]',
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  onClick: () => {
+                    setSelectedTienda(row.original)
+                    setOpenRenglonDialog(true)
+                  }
+                }
+              }
+            ]}
+          />
+        ),
+        enableSorting: false
+      },
       columnHelper.accessor('nombre', {
-      header: 'TÍTULO',
-      cell: ({ row }) => (
+        header: 'TÍTULO',
+        cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <Avatar
               src={row.original.photoNegocio || row.original.logo}
@@ -355,84 +328,84 @@ export const MarketplacePage = () => {
             </div>
           }
         />
-      <CardContent>
-        <div className='overflow-x-auto'>
-          <table className={tableStyles.table}>
-            <thead>
-              {table.getHeaderGroups().map(headerGroup => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <th key={header.id}>
-                      {header.isPlaceholder ? null : (
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
-                    <Box display='flex' justifyContent='center' alignItems='center'>
-                      <CircularProgress />
-                    </Box>
-                  </td>
-                </tr>
-              ) : data.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
-                    <Typography variant='body2' color='text.secondary'>
-                      No hay tiendas registradas
-                    </Typography>
-                  </td>
-                </tr>
-              ) : filteredData.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
-                    <Typography variant='body2' color='text.secondary'>
-                      No se encontraron tiendas que coincidan con la búsqueda
-                    </Typography>
-                  </td>
-                </tr>
-              ) : (
-                table
-                  .getRowModel()
-                  .rows.map(row => {
-                    return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-                      </tr>
-                    )
-                  })
-              )}
-            </tbody>
-          </table>
-        </div>
-        <TablePaginationComponentv2
-          table={table}
-          total={filteredData.length}
-          onChange={() => {
-            // La tabla maneja su propio estado de paginación
-          }}
-          selectedPage={table.getState().pagination.pageIndex + 1}
-        />
-        {/* <div className='flex justify-between items-center mt-4'>
+        <CardContent>
+          <div className='overflow-x-auto'>
+            <table className={tableStyles.table}>
+              <thead>
+                {table.getHeaderGroups().map(headerGroup => (
+                  <tr key={headerGroup.id}>
+                    {headerGroup.headers.map(header => (
+                      <th key={header.id}>
+                        {header.isPlaceholder ? null : (
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className='tabler-chevron-up text-xl' />,
+                              desc: <i className='tabler-chevron-down text-xl' />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        )}
+                      </th>
+                    ))}
+                  </tr>
+                ))}
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
+                      <Box display='flex' justifyContent='center' alignItems='center'>
+                        <CircularProgress />
+                      </Box>
+                    </td>
+                  </tr>
+                ) : data.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
+                      <Typography variant='body2' color='text.secondary'>
+                        No hay tiendas registradas
+                      </Typography>
+                    </td>
+                  </tr>
+                ) : filteredData.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className='text-center' style={{ padding: '40px' }}>
+                      <Typography variant='body2' color='text.secondary'>
+                        No se encontraron tiendas que coincidan con la búsqueda
+                      </Typography>
+                    </td>
+                  </tr>
+                ) : (
+                  table
+                    .getRowModel()
+                    .rows.map(row => {
+                      return (
+                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                          {row.getVisibleCells().map(cell => (
+                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          ))}
+                        </tr>
+                      )
+                    })
+                )}
+              </tbody>
+            </table>
+          </div>
+          <TablePaginationComponentv2
+            table={table as any}
+            total={filteredData.length}
+            onChange={() => {
+              // La tabla maneja su propio estado de paginación
+            }}
+            selectedPage={table.getState().pagination.pageIndex + 1}
+          />
+          {/* <div className='flex justify-between items-center mt-4'>
           <Typography variant='body2' color='text.secondary'>
             Showing {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to{' '}
             {Math.min(
@@ -442,18 +415,18 @@ export const MarketplacePage = () => {
             of {table.getFilteredRowModel().rows.length} entries
           </Typography>
         </div> */}
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
 
-    {/* Dialog para agregar renglón */}
-    <DialogAgregarRenglon
-      open={openRenglonDialog}
-      onClose={() => setOpenRenglonDialog(false)}
-      tiendaData={selectedTienda}
-      onSuccess={() => {
-        loadTiendas()
-      }}
-    />
+      {/* Dialog para agregar renglón */}
+      <DialogAgregarRenglon
+        open={openRenglonDialog}
+        onClose={() => setOpenRenglonDialog(false)}
+        tiendaData={selectedTienda}
+        onSuccess={() => {
+          loadTiendas()
+        }}
+      />
     </>
   )
 }
