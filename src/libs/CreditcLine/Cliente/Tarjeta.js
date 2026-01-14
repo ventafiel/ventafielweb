@@ -2,12 +2,15 @@ import { lineacredito } from '../../ApiConfi'
 
 export const ReporteTarjetas = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/ReporteTarjetas?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         },
         body: JSON.stringify(params.body)
       }
@@ -21,12 +24,15 @@ export const ReporteTarjetas = async params => {
 
 export const ReporteTarjetasCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/ReporteTarjetasCards?empresaid=${params.empresaid}&clienteid=${params.clienteid}&rnc_empresa=${params.rnc_empresa}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -39,10 +45,13 @@ export const ReporteTarjetasCards = async params => {
 
 export const CancelarTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/CancelarTarjeta`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -55,10 +64,13 @@ export const CancelarTarjeta = async params => {
 
 export const recargarTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/RecargarTarjeta`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -71,10 +83,13 @@ export const recargarTarjeta = async params => {
 
 export const DisminuirBalance = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/DisminuirBalance`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         clienteid: params.clienteid,
@@ -94,10 +109,13 @@ export const DisminuirBalance = async params => {
 
 export const ActivarAppBalance = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ActivarAppBalance`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -110,10 +128,13 @@ export const ActivarAppBalance = async params => {
 
 export const ReporteAuditoriaTarjetaEstado = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteAuditoriaTarjetaEstado`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -144,10 +165,14 @@ export const GetTarjetaDetalle = async params => {
 
 export const ReporteModificarTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ModificarTarjeta`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+
       },
       body: JSON.stringify(params)
     })
@@ -194,10 +219,13 @@ export const GetSubgrupos = async params => {
 
 export const GetClienteEmpresaByUsuario = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/GetClienteEmpresaByUsuario`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
