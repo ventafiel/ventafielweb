@@ -144,13 +144,10 @@ export const GetTarjetaDetalle = async params => {
 
 export const ReporteModificarTarjeta = async params => {
   try {
-    const token = localStorage.getItem('Token');
-
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ModificarTarjeta`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(params)
     })
