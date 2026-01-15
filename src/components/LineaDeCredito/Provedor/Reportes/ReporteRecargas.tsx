@@ -486,7 +486,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
             <Card>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Reporte deRecargas
+                        Reporte de Recargas
                     </Typography>
                 </CardContent>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
