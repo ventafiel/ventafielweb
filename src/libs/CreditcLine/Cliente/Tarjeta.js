@@ -422,10 +422,13 @@ export const SucursalesTarjetaHabiente = async params => {
 
 export const CrearTarjetaHabiente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilTarjeta/CrearTarjetaHabiente`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         nombre: params.nombre,
@@ -445,10 +448,13 @@ export const CrearTarjetaHabiente = async params => {
 
 export const ModificarTarjetaHabiente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilTarjeta/ModificarTarjetaHabiente`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         tarjetahabienteid: params.tarjetahabienteid,

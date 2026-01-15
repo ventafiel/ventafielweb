@@ -80,10 +80,13 @@ export const GetTarjetasPorDemanda = async params => {
 
 export const CrearRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/crearRecargaAutomatica`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -132,10 +135,13 @@ export const ReporteSubGrupo = async params => {
 
 export const EditarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/EditarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -164,10 +170,13 @@ export const EliminarRecargaAutomatica = async params => {
 
 export const ActivarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ActivarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -180,10 +189,13 @@ export const ActivarRecargaAutomatica = async params => {
 
 export const InactivarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/InactivarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })

@@ -88,10 +88,13 @@ export const GetTarjetaHabiente = async params => {
 
 export const ActivarTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ActivarTarjetaHabiente`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         clienteid: params.clienteid,
@@ -108,10 +111,13 @@ export const ActivarTarjeta = async params => {
 
 export const InactivarTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/InactivarTarjetaHabiente`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         clienteid: params.clienteid,

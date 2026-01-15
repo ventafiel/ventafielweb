@@ -51,10 +51,13 @@ export const ReporteConsumosParaCliente = async params => {
 
 export const ConsumosParaClienteResumen = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${lineacredito}/perfilCliente/ReporteResumenConsumos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
