@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
-import { Grid, MenuItem, Button, Box, Paper, Divider, Checkbox, FormControlLabel, IconButton, useTheme } from '@mui/material'
+import { Grid, MenuItem, Button, Box, Checkbox, FormControlLabel, IconButton, Stack } from '@mui/material'
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
 import Alert from '@mui/material/Alert'
-import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import CloseIcon from '@mui/icons-material/Close'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import dayjs from 'dayjs'
@@ -16,7 +17,7 @@ interface CreateTaskFormProps {
     newTask: boolean
     onClose: () => void
     negotiationId?: string | number
-    onTaskCreated?: () => void 
+    onTaskCreated?: () => void
 }
 
 interface TaskFormData {
@@ -52,8 +53,6 @@ const tipoOptions = [
 ]
 
 const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: CreateTaskFormProps) => {
-    const theme = useTheme()
-
     // Obtener userId desde localStorage
     const usuarioid = parseInt(localStorage.getItem('userId') || '0')
 
@@ -97,7 +96,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
             setEmployees(employeesData)
         } catch (error) {
             console.error('Error loading employees:', error)
-            
+
         } finally {
             setLoadingEmployees(false)
         }
@@ -131,12 +130,12 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
         setIsLoading(true)
 
         try {
-            
+
 
             // Mapear perspectiva a ID
             const perspectiveMapping: { [key: string]: number } = {
                 'Del cliente': 2,
-                
+
             }
 
             // Mapear tipo estratégico
@@ -149,13 +148,13 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
             const taskData = {
                 CompanySelected: "TB",
                 Description: formData.descripcion,
-                Name: formData.descripcion, 
-                ResponsableId: parseInt(formData.responsable), 
+                Name: formData.descripcion,
+                ResponsableId: parseInt(formData.responsable),
                 PerpectiveId: perspectiveMapping[perspective] || 2,
                 Typetask: null,
                 InitialDate: formData.fechaInicio ? formData.fechaInicio.toISOString() : new Date().toISOString(),
                 LimitDate: formData.fechaFin ? formData.fechaFin.toISOString() : new Date().toISOString(),
-                ObjetiveID: 3192, 
+                ObjetiveID: 3192,
                 CreatedBy: usuarioid,
                 Details: formData.descripcion,
                 qty: parseFloat(tiempoEstimado) || 0,
@@ -176,11 +175,11 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                     message: `Tarea creada exitosamente con ID: ${result.IdTask}`,
                     severity: 'success'
                 })
-                
+
                 if (onTaskCreated) {
                     onTaskCreated()
                 }
-                
+
                 setFormData({
                     objetivo: '',
                     numero: '',
@@ -200,7 +199,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 setTiempoEstimado('0')
                 setMinutosHoras('Horas')
                 setFijarReportede(false)
-                
+
                 // Close after a delay
                 setTimeout(() => {
                     onClose()
@@ -218,18 +217,18 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
         } catch (error) {
             console.error('Error saving task:', error)
             setFormData({
-                    objetivo: '',
-                    numero: '',
-                    descripcion: '',
-                    Details: '',
-                    tiempo: '',
-                    responsable: '',
-                    retraso: '',
-                    estado: '',
-                    avance: 0,
-                    fechaInicio: null,
-                    fechaFin: null
-                })
+                objetivo: '',
+                numero: '',
+                descripcion: '',
+                Details: '',
+                tiempo: '',
+                responsable: '',
+                retraso: '',
+                estado: '',
+                avance: 0,
+                fechaInicio: null,
+                fechaFin: null
+            })
 
             setTimeout(() => {
                 onClose()
@@ -290,328 +289,229 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 open={newTask}
                 maxWidth='lg'
                 fullWidth
-                sx={{
-                    '& .MuiDialog-paper': {
-                        borderRadius: 3,
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-                        overflow: 'visible',
-                        maxHeight: 'calc(100vh - 32px)',
-                        minWidth: '900px',
-                        maxWidth: '1000px'
-                    }
-                }}
             >
                 <DialogTitle
                     id='create-task-dialog-title'
-                    sx={{ 
-                        background: 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)',
-                        color: 'white',
-                        position: 'relative',
-                        boxShadow: '0 4px 20px rgba(25, 118, 210, 0.3)',
-                        m: 0,
-                        p: 3
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        pb: 2
                     }}
                 >
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <i className='tabler-target' style={{ marginRight: '12px', fontSize: '24px' }} />
-                        <Typography variant='h5' component='span' sx={{ fontWeight: 600 }}>
-                            Obj-3192 - Tareas de Negociaciones
-                        </Typography>
-                    </Box>
-
+                    <Typography variant='h6' component='span'>
+                        Obj-2730 - Integracion Dispensadore
+                    </Typography>
                     <IconButton
                         onClick={handleCloseForm}
-                        sx={{ 
-                            position: 'absolute', 
-                            top: '12px', 
-                            right: '12px', 
-                            color: 'white',
-                            '&:hover': {
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)'
-                            }
-                        }}
+                        size='small'
+                        aria-label='close'
                     >
-                        <i className='tabler-x' />
+                        <CloseIcon />
                     </IconButton>
                 </DialogTitle>
 
-                <DialogContent sx={{ p: 0 }}>
-                    <Box sx={{ p: 4 }}>
-                        {/* Información del Responsable */}
-                        <Paper
-                            elevation={3}
-                            sx={{
-                                p: 3,
-                                mb: 3,
-                                borderRadius: 2,
-                                border: `1px solid ${theme.palette.divider}`,
-                                backgroundColor: theme.palette.background.paper
-                            }}
-                        >
-                            <Typography variant="h6" sx={{ mb: 2, color: theme.palette.primary.main, fontWeight: 600 }}>
-                                <i className='tabler-user-circle' style={{ marginRight: '8px' }} />
-                                Información del Responsable
-                            </Typography>
-                            <Grid container spacing={3}>
-                                <Grid item xs={12} sm={6}>
-                                    <CustomTextField
-                                        select
-                                        label="* Responsable"
-                                        fullWidth
-                                        value={formData.responsable}
-                                        onChange={(e) => handleInputChange('responsable', e.target.value)}
-                                        required
-                                        variant="outlined"
-                                        disabled={loadingEmployees}
-                                    >
-                                        {loadingEmployees ? (
-                                            <MenuItem disabled>Cargando empleados...</MenuItem>
-                                        ) : (
-                                            employees.map((employee) => (
-                                                <MenuItem key={employee.id} value={employee.id.toString()}>
-                                                    {employee.name}
-                                                </MenuItem>
-                                            ))
-                                        )}
-                                    </CustomTextField>
-                                </Grid>
-
-                                <Grid item xs={12} sm={6}>
-                                    <CustomTextField
-                                        label="* Descripción"
-                                        fullWidth
-                                        multiline
-                                        rows={3}
-                                        placeholder="Ingrese una descripción detallada"
-                                        value={formData.descripcion}
-                                        onChange={(e) => handleInputChange('descripcion', e.target.value)}
-                                        required
-                                    />
-                                </Grid>
-                            </Grid>
-                        </Paper>
-
-                        {/* Configuración de la Tarea */}
-                        <Paper
-                            elevation={3}
-                            sx={{
-                                p: 3,
-                                mb: 3,
-                                borderRadius: 2,
-                                border: `1px solid ${theme.palette.divider}`,
-                                backgroundColor: theme.palette.background.paper
-                            }}
-                        >
-                            <Typography variant="h6" sx={{ mb: 2, color: theme.palette.primary.main, fontWeight: 600 }}>
-                                <i className='tabler-settings' style={{ marginRight: '8px' }} />
-                                Configuración de la Tarea
-                            </Typography>
-                            <Grid container spacing={3}>
-                                <Grid item xs={12} sm={6}>
-                                    <CustomTextField
-                                        select
-                                        label="Perspectiva"
-                                        fullWidth
-                                        value={perspective}
-                                        onChange={(e) => setPerspective(e.target.value)}
-                                    >
-                                        {perspectiveOptions.map((option) => (
-                                            <MenuItem key={option} value={option}>
-                                                {option}
+                <DialogContent dividers>
+                    <Grid container spacing={4}>
+                        {/* Columna Izquierda - 4/12 */}
+                        <Grid item xs={12} md={4}>
+                            <Stack spacing={3}>
+                                <CustomTextField
+                                    select
+                                    label="* Responsable"
+                                    fullWidth
+                                    value={formData.responsable}
+                                    onChange={(e) => handleInputChange('responsable', e.target.value)}
+                                    required
+                                    disabled={loadingEmployees}
+                                    size="small"
+                                >
+                                    {loadingEmployees ? (
+                                        <MenuItem disabled>Cargando empleados...</MenuItem>
+                                    ) : (
+                                        employees.map((employee) => (
+                                            <MenuItem key={employee.id} value={employee.id.toString()}>
+                                                {employee.name}
                                             </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
+                                        ))
+                                    )}
+                                </CustomTextField>
 
-                                <Grid item xs={12} sm={6}>
-                                    <CustomTextField
-                                        label="Detalles"
-                                        fullWidth
-                                        multiline
-                                        rows={3}
-                                        placeholder="Detalles adicionales"
-                                        value={formData.Details}
-                                        onChange={(e) => handleInputChange('Details', e.target.value)}
-                                    />
-                                </Grid>
+                                <CustomTextField
+                                    select
+                                    label="* Perspectiva"
+                                    fullWidth
+                                    value={perspective}
+                                    onChange={(e) => setPerspective(e.target.value)}
+                                    size="small"
+                                >
+                                    {perspectiveOptions.map((option) => (
+                                        <MenuItem key={option} value={option}>
+                                            {option}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
 
-                                <Grid item xs={12} sm={6}>
-                                    <CustomTextField
-                                        select
-                                        label="Tipo"
-                                        fullWidth
-                                        value={tipo}
-                                        onChange={(e) => setTipo(e.target.value)}
-                                    >
-                                        {tipoOptions.map((option) => (
-                                            <MenuItem key={option} value={option}>
-                                                {option}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
+                                <CustomTextField
+                                    select
+                                    label="* Tipo"
+                                    fullWidth
+                                    value={tipo}
+                                    onChange={(e) => setTipo(e.target.value)}
+                                    size="small"
+                                >
+                                    {tipoOptions.map((option) => (
+                                        <MenuItem key={option} value={option}>
+                                            {option}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
 
-                                <Grid item xs={12} sm={6}>
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={7}>
-                                            <CustomTextField
-                                                label="Tiempo Estimado"
-                                                fullWidth
-                                                value={tiempoEstimado}
-                                                onChange={(e) => setTiempoEstimado(e.target.value)}
-                                                type="number"
-                                                inputProps={{
-                                                    min: 0
-                                                }}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={5}>
-                                            <CustomTextField
-                                                select
-                                                label="Unidad"
-                                                fullWidth
-                                                value={minutosHoras}
-                                                onChange={(e) => setMinutosHoras(e.target.value)}
-                                            >
-                                                <MenuItem value="Horas">Horas</MenuItem>
-                                                <MenuItem value="Minutos">Minutos</MenuItem>
-                                            </CustomTextField>
-                                        </Grid>
+                                <CustomTextField
+                                    select
+                                    label="* Porcentaje"
+                                    fullWidth
+                                    value={porcentaje}
+                                    onChange={(e) => setPorcentaje(e.target.value)}
+                                    size="small"
+                                >
+                                    <MenuItem value="">Seleccionar</MenuItem>
+                                    <MenuItem value="25">25%</MenuItem>
+                                    <MenuItem value="50">50%</MenuItem>
+                                    <MenuItem value="75">75%</MenuItem>
+                                    <MenuItem value="100">100%</MenuItem>
+                                </CustomTextField>
+
+                                <CustomTextField
+                                    label="* Fecha Inicio"
+                                    type="date"
+                                    fullWidth
+                                    value={formData.fechaInicio ? dayjs(formData.fechaInicio).format('YYYY-MM-DD') : ''}
+                                    onChange={(e) => {
+                                        const date = e.target.value ? new Date(e.target.value) : null
+
+                                        handleInputChange('fechaInicio', date)
+                                    }}
+                                    InputLabelProps={{
+                                        shrink: true
+                                    }}
+                                    size="small"
+                                />
+
+                                <CustomTextField
+                                    label="* Fecha Fin"
+                                    type="date"
+                                    fullWidth
+                                    value={formData.fechaFin ? dayjs(formData.fechaFin).format('YYYY-MM-DD') : ''}
+                                    onChange={(e) => {
+                                        const date = e.target.value ? new Date(e.target.value) : null
+
+                                        handleInputChange('fechaFin', date)
+                                    }}
+                                    InputLabelProps={{
+                                        shrink: true
+                                    }}
+                                    size="small"
+                                />
+                            </Stack>
+                        </Grid>
+
+                        {/* Columna Derecha - 8/12 */}
+                        <Grid item xs={12} md={8}>
+                            <Stack spacing={3}>
+                                <CustomTextField
+                                    label="* Descripción"
+                                    fullWidth
+                                    multiline
+                                    rows={3}
+                                    placeholder="Please input"
+                                    value={formData.descripcion}
+                                    onChange={(e) => handleInputChange('descripcion', e.target.value)}
+                                    required
+                                    size="small"
+                                />
+
+                                <CustomTextField
+                                    label="* Detalles"
+                                    fullWidth
+                                    multiline
+                                    rows={6}
+                                    placeholder="Insert text here ..."
+                                    value={formData.Details}
+                                    onChange={(e) => handleInputChange('Details', e.target.value)}
+                                    size="small"
+                                />
+
+                                <Grid container spacing={2}>
+                                    <Grid item xs={6}>
+                                        <CustomTextField
+                                            select
+                                            label="Tiempo Estimado"
+                                            fullWidth
+                                            value={tiempoEstimado}
+                                            onChange={(e) => setTiempoEstimado(e.target.value)}
+                                            size="small"
+                                        >
+                                            <MenuItem value="0">0</MenuItem>
+                                            <MenuItem value="0.5">0.5</MenuItem>
+                                            <MenuItem value="1">1</MenuItem>
+                                            <MenuItem value="2">2</MenuItem>
+                                            <MenuItem value="4">4</MenuItem>
+                                            <MenuItem value="8">8</MenuItem>
+                                        </CustomTextField>
+                                    </Grid>
+                                    <Grid item xs={6}>
+                                        <CustomTextField
+                                            select
+                                            label="Minutos/Horas"
+                                            fullWidth
+                                            value={minutosHoras}
+                                            onChange={(e) => setMinutosHoras(e.target.value)}
+                                            size="small"
+                                        >
+                                            <MenuItem value="Horas">Horas</MenuItem>
+                                            <MenuItem value="Minutos">Minutos</MenuItem>
+                                        </CustomTextField>
                                     </Grid>
                                 </Grid>
 
-                                <Grid item xs={12} sm={6}>
-                                    <CustomTextField
-                                        label="Porcentaje"
-                                        fullWidth
-                                        value={porcentaje}
-                                        onChange={(e) => setPorcentaje(e.target.value)}
-                                        placeholder="0-100"
-                                        type="number"
-                                        InputProps={{
-                                            endAdornment: '%'
-                                        }}
+                                <Box>
+                                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                                        Fijar en Reportede tareas
+                                    </Typography>
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={fijarReportede}
+                                                onChange={(e) => setFijarReportede(e.target.checked)}
+                                                size="small"
+                                            />
+                                        }
+                                        label="Fija?"
                                     />
-                                </Grid>
-
-                                <Grid item xs={12} sm={6}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
-                                        <FormControlLabel
-                                            control={
-                                                <Checkbox
-                                                    checked={fijarReportede}
-                                                    onChange={(e) => setFijarReportede(e.target.checked)}
-                                                    color="primary"
-                                                />
-                                            }
-                                            label="Fijar en Reporte de tareas"
-                                            sx={{
-                                                borderRadius: 1,
-                                                border: `1px solid ${theme.palette.divider}`,
-                                                px: 2,
-                                                py: 1,
-                                                m: 0,
-                                                width: '100%'
-                                            }}
-                                        />
-                                    </Box>
-                                </Grid>
-                            </Grid>
-                        </Paper>
-
-                        {/* Fechas */}
-                        <Paper
-                            elevation={3}
-                            sx={{
-                                p: 3,
-                                mb: 3,
-                                borderRadius: 2,
-                                border: `1px solid ${theme.palette.divider}`,
-                                backgroundColor: theme.palette.background.paper
-                            }}
-                        >
-                            <Typography variant="h6" sx={{ mb: 2, color: theme.palette.primary.main, fontWeight: 600 }}>
-                                <i className='tabler-calendar' style={{ marginRight: '8px' }} />
-                                Fechas de la Tarea
-                            </Typography>
-                            <Grid container spacing={3}>
-                                <Grid item xs={12} sm={6}>
-                                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                        <DatePicker
-                                            label='Fecha de Inicio'
-                                            value={formData.fechaInicio ? dayjs(formData.fechaInicio) : null}
-                                            onChange={(date) => handleInputChange('fechaInicio', date ? date.toDate() : null)}
-                                            slotProps={{
-                                                textField: {
-                                                    fullWidth: true,
-                                                    variant: 'outlined'
-                                                }
-                                            }}
-                                        />
-                                    </LocalizationProvider>
-                                </Grid>
-
-                                <Grid item xs={12} sm={6}>
-                                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                        <DatePicker
-                                            label='Fecha de Fin'
-                                            value={formData.fechaFin ? dayjs(formData.fechaFin) : null}
-                                            onChange={(date) => handleInputChange('fechaFin', date ? date.toDate() : null)}
-                                            slotProps={{
-                                                textField: {
-                                                    fullWidth: true,
-                                                    variant: 'outlined'
-                                                }
-                                            }}
-                                        />
-                                    </LocalizationProvider>
-                                </Grid>
-                            </Grid>
-                        </Paper>
-
-                        <Divider sx={{ my: 3 }} />
-
-                        {/* Botones */}
-                        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mt: 3 }}>
-                            <Button 
-                                onClick={handleCloseForm} 
-                                variant='outlined' 
-                                size="large"
-                                startIcon={<i className='tabler-x' />}
-                                sx={{ 
-                                    minWidth: 120,
-                                    borderRadius: 2,
-                                    textTransform: 'none',
-                                    fontSize: '16px'
-                                }}
-                            >
-                                Cancelar
-                            </Button>
-                            <Button 
-                                onClick={handleSave} 
-                                variant='contained' 
-                                size="large"
-                                disabled={isLoading}
-                                startIcon={isLoading ? <i className='tabler-loader-2' /> : <i className='tabler-check' />}
-                                sx={{ 
-                                    minWidth: 120,
-                                    borderRadius: 2,
-                                    textTransform: 'none',
-                                    fontSize: '16px',
-                                    background: 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)',
-                                    '&:hover': {
-                                        background: 'linear-gradient(135deg, #1565c0 0%, #0d47a1 100%)',
-                                    },
-                                    '&:disabled': {
-                                        background: '#ccc',
-                                    }
-                                }}
-                            >
-                                {isLoading ? 'Guardando...' : 'Guardar'}
-                            </Button>
-                        </Box>
-                    </Box>
+                                </Box>
+                            </Stack>
+                        </Grid>
+                    </Grid>
                 </DialogContent>
+
+                <DialogActions sx={{ px: 3, py: 2 }}>
+                    <Button
+                        onClick={handleCloseForm}
+                        variant='outlined'
+                        size="medium"
+                    >
+                        Cancelar
+                    </Button>
+                    <Button
+                        onClick={handleSave}
+                        variant='contained'
+                        disabled={isLoading}
+                        size="medium"
+                    >
+                        {isLoading ? 'Guardando...' : 'Guardar'}
+                    </Button>
+                </DialogActions>
             </Dialog>
         </>
     )
