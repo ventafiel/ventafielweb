@@ -3,12 +3,15 @@ import { lineacredito } from '../../ApiConfi'
 //Recargas Automaticas
 export const GetRecargasAutomaticas = async params => {
   try {
+    const { token } = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/ReporteRecargasAutomaticas?clienteid=${params.clienteid}&rows=${params.rows}&page=${params.page}&search=${params.search}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -21,12 +24,15 @@ export const GetRecargasAutomaticas = async params => {
 
 export const GetRecargasAutomaticasCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/RecargasAutomaticasCards?clienteid=${params.clienteid}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -39,10 +45,13 @@ export const GetRecargasAutomaticasCards = async params => {
 
 export const GetRecargaAutomaticaSingle = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteRecargaAutomaticaSingle`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -55,10 +64,13 @@ export const GetRecargaAutomaticaSingle = async params => {
 
 export const GetTarjetasPorDemanda = async params => {
   try {
+    const { token } = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteTarjetasRecargaAutomatica`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -71,10 +83,13 @@ export const GetTarjetasPorDemanda = async params => {
 
 export const CrearRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/crearRecargaAutomatica`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -87,10 +102,13 @@ export const CrearRecargaAutomatica = async params => {
 
 export const ReporteGrupo = async params => {
   try {
+    const { token } = localStorage.getItem('Token')
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${params.clienteid}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -120,10 +138,13 @@ export const ReporteSubGrupo = async params => {
 
 export const EditarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/EditarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -136,10 +157,13 @@ export const EditarRecargaAutomatica = async params => {
 
 export const EliminarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/EliminarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -152,10 +176,13 @@ export const EliminarRecargaAutomatica = async params => {
 
 export const ActivarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ActivarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -168,10 +195,13 @@ export const ActivarRecargaAutomatica = async params => {
 
 export const InactivarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/InactivarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -184,10 +214,13 @@ export const InactivarRecargaAutomatica = async params => {
 
 export const EjecutarRecargaAutomaticaPorDemanda = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/EjecutarRecargaAutomaticaPorDemanda`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -200,10 +233,13 @@ export const EjecutarRecargaAutomaticaPorDemanda = async params => {
 
 export const CancelarRecargaAutomaticaPorDemanda = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/CancelarRecargaAutomaticaPorDemanda`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -218,10 +254,11 @@ export const CancelarRecargaAutomaticaPorDemanda = async params => {
 
 
 export const GetObtenerRecargasTarjeta = async (params) => {
-  const { token } = localStorage.getItem('Token')
+  
 
   try {
-   
+   const { token } = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilCliente/ObtenerRecargasTarjeta?clienteID=${params.clienteID}&tarjetaID=${params.tarjetaID}&fechaInicio=${params.fechaInicio}&fechaFin=${params.fechaFin}`
   
     
@@ -231,7 +268,7 @@ export const GetObtenerRecargasTarjeta = async (params) => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-         Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 

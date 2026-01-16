@@ -20,10 +20,13 @@ export const GetCreditLineRechargeCards = async params => {
 
 export async function getTarjetasPorClienteID(clienteID) {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${lineacredito}/perfilCliente/GetTarjetasPorClienteID?clienteID=${clienteID}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -43,12 +46,15 @@ export async function getTarjetasPorClienteID(clienteID) {
 
 export async function GetInfoTarjetasParaCards(params) {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${lineacredito}/perfilCliente/GetInfoTarjetasParaCards?clienteID=${params.clienteID}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -223,13 +229,15 @@ export const ReporteConsumoTerminales = async (params) => {
 //PostReporteTerminales
 
 export const ReporteConsumo = async params => {
-  const token = localStorage.getItem('Token');
+  
 
   if (!params.rnc_empresa || !params.fecha_desde || !params.fecha_hasta) {
     throw new Error('Faltan parámetros obligatorios');
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     // Construir el body solo con los parámetros que tienen valores
     const body = {
       clienteid: Number(params.clienteid) || null,
@@ -256,7 +264,7 @@ export const ReporteConsumo = async params => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(body)
     });
