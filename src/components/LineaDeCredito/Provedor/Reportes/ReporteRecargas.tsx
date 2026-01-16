@@ -483,7 +483,7 @@ const TableSupport = ({ serverMode }: { serverMode: SystemMode }) => {
                     </CardContent>
                 </Card>
             </div>
-            <Card>
+            <Card className='mt-6'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
                         Reporte de Recargas

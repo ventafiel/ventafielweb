@@ -45,9 +45,10 @@ interface DropdownMenuProps {
     label: string;
     options: { label: string; value: string }[];
     onSelect: (value: string) => void;
+    isContained?: boolean;
 }
 
-const DropdownMenu: React.FC<DropdownMenuProps> = ({ label, options, onSelect }) => {
+const DropdownMenu: React.FC<DropdownMenuProps> = ({ label, options, onSelect, isContained = true }) => {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const [selectedOption, setSelectedOption] = React.useState(label);
 
@@ -69,7 +70,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({ label, options, onSelect })
     return (
         <div>
             <Button
-                variant="contained"
+                variant={isContained ? "contained" : "tonal"}
                 disableElevation
                 onClick={handleClick}
                 endIcon={<KeyboardArrowDownIcon />}
