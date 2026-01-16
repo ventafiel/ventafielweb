@@ -147,10 +147,13 @@ export const ReporteAuditoriaTarjetaEstado = async params => {
 
 export const GetTarjetaDetalle = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/TarjetaDetalle`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -185,10 +188,13 @@ export const ReporteModificarTarjeta = async params => {
 
 export const GetGrupos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/GetGrupos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         clienteid: params,
@@ -203,10 +209,13 @@ export const GetGrupos = async params => {
 
 export const GetSubgrupos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/GetSubgrupos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -238,12 +247,15 @@ export const GetClienteEmpresaByUsuario = async params => {
 
 export const GetAccesosTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/GetAccesosTarjeta?clienteid=${encodeURIComponent(params.clienteid)}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -256,12 +268,15 @@ export const GetAccesosTarjeta = async params => {
 
 export const GetAccesosActivosTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/GetAccesosActivosTarjeta?clienteid=${encodeURIComponent(params.clienteid)}&usuarioid=${encodeURIComponent(params.usuarioid)}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -274,10 +289,16 @@ export const GetAccesosActivosTarjeta = async params => {
 
 export const InsertarAccesoTarjetas = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/InsertarAccesoTarjetas?clienteid=${encodeURIComponent(params.clienteid)}&usuarioid=${encodeURIComponent(params.usuarioid)}&tarjetaid=${encodeURIComponent(params.tarjetaid)}`,
       {
-        method: 'POST'
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -291,10 +312,16 @@ export const InsertarAccesoTarjetas = async params => {
 
 export const EliminarAccesoTarjetas = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/EliminarAccesoTarjetas?clienteid=${encodeURIComponent(params.clienteid)}&usuarioid=${encodeURIComponent(params.usuarioid)}&tarjetaid=${encodeURIComponent(params.tarjetaid)}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 

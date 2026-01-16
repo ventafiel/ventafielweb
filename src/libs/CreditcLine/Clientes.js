@@ -89,12 +89,15 @@ export const ReporteConsumosTarjeta = async params => {
 
 export const ReporteConsumosTarjetasCards = async paramsCard => {
   try {
+    const token = localStorage.getItem('Token');
+
     const queryParams = new URLSearchParams(paramsCard).toString() // Convertir params a query string
 
     const response = await fetch(`${lineacredito}/perfilCliente/DetalleTarjetasConsumosCards?${queryParams}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 

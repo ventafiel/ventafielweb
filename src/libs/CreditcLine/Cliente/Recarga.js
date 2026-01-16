@@ -45,10 +45,13 @@ export const GetRecargasAutomaticasCards = async params => {
 
 export const GetRecargaAutomaticaSingle = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteRecargaAutomaticaSingle`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -154,10 +157,13 @@ export const EditarRecargaAutomatica = async params => {
 
 export const EliminarRecargaAutomatica = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/EliminarRecargaAutomatica`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -208,10 +214,13 @@ export const InactivarRecargaAutomatica = async params => {
 
 export const EjecutarRecargaAutomaticaPorDemanda = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/EjecutarRecargaAutomaticaPorDemanda`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -224,10 +233,13 @@ export const EjecutarRecargaAutomaticaPorDemanda = async params => {
 
 export const CancelarRecargaAutomaticaPorDemanda = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilCliente/CancelarRecargaAutomaticaPorDemanda`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
