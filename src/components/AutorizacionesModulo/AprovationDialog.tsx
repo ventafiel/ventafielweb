@@ -111,7 +111,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
     }
 
     setLoadingAction(true)
-    
+
     try {
       const result = await RechazarTodasSolicitudesMedicas(pacienteId)
 
@@ -154,31 +154,37 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
   // Función para guardar cambios
   const handleSaveEdit = async (solicitudId: number) => {
     const numericValue = parseFloat(editingValue)
-    
+
     if (isNaN(numericValue) || numericValue < 0) {
       alert('Por favor ingrese un monto válido')
+
       return
     }
 
     setSavingCell(solicitudId)
+
     try {
       await updateMontoSeguroSolicitud(solicitudId, numericValue)
-      
+
       // Actualizar el dato local y recalcular diferencia
-      setServiceData(prevData => 
+      setServiceData(prevData =>
         prevData.map(item => {
           if (item.solicitudMedica === solicitudId) {
             const nuevaDiferencia = (item.precio || 0) - numericValue
-            return { 
-              ...item, 
+
+
+            return {
+              ...item,
               montoSeguro: numericValue,
               diferencia: nuevaDiferencia
             }
           }
+
+
           return item
         })
       )
-      
+
       setEditingCell(null)
       setEditingValue('')
     } catch (error) {
@@ -363,7 +369,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                               onChange={(e) => setEditingValue(e.target.value)}
                               size="small"
                               sx={{ width: 120 }}
-                              inputProps={{ 
+                              inputProps={{
                                 min: 0,
                                 step: 0.01
                               }}
@@ -376,16 +382,16 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                               }}
                               autoFocus
                             />
-                            <IconButton 
-                              size="small" 
+                            <IconButton
+                              size="small"
                               color="success"
                               onClick={() => handleSaveEdit(service.solicitudMedica)}
                               sx={{ p: 0.5 }}
                             >
                               <CheckIcon fontSize="small" />
                             </IconButton>
-                            <IconButton 
-                              size="small" 
+                            <IconButton
+                              size="small"
                               color="error"
                               onClick={handleCancelEdit}
                               sx={{ p: 0.5 }}
@@ -394,9 +400,9 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                             </IconButton>
                           </Box>
                         ) : (
-                          <Box 
-                            sx={{ 
-                              display: 'inline-flex', 
+                          <Box
+                            sx={{
+                              display: 'inline-flex',
                               alignItems: 'center',
                               cursor: 'pointer',
                               '&:hover': {
@@ -431,17 +437,17 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
       <DialogActions sx={{ bgcolor: 'grey.50', p: 3, pt: 2, justifyContent: 'space-between' }}>
         <Button onClick={onClose} variant="outlined" disabled={loadingAction}>Cancelar</Button>
         <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button 
-            onClick={handleReject} 
-            variant="contained" 
+          <Button
+            onClick={handleReject}
+            variant="contained"
             color="error"
             disabled={loadingAction || serviceData.length === 0}
           >
             {loadingAction ? <CircularProgress size={20} /> : 'Rechazar'}
           </Button>
-          <Button 
-            onClick={handleApprove} 
-            variant="contained" 
+          <Button
+            onClick={handleApprove}
+            variant="contained"
             color="primary"
             disabled={loadingAction || serviceData.length === 0}
           >

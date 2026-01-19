@@ -114,6 +114,7 @@ const DialogCrearAseguradora = ({ open, onClose, onSuccess, editData }: DialogCr
       if (editData && editData.aseguradoraID) {
         // Modo edición
         const result = await updateAseguradora(editData.aseguradoraID, aseguradoraData)
+
         if (!result) {
           alert('Error al actualizar la aseguradora')
           setLoading(false)
@@ -123,6 +124,7 @@ const DialogCrearAseguradora = ({ open, onClose, onSuccess, editData }: DialogCr
       } else {
         // Modo creación
         const result = await createAseguradora(aseguradoraData)
+
         if (!result) {
           alert('Error al crear la aseguradora')
           setLoading(false)
