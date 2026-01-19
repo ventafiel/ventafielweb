@@ -126,10 +126,12 @@ export const GetSucursarEmpresa = async () => {
 ///-------Filtro Cliente de reporte consumo-----//////
 
 export const GetClientesReporteConsumo = async rnc => {
-  const { token } = localStorage.getItem('Token')
+  
   const { usuarioid } = JSON.parse(localStorage.getItem('Values') || '{}')
 
   try {
+    const { token } = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilCliente/GetClientes?usuarioId=${encodeURIComponent(usuarioid)}&rnc=${encodeURIComponent(rnc)}`
 
     // console.log('URL de la API:', url);
@@ -138,7 +140,7 @@ export const GetClientesReporteConsumo = async rnc => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -195,9 +197,11 @@ export const GetOperarioAndTerminales = async rnc => {
 ///----------///
 
 export const GetGrupoReporteConsumo = async clienteid => {
-  const { token } = localStorage.getItem('Token')
+  
 
   try {
+    const { token } = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`
 
     //console.log('URL de la API:', url);
@@ -206,7 +210,7 @@ export const GetGrupoReporteConsumo = async clienteid => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -300,14 +304,18 @@ export const GetReporteTarjetBienteConsumo = async clienteid => {
 // Recargas y pagos
 export const GetRecargasPagos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     if (params.tipoRecarga == '0') params.tipoRecarga = null
+
 
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/ReporteRecargasPagos?pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`,
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         },
         body: JSON.stringify({
           empresaid: params.empresaid,
@@ -330,9 +338,11 @@ export const GetRecargasPagos = async params => {
 
 
 export const GetReporteTarjetBienteCliente= async clienteid => {
-  const { token } = localStorage.getItem('Token')
+  
 
   try {
+    const token = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilCliente/ReporteTarjetaHabiente?clienteid=${encodeURIComponent(clienteid)}`
 
     //console.log('URL de la API:', url);
@@ -341,7 +351,7 @@ export const GetReporteTarjetBienteCliente= async clienteid => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -365,9 +375,11 @@ export const GetReporteTarjetBienteCliente= async clienteid => {
 //tarjetaHabienteCliente saber activos
 
 export const GetReporteTarjetBienteClienteCard= async clienteid => {
-  const { token } = localStorage.getItem('Token')
+  
 
   try {
+    const { token } = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilCliente/ReporteTarjetaHabienteCards?clienteid=${encodeURIComponent(clienteid)}`
 
     //console.log('URL de la API:', url);
@@ -376,7 +388,7 @@ export const GetReporteTarjetBienteClienteCard= async clienteid => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -401,9 +413,11 @@ export const GetReporteTarjetBienteClienteCard= async clienteid => {
 //GrupoClientes 
 
 export const GetReporteGrupoCliente= async clienteid => {
-  const { token } = localStorage.getItem('Token')
+  
 
   try {
+    const token = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilCliente/ReporteGrupo?clienteid=${encodeURIComponent(clienteid)}`
 
     //console.log('URL de la API:', url);
@@ -412,7 +426,7 @@ export const GetReporteGrupoCliente= async clienteid => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -437,9 +451,11 @@ export const GetReporteGrupoCliente= async clienteid => {
 //SubGrupoCliente
 
 export const GetReporteSubGrupoCliente= async clienteid => {
-  const { token } = localStorage.getItem('Token')
+  
 
   try {
+    const token = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilCliente/ReporteSubgrupo?clienteid=${encodeURIComponent(clienteid)}`
 
     //console.log('URL de la API:', url);
@@ -448,7 +464,7 @@ export const GetReporteSubGrupoCliente= async clienteid => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 

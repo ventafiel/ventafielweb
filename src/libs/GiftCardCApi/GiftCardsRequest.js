@@ -14,7 +14,7 @@ export const GetConsumoGiftcard = async ({ empresaId, tarjetaId, fechaInicio, fe
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
     });
 
@@ -35,16 +35,18 @@ export const GetConsumoGiftcard = async ({ empresaId, tarjetaId, fechaInicio, fe
 
 
 export const GetObtenerBoletos = async ({ tarjetaId, empresaId, fecha_creacion }) => {
-  const token = localStorage.getItem('Token');
+  
 
   const url = `${GiftCardApi}/perfilCliente/GetObtenerBoletos?tarjetaid=${tarjetaId}&empresaid=${empresaId}&fecha_creacion=${fecha_creacion}`;
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(url, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
     });
 

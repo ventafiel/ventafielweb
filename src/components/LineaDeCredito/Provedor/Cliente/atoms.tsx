@@ -6,8 +6,10 @@ export type paramsNavigationLC = {
     rnc_cliente: string
 }
 
+const valor = JSON.parse(localStorage.getItem('Values')!)
+
 export const paramsNavigationLc = atom<paramsNavigationLC>({
     clienteId: 0,
-    empresaId: 0,
+    empresaId: Number(valor?.empresaId),
     rnc_cliente: ''
 });
