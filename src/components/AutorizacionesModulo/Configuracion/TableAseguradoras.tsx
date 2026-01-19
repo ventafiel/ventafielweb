@@ -151,6 +151,7 @@ const TableAseguradoras = () => {
 
     if (!empresaId) {
       alert('Error: No se encontró el ID de la empresa')
+
       return
     }
 
@@ -233,7 +234,7 @@ const TableAseguradoras = () => {
         header: '',
         cell: ({ row }) => {
           const isActivo = row.original.estatus === 'ACT'
-          
+
           return (
             <OptionMenu
               iconClassName="text-[22px] text-textSecondary"
@@ -314,8 +315,8 @@ const TableAseguradoras = () => {
       columnHelper.accessor('estatus', {
         header: 'ESTADO',
         cell: ({ row }) => (
-          <Typography 
-            className='font-medium' 
+          <Typography
+            className='font-medium'
             color={row.original.estatus === 'ACT' ? 'success.main' : 'error.main'}
           >
             {row.original.estatus === 'ACT' ? 'Activo' : 'Inactivo'}
