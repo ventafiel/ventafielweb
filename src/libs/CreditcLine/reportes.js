@@ -2,12 +2,15 @@ import { lineacredito } from '../ApiConfi'
 
 export const GetConsumosReportes = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/GetConsumosReportes?rnc=${params.rnc}&clienteid=${params.clienteid}&empresaid=${params.empresaid}`,
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -20,10 +23,13 @@ export const GetConsumosReportes = async params => {
 
 export const GetConsumosGPS = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetConsumosGPS`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -36,10 +42,13 @@ export const GetConsumosGPS = async params => {
 
 export const GetConsumosGPSCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/GetConsumosGPSCards?rnc_empresa=${params.empresa}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -68,7 +77,7 @@ export const ReporteGetEmpresasPrepago = async () => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -92,10 +101,12 @@ export const ReporteGetEmpresasPrepago = async () => {
 ///-------sucursal-----//////
 
 export const GetSucursarEmpresa = async () => {
-  const { token } = localStorage.getItem('Token')
+
   const { rnc } = JSON.parse(localStorage.getItem('Values') || '{}')
 
   try {
+    const token = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilProveedor/GetSucursarEmpresa?rnc=${encodeURIComponent(rnc)}`
 
     //console.log('URL de la API:', url);
@@ -104,7 +115,7 @@ export const GetSucursarEmpresa = async () => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -164,9 +175,11 @@ export const GetClientesReporteConsumo = async rnc => {
 ///----------------------------------------------------////
 
 export const GetOperarioAndTerminales = async rnc => {
-  const { token } = localStorage.getItem('Token')
+  
 
   try {
+    const { token } = localStorage.getItem('Token');
+
     const url = `${lineacredito}/perfilProveedor/GetOperarioAndTerminales?rnc=${encodeURIComponent(rnc)}`
 
     //console.log('URL de la API:', url);
@@ -175,7 +188,7 @@ export const GetOperarioAndTerminales = async rnc => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -234,7 +247,7 @@ export const GetGrupoReporteConsumo = async clienteid => {
 ///----------------///
 
 export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
-  const { token } = localStorage.getItem('Token')
+  const token = localStorage.getItem('Token');
 
   try {
     const url = `${lineacredito}/perfilProveedor/ReporteSubgrupoConsumo?clienteid=${encodeURIComponent(clienteid)}&areaid=${encodeURIComponent(areaid)}`
@@ -245,7 +258,7 @@ export const GetSubGrupoReporteConsumo = async (clienteid, areaid) => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 

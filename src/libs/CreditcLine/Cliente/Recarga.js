@@ -120,12 +120,15 @@ export const ReporteGrupo = async params => {
 
 export const ReporteSubGrupo = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/ReporteSubgrupoConsumo?clienteid=${params.clienteid}&areaid=${params.areaid}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )

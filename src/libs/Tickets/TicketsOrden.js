@@ -20,10 +20,13 @@ export const GetTicketOrden = async params => {
 
 export const GetClienteTickets = async params => {
   try {
+    const { token } = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetClientes`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params
