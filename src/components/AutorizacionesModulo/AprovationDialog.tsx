@@ -18,9 +18,11 @@ import Paper from '@mui/material/Paper'
 import IconButton from '@mui/material/IconButton'
 import CloseIcon from '@mui/icons-material/Close'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
+import CheckIcon from '@mui/icons-material/Check'
+import XIcon from '@mui/icons-material/X'
 import CustomTextField from '@/@core/components/mui/TextField'
 import CircularProgress from '@mui/material/CircularProgress'
-import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas, updateMontoSeguroSolicitud } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 // Tipos para los datos
 export type ResumenSolicitudType = {
@@ -45,6 +47,9 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
   const [serviceData, setServiceData] = useState<ResumenSolicitudType[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingAction, setLoadingAction] = useState(false)
+  const [editingCell, setEditingCell] = useState<number | null>(null)
+  const [editingValue, setEditingValue] = useState<string>('')
+  const [savingCell, setSavingCell] = useState<number | null>(null)
 
   useEffect(() => {
     if (open && pacienteId) {
@@ -132,6 +137,56 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
     const date = new Date(dateString)
 
     return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`
+  }
+
+  // Función para iniciar edición
+  const handleStartEdit = (solicitudId: number, currentValue: number) => {
+    setEditingCell(solicitudId)
+    setEditingValue(currentValue?.toString() || '0')
+  }
+
+  // Función para cancelar edición
+  const handleCancelEdit = () => {
+    setEditingCell(null)
+    setEditingValue('')
+  }
+
+  // Función para guardar cambios
+  const handleSaveEdit = async (solicitudId: number) => {
+    const numericValue = parseFloat(editingValue)
+    
+    if (isNaN(numericValue) || numericValue < 0) {
+      alert('Por favor ingrese un monto válido')
+      return
+    }
+
+    setSavingCell(solicitudId)
+    try {
+      await updateMontoSeguroSolicitud(solicitudId, numericValue)
+      
+      // Actualizar el dato local y recalcular diferencia
+      setServiceData(prevData => 
+        prevData.map(item => {
+          if (item.solicitudMedica === solicitudId) {
+            const nuevaDiferencia = (item.precio || 0) - numericValue
+            return { 
+              ...item, 
+              montoSeguro: numericValue,
+              diferencia: nuevaDiferencia
+            }
+          }
+          return item
+        })
+      )
+      
+      setEditingCell(null)
+      setEditingValue('')
+    } catch (error) {
+      alert('Error al actualizar el monto del seguro')
+      console.error('Error al actualizar monto:', error)
+    } finally {
+      setSavingCell(null)
+    }
   }
 
   const totalPrice = serviceData.reduce((sum, service) => {
@@ -294,7 +349,70 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                       </TableCell>
                       <TableCell>{formatDate(service.fecha)}</TableCell>
                       <TableCell>{formatCurrency(service.precio || 0)}</TableCell>
-                      <TableCell>{formatCurrency(service.montoSeguro || 0)}</TableCell>
+                      <TableCell>
+                        {savingCell === service.solicitudMedica ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <CircularProgress size={16} />
+                            <span>{formatCurrency(service.montoSeguro || 0)}</span>
+                          </Box>
+                        ) : editingCell === service.solicitudMedica ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <CustomTextField
+                              type="number"
+                              value={editingValue}
+                              onChange={(e) => setEditingValue(e.target.value)}
+                              size="small"
+                              sx={{ width: 120 }}
+                              inputProps={{ 
+                                min: 0,
+                                step: 0.01
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  handleSaveEdit(service.solicitudMedica)
+                                } else if (e.key === 'Escape') {
+                                  handleCancelEdit()
+                                }
+                              }}
+                              autoFocus
+                            />
+                            <IconButton 
+                              size="small" 
+                              color="success"
+                              onClick={() => handleSaveEdit(service.solicitudMedica)}
+                              sx={{ p: 0.5 }}
+                            >
+                              <CheckIcon fontSize="small" />
+                            </IconButton>
+                            <IconButton 
+                              size="small" 
+                              color="error"
+                              onClick={handleCancelEdit}
+                              sx={{ p: 0.5 }}
+                            >
+                              <XIcon fontSize="small" />
+                            </IconButton>
+                          </Box>
+                        ) : (
+                          <Box 
+                            sx={{ 
+                              display: 'inline-flex', 
+                              alignItems: 'center',
+                              cursor: 'pointer',
+                              '&:hover': {
+                                backgroundColor: 'action.hover',
+                                borderRadius: 1,
+                                px: 1,
+                                py: 0.5
+                              }
+                            }}
+                            onClick={() => handleStartEdit(service.solicitudMedica, service.montoSeguro || 0)}
+                            title="Haz clic para editar"
+                          >
+                            {formatCurrency(service.montoSeguro || 0)}
+                          </Box>
+                        )}
+                      </TableCell>
                       <TableCell>{formatCurrency(service.diferencia || 0)}</TableCell>
                     </TableRow>
                   ))

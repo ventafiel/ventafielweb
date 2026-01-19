@@ -47,5 +47,6 @@ export type SolicitudMedicaType = {
   descripcion?: string | null
   estado?: string | null
   completado: boolean
+  montoSeguro?: number
 }
 

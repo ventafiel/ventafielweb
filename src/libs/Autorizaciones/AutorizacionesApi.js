@@ -653,3 +653,154 @@ export const deleteCategoriaDoctor = async (id) => {
     return false;
   }
 };
+
+// Aseguradoras - Configuración
+export const getAseguradorasByEmpresaId = async (empresaId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/Empresas/${empresaId}/Aseguradoras`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const createAseguradora = async (aseguradoraData) => {
+  try {
+    const requestData = {
+      nombreComercial: aseguradoraData.nombreComercial,
+      razonSocial: aseguradoraData.razonSocial,
+      rnc: aseguradoraData.rnc || '',
+      correoElectronicoSoporte: aseguradoraData.correoElectronicoSoporte || '',
+      sitioWebPortal: aseguradoraData.sitioWebPortal || '',
+      telefonoGeneral: aseguradoraData.telefonoGeneral || '',
+      telefonoAutorizaciones: aseguradoraData.telefonoAutorizaciones || '',
+      empresaID: aseguradoraData.empresaID,
+      estatus: aseguradoraData.estatus || 'ACT'
+    };
+
+    const response = await fetch(`${EmpresaApI}/Empresas/Aseguradoras`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestData)
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
+export const updateAseguradora = async (id, aseguradoraData) => {
+  try {
+    const requestData = {
+      nombreComercial: aseguradoraData.nombreComercial,
+      razonSocial: aseguradoraData.razonSocial,
+      rnc: aseguradoraData.rnc || '',
+      correoElectronicoSoporte: aseguradoraData.correoElectronicoSoporte || '',
+      sitioWebPortal: aseguradoraData.sitioWebPortal || '',
+      telefonoGeneral: aseguradoraData.telefonoGeneral || '',
+      telefonoAutorizaciones: aseguradoraData.telefonoAutorizaciones || '',
+      empresaID: aseguradoraData.empresaID,
+      estatus: aseguradoraData.estatus || 'ACT'
+    };
+
+    const response = await fetch(`${EmpresaApI}/Empresas/Aseguradoras/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestData)
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
+export const deleteAseguradora = async (id) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/Aseguradoras/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
+// Actualizar aseguradora del paciente
+export const updateAseguradoraPaciente = async (pacienteId, aseguradoraId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/Pacientes/${pacienteId}/Aseguradora`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        aseguradora: aseguradoraId
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al actualizar la aseguradora del paciente');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al actualizar la aseguradora del paciente');
+  }
+};
+
+// Actualizar monto del seguro de una solicitud médica
+export const updateMontoSeguroSolicitud = async (solicitudId, montoSeguro) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/SolicitudesMedicas/${solicitudId}/MontoSeguro`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        montoSeguro: montoSeguro
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al actualizar el monto del seguro');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al actualizar el monto del seguro');
+  }
+};
