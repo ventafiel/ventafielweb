@@ -36,6 +36,7 @@ type FormDataType = {
   vatRegistrationNumber: string
   address: string
   pais: string
+  prospectPhoto?: string
 
   // city: string
   CountryId: number
@@ -178,8 +179,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         pais: data.pais || '',
         ciudadid: data.cityId || 0,
         paisid: data.countryId || 0,
-        transacciones_diarias: data.transacciones_diarias || 0
-
+        transacciones_diarias: data.transacciones_diarias || 0,
+        prospectPhoto: data.prospectPhoto || ''
 
       })
     }
@@ -223,7 +224,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       daily_transactions: e.daily_transactions,
       CountryId: e.CountryId,
       CityId: e.CityId,
-      SucursalesAmount: e.SucursalesAmount
+      SucursalesAmount: e.SucursalesAmount,
+      prospectPhoto: e.prospectPhoto
     }
 
     EditProspecto(params).then(() => {

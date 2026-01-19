@@ -207,15 +207,35 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
   const uploadImage = async (file: File): Promise<string | null> => {
     try {
-      const formData = new FormData()
+      const formData = new FormData();
 
-      formData.append('image', file)
+      formData.append('file', file);
 
-      return imagen
+      const resp = await fetch('/api/Empresa', {
+        body: formData,
+        method: 'POST'
+      });
+
+      if (!resp.ok) {
+        throw new Error(`HTTP error! Status: ${resp.status}`);
+      }
+
+      const res = await resp.json();
+      const { url } = res;
+
+      if (url) {
+        setImagen(url);
+
+        return url;
+      } else {
+        console.error('URL not found in the response');
+
+        return null;
+      }
     } catch (error) {
-      console.error('Error uploading image:', error)
+      console.error('Error uploading file:', error);
 
-      return null
+      return null;
     }
   }
 
@@ -250,7 +270,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         daily_transactions: data.daily_transactions,
         SucursalesAmount: data.SucursalesAmount,
         tipoMarketplace: tipoMarketplace,
-        imageUrl: imageUrl,
+        prospectPhoto: imageUrl,
         usuarioid: valor.usuarioid,
         usuarioNombre: valor.empresaName,
         usuarioCorreo: valor.correo,

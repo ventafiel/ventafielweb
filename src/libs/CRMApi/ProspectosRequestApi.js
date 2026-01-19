@@ -153,7 +153,8 @@ export const EditProspecto = async params => {
     SucursalesAmount: params.SucursalesAmount,
     tipoMarketplace: params.tipoMarketplace,
     CountryId: params.CountryId,
-    CityId: params.CityId
+    CityId: params.CityId,
+    PictureDirectory: params.prospectPhoto
   }
 
   try {
