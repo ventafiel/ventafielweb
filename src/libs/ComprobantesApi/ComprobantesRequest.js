@@ -4,10 +4,15 @@ import { ComprobantesApI } from '../ApiConfi'
 
 export const GetAllComprobantes = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(
       `${ComprobantesApI}/comprobante/GetComprobantes?rnc_empresa=${params.rnc}&clienteid=${params.clienteId}&month=${params.month}&year=${params.year}&rows=${params.rows}&page=${params.page}&forma_pago=${params.forma_pago}&nombre_cliente=${params.nombre_cliente}&rnc_cliente=${params.rnc_cliente}&tipoFactura=${params.tipofactura}&producto=${params.producto}&terminal=${params.terminal}&operario=${params.operario}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -19,23 +24,33 @@ export const GetAllComprobantes = async params => {
 
 export const GetAllComprobantesCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(
       `${ComprobantesApI}/comprobante/GetComprobantesCards?rnc_empresa=${params.rnc}&clienteid=${params.clienteId}&month=${params.month}&year=${params.year}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
   }
 }
 
 export const FindCredenciales = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(`${ComprobantesApI}/comprobante/FindCredenciales?rnc=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -46,10 +61,13 @@ export const FindCredenciales = async params => {
 
 export const PostFactura = async params => {
   try {
+    
+const token = localStorage.getItem('Token');
     const Response = await fetch(`${ComprobantesApI}/comprobante/GenerateFactura`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         rnc: params.rnc,
@@ -73,15 +91,17 @@ export const PostFactura = async params => {
 
 export const ActivarComprobanteElectronico = async params => {
   try {
+    const token = localStorage.getItem('Token');  
     const response = await fetch(`${ComprobantesApI}/comprobante/ActivarElectronico?rnc_empresa=${params}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
   }
 }

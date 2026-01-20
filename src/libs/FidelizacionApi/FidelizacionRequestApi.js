@@ -31,8 +31,13 @@ export const getCustomer = async params => {
 
 export const getAllCities = async empresaid => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCitys?CountryId=${empresaid}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -217,8 +222,13 @@ export const getReferidos = async params => {
 
 export const getAllStates = async CountryID => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetEstados?CountryId=${CountryID}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return await response.json()

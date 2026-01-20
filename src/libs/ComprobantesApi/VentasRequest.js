@@ -35,9 +35,13 @@ export const GetAllConsumos = async params => {
 }
 
 export const GetAllConsumosCards = async params => {
-  try {
+  try {const token = localStorage.getItem('Token');
     const response = await fetch(`${ComprobantesApI}/comprobante/GetConsumosCards?rnc_empresa=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -47,13 +51,17 @@ export const GetAllConsumosCards = async params => {
 }
 
 export const GetAllFiltrosConsumos = async params => {
-  try {
+  try {const token = localStorage.getItem('Token');
     const response = await fetch(`${ComprobantesApI}/comprobante/GetFiltrosConsumos?rnc_empresa=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
   }
 }

@@ -4,8 +4,13 @@ import { EmpresaApI } from '../ApiConfi'
 
 export const GetUserList = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(`${EmpresaApI}/Users/GetUsers?EmpresaID=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
