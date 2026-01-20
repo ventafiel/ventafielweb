@@ -31,9 +31,12 @@ export default function Autorizaciones(locale: string): RouteItem[] {
   }
 
   const giftcard = (translations as any).Giftcard;
+  const fidelizacionSubmenu = (translations as any).FidelizacionSubmenu;
 
   return [
     { name: giftcard.Clientes, route: '/Autorizaciones' },
-    { name: giftcard.Configuracion, route: '/Autorizaciones/configuracion' }
+    { name: fidelizacionSubmenu.Usuarios, route: '/Autorizaciones/Usuarios' },
+    { name: giftcard.Configuracion, route: '/Autorizaciones/configuracion' },
+    { name: fidelizacionSubmenu.Tutorial, route: '/Autorizaciones/Tutoriales' }
   ]
 }

@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Box, FormControl, InputLabel, Select, MenuItem, TextField, CircularProgress } from '@mui/material';
+import Buttonexport from '@/components/utils/Buttonexport';
 import {
   useReactTable,
   getCoreRowModel,
@@ -157,51 +158,56 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
   return (
     <>
       {/* Filtros y barra de acciones */}
-      <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center', flexWrap: 'wrap' }}>
-        <FormControl size="small" sx={{ minWidth: 100 }}>
-          <InputLabel>Mes</InputLabel>
-          <Select value={mesFilter} label="Mes" onChange={e => setMesFilter(e.target.value)}>
-            <MenuItem value="">Mes</MenuItem>
-            {months.map(month => (
-              <MenuItem key={month.value} value={month.value}>{month.label}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <FormControl size="small" sx={{ minWidth: 100 }}>
-          <InputLabel>Año</InputLabel>
-          <Select value={anoFilter} label="Año" onChange={e => setAnoFilter(e.target.value)}>
-            <MenuItem value="">Año</MenuItem>
-            {years.map(year => (
-              <MenuItem key={year} value={year}>{year}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <FormControl size="small" sx={{ minWidth: 120 }}>
-          <InputLabel>Estado</InputLabel>
-          <Select value={estadoFilter} label="Estado" onChange={e => setEstadoFilter(e.target.value)}>
-            <MenuItem value="">Estado</MenuItem>
-            <MenuItem value="activa">Activa</MenuItem>
-            <MenuItem value="completada">Completada</MenuItem>
-          </Select>
-        </FormControl>
-        <FormControl size="small" sx={{ minWidth: 120 }}>
-          <InputLabel>Tipo</InputLabel>
-          <Select value={tipoFilter} label="Tipo" onChange={e => setTipoFilter(e.target.value)}>
-            <MenuItem value="">Tipo</MenuItem>
-            <MenuItem value="consulta">Consulta</MenuItem>
-            <MenuItem value="seguimiento">Seguimiento</MenuItem>
-          </Select>
-        </FormControl>
-        <Box sx={{ minWidth: 200 }}>
-          <TextField size="small" placeholder="Buscar" fullWidth onChange={e => setGlobalFilter(e.target.value)} />
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+          <FormControl size="small" sx={{ minWidth: 100 }}>
+            <InputLabel>Mes</InputLabel>
+            <Select value={mesFilter} label="Mes" onChange={e => setMesFilter(e.target.value)}>
+              <MenuItem value="">Mes</MenuItem>
+              {months.map(month => (
+                <MenuItem key={month.value} value={month.value}>{month.label}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl size="small" sx={{ minWidth: 100 }}>
+            <InputLabel>Año</InputLabel>
+            <Select value={anoFilter} label="Año" onChange={e => setAnoFilter(e.target.value)}>
+              <MenuItem value="">Año</MenuItem>
+              {years.map(year => (
+                <MenuItem key={year} value={year}>{year}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Estado</InputLabel>
+            <Select value={estadoFilter} label="Estado" onChange={e => setEstadoFilter(e.target.value)}>
+              <MenuItem value="">Estado</MenuItem>
+              <MenuItem value="activa">Activa</MenuItem>
+              <MenuItem value="completada">Completada</MenuItem>
+            </Select>
+          </FormControl>
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Tipo</InputLabel>
+            <Select value={tipoFilter} label="Tipo" onChange={e => setTipoFilter(e.target.value)}>
+              <MenuItem value="">Tipo</MenuItem>
+              <MenuItem value="consulta">Consulta</MenuItem>
+              <MenuItem value="seguimiento">Seguimiento</MenuItem>
+            </Select>
+          </FormControl>
+          <Box sx={{ minWidth: 200 }}>
+            <TextField size="small" placeholder="Buscar" fullWidth onChange={e => setGlobalFilter(e.target.value)} />
+          </Box>
+          <FormControl size="small" sx={{ minWidth: 60 }}>
+            <Select value={rowsPerPage} onChange={e => setRowsPerPage(Number(e.target.value))} sx={{ '& .MuiSelect-select': { py: 1 } }}>
+              <MenuItem value={5}>5</MenuItem>
+              <MenuItem value={10}>10</MenuItem>
+              <MenuItem value={25}>25</MenuItem>
+            </Select>
+          </FormControl>
         </Box>
-        <FormControl size="small" sx={{ minWidth: 60 }}>
-          <Select value={rowsPerPage} onChange={e => setRowsPerPage(Number(e.target.value))} sx={{ '& .MuiSelect-select': { py: 1 } }}>
-            <MenuItem value={5}>5</MenuItem>
-            <MenuItem value={10}>10</MenuItem>
-            <MenuItem value={25}>25</MenuItem>
-          </Select>
-        </FormControl>
+        <Box>
+          <Buttonexport data={filteredData} />
+        </Box>
       </Box>
       <div className="overflow-x-auto">
         <table className={tableStyles.table}>

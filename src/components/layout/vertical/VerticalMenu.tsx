@@ -358,7 +358,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             {(VerificarLabel('/CreditLine') || VerificarLabel('/Vouchers') || VerificarLabel('/Tickets')) && (
               <MenuSection label={"Otros Servicios"}>
                 <MenuItem
-                  href={`/${locale}/CreditLine`}
+                  href={`/${locale}/CreditLine/Clientes`}
                   icon={<i className='tabler-chart-line' />}
                   style={{ display: !VerificarMen('/CreditLine') ? 'none' : 'flex' }}
                 >

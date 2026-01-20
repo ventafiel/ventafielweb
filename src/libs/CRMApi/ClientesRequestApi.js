@@ -59,10 +59,13 @@ export const CreateClient = async params => {
 
 export const UpdateClient = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${MagyNetApi}/customers/EditCustomerInNavision`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         ClientCode: params.ClientCode,

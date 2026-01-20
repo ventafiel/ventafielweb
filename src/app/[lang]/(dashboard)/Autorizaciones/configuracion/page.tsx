@@ -6,6 +6,7 @@ import TableServicios from '@/components/AutorizacionesModulo/Configuracion/Tabl
 import TableCategorias from '@/components/AutorizacionesModulo/Configuracion/TableCategorias'
 import TableDoctores from '@/components/AutorizacionesModulo/Configuracion/TableDoctores'
 import TableCategoriaDoctores from '@/components/AutorizacionesModulo/Configuracion/TableCategoriaDoctores'
+import TableAseguradoras from '@/components/AutorizacionesModulo/Configuracion/TableAseguradoras'
 import CustomTabs from '@/components/AutorizacionesModulo/Configuracion/CustomTabs'
 
 interface TabPanelProps {
@@ -61,6 +62,7 @@ const ConfiguracionPage = () => {
           >
             <Tab label="Servicios" {...a11yProps(0)} />
             <Tab label="Doctores" {...a11yProps(1)} />
+            <Tab label="Aseguradoras" {...a11yProps(2)} />
           </Tabs>
         </Box>
 
@@ -96,6 +98,11 @@ const ConfiguracionPage = () => {
           <TabPanel value={doctoresTab} index={1}>
             <TableCategoriaDoctores />
           </TabPanel>
+        </TabPanel>
+
+        {/* Panel de Aseguradoras */}
+        <TabPanel value={mainTab} index={2}>
+          <TableAseguradoras />
         </TabPanel>
       </CardContent>
     </Card>
