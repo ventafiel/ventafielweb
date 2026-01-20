@@ -5,10 +5,12 @@ import { GiftCardApi } from '../ApiConfi'
 
 
 export const GetConsumoGiftcard = async ({ empresaId, tarjetaId, fechaInicio, fechaFin }) => {
-  const token = localStorage.getItem('Token');
+  
 
   try {
     const url = `${GiftCardApi}/giftcard/GetConsumoGiftcard?empresaId=${empresaId}&tarjetaId=${tarjetaId}&fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`;
+
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(url, {
       method: 'GET',

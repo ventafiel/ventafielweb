@@ -34,12 +34,15 @@ export const GetClientesLc = async params => {
 
 export const GetSingleCliente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/GetClienteSingle?empresaid=${params.empresaId}&clienteid=${params.clienteId}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -52,12 +55,15 @@ export const GetSingleCliente = async params => {
 
 export const getTarjetaHabienteCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/ReporteTarjetaHabienteProveedorCards?clienteid=${params.clienteId}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -70,12 +76,15 @@ export const getTarjetaHabienteCards = async params => {
 
 export const GetTarjetaHabiente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/ReporteTarjetaHabienteProveedor?clienteid=${params.clienteId}&rows=${params.rows}&page=${params.page}&status=${params.status}&search=${params.search}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )

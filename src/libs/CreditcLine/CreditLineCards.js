@@ -2,12 +2,15 @@ import { lineacredito } from '../ApiConfi'
 
 export const GetCreditLineRechargeCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/ReporteClienteRecargaCards?empresaid=${params.empresaid}&clienteid=${params.clienteid}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -73,10 +76,13 @@ export async function GetInfoTarjetasParaCards(params) {
 
 export const ReporteRecarga = async params => {
   try {
+      const token = localStorage.getItem('Token');
+      
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargas`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -89,10 +95,13 @@ export const ReporteRecarga = async params => {
 
 export const ReporteRecargaGeneral = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargaGeneral`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -105,10 +114,13 @@ export const ReporteRecargaGeneral = async params => {
 
 export const ReporteRecargaGeneralCards = async empresaid => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteRecargaGeneralCards?empresaid=${empresaid}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -120,10 +132,13 @@ export const ReporteRecargaGeneralCards = async empresaid => {
 
 export const ReporteEstadoDeCuentaClienteDetalle = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilProveedor/ReporteEstadoDeCuentaClienteDetalle`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -151,7 +166,7 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid, rnc, }) => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
     });
     
@@ -172,7 +187,7 @@ export const ReporteGetCierreTurno = async ({ fecha, empresaid, rnc, }) => {
 
 //PostReporteTerminales
 export const ReporteConsumoTerminales = async (params) => {
-  const token = localStorage.getItem("Token");
+  const token = localStorage.getItem('Token');
 
   if (!params.rnc_empresa || !params.fecha_desde || !params.fecha_hasta) {
     throw new Error("Faltan parámetros obligatorios");
@@ -195,7 +210,7 @@ export const ReporteConsumoTerminales = async (params) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.slice(1, -1)}`
         },
         body: JSON.stringify(body),
       }
@@ -294,12 +309,15 @@ export const ReporteConsumo = async params => {
 
 export const ReporteCalificaciones = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/ReporteDeCalificaciones?rnc_empresa=${params.rnc_empresa}&rnc_sucursal=${params.rnc_sucursal}&search=${params.search}&rows=${params.rows}&page=${params.page}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -312,12 +330,15 @@ export const ReporteCalificaciones = async params => {
 
 export const GetSucursalesByRncReal = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/GetSucursalesByRncReal?rnc_real=${params.rnc_real}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -330,10 +351,13 @@ export const GetSucursalesByRncReal = async params => {
 
 export async function getResumenConsumo(params) {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${lineacredito}/perfilProveedor/ReporteResumenDeConsumos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -352,12 +376,15 @@ export async function getResumenConsumo(params) {
 
 export async function getResumenConsumoCards(params) {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${lineacredito}/perfilProveedor/ReporteResumenDeConsumosCards?rncSucursal=${params.RNC}&year=${params.YEAR}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -376,10 +403,13 @@ export async function getResumenConsumoCards(params) {
 
 export const ReporteConsumosDetalleCliente = async params => {
   try {
+      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${lineacredito}/perfilProveedor/ReporteConsumosDetalleCliente`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -392,12 +422,15 @@ export const ReporteConsumosDetalleCliente = async params => {
 
 export const ReporteConsumosClientesDetalleCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${lineacredito}/perfilProveedor/ReporteConsumosClientesDetalleCards?clienteid=${params.clienteId}&empresaid=${params.empresaId}`,
       {
         method: 'GET',
         headers: {
-          Accept: 'application/json'
+          Accept: 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
