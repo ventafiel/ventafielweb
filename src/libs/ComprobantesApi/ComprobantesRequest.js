@@ -5,6 +5,7 @@ import { ComprobantesApI } from '../ApiConfi'
 export const GetAllComprobantes = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${ComprobantesApI}/comprobante/GetComprobantes?rnc_empresa=${params.rnc}&clienteid=${params.clienteId}&month=${params.month}&year=${params.year}&rows=${params.rows}&page=${params.page}&forma_pago=${params.forma_pago}&nombre_cliente=${params.nombre_cliente}&rnc_cliente=${params.rnc_cliente}&tipoFactura=${params.tipofactura}&producto=${params.producto}&terminal=${params.terminal}&operario=${params.operario}`,
       {
@@ -25,6 +26,7 @@ export const GetAllComprobantes = async params => {
 export const GetAllComprobantesCards = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${ComprobantesApI}/comprobante/GetComprobantesCards?rnc_empresa=${params.rnc}&clienteid=${params.clienteId}&month=${params.month}&year=${params.year}`,
       {
@@ -45,6 +47,7 @@ export const GetAllComprobantesCards = async params => {
 export const FindCredenciales = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ComprobantesApI}/comprobante/FindCredenciales?rnc=${params}`, {
       method: 'GET',
       headers: {
@@ -63,6 +66,7 @@ export const PostFactura = async params => {
   try {
     
 const token = localStorage.getItem('Token');
+
     const Response = await fetch(`${ComprobantesApI}/comprobante/GenerateFactura`, {
       method: 'POST',
       headers: {
@@ -92,6 +96,7 @@ const token = localStorage.getItem('Token');
 export const ActivarComprobanteElectronico = async params => {
   try {
     const token = localStorage.getItem('Token');  
+    
     const response = await fetch(`${ComprobantesApI}/comprobante/ActivarElectronico?rnc_empresa=${params}`, {
       method: 'PUT',
       headers: {

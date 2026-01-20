@@ -5,6 +5,7 @@ import { ComprobantesApI } from '../ApiConfi'
 export const GetAllProductos = async (params) => {
   try {
     const token = localStorage.getItem('Token');
+    
     const response = await fetch(
       `${ComprobantesApI}/comprobante/GetProductos?rnc=${params}`,
       {

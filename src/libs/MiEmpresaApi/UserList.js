@@ -5,6 +5,7 @@ import { EmpresaApI } from '../ApiConfi'
 export const GetUserList = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${EmpresaApI}/Users/GetUsers?EmpresaID=${params}`, {
       method: 'GET',
       headers: {

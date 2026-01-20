@@ -5,6 +5,7 @@ import { ComprobantesApI } from '../ApiConfi'
 export const ActivarNuevaGeneracion = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${ComprobantesApI}/NcfIds/NuevaGeneracion?rnc=${params}`, {
       method: 'POST',
       headers: {

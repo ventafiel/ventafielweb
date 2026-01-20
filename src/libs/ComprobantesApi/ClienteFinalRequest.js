@@ -19,6 +19,7 @@ export const InsertClinteFinal = async params => {
 
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ComprobantesApI}/comprobante/InsertClienteFinal`, {
       method: 'POST',
       headers: {
@@ -47,6 +48,7 @@ export const EditClinteFinal = async params => {
 
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ComprobantesApI}/comprobante/EditClienteFinal`, {
       method: 'POST',
       headers: {

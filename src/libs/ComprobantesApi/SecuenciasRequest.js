@@ -17,6 +17,7 @@ export const GetSecuencias = async params => {
 export const GetTiposNcf = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${ComprobantesApI}/comprobante/GetTiposNcf?rnc_empresa=${params}`, {
       method: 'GET',
       headers: {
