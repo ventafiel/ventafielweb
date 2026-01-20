@@ -2,8 +2,13 @@ import { Ecommerce } from '../ApiConfi'
 
 export const GetAllCategories = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(`${Ecommerce}/Ecommerce/Categorias/GetAllCategories?EmpresaId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+           'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`,
+      },
     })
 
     return response.json()
@@ -14,8 +19,13 @@ export const GetAllCategories = async params => {
 
 export const GetAllPrincipalCategories = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(`${Ecommerce}/Ecommerce/Categorias/GetAllPrincipalCategories?EmpresaId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`,
+      },
     })
 
     return response.json()
@@ -26,12 +36,16 @@ export const GetAllPrincipalCategories = async params => {
 
 export const GetCategoriesById = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const response = await fetch(
       `${Ecommerce}/Ecommerce/Categorias/GetCategoriesById?EmpresaId=${params}&id=${params}`,
       {
-        method: 'GET'
-      }
-    )
+        method: 'GET',
+        headers: {
+           'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`,
+      },
+    })
 
     return response.json()
   } catch (error) {
@@ -56,11 +70,13 @@ export const InsertCategory = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
     await fetch(`${Ecommerce}/Ecommerce/Categorias/InsertCategory`, {
       method: 'POST',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`,
       },
       body: JSON.stringify(data)
     })
@@ -88,11 +104,13 @@ export const UpdateCategory = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
     await fetch(`${Ecommerce}/Ecommerce/Categorias/UpdateCategory`, {
       method: 'PUT',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`,
       },
       body: JSON.stringify(data)
     })
@@ -105,13 +123,15 @@ export const DeleteCategory = async params => {
   var Respuesta = {}
 
   try {
+    const token = localStorage.getItem('Token');
     await fetch(
       `${Ecommerce}/Ecommerce/Categorias/DeleteCategory?EmpresaId=${params.empresaId}&id=${params.id}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE',
 
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`,
         }
       }
     )
