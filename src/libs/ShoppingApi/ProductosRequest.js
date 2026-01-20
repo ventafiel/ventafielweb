@@ -4,10 +4,14 @@ import { Ecommerce } from '../ApiConfi'
 
 export const GetProducts = async params => {
   try {
+    const token = localStorage.getItem('token')
     const response = await fetch(
       `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${params.token.slice(1, -1)}`
+        }
       }
     )
 
@@ -19,8 +23,12 @@ export const GetProducts = async params => {
 
 export const GetProductsSizes = async () => {
   try {
+    const token = localStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Products/Get_Products_Configurations_Sizes`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -31,8 +39,12 @@ export const GetProductsSizes = async () => {
 
 export const GetProductsColors = async () => {
   try {
+    const token = localStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Products/Get_Products_Configurations_Colors`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {    
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -43,11 +55,13 @@ export const GetProductsColors = async () => {
 
 export const InsertProducts = async params => {
   try {
+    const token = localStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Products/PostProductos`, {
       method: 'POST',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.token.slice(1, -1)}`
       },
       body: JSON.stringify({
         categoryId: params.categoryId,
@@ -84,10 +98,12 @@ export const InsertProducts = async params => {
 
 export const UpdateProductos = async params => {
   try {
+    const token = localStorage.getItem('token')
     await fetch(`${Ecommerce}/Products/PutProductos`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.token.slice(1, -1)}`
       },
       body: JSON.stringify({
         id: params.id,
@@ -116,10 +132,12 @@ export const UpdateProductos = async params => {
 
 export const EditIsEnable = async params => {
   try {
+    const token = localStorage.getItem('token')
     await fetch(`${Ecommerce}/Products/EditIsEnable`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.token.slice(1, -1)}`
       },
       body: JSON.stringify({
         id: params.id,
@@ -148,10 +166,15 @@ export const DeleteProducts = async params => {
   const { productoID, empresaid, usuarioid } = params
 
   try {
+    const token = localStorage.getItem('token')
     await fetch(
       `${Ecommerce}/Products/DeleteProducto?productoID=${productoID}&empresaid=${empresaid}&usuarioid=${usuarioid}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${params.token.slice(1, -1)}`
+        }
       }
     )
   } catch (error) {
@@ -161,11 +184,13 @@ export const DeleteProducts = async params => {
 
 export const InsertVariants = async params => {
   try {
+    const token = localStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Products/InserttVariantsFromProducts`, {
       method: 'POST',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.token.slice(1, -1)}`
       },
       body: JSON.stringify({
         variantCategory: params.variantCategory,
@@ -181,13 +206,15 @@ export const InsertVariants = async params => {
 }
 
 export const DeleteVariants = async params => {
+  const token = localStorage.getItem('token')
   await fetch(
     `${Ecommerce}/Products/DeleteVariantsFromProducts?variantsIds=${params.VariantsId}&variantsCategory=${params.VariantsCategory}`,
     {
       method: 'DELETE',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.token.slice(1, -1)}`
       },
       body: JSON.stringify({
         variantsIds: params
@@ -198,8 +225,12 @@ export const DeleteVariants = async params => {
 
 export const GetStatusOrder = async () => {
   try {
+    const token = localStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetStatusOrder`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -210,8 +241,12 @@ export const GetStatusOrder = async () => {
 
 export const GetProductsCards = async params => {
   try {
+    const token = localStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Products/GetProductsCards?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()

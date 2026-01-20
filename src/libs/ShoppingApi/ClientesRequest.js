@@ -4,8 +4,12 @@ import { Ecommerce } from '../ApiConfi'
 
 export const GetClientes = async params => {
   try {
+    const token = sessionStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/GetClientes?empresaid=${params.empresaid}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -28,14 +32,17 @@ export const InsertarCliente = async params => {
       cedula: params.cedula,
       imageUrl: params.imageUrl,
       pais: params.pais,
-      estado: params.estado
+      estado: params.estados
     })
 
+
+    const token = sessionStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/InsertarCliente`, {
       method: 'POST',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: data
     })
@@ -48,10 +55,12 @@ export const InsertarCliente = async params => {
 
 export const EditarCliente = async params => {
   try {
+     const token = sessionStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/EditarCliente`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         usuarioid: params.usuarioid,
@@ -79,10 +88,12 @@ export const EditarCliente = async params => {
 
 export const EditIsEnable = async params => {
   try {
+     const token = sessionStorage.getItem('token')
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/EditIsEnable`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         IdProfile: params.idProfile,

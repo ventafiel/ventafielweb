@@ -2,8 +2,15 @@ import { Ecommerce, AuthApI } from '../ApiConfi'
 
 export const GetDelivery = async params => {
   try {
+    const token = localStorage.getItem('Token'); 
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDelivery?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}` 
+      },
+      
     })
 
     return response.json()
@@ -14,8 +21,12 @@ export const GetDelivery = async params => {
 
 export const GetDeliveryDisponible = async params => {
   try {
+    const token = localStorage.getItem('Token'); 
     const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDeliveryDisponible?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}` 
+      },
     })
 
     return response.json()
@@ -26,11 +37,13 @@ export const GetDeliveryDisponible = async params => {
 
 export const CreateNewDelivery = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const respuesta = await fetch(`${AuthApI}/Fidelizacion/customer/newCustomer`, {
       method: 'POST',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}` 
       },
       body: JSON.stringify(params)
     })
@@ -43,12 +56,14 @@ export const CreateNewDelivery = async params => {
 
 export const UpdateDelivery = async params => {
   try {
+    const token = localStorage.getItem('Token');
 
     const respuesta = await fetch(`${Ecommerce}/Ecommerce/Delevery/UpdateDelivery`, {
       method: 'PUT',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}` 
       },
 
       body: JSON.stringify(params)
@@ -62,13 +77,15 @@ export const UpdateDelivery = async params => {
 
 export const DeleteDelivery = async params => {
   try {
+    const token = localStorage.getItem('Token');
     const respuesta = await fetch(
       `${Ecommerce}/Ecommerce/Delevery/DeleteDelivery?Id=${params.id}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE',
 
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}` 
         }
       }
     )
