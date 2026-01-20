@@ -648,10 +648,13 @@ export const AuditoriaCliente = async params => {
 
 export const ReporteTicketDetalleCliente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${lineacredito}/perfilProveedor/ReporteTicketDetalleCliente`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({ ...params })
     })
@@ -664,12 +667,15 @@ export const ReporteTicketDetalleCliente = async params => {
 
 export const ReporteTicketDetalleClienteCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${lineacredito}/perfilProveedor/ReporteTicketDetalleClienteCards?clienteid=${params.clienteId}&empresaid=${params.empresaId}`,
       {
         method: 'GET',
         headers: {
-          Accept: 'application/json'
+          Accept: 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
