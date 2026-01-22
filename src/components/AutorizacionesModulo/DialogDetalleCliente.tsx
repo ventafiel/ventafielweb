@@ -10,6 +10,10 @@ import {
   Tab,
   Box,
   CardContent,
+  MenuItem,
+  CircularProgress,
+  FormControl,
+  Select,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -20,7 +24,7 @@ import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
 import CustomTextField from '@/@core/components/mui/TextField';
 import type { AutorizacionesType, SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
-import { GetSolicitudesMedicasByPacienteId, GetArchivosMedicosByPacienteId } from '@/libs/Autorizaciones/AutorizacionesApi';
+import { GetSolicitudesMedicasByPacienteId, GetArchivosMedicosByPacienteId, getAseguradorasByEmpresaId, updateAseguradoraPaciente } from '@/libs/Autorizaciones/AutorizacionesApi';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -76,6 +80,10 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [resultadosData, setResultadosData] = useState<any[]>([]);
   const [indicacionesData, setIndicacionesData] = useState<any[]>([]);
   const [loadingServicios, setLoadingServicios] = useState(false);
+  const [aseguradoras, setAseguradoras] = useState<any[]>([]);
+  const [selectedAseguradoraId, setSelectedAseguradoraId] = useState<number | ''>('');
+  const [loadingAseguradoras, setLoadingAseguradoras] = useState(false);
+  const [savingAseguradora, setSavingAseguradora] = useState(false);
 
   // Cargar datos cuando se abre el dialog y hay un paciente seleccionado
   useEffect(() => {
@@ -85,9 +93,38 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
       loadServicios();
       loadResultados();
       loadIndicaciones();
+      loadAseguradoras();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, data?.pacienteId, data?.Id]);
+
+  // Cargar aseguradoras disponibles y establecer la seleccionada
+  useEffect(() => {
+    if (open && aseguradoras.length > 0 && data?.aseguradora) {
+      // Buscar la aseguradora por ID o por nombre
+      let aseguradoraEncontrada;
+
+      // Si aseguradora es un número, buscar por ID
+      if (typeof data.aseguradora === 'number') {
+        aseguradoraEncontrada = aseguradoras.find(
+          (aseg) => aseg.aseguradoraID === data.aseguradora
+        );
+      } else {
+        // Si es una cadena, buscar por nombre
+        const aseguradoraNombre = String(data.aseguradora).toLowerCase();
+
+        aseguradoraEncontrada = aseguradoras.find(
+          (aseg) => aseg.nombreComercial?.toLowerCase() === aseguradoraNombre ||
+                     aseg.razonSocial?.toLowerCase() === aseguradoraNombre
+        );
+      }
+
+      if (aseguradoraEncontrada?.aseguradoraID) {
+        setSelectedAseguradoraId(aseguradoraEncontrada.aseguradoraID);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, aseguradoras, data?.aseguradora]);
 
   const loadServicios = async () => {
     const idPaciente = data?.pacienteId || data?.Id
@@ -167,6 +204,64 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValueTap(newValue);
+  };
+
+  const loadAseguradoras = async () => {
+    setLoadingAseguradoras(true);
+
+    try {
+      const values = localStorage.getItem('Values');
+      const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+      if (!empresaId) {
+        setAseguradoras([]);
+
+        return;
+      }
+
+      const response = await getAseguradorasByEmpresaId(empresaId);
+
+      // Filtrar solo las aseguradoras activas
+      const aseguradorasActivas = (response || []).filter((aseg: any) => aseg.estatus === 'ACT');
+
+      setAseguradoras(aseguradorasActivas || []);
+    } catch (error) {
+      setAseguradoras([]);
+    } finally {
+      setLoadingAseguradoras(false);
+    }
+  };
+
+  const handleAseguradoraChange = async (event: any) => {
+    const value = event.target.value;
+    const newAseguradoraId = value === '' ? null : Number(value);
+    const idPaciente = data?.pacienteId || data?.Id;
+
+    if (!idPaciente || !newAseguradoraId) return;
+
+    setSavingAseguradora(true);
+
+    try {
+      await updateAseguradoraPaciente(idPaciente, newAseguradoraId);
+      setSelectedAseguradoraId(newAseguradoraId);
+
+      // Actualizar el dato local para reflejar el cambio
+
+      if (data) {
+        const aseguradoraSeleccionada = aseguradoras.find(
+          (aseg) => aseg.aseguradoraID === newAseguradoraId
+        );
+
+        if (aseguradoraSeleccionada) {
+          data.aseguradora = aseguradoraSeleccionada.nombreComercial;
+        }
+      }
+    } catch (error) {
+      alert('Error al actualizar la aseguradora del paciente');
+      console.error('Error al actualizar aseguradora:', error);
+    } finally {
+      setSavingAseguradora(false);
+    }
   };
 
   return (
@@ -279,14 +374,29 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
                 <Typography variant="subtitle2" color="textSecondary" sx={{ fontWeight: 'bold', fontSize: 14 }}>Aseguradora</Typography>
-                <CustomTextField
-                  value={data?.aseguradora || "Humano"}
-                  size="small"
-                  fullWidth
-                  disabled
-                  InputProps={{ readOnly: true }}
-                  sx={{ mt: 0.5 }}
-                />
+                {loadingAseguradoras ? (
+                  <Box sx={{ display: 'flex', alignItems: 'center', mt: 0.5 }}>
+                    <CircularProgress size={20} />
+                  </Box>
+                ) : (
+                  <FormControl fullWidth size="small" sx={{ mt: 0.5 }}>
+                    <Select
+                      value={selectedAseguradoraId === '' ? '' : String(selectedAseguradoraId)}
+                      onChange={handleAseguradoraChange}
+                      disabled={savingAseguradora}
+                      displayEmpty
+                    >
+                      <MenuItem value="">
+                        <em>Seleccionar aseguradora</em>
+                      </MenuItem>
+                      {aseguradoras.map((aseguradora) => (
+                        <MenuItem key={aseguradora.aseguradoraID} value={String(aseguradora.aseguradoraID)}>
+                          {aseguradora.nombreComercial || aseguradora.razonSocial}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                )}
               </Grid>
 
             </Grid>

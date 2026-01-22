@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import type { SyntheticEvent, ReactElement } from 'react'
 
 // MUI Imports
@@ -24,6 +24,7 @@ interface props {
 export default function ButtonNavigation({ tabContentList }: props) {
     const [activeTab, setActiveTab] = useState('tarjetaHabiente')
     const { hasPermission } = usePermissions()
+    const styledMenuRef = useRef<HTMLDivElement>(null)
 
     const handleChange = (event: SyntheticEvent, value: string) => {
         setActiveTab(value)
@@ -71,14 +72,17 @@ export default function ButtonNavigation({ tabContentList }: props) {
                     <Grid item xs={12}>
                         <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
                             <AccionPermisoWrapper accionId={ACTION_IDS.REPORTE_CONSUMOS}>
-                                <StyledMenu
-                                    label='Reporte de Consumo'
-                                    options={getFilteredMenuOptions().map(option => ({
-                                        label: option.label,
-                                        value: option.value
-                                    }))}
-                                    onSelect={handleDropdownSelect}
-                                />
+                                <div ref={styledMenuRef}>
+                                    <StyledMenu
+                                        label='Reporte de Consumo'
+                                        options={getFilteredMenuOptions().map(option => ({
+                                            label: option.label,
+                                            value: option.value
+                                        }))}
+                                        onSelect={handleDropdownSelect}
+                                        isContained={activeTab == 'ReportesConsumo'}
+                                    />
+                                </div>
                             </AccionPermisoWrapper>
                             <Tab value='ReporteRecargas' label='Reporte de recargas' className='ml-2 mr-2' />
 

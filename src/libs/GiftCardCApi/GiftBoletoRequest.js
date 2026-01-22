@@ -4,7 +4,7 @@ import { lineacredito} from '../ApiConfi'
 
 
 export const GetObtenerBoletos = async ({ tarjetaId, empresaId, fecha_creacion }) => {
-    const token = localStorage.getItem('Token');
+    
   
     const params = new URLSearchParams();
 
@@ -15,11 +15,13 @@ export const GetObtenerBoletos = async ({ tarjetaId, empresaId, fecha_creacion }
     const url = `${lineacredito}/perfilCliente/GetObtenerBoletos?${params.toString()}`;
 
     try {
+      const token = localStorage.getItem('Token');
+
       const response = await fetch(url, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token.slice(1, -1)}`
         },
       });
   

@@ -34,7 +34,7 @@ export function CreditLine(locale: string): RouteItem[] {
 
   return [
     //Proveedor
-    { name: 'Panel', route: '/CreditLine' },
+    //{ name: 'Panel', route: '/CreditLine' },
     { name: 'Clientes', route: '/CreditLine/Clientes' },
     { name: 'Reportes', route: '/CreditLine/Reportes' },
     { name: 'Tutorial', route: '/CreditLine/Tutorial' },
