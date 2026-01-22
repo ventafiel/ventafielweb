@@ -2,10 +2,13 @@ import { renta } from '../ApiConfi'
 
 export const GetOrdenes = async empresaId => {
   try {
+    const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${renta}/ActivoRenta/GetAllByEmpresaId?empresaId=${empresaId}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -17,10 +20,13 @@ export const GetOrdenes = async empresaId => {
 
 export const CreateOrder = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${renta}/ActivoRenta/Create`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
