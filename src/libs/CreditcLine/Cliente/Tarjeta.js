@@ -588,10 +588,13 @@ export const EliminarGrupo = async params => {
 
 export const ModificarGrupo = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilTarjeta/ModificarGrupo`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         nombre: params.nombre,
@@ -608,12 +611,15 @@ export const ModificarGrupo = async params => {
 
 export const VerSubgrupos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(
       `${lineacredito}/perfilTarjeta/VerSubgrupos?clienteid=${params.clienteid}&areaid=${params.areaid}&subareaid=${params.subareaid}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -626,10 +632,13 @@ export const VerSubgrupos = async params => {
 
 export const ActivarTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilTarjeta/ActivarTarjeta`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         tarjetaid: params.tarjetaid,
@@ -645,10 +654,13 @@ export const ActivarTarjeta = async params => {
 
 export const InactivarTarjeta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${lineacredito}/perfilTarjeta/InactivarTarjeta`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         tarjetaid: params.tarjetaid,
