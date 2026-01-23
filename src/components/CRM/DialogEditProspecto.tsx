@@ -19,7 +19,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 
 // import { useDropzone } from 'react-dropzone'
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes'
 import { EditProspecto } from '@/libs/CRMApi/ProspectosRequestApi'
 
 // import FiltroTipoPlan from './FiltroTipoPlan'
@@ -74,7 +74,7 @@ type PropCreate = {
   onClose: () => void
   onCloseUpdate: () => void
   type: number
-  data?: ProspectosTableTypes
+  data?: ProspectoResponse
 }
 
 // type FileProp = {
@@ -180,7 +180,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         ciudadid: data.cityId || 0,
         paisid: data.countryId || 0,
         transacciones_diarias: data.transacciones_diarias || 0,
-        prospectPhoto: data.prospectPhoto || ''
+        prospectPhoto: data.pictureDirectory || ''
 
       })
     }

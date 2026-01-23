@@ -26,7 +26,7 @@ import TabPanel from '@mui/lab/TabPanel';
 //import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector, Product, AppCategory, ReservationType, ClientParams } from '@/types/apps/CRM/AppCRMTypes';
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes'
 import { /*GetAppInfoByProspect,*/ PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
 import { Icon, Typography, TextField, CircularProgress } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
@@ -127,7 +127,7 @@ type props = {
   CloseDialog: (isopen: boolean) => void
   whatIsThisFor: number
   dataForForm?: AppCRMTypes | undefined
-  dataForClient?: ProspectosTableTypes | undefined
+  dataForClient?: ProspectoResponse | undefined
   RowDataToEdit?: ClientesInfo
   disableProspectSelector: boolean
   isClient?: boolean
@@ -219,7 +219,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           ClientCode: '',
           BusinessName: dataForClient?.companyName,
           BusinessRNC: dataForClient?.vatRegistrationNumber,
-          BusinessAdress: dataForClient?.address,
+          BusinessAdress: dataForClient?.contactAddress,
           BusinessCountry: dataForClient?.countryName?.toString(),
           BusinessCity: dataForClient?.city?.toString(),
           BusinessState: '',
@@ -1026,8 +1026,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       EmpresaId: empresaId
     }
 
-    await CreateAppForm(paramsApp).then(async () => {
+    await CreateAppForm(params).then(async () => {
+
       await PostNewApp({ ...formData, TipoMarketplace: tipoMarketplace }).then(async () => {
+
         Swal.fire({
           icon: 'success',
           title: 'Aplicación creada',

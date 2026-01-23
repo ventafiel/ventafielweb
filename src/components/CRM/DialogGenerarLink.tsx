@@ -9,14 +9,14 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogCloseButton from '@components/utils/DialogCloseButton';
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes';
 
 type PropCreate = {
   open: boolean;
   onClose: () => void;
   onCloseUpdate: () => void;
   type: number;
-  data?: ProspectosTableTypes;
+  data?: ProspectoResponse;
 };
 
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
@@ -63,17 +63,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
           <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
             <Grid item xs={12} sm={8} md={4} lg={4}>
               <Typography>Nombre</Typography>
-              <CustomTextField name='nombre' value={data?.fullName || ''} fullWidth />
+              <CustomTextField name='nombre' value={data?.FullName || ''} fullWidth />
             </Grid>
 
             <Grid item xs={12} sm={8} md={4} lg={4}>
               <Typography>Correo Electrónico</Typography>
-              <CustomTextField name='correo' value={data?.email || ''} fullWidth />
+              <CustomTextField name='correo' value={data?.Email || ''} fullWidth />
             </Grid>
 
             <Grid item xs={12} sm={8} md={4} lg={4}>
               <Typography>Telefono</Typography>
-              <CustomTextField name='telefono' value={data?.phoneNumber || ''} fullWidth />
+              <CustomTextField name='telefono' value={data?.PhoneNumber || ''} fullWidth />
             </Grid>
 
             <Grid item xs={11.2}>

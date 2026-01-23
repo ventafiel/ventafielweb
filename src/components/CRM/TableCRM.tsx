@@ -55,7 +55,7 @@ import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRM
 import tableStyles from '@core/styles/table.module.css';
 
 // Type Imports
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes';
 import CustomAvatar from '@/@core/components/mui/Avatar';
 import Swal from 'sweetalert2';
 import CustomSelectVendedores from './CustomSelectVendedores';
@@ -82,7 +82,7 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type ProductsTypesWithAction = ProspectosTableTypes & {
+type ProductsTypesWithAction = ProspectoResponse & {
   action?: string;
 };
 
@@ -111,7 +111,7 @@ const TableCRM = () => {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const valor = JSON.parse(localStorage.getItem('Values')!);
 
-  const [data, setData] = useState<Array<ProspectosTableTypes>>([]);
+  const [data, setData] = useState<Array<ProspectoResponse>>([]);
 
   const [openGenerar, setOpenGenerar] = useState<boolean>(false);
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
@@ -121,9 +121,9 @@ const TableCRM = () => {
   const [openMarketplaceDialog, setOpenMarketplaceDialog] = useState<boolean>(false);
   const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
 
-  const [dataEdit, setDataForEdit] = useState<ProspectosTableTypes | undefined>(undefined);
-  const [dataForClient, setDataForClient] = useState<ProspectosTableTypes | undefined>(undefined);
-  const [selectedProspectForMarketplace, setSelectedProspectForMarketplace] = useState<ProspectosTableTypes | null>(null);
+  const [dataEdit, setDataForEdit] = useState<ProspectoResponse | undefined>(undefined);
+  const [dataForClient, setDataForClient] = useState<ProspectoResponse | undefined>(undefined);
+  const [selectedProspectForMarketplace, setSelectedProspectForMarketplace] = useState<ProspectoResponse | null>(null);
   const [dialogType /* setDialogType */] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true)
   const [update, setUpdate] = useState(false)
@@ -254,7 +254,7 @@ const TableCRM = () => {
     setSupSellerId(String(supervisorId));
   }, [supervisorId])
 
-  const handleClickOpen = (rowdata: ProspectosTableTypes, type: number) => {
+  const handleClickOpen = (rowdata: ProspectoResponse, type: number) => {
 
     if (type === 0) {
       setOpenEdit(true);
@@ -310,7 +310,7 @@ const TableCRM = () => {
     setUpdateCards(prev => !prev)
   };
 
-  const handleClickOpenAppCreationDialog = (rowdata: ProspectosTableTypes) => {
+  const handleClickOpenAppCreationDialog = (rowdata: ProspectoResponse) => {
 
     setContactCode(rowdata.contactCode)
     setDataForClient(rowdata)
@@ -511,7 +511,7 @@ const TableCRM = () => {
                         prospectName: row.original.companyName || '',
                         contactCode: row.original.contactCode || '',
                         contactName: row.original.fullName || '',
-                        customServiceCode: row.original.supportSellerId || '',
+                        customServiceCode: String(row.original.supportSellerId) || '',
                         sellerId: row.original.sellerId || 0
                       });
                     }
@@ -869,7 +869,7 @@ const TableCRM = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div>
-              {getAvatar({ avatar: row.original.prospectPhoto })}
+              {getAvatar({ avatar: row.original.pictureDirectory })}
             </div>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
@@ -1037,7 +1037,7 @@ const TableCRM = () => {
   );
 
   const table = useReactTable({
-    data: data as ProspectosTableTypes[],
+    data: data as ProspectoResponse[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter,
@@ -1080,242 +1080,235 @@ const TableCRM = () => {
   );
 
   return (
-    <>
-      {alert && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 9999,
-            padding: '10px',
-            display: 'flex',
-            justifyContent: 'center',
-            pointerEvents: 'none'
-          }}
-        >
-          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
-            {alert.message}
-          </Alert>
-        </div>
-      )}
-      <div>
-        {/* Diálogos */}
-        <NegociacionProspecto
-          open={openNegociacion}
-          onClose={() => { setOpenNegociacion(false) }}
-          prospect={negociaciones}
-        />
-        <DialogGenerarLink
-          open={openGenerar}
-          onClose={handleClose}
-          onCloseUpdate={handleCloseUpdate}
-          type={dialogType}
-          data={dataEdit}
-        />
-        <DialogNuevoProspecto
-          open={openNuevo}
-          onClose={handleClose}
-          onCloseUpdate={handleCloseUpdate}
-          type={dialogType}
-        />
-        <DialogEditProspecto
-          open={openEdit}
-          onClose={handleClose}
-          onCloseUpdate={handleCloseUpdate}
-          type={dialogType}
-          data={dataEdit}
-        />
+    <div>
+      {/* Diálogos */}
+      <NegociacionProspecto
+        open={openNegociacion}
+        onClose={() => { setOpenNegociacion(false) }}
+        prospect={negociaciones}
+      />
+      <DialogGenerarLink
+        open={openGenerar}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+        data={dataEdit}
+      />
+      <DialogNuevoProspecto
+        open={openNuevo}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+      />
+      <DialogEditProspecto
+        open={openEdit}
+        onClose={handleClose}
+        onCloseUpdate={handleCloseUpdate}
+        type={dialogType}
+        data={dataEdit}
+      />
 
-        {/* Contenido de la Tabla */}
-        <Card>
-          <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-            <Grid container spacing={2}>
-              {/* Business Information */}
+      {/* Contenido de la Tabla */}
+      <Card>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+          <Grid container spacing={2}>
+            {/* Business Information */}
 
-              <div className='flex items-center justify-between gap-4'>
-                <div className='flex items-center gap-2'>
-                  <CustomTextField
-                    placeholder='Buscar...'
-                    fullWidth
-                    className='is-full sm:is-auto'
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                  />
-
-                  <Button variant='contained' color='primary' onClick={() => { LoadData(); setPage(1) }}>
-                    <i className='tabler-search text-[24px]'></i> Buscar
-                  </Button>
-
-                  {
-                    valor.sellerId == '4' ? (
-                      <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'
-                        onInput={e => e.stopPropagation()}
-                        onKeyDown={e => e.stopPropagation()}
-                        onKeyDownCapture={e => e.stopPropagation()}
-                        onKeyUp={e => e.stopPropagation()}
-                        onKeyUpCapture={e => e.stopPropagation()}
-                        SelectProps={{
-                          MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                        }}
-                      >
-
-
-                        {/* Campo de búsqueda */}
-                        <MenuItem>
-                          <TextField
-                            autoFocus
-                            placeholder="Buscar..."
-                            size="small"
-                            fullWidth
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                            onClick={e => e.stopPropagation()} // Evita que el menú se cierre
-                            onMouseDown={e => e.stopPropagation()} // También evita el cierre
-                          />
-                        </MenuItem>
-                        <MenuItem value={0} >
-                          Todos los Supervisores
-                        </MenuItem>
-                        {filteredSupervisors.map(option => (
-                          <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
-                            <div className='flex items-center'>
-                              <div className='mr-2'>
-                                {getFilterAvatar({ avatar: option.supervisorData.foto })}
-                              </div>
-                              <span>{option.supervisorData.nombre}</span>
-                            </div>
-                          </MenuItem>
-                        ))}
-                      </CustomTextField>) : (<div></div>)
-                  }
-                  <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
-                  <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
-
-                  <br />
-                  <br />
-                  <br />
-
-                </div>
-              </div>
-              <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <div className='flex items-center justify-between gap-4'>
+              <div className='flex items-center gap-2'>
                 <CustomTextField
-                  select
-                  value={table.getState().pagination.pageSize}
-                  onChange={(e) => {
-                    table.setPageSize(Number(e.target.value))
-                    setPage(1)
-                    setRows(Number(e.target.value))
-                  }}
-                  className='is-[70px]'
-                >
-                  <MenuItem value={10}>10</MenuItem>
-                  <MenuItem value={25}>25</MenuItem>
-                  <MenuItem value={50}>50</MenuItem>
-                  <MenuItem value={100}>100</MenuItem>
-                </CustomTextField>
-                <Buttonexport data={data} />
-                <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
-                  <i className='tabler-plus text-[24px]'></i>Nuevo
+                  placeholder='Buscar...'
+                  fullWidth
+                  className='is-full sm:is-auto'
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+
+                <Button variant='contained' color='primary' onClick={() => { LoadData(); setPage(1) }}>
+                  <i className='tabler-search text-[24px]'></i> Buscar
                 </Button>
-              </div>
-            </Grid>
-          </CardContent>
-          <div className='overflow-x-auto'>
-            <table className={tableStyles.table}>
-              <thead>
-                {table.getHeaderGroups().map(headerGroup => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map(header => (
-                      <th key={header.id}>
-                        {header.isPlaceholder ? null : (
-                          <>
-                            <div
-                              className={classnames({
-                                'flex items-center': header.column.getIsSorted(),
-                                'cursor-pointer select-none': header.column.getCanSort()
-                              })}
-                              onClick={header.column.getToggleSortingHandler()}
-                            >
-                              {flexRender(header.column.columnDef.header, header.getContext())}
-                              {{
-                                asc: <i className="tabler-chevron-up text-xl" />,
-                                desc: <i className="tabler-chevron-down text-xl" />
-                              }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+
+                {
+                  valor.sellerId == '4' ? (
+                    <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'
+                      onInput={e => e.stopPropagation()}
+                      onKeyDown={e => e.stopPropagation()}
+                      onKeyDownCapture={e => e.stopPropagation()}
+                      onKeyUp={e => e.stopPropagation()}
+                      onKeyUpCapture={e => e.stopPropagation()}
+                      SelectProps={{
+                        MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                      }}
+                    >
+
+
+                      {/* Campo de búsqueda */}
+                      <MenuItem>
+                        <TextField
+                          autoFocus
+                          placeholder="Buscar..."
+                          size="small"
+                          fullWidth
+                          value={searchTerm}
+                          onChange={e => setSearchTerm(e.target.value)}
+                          onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                          onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                        />
+                      </MenuItem>
+                      <MenuItem value={0} >
+                        Todos los Supervisores
+                      </MenuItem>
+                      {filteredSupervisors.map(option => (
+                        <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
+                          <div className='flex items-center'>
+                            <div className='mr-2'>
+                              {getFilterAvatar({ avatar: option.supervisorData.foto })}
                             </div>
-                          </>
-                        )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
-                <tbody>
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                      <CircularProgress disableShrink />
-                    </td>
-                  </tr>
-                </tbody>
-              ) : (
-                <tbody>
-                  <tr>
-                    <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
-                      No hay datos
-                    </td>
-                  </tr>
-                </tbody>
-              ) : (
-                <tbody>
-                  {table
-                    .getRowModel()
-                    .rows.slice(0, table.getState().pagination.pageSize)
-                    .map(row => {
-                      return (
-                        <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                          {row.getVisibleCells().map(cell => (
-                            <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                          ))}
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              )}
-            </table>
-          </div>
-          <TablePagination
-            component={() =>
-              <TablePaginationComponentv2
-                table={table}
-                total={total}
+                            <span>{option.supervisorData.nombre}</span>
+                          </div>
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>) : (<div></div>)
+                }
+                <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
+                <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
+
+                <br />
+                <br />
+                <br />
+
+              </div>
+            </div>
+            <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+              <CustomTextField
+                select
+                value={table.getState().pagination.pageSize}
                 onChange={(e) => {
-                  setPage(Number(e))
+                  table.setPageSize(Number(e.target.value))
+                  setPage(1)
+                  setRows(Number(e.target.value))
                 }}
-                selectedPage={page}
-              />}
-            count={table.getFilteredRowModel().rows.length}
-            rowsPerPage={table.getState().pagination.pageSize}
-            page={table.getState().pagination.pageIndex}
-            onPageChange={(_, page) => {
-              table.setPageIndex(page)
-              setPage(page)
-            }}
-            onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-          />
-        </Card>
-        <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} dataForClient={dataForClient} isClient={isClient} />
-        <DialogCrearMarketplace
-          open={openMarketplaceDialog}
-          onClose={() => setOpenMarketplaceDialog(false)}
-          prospectData={selectedProspectForMarketplace}
-          onSuccess={() => {
-            setUpdate(!update);
+                className='is-[70px]'
+              >
+                <MenuItem value={10}>10</MenuItem>
+                <MenuItem value={25}>25</MenuItem>
+                <MenuItem value={50}>50</MenuItem>
+                <MenuItem value={100}>100</MenuItem>
+              </CustomTextField>
+              <Buttonexport data={data} />
+              <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+                <i className='tabler-plus text-[24px]'></i>Nuevo
+              </Button>
+            </div>
+          </Grid>
+        </CardContent>
+        <div className='overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <th key={header.id}>
+                      {header.isPlaceholder ? null : (
+                        <>
+                          <div
+                            className={classnames({
+                              'flex items-center': header.column.getIsSorted(),
+                              'cursor-pointer select-none': header.column.getCanSort()
+                            })}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {{
+                              asc: <i className="tabler-chevron-up text-xl" />,
+                              desc: <i className="tabler-chevron-down text-xl" />
+                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                          </div>
+                        </>
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              ))}
+            </thead>
+            {table.getFilteredRowModel().rows.length === 0 ? isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    <CircularProgress disableShrink />
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className="text-center">
+                    No hay datos
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            )}
+          </table>
+        </div>
+        <TablePagination
+          component={() =>
+            <TablePaginationComponentv2
+              table={table}
+              total={total}
+              onChange={(e) => {
+                setPage(Number(e))
+              }}
+              selectedPage={page}
+            />}
+          count={table.getFilteredRowModel().rows.length}
+          rowsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex}
+          onPageChange={(_, page) => {
+            table.setPageIndex(page)
+            setPage(page)
           }}
+          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
-      </div>
-    </>
+      </Card>
+      <NewAppDialog
+        OpenDialog={openAppCreationDialog}
+        CloseDialog={handleCloseAppCreationDialog}
+        whatIsThisFor={whatIsThisFor}
+        dataForForm={
+          dataEdit
+            ? {
+              ...dataEdit,
+              appStatus: dataEdit.appStatus === null ? undefined : dataEdit.appStatus
+            }
+            : undefined
+        }
+        disableProspectSelector={true}
+        dataForClient={dataForClient}
+      />
+      <DialogCrearMarketplace
+        open={openMarketplaceDialog}
+        onClose={() => setOpenMarketplaceDialog(false)}
+        prospectData={selectedProspectForMarketplace}
+        onSuccess={() => {
+          setUpdate(!update);
+        }}
+      />
+    </div>
   );
 };
 
