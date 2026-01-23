@@ -15,8 +15,8 @@ export const GetEventos = async params => {
       const response = await fetch(`${evento}/Eventos/GetEventos?empresaId=${params}`, {
         method: 'GET',
         headers: {
-          Authorization : `Bearer ${token.slice(1, -1)}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization : `Bearer ${token.slice(1, -1)}`
         }
       })
   
@@ -33,8 +33,8 @@ export const CreateEvento = async (params) => {
         const response = await fetch(`${evento}/Eventos/EventoCreate`,{
            method: 'POST',
           headers: {
-            'Authorization': `Bearer ${token.slice(1, -1)}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            Authorization : `Bearer ${token.slice(1, -1)}`
           },
             body: JSON.stringify(params)
         })
@@ -61,8 +61,8 @@ export const GetCategorias = async (params) => {
         const response = await fetch(`${evento}/Eventos/GetCategorias?empresaId=${params}`, {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token.slice(1, -1)}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
             }
         })
 
@@ -79,8 +79,8 @@ export const CreateCategoria = async (params) => {
         const response = await fetch(`${evento}/Eventos/CreateCategoria`, {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token.slice(1, -1)}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
             },
             body: JSON.stringify(params)
         })
@@ -98,8 +98,8 @@ export const GetBoletos = async (params) => {
         const response = await fetch(`${evento}/Eventos/GetBoletos?empresaId=${params}`, {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token.slice(1, -1)}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`,
             }
         })
 
