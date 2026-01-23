@@ -60,6 +60,35 @@ const SalesOverviewBalance = ({
                 </div>
                 <div className='flex items-center justify-between mlb-[1.4375rem]'>
                     <div className='flex flex-col plb-2.25'>
+                        <div className='flex items-center mbe-2.5 gap-x-[6px]'>
+                            <CustomAvatar skin='light' color='info' variant='rounded' size={24}>
+                                <i className='tabler-shopping-cart text-lg' />
+                            </CustomAvatar>
+                            <Typography>{title1v}</Typography>
+                        </div>
+                        <Typography variant='h5'>{SubVporcertaje}</Typography>
+                        <Typography variant='body2' color='text.disabled'>
+                            {SubVtotal}
+                        </Typography>
+                    </div>
+                    <Divider flexItem orientation='vertical'>
+                        <CustomAvatar skin='light' size={24} className='text-xs text-textDisabled bg-actionHover'>
+                            VS
+                        </CustomAvatar>
+                    </Divider>
+                    <div className='flex items-end flex-col plb-2'>
+                        <div className='flex items-center mbe-2 gap-x-[6px]'>
+                            <Typography color='text.secondary' className='m'>
+                                {title2v}
+                            </Typography>
+                            <CustomAvatar skin='light' variant='rounded' color='primary' size={24}>
+                                <i className='tabler-link text-lg' />
+                            </CustomAvatar>
+                        </div>
+                        <Typography variant='h5'>{SubSporcertaje}</Typography>
+                        <Typography variant='body2' color='text.disabled'>
+                            {SubStotal}
+                        </Typography>
                     </div>
                 </div>
                 <LinearProgress value={valor} color='info' variant='determinate' className='bs-2.5' />
