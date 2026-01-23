@@ -4,10 +4,13 @@ import { TicketsApi, lineacredito } from '../ApiConfi'
 
 export const GetTickets = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetTickets`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -20,10 +23,13 @@ export const GetTickets = async params => {
 
 export const GetTicketsCount = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetTicketsCount`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -36,8 +42,14 @@ export const GetTicketsCount = async params => {
 
 export const GetTicketsCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetTicketsCard?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     if (!response.ok) {
@@ -53,8 +65,15 @@ export const GetTicketsCards = async params => {
 
 export const GetDenominaciones = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetConfigDenominaciones?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+      
     })
 
     return response.json()
@@ -65,10 +84,13 @@ export const GetDenominaciones = async params => {
 
 export const AddNewDemoninacion = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/AgregarDenominacion`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -84,10 +106,16 @@ export const AddNewDemoninacion = async params => {
 
 export const EliminarDenominacion = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${TicketsApi}/tickets/EliminarDenominacion?empresaid=${params.empresaid}&valor=${params.valor}&usuarioid=${params.usuarioid}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -99,10 +127,13 @@ export const EliminarDenominacion = async params => {
 
 export const GetTicketOrden = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetTicketOrden`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -115,10 +146,16 @@ export const GetTicketOrden = async params => {
 
 export const GetTicketsPorOrden = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${TicketsApi}/tickets/GetTicketsPorOrden?empresaid=${params.empresaid}&ordenid=${params.OrdenID}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -130,10 +167,13 @@ export const GetTicketsPorOrden = async params => {
 
 export const ActivarTicket = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/ActivarTicket`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -150,10 +190,13 @@ export const ActivarTicket = async params => {
 
 export const InactivarTicket = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/InactivarTicket`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -170,10 +213,13 @@ export const InactivarTicket = async params => {
 
 export const AnularTicket = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/AnularTicket`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -190,10 +236,13 @@ export const AnularTicket = async params => {
 
 export const ActivarOrden = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/ActivarOrden`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -210,10 +259,13 @@ export const ActivarOrden = async params => {
 
 export const AnularOrden = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/AnularOrden`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -230,10 +282,14 @@ export const AnularOrden = async params => {
 
 export const InactivarOrden = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/InactivarOrden`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+         Authorization: `Bearer ${token.slice(1, -1)}`
+
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -250,8 +306,14 @@ export const InactivarOrden = async params => {
 
 export const GetTicketOrdenCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetTicketOrdenCards?empresaid=${params.empresaid}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -262,10 +324,13 @@ export const GetTicketOrdenCards = async params => {
 
 export const GetClientes = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetClientes`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -278,10 +343,13 @@ export const GetClientes = async params => {
 
 export const GetGruposClientes = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetGrupoCliente`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -294,13 +362,16 @@ export const GetGruposClientes = async params => {
 
 export const GetTicketsVerificacion = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${TicketsApi}/tickets/GetTicketsVerificacion
       `,
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         },
         body: JSON.stringify(params)
       }
@@ -337,8 +408,14 @@ export const GetTicketsVerificacion = async params => {
 
 export const GetProductos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetProductos?rnc=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -349,17 +426,16 @@ export const GetProductos = async params => {
 
 export const ValidarTickets = async params => {
   try {
-    const response = await fetch(
-      `${TicketsApi}/tickets/ValidarTickets
-      `,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(params)
-      }
-    )
+    const token = localStorage.getItem('Token');
+    
+    const response = await fetch(`${TicketsApi}/tickets/ValidarTickets`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(params)
+    })
 
     return response.json()
   } catch (err) {
@@ -387,8 +463,14 @@ export const GetClientesCards = async params => {
 
 export const DatosPdfGeneracionTickets = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/DatosPdfGeneracionTickets?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -399,13 +481,15 @@ export const DatosPdfGeneracionTickets = async params => {
 
 export const GenerarTicketsAPi = async params => {
   try {
-    const response = await fetch(
-      `${TicketsApi}/tickets/GenerarTickets
+    const token = localStorage.getItem('Token');
+    
+    const response = await fetch(`${TicketsApi}/tickets/GenerarTickets
       `,
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
         },
         body: JSON.stringify(params)
       }
