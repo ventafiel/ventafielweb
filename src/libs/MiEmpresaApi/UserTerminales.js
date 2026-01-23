@@ -4,8 +4,15 @@ import { EmpresaApI } from '../ApiConfi'
 
 export const GetEmpresaInfo = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetEmpresaInfo?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+
     })
 
     return response.json()
@@ -16,8 +23,14 @@ export const GetEmpresaInfo = async params => {
 
 export const GetUsuariosTerminales = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetUsuariosTermianl?rncEmpresa=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -28,8 +41,14 @@ export const GetUsuariosTerminales = async params => {
 
 export const GetUsuariosPlataforma = async params => {
   try {
+    const token = localStorage.getItem('token');  
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetUsuariosPlataforma?rncEmpresa=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -40,8 +59,14 @@ export const GetUsuariosPlataforma = async params => {
 
 export const GetTerminales = async params => {
   try {
+    const token = localStorage.getItem('token'); 
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetTerminales?rncEmpresa=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -52,8 +77,14 @@ export const GetTerminales = async params => {
 
 export const GetTerminalesCards = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetTerminalesCard?rncEmpresa=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -64,8 +95,14 @@ export const GetTerminalesCards = async params => {
 
 export const GetInfoKeys = async params => {
   try {
+    const  token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetInfoKeys?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -93,10 +130,13 @@ export const CreateNewKeyCompany = async params => {
 
 export const ActivatePaymentMethod = async (empresaId, paymentMethod) => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/ActivatePaymentMethod`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({ empresaId, paymentMethod })
     })
@@ -111,8 +151,14 @@ export const ActivatePaymentMethod = async (empresaId, paymentMethod) => {
 
 export const GetPreguntas = async params => {
     try{
+      const token = localStorage.getItem('token');
+
         const response = await fetch(`${EmpresaApI}/Empresas/PreguntasRespuestas?empresaId=${params}`, {
-            method: 'GET'
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
+            }
         })
 
         return response.json()
@@ -126,7 +172,8 @@ export const CreatePregunta = async (params) => {
         const response = await fetch(`${EmpresaApI}/Empresas/InsertPreguntaFrecuente`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}` 
             },
             body: JSON.stringify(params)
         })
@@ -139,10 +186,13 @@ export const CreatePregunta = async (params) => {
 
 export const UpdatePregunta = async (params) => {
     try{
+      const token = localStorage.getItem('token');
+
         const response = await fetch(`${EmpresaApI}/Empresas/UpdatePreguntaFrecuente`, {
             method: 'PUT',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
             },
             body: JSON.stringify(params)
         })
@@ -155,8 +205,14 @@ export const UpdatePregunta = async (params) => {
 
 export const DeletePregunta = async (id) => {
     try{
+      const token = localStorage.getItem('token');
+
         const response = await fetch(`${EmpresaApI}/Empresas/DeletePreguntaFrecuente?id=${id}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+             headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
+            }
         })
 
         return response.json()
