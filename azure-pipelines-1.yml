@@ -27,6 +27,10 @@ steps:
      artifact: 'build'
      publishLocation: 'pipeline'
 
-
+- task: CmdLine@2
+  inputs:
+    script: |
+      cp -a . /home/ventafiel-app/htdocs/app.ventafiel.com
+      pm2 restart 1
 
 
