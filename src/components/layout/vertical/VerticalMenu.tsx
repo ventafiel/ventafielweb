@@ -327,7 +327,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 </MenuSection>
                 <MenuSection label={dictionary['navigation'].Productos}>
                   <MenuItem
-                    href={`/${locale}/MiCuenta`}
+                    href={`/${locale}/MiCuenta/Roles`}
                     icon={<i className='tabler-user-search' />}
                     className='ts-active'
                     style={{ display: !VerificarMen('/MiCuenta') ? 'none' : 'flex' }}
@@ -358,7 +358,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
             {(VerificarLabel('/CreditLine') || VerificarLabel('/Vouchers') || VerificarLabel('/Tickets')) && (
               <MenuSection label={"Otros Servicios"}>
                 <MenuItem
-                  href={`/${locale}/CreditLine/Clientes`}
+                  href={`/${locale}/CreditLine/Cliente/Tarjetas`}
                   icon={<i className='tabler-chart-line' />}
                   style={{ display: !VerificarMen('/CreditLine') ? 'none' : 'flex' }}
                 >
