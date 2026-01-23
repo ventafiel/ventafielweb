@@ -3,7 +3,7 @@ import { lineacredito } from '../../ApiConfi'
 //Recargas Automaticas
 export const GetRecargasAutomaticas = async params => {
   try {
-    const { token } = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const respuesta = await fetch(
       `${lineacredito}/perfilCliente/ReporteRecargasAutomaticas?clienteid=${params.clienteid}&rows=${params.rows}&page=${params.page}&search=${params.search}`,
