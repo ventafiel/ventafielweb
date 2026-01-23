@@ -440,10 +440,6 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
         )}
 
 
-
-
-
-
       </Menu>
       {/* <Menu
         popoutMenuOffset={{ mainAxis: 23 }}
