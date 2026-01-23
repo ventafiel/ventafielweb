@@ -2,7 +2,7 @@
 
 //export const FidelizacionAPI = 'http://localhost:5268/api'
 
-//export const EmpresaApI = 'https://localhost:7060/api'
+export const EmpresaApI = 'https://localhost:7060/api'
 
 //export const AuthApI = 'https://localhost:7018/api'
 
@@ -16,7 +16,7 @@
 
 //export const ReservacionesApi = 'https://localhost:7242/api'
 
-export const TicketsApi = 'https://localhost:7247/api'
+//export const TicketsApi = 'https://localhost:7247/api'
 
 // export const OffertsApi = 'https://localhost:7192/api'
 
@@ -52,7 +52,7 @@ export const renta = 'https://renta.api.tennosbusiness.com/api'
 
 export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
-export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
+//export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 
@@ -68,7 +68,7 @@ export const ReferimientosApi = 'https://referimientos.api.tennosbusiness.com/ap
 
 export const ReservacionesApi = 'https://reservaciones.api.tennosbusiness.com/api'
 
-//export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
+export const TicketsApi = 'https://tickets.api.tennosbusiness.com/api'
 
 export const SorteoApI = 'https://sorteo.api.tennosbusiness.com/api'
 
@@ -88,7 +88,7 @@ export const CardNetApi = 'https://cardnet-api.api.tennosbusiness.com/api'
 
 export const MagyNetApi = 'https://apicloud.magycorp.com:48028/api'
 
-//export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
+export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
 
 export const evento = 'https://eventos.api.tennosbusiness.com/api'
 
