@@ -20,3 +20,13 @@ steps:
     pnpm install
     pnpm run build
   displayName: 'pnpm install and build'
+
+- task: PublishPipelineArtifact@1
+  inputs:
+     targetPath: '$(Pipeline.Workspace)'
+     artifact: 'build'
+     publishLocation: 'pipeline'
+
+
+
+
