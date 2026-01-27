@@ -110,12 +110,22 @@ const RecargasAutomaticas = () => {
         null
     )
 
-    setTimeout(() => {
+    // Mueve el setTimeout dentro de un useEffect
+    useEffect(() => {
         if (alert) {
-            setAlert(null)
-        }
-    }, 5000)
+            const timer = setTimeout(() => {
+                setAlert(null)
+            }, 5000)
 
+
+            return () => clearTimeout(timer)
+        }
+    }, [alert])
+
+    // Solo un useEffect para getData
+    useEffect(() => {
+        getData();
+    }, [rows, page])
 
     const getCards = async () => {
         try {
@@ -301,15 +311,13 @@ const RecargasAutomaticas = () => {
 
 
     useEffect(() => {
-        getData();
-    }, [rows, page])
+        getCards();
+    }, [])
 
 
     useEffect(() => {
-
-        getCards();
         getData();
-    }, [])
+    }, [rows, page])
 
 
     const [globalFilter, setGlobalFilter] = useState('')
