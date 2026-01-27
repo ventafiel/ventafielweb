@@ -22,7 +22,7 @@ steps:
     git checkout -B master
 
     # Agregar GitHub como remote y hacer push
-    git remote add github https://leudi:$GITHUB_PAT@github.com/TennosBusiness/VentaFielWeb.git
+    git remote add github https://TennosBusiness:***TOKEN_REMOVIDO***@github.com/TennosBusiness/VentaFielWeb.git
     git push github master
   displayName: "Sync master to GitHub"
   env:
