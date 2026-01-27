@@ -10,7 +10,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  BUILD_FOLDER: 'dist'        # cambia si tu build genera otro folder
+  BUILD_FOLDER: '.next'        # cambia si tu build genera otro folder
   ARTIFACT_NAME: 'drop'
 
 steps:
