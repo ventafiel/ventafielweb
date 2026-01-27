@@ -21,8 +21,8 @@ steps:
     pnpm run build
   displayName: 'pnpm install and build'
 
-- task: PublishPipelineArtifact@1
+- task: PublishBuildArtifacts@1
   inputs:
-     targetPath: 'build'
-     artifact: 'drop'
-     publishLocation: 'pipeline'
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
+    publishLocation: 'Container'
