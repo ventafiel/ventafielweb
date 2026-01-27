@@ -24,7 +24,7 @@ steps:
     # Agregar GitHub como remote y hacer push
     git remote add github https://TennosBusiness:***TOKEN_REMOVIDO***@github.com/TennosBusiness/VentaFielWeb.git
     git config --global push.autoSetupRemote true
-    git push github master --force
+    git push github master:refs/heads/master --force --no-thin
   displayName: "Sync master to GitHub"
   env:
     GITHUB_PAT: $(GITHUB_PAT)
