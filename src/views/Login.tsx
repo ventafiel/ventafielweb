@@ -143,7 +143,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           if (Type == 'p') {
             router.push('/MyCompany')
           } else if (Type == 'c') {
-            router.push('/CreditLine/Cliente/Reportes')
+            router.push('/usuario')
           } else if (Type == 'th') {
             localStorage.setItem('tarjetaid', params.user)
             router.push('/TarjetaHabiente')
@@ -310,6 +310,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
             </div>
 
             <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
+             
               <CustomTextField
                 autoFocus
                 fullWidth
@@ -334,6 +335,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   Tarjeta Habiente
                 </MenuItem>
               </CustomTextField>
+              
               <CustomTextField
                 autoFocus
                 fullWidth
