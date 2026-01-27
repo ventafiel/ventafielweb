@@ -13,14 +13,14 @@ pool:
 
 steps:
 - checkout: self
-  persistCredentials: true
 
 - script: |
-    git config --global user.email "tennosbusinessdev@gmail.com"
-    git config --global user.name "TennosBusiness"
+    git config --global user.email "ci@azuredevops.com"
+    git config --global user.name "Azure DevOps CI"
+
     git checkout -B master
-    git remote add github https://github.com/TennosBusiness/VentaFielWeb.git
+
+    git remote add github https://leudi:$(GITHUB_PAT)@github.com/TennosBusiness/VentaFielWeb.git
     git push github master
   displayName: "Sync master to GitHub"
-
 
