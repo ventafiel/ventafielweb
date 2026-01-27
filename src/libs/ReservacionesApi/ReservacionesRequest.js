@@ -1,11 +1,16 @@
+import { LocalSee } from '@mui/icons-material';
 import { ReservacionesApi } from '../ApiConfi'
 
 export const GetReservaciones = async params => {
   try {
+const token = localStorage.getItem('token');
     const response = await fetch(
       `${ReservacionesApi}/Reservas/GetReservas?empresaid=${params.empresaId}&tipoNegocio=${params.TipoNegocio}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {         
+         Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -19,8 +24,12 @@ export const GetReservaciones = async params => {
 
 export const GetTipoNegocio = async params => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/GetTipoNegocio?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+       headers: {
+          Authorization: `Bearer ${token.slice(1, -1)}`
+       }
     })
 
     return response.json()
@@ -31,8 +40,12 @@ export const GetTipoNegocio = async params => {
 
 export const GetReservaciones_Disponibles = async params => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
     })
 
     return response.json()
@@ -43,8 +56,12 @@ export const GetReservaciones_Disponibles = async params => {
 
 export const GetReservaciones_Disponible = async params => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
     })
 
     return response.json()
@@ -55,10 +72,12 @@ export const GetReservaciones_Disponible = async params => {
 
 export const CreateReservaciones_Espacio = async params => {
   try {
+    const token = localStorage.getItem('token');
     await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         title: params.title,
@@ -89,10 +108,12 @@ export const CreateReservaciones_Espacio = async params => {
 
 export const CreateReservaciones_Disponibles = async params => {
   try {
+    const token = localStorage.getItem('token');
     await fetch(`${ReservacionesApi}/Reservas/CreateReservaDisponible`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaId: params.empresaid,
@@ -113,10 +134,15 @@ export const CreateReservaciones_Disponibles = async params => {
 
 export const InsertTipoNegocio = async params => {
   try {
+    const token = localStorage.getItem('token');
     await fetch(
       `${ReservacionesApi}/Reservas/InsertTipoNegocio?empresaid=${params.empresaid}&TipoNegocio=${params.negocio}`,
       {
-        method: 'POST'
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+            Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
   } catch (error) {
@@ -126,10 +152,12 @@ export const InsertTipoNegocio = async params => {
 
 export const CreateReservacion_Personal = async params => {
   try {
+    const token = localStorage.getItem('token');
     await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json', 
+          Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         id: params.id,
@@ -162,11 +190,13 @@ export const CreateReservacion_Personal = async params => {
 
 export const UpdateReservacion_Personal = async params => {
   try {
+    const token = localStorage.getItem('token');
     // Primero hacer el fetch y guardar la respuesta
     const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservas`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         title: params.title,
@@ -194,12 +224,14 @@ export const UpdateReservacion_Personal = async params => {
 
 export const DeleteReservasRequest = async (empresaid, reservationid, usuarioid) => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(
       `${ReservacionesApi}/Reservas/DeleteReservas?empresaid=${empresaid}&reservationid=${reservationid}&usuarioid=${usuarioid}`,
       {
         method: 'DELETE',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+            Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )
@@ -260,10 +292,12 @@ export const DeleteReservas = async params => {
 
 export const UpdateReservacionDisponible = async params => {
   try {
+    const token = localStorage.getItem('token');
     await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         Id: params.Id,
@@ -286,12 +320,14 @@ export const UpdateReservacionDisponible = async params => {
 
 export const UpdateReservacionDisponibleStatus = async params => {
   try {
+    const tokem = localStorage.getItem('token');
     await fetch(
       `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}&usuarioid=${params.usuarioid}`,
       {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+            Authorization: `Bearer ${tokem.slice(1, -1)}`
         }
       }
     )
@@ -304,10 +340,12 @@ export const UpdateReservacionDisponibleStatus = async params => {
 
 export const ValidReservacion = async params => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -327,8 +365,12 @@ export const ValidReservacion = async params => {
 
 export const GetUltimaMesa = async empresaId => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/GetUltimaMesa?empresaid=${empresaId}`, {
-      method: 'GET'
+      method: 'GET',
+      header: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -348,10 +390,12 @@ export const PostCreateHorarioDisponibilidad = async params => {
 
     console.log('PostCreateHorarioDisponibilidad - Enviando datos:', requestBody)
 
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(requestBody)
     })
@@ -376,8 +420,12 @@ export const PostCreateHorarioDisponibilidad = async params => {
 
 export const GetDisponibilidad = async params => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -388,10 +436,14 @@ export const GetDisponibilidad = async params => {
 
 export const GetMesaDisponible = async (empresaId, mesaId) => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(
       `${ReservacionesApi}/Reservas/GetMesaDisponible?MesaId=${mesaId}&empresaid=${empresaId}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -412,12 +464,14 @@ export const UpdateDisponibilidadDeHorario = async params => {
       throw new Error("horaStatus debe ser 'D' o 'ND'")
     }
 
+    const token = localStorage.getItem('token');  
     const url = `${ReservacionesApi}/Reservas/UpdateDisponibilidadDeHorario?Id=${params.Id}&horaStatus=${params.horaStatus}`
 
     await fetch(url, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaId: params.empresaId,
@@ -432,10 +486,15 @@ export const UpdateDisponibilidadDeHorario = async params => {
 
 export const DeleteReseatearHora = async params => {
   try {
+    const token = localStorage.getItem('token');
     const response = await fetch(
       `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}&usuarioid=${params.usuarioid}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -455,10 +514,12 @@ export const GetAllDisponibilidadIntervalo = async params => {
       throw new Error('Faltan parámetros requeridos')
     }
 
+    const token = localStorage.getItem('token');
     const response = await fetch(`${ReservacionesApi}/Reservas/GetAllDisponibilidadIntervalo`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         intervaloMinutos: params.IntervaloMinutos,

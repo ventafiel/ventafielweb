@@ -7,9 +7,7 @@ export const GetClientesLineacredito = async params => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        Authorization: `Bearer ${token.slice(1, -1)}`,
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
@@ -39,8 +37,6 @@ export const ReporteConsumosParaCliente = async params => {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -57,8 +53,6 @@ export const ConsumosParaClienteResumen = async params => {
     const response = await fetch(`${lineacredito}/perfilCliente/ReporteResumenConsumos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
       },
@@ -79,8 +73,6 @@ export const ReporteConsumosTarjeta = async params => {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -99,8 +91,6 @@ export const ReporteConsumosTarjetasCards = async paramsCard => {
     const response = await fetch(`${lineacredito}/perfilCliente/DetalleTarjetasConsumosCards?${queryParams}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
       }
