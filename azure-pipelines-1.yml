@@ -4,28 +4,20 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
 
 trigger:
-  branches:
-    include:
-      - master
+- master
 
 pool:
   vmImage: ubuntu-latest
 
 steps:
-- checkout: self
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+  displayName: 'Install Node.js'
 
 - script: |
-    git config --global user.email "tennosbusinessdev@gmail.com"
-    git config --global user.name "Tennos Business CI"
-
-    # Salir de detached HEAD y crear la rama master local
-    git checkout -B master
-
-    # Agregar GitHub como remote y hacer push
-    git remote add github https://TennosBusiness:***TOKEN_REMOVIDO***@github.com/TennosBusiness/VentaFielWeb.git
-    git config --global push.autoSetupRemote true
-    git push github master:refs/heads/master --force --no-thin
-  displayName: "Sync master to GitHub"
-  env:
-    GITHUB_PAT: $(GITHUB_PAT)
+    npm install -g pnpm
+    pnpm install
+    pnpm run build
+  displayName: 'pnpm install and build'
 
