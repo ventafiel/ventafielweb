@@ -18,7 +18,8 @@ steps:
 - script: |
     git config --global user.email "tennosbusinessdev@gmail.com"
     git config --global user.name "TennosBusiness"
-
+    git add .
+    git commit -m "Agregando todo el repo"
     git remote add github https://github.com/TennosBusiness/VentaFielWeb.git
     git push github master
   displayName: "Sync master to GitHub"
