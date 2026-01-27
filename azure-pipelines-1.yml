@@ -16,11 +16,15 @@ steps:
 
 - script: |
     git config --global user.email "tennosbusinessdev@gmail.com"
-    git config --global user.name "TennosBusiness"
+    git config --global user.name "Tennos Business CI"
 
+    # Salir de detached HEAD y crear la rama master local
     git checkout -B master
 
-    git remote add github https://leudi:$(GITHUB_PAT)@github.com/TennosBusiness/VentaFielWeb.git
+    # Agregar GitHub como remote y hacer push
+    git remote add github https://leudi:$GITHUB_PAT@github.com/TennosBusiness/VentaFielWeb.git
     git push github master
   displayName: "Sync master to GitHub"
+  env:
+    GITHUB_PAT: $(GITHUB_PAT)
 
