@@ -15,8 +15,8 @@ steps:
 - checkout: self
 
 - script: |
-    git config --global user.email "ci@azuredevops.com"
-    git config --global user.name "Azure DevOps CI"
+    git config --global user.email "tennosbusinessdev@gmail.com"
+    git config --global user.name "TennosBusiness"
 
     git checkout -B master
 
