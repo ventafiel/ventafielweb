@@ -160,7 +160,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
       const mappedData = filteredData.map((archivo: any) => ({
         id: archivo.archivoMedicoId,
         titulo: archivo.titulo || '',
-        fecha: archivo.fechaSubida ? new Date(archivo.fechaSubida).toLocaleDateString() : '',
+        fecha: archivo.fechaSubida || '', // Mantener la fecha original en formato ISO
         urlArchivo: archivo.urlArchivo || '',
         archivoMedicoId: archivo.archivoMedicoId,
         pacienteId: archivo.pacienteId,
@@ -189,7 +189,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
       const mappedData = filteredData.map((archivo: any) => ({
         id: archivo.archivoMedicoId,
         titulo: archivo.titulo || '',
-        fecha: archivo.fechaSubida ? new Date(archivo.fechaSubida).toLocaleDateString() : '',
+        fecha: archivo.fechaSubida || '', // Mantener la fecha original en formato ISO
         urlArchivo: archivo.urlArchivo || '',
         archivoMedicoId: archivo.archivoMedicoId,
         pacienteId: archivo.pacienteId,
@@ -428,6 +428,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             <ServiciosTab
               serviciosData={serviciosData}
               loading={loadingServicios}
+              onRefresh={loadServicios}
             />
           </TabPanel>
 
