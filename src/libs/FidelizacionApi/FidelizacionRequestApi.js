@@ -4,10 +4,16 @@ import { FidelizacionAPI, AuthApI } from '../ApiConfi'
 
 export const getAllCustomers = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${FidelizacionAPI}/Fidelizacion/GetClients?EmpresaId=${params.empresaid}&CountryId=${params.pais || 0}&CityId=${params.ciudad || 0}&EstadoId=${params.estado || 0}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
       }
     )
 
@@ -19,8 +25,14 @@ export const getAllCustomers = async params => {
 
 export const getCustomer = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetClient?tarjetaId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -49,8 +61,14 @@ export const getAllCities = async empresaid => {
 
 export const getcardsdata = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCardsClients?EmpresaId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -117,10 +135,13 @@ export const editTarjetaFidelizacion = async params => {
   console.log('request', params)
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/EditTarjetaHabiente`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -160,8 +181,14 @@ export const GetCardsConsumos = async params => {
 
 export const getAllCountries = async () => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCountries`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -172,8 +199,14 @@ export const getAllCountries = async () => {
 
 export const getTipoCliente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/ClientType?empresaId=${params.empresaId}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -184,10 +217,16 @@ export const getTipoCliente = async params => {
 
 export const getSubTipoCliente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${FidelizacionAPI}/Fidelizacion/ClientSubType?empresaId=${params.empresaId}&tipoId=${params.tipoId}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
       }
     )
 
@@ -199,8 +238,14 @@ export const getSubTipoCliente = async params => {
 
 export const getReferidos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetReferido?empresaId=${params.empresaId}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -223,8 +268,6 @@ export const getReferidos = async params => {
 
 export const getAllStates = async CountryID => {
   try {
-    const token = localStorage.getItem('Token');
-    
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetEstados?CountryId=${CountryID}`, {
       method: 'GET',
       headers: {

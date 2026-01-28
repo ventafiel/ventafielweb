@@ -4,8 +4,14 @@ import { ReferimientosApi } from '../ApiConfi'
 
 export const GetReferimientos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferimientos?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -17,8 +23,14 @@ export const GetReferimientos = async params => {
 export const InsertReferimiento = async params => {
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferimiento?Empresaid=${params.Empresa}&Usuarioid=${params.Usuario}`, {
-      method: 'POST'
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -33,11 +45,13 @@ export const InsertReferido = async params => {
  
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferido`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-       
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -58,8 +72,15 @@ export const InsertReferido = async params => {
 
 export const GetReferidos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferidos?usuarioId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -70,8 +91,14 @@ export const GetReferidos = async params => {
 
 export const GetCodeReferimiento = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetLink?usuarioId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -82,8 +109,14 @@ export const GetCodeReferimiento = async params => {
 
 export const GetUserBycode = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetUserByCode?codigo=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -115,11 +148,13 @@ export const InsertConfiguracion = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/InsertConfiguracion`, {
       method: 'POST',
-
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })
@@ -138,8 +173,14 @@ export const InsertConfiguracion = async params => {
 
 export const GetConfiguracion = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetConfiguracion?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -152,8 +193,14 @@ export const GetConfiguracion = async params => {
 
 export const GetUsuariosReferidos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetUsuariosReferidos?usuarioId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -164,8 +211,14 @@ export const GetUsuariosReferidos = async params => {
 
 export const GetIndiceConversionReferido = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetIndiceConversionReferido?usuarioId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -176,8 +229,14 @@ export const GetIndiceConversionReferido = async params => {
 
 export const GetConversionesPendientes = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetConversionesPendientes?usuarioId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -188,8 +247,14 @@ export const GetConversionesPendientes = async params => {
 
 export const GetPromedioReferidosDiarios = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetPromedioReferidosDiarios?usuarioId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -200,8 +265,14 @@ export const GetPromedioReferidosDiarios = async params => {
 
 export const GetClientesPotenciales = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetClientesPotenciales?usuarioId=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
