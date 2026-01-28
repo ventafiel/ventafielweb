@@ -33,10 +33,11 @@ export type AutorizacionesType = {
   pais?: string
   estado?: string
   ciudad?: string
-  aseguradora?: string
+  aseguradora?: string | number
   resultadosPendientes?: number
   resultadosCompletados?: number
   Indicaciones?: number
+  indicaciones?: number  // Campo del API en minúscula
 }
 
 export type SolicitudMedicaType = {

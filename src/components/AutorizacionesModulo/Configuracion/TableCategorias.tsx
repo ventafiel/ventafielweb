@@ -10,7 +10,6 @@ import {
   Chip,
   Grid,
   TablePagination,
-  Checkbox,
   Button
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -58,7 +57,6 @@ type CategoriaColumnType = CategoriaType
 const columnHelper = createColumnHelper<CategoriaColumnType>()
 
 const TableCategorias = () => {
-  const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState<CategoriaType[]>([])
   const [loading, setLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
@@ -126,28 +124,6 @@ const TableCategorias = () => {
   const columns = useMemo<ColumnDef<CategoriaColumnType, any>[]>(
     () => [
       {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-      {
         id: 'Acciones',
         header: '',
         cell: ({ row }) => (
@@ -198,17 +174,6 @@ const TableCategorias = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('cantidadServicios', {
-        header: 'Servicios',
-        cell: ({ row }) => (
-          <Chip
-            label={row.original.cantidadServicios || 0}
-            size="small"
-            color="primary"
-            variant="outlined"
-          />
-        )
-      }),
       columnHelper.accessor('estatus', {
         header: 'Estado',
         cell: ({ row }) => (
@@ -235,7 +200,6 @@ const TableCategorias = () => {
       fuzzy: fuzzyFilter
     },
     state: {
-      rowSelection,
       globalFilter
     },
     initialState: {
@@ -243,9 +207,8 @@ const TableCategorias = () => {
         pageSize: 7
       }
     },
-    enableRowSelection: true,
+    enableRowSelection: false,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
@@ -382,7 +345,7 @@ const TableCategorias = () => {
                   .rows.slice(0, table.getState().pagination.pageSize)
                   .map(row => {
                     return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      <tr key={row.id}>
                         {row.getVisibleCells().map(cell => (
                           <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}

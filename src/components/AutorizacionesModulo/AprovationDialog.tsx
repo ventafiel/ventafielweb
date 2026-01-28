@@ -17,12 +17,12 @@ import TableRow from '@mui/material/TableRow'
 import Paper from '@mui/material/Paper'
 import IconButton from '@mui/material/IconButton'
 import CloseIcon from '@mui/icons-material/Close'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
 import CheckIcon from '@mui/icons-material/Check'
 import XIcon from '@mui/icons-material/X'
 import CustomTextField from '@/@core/components/mui/TextField'
 import CircularProgress from '@mui/material/CircularProgress'
-import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas, updateMontoSeguroSolicitud } from '@/libs/Autorizaciones/AutorizacionesApi'
+import OptionMenu from '@/@core/components/option-menu'
+import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas, updateMontoSeguroSolicitud, aprobarSolicitudMedica, rechazarSolicitudMedica } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 // Tipos para los datos
 export type ResumenSolicitudType = {
@@ -50,6 +50,8 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
   const [editingCell, setEditingCell] = useState<number | null>(null)
   const [editingValue, setEditingValue] = useState<string>('')
   const [savingCell, setSavingCell] = useState<number | null>(null)
+  const [approvingSolicitud, setApprovingSolicitud] = useState<number | null>(null)
+  const [rejectingSolicitud, setRejectingSolicitud] = useState<number | null>(null)
 
   useEffect(() => {
     if (open && pacienteId) {
@@ -103,10 +105,6 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
     if (!pacienteId) {
       alert('Error: No se encontró el ID del paciente')
 
-      return
-    }
-
-    if (!window.confirm('¿Está seguro de que desea rechazar todas las solicitudes?')) {
       return
     }
 
@@ -192,6 +190,38 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
       console.error('Error al actualizar monto:', error)
     } finally {
       setSavingCell(null)
+    }
+  }
+
+  // Función para aprobar una solicitud individual
+  const handleApproveIndividual = async (solicitudId: number) => {
+    setApprovingSolicitud(solicitudId)
+
+    try {
+      await aprobarSolicitudMedica(solicitudId)
+      alert('Solicitud aprobada exitosamente')
+      await loadResumenSolicitudes()
+    } catch (error) {
+      alert('Error al aprobar la solicitud')
+      console.error('Error al aprobar solicitud:', error)
+    } finally {
+      setApprovingSolicitud(null)
+    }
+  }
+
+  // Función para rechazar una solicitud individual
+  const handleRejectIndividual = async (solicitudId: number) => {
+    setRejectingSolicitud(solicitudId)
+
+    try {
+      await rechazarSolicitudMedica(solicitudId)
+      alert('Solicitud rechazada exitosamente')
+      await loadResumenSolicitudes()
+    } catch (error) {
+      alert('Error al rechazar la solicitud')
+      console.error('Error al rechazar solicitud:', error)
+    } finally {
+      setRejectingSolicitud(null)
     }
   }
 
@@ -344,9 +374,39 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                   serviceData.map((service, index) => (
                     <TableRow key={service.solicitudMedica || index}>
                       <TableCell>
-                        <IconButton size="small">
-                          <MoreVertIcon />
-                        </IconButton>
+                        {approvingSolicitud === service.solicitudMedica || rejectingSolicitud === service.solicitudMedica ? (
+                          <CircularProgress size={20} />
+                        ) : (
+                          <OptionMenu
+                            iconClassName='text-[22px] text-textSecondary'
+                            options={[
+                              {
+                                text: 'Aprobar',
+                                icon: 'tabler-check text-[22px]',
+                                menuItemProps: {
+                                  className: 'flex items-center gap-2 text-success',
+                                  onClick: (e: React.MouseEvent) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    handleApproveIndividual(service.solicitudMedica)
+                                  }
+                                }
+                              },
+                              {
+                                text: 'Rechazar',
+                                icon: 'tabler-x text-[22px]',
+                                menuItemProps: {
+                                  className: 'flex items-center gap-2 text-error',
+                                  onClick: (e: React.MouseEvent) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    handleRejectIndividual(service.solicitudMedica)
+                                  }
+                                }
+                              }
+                            ]}
+                          />
+                        )}
                       </TableCell>
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
