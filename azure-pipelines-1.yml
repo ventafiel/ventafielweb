@@ -1,0 +1,51 @@
+# Node.js with React
+# Build a Node.js project that uses React.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+- master
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  BUILD_FOLDER: '.next'        # cambia si tu build genera otro folder
+  ARTIFACT_NAME: 'drop'
+
+steps:
+# 1️⃣ Node
+- task: NodeTool@0
+  inputs:
+    versionSpec: '18.x'
+  displayName: 'Use Node.js'
+
+# 2️⃣ PNPM
+- script: |
+    npm install -g pnpm
+  displayName: 'Install PNPM'
+
+# 3️⃣ Install deps
+- script: |
+    pnpm install
+  displayName: 'PNPM install'
+
+# 4️⃣ Build
+- script: |
+    pnpm run build
+  displayName: 'PNPM build'
+
+# 5️⃣ Create artifact folder
+- task: CopyFiles@2
+  inputs:
+    SourceFolder: '$(Build.SourcesDirectory)/$(BUILD_FOLDER)'
+    Contents: '**/*'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)/$(BUILD_FOLDER)'
+  displayName: 'Prepare artifact folder'
+
+# 6️⃣ Publish artifact
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathToPublish: '$(Build.ArtifactStagingDirectory)'
+    artifactName: '$(ARTIFACT_NAME)'
+  displayName: 'Publish artifact'
