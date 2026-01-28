@@ -18,7 +18,7 @@
 
 //export const TicketsApi = 'https://localhost:7247/api'
 
- export const OffertsApi = 'https://localhost:7192/api'
+// export const OffertsApi = 'https://localhost:7192/api'
 
 //export const Ecommerce = 'https://localhost:7061/api'
 
@@ -76,7 +76,7 @@ export const UploadFile = 'https://localhost:7155/api'
 
 export const AuditoriaTicketsApi = 'https://localhost:32768/api'
 
-// export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
+export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
 export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
