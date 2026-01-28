@@ -22,6 +22,7 @@ export const GetGanadoresInstantaneos = async params => {
 export const GetSucursales = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${params.realRNC}`, {
       method: 'GET',
       headers: {  

@@ -3,6 +3,7 @@ import { ReservacionesApi } from '../ApiConfi'
 export const GetLocalidades = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalidades?empresaid=${params}`, {
       method: 'GET',
       headers: {  
@@ -20,6 +21,7 @@ export const GetLocalidades = async params => {
 export const GetLocalida = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalida?empresaid=${params}`, {
       method: 'GET',
       headers: {  
@@ -37,6 +39,7 @@ export const GetLocalida = async params => {
 export const CreateLocalidad = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(`${ReservacionesApi}/Localidades/CreateLocalidad`, {
       method: 'POST',
       headers: {
@@ -103,6 +106,7 @@ await fetch(`${ReservacionesApi}/Localidades/Update_isEnable`, {
 export const Update_Enable_Precio = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     await fetch(`${ReservacionesApi}/Localidades/Update_Enable_Precio`, {
       method: 'PUT',
       headers: {

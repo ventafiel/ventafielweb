@@ -3,6 +3,7 @@ import { ReservacionesApi } from '../ApiConfi'
 export const GetServices = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReservacionesApi}/Services/GetServices?empresaid=${params}`, {
       method: 'GET',
       headers: {
@@ -19,6 +20,7 @@ export const GetServices = async params => {
 export const GetService = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReservacionesApi}/Services/GetServicesFiltro?empresaid=${params}`, {
       method: 'GET',
       headers: {  
@@ -35,6 +37,7 @@ export const GetService = async params => {
 export const GetDisponibilidad = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
       method: 'GET',
       headers: {  
@@ -51,6 +54,7 @@ export const GetDisponibilidad = async params => {
 export const CreateServices = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReservacionesApi}/Services/CreateServices`, {
       method: 'POST',
       headers: {
@@ -79,6 +83,7 @@ export const CreateServices = async params => {
 export const UpdateServices = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(`${ReservacionesApi}/Services/UpdateServices`, {
       method: 'PUT',
       headers: {
@@ -105,6 +110,7 @@ export const UpdateServices = async params => {
 export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) => {
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(`${ReservacionesApi}/Reservas/CreateDisponibilidad`, {
       method: 'POST',
       headers: {
@@ -150,6 +156,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
 export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, usuarioid) => {
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(`${ReservacionesApi}/Reservas/UpdateDisponibilidad`, {
       method: 'PUT',
       headers: {
@@ -195,6 +202,7 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, u
 export const DeleteService = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(
       `${ReservacionesApi}/Services/DeleteServices?EmpresaId=${params.EmpresaId}&ServicioId=${params.ServicioId}&usuarioid=${params.usuarioid}`,
       {
@@ -214,6 +222,7 @@ export const DeleteService = async params => {
 export const DeleteMesas = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(
 
       `${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}&usuarioid=${params.usuarioid}`,
@@ -234,6 +243,7 @@ export const DeleteMesas = async params => {
 export const DeleteReservationService = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     await fetch(
       `${ReservacionesApi}/Services/DeleteReservationService?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}&usuarioid=${params.usuarioid}`,
       {

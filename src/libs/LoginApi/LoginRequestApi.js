@@ -5,7 +5,8 @@ const loginUser = async params => {
   const response = await fetch(`${AuthApI}/Ncfmovil/auth/login`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json' // Specify JSON content type
+      'Content-Type': 'application/json', // Specify JSON content type,
+      
     },
     body: JSON.stringify({
       user: params.user,

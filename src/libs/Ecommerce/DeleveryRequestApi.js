@@ -22,6 +22,7 @@ export const GetDelivery = async params => {
 export const GetDeliveryDisponible = async params => {
   try {
     const token = localStorage.getItem('Token'); 
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDeliveryDisponible?empresaid=${params}`, {
       method: 'GET',
       headers: {
@@ -38,6 +39,7 @@ export const GetDeliveryDisponible = async params => {
 export const CreateNewDelivery = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${AuthApI}/Fidelizacion/customer/newCustomer`, {
       method: 'POST',
 
@@ -78,6 +80,7 @@ export const UpdateDelivery = async params => {
 export const DeleteDelivery = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     const respuesta = await fetch(
       `${Ecommerce}/Ecommerce/Delevery/DeleteDelivery?Id=${params.id}&usuarioid=${params.usuarioid}`,
       {

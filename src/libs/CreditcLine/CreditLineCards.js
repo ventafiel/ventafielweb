@@ -153,6 +153,7 @@ export const ReporteEstadoDeCuentaClienteDetalle = async params => {
 
 export const ReporteGetCierreTurno = async ({ fecha, empresaid, rnc, }) => {
   const token = localStorage.getItem('Token');
+  
   const {usuarioid} = JSON.parse(localStorage.getItem('Values') || '{}')
 
   if (!token) {
@@ -331,6 +332,7 @@ export const ReporteCalificaciones = async params => {
 export const GetSucursalesByRncReal = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     const respuesta = await fetch(
       `${lineacredito}/perfilProveedor/GetSucursalesByRncReal?rnc_real=${params.rnc_real}`,
       {

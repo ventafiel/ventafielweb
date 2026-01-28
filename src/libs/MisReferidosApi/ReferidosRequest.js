@@ -18,10 +18,13 @@ export const GetMisReferidos = async params => {
 
 export const CreateReferido = async (params) => {
     try{
+      const token = localStorage.getItem('token');
+
         const response = await fetch(`${ReferimientosApi}/Referimientos/InsertReferido`,{
            method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+             Authorization: `Bearer ${token.slice(1, -1)}`
           },
             body: JSON.stringify(params)
         })

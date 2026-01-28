@@ -8,7 +8,8 @@ export const GetOrders = async params => {
   try {
     console.log({ params })
 
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrders?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -24,7 +25,8 @@ export const GetOrders = async params => {
 
 export const GetSatisfaccion = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetSatisfaccion?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -40,7 +42,8 @@ export const GetSatisfaccion = async params => {
 
 export const CountReviews = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviews?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -56,7 +59,8 @@ export const CountReviews = async params => {
 
 export const CountReviewsByWeek = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByWeek?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -72,7 +76,8 @@ export const CountReviewsByWeek = async params => {
 
 export const CountReviewsByStars = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStars?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -88,7 +93,8 @@ export const CountReviewsByStars = async params => {
 
 export const CountReviewsByStarsFromCurrentWeek = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStarsFromCurrentWeek?empresaid=${params.empresaid}`,
       {
@@ -107,7 +113,8 @@ export const CountReviewsByStarsFromCurrentWeek = async params => {
 
 export const CountReviewsByDay = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByDay?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -123,7 +130,8 @@ export const CountReviewsByDay = async params => {
 
 export const CountOrdersByStatus = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/OrdenesByStatus?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -139,7 +147,8 @@ export const CountOrdersByStatus = async params => {
 
 export const GetOrdenesDetalles = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+    
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrdenesDetalles?ordenid=${params}`, {
       method: 'GET',
       headers: {
@@ -155,7 +164,8 @@ export const GetOrdenesDetalles = async params => {
 
 export const CountOrdersByClient = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountOrdersByClient?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -171,7 +181,8 @@ export const CountOrdersByClient = async params => {
 
 export const UpdateStatusOrden = async params => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+
     const response  = await fetch(`${Ecommerce}/Ecommerce/Ordenes/UpdateStatusOrder?Empresaid=${params.Empresaid}&StatusId=${params.StatusId}&usuarioID=${params.usuarioID}&Descripcion=${params.Descripcion}`, {
       method: 'PUT',
       headers: {
@@ -192,7 +203,8 @@ export const UpdateStatusOrden = async params => {
 
 export const UpdateDeliveryOrder = async (params, deliveryid) => {
   try {
-    const token = localStorage.getItem('token')
+    const token = localStorage.getItem('token');
+    
     const response  = await fetch(`${Ecommerce}/Ecommerce/Ordenes/UpdateDeliveryOrder?Empresaid=${params.Empresaid}&deliveryid=${deliveryid}&usuarioId=${params.usuarioID}`, {
       method: 'PUT',
       headers: {

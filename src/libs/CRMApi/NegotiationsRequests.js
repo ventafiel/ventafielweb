@@ -4,6 +4,7 @@ import {CrmApi} from '../ApiConfi';
 export const GetNegotiations = async (params) => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.Year}&SellerId=${params.SellerId}`, {
       method: 'GET',
       headers: {
@@ -29,6 +30,7 @@ export const GetNegotiations = async (params) => {
 export const updateNegotiationPhase = async ( negotiationObject ) => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/updateNegotiationPhase`, {
       method: 'PUT',
       headers: {
@@ -57,6 +59,7 @@ export const updateNegotiationPhase = async ( negotiationObject ) => {
 export const GetClientsToSelect = async () => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetClientsToSelect`, {
       method: 'GET',
       headers: {
@@ -82,6 +85,7 @@ export const GetClientsToSelect = async () => {
 export const GetProspectsToSelect = async () => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetProspectsToSelect`, {
       method: 'GET',
       headers: {
@@ -107,6 +111,7 @@ export const GetProspectsToSelect = async () => {
 export const GetContactsToSelect = async (customerCode) => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetContactsToSelect?CustomerCode=${customerCode}`, {
       method: 'GET',
       headers: {
@@ -132,6 +137,7 @@ export const GetContactsToSelect = async (customerCode) => {
 export const GetSellersToSelect = async () => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetSellersToSelect`, {
       method: 'GET',
       headers: {
@@ -157,6 +163,7 @@ export const GetSellersToSelect = async () => {
 export const GetCustomerServicesToSelect = async () => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetCustomerServicesToSelect`, {
       method: 'GET',
       headers: {
@@ -182,6 +189,7 @@ export const GetCustomerServicesToSelect = async () => {
 export const GetProductsToSelect = async () => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetProductsToSelect`, {
       method: 'GET',
       headers: {
@@ -207,6 +215,7 @@ export const GetProductsToSelect = async () => {
 export const GetDeaslsTypesToSelect = async () => {
   try {
      const token = localStorage.getItem('Token');
+     
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDeaslsTypesToSelect`, {
       method: 'GET',
       headers: {
@@ -232,6 +241,7 @@ export const GetDeaslsTypesToSelect = async () => {
 export const GetCurrenciesToSelect = async () => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetCurrenciesToSelect`, {
       method: 'GET',
       headers: {
@@ -257,10 +267,12 @@ export const GetCurrenciesToSelect = async () => {
 export const GetPlansVentafielToSelect = async () => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetPlansVentafiel`, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -306,6 +318,7 @@ export const GetEmployeeBySellerId = async (sellerId) => {
 export const GetUserIDBySeller = async (sellerId) => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetUserIDBySeller?SellerId=${sellerId}`, {
       method: 'GET',
       headers: {
@@ -332,6 +345,7 @@ export const GetUserIDBySeller = async (sellerId) => {
 export const AddNewNegotiation = async ( negotiationObject ) => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/AddNewNegotiation`, {
       method: 'POST',
       headers: {
@@ -383,6 +397,7 @@ export const AddNewNegotiation = async ( negotiationObject ) => {
 export const UpdateNegotiation = async ( negotiationObject ) => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/UpdateNegotiation`, {
       method: 'PUT',
       headers: {
@@ -424,6 +439,7 @@ export const getTasksDetailsObjectivesReport = async (parameters) => {
 
     try {
        const token = localStorage.getItem('Token');
+
         const response = await fetch(url, {
             method: 'GET',
             headers: {
@@ -484,6 +500,7 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
 
     try {
        const token = localStorage.getItem('Token');
+
         const response = await fetch(url, {
             method: 'GET',
             headers: {
@@ -592,7 +609,7 @@ export const DisableDeal = async (dealId) => {
   const token = await getToken();
 
   try {
-     const token = localStorage.getItem('Token');
+
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
       method: 'POST',
       headers: {
@@ -676,6 +693,7 @@ export const GetInternalServiceRequestsByDealId = async (negociacionId) => {
 export const GetDirections = async () => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDirectionsList`, {
       method: 'GET',
       headers: {
@@ -700,6 +718,7 @@ export const GetDirections = async () => {
 export const GetDepartments = async (DirectionId) => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDepartmentsList?DirectionId=${DirectionId}`, {
       method: 'GET',
       headers: {
@@ -724,6 +743,7 @@ export const GetDepartments = async (DirectionId) => {
 export const GetServiceRequestTypes = async (DirectionId, DepartmentId) => {
   try {
      const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetServiceRequestTypesList?DirectionId=${DirectionId}&DepartmentId=${DepartmentId}`, {
       method: 'GET',
       headers: {

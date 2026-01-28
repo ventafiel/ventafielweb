@@ -3,6 +3,7 @@ import { lineacredito, TicketsApi } from '../ApiConfi'
 export const GetClientesLineacredito = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const respuesta = await fetch(`${TicketsApi}/tickets/GetClientes`, {
       method: 'POST',
       headers: {
@@ -32,6 +33,7 @@ export const GetClientesLineacredito = async params => {
 export const ReporteConsumosParaCliente = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${lineacredito}/perfilCliente/ReporteConsumosParaCliente`, {
       method: 'POST',
       headers: {
@@ -50,6 +52,7 @@ export const ReporteConsumosParaCliente = async params => {
 export const ConsumosParaClienteResumen = async params => {
   try {
     const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${lineacredito}/perfilCliente/ReporteResumenConsumos`, {
       method: 'POST',
       headers: {
@@ -68,6 +71,7 @@ export const ConsumosParaClienteResumen = async params => {
 export const ReporteConsumosTarjeta = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${lineacredito}/perfilCliente/ReporteConsumosTarjeta`, {
       method: 'POST',
       headers: {
@@ -86,6 +90,7 @@ export const ReporteConsumosTarjeta = async params => {
 export const ReporteConsumosTarjetasCards = async paramsCard => {
   try {
     const token = localStorage.getItem('Token');
+    
     const queryParams = new URLSearchParams(paramsCard).toString() // Convertir params a query string
 
     const response = await fetch(`${lineacredito}/perfilCliente/DetalleTarjetasConsumosCards?${queryParams}`, {

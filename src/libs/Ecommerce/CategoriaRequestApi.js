@@ -3,6 +3,7 @@ import { Ecommerce } from '../ApiConfi'
 export const GetAllCategories = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Categorias/GetAllCategories?EmpresaId=${params}`, {
       method: 'GET',
       headers: {
@@ -20,6 +21,7 @@ export const GetAllCategories = async params => {
 export const GetAllPrincipalCategories = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Categorias/GetAllPrincipalCategories?EmpresaId=${params}`, {
       method: 'GET',
       headers: {
@@ -37,6 +39,7 @@ export const GetAllPrincipalCategories = async params => {
 export const GetCategoriesById = async params => {
   try {
     const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${Ecommerce}/Ecommerce/Categorias/GetCategoriesById?EmpresaId=${params}&id=${params}`,
       {
@@ -71,6 +74,7 @@ export const InsertCategory = async params => {
 
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(`${Ecommerce}/Ecommerce/Categorias/InsertCategory`, {
       method: 'POST',
 
@@ -105,6 +109,7 @@ export const UpdateCategory = async params => {
 
   try {
     const token = localStorage.getItem('Token');
+
     await fetch(`${Ecommerce}/Ecommerce/Categorias/UpdateCategory`, {
       method: 'PUT',
 
@@ -124,6 +129,7 @@ export const DeleteCategory = async params => {
 
   try {
     const token = localStorage.getItem('Token');
+    
     await fetch(
       `${Ecommerce}/Ecommerce/Categorias/DeleteCategory?EmpresaId=${params.empresaId}&id=${params.id}&usuarioid=${params.usuarioid}`,
       {
