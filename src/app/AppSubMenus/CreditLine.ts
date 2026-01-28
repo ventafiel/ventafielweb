@@ -40,10 +40,11 @@ export function CreditLine(locale: string): RouteItem[] {
     { name: 'Tutorial', route: '/CreditLine/Tutorial' },
 
     //Cliente
+    { name: 'Tarjetas', route: '/CreditLine/Cliente/Tarjetas' },
+    { name: 'Recargas', route: '/CreditLine/Cliente/Recargas' },
     { name: 'Reportes', route: '/CreditLine/Cliente/Reportes' },
     { name: 'Tarjeta Habiente', route: '/CreditLine/Cliente/TarjetaHabiente' },
-    { name: 'Grupo', route: '/CreditLine/Cliente/Grupo' },
-    { name: 'Recargas', route: '/CreditLine/Cliente/Recargas' },
-    { name: 'Tarjetas', route: '/CreditLine/Cliente/Tarjetas' }
+    { name: 'Grupo', route: '/CreditLine/Cliente/Grupo' }
+  
   ]
 }
