@@ -73,13 +73,16 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
       if (prevData.length > 0 && serviciosData.length > 0) {
         return serviciosData.map(newItem => {
           const existingItem = prevData.find(item => item.idSolicitudMedica === newItem.idSolicitudMedica);
+
           // Si el item existía y estaba completado, mantenerlo completado
           if (existingItem && existingItem.completado) {
             return { ...newItem, completado: true };
           }
+
           return newItem;
         });
       }
+
       return serviciosData;
     });
   }, [serviciosData]);
@@ -91,7 +94,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
     try {
       await completarSolicitudMedica(solicitudId);
       alert('Solicitud completada exitosamente');
-      
+
       // Actualizar el dato local - marcar como completado pero mantenerlo en la tabla
       setData(prevData =>
         prevData.map(item =>
@@ -118,36 +121,37 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
     return data.filter(row => {
       try {
         const fecha = new Date(row.fechaSolicitud)
-        
+
         // Validar que la fecha sea válida
         if (isNaN(fecha.getTime())) {
           return false
         }
-        
+
         const mes = (fecha.getMonth() + 1).toString()
         const ano = fecha.getFullYear().toString()
-        
+
         // Para el estado, verificar tanto el campo estado como completado
         let estadoMatch = true
+
         if (estadoFilter) {
           const estado = (row.estado || '').toLowerCase()
           const estadoFilterLower = estadoFilter.toLowerCase()
-          
+
           // Mapear aprobado/pendiente a los valores reales
           if (estadoFilterLower === 'aprobado') {
             // Aprobado puede ser: completado=true, estado='Aprobado', estado='aprobado', etc.
-            estadoMatch = row.completado === true || 
-                         estado === 'aprobado' || 
-                         estado === 'aprobada' ||
-                         estado.includes('aprobado')
+            estadoMatch = row.completado === true ||
+              estado === 'aprobado' ||
+              estado === 'aprobada' ||
+              estado.includes('aprobado')
           } else if (estadoFilterLower === 'pendiente') {
             // Pendiente puede ser: completado=false, estado='Pendiente', estado='pendiente', etc.
-            estadoMatch = row.completado === false || 
-                         estado === 'pendiente' || 
-                         estado.includes('pendiente')
+            estadoMatch = row.completado === false ||
+              estado === 'pendiente' ||
+              estado.includes('pendiente')
           }
         }
-        
+
         return (
           (mesFilter ? mes === mesFilter : true) &&
           (anoFilter ? ano === anoFilter : true) &&
@@ -155,6 +159,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
         )
       } catch (error) {
         console.error('Error al filtrar:', error)
+
         return false
       }
     })
@@ -168,11 +173,11 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
         cell: ({ row }) => {
           const isCompleting = completingSolicitud === row.original.idSolicitudMedica;
           const isCompleted = row.original.completado === true;
-          
+
           if (isCompleting) {
             return <CircularProgress size={20} />;
           }
-          
+
           // Solo mostrar el menú si no está completado
           if (!isCompleted) {
             return (
@@ -195,7 +200,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
               />
             );
           }
-          
+
           // Si está completado, no mostrar nada o mostrar un indicador
           return null;
         }
