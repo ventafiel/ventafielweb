@@ -39,10 +39,13 @@ export const CreateOrder = async params => {
 
 export const UpdateOrder = async (id, params) => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${renta}/ActivoRenta/Update?id=${id}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -62,12 +65,16 @@ export const UpdateOrder = async (id, params) => {
 
 export const DeleteActivoRenta = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${renta}/ActivoRenta/DeleteById?id=${params.id}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`,
       {
         method: 'DELETE',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+
         }
       }
     )
@@ -87,10 +94,13 @@ export const DeleteActivoRenta = async params => {
 
 export const GetClientesRenta = async empresaId => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${renta}/ActivoRenta/GetClients?empresaId=${empresaId}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
