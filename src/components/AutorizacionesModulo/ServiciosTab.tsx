@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Box, FormControl, InputLabel, Select, MenuItem, TextField, CircularProgress } from '@mui/material';
 import Buttonexport from '@/components/utils/Buttonexport';
+import OptionMenu from '@/@core/components/option-menu';
 import {
   useReactTable,
   getCoreRowModel,
@@ -18,6 +19,7 @@ import classnames from 'classnames';
 import tableStyles from '@core/styles/table.module.css';
 import { rankItem } from '@tanstack/match-sorter-utils';
 import type { SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
+import { completarSolicitudMedica } from '@/libs/Autorizaciones/AutorizacionesApi';
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value);
@@ -32,18 +34,19 @@ export type ServiciosColumnType = SolicitudMedicaType;
 interface ServiciosTabProps {
   serviciosData: SolicitudMedicaType[];
   loading?: boolean;
+  onRefresh?: () => void;
 }
 
 const columnHelper = createColumnHelper<ServiciosColumnType>();
 
-const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = false }) => {
-  const [rowSelection, setRowSelection] = useState({});
+const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = false, onRefresh }) => {
   const [globalFilter, setGlobalFilter] = useState('');
   const [mesFilter, setMesFilter] = useState('');
   const [anoFilter, setAnoFilter] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('');
-  const [tipoFilter, setTipoFilter] = useState('');
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [completingSolicitud, setCompletingSolicitud] = useState<number | null>(null);
+  const [data, setData] = useState<SolicitudMedicaType[]>(serviciosData);
 
   const months = [
     { value: '1', label: 'Enero' },
@@ -63,26 +66,145 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
+  // Actualizar datos cuando cambian serviciosData, preservando el estado de completado
+  useEffect(() => {
+    setData(prevData => {
+      // Si hay datos previos, preservar el estado de completado
+      if (prevData.length > 0 && serviciosData.length > 0) {
+        return serviciosData.map(newItem => {
+          const existingItem = prevData.find(item => item.idSolicitudMedica === newItem.idSolicitudMedica);
+
+          // Si el item existía y estaba completado, mantenerlo completado
+          if (existingItem && existingItem.completado) {
+            return { ...newItem, completado: true };
+          }
+
+          return newItem;
+        });
+      }
+
+      return serviciosData;
+    });
+  }, [serviciosData]);
+
+  // Función para completar una solicitud
+  const handleCompletar = async (solicitudId: number) => {
+    setCompletingSolicitud(solicitudId);
+
+    try {
+      await completarSolicitudMedica(solicitudId);
+      alert('Solicitud completada exitosamente');
+
+      // Actualizar el dato local - marcar como completado pero mantenerlo en la tabla
+      setData(prevData =>
+        prevData.map(item =>
+          item.idSolicitudMedica === solicitudId
+            ? { ...item, completado: true, estado: 'Completado' }
+            : item
+        )
+      );
+
+      // Recargar datos para obtener la información actualizada del servidor
+      if (onRefresh) {
+        await onRefresh();
+      }
+    } catch (error) {
+      alert('Error al completar la solicitud');
+      console.error('Error al completar solicitud:', error);
+    } finally {
+      setCompletingSolicitud(null);
+    }
+  };
+
   // Filtros básicos
   const filteredData = useMemo(() => {
-    return serviciosData.filter(row => {
-      const fecha = new Date(row.fechaSolicitud)
-      const mes = (fecha.getMonth() + 1).toString()
-      const ano = fecha.getFullYear().toString()
-      const estado = row.estado || ''
-      const tipo = row.nombreSolicitud || ''
+    return data.filter(row => {
+      try {
+        const fecha = new Date(row.fechaSolicitud)
 
-      return (
-        (mesFilter ? mes === mesFilter : true) &&
-        (anoFilter ? ano === anoFilter : true) &&
-        (estadoFilter ? estado.toLowerCase().includes(estadoFilter.toLowerCase()) : true) &&
-        (tipoFilter ? tipo.toLowerCase().includes(tipoFilter.toLowerCase()) : true)
-      )
+        // Validar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          return false
+        }
+
+        const mes = (fecha.getMonth() + 1).toString()
+        const ano = fecha.getFullYear().toString()
+
+        // Para el estado, verificar tanto el campo estado como completado
+        let estadoMatch = true
+
+        if (estadoFilter) {
+          const estado = (row.estado || '').toLowerCase()
+          const estadoFilterLower = estadoFilter.toLowerCase()
+
+          // Mapear aprobado/pendiente a los valores reales
+          if (estadoFilterLower === 'aprobado') {
+            // Aprobado puede ser: completado=true, estado='Aprobado', estado='aprobado', etc.
+            estadoMatch = row.completado === true ||
+              estado === 'aprobado' ||
+              estado === 'aprobada' ||
+              estado.includes('aprobado')
+          } else if (estadoFilterLower === 'pendiente') {
+            // Pendiente puede ser: completado=false, estado='Pendiente', estado='pendiente', etc.
+            estadoMatch = row.completado === false ||
+              estado === 'pendiente' ||
+              estado.includes('pendiente')
+          }
+        }
+
+        return (
+          (mesFilter ? mes === mesFilter : true) &&
+          (anoFilter ? ano === anoFilter : true) &&
+          estadoMatch
+        )
+      } catch (error) {
+        console.error('Error al filtrar:', error)
+
+        return false
+      }
     })
-  }, [serviciosData, mesFilter, anoFilter, estadoFilter, tipoFilter]);
+  }, [data, mesFilter, anoFilter, estadoFilter]);
 
   const columns = useMemo<ColumnDef<ServiciosColumnType, any>[]>(
     () => [
+      {
+        id: 'Acciones',
+        header: 'ACCIONES',
+        cell: ({ row }) => {
+          const isCompleting = completingSolicitud === row.original.idSolicitudMedica;
+          const isCompleted = row.original.completado === true;
+
+          if (isCompleting) {
+            return <CircularProgress size={20} />;
+          }
+
+          // Solo mostrar el menú si no está completado
+          if (!isCompleted) {
+            return (
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={[
+                  {
+                    text: 'Completar',
+                    icon: 'tabler-check text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-success',
+                      onClick: (e: React.MouseEvent) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleCompletar(row.original.idSolicitudMedica);
+                      }
+                    }
+                  }
+                ]}
+              />
+            );
+          }
+
+          // Si está completado, no mostrar nada o mostrar un indicador
+          return null;
+        }
+      },
       columnHelper.accessor('nombreSolicitud', {
         header: 'NOMBRE DE SOLICITUD',
         cell: ({ row }) => (
@@ -112,7 +234,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
         )
       })
     ],
-    []
+    [completingSolicitud]
   );
 
   const table = useReactTable({
@@ -122,7 +244,6 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
       fuzzy: fuzzyFilter
     },
     state: {
-      rowSelection,
       globalFilter
     },
     initialState: {
@@ -130,9 +251,8 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
         pageSize: 10
       }
     },
-    enableRowSelection: true,
+    enableRowSelection: false,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
@@ -182,16 +302,8 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
             <InputLabel>Estado</InputLabel>
             <Select value={estadoFilter} label="Estado" onChange={e => setEstadoFilter(e.target.value)}>
               <MenuItem value="">Estado</MenuItem>
-              <MenuItem value="activa">Activa</MenuItem>
-              <MenuItem value="completada">Completada</MenuItem>
-            </Select>
-          </FormControl>
-          <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Tipo</InputLabel>
-            <Select value={tipoFilter} label="Tipo" onChange={e => setTipoFilter(e.target.value)}>
-              <MenuItem value="">Tipo</MenuItem>
-              <MenuItem value="consulta">Consulta</MenuItem>
-              <MenuItem value="seguimiento">Seguimiento</MenuItem>
+              <MenuItem value="aprobado">Aprobado</MenuItem>
+              <MenuItem value="pendiente">Pendiente</MenuItem>
             </Select>
           </FormControl>
           <Box sx={{ minWidth: 200 }}>
@@ -209,7 +321,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
           <Buttonexport data={filteredData} />
         </Box>
       </Box>
-      <div className="overflow-x-auto">
+      <Box sx={{ maxHeight: '500px', overflowY: 'auto', overflowX: 'auto' }}>
         <table className={tableStyles.table}>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -249,7 +361,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
           ) : (
             <tbody>
               {table.getRowModel().rows.slice(0, table.getState().pagination.pageSize).map(row => (
-                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
                     <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
@@ -258,7 +370,7 @@ const ServiciosTab: React.FC<ServiciosTabProps> = ({ serviciosData, loading = fa
             </tbody>
           )}
         </table>
-      </div>
+      </Box>
     </>
   );
 };

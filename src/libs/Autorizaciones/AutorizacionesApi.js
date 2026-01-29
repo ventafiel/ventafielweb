@@ -804,3 +804,63 @@ export const updateMontoSeguroSolicitud = async (solicitudId, montoSeguro) => {
     throw new Error(error.message || 'Error al actualizar el monto del seguro');
   }
 };
+
+// Aprobar una solicitud médica individual
+export const aprobarSolicitudMedica = async (solicitudId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/SolicitudesMedicas/${solicitudId}/Aprobar`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al aprobar la solicitud médica');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al aprobar la solicitud médica');
+  }
+};
+
+// Rechazar una solicitud médica individual
+export const rechazarSolicitudMedica = async (solicitudId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/SolicitudesMedicas/${solicitudId}/Rechazar`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al rechazar la solicitud médica');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al rechazar la solicitud médica');
+  }
+};
+
+// Completar una solicitud médica individual
+export const completarSolicitudMedica = async (solicitudId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/SolicitudesMedicas/${solicitudId}/Completar`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al completar la solicitud médica');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al completar la solicitud médica');
+  }
+};

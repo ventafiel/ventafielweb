@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Card, CardContent, Checkbox, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -33,7 +33,6 @@ const TableAutorizaciones = () => {
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const [rowSelection, setRowSelection] = useState({})
     const [data, setData] = useState<AutorizacionesType[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -66,28 +65,6 @@ const TableAutorizaciones = () => {
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
-            {
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        {...{
-                            checked: table.getIsAllRowsSelected(),
-                            indeterminate: table.getIsSomeRowsSelected(),
-                            onChange: table.getToggleAllRowsSelectedHandler()
-                        }}
-                    />
-                ),
-                cell: ({ row }) => (
-                    <Checkbox
-                        {...{
-                            checked: row.getIsSelected(),
-                            disabled: !row.getCanSelect(),
-                            indeterminate: row.getIsSomeSelected(),
-                            onChange: row.getToggleSelectedHandler()
-                        }}
-                    />
-                )
-            },
             columnHelper.accessor('Id', {
                 header: 'ID',
                 cell: ({ row }) => (
@@ -176,13 +153,13 @@ const TableAutorizaciones = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('Indicaciones', {
+            columnHelper.accessor('indicaciones', {
                 header: 'Indicaciones',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.Indicaciones || 0}
+                                {row.original.indicaciones || row.original.Indicaciones || 0}
                             </Typography>
                         </div>
                     </div>
@@ -199,7 +176,6 @@ const TableAutorizaciones = () => {
             fuzzy: fuzzyFilter
         },
         state: {
-            rowSelection,
             globalFilter
         },
         initialState: {
@@ -207,9 +183,8 @@ const TableAutorizaciones = () => {
                 pageSize: 10
             }
         },
-        enableRowSelection: true,
+        enableRowSelection: false,
         globalFilterFn: fuzzyFilter,
-        onRowSelectionChange: setRowSelection,
         getCoreRowModel: getCoreRowModel(),
         onGlobalFilterChange: setGlobalFilter,
         getFilteredRowModel: getFilteredRowModel(),
@@ -221,7 +196,7 @@ const TableAutorizaciones = () => {
     })
 
     const [, setRows] = useState(10)
- 
+
 
     const [total, setTotal] = useState(0)
 

@@ -9,7 +9,6 @@ import {
   CircularProgress,
   Grid,
   TablePagination,
-  Checkbox,
   Button
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -63,7 +62,6 @@ type AseguradoraColumnType = AseguradoraType
 const columnHelper = createColumnHelper<AseguradoraColumnType>()
 
 const TableAseguradoras = () => {
-  const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState<AseguradoraType[]>([])
   const [loading, setLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
@@ -208,28 +206,6 @@ const TableAseguradoras = () => {
   const columns = useMemo<ColumnDef<AseguradoraColumnType, any>[]>(
     () => [
       {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-      {
         id: 'Acciones',
         header: '',
         cell: ({ row }) => {
@@ -334,7 +310,6 @@ const TableAseguradoras = () => {
       fuzzy: fuzzyFilter
     },
     state: {
-      rowSelection,
       globalFilter
     },
     initialState: {
@@ -342,9 +317,8 @@ const TableAseguradoras = () => {
         pageSize: 10
       }
     },
-    enableRowSelection: true,
+    enableRowSelection: false,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
@@ -488,7 +462,7 @@ const TableAseguradoras = () => {
                   .rows.slice(0, table.getState().pagination.pageSize)
                   .map(row => {
                     return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      <tr key={row.id}>
                         {row.getVisibleCells().map(cell => (
                           <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
