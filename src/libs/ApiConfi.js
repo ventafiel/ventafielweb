@@ -46,7 +46,7 @@
 
 // export const evento = 'https://localhost:7028/api'
 
-export const notificacionesApi= 'https://localhost:7003/api'
+//export const notificacionesApi= 'https://localhost:7003/api'
 
 // Produccion
 
@@ -94,5 +94,5 @@ export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
 
 export const evento = 'https://eventos.api.tennosbusiness.com/api'
 
-//export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
+export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
 
