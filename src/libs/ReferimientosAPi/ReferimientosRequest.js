@@ -128,8 +128,14 @@ export const GetUserBycode = async params => {
 
 export const GetReferimientosCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferimientosCards?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
