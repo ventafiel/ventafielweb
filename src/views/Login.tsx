@@ -306,7 +306,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
             <div className='flex flex-col gap-1'>
               <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
-              <Typography>Please sign-in to your account and start the adventure Arturo y Franklin </Typography>
+              <Typography>Please sign-in to your account and start the adventure El Ministor y Armando </Typography>
             </div>
 
             <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
