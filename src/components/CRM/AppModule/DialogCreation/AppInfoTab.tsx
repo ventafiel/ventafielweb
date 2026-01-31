@@ -26,7 +26,7 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
   onChangingAppName,
   OnInstagramChange,
 
-  tipoMarketplace, 
+  tipoMarketplace,
   setTipoMarketplace,
   whatIsThisFor,
   TraduccionPages,
@@ -51,6 +51,39 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
 
         <Grid item xs={3}>
           <CustomTextField
+            error={!!validationErros.BusinessEmail}
+            fullWidth
+            label={'Correo'}
+            defaultValue={clientInformationForm.BusinessEmail}
+            helperText={validationErros.BusinessEmail || ''}
+            id='validation-error-helper-text'
+            value={clientInformationForm.BusinessEmail}
+            onChange={(e) => setclientInformationForm(prevForm => ({
+              ...prevForm,
+              BusinessEmail: e.target.value
+            }))}
+          />
+        </Grid>
+
+
+        <Grid item xs={3}>
+          <CustomTextField
+            error={!!validationErros.BusinessRNC}
+            fullWidth
+            label={'RNC de la Empresa'}
+            defaultValue={clientInformationForm.BusinessRNC}
+            helperText={validationErros.BusinessRNC || ''}
+            id='validation-error-helper-text'
+            value={clientInformationForm.BusinessRNC}
+            onChange={(e) => setclientInformationForm(prevForm => ({
+              ...prevForm,
+              BusinessRNC: e.target.value
+            }))}
+          />
+        </Grid>
+
+        <Grid item xs={3}>
+          <CustomTextField
             error={!!validationErros.AppCategory}
             select
             fullWidth
@@ -69,10 +102,10 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             ))}
           </CustomTextField>
         </Grid>
-        
+
         {/* Este es el campo que envia a UpdateProductos*/}
         <Grid item xs={3}>
-          <CustomTextField 
+          <CustomTextField
             select
             fullWidth
             style={{ width: '100%' }}
@@ -88,11 +121,11 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
           >
             <MenuItem value={'0'} >
               {/* Ventafiel-R */}
-                Restaurante
+              Restaurante
             </MenuItem>
             <MenuItem value={'1'} >
               {/* Ventafiel-PS */}
-                Servicios Profesionales
+              Servicios Profesionales
             </MenuItem>
             <MenuItem value={'2'} >
               {/* Ventafiel-ES */}
@@ -106,7 +139,7 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             </MenuItem>
           </CustomTextField>
         </Grid>
-        
+
         <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.AppWebLink}
@@ -152,7 +185,7 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             }))}
           />
         </Grid>
-        
+
         <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.AppInstagram}
@@ -165,7 +198,7 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             onChange={(e) => OnInstagramChange(e.target.value)}
           />
         </Grid>
-        
+
         <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.AppPrivacyPolices}
@@ -181,6 +214,8 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             }))}
           />
         </Grid>
+
+
 
         <Grid item xs={12}>
           <CustomTextField
