@@ -50,7 +50,7 @@ import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
 import type { Ciudad, Pais } from '@/types/apps/CRM/VendedoresTableTypes';
 import { GetCiudad, GetPais } from '@/libs/CRMApi/VendedoresRequest'
 import {
-  CreateClient, CreateEmpresaInVentafiel, CreateContactoInEmpresaVentafiel,
+  CreateEmpresaInVentafiel,
   CreateAppForm, GetAllProducts, GetReservationTypes, GetAppCategories
   ,
   UpdateClient, UpdateEmpresa, UpdateContactoInEmpresaVentafiel,
@@ -58,11 +58,7 @@ import {
   UpdateProductos,
 
   /*CrearSolicitudMercadeo,*/
-  GetCustomerByRnc,
-  GetEmpresaByRnc,
   CrearSolicitudMercadeo,
-  CrearSolicitudContabilidad,
-  ContratoExiste,
   CrearSolicitudInnovacionApp,
   ReasignarSolicitudInnovacion
 } from '@/libs/CRMApi/ClientesRequestApi'
@@ -153,7 +149,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   //const [AppStatus, setAppStatus] = useState<number>(0)
   //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
   //const [seller, setSeller] = useState(defaultSellerId)
-  const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'Cliente');
+  const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'App');
 
   // del dialogo de creacion de clientes
 
@@ -177,7 +173,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
   useEffect(() => {
     resetValidationErrors()
-    setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'Cliente');
+    setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'App');
     GetAppCategoriesAsync();
     GetProductsAsync();
     GetReservationTypesAsync();
@@ -280,7 +276,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
         ReservationType: RowDataToEdit?.reservationId?.toString() || '',
-        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace|| ''
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || ''
       })
 
       setProductsSelected(RowDataToEdit?.productsNames || [])
@@ -567,7 +563,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     if (isItValid) {
       if (whatIsThisFor === 0) {
-        const params = {
+
+        await fn_CreateEmpresaInVentafiel({} as ClientParams)
+
+
+        /*const params = {
           ClientType: clientInformationForm.ClientType,
           BusinessName: clientInformationForm.BusinessName,
           BusinessRNC: clientInformationForm.BusinessRNC,
@@ -583,7 +583,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         }
 
         //TODO: revisar si es necesario x
-        await CreateClient(params).then(async (client) => {
+        /*await CreateClient(params).then(async (client) => {
           let oldClientCode = ''
 
           if (String(client.Message).includes('cliente ya existe en la base de datos')) {
@@ -607,6 +607,50 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
           await CreateMagynetNotification(NewNoticficationParams)*/
 
+        /*await fn_CreateEmpresaInVentafiel(clientParams)
+
+        ContratoExiste(client.No).then(async (exists) => {
+          if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
+            oldClientCode = client.No
+
+            await CrearSolicitudContabilidad({
+              clientCode: client.No,
+            })
+          }
+        })
+
+        await CrearSolicitudMercadeo({
+          creadoPor: valor.empresaName,
+          vendedor: clientInformationForm.ContactName,
+          prospecto: clientInformationForm.BusinessName,
+          appName: clientInformationForm.AppName
+        })
+
+      /*}).catch(async (client) => {
+        let oldClientCode = ''
+
+        if (String(client.Message).includes('cliente ya existe en la base de datos')) {
+          await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+            client.No = res.ClientCode
+            client.Primary_Contact_No = res.PrimaryContactNumber
+          })
+        }
+
+        const clientParams: ClientParams = {
+          clientCode: client.No,
+          contactCode: client.Primary_Contact_No
+        }*/
+
+        /*const NewNoticficationParams = {
+            Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
+            RelatedEntityID: `Código Cliente: ${client.No}`,
+            DepartmentFor: "Contabilidad",
+            Motivo: "Creacion Cliente"
+        }
+
+        await CreateMagynetNotification(NewNoticficationParams)*/
+
+        /*try {
           await fn_CreateEmpresaInVentafiel(clientParams)
 
           ContratoExiste(client.No).then(async (exists) => {
@@ -618,68 +662,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
               })
             }
           })
-
-          await CrearSolicitudMercadeo({
-            creadoPor: valor.empresaName,
-            vendedor: clientInformationForm.ContactName,
-            prospecto: clientInformationForm.BusinessName,
-            appName: clientInformationForm.AppName
-          })
-
-        }).catch(async (client) => {
-          let oldClientCode = ''
-
-          if (String(client.Message).includes('cliente ya existe en la base de datos')) {
-            await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
-              client.No = res.ClientCode
-              client.Primary_Contact_No = res.PrimaryContactNumber
-            })
-          }
-
-          const clientParams: ClientParams = {
-            clientCode: client.No,
-            contactCode: client.Primary_Contact_No
-          }
-
-          /*const NewNoticficationParams = {
-              Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
-              RelatedEntityID: `Código Cliente: ${client.No}`,
-              DepartmentFor: "Contabilidad",
-              Motivo: "Creacion Cliente"
-          }
-
-          await CreateMagynetNotification(NewNoticficationParams)*/
-
-          try {
-            await fn_CreateEmpresaInVentafiel(clientParams)
-
-            ContratoExiste(client.No).then(async (exists) => {
-              if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
-                oldClientCode = client.No
-
-                await CrearSolicitudContabilidad({
-                  clientCode: client.No,
-                })
-              }
-            })
-
-            await CrearSolicitudMercadeo({
-              creadoPor: valor.empresaName,
-              vendedor: clientInformationForm.ContactName,
-              prospecto: clientInformationForm.BusinessName,
-              appName: clientInformationForm.AppName
-            })
-          } catch (error) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: 'No se pudo crear la aplicación'
-            })
-          }
+*/
+        await CrearSolicitudMercadeo({
+          creadoPor: valor.empresaName,
+          vendedor: clientInformationForm.ContactName,
+          prospecto: clientInformationForm.BusinessName,
+          appName: clientInformationForm.AppName
         })
-
-
-
       }
 
       whatIsThisFor === 2 && UpdateAppInfo(formData).then(() => {
@@ -980,21 +969,24 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     await CreateEmpresaInVentafiel(params).then(async (empresa) => {
-      await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
+      await fn_CreateAppForm(empresa.empresacreada.empresaid);
+
+      //await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
     }).catch(async () => {
 
-      const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
+      // const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
 
-      if (empresaid != 0 && empresaid !== undefined) {
+      /*if (empresaid != 0 && empresaid !== undefined) {
         await fn_CreatePrimaryContact(empresaid)
-      }
+      }*/
 
     })
 
   }
 
 
-  const fn_CreatePrimaryContact = async (empresaId: number) => {
+  /*const fn_CreatePrimaryContact = async (empresaId: number) => {
+  
     const params = {
       EmpresaId: empresaId,
       ContactName: clientInformationForm.ContactName,
@@ -1010,7 +1002,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
       await fn_CreateAppForm(empresaId);
     })
-  }
+  }*/
 
 
   const fn_CreateAppForm = async (empresaId: number) => {
@@ -1029,7 +1021,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
     await CreateAppForm(params).then(async () => {
 
-      await PostNewApp({...formData, TipoMarketplace: tipoMarketplace}).then(async () => {
+      await PostNewApp({ ...formData, TipoMarketplace: tipoMarketplace }).then(async () => {
 
         Swal.fire({
           icon: 'success',
@@ -1050,7 +1042,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const ValidateForm = () => {
-    const validationResult = validateForm(clientInformationForm);
+    const validationResult = validateForm({ ...clientInformationForm, appCreation: true });
 
     setValidationErrors(validationResult.errors);
 
@@ -1062,7 +1054,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const ValidateFormApp = () => {
-    const validationResult = validateFormApp(clientInformationForm);
+    const validationResult = validateFormApp({ ...clientInformationForm, appCreation: true });
 
     setValidationErrors(validationResult.errors);
 
@@ -1180,8 +1172,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) &&
                   <TabList onChange={handleChange} aria-label="lab API tabs example" >
                     {(whatIsThisFor !== 0 && whatIsThisFor !== 5 && whatIsThisFor !== 6) && <Tab label="Creacion App" value="AppCreation" />}
-                    {(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Cliente" value="Cliente" />}
-                    {(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Contacto" value="Contact" />}
+                    {/*(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Cliente" value="Cliente" />*/}
+                    {/*(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Contacto" value="Contact" />*/}
                     {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de la App" value="App" />}
                     {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de Productos" value="Product" />}
 

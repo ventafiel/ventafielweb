@@ -174,6 +174,7 @@ export type ClientInformation = {
     ProductType: string[] | undefined,
     ReservationType: string | undefined,
     TipoEmpresaMarketplace: string | undefined,
+    appCreation?: boolean
 
 }
 

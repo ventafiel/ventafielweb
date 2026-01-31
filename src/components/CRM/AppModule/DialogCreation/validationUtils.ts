@@ -87,7 +87,7 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     firstErrorTab = firstErrorTab || "Cliente";
   }
 
-  if (!clientInformationForm.BusinessAdress) {
+  if (!clientInformationForm.BusinessAdress && clientInformationForm.appCreation == false) {
     newErrors.BusinessAdress = 'La Dirección de la Empresa es Requerido'
     isValid = false
     firstErrorTab = firstErrorTab || "Cliente";
@@ -105,7 +105,7 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     firstErrorTab = firstErrorTab || "Cliente";
   }
 
-  if (!clientInformationForm.BusinessState) {
+  if (!clientInformationForm.BusinessState  && clientInformationForm.appCreation == false) {
     newErrors.BusinessState = 'El Estado o Sector es Requerido'
     isValid = false
     firstErrorTab = firstErrorTab || "Cliente";
