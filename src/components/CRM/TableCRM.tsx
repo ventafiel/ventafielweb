@@ -315,6 +315,8 @@ const TableCRM = () => {
   const handleCloseAppCreationDialog = () => {
     setContactCode("")
     setOpenAppCreationDialog(false);
+    setUpdate(prev => !prev)
+    setUpdateCards(prev => !prev)
   }
 
   const ValorData = (datos: String) => {

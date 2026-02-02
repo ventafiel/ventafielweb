@@ -60,7 +60,8 @@ import {
   /*CrearSolicitudMercadeo,*/
   CrearSolicitudMercadeo,
   CrearSolicitudInnovacionApp,
-  ReasignarSolicitudInnovacion
+  ReasignarSolicitudInnovacion,
+  GetEmpresaByRnc
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -946,20 +947,20 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       //await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
     }).catch(async () => {
 
-      // const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
+      const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
 
-      /*if (empresaid != 0 && empresaid !== undefined) {
+      if (empresaid != 0 && empresaid !== undefined) {
         await fn_CreatePrimaryContact(empresaid)
-      }*/
+      }
 
     })
 
   }
 
 
-  /*const fn_CreatePrimaryContact = async (empresaId: number) => {
-  
-    const params = {
+  const fn_CreatePrimaryContact = async (empresaId: number) => {
+
+    /*const params = {
       EmpresaId: empresaId,
       ContactName: clientInformationForm.ContactName,
       ContactEmail: clientInformationForm.ContactEmail,
@@ -968,13 +969,15 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       BusinessCity: clientInformationForm.BusinessCity,
       BusinessState: clientInformationForm.BusinessState,
       BusinessCountry: clientInformationForm.BusinessCountry
-    }
+    }*/
 
-    await CreateContactoInEmpresaVentafiel(params).then(async () => {
+    await fn_CreateAppForm(empresaId);
+
+    /*await CreateContactoInEmpresaVentafiel(params).then(async () => {
 
       await fn_CreateAppForm(empresaId);
-    })
-  }*/
+    })*/
+  }
 
 
   const fn_CreateAppForm = async (empresaId: number) => {
