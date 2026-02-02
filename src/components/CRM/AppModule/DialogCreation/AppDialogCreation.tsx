@@ -61,7 +61,11 @@ import {
   CrearSolicitudMercadeo,
   CrearSolicitudInnovacionApp,
   ReasignarSolicitudInnovacion,
-  GetEmpresaByRnc
+  GetEmpresaByRnc,
+  CreateClient,
+  GetCustomerByRnc,
+  ContratoExiste,
+  CrearSolicitudContabilidad
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -125,9 +129,10 @@ type props = {
   dataForClient?: ProspectosTableTypes | undefined
   RowDataToEdit?: ClientesInfo
   disableProspectSelector: boolean
+  isClient?: boolean
 }
 
-export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient, RowDataToEdit }: props) {
+export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient, RowDataToEdit, isClient = false }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useAtom(initialFormDataAtom);
@@ -553,112 +558,118 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       try {
         if (whatIsThisFor === 0) {
 
-          await fn_CreateEmpresaInVentafiel({} as ClientParams)
-
-
-          /*const params = {
-            ClientType: clientInformationForm.ClientType,
-            BusinessName: clientInformationForm.BusinessName,
-            BusinessRNC: clientInformationForm.BusinessRNC,
-            BusinessAdress: clientInformationForm.BusinessAdress,
-            BusinessCountry: clientInformationForm.BusinessCountry,
-            BusinessCity: clientInformationForm.BusinessCity,
-            BusinessState: clientInformationForm.BusinessState,
-            BusinessPhone: clientInformationForm.BusinessPhone,
-            BusinessEmail: clientInformationForm.BusinessEmail,
-            ContactName: clientInformationForm.ContactName,
-            ContactPhone: clientInformationForm.ContactPhone,
-            ContactEmail: clientInformationForm.ContactEmail
-          }
-
-          //TODO: revisar si es necesario x
-          /*await CreateClient(params).then(async (client) => {
-            let oldClientCode = ''
-
-            if (String(client.Message).includes('cliente ya existe en la base de datos')) {
-              await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
-                client.No = res.ClientCode
-                client.Primary_Contact_No = res.PrimaryContactNumber
-              })
+          if (isClient) {
+            const params = {
+              ClientType: clientInformationForm.ClientType,
+              BusinessName: clientInformationForm.BusinessName,
+              BusinessRNC: clientInformationForm.BusinessRNC,
+              BusinessAdress: clientInformationForm.BusinessAdress,
+              BusinessCountry: clientInformationForm.BusinessCountry,
+              BusinessCity: clientInformationForm.BusinessCity,
+              BusinessState: clientInformationForm.BusinessState,
+              BusinessPhone: clientInformationForm.BusinessPhone,
+              BusinessEmail: clientInformationForm.BusinessEmail,
+              ContactName: clientInformationForm.ContactName,
+              ContactPhone: clientInformationForm.ContactPhone,
+              ContactEmail: clientInformationForm.ContactEmail
             }
 
-            const clientParams: ClientParams = {
-              clientCode: client.No,
-              contactCode: client.Primary_Contact_No,
-            }
+            //TODO: revisar si es necesario x
+            await CreateClient(params).then(async (client) => {
+              let oldClientCode = ''
 
-            /*const NewNoticficationParams = {
-                Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
-                RelatedEntityID: `Código Cliente: ${client.No}`,
-                DepartmentFor: "Contabilidad",
-                Motivo: "Creacion Cliente"
-            }
-
-            await CreateMagynetNotification(NewNoticficationParams)*/
-
-          /*await fn_CreateEmpresaInVentafiel(clientParams)
-
-          ContratoExiste(client.No).then(async (exists) => {
-            if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
-              oldClientCode = client.No
-
-              await CrearSolicitudContabilidad({
-                clientCode: client.No,
-              })
-            }
-          })
-
-          await CrearSolicitudMercadeo({
-            creadoPor: valor.empresaName,
-            vendedor: clientInformationForm.ContactName,
-            prospecto: clientInformationForm.BusinessName,
-            appName: clientInformationForm.AppName
-          })
-
-        /*}).catch(async (client) => {
-          let oldClientCode = ''
-
-          if (String(client.Message).includes('cliente ya existe en la base de datos')) {
-            await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
-              client.No = res.ClientCode
-              client.Primary_Contact_No = res.PrimaryContactNumber
-            })
-          }
-
-          const clientParams: ClientParams = {
-            clientCode: client.No,
-            contactCode: client.Primary_Contact_No
-          }*/
-
-          /*const NewNoticficationParams = {
-              Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
-              RelatedEntityID: `Código Cliente: ${client.No}`,
-              DepartmentFor: "Contabilidad",
-              Motivo: "Creacion Cliente"
-          }
-
-          await CreateMagynetNotification(NewNoticficationParams)*/
-
-          /*try {
-            await fn_CreateEmpresaInVentafiel(clientParams)
-
-            ContratoExiste(client.No).then(async (exists) => {
-              if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
-                oldClientCode = client.No
-
-                await CrearSolicitudContabilidad({
-                  clientCode: client.No,
+              if (String(client.Message).includes('cliente ya existe en la base de datos')) {
+                await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+                  client.No = res.ClientCode
+                  client.Primary_Contact_No = res.PrimaryContactNumber
                 })
               }
+
+              const clientParams: ClientParams = {
+                clientCode: client.No,
+                contactCode: client.Primary_Contact_No,
+              }
+
+              /*const NewNoticficationParams = {
+                  Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
+                  RelatedEntityID: `Código Cliente: ${client.No}`,
+                  DepartmentFor: "Contabilidad",
+                  Motivo: "Creacion Cliente"
+              }
+            
+              await CreateMagynetNotification(NewNoticficationParams)*/
+
+              await fn_CreateEmpresaInVentafiel(clientParams)
+
+              ContratoExiste(client.No).then(async (exists) => {
+                if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
+                  oldClientCode = client.No
+
+                  await CrearSolicitudContabilidad({
+                    clientCode: client.No,
+                  })
+                }
+              })
+
+              await CrearSolicitudMercadeo({
+                creadoPor: valor.empresaName,
+                vendedor: clientInformationForm.ContactName,
+                prospecto: clientInformationForm.BusinessName,
+                appName: clientInformationForm.AppName
+              })
+
+            }).catch(async (client) => {
+              let oldClientCode = ''
+
+              if (String(client.Message).includes('cliente ya existe en la base de datos')) {
+                await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+                  client.No = res.ClientCode
+                  client.Primary_Contact_No = res.PrimaryContactNumber
+                })
+              }
+
+              const clientParams: ClientParams = {
+                clientCode: client.No,
+                contactCode: client.Primary_Contact_No
+              }
+
+              /*const NewNoticficationParams = {
+                  Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
+                  RelatedEntityID: `Código Cliente: ${client.No}`,
+                  DepartmentFor: "Contabilidad",
+                  Motivo: "Creacion Cliente"
+              }
+            
+              await CreateMagynetNotification(NewNoticficationParams)*/
+
+              try {
+                await fn_CreateEmpresaInVentafiel(clientParams)
+
+                ContratoExiste(client.No).then(async (exists) => {
+                  if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
+                    oldClientCode = client.No
+
+                    await CrearSolicitudContabilidad({
+                      clientCode: client.No,
+                    })
+                  }
+                })
+              } catch (error) {
+
+              }
             })
-  */
-          await CrearSolicitudMercadeo({
-            creadoPor: valor.empresaName,
-            vendedor: clientInformationForm.ContactName,
-            prospecto: clientInformationForm.BusinessName,
-            appName: clientInformationForm.AppName
-          })
+          }
+
+        } else {
+          await fn_CreateEmpresaInVentafiel({} as ClientParams)
         }
+
+        await CrearSolicitudMercadeo({
+          creadoPor: valor.empresaName,
+          vendedor: clientInformationForm.ContactName,
+          prospecto: clientInformationForm.BusinessName,
+          appName: clientInformationForm.AppName
+        })
 
         if (whatIsThisFor === 2) {
           await UpdateAppInfo(formData).then(() => {
@@ -974,7 +985,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     await fn_CreateAppForm(empresaId);
 
     /*await CreateContactoInEmpresaVentafiel(params).then(async () => {
-
+   
       await fn_CreateAppForm(empresaId);
     })*/
   }
