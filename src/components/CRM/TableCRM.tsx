@@ -315,6 +315,7 @@ const TableCRM = () => {
     setContactCode(rowdata.contactCode)
     setDataForClient(rowdata)
     setwhatIsThisFor(0)
+    setIsClient(false)  // Asegurarse de que isClient sea false para crear App
     setOpenAppCreationDialog(true);
   }
 
@@ -322,13 +323,14 @@ const TableCRM = () => {
     setContactCode(rowdata.contactCode)
     setDataForClient(rowdata)
     setwhatIsThisFor(0)
-    setIsClient(true)
+    setIsClient(true)  // isClient es true para crear Cliente
     setOpenAppCreationDialog(true);
   }
 
   const handleCloseAppCreationDialog = () => {
     setContactCode("")
     setOpenAppCreationDialog(false);
+    setIsClient(false);  // Resetear isClient al cerrar
     setUpdate(prev => !prev)
     setUpdateCards(prev => !prev)
   }
@@ -1303,7 +1305,7 @@ const TableCRM = () => {
             onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
           />
         </Card>
-        <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} dataForClient={dataForClient} IsClient={isClient} />
+        <NewAppDialog OpenDialog={openAppCreationDialog} CloseDialog={handleCloseAppCreationDialog} whatIsThisFor={whatIsThisFor} dataForForm={dataEdit} disableProspectSelector={true} dataForClient={dataForClient} isClient={isClient} />
         <DialogCrearMarketplace
           open={openMarketplaceDialog}
           onClose={() => setOpenMarketplaceDialog(false)}

@@ -157,7 +157,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   //const [AppStatus, setAppStatus] = useState<number>(0)
   //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
   //const [seller, setSeller] = useState(defaultSellerId)
-  const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'App');
+  const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : (isClient ? 'Cliente' : 'App'));
 
   // del dialogo de creacion de clientes
 
@@ -181,11 +181,12 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
   useEffect(() => {
     resetValidationErrors()
-    setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'App');
+    setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : (isClient ? 'Cliente' : 'App'));
     GetAppCategoriesAsync();
     GetProductsAsync();
     GetReservationTypesAsync();
-  }, [open])
+    console.log('isClient value:', isClient)
+  }, [open, isClient])
 
   useEffect(() => {
     if (dataForForm.appStatus != null) {
@@ -197,6 +198,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   useEffect(() => {
     OpenDialog && resetFormData();
     getProspectos();
+
+    // Resetear el valor del tab según isClient cuando se abre el diálogo
+    if (OpenDialog) {
+      setValue(isClient ? 'Cliente' : 'App');
+    }
 
     // setProspectContactCode(contactCode)
     whatIsThisFor === 0 ? setFormData((prev) => ({ ...prev, creatorId: valor.sellerId, appRNC: dataForClient?.vatRegistrationNumber, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode })) :
@@ -322,7 +328,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     setOpen(OpenDialog);
-  }, [OpenDialog, whatIsThisFor, RowDataToEdit])
+  }, [OpenDialog, whatIsThisFor, RowDataToEdit, isClient])
 
   useEffect(() => {
     const productsIds = Products.filter(prod => ProductsSelected.includes(prod.nombre)).map(prod => prod.servicioid.toString())
@@ -952,19 +958,30 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       }
     }
 
-    await CreateEmpresaInVentafiel(paramsEmpresa).then(async (empresa) => {
-      await fn_CreateAppForm(empresa.empresacreada.empresaid);
-
-      //await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
-    }).catch(async () => {
+    if (isClient) {
 
       const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
 
       if (empresaid != 0 && empresaid !== undefined) {
         await fn_CreatePrimaryContact(empresaid)
       }
+    } else {
+      await CreateEmpresaInVentafiel(paramsEmpresa).then(async (empresa) => {
+        await fn_CreateAppForm(empresa.empresacreada.empresaid);
 
-    })
+        //await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
+      }).catch(async () => {
+
+        const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
+
+        if (empresaid != 0 && empresaid !== undefined) {
+          await fn_CreatePrimaryContact(empresaid)
+        }
+
+      })
+    }
+
+
 
   }
 
@@ -1023,7 +1040,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const ValidateForm = () => {
-    const validationResult = validateForm({ ...clientInformationForm, appCreation: true });
+    const validationResult = validateForm({ ...clientInformationForm, appCreation: !isClient });
 
     setValidationErrors(validationResult.errors);
 
@@ -1036,7 +1053,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const ValidateFormApp = () => {
-    const validationResult = validateFormApp({ ...clientInformationForm, appCreation: true });
+    const validationResult = validateFormApp({ ...clientInformationForm, appCreation: !isClient });
 
     setValidationErrors(validationResult.errors);
 
@@ -1150,11 +1167,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 <Box sx={{ borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'center' }} className='mb-5'>
                   {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) &&
                     <TabList onChange={handleChange} aria-label="lab API tabs example" >
-                      {(whatIsThisFor !== 0 && whatIsThisFor !== 5 && whatIsThisFor !== 6) && <Tab label="Creacion App" value="AppCreation" />}
-                      {/*(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Cliente" value="Cliente" />*/}
-                      {/*(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Contacto" value="Contact" />*/}
-                      {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de la App" value="App" />}
-                      {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de Productos" value="Product" />}
+                      {((whatIsThisFor !== 0 && whatIsThisFor !== 5 && whatIsThisFor !== 6) && isClient) && <Tab label="Creacion App" value="AppCreation" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5) && isClient) && <Tab label="Información del Cliente" value="Cliente" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5) && isClient) && <Tab label="Información del Contacto" value="Contact" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && !isClient) && <Tab label="Información de la App" value="App" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && !isClient) && <Tab label="Información de Productos" value="Product" />}
                     </TabList>
                   }
                 </Box>
