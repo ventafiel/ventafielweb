@@ -23,6 +23,7 @@ export type MisReferidosType = {
 export type AutorizacionesType = {
   Id: number
   pacienteId?: number  // ID del paciente en el sistema
+  IdProfile?: number  // ID del perfil/usuario asociado al paciente
   nombres: string
   telefono?: string
   correo?: string

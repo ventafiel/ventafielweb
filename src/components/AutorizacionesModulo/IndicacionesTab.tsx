@@ -23,6 +23,7 @@ import OptionMenu from '@/@core/components/option-menu';
 import Buttonexport from '../utils/Buttonexport';
 import DialogoSubirArchivo from './DialogoSubirArchivo';
 import { createArchivoMedico, updateArchivoMedico, deleteArchivoMedico } from '@/libs/Autorizaciones/AutorizacionesApi';
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain';
 
 interface IndicacionesType {
   id: number;
@@ -31,6 +32,7 @@ interface IndicacionesType {
   urlArchivo?: string;
   archivoMedicoId?: number;
   pacienteId?: number;
+  medicoId?: number;
 }
 
 
@@ -53,6 +55,7 @@ export type IndicacionesColumnType = IndicacionesType;
 interface IndicacionesTabProps {
   indicacionesData: IndicacionesType[];
   pacienteId?: number;
+  IdProfile?: number;
   mesFilter: string;
   setMesFilter: (v: string) => void;
   anoFilter: string;
@@ -71,6 +74,7 @@ const columnHelper = createColumnHelper<IndicacionesColumnType>();
 const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
   indicacionesData,
   pacienteId,
+  IdProfile,
   mesFilter,
   setMesFilter,
   anoFilter,
@@ -296,7 +300,7 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
           }}
           editData={editData}
           pacienteId={pacienteId}
-          onGuardar={async (titulo, archivo) => {
+          onGuardar={async (titulo, archivo, medicoId) => {
             if (!pacienteId) return
 
             setLoading(true)
@@ -325,10 +329,11 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
               }
 
               const archivoData = {
-                pacienteId,
-                titulo,
-                urlArchivo,
-                tipo: 2 // Tipo 2 para Indicaciones
+                pacienteId: pacienteId || 0,
+                titulo: titulo || '',
+                urlArchivo: urlArchivo || '',
+                tipo: 2, // Tipo 2 para Indicaciones
+                medicoId: medicoId || 0
               }
 
               let result
@@ -342,6 +347,33 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
               }
 
               if (result) {
+                // Enviar notificación al usuario
+
+                if (IdProfile) {
+                  try {
+                    const values = localStorage.getItem('Values');
+                    const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+
+                    await NotificationSendUser({
+                      empresaId: empresaId || 0,
+                      usuarioId: IdProfile,
+                      title: 'Nueva Indicación Médica',
+                      body: editData
+                        ? `Se ha actualizado la indicación: "${titulo}"`
+                        : `Se ha subido una nueva indicación médica: "${titulo}"`,
+                      imageUrl: ''
+                    });
+
+                  } catch (error) {
+                    console.error('Error al enviar notificación:', error);
+
+                    // No mostrar error al usuario, solo loguear
+                  }
+                } else {
+                  console.warn('No se envió notificación porque IdProfile es:', IdProfile);
+                }
+
                 onRefresh()
                 setOpenSubirArchivo(false)
                 setEditData(null)
