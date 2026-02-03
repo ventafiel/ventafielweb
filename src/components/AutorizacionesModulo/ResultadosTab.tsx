@@ -344,7 +344,6 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
                     const values = localStorage.getItem('Values');
                     const empresaId = values ? JSON.parse(values).empresaId : 0;
 
-                    console.log('Enviando notificación con:', { empresaId, usuarioId: IdProfile });
 
                     await NotificationSendUser({
                       empresaId: empresaId || 0,
@@ -356,7 +355,6 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
                       imageUrl: ''
                     });
 
-                    console.log('Notificación enviada exitosamente');
                   } catch (error) {
                     console.error('Error al enviar notificación:', error);
 

@@ -61,14 +61,6 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
     return (data as any).IdProfile || (data as any).idProfile || (data as any).idPerfil || (data as any).IdPerfil;
   };
 
-  // Debug: verificar qué campos tiene el data
-  useEffect(() => {
-    if (open && data) {
-      console.log('AprovationDialog - Datos del paciente recibidos:', data);
-      console.log('AprovationDialog - IdProfile obtenido:', getIdProfile());
-      console.log('AprovationDialog - Todos los campos disponibles:', Object.keys(data));
-    }
-  }, [open, data]);
 
   useEffect(() => {
     if (open && pacienteId) {
@@ -258,15 +250,12 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
       // Enviar notificación al usuario
       const idProfile = getIdProfile();
 
-      console.log('IdProfile para rechazar individual:', idProfile);
-
       if (idProfile) {
 
         try {
           const values = localStorage.getItem('Values');
           const empresaId = values ? JSON.parse(values).empresaId : 0;
 
-          console.log('Enviando notificación con:', { empresaId, usuarioId: idProfile });
 
           await NotificationSendUser({
             empresaId: empresaId || 0,
@@ -276,7 +265,6 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
             imageUrl: ''
           });
 
-          console.log('Notificación enviada exitosamente');
         } catch (error) {
           console.error('Error al enviar notificación:', error);
         }
