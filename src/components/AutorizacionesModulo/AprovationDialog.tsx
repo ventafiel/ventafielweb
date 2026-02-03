@@ -23,6 +23,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import CircularProgress from '@mui/material/CircularProgress'
 import OptionMenu from '@/@core/components/option-menu'
 import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas, updateMontoSeguroSolicitud, aprobarSolicitudMedica, rechazarSolicitudMedica } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 
 // Tipos para los datos
 export type ResumenSolicitudType = {
@@ -52,6 +53,22 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
   const [savingCell, setSavingCell] = useState<number | null>(null)
   const [approvingSolicitud, setApprovingSolicitud] = useState<number | null>(null)
   const [rejectingSolicitud, setRejectingSolicitud] = useState<number | null>(null)
+
+  // Función auxiliar para obtener IdProfile con diferentes variantes del nombre
+  const getIdProfile = () => {
+    if (!data) return undefined;
+
+    return (data as any).IdProfile || (data as any).idProfile || (data as any).idPerfil || (data as any).IdPerfil;
+  };
+
+  // Debug: verificar qué campos tiene el data
+  useEffect(() => {
+    if (open && data) {
+      console.log('AprovationDialog - Datos del paciente recibidos:', data);
+      console.log('AprovationDialog - IdProfile obtenido:', getIdProfile());
+      console.log('AprovationDialog - Todos los campos disponibles:', Object.keys(data));
+    }
+  }, [open, data]);
 
   useEffect(() => {
     if (open && pacienteId) {
@@ -114,6 +131,24 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
       const result = await RechazarTodasSolicitudesMedicas(pacienteId)
 
       if (result) {
+        // Enviar notificación al usuario
+        if (data?.IdProfile) {
+          try {
+            const values = localStorage.getItem('Values');
+            const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+            await NotificationSendUser({
+              empresaId: empresaId || 0,
+              usuarioId: data.IdProfile,
+              title: 'Solicitudes Rechazadas',
+              body: 'Todas las solicitudes médicas pendientes han sido rechazadas',
+              imageUrl: ''
+            });
+          } catch (error) {
+            console.error('Error al enviar notificación:', error);
+          }
+        }
+
         alert('Solicitudes rechazadas exitosamente')
         await loadResumenSolicitudes()
         onClose()
@@ -215,6 +250,40 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
 
     try {
       await rechazarSolicitudMedica(solicitudId)
+
+      // Obtener el nombre de la solicitud rechazada
+      const solicitudRechazada = serviceData.find(s => s.solicitudMedica === solicitudId);
+      const nombreSolicitud = solicitudRechazada?.nombreSolicitud || 'solicitud';
+
+      // Enviar notificación al usuario
+      const idProfile = getIdProfile();
+
+      console.log('IdProfile para rechazar individual:', idProfile);
+
+      if (idProfile) {
+
+        try {
+          const values = localStorage.getItem('Values');
+          const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+          console.log('Enviando notificación con:', { empresaId, usuarioId: idProfile });
+
+          await NotificationSendUser({
+            empresaId: empresaId || 0,
+            usuarioId: idProfile,
+            title: 'Solicitud Rechazada',
+            body: `La solicitud "${nombreSolicitud}" ha sido rechazada`,
+            imageUrl: ''
+          });
+
+          console.log('Notificación enviada exitosamente');
+        } catch (error) {
+          console.error('Error al enviar notificación:', error);
+        }
+      } else {
+        console.warn('No se envió notificación porque IdProfile es:', idProfile);
+      }
+
       alert('Solicitud rechazada exitosamente')
       await loadResumenSolicitudes()
     } catch (error) {

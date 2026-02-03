@@ -1,4 +1,4 @@
-import { EmpresaApI } from '../ApiConfi'
+import { EmpresaApI, AuthApI } from '../ApiConfi'
 
 
 export const GetPacientesAutorizaciones = async (empresaId) => {
@@ -19,6 +19,7 @@ export const GetPacientesAutorizaciones = async (empresaId) => {
     } catch (error) {
         throw new Error(error)
     }
+
 }
 
 export const GetSolicitudesMedicasByPacienteId = async (pacienteId) => {
@@ -144,10 +145,11 @@ export const RechazarTodasSolicitudesMedicas = async (pacienteId) => {
 export const createArchivoMedico = async (archivoData) => {
   try {
     const requestData = {
-      pacienteId: archivoData.pacienteId,
-      titulo: archivoData.titulo,
+      pacienteId: archivoData.pacienteId || 0,
+      titulo: archivoData.titulo || '',
       urlArchivo: archivoData.urlArchivo || '',
-      tipo: archivoData.tipo || 1
+      tipo: archivoData.tipo || 1,
+      medicoId: archivoData.medicoId || 0
     }
 
     const response = await fetch(`${EmpresaApI}/Empresas/ArchivosMedicos`, {
@@ -171,10 +173,11 @@ export const createArchivoMedico = async (archivoData) => {
 export const updateArchivoMedico = async (id, archivoData) => {
   try {
     const requestData = {
-      pacienteId: archivoData.pacienteId,
-      titulo: archivoData.titulo,
+      pacienteId: archivoData.pacienteId || 0,
+      titulo: archivoData.titulo || '',
       urlArchivo: archivoData.urlArchivo || '',
-      tipo: archivoData.tipo || 1
+      tipo: archivoData.tipo || 1,
+      medicoId: archivoData.medicoId || 0
     }
 
     const response = await fetch(`${EmpresaApI}/Empresas/ArchivosMedicos/${id}`, {
@@ -862,5 +865,25 @@ export const completarSolicitudMedica = async (solicitudId) => {
     return true;
   } catch (error) {
     throw new Error(error.message || 'Error al completar la solicitud médica');
+  }
+};
+
+
+export const GetDocumentosPerfilMedico = async (idPerfil) => {
+  try {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/UploadDocumentoPerfilMedico?idPerfil=${idPerfil}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al obtener documentos del perfil médico');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw new Error(error.message || 'Error al obtener documentos del perfil médico');
   }
 };

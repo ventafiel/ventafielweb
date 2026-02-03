@@ -56,21 +56,28 @@ export const NotificationFirebaseApps = async params => {
 
 
 export const NotificationSendUser = async params => {
-  
-  console.log('params', params);
-
   try {
-    const response = await fetch(`${notificacionesApi}/send-user`, {
+    const response = await fetch(`${notificacionesApi}/notifications/send-user`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(params)
+      body: JSON.stringify({
+        empresaId: params.empresaId || 0,
+        usuarioId: params.usuarioId || 0,
+        title: params.title || '',
+        body: params.body || '',
+        imageUrl: params.imageUrl || ''
+      })
     });
+
+    if (!response.ok) {
+      throw new Error('Error al enviar la notificación');
+    }
 
     return response.json();
   } catch (error) {
-    console.log('params',error);
+    console.error('Error al enviar notificación:', error);
     throw new Error(error);
   }
 };
