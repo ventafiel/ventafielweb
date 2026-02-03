@@ -365,7 +365,6 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
                       imageUrl: ''
                     });
 
-                    console.log('Notificación enviada exitosamente');
                   } catch (error) {
                     console.error('Error al enviar notificación:', error);
 
