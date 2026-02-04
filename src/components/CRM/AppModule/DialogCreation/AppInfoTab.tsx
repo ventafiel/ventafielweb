@@ -49,42 +49,42 @@ const AppInfoTab: React.FC<AppInfoTabProps> = ({
             />
           </Grid>}
 
-        {clientInformationForm.appCreation &&
-          <>
-            <Grid item xs={3}>
-              <CustomTextField
-                error={!!validationErros.BusinessEmail}
-                fullWidth
-                label={'Correo'}
-                defaultValue={clientInformationForm.BusinessEmail}
-                helperText={validationErros.BusinessEmail || ''}
-                id='validation-error-helper-text'
-                value={clientInformationForm.BusinessEmail}
-                onChange={(e) => setclientInformationForm(prevForm => ({
-                  ...prevForm,
-                  BusinessEmail: e.target.value
-                }))}
-              />
-            </Grid>
+
+        <>
+          <Grid item xs={3}>
+            <CustomTextField
+              error={!!validationErros.BusinessEmail}
+              fullWidth
+              label={'Correo'}
+              defaultValue={clientInformationForm.BusinessEmail}
+              helperText={validationErros.BusinessEmail || ''}
+              id='validation-error-helper-text'
+              value={clientInformationForm.BusinessEmail}
+              onChange={(e) => setclientInformationForm(prevForm => ({
+                ...prevForm,
+                BusinessEmail: e.target.value
+              }))}
+            />
+          </Grid>
 
 
-            <Grid item xs={3}>
-              <CustomTextField
-                error={!!validationErros.BusinessRNC}
-                fullWidth
-                label={'RNC de la Empresa'}
-                defaultValue={clientInformationForm.BusinessRNC}
-                helperText={validationErros.BusinessRNC || ''}
-                id='validation-error-helper-text'
-                value={clientInformationForm.BusinessRNC}
-                onChange={(e) => setclientInformationForm(prevForm => ({
-                  ...prevForm,
-                  BusinessRNC: e.target.value
-                }))}
-              />
-            </Grid>
-          </>
-        }
+          <Grid item xs={3}>
+            <CustomTextField
+              error={!!validationErros.BusinessRNC}
+              fullWidth
+              label={'RNC de la Empresa'}
+              defaultValue={clientInformationForm.BusinessRNC}
+              helperText={validationErros.BusinessRNC || ''}
+              id='validation-error-helper-text'
+              value={clientInformationForm.BusinessRNC}
+              onChange={(e) => setclientInformationForm(prevForm => ({
+                ...prevForm,
+                BusinessRNC: e.target.value
+              }))}
+            />
+          </Grid>
+        </>
+
 
 
         <Grid item xs={3}>

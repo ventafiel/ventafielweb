@@ -65,7 +65,8 @@ import {
   CreateClient,
   GetCustomerByRnc,
   ContratoExiste,
-  CrearSolicitudContabilidad
+  CrearSolicitudContabilidad,
+  CreateContactoInEmpresaVentafiel
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -185,7 +186,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     GetAppCategoriesAsync();
     GetProductsAsync();
     GetReservationTypesAsync();
-    console.log('isClient value:', isClient)
   }, [open, isClient])
 
   useEffect(() => {
@@ -282,7 +282,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
         ReservationType: RowDataToEdit?.reservationId?.toString() || '',
-        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || ''
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || '',
+        appCreation: !isClient
       })
       setProductsSelected(RowDataToEdit?.productsNames || [])
     }
@@ -322,7 +323,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
         ReservationType: RowDataToEdit?.reservationId?.toString() || '',
-        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || ''
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || '',
+        appCreation: !isClient
       })
       setProductsSelected(RowDataToEdit?.productsNames || [])
     }
@@ -538,7 +540,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       isItValid = ValidateForm();
 
     } else if (whatIsThisFor === 6) {
-      isItValid = ValidateFormApp();
+      if (!isClient) {
+        isItValid = ValidateFormApp();
+      }
+
     }
     else {
       isItValid = isFormValid();
@@ -627,12 +632,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             }).catch(async (client) => {
               let oldClientCode = ''
 
-              if (String(client.Message).includes('cliente ya existe en la base de datos')) {
-                await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
-                  client.No = res.ClientCode
-                  client.Primary_Contact_No = res.PrimaryContactNumber
-                })
-              }
+
+              await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+                client.No = res.ClientCode
+                client.Primary_Contact_No = res.PrimaryContactNumber
+              })
 
               const clientParams: ClientParams = {
                 clientCode: client.No,
@@ -664,10 +668,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
               }
             })
-          }
+          } else {
+            await fn_CreateEmpresaInVentafiel({} as ClientParams)
 
-        } else {
-          await fn_CreateEmpresaInVentafiel({} as ClientParams)
+          }
         }
 
         await CrearSolicitudMercadeo({
@@ -974,9 +978,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
         const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
 
-        if (empresaid != 0 && empresaid !== undefined) {
-          await fn_CreatePrimaryContact(empresaid)
-        }
+
+        await fn_CreatePrimaryContact(empresaid)
+
 
       })
     }
@@ -988,7 +992,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
   const fn_CreatePrimaryContact = async (empresaId: number) => {
 
-    /*const params = {
+    const params = {
       EmpresaId: empresaId,
       ContactName: clientInformationForm.ContactName,
       ContactEmail: clientInformationForm.ContactEmail,
@@ -997,14 +1001,15 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       BusinessCity: clientInformationForm.BusinessCity,
       BusinessState: clientInformationForm.BusinessState,
       BusinessCountry: clientInformationForm.BusinessCountry
-    }*/
+    }
 
-    await fn_CreateAppForm(empresaId);
-
-    /*await CreateContactoInEmpresaVentafiel(params).then(async () => {
-   
-      await fn_CreateAppForm(empresaId);
-    })*/
+    if (isClient) {
+      await CreateContactoInEmpresaVentafiel(params)
+    } else {
+      await CreateContactoInEmpresaVentafiel(params).then(async () => {
+        await fn_CreateAppForm(empresaId);
+      })
+    }
   }
 
 
@@ -1040,7 +1045,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const ValidateForm = () => {
-    const validationResult = validateForm({ ...clientInformationForm, appCreation: !isClient });
+    const validationResult = validateForm(clientInformationForm);
 
     setValidationErrors(validationResult.errors);
 
@@ -1053,9 +1058,12 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const ValidateFormApp = () => {
-    const validationResult = validateFormApp({ ...clientInformationForm, appCreation: !isClient });
+    const validationResult = validateFormApp(clientInformationForm);
 
-    setValidationErrors(validationResult.errors);
+    if (!isClient) {
+      setValidationErrors(validationResult.errors);
+    }
+
 
     if (!validationResult.isValid && validationResult.firstErrorTab) {
       setValue(validationResult.firstErrorTab);

@@ -1,4 +1,5 @@
 import { CrmApi, MagyNetApi, EmpresaApI } from '../ApiConfi'
+import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 
 export const GetClientesList = async params => {
   try {
@@ -505,12 +506,15 @@ export const CreateMagynetNotification = async params => {
 
 export const CrearSolicitudMercadeo = async params => {
   try {
+    const token = await getToken()
+
     const response = await fetch(
       `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=10&CompanySelected=TB`,
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
           Descripcion: `<h3><strong>Generales de la aplicación</strong></h3><p><br></p><p><strong>Nombre de la aplicación:</strong> ${params.appName}</p><p><strong>Nombre de prospecto:</strong> ${params.prospecto}</p><p><strong>Vendedor:</strong> ${params.vendedor}</p><p><strong>Creador de la aplicación:</strong> ${params.creadoPor}</p><p><br></p>`,
@@ -600,10 +604,15 @@ export const ReasignarSolicitudInnovacion = async (params) => {
 
 export const ContratoExiste = async clientCode => {
   try {
+    const token = await getToken()
+
     const response = await fetch(
       `https://apicloud.magycorp.com:48028/api/serviceRequests/ContractExists?clientcode=${clientCode}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       }
     )
 
@@ -620,7 +629,7 @@ export const ContratoExiste = async clientCode => {
 export const CrearSolicitudContabilidad = async params => {
   try {
     const response = await fetch(
-      `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=41&CompanySelected=TB`,
+      `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=170&CompanySelected=TB`,
       {
         method: 'POST',
         headers: {
@@ -631,10 +640,10 @@ export const CrearSolicitudContabilidad = async params => {
           Tipo: 369,
           Responsable: 0,
           Status: 0,
-          Supervisor: 37,
+          Supervisor: 65,
           Valoracion: 0,
           Company: 'TB',
-          UserCreator: 166,
+          UserCreator: 115,
           Attachment: null,
           DescriptionShort: `Creación de contrato - ${params.clientCode}`,
           PaymentDate: null,
