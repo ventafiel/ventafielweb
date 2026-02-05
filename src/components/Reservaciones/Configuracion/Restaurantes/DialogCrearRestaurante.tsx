@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 
 import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import {
   Divider,
   Drawer,
@@ -500,17 +501,17 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               label={'Capacidad de personas'}
               variant='outlined'
               fullWidth
-              type='number'
-              value={formData.CantidadPersonas}
-              onChange={e => setFormData({ ...formData, CantidadPersonas: Number(e.target.value) })}
+              type='text'
+              value={formatNumberInput(formData.CantidadPersonas)}
+              onChange={e => setFormData({ ...formData, CantidadPersonas: parseNumberInput(e.target.value) })}
             />
             <CustomTextField
               label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
               variant='outlined'
-              type='number'
+              type='text'
               fullWidth
-              value={formData.Price}
-              onChange={e => setFormData({ ...formData, Price: Number(e.target.value) })}
+              value={formatNumberInput(formData.Price)}
+              onChange={e => setFormData({ ...formData, Price: parseNumberInput(e.target.value) })}
             />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Select
@@ -531,9 +532,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
                 fullWidth
                 label={'Tiempo Promedio'}
                 variant='outlined'
-                type='number'
-                value={tiempoPromedio}
-                onChange={(e) => setTiempoPromedio(Number(e.target.value))}
+                type='text'
+                value={formatNumberInput(tiempoPromedio)}
+                onChange={(e) => setTiempoPromedio(parseNumberInput(e.target.value))}
               />
             </Box>
             <Button

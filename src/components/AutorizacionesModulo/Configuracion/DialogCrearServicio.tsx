@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import { createServicio, updateServicio, getCategoriasServicios } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 type DialogCrearServicioProps = {
@@ -241,10 +242,10 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
                 <CustomTextField
                   fullWidth
                   label='Precio'
-                  type='number'
+                  type='text'
                   placeholder='$500'
-                  value={formData.precio}
-                  onChange={handleChange('precio')}
+                  value={formatNumberInput(formData.precio)}
+                  onChange={(e) => setFormData({ ...formData, precio: parseNumberInput(e.target.value) })}
                   required
                 />
               </Grid>

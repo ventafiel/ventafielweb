@@ -11,6 +11,7 @@ import Divider from '@mui/material/Divider'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 type Props = {
   open: boolean
@@ -129,11 +130,11 @@ const AddUserDrawer = ({ open, handleClose }: Props) => {
           </CustomTextField>
           <CustomTextField
             label='Contact'
-            type='number'
+            type='text'
             fullWidth
             placeholder='(397) 294-5153'
-            value={formData.contact}
-            onChange={e => setFormData({ ...formData, contact: e.target.value })}
+            value={formatNumberInput(formData.contact)}
+            onChange={e => setFormData({ ...formData, contact: String(parseNumberInput(e.target.value)) })}
           />
           <CustomTextField
             select

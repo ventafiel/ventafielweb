@@ -12,6 +12,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
 import type { RecargaTarjeta } from '@/types/apps/LineaDeCredito/Cliente/Tarjeta'
@@ -166,12 +167,15 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId, empresaid }: Pro
                                         TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.montoArecargar)}
                                     fullWidth
                                     required
-                                    type='number'
-                                    inputProps={{ min: 1 }}
-                                    value={data.monto}
+                                    type='text'
+                                    value={data.monto === 0 || data.monto === null || data.monto === undefined ? '' : formatNumberInput(data.monto)}
                                     onChange={(e) => {
-                                        if (Number(e.target.value) < 1) e.target.value = '1'
-                                        handleInputChange('monto', Number(e.target.value))
+                                        const raw = e.target.value.trim()
+                                        if (raw === '') {
+                                            handleInputChange('monto', 0)
+                                            return
+                                        }
+                                        handleInputChange('monto', parseNumberInput(e.target.value))
                                     }}
                                 />
                             </Grid>

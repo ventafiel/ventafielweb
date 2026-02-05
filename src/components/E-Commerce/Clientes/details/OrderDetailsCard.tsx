@@ -32,6 +32,7 @@ import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import CustomTextField from '@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
@@ -218,12 +219,14 @@ const OrderDetailsCard = () => {
           <div className='col-span-6 md:col-span-2'>
             <Typography variant='caption' className='block mb-2'>CANTIDAD</Typography>
             <CustomTextField
-              type='number'
+              type='text'
               fullWidth
               placeholder='Cantidad'
-              inputProps={{ min: 1 }}
-              value={qty}
-              onChange={(e) => setQty(Number(e.target.value))}
+              value={qty === 0 ? '' : formatNumberInput(qty)}
+              onChange={(e) => {
+                const raw = e.target.value.trim()
+                setQty(raw === '' ? 0 : parseNumberInput(e.target.value))
+              }}
             />
           </div>
           <div className='col-span-6 md:col-span-2 flex items-end '>

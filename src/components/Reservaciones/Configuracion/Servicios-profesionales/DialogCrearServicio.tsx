@@ -15,6 +15,7 @@ import { Alert, MenuItem, Box, Typography, Grid } from '@mui/material'
 // Component Imports
 import DialogCloseButton from '@/components/Reservaciones/Configuracion/DialogCloseButton'
 import CustomTextField from '@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 // Style Imports
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -283,16 +284,14 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                       variant='outlined'
                       fullWidth
                       placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.tiempoPlaceholder}
-                      value={formData?.Duracion}
+                      value={formatNumberInput(formData?.Duracion)}
                       onChange={(e) => {
-                        const value = Number(e.target.value);
-
+                        const value = parseNumberInput(e.target.value);
                         if (value >= 0) {
                           setFormData({ ...formData, Duracion: value });
                         }
                       }}
-                      type="number"
-                      inputProps={{ min: 0 }}
+                      type="text"
                     />
                   </Grid>
                   <Grid item xs={12} sm={3}>
@@ -318,10 +317,9 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                       variant='outlined'
                       fullWidth
                       placeholder='$500'
-                      value={formData.Precio}
-                      onChange={e => setFormData({ ...formData, Precio: Number(e.target.value) })}
-                      type="number"
-                      inputProps={{ min: 0 }}
+                      value={formatNumberInput(formData.Precio)}
+                      onChange={e => setFormData({ ...formData, Precio: parseNumberInput(e.target.value) })}
+                      type="text"
                     />
                   </Grid>
                   <Grid item xs={12}>

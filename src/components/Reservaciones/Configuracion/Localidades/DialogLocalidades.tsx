@@ -6,6 +6,7 @@
 import Button from '@mui/material/Button'
 
 import CustomTextField from '@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 // Style Imports
 import { Box, Divider, Drawer, IconButton, Typography } from '@mui/material'
@@ -205,11 +206,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
           <CustomTextField
             label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
             variant='outlined'
-            type='number'
+            type='text'
             fullWidth
             placeholder='$0'
-            value={formData.Price}
-            onChange={e => setFormData({ ...formData, Price: Number(e.target.value) })}
+            value={formatNumberInput(formData.Price)}
+            onChange={e => setFormData({ ...formData, Price: parseNumberInput(e.target.value) })}
           />
 
           <Box className="flex flex-col items-center gap-4">
