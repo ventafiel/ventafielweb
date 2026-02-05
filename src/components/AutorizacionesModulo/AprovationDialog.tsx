@@ -20,6 +20,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import CheckIcon from '@mui/icons-material/Check'
 import XIcon from '@mui/icons-material/X'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import CircularProgress from '@mui/material/CircularProgress'
 import OptionMenu from '@/@core/components/option-menu'
 import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas, updateMontoSeguroSolicitud, aprobarSolicitudMedica, rechazarSolicitudMedica } from '@/libs/Autorizaciones/AutorizacionesApi'
@@ -167,7 +168,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
   // Función para iniciar edición
   const handleStartEdit = (solicitudId: number, currentValue: number) => {
     setEditingCell(solicitudId)
-    setEditingValue(currentValue?.toString() || '0')
+    setEditingValue(formatNumberInput(currentValue) || '0')
   }
 
   // Función para cancelar edición
@@ -178,7 +179,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
 
   // Función para guardar cambios
   const handleSaveEdit = async (solicitudId: number) => {
-    const numericValue = parseFloat(editingValue)
+    const numericValue = parseNumberInput(editingValue)
 
     if (isNaN(numericValue) || numericValue < 0) {
       alert('Por favor ingrese un monto válido')
@@ -481,15 +482,11 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                         ) : editingCell === service.solicitudMedica ? (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <CustomTextField
-                              type="number"
+                              type="text"
                               value={editingValue}
                               onChange={(e) => setEditingValue(e.target.value)}
                               size="small"
                               sx={{ width: 120 }}
-                              inputProps={{
-                                min: 0,
-                                step: 0.01
-                              }}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                   handleSaveEdit(service.solicitudMedica)

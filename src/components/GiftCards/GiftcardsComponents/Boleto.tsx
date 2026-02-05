@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid'
 import CustomTextField from '@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import BoletoTable, { type BoletoData } from '../GiftcardsTable/BoletoTable'
 import IconButton from '@mui/material/IconButton'
@@ -201,11 +202,10 @@ const BoletoComponent = () => {
               <CustomTextField
                 fullWidth
                 label='Número de Tarjeta'
-                value={params.numeroTarjeta}
-                onChange={e => handleInputChange('numeroTarjeta', e.target.value)}
+                value={formatNumberInput(Number(params.numeroTarjeta) || 0)}
+                onChange={e => handleInputChange('numeroTarjeta', String(parseNumberInput(e.target.value)))}
                 size="small"
-                type="number"
-                inputProps={{ min: 0 }}
+                type="text"
               />
             </Grid>
 
