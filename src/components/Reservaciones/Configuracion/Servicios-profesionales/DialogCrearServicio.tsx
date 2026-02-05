@@ -287,6 +287,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                       value={formatNumberInput(formData?.Duracion)}
                       onChange={(e) => {
                         const value = parseNumberInput(e.target.value);
+
                         if (value >= 0) {
                           setFormData({ ...formData, Duracion: value });
                         }

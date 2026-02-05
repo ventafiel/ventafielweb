@@ -16,7 +16,6 @@ import {
 } from '@mui/material'
 import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import { createServicio, updateServicio, getCategoriasServicios } from '@/libs/Autorizaciones/AutorizacionesApi'
 
 type DialogCrearServicioProps = {
@@ -93,7 +92,7 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
   const loadCategorias = async () => {
     try {
       const response = await getCategoriasServicios()
-      
+
       setCategorias(response || [])
     } catch (error) {
       // Error al cargar categorías
@@ -141,7 +140,7 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
         const file = acceptedFiles[0]
 
         setImageFile(file)
-        
+
         // Crear preview
         const reader = new FileReader()
 
@@ -244,8 +243,12 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
                   label='Precio'
                   type='text'
                   placeholder='$500'
-                  value={formatNumberInput(formData.precio)}
-                  onChange={(e) => setFormData({ ...formData, precio: parseNumberInput(e.target.value) })}
+                  value={formData.precio === '' ? '' : String(formData.precio)}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/[^0-9.]/g, '');
+
+                    setFormData({ ...formData, precio: val });
+                  }}
                   required
                 />
               </Grid>

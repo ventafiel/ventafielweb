@@ -171,10 +171,13 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId, empresaid }: Pro
                                     value={data.monto === 0 || data.monto === null || data.monto === undefined ? '' : formatNumberInput(data.monto)}
                                     onChange={(e) => {
                                         const raw = e.target.value.trim()
+
                                         if (raw === '') {
                                             handleInputChange('monto', 0)
+
                                             return
                                         }
+
                                         handleInputChange('monto', parseNumberInput(e.target.value))
                                     }}
                                 />

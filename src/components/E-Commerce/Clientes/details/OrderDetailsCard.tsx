@@ -225,6 +225,7 @@ const OrderDetailsCard = () => {
               value={qty === 0 ? '' : formatNumberInput(qty)}
               onChange={(e) => {
                 const raw = e.target.value.trim()
+
                 setQty(raw === '' ? 0 : parseNumberInput(e.target.value))
               }}
             />

@@ -11,11 +11,14 @@ const DECIMAL_SEP = ','
 export function formatNumberInput(value: number | string | undefined | null, maxDecimals: number = 4): string {
   if (value === undefined || value === null || value === '') return ''
   const num = typeof value === 'string' ? parseNumberInput(value) : Number(value)
+
   if (Number.isNaN(num)) return ''
   const parts = num.toFixed(maxDecimals).split('.')
   const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS_SEP)
   const decPart = parts[1]?.replace(/0+$/, '') || ''
-  return decPart ? `${intPart}${DECIMAL_SEP}${decPart}` : intPart
+
+  
+return decPart ? `${intPart}${DECIMAL_SEP}${decPart}` : intPart
 }
 
 /**
@@ -24,9 +27,13 @@ export function formatNumberInput(value: number | string | undefined | null, max
 export function parseNumberInput(value: string | undefined | null): number {
   if (value === undefined || value === null) return 0
   const trimmed = String(value).trim()
+
   if (trimmed === '') return 0
+
   // Quitar separador de miles (punto) y reemplazar coma decimal por punto
   const normalized = trimmed.replace(/\./g, '').replace(DECIMAL_SEP, '.')
   const num = parseFloat(normalized)
-  return Number.isNaN(num) ? 0 : num
+
+  
+return Number.isNaN(num) ? 0 : num
 }
