@@ -28,7 +28,7 @@ import MenuItem from '@mui/material/MenuItem';
 import type { AppCRMTypes, AppStatusHistoryTypes, AppCRMValidationTypes, ProspectsSelector, Product, AppCategory, ReservationType, ClientParams } from '@/types/apps/CRM/AppCRMTypes';
 import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
 import { /*GetAppInfoByProspect,*/ PostNewApp, UpdateAppInfo, DisableAppInfo, NextStatusApp, GetAppStatusHistoryList } from '@/libs/CRMApi/AppsRequests';
-import { Icon, Typography, TextField } from '@mui/material';
+import { Icon, Typography, TextField, CircularProgress } from '@mui/material';
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 import { initialFormData, ValidationErrorsAtom, ClientInformationForm, initialFormvalidationData } from '@/types/apps/CRM/AppCRMTypes';
 
@@ -60,7 +60,13 @@ import {
   /*CrearSolicitudMercadeo,*/
   CrearSolicitudMercadeo,
   CrearSolicitudInnovacionApp,
-  ReasignarSolicitudInnovacion
+  ReasignarSolicitudInnovacion,
+  GetEmpresaByRnc,
+  CreateClient,
+  GetCustomerByRnc,
+  ContratoExiste,
+  CrearSolicitudContabilidad,
+  CreateContactoInEmpresaVentafiel
 } from '@/libs/CRMApi/ClientesRequestApi'
 
 // import FormControl from '@mui/material/FormControl';
@@ -124,9 +130,10 @@ type props = {
   dataForClient?: ProspectosTableTypes | undefined
   RowDataToEdit?: ClientesInfo
   disableProspectSelector: boolean
+  isClient?: boolean
 }
 
-export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient, RowDataToEdit }: props) {
+export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient, RowDataToEdit, isClient = false }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useAtom(initialFormDataAtom);
@@ -138,6 +145,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const params = useParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [userId, setUserId] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('');
 
   // const [, setmoduleFrom] = useAtom<string>(moduleFromAtom)
   const [prospectSelect, setProspectSelect] = useState<ProspectsSelector[]>([])
@@ -149,7 +158,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   //const [AppStatus, setAppStatus] = useState<number>(0)
   //const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
   //const [seller, setSeller] = useState(defaultSellerId)
-  const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'App');
+  const [value, setValue] = React.useState((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : (isClient ? 'Cliente' : 'App'));
 
   // del dialogo de creacion de clientes
 
@@ -173,12 +182,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
   useEffect(() => {
     resetValidationErrors()
-    setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : 'App');
+    setValue((whatIsThisFor !== 0 && whatIsThisFor !== 5) ? (whatIsThisFor !== 6 ? 'AppCreation' : 'App') : (isClient ? 'Cliente' : 'App'));
     GetAppCategoriesAsync();
     GetProductsAsync();
     GetReservationTypesAsync();
-  }, [open])
-
+  }, [open, isClient])
 
   useEffect(() => {
     if (dataForForm.appStatus != null) {
@@ -187,10 +195,14 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
   }, [dataForForm.appStatus])
 
-
   useEffect(() => {
     OpenDialog && resetFormData();
     getProspectos();
+
+    // Resetear el valor del tab según isClient cuando se abre el diálogo
+    if (OpenDialog) {
+      setValue(isClient ? 'Cliente' : 'App');
+    }
 
     // setProspectContactCode(contactCode)
     whatIsThisFor === 0 ? setFormData((prev) => ({ ...prev, creatorId: valor.sellerId, appRNC: dataForClient?.vatRegistrationNumber, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode })) :
@@ -229,9 +241,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           TipoEmpresaMarketplace: '',
         })
       }
-
-
-
     }
 
     if (whatIsThisFor === 1) {
@@ -239,7 +248,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     if (whatIsThisFor === 5) {
-
       GetPais().then(response => {
         setPais(response)
       })
@@ -247,10 +255,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       const productIds: string[] = []
 
       RowDataToEdit?.productsIds?.forEach(productId => {
-
         productIds.push(productId.toString())
       })
-
 
       setclientInformationForm({
         ClientType: 1,
@@ -276,14 +282,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
         ReservationType: RowDataToEdit?.reservationId?.toString() || '',
-        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || ''
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || '',
+        appCreation: !isClient
       })
-
       setProductsSelected(RowDataToEdit?.productsNames || [])
     }
 
     if (whatIsThisFor === 6) {
-
       GetPais().then(response => {
         setPais(response)
       })
@@ -291,10 +296,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       const productIds: string[] = []
 
       RowDataToEdit?.productsIds?.forEach(productId => {
-
         productIds.push(productId.toString())
       })
-
 
       setclientInformationForm({
         ClientType: 1,
@@ -320,29 +323,26 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         AppPrivacyPolices: RowDataToEdit?.appForm?.politicaPrivacidad || '',
         ProductType: productIds || [],
         ReservationType: RowDataToEdit?.reservationId?.toString() || '',
-        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || ''
+        TipoEmpresaMarketplace: RowDataToEdit?.TipoEmpresaMarketplace || '',
+        appCreation: !isClient
       })
       setProductsSelected(RowDataToEdit?.productsNames || [])
     }
 
     setOpen(OpenDialog);
-  }, [OpenDialog, whatIsThisFor, RowDataToEdit])
-
+  }, [OpenDialog, whatIsThisFor, RowDataToEdit, isClient])
 
   useEffect(() => {
     const productsIds = Products.filter(prod => ProductsSelected.includes(prod.nombre)).map(prod => prod.servicioid.toString())
 
     setProductsSelectedId(productsIds)
-
     setclientInformationForm(prevForm => ({
       ...prevForm,
       ProductType: productsIds
     }))
   }, [ProductsSelected])
 
-
   const getProspectos = async () => {
-
     const param = {
       companyCode: "TB",
       pageNumber: 1,
@@ -356,7 +356,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       resp.sort((a, b) => {
         if (!!a.companyName && !!b.companyName) {
           return a.companyName.localeCompare(b.companyName)
-
         }
         else {
           return 0;
@@ -382,13 +381,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
   }, [dataForClient?.countryId])
 
-
   useEffect(() => {
     setclientInformationForm(prevForm => ({
       ...prevForm,
       AppName: formData.appName
     }))
-
   }, [formData.appName])
 
   /*
@@ -401,23 +398,17 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   const GetAppCategoriesAsync = async () => {
     const products = await GetAppCategories()
 
-
     setCategory(products)
   }
-
 
   const GetProductsAsync = async () => {
     const products = await GetAllProducts()
 
-
     setProducts(products)
-
-
   }
 
   useEffect(() => {
     if (whatIsThisFor !== 5 && whatIsThisFor !== 6) {
-
       const nuevos = Products
         .filter(prod =>
           (prod.tipoServicio === 'Ventafiel_Administration' || prod.tipoServicio === 'Ventafiel_Module') &&
@@ -429,7 +420,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
   }, [Products]);
 
-
   const GetReservationTypesAsync = async () => {
     const products = await GetReservationTypes()
 
@@ -438,7 +428,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
   const GetAppsStatusHistory = (appId: number | undefined) => {
     GetAppStatusHistoryList({ AppId: appId }).then((appHistoric: Array<AppStatusHistoryTypes>) => {
-
       setDataAppStatusHistory(appHistoric)
     })
   }
@@ -463,7 +452,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   };
 
   const validate_appName = () => {
-
     if (!formData.appName) {
       setFormValidation({ ...formValidation, appName: false, appNameText: "El nombre de la App es requerido" })
     }
@@ -473,7 +461,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
   }
 
   const validate_appRNC = () => {
-
     if (!formData.appRNC) {
       setFormValidation({ ...formValidation, appRNC: false, appNameText: "El RNC de la App es requerido" })
     }
@@ -481,8 +468,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       setFormValidation({ ...formValidation, appRNC: true, appNameText: "" })
     }
   }
-
-
 
   const isFormValid: () => boolean = () => {
     let isItValid: boolean = true;
@@ -521,14 +506,14 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       errors.appName = false;
       errors.appNameText = "El nombre de la App es requerido";
       isItValid = false;
-      firstErrorTab = firstErrorTab || "AppCreation"; // Cambiar a la pestaña "AppCreation"
+      firstErrorTab = firstErrorTab || "AppCreation";
     }
 
     if ((whatIsThisFor === 0 || whatIsThisFor === 2) && !formData.appRNC) {
       errors.appRNC = false;
       errors.appRNCText = "El RNC de la App es requerido";
       isItValid = false;
-      firstErrorTab = firstErrorTab || "AppCreation"; // Cambiar a la pestaña "AppCreation"
+      firstErrorTab = firstErrorTab || "AppCreation";
     }
 
     setFormValidation({
@@ -555,69 +540,139 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       isItValid = ValidateForm();
 
     } else if (whatIsThisFor === 6) {
-      isItValid = ValidateFormApp();
+      if (!isClient) {
+        isItValid = ValidateFormApp();
+      }
+
     }
     else {
       isItValid = isFormValid();
     }
 
     if (isItValid) {
+      setIsLoading(true);
+
       if (whatIsThisFor === 0) {
+        setLoadingMessage('Esto tomará unos segundos. Estamos creando la aplicación...');
+      } else if (whatIsThisFor === 2) {
+        setLoadingMessage('Actualizando aplicación...');
+      } else if (whatIsThisFor === 3) {
+        setLoadingMessage('Eliminando aplicación...');
+      } else if (whatIsThisFor === 4) {
+        setLoadingMessage('Cambiando estado...');
+      } else if (whatIsThisFor === 5) {
+        setLoadingMessage('Actualizando cliente...');
+      } else if (whatIsThisFor === 6) {
+        setLoadingMessage('Actualizando aplicación...');
+      }
 
-        await fn_CreateEmpresaInVentafiel({} as ClientParams)
+      try {
+        if (whatIsThisFor === 0) {
+
+          if (isClient) {
+            const params = {
+              ClientType: clientInformationForm.ClientType,
+              BusinessName: clientInformationForm.BusinessName,
+              BusinessRNC: clientInformationForm.BusinessRNC,
+              BusinessAdress: clientInformationForm.BusinessAdress,
+              BusinessCountry: clientInformationForm.BusinessCountry,
+              BusinessCity: clientInformationForm.BusinessCity,
+              BusinessState: clientInformationForm.BusinessState,
+              BusinessPhone: clientInformationForm.BusinessPhone,
+              BusinessEmail: clientInformationForm.BusinessEmail,
+              ContactName: clientInformationForm.ContactName,
+              ContactPhone: clientInformationForm.ContactPhone,
+              ContactEmail: clientInformationForm.ContactEmail
+            }
+
+            //TODO: revisar si es necesario x
+            await CreateClient(params).then(async (client) => {
+              let oldClientCode = ''
+
+              if (String(client.Message).includes('cliente ya existe en la base de datos')) {
+                await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+                  client.No = res.ClientCode
+                  client.Primary_Contact_No = res.PrimaryContactNumber
+                })
+              }
+
+              const clientParams: ClientParams = {
+                clientCode: client.No,
+                contactCode: client.Primary_Contact_No,
+              }
+
+              /*const NewNoticficationParams = {
+                  Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
+                  RelatedEntityID: `Código Cliente: ${client.No}`,
+                  DepartmentFor: "Contabilidad",
+                  Motivo: "Creacion Cliente"
+              }
+            
+              await CreateMagynetNotification(NewNoticficationParams)*/
+
+              await fn_CreateEmpresaInVentafiel(clientParams)
+
+              ContratoExiste(client.No).then(async (exists) => {
+                if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
+                  oldClientCode = client.No
+
+                  await CrearSolicitudContabilidad({
+                    clientCode: client.No,
+                  })
+                }
+              })
+
+              await CrearSolicitudMercadeo({
+                creadoPor: valor.empresaName,
+                vendedor: clientInformationForm.ContactName,
+                prospecto: clientInformationForm.BusinessName,
+                appName: clientInformationForm.AppName
+              })
+
+            }).catch(async (client) => {
+              let oldClientCode = ''
 
 
-        /*const params = {
-          ClientType: clientInformationForm.ClientType,
-          BusinessName: clientInformationForm.BusinessName,
-          BusinessRNC: clientInformationForm.BusinessRNC,
-          BusinessAdress: clientInformationForm.BusinessAdress,
-          BusinessCountry: clientInformationForm.BusinessCountry,
-          BusinessCity: clientInformationForm.BusinessCity,
-          BusinessState: clientInformationForm.BusinessState,
-          BusinessPhone: clientInformationForm.BusinessPhone,
-          BusinessEmail: clientInformationForm.BusinessEmail,
-          ContactName: clientInformationForm.ContactName,
-          ContactPhone: clientInformationForm.ContactPhone,
-          ContactEmail: clientInformationForm.ContactEmail
+              await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
+                client.No = res.ClientCode
+                client.Primary_Contact_No = res.PrimaryContactNumber
+              })
+
+              const clientParams: ClientParams = {
+                clientCode: client.No,
+                contactCode: client.Primary_Contact_No
+              }
+
+              /*const NewNoticficationParams = {
+                  Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
+                  RelatedEntityID: `Código Cliente: ${client.No}`,
+                  DepartmentFor: "Contabilidad",
+                  Motivo: "Creacion Cliente"
+              }
+            
+              await CreateMagynetNotification(NewNoticficationParams)*/
+
+              try {
+                await fn_CreateEmpresaInVentafiel(clientParams)
+
+                ContratoExiste(client.No).then(async (exists) => {
+                  if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
+                    oldClientCode = client.No
+
+                    await CrearSolicitudContabilidad({
+                      clientCode: client.No,
+                    })
+                  }
+                })
+              } catch (error) {
+
+              }
+            })
+          } else {
+            await fn_CreateEmpresaInVentafiel({} as ClientParams)
+
+          }
         }
-
-        //TODO: revisar si es necesario x
-        /*await CreateClient(params).then(async (client) => {
-          let oldClientCode = ''
-
-          if (String(client.Message).includes('cliente ya existe en la base de datos')) {
-            await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
-              client.No = res.ClientCode
-              client.Primary_Contact_No = res.PrimaryContactNumber
-            })
-          }
-
-          const clientParams: ClientParams = {
-            clientCode: client.No,
-            contactCode: client.Primary_Contact_No,
-          }
-
-          /*const NewNoticficationParams = {
-              Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
-              RelatedEntityID: `Código Cliente: ${client.No}`,
-              DepartmentFor: "Contabilidad",
-              Motivo: "Creacion Cliente"
-          }
-
-          await CreateMagynetNotification(NewNoticficationParams)*/
-
-        /*await fn_CreateEmpresaInVentafiel(clientParams)
-
-        ContratoExiste(client.No).then(async (exists) => {
-          if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
-            oldClientCode = client.No
-
-            await CrearSolicitudContabilidad({
-              clientCode: client.No,
-            })
-          }
-        })
 
         await CrearSolicitudMercadeo({
           creadoPor: valor.empresaName,
@@ -626,312 +681,254 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           appName: clientInformationForm.AppName
         })
 
-      /*}).catch(async (client) => {
-        let oldClientCode = ''
-
-        if (String(client.Message).includes('cliente ya existe en la base de datos')) {
-          await GetCustomerByRnc(clientInformationForm.BusinessRNC).then((res) => {
-            client.No = res.ClientCode
-            client.Primary_Contact_No = res.PrimaryContactNumber
+        if (whatIsThisFor === 2) {
+          await UpdateAppInfo(formData).then(() => {
+            Swal.fire({
+              icon: 'success',
+              title: TraduccionPages(params).Messages.Creado.Titulo,
+              text: TraduccionPages(params).Messages.Creado.Mensaje
+            })
+            handleClose();
+          }).catch(() => {
+            Swal.fire({
+              icon: 'error',
+              title: TraduccionPages(params).Messages.Creado.Error.Titulo,
+              text: TraduccionPages(params).Messages.Creado.Error.Mensaje
+            })
           })
         }
 
-        const clientParams: ClientParams = {
-          clientCode: client.No,
-          contactCode: client.Primary_Contact_No
-        }*/
-
-        /*const NewNoticficationParams = {
-            Description: `Cliente de ventafiel creado, Favor crear Contrato, Código: ${client.No}`,
-            RelatedEntityID: `Código Cliente: ${client.No}`,
-            DepartmentFor: "Contabilidad",
-            Motivo: "Creacion Cliente"
+        if (whatIsThisFor === 3) {
+          await DisableAppInfo(formData).then(() => {
+            Swal.fire({
+              icon: 'success',
+              title: TraduccionPages(params).Messages.Eliminado.Titulo,
+              text: TraduccionPages(params).Messages.Eliminado.Mensaje
+            })
+            handleClose();
+          }).catch(() => {
+            Swal.fire({
+              icon: 'error',
+              title: TraduccionPages(params).Messages.Eliminado.Error.Titulo,
+              text: TraduccionPages(params).Messages.Eliminado.Error.Mensaje
+            })
+          })
         }
 
-        await CreateMagynetNotification(NewNoticficationParams)*/
-
-        /*try {
-          await fn_CreateEmpresaInVentafiel(clientParams)
-
-          ContratoExiste(client.No).then(async (exists) => {
-            if (!(exists as string).includes('CONTR') && oldClientCode !== client.No) {
-              oldClientCode = client.No
-
-              await CrearSolicitudContabilidad({
-                clientCode: client.No,
+        if (whatIsThisFor === 4) {
+          await NextStatusApp(formData).then(() => {
+            if (formData.appStatus == 1 && initialStatus != 1) {
+              CrearSolicitudInnovacionApp({
+                appName: formData.appName,
+                currentUserId: userId
+              }).then((e) => {
+                ReasignarSolicitudInnovacion({
+                  internalRequestId: Number(e.Id),
+                })
               })
             }
-          })
-*/
-        await CrearSolicitudMercadeo({
-          creadoPor: valor.empresaName,
-          vendedor: clientInformationForm.ContactName,
-          prospecto: clientInformationForm.BusinessName,
-          appName: clientInformationForm.AppName
-        })
-      }
 
-      whatIsThisFor === 2 && UpdateAppInfo(formData).then(() => {
-
-        Swal.fire({
-          icon: 'success',
-          title: TraduccionPages(params).Messages.Creado.Titulo,
-          text: TraduccionPages(params).Messages.Creado.Mensaje
-        })
-
-        handleClose();
-      }).catch(() => {
-        Swal.fire({
-          icon: 'error',
-          title: TraduccionPages(params).Messages.Creado.Error.Titulo,
-          text: TraduccionPages(params).Messages.Creado.Error.Mensaje
-        })
-      })
-
-
-      whatIsThisFor === 3 && DisableAppInfo(formData).then(() => {
-
-        Swal.fire({
-          icon: 'success',
-          title: TraduccionPages(params).Messages.Eliminado.Titulo,
-          text: TraduccionPages(params).Messages.Eliminado.Mensaje
-        })
-
-        handleClose();
-      }).catch(() => {
-        Swal.fire({
-          icon: 'error',
-          title: TraduccionPages(params).Messages.Eliminado.Error.Titulo,
-          text: TraduccionPages(params).Messages.Eliminado.Error.Mensaje
-        })
-      })
-
-
-      whatIsThisFor === 4 && NextStatusApp(formData).then(() => {
-
-        if (formData.appStatus == 1 && initialStatus != 1) {
-          CrearSolicitudInnovacionApp({
-            appName: formData.appName,
-            currentUserId: userId
-          }).then((e) => {
-            ReasignarSolicitudInnovacion({
-              internalRequestId: Number(e.Id),
+            Swal.fire({
+              icon: 'success',
+              title: TraduccionPages(params).Messages.CambioEstado.Titulo,
+              text: TraduccionPages(params).Messages.CambioEstado.Mensaje
             })
+            handleClose();
+          }).catch(() => {
+            Swal.fire({
+              icon: 'error',
+              title: TraduccionPages(params).Messages.CambioEstado.Error.Titulo,
+              text: TraduccionPages(params).Messages.CambioEstado.Error.Mensaje
+            })
+            handleClose();
           })
         }
 
-        Swal.fire({
-          icon: 'success',
-          title: TraduccionPages(params).Messages.CambioEstado.Titulo,
-          text: TraduccionPages(params).Messages.CambioEstado.Mensaje
-        })
+        if (whatIsThisFor === 5) {
+          const paramsClient = {
+            ClientType: clientInformationForm.ClientType,
+            ClientCode: clientInformationForm.ClientCode,
+            BusinessName: clientInformationForm.BusinessName,
+            BusinessRnc: clientInformationForm.BusinessRNC,
+            BusinessAdress: clientInformationForm.BusinessAdress,
+            BusinessCountry: clientInformationForm.BusinessCountry,
+            BusinessCity: clientInformationForm.BusinessCity,
+            BusinessState: clientInformationForm.BusinessState,
+            BusinessPhone: clientInformationForm.BusinessPhone,
+            BusinessEmail: clientInformationForm.BusinessEmail,
+            ContactName: clientInformationForm.ContactName,
+            ContactPhone: clientInformationForm.ContactPhone,
+            ContactEmail: clientInformationForm.ContactEmail
+          }
+
+          const paramsForEmpresa = {
+            Empresa: {
+              ...paramsClient,
+              EmpresaId: RowDataToEdit?.empresaId,
+              ReservationType: clientInformationForm.ReservationType
+            },
+            ProductsSelected: ProductsSelectedId
+          }
+
+          const paramsForAppForm = {
+            AppName: clientInformationForm.AppName,
+            AppContactEmail: clientInformationForm.ContactEmail,
+            AppSite: clientInformationForm.AppWebLink,
+            AppCategory: clientInformationForm.AppCategory,
+            AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
+            AppShortDescription: clientInformationForm.AppShortDescription,
+            AppDescription: clientInformationForm.AppDescription,
+            AppLinkStore: "",
+            EmpresaId: RowDataToEdit?.empresaId,
+            AppInstagram: clientInformationForm.AppInstagram
+          }
+
+          const PrincipalContactParams = {
+            EmpresaId: !RowDataToEdit?.empresaId ? 0 : RowDataToEdit?.empresaId,
+            ContactId: !RowDataToEdit?.principalContact?.id ? 0 : RowDataToEdit?.principalContact?.id,
+            ContactName: clientInformationForm.ContactName,
+            ContactEmail: clientInformationForm.ContactEmail,
+            ContactPhone: clientInformationForm.ContactPhone,
+            ContactAdress: clientInformationForm.BusinessAdress,
+            BusinessCity: clientInformationForm.BusinessCity,
+            BusinessState: clientInformationForm.BusinessState,
+            BusinessCountry: clientInformationForm.BusinessCountry
+          }
+
+          let success = true
+          let successCount = 0
+          let message = ""
+
+          await UpdateClient(paramsClient).then(() => {
+            //success = true
+            successCount++
+            message += "Cliente actualizado correctamente"
+          }).catch(() => {
+            success = false
+            message += "\nError al actualizar el cliente"
+          })
+          await UpdateEmpresa(paramsForEmpresa).then(() => {
+            //success = true
+            successCount++
+            message += "\nEmpresa actualizada correctamente"
+          }).catch(() => {
+            success = false
+            message += "\nError al actualizar la empresa"
+          })
+          await UpdateContactoInEmpresaVentafiel(PrincipalContactParams).then(() => {
+            //success = true
+            successCount++
+            message += "\nContacto actualizado correctamente"
+          }).catch(() => {
+            success = false
+            message += "\nError al actualizar el contacto"
+          })
+          await UpdateAppForm(paramsForAppForm).then(() => {
+            //success = true
+            successCount++
+            message += "\nApp actualizada correctamente"
+          }).catch(() => {
+            success = false
+            message += "\nError al actualizar la app"
+          })
+
+          if (success && successCount === 4) {
+            Swal.fire({
+              icon: 'success',
+              title: "Actualización exitosa",
+              text: message
+            })
+          }
+          else {
+            Swal.fire({
+              icon: 'error',
+              title: "Error en alguna de las actualizaciones",
+              text: message
+            })
+          }
+        }
+
+        if (whatIsThisFor === 6) {
+          const paramsClient = {
+            ClientType: clientInformationForm.ClientType,
+            ClientCode: clientInformationForm.ClientCode,
+            BusinessName: clientInformationForm.BusinessName,
+            BusinessRnc: clientInformationForm.BusinessRNC,
+            BusinessAdress: clientInformationForm.BusinessAdress,
+            BusinessCountry: clientInformationForm.BusinessCountry,
+            BusinessCity: clientInformationForm.BusinessCity,
+            BusinessState: clientInformationForm.BusinessState,
+            BusinessPhone: clientInformationForm.BusinessPhone,
+            BusinessEmail: clientInformationForm.BusinessEmail,
+            ContactName: clientInformationForm.ContactName,
+            ContactPhone: clientInformationForm.ContactPhone,
+            ContactEmail: clientInformationForm.ContactEmail
+          }
+
+          const paramsForEmpresa = {
+            Empresa: {
+              ...paramsClient,
+              EmpresaId: RowDataToEdit?.empresaId,
+              ReservationType: clientInformationForm.ReservationType
+            },
+            ProductsSelected: ProductsSelectedId
+          }
+
+          const paramsForAppForm = {
+            AppName: clientInformationForm.AppName,
+            AppContactEmail: clientInformationForm.ContactEmail,
+            AppSite: clientInformationForm.AppWebLink,
+            AppCategory: clientInformationForm.AppCategory,
+            AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
+            AppShortDescription: clientInformationForm.AppShortDescription,
+            AppDescription: clientInformationForm.AppDescription,
+            AppLinkStore: "",
+            EmpresaId: RowDataToEdit?.empresaId,
+            AppInstagram: clientInformationForm.AppInstagram
+          }
+
+          let success = true
+          let successCount = 0
+          let message = ""
+
+          await UpdateProductos(paramsForEmpresa).then(() => {
+            //success = true
+            successCount++
+            message += "\nProductos actualizados correctamente"
+          }).catch(() => {
+            success = false
+            message += "\nError al actualizar los productos"
+          })
+          await UpdateAppForm({ ...paramsForAppForm, AppName: RowDataToEdit?.appForm?.nombre }).then(() => {
+            //success = true
+            successCount++
+            message += "\nApp actualizada correctamente"
+          }).catch(() => {
+            success = false
+            message += "\nError al actualizar la app"
+          })
+
+          if (success && successCount === 2) {
+            Swal.fire({
+              icon: 'success',
+              title: "Actualización exitosa",
+              text: message
+            })
+          }
+          else {
+            Swal.fire({
+              icon: 'error',
+              title: "Error en alguna de las actualizaciones",
+              text: message
+            })
+          }
+        }
 
         handleClose();
-      }).catch(() => {
-        Swal.fire({
-          icon: 'error',
-          title: TraduccionPages(params).Messages.CambioEstado.Error.Titulo,
-          text: TraduccionPages(params).Messages.CambioEstado.Error.Mensaje
-        })
-        handleClose();
-
-      })
-
-      if (whatIsThisFor === 5) {
-
-
-        const params = {
-          ClientType: clientInformationForm.ClientType,
-          ClientCode: clientInformationForm.ClientCode,
-          BusinessName: clientInformationForm.BusinessName,
-          BusinessRnc: clientInformationForm.BusinessRNC,
-          BusinessAdress: clientInformationForm.BusinessAdress,
-          BusinessCountry: clientInformationForm.BusinessCountry,
-          BusinessCity: clientInformationForm.BusinessCity,
-          BusinessState: clientInformationForm.BusinessState,
-          BusinessPhone: clientInformationForm.BusinessPhone,
-          BusinessEmail: clientInformationForm.BusinessEmail,
-          ContactName: clientInformationForm.ContactName,
-          ContactPhone: clientInformationForm.ContactPhone,
-          ContactEmail: clientInformationForm.ContactEmail
-        }
-
-        const paramsForEmpresa = {
-          Empresa: {
-            ...params,
-            EmpresaId: RowDataToEdit?.empresaId,
-            ReservationType: clientInformationForm.ReservationType
-          },
-          ProductsSelected: ProductsSelectedId
-        }
-
-        const paramsForAppForm = {
-          AppName: clientInformationForm.AppName,
-          AppContactEmail: clientInformationForm.ContactEmail,
-          AppSite: clientInformationForm.AppWebLink,
-          AppCategory: clientInformationForm.AppCategory,
-          AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
-          AppShortDescription: clientInformationForm.AppShortDescription,
-          AppDescription: clientInformationForm.AppDescription,
-          AppLinkStore: "",
-          EmpresaId: RowDataToEdit?.empresaId,
-          AppInstagram: clientInformationForm.AppInstagram
-        }
-
-        const PrincipalContactParams = {
-          EmpresaId: !RowDataToEdit?.empresaId ? 0 : RowDataToEdit?.empresaId,
-          ContactId: !RowDataToEdit?.principalContact?.id ? 0 : RowDataToEdit?.principalContact?.id,
-          ContactName: clientInformationForm.ContactName,
-          ContactEmail: clientInformationForm.ContactEmail,
-          ContactPhone: clientInformationForm.ContactPhone,
-          ContactAdress: clientInformationForm.BusinessAdress,
-          BusinessCity: clientInformationForm.BusinessCity,
-          BusinessState: clientInformationForm.BusinessState,
-          BusinessCountry: clientInformationForm.BusinessCountry
-        }
-
-        let success = true
-        let successCount = 0
-        let message = ""
-
-        await UpdateClient(params).then(() => {
-          //success = true
-          successCount++
-          message += "Cliente actualizado correctamente"
-        }).catch(() => {
-          success = false
-          message += "\nError al actualizar el cliente"
-        })
-        await UpdateEmpresa(paramsForEmpresa).then(() => {
-          //success = true
-          successCount++
-          message += "\nEmpresa actualizada correctamente"
-        }).catch(() => {
-          success = false
-          message += "\nError al actualizar la empresa"
-        })
-        await UpdateContactoInEmpresaVentafiel(PrincipalContactParams).then(() => {
-          //success = true
-          successCount++
-          message += "\nContacto actualizado correctamente"
-        }).catch(() => {
-          success = false
-          message += "\nError al actualizar el contacto"
-        })
-        await UpdateAppForm(paramsForAppForm).then(() => {
-          //success = true
-          successCount++
-          message += "\nApp actualizada correctamente"
-        }
-        ).catch(() => {
-          success = false
-          message += "\nError al actualizar la app"
-        }
-        )
-
-        if (success && successCount === 4) {
-          Swal.fire({
-            icon: 'success',
-            title: "Actualización exitosa",
-            text: message
-          })
-        }
-        else {
-          Swal.fire({
-            icon: 'error',
-            title: "Error en alguna de las actualizaciones",
-            text: message
-          })
-        }
-
-
-
+      } finally {
+        setIsLoading(false);
+        setLoadingMessage('');
       }
-
-      if (whatIsThisFor === 6) {
-
-        const params = {
-          ClientType: clientInformationForm.ClientType,
-          ClientCode: clientInformationForm.ClientCode,
-          BusinessName: clientInformationForm.BusinessName,
-          BusinessRnc: clientInformationForm.BusinessRNC,
-          BusinessAdress: clientInformationForm.BusinessAdress,
-          BusinessCountry: clientInformationForm.BusinessCountry,
-          BusinessCity: clientInformationForm.BusinessCity,
-          BusinessState: clientInformationForm.BusinessState,
-          BusinessPhone: clientInformationForm.BusinessPhone,
-          BusinessEmail: clientInformationForm.BusinessEmail,
-          ContactName: clientInformationForm.ContactName,
-          ContactPhone: clientInformationForm.ContactPhone,
-          ContactEmail: clientInformationForm.ContactEmail
-        }
-
-        const paramsForEmpresa = {
-          Empresa: {
-            ...params,
-            EmpresaId: RowDataToEdit?.empresaId,
-            ReservationType: clientInformationForm.ReservationType
-          },
-          ProductsSelected: ProductsSelectedId
-        }
-
-        const paramsForAppForm = {
-          AppName: clientInformationForm.AppName,
-          AppContactEmail: clientInformationForm.ContactEmail,
-          AppSite: clientInformationForm.AppWebLink,
-          AppCategory: clientInformationForm.AppCategory,
-          AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
-          AppShortDescription: clientInformationForm.AppShortDescription,
-          AppDescription: clientInformationForm.AppDescription,
-          AppLinkStore: "",
-          EmpresaId: RowDataToEdit?.empresaId,
-          AppInstagram: clientInformationForm.AppInstagram
-        }
-
-        let success = true
-        let successCount = 0
-        let message = ""
-
-        await UpdateProductos(paramsForEmpresa).then(() => {
-          //success = true
-          successCount++
-          message += "\nProductos actualizados correctamente"
-        }).catch(() => {
-          success = false
-          message += "\nError al actualizar los productos"
-        })
-        await UpdateAppForm({ ...paramsForAppForm, AppName: RowDataToEdit?.appForm?.nombre }).then(() => {
-          //success = true
-          successCount++
-          message += "\nApp actualizada correctamente"
-        }
-        ).catch(() => {
-          success = false
-          message += "\nError al actualizar la app"
-        }
-        )
-
-        if (success && successCount === 2) {
-          Swal.fire({
-            icon: 'success',
-            title: "Actualización exitosa",
-            text: message
-          })
-        }
-        else {
-          Swal.fire({
-            icon: 'error',
-            title: "Error en alguna de las actualizaciones",
-            text: message
-          })
-        }
-
-
-
-      }
-
-
-      handleClose();
     }
   }
 
@@ -947,11 +944,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
 
 
   const fn_CreateEmpresaInVentafiel = async (clientParams: ClientParams) => {
-    const params = {
+    const paramsEmpresa = {
       UriParams: ProductsSelectedId,
-
       bodyParams: {
-
         BusinessName: clientInformationForm.BusinessName,
         BusinessEmail: clientInformationForm.BusinessEmail,
         BusinessPhone: clientInformationForm.BusinessPhone,
@@ -964,29 +959,39 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         TipoEmpresaMarketplace: clientInformationForm.TipoEmpresaMarketplace,
         clientCode: clientParams.clientCode,
         contactCode: clientParams.contactCode
-
       }
     }
 
-    await CreateEmpresaInVentafiel(params).then(async (empresa) => {
-      await fn_CreateAppForm(empresa.empresacreada.empresaid);
+    if (isClient) {
 
-      //await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
-    }).catch(async () => {
+      const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
 
-      // const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
-
-      /*if (empresaid != 0 && empresaid !== undefined) {
+      if (empresaid != 0 && empresaid !== undefined) {
         await fn_CreatePrimaryContact(empresaid)
-      }*/
+      }
+    } else {
+      await CreateEmpresaInVentafiel(paramsEmpresa).then(async (empresa) => {
+        await fn_CreateAppForm(empresa.empresacreada.empresaid);
 
-    })
+        //await fn_CreatePrimaryContact(empresa.empresacreada.empresaid)
+      }).catch(async () => {
+
+        const empresaid = await GetEmpresaByRnc(clientInformationForm.BusinessRNC)
+
+
+        await fn_CreatePrimaryContact(empresaid)
+
+
+      })
+    }
+
+
 
   }
 
 
-  /*const fn_CreatePrimaryContact = async (empresaId: number) => {
-  
+  const fn_CreatePrimaryContact = async (empresaId: number) => {
+
     const params = {
       EmpresaId: empresaId,
       ContactName: clientInformationForm.ContactName,
@@ -998,110 +1003,92 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       BusinessCountry: clientInformationForm.BusinessCountry
     }
 
-    await CreateContactoInEmpresaVentafiel(params).then(async () => {
-
-      await fn_CreateAppForm(empresaId);
-    })
-  }*/
+    if (isClient) {
+      await CreateContactoInEmpresaVentafiel(params)
+    } else {
+      await CreateContactoInEmpresaVentafiel(params).then(async () => {
+        await fn_CreateAppForm(empresaId);
+      })
+    }
+  }
 
 
   const fn_CreateAppForm = async (empresaId: number) => {
-    const params = {
+    const paramsApp = {
       AppName: clientInformationForm.AppName,
       AppContactEmail: clientInformationForm.ContactEmail,
       AppSite: clientInformationForm.AppWebLink,
       AppCategory: clientInformationForm.AppCategory,
       AppPrivacyPolicy: clientInformationForm.AppPrivacyPolices,
-      AppInstagram: clientInformationForm.AppInstagram,
       AppShortDescription: clientInformationForm.AppShortDescription,
       AppDescription: clientInformationForm.AppDescription,
       AppLinkStore: "",
       EmpresaId: empresaId
     }
 
-    await CreateAppForm(params).then(async () => {
-
+    await CreateAppForm(paramsApp).then(async () => {
       await PostNewApp({ ...formData, TipoMarketplace: tipoMarketplace }).then(async () => {
-
         Swal.fire({
           icon: 'success',
-          title: TraduccionPages(params).Messages.Creado.Titulo,
-          text: TraduccionPages(params).Messages.Creado.Mensaje
+          title: 'Aplicación creada',
+          text: 'La aplicación se ha creado correctamente'
         })
-
         handleClose();
       }).catch(() => {
         Swal.fire({
           icon: 'error',
-          title: TraduccionPages(params).Messages.Creado.Error.Titulo,
-          text: TraduccionPages(params).Messages.Creado.Error.Mensaje
+          title: 'Error',
+          text: 'Ha ocurrido un error al crear la aplicación'
         })
-
       })
     });
   }
 
   const ValidateForm = () => {
-    const validationResult = validateForm({ ...clientInformationForm, appCreation: true });
+    const validationResult = validateForm(clientInformationForm);
 
     setValidationErrors(validationResult.errors);
 
     if (!validationResult.isValid && validationResult.firstErrorTab) {
       setValue(validationResult.firstErrorTab);
     }
+
 
     return validationResult.isValid;
   }
 
   const ValidateFormApp = () => {
-    const validationResult = validateFormApp({ ...clientInformationForm, appCreation: true });
+    const validationResult = validateFormApp(clientInformationForm);
 
-    setValidationErrors(validationResult.errors);
+    if (!isClient) {
+      setValidationErrors(validationResult.errors);
+    }
+
 
     if (!validationResult.isValid && validationResult.firstErrorTab) {
       setValue(validationResult.firstErrorTab);
     }
 
+
     return validationResult.isValid;
   }
 
-
   const handleProductsChange = (event: ChangeEvent<HTMLInputElement>) => {
-
-    const {
-      target: { value, checked },
-    } = event;
+    const { target: { value, checked } } = event;
 
     if (typeof value === 'string') {
-
       if (checked) {
-
-        setProductsSelected(
-          [...ProductsSelected, value]
-        );
-
+        setProductsSelected([...ProductsSelected, value]);
       } else {
-        const index = ProductsSelected.findIndex((produc) => produc.toLowerCase() === value.toLowerCase())
-
-        ProductsSelected.splice(index, 1)
-
-        setProductsSelected(
-          ProductsSelected.filter(produc => produc.toLowerCase() != value.toLowerCase())
-        );
+        setProductsSelected(ProductsSelected.filter(produc => produc.toLowerCase() !== value.toLowerCase()));
       }
     }
     else {
-      setProductsSelected(
-        value
-      );
-
+      setProductsSelected(value);
     }
-
   };
 
-
   const handleReservetionChange = (event: ChangeEvent<HTMLInputElement>) => {
-
     setclientInformationForm(prevForm => ({
       ...prevForm,
       ReservationType: event.target.value
@@ -1121,7 +1108,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
       ...prevForm,
       AppInstagram: value,
       SocialNetOrSiteLink: value
-
     }))
   }
 
@@ -1136,12 +1122,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
             </Button> */}
       <BootstrapDialog
         onClose={handleClose}
-
         aria-labelledby="customized-dialog-title"
         open={open}
         fullWidth
         maxWidth={whatIsThisFor === 1 ? 'lg' : (whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) ? 'xl' : 'sm'}
-
         style={{ width: '100%' }}
       >
         <DialogTitle sx={{ m: 0, p: 2, textAlign: 'center' }} id="customized-dialog-title" >
@@ -1156,6 +1140,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         <IconButton
           aria-label="close"
           onClick={handleClose}
+          disabled={isLoading}
           sx={(theme) => ({
             position: 'absolute',
             right: 8,
@@ -1166,85 +1151,99 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           <CloseIcon />
         </IconButton>
         <DialogContent color='red' sx={{ m: 10, p: 10 }}>
-          <Box sx={{ width: '100%', typography: 'body1' }}>
-            <TabContext value={value} >
-              <Box sx={{ borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'center' }} className='mb-5'>
-                {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) &&
-                  <TabList onChange={handleChange} aria-label="lab API tabs example" >
-                    {(whatIsThisFor !== 0 && whatIsThisFor !== 5 && whatIsThisFor !== 6) && <Tab label="Creacion App" value="AppCreation" />}
-                    {/*(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Cliente" value="Cliente" />*/}
-                    {/*(whatIsThisFor === 0 || whatIsThisFor === 5) && <Tab label="Información del Contacto" value="Contact" />*/}
-                    {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de la App" value="App" />}
-                    {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && <Tab label="Información de Productos" value="Product" />}
+          {isLoading ? (
+            <Box sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: '400px',
+              gap: 3
+            }}>
+              <img
+                src="/images/loadingAnimation.gif"
+                alt="Cargando..."
+                style={{ width: '400px', height: '300px' }}
+              />
+              <Typography variant="h4" color="primary">
+                {loadingMessage}
+              </Typography>
+            </Box>
+          ) : (
+            <Box sx={{ width: '100%', typography: 'body1' }}>
+              <TabContext value={value} >
+                <Box sx={{ borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'center' }} className='mb-5'>
+                  {(whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) &&
+                    <TabList onChange={handleChange} aria-label="lab API tabs example" >
+                      {((whatIsThisFor !== 0 && whatIsThisFor !== 5 && whatIsThisFor !== 6) && isClient) && <Tab label="Creacion App" value="AppCreation" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5) && isClient) && <Tab label="Información del Cliente" value="Cliente" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5) && isClient) && <Tab label="Información del Contacto" value="Contact" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && !isClient) && <Tab label="Información de la App" value="App" />}
+                      {((whatIsThisFor === 0 || whatIsThisFor === 5 || whatIsThisFor === 6) && !isClient) && <Tab label="Información de Productos" value="Product" />}
+                    </TabList>
+                  }
+                </Box>
 
-                  </TabList>
-                }
-
-              </Box>
-              {whatIsThisFor !== 6 && <TabPanel value="AppCreation">
-                {
-                  whatIsThisFor === 3 ?
-                    <>
-                      <Grid container spacing={2}>
-                        <Grid item xs={1}>
-
-                          <Icon style={{ color: 'red' }} className='tabler-alert-triangle'></Icon>
-                        </Grid>
-                        <Grid item xs={11}>
-                          <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'red'}> {TraduccionPages(params).AppModule.EliminarApp.Descripcion} </Typography>
-                        </Grid>
+                {whatIsThisFor !== 6 && <TabPanel value="AppCreation">
+                  {whatIsThisFor === 3 ? (
+                    <Grid container spacing={2}>
+                      <Grid item xs={1}>
+                        <Icon style={{ color: 'red' }} className='tabler-alert-triangle'></Icon>
                       </Grid>
-                    </> :
-                    whatIsThisFor === 4 ?
-                      <Grid container spacing={2}>
-                        {/* <Grid item xs={1}>
+                      <Grid item xs={11}>
+                        <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'red'}> {TraduccionPages(params).AppModule.EliminarApp.Descripcion} </Typography>
+                      </Grid>
+                    </Grid>
+                  ) : whatIsThisFor === 4 ? (
+                    <Grid container spacing={2}>
+                      {/* <Grid item xs={1}>
 
                                         <Icon style={{ color: 'orange' }} className='tabler-alert-triangle'></Icon>
                                     </Grid>
                                     <Grid item xs={11} marginBottom={10}>
                                         <Typography variant='subtitle1' fontWeight={600} fontSize={16} color={'orange'}> Desea cambiar el Estado o Responsable de esta App ? </Typography>
                                     </Grid> */}
-                        <Grid item xs={6}>
-                          <CustomTextField select
-                            label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
-                            size='small'
-                            value={stateSelected} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }); setStateSelected(Number(e.target.value)) }} className='is-[250px]'>
-                            <MenuItem value={5} >
-                              {TraduccionPages(params).AppModule.Status_list[1]}
-                            </MenuItem>
-                            <MenuItem value={0} >
-                              {TraduccionPages(params).AppModule.Status_list[2]}
-                            </MenuItem>
-                            <MenuItem value={1} >
-                              {TraduccionPages(params).AppModule.Status_list[3]}
-                            </MenuItem>
-                            <MenuItem value={4} >
-                              {TraduccionPages(params).AppModule.Status_list[10]}
-                            </MenuItem>
-                            <MenuItem value={10} >
-                              {TraduccionPages(params).AppModule.Status_list[11]}
-                            </MenuItem>
-                            <MenuItem value={2} >
-                              {TraduccionPages(params).AppModule.Status_list[4]}
-                            </MenuItem>
-                            <MenuItem value={6} >
-                              {TraduccionPages(params).AppModule.Status_list[6]}
-                            </MenuItem>
-                            <MenuItem value={8} >
-                              {TraduccionPages(params).AppModule.Status_list[8]}
-                            </MenuItem>
-                            <MenuItem value={3} >
-                              {TraduccionPages(params).AppModule.Status_list[5]}
-                            </MenuItem>
+                      <Grid item xs={6}>
+                        <CustomTextField select
+                          label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
+                          size='small'
+                          value={stateSelected} onChange={e => { setFormData({ ...formData, appStatus: Number(e.target.value) }); setStateSelected(Number(e.target.value)) }} className='is-[250px]'>
+                          <MenuItem value={5} >
+                            {TraduccionPages(params).AppModule.Status_list[1]}
+                          </MenuItem>
+                          <MenuItem value={0} >
+                            {TraduccionPages(params).AppModule.Status_list[2]}
+                          </MenuItem>
+                          <MenuItem value={1} >
+                            {TraduccionPages(params).AppModule.Status_list[3]}
+                          </MenuItem>
+                          <MenuItem value={4} >
+                            {TraduccionPages(params).AppModule.Status_list[10]}
+                          </MenuItem>
+                          <MenuItem value={10} >
+                            {TraduccionPages(params).AppModule.Status_list[11]}
+                          </MenuItem>
+                          <MenuItem value={2} >
+                            {TraduccionPages(params).AppModule.Status_list[4]}
+                          </MenuItem>
+                          <MenuItem value={6} >
+                            {TraduccionPages(params).AppModule.Status_list[6]}
+                          </MenuItem>
+                          <MenuItem value={8} >
+                            {TraduccionPages(params).AppModule.Status_list[8]}
+                          </MenuItem>
+                          <MenuItem value={3} >
+                            {TraduccionPages(params).AppModule.Status_list[5]}
+                          </MenuItem>
 
-                            <MenuItem value={7} >
-                              {TraduccionPages(params).AppModule.Status_list[7]}
-                            </MenuItem>
-                            <MenuItem value={9} >
-                              {TraduccionPages(params).AppModule.Status_list[9]}
-                            </MenuItem>
+                          <MenuItem value={7} >
+                            {TraduccionPages(params).AppModule.Status_list[7]}
+                          </MenuItem>
+                          <MenuItem value={9} >
+                            {TraduccionPages(params).AppModule.Status_list[9]}
+                          </MenuItem>
 
-                            {/* {supervisores.map(option => (
+                          {/* {supervisores.map(option => (
                                             <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
                                                 <div className='flex items-center'>
                                                     <div className='mr-2'>
@@ -1254,134 +1253,132 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                 </div>
                                             </MenuItem>
                                         ))} */}
+                        </CustomTextField>
+                      </Grid>
+                      <Grid item xs={6}>
+                        <CustomSelectVendedores selectedSeller={formData.responsibleId?.toString()} label="Responsable" supervisor={4} onSellerSelect={handleSellerSelect} />
+                      </Grid>
+                    </Grid>
+                  ) : (
+                    <Box
+                      component="form"
+                      sx={{ '& .MuiTextField-root': { m: 1, width: '100%' } }}
+                      noValidate
+                      autoComplete="off"
+                      style={{ display: 'flex', justifyContent: 'center' }}
+                    >
+                      <Grid container spacing={2}>
+                        <Grid item xs={3}>
+                          <CustomTextField
+                            error={!formValidation.appName}
+                            id="outlined-error-helper-text"
+                            label={TraduccionPages(params).AppModule.VerDetalles.Inputs.NombreApp}
+                            required
+                            size='small'
+
+                            // disabled={(whatIsThisFor === 0 && !!formData.appName) || whatIsThisFor === 1}
+                            defaultValue={formData.appName || ""}
+                            onInput={validate_appName}
+                            onBlur={validate_appName}
+                            onChange={e => { setFormData({ ...formData, appName: e.target.value }) }}
+
+                            // defaultValue="Hello World"
+                            helperText={formValidation.appNameText}
+                          />
+                        </Grid>
+                        <Grid item xs={3}>
+                          <CustomTextField
+                            error={!formValidation.appRNC}
+                            id="outlined-error-helper-text"
+                            label={'RNC'}
+                            required
+                            size='small'
+
+                            // disabled={whatIsThisFor === 2} // Disable when in modify mode
+                            defaultValue={formData.appRNC || ""}
+                            onInput={validate_appRNC}
+                            onBlur={validate_appRNC}
+                            onChange={e => { setFormData({ ...formData, appRNC: e.target.value }) }}
+                            helperText={formValidation.appNameText}
+                          />
+                        </Grid>
+                        <Grid item xs={3}>
+                          <CustomTextField
+                            select
+                            label={'Prospecto'}
+                            size='small'
+                            style={{ width: '100%' }}
+                            fullWidth
+                            defaultValue={formData.prospectCode}
+                            value={formData.prospectCode}
+                            onChange={e => setFormData({ ...formData, prospectCode: e.target.value })}
+                            onInput={e => e.stopPropagation()}
+                            onKeyDown={e => e.stopPropagation()}
+                            onKeyDownCapture={e => e.stopPropagation()}
+                            onKeyUp={e => e.stopPropagation()}
+                            onKeyUpCapture={e => e.stopPropagation()}
+                            className='is-[250px]'
+                            disabled={disableProspectSelector}
+                            SelectProps={{
+                              MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
+                            }}
+                          >
+                            {/* Campo de búsqueda */}
+                            <MenuItem>
+                              <TextField
+                                autoFocus
+                                placeholder="Buscar..."
+                                size="small"
+                                fullWidth
+                                value={searchTerm}
+                                onChange={e => setSearchTerm(e.target.value)}
+                                onClick={e => e.stopPropagation()} // Evita que el menú se cierre
+                                onMouseDown={e => e.stopPropagation()} // También evita el cierre
+                              />
+                            </MenuItem>
+
+                            {/* Opciones filtradas */}
+                            {filteredProspects.map((prospect) => (
+                              <MenuItem key={prospect.contactCode} value={prospect.contactCode}>
+                                {prospect.companyName}
+                              </MenuItem>
+                            ))}
                           </CustomTextField>
                         </Grid>
-                        <Grid item xs={6}>
-                          <CustomSelectVendedores selectedSeller={formData.responsibleId?.toString()} label="Responsable" supervisor={4} onSellerSelect={handleSellerSelect} />
-                        </Grid>
-                      </Grid>
-                      :
+                        <Grid item xs={3}>
+                          <CustomTextField select
+                            fullWidth
+                            style={{ width: '100%' }}
+                            label='Categoria'//{TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
+                            size='small'
+                            defaultValue={formData.internalCategory}
+                            value={formData.internalCategory}
+                            onChange={e => { setFormData({ ...formData, internalCategory: Number(e.target.value) }) }}
 
-                      <Box
-                        component="form"
-                        sx={{ '& .MuiTextField-root': { m: 1, width: '100%' } }}
-                        noValidate
-                        autoComplete="off"
-                        style={{ display: 'flex', justifyContent: 'center' }}
-                      >
-                        <Grid container spacing={2}>
-                          <Grid item xs={3}>
-                            <CustomTextField
-                              error={!formValidation.appName}
-                              id="outlined-error-helper-text"
-                              label={TraduccionPages(params).AppModule.VerDetalles.Inputs.NombreApp}
-                              required
-                              size='small'
+                            // disabled={(whatIsThisFor === 0 && !!formData.internalCategory) || whatIsThisFor === 1}
+                            className='is-[250px]'
+                          >
 
-                              // disabled={(whatIsThisFor === 0 && !!formData.appName) || whatIsThisFor === 1}
-                              defaultValue={formData.appName || ""}
-                              onInput={validate_appName}
-                              onBlur={validate_appName}
-                              onChange={e => { setFormData({ ...formData, appName: e.target.value }) }}
+                            <MenuItem value={0} >
+                              {/* Ventafiel-R */}
+                              Restaurante
+                            </MenuItem>
+                            <MenuItem value={1} >
+                              {/* Ventafiel-PS */}
+                              Servicios Profesionales
+                            </MenuItem>
+                            <MenuItem value={2} >
+                              {/* Ventafiel-ES */}
+                              Servicios Empresariales
+                            </MenuItem>
+                            <MenuItem value={3} >
+                              Industria
+                            </MenuItem>
+                            <MenuItem value={4} >
+                              Tienda
+                            </MenuItem>
 
-                              // defaultValue="Hello World"
-                              helperText={formValidation.appNameText}
-
-                            />
-                          </Grid>
-                          <Grid item xs={3}>
-                            <CustomTextField
-                              error={!formValidation.appRNC}
-                              id="outlined-error-helper-text"
-                              label={'RNC'}
-                              required
-                              size='small'
-
-                              // disabled={whatIsThisFor === 2} // Disable when in modify mode
-                              defaultValue={formData.appRNC || ""}
-                              onInput={validate_appRNC}
-                              onBlur={validate_appRNC}
-                              onChange={e => { setFormData({ ...formData, appRNC: e.target.value }) }}
-                              helperText={formValidation.appNameText}
-                            />
-                          </Grid>
-                          <Grid item xs={3}>
-                            <CustomTextField
-                              select
-                              label={'Prospecto'}
-                              size='small'
-                              style={{ width: '100%' }}
-                              fullWidth
-                              defaultValue={formData.prospectCode}
-                              value={formData.prospectCode}
-                              onChange={e => setFormData({ ...formData, prospectCode: e.target.value })}
-                              onInput={e => e.stopPropagation()}
-                              onKeyDown={e => e.stopPropagation()}
-                              onKeyDownCapture={e => e.stopPropagation()}
-                              onKeyUp={e => e.stopPropagation()}
-                              onKeyUpCapture={e => e.stopPropagation()}
-                              className='is-[250px]'
-                              disabled={disableProspectSelector}
-                              SelectProps={{
-                                MenuProps: { disableAutoFocusItem: true } // Evita que el menú cierre al enfocar
-                              }}
-                            >
-                              {/* Campo de búsqueda */}
-                              <MenuItem>
-                                <TextField
-                                  autoFocus
-                                  placeholder="Buscar..."
-                                  size="small"
-                                  fullWidth
-                                  value={searchTerm}
-                                  onChange={e => setSearchTerm(e.target.value)}
-                                  onClick={e => e.stopPropagation()} // Evita que el menú se cierre
-                                  onMouseDown={e => e.stopPropagation()} // También evita el cierre
-                                />
-                              </MenuItem>
-
-                              {/* Opciones filtradas */}
-                              {filteredProspects.map((prospect) => (
-                                <MenuItem key={prospect.contactCode} value={prospect.contactCode}>
-                                  {prospect.companyName}
-                                </MenuItem>
-                              ))}
-                            </CustomTextField>
-                          </Grid>
-                          <Grid item xs={3}>
-                            <CustomTextField select
-                              fullWidth
-                              style={{ width: '100%' }}
-                              label='Categoria'//{TraduccionPages(params).AppModule.Tabla.Encabezados[3]}
-                              size='small'
-                              defaultValue={formData.internalCategory}
-                              value={formData.internalCategory}
-                              onChange={e => { setFormData({ ...formData, internalCategory: Number(e.target.value) }) }}
-
-                              // disabled={(whatIsThisFor === 0 && !!formData.internalCategory) || whatIsThisFor === 1}
-                              className='is-[250px]'
-                            >
-
-                              <MenuItem value={0} >
-                                {/* Ventafiel-R */}
-                                Restaurante
-                              </MenuItem>
-                              <MenuItem value={1} >
-                                {/* Ventafiel-PS */}
-                                Servicios Profesionales
-                              </MenuItem>
-                              <MenuItem value={2} >
-                                {/* Ventafiel-ES */}
-                                Servicios Empresariales
-                              </MenuItem>
-                              <MenuItem value={3} >
-                                Industria
-                              </MenuItem>
-                              <MenuItem value={4} >
-                                Tienda
-                              </MenuItem>
-
-                              {/* {supervisores.map(option => (
+                            {/* {supervisores.map(option => (
                                                                 <MenuItem key={option.supervisorData.sellerId} value={option.supervisorData.sellerId}>
                                                                     <div className='flex items-center'>
                                                                         <div className='mr-2'>
@@ -1391,103 +1388,93 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                                     </div>
                                                                 </MenuItem>
                                                             ))} */}
-                            </CustomTextField>
-                          </Grid>
-                          {
-                            whatIsThisFor === 1 &&
-
-                            //App - Opciones - Ver Detalles
-                            <Grid item xs={12}>
-
-                              <AppInformationForm
-                                clientInformationForm={clientInformationForm}
-                                setclientInformationForm={setclientInformationForm}
-                                validationErros={validationErros}
-                                Category={Category}
-                                OnInstagramChange={OnInstagramChange}
-                                disabled={whatIsThisFor === 1}
-                                empresaid={dataForForm.empresaid}
-                                loadDataFromAPI={whatIsThisFor === 1 || whatIsThisFor === 6}
-                              />
-                              <TableHistoryStatusApp dataAppStatusHistory={[...DataAppStatusHistory]} />
-                            </Grid>
-                          }
+                          </CustomTextField>
                         </Grid>
-                      </Box>
-                }
+                        {
+                          whatIsThisFor === 1 &&
 
-                {/* Componentes de Creación de App */}
-
-              </TabPanel>}
-
-              {/* Tab Información del Cliente */}
-              <TabPanel value="Cliente">
-                <ClientInfoTab
-                  clientInformationForm={clientInformationForm}
-                  setclientInformationForm={setclientInformationForm}
-                  validationErros={validationErros}
-                  formData={formData}
-                  setFormData={setFormData}
-                  searchTerm={searchTerm}
-                  setSearchTerm={setSearchTerm}
-                  filteredProspects={filteredProspects}
-                  disableProspectSelector={disableProspectSelector}
-                  pais={pais}
-                  setPaisId={setPaisId}
-                  TraduccionPages={TraduccionPages}
-                  params={params}
-                />
-              </TabPanel>
-
-              {/* Tab Información de Contacto */}
-
-              <TabPanel value="Contact">
-                <ContactInfoTab
-                  clientInformationForm={clientInformationForm}
-                  setclientInformationForm={setclientInformationForm}
-                  validationErros={validationErros}
-                  whatIsThisFor={whatIsThisFor}
-                  TraduccionPages={TraduccionPages}
-                  params={params}
-                />
-              </TabPanel>
-
-              {/* Tab Información de la App */}
-
-              <TabPanel value="App">
-                <AppInfoTab
-                  clientInformationForm={clientInformationForm}
-                  setclientInformationForm={setclientInformationForm}
-                  validationErros={validationErros}
-                  Category={Category}
-                  onChangingAppName={onChangingAppName}
-                  OnInstagramChange={OnInstagramChange}
-                  tipoMarketplace={tipoMarketplace}
-                  setTipoMarketplace={setTipoMarketplace}
-                  whatIsThisFor={whatIsThisFor}
-                  TraduccionPages={TraduccionPages}
-                  params={params}
-                />
-              </TabPanel>
-
-
-              <TabPanel value="Product">
-                <>
-                  <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center'>
-                    <Grid item xs={11} >
-
-
-                      {
-                        Products.some(product => product.tipoServicio === 'Ventafiel_Module') &&
-                        <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-3'>
-                          <Grid item xs={12} >
-                            <Typography fontSize={16}>Modulos Ventafiel</Typography>
-
+                          //App - Opciones - Ver Detalles
+                          <Grid item xs={12}>
+                            <AppInformationForm
+                              clientInformationForm={clientInformationForm}
+                              setclientInformationForm={setclientInformationForm}
+                              validationErros={validationErros}
+                              Category={Category}
+                              OnInstagramChange={OnInstagramChange}
+                              disabled={whatIsThisFor === 1}
+                              empresaid={dataForForm.empresaid}
+                              loadDataFromAPI={whatIsThisFor === 1 || whatIsThisFor === 6}
+                            />
+                            <TableHistoryStatusApp dataAppStatusHistory={[...DataAppStatusHistory]} />
                           </Grid>
+                        }
+                      </Grid>
+                    </Box>
 
+
+                  )}
+                </TabPanel>}
+
+                {/* Tab Información del Cliente */}
+                <TabPanel value="Cliente">
+                  <ClientInfoTab
+                    clientInformationForm={clientInformationForm}
+                    setclientInformationForm={setclientInformationForm}
+                    validationErros={validationErros}
+                    formData={formData}
+                    setFormData={setFormData}
+                    searchTerm={searchTerm}
+                    setSearchTerm={setSearchTerm}
+                    filteredProspects={filteredProspects}
+                    disableProspectSelector={disableProspectSelector}
+                    pais={pais}
+                    setPaisId={setPaisId}
+                    TraduccionPages={TraduccionPages}
+                    params={params}
+                  />
+                </TabPanel>
+
+                {/* Tab Información de Contacto */}
+
+                <TabPanel value="Contact">
+                  <ContactInfoTab
+                    clientInformationForm={clientInformationForm}
+                    setclientInformationForm={setclientInformationForm}
+                    validationErros={validationErros}
+                    whatIsThisFor={whatIsThisFor}
+                    TraduccionPages={TraduccionPages}
+                    params={params}
+                  />
+                </TabPanel>
+
+                {/* Tab Información de la App */}
+
+                <TabPanel value="App">
+                  <AppInfoTab
+                    clientInformationForm={clientInformationForm}
+                    setclientInformationForm={setclientInformationForm}
+                    validationErros={validationErros}
+                    Category={Category}
+                    onChangingAppName={onChangingAppName}
+                    OnInstagramChange={OnInstagramChange}
+                    tipoMarketplace={tipoMarketplace}
+                    setTipoMarketplace={setTipoMarketplace}
+                    whatIsThisFor={whatIsThisFor}
+                    TraduccionPages={TraduccionPages}
+                    params={params}
+                  />
+                </TabPanel>
+
+                <TabPanel value="Product">
+                  <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center'>
+                    <Grid item xs={11}>
+                      {Products.some(product => product.tipoServicio === 'Ventafiel_Module') && (
+                        <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-3'>
+                          <Grid item xs={12}>
+                            <Typography fontSize={16}>Modulos Ventafiel</Typography>
+                          </Grid>
                           <Grid item xs={12}>
                             <Divider />
-
                           </Grid>
                           {Products.filter((product) => product.tipoServicio === 'Ventafiel_Module').map((product) => (
 
@@ -1499,14 +1486,11 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             <Grid key={product.servicioid} item xs={3}>
                               <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
                             </Grid>
-
-
                           ))}
                         </Grid>
-                      }
+                      )}
 
-                      {ProductsSelected.includes("Reservaciones") &&
-
+                      {ProductsSelected.includes("Reservaciones") && (
                         <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 4, md: 6 }} className='mt-5 mb-5'>
                           {/* <Grid item xs={12}>
                                                             <Divider />
@@ -1514,11 +1498,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                         </Grid> */}
                           <Grid item xs={12}>
                             <Typography fontSize={16}>Tipos de Reservaciones</Typography>
-
                           </Grid>
                           <Grid item xs={12}>
                             <Divider />
-
                           </Grid>
                           <Grid item xs={3}>
                             <Radio value={'0'} disabled onChange={handleReservetionChange} checked={clientInformationForm.ReservationType == '0'} /> Reservacion Espacio
@@ -1538,18 +1520,15 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                                                         </Grid> */}
 
                         </Grid>
-                      }
+                      )}
 
-                      {
-                        Products.some(product => product.tipoServicio === 'Other_Services') &&
+                      {Products.some(product => product.tipoServicio === 'Other_Services') && (
                         <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5'>
                           <Grid item xs={12}>
                             <Typography fontSize={16}>Otros Servicios</Typography>
-
                           </Grid>
                           <Grid item xs={12}>
                             <Divider />
-
                           </Grid>
                           {Products.filter((product) => product.tipoServicio === 'Other_Services').map((product) => (
 
@@ -1559,25 +1538,19 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             // </MenuItem>
 
                             <Grid key={product.servicioid} item xs={2}>
-
                               <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
                             </Grid>
-
-
                           ))}
                         </Grid>
-                      }
+                      )}
 
-                      {
-                        Products.some(product => product.tipoServicio === 'Ventafiel_Administration') &&
+                      {Products.some(product => product.tipoServicio === 'Ventafiel_Administration') && (
                         <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center mt-5 hidden'>
                           <Grid item xs={12}>
                             <Typography fontSize={16}>Administración</Typography>
-
                           </Grid>
                           <Grid item xs={12}>
                             <Divider />
-
                           </Grid>
                           {Products.filter((product) => product.tipoServicio === 'Ventafiel_Administration').map((product) => (
 
@@ -1587,41 +1560,35 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                             // </MenuItem>
 
                             <Grid key={product.servicioid} item xs={3}>
-
                               <Checkbox value={product.nombre} onChange={handleProductsChange} checked={ProductsSelected.includes(product.nombre)} /> {product.nombre}
                             </Grid>
-
-
                           ))}
-
                         </Grid>
-                      }
-
+                      )}
                     </Grid>
                   </Grid>
-
-
-
-                </>
-              </TabPanel>
-
-
-            </TabContext>
-          </Box>
-
+                </TabPanel>
+              </TabContext>
+            </Box>
+          )}
         </DialogContent>
-        <DialogActions style={{ display: 'flex', justifyContent: 'center', }} sx={{ mb: 5, pb: 5 }}>
-          <Button variant='contained' color='inherit' autoFocus onClick={handleClose}>
+        <DialogActions style={{ display: 'flex', justifyContent: 'center' }} sx={{ mb: 5, pb: 5 }}>
+          <Button variant='contained' color='inherit' autoFocus onClick={handleClose} disabled={isLoading}>
             {TraduccionPages(params).AppModule.Buttons.Cancelar}
           </Button>
-          <Button autoFocus variant='contained' onClick={SaveForm} disabled={whatIsThisFor === 1}>
-            {whatIsThisFor === 3 ? TraduccionPages(params).AppModule.Actions_Helper.Eliminar : whatIsThisFor === 4 ? TraduccionPages(params).AppModule.Buttons.Continuar :
-              TraduccionPages(params).AppModule.Buttons.Guardar
-            }
+          <Button autoFocus variant='contained' onClick={SaveForm} disabled={whatIsThisFor === 1 || isLoading}>
+            {isLoading ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <CircularProgress size={20} color="inherit" />
+                <span>Procesando...</span>
+              </Box>
+            ) : (
+              whatIsThisFor === 3 ? TraduccionPages(params).AppModule.Actions_Helper.Eliminar : whatIsThisFor === 4 ? TraduccionPages(params).AppModule.Buttons.Continuar :
+                TraduccionPages(params).AppModule.Buttons.Guardar
+            )}
           </Button>
-
         </DialogActions>
       </BootstrapDialog>
-    </React.Fragment >
+    </React.Fragment>
   );
 }

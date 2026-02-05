@@ -141,6 +141,8 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     firstErrorTab = firstErrorTab || "Contact";
   }
 
+  if(clientInformationForm.appCreation){
+
   if (!clientInformationForm.AppName) {
     newErrors.AppName = 'El Nombre de la Aplicación es Requerido'
     isValid = false
@@ -182,6 +184,7 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     isValid = false
     firstErrorTab = firstErrorTab || "Product";
   }
+}
 
   return {
     isValid,
