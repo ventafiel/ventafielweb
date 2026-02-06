@@ -22,6 +22,7 @@ import OptionMenu from '@/@core/components/option-menu';
 import Buttonexport from '../utils/Buttonexport';
 import DialogoSubirArchivo from './DialogoSubirArchivo';
 import { createArchivoMedico, updateArchivoMedico, deleteArchivoMedico } from '@/libs/Autorizaciones/AutorizacionesApi';
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain';
 
 interface ResultadosType {
   id: number;
@@ -30,6 +31,7 @@ interface ResultadosType {
   urlArchivo?: string;
   archivoMedicoId?: number;
   pacienteId?: number;
+  medicoId?: number;
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -45,6 +47,7 @@ export type ResultadosColumnType = ResultadosType;
 interface ResultadosTabProps {
   resultadosData: ResultadosType[];
   pacienteId?: number;
+  IdProfile?: number;
   mesFilter: string;
   setMesFilter: (v: string) => void;
   anoFilter: string;
@@ -63,17 +66,15 @@ const columnHelper = createColumnHelper<ResultadosColumnType>();
 const ResultadosTab: React.FC<ResultadosTabProps> = ({
   resultadosData,
   pacienteId,
+  IdProfile,
   mesFilter,
   setMesFilter,
   anoFilter,
   setAnoFilter,
-  estadoFilter,
-  setEstadoFilter,
   rowsPerPage,
   setRowsPerPage,
   onRefresh
 }) => {
-  const [rowSelection, setRowSelection] = useState({});
   const [globalFilter, setGlobalFilter] = useState('');
   const [openSubirArchivo, setOpenSubirArchivo] = useState(false);
   const [editData, setEditData] = useState<ResultadosType | null>(null);
@@ -93,7 +94,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
     { value: '11', label: 'Noviembre' },
     { value: '12', label: 'Diciembre' }
   ];
-  
+
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
@@ -166,20 +167,58 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
       }),
       columnHelper.accessor('fecha', {
         header: 'FECHA',
-        cell: ({ cell }) => cell.getValue()
+        cell: ({ cell }) => {
+          const fechaValue = cell.getValue() as string;
+
+          if (!fechaValue) return 'N/A';
+
+          try {
+            const fecha = new Date(fechaValue);
+
+            return fecha.toLocaleDateString('es-ES');
+
+          } catch {
+            return fechaValue;
+          }
+        }
       })
     ],
     []
   );
 
+  // Filtrar datos por mes y año
+  const filteredData = useMemo(() => {
+    return resultadosData.filter(row => {
+      try {
+        const fecha = new Date(row.fecha)
+
+        // Validar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          return false
+        }
+
+        const mes = (fecha.getMonth() + 1).toString()
+        const ano = fecha.getFullYear().toString()
+
+        return (
+          (mesFilter ? mes === mesFilter : true) &&
+          (anoFilter ? ano === anoFilter : true)
+        )
+      } catch (error) {
+        console.error('Error al filtrar:', error)
+
+        return false
+      }
+    })
+  }, [resultadosData, mesFilter, anoFilter])
+
   const table = useReactTable({
-    data: resultadosData as ResultadosColumnType[],
+    data: filteredData as ResultadosColumnType[],
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
     },
     state: {
-      rowSelection,
       globalFilter
     },
     initialState: {
@@ -187,9 +226,8 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
         pageSize: 10
       }
     },
-    enableRowSelection: true,
+    enableRowSelection: false,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
@@ -226,19 +264,11 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
             ))}
           </Select>
         </FormControl>
-        <FormControl size="small" sx={{ minWidth: 120 }}>
-          <InputLabel>Estado</InputLabel>
-          <Select value={estadoFilter} label="Estado" onChange={e => setEstadoFilter(e.target.value)}>
-            <MenuItem value="">Estado</MenuItem>
-            <MenuItem value="activa">Activa</MenuItem>
-            <MenuItem value="completada">Completada</MenuItem>
-          </Select>
-        </FormControl>
         <Box sx={{ minWidth: 200 }}>
-          <TextField 
-            size="small" 
-            placeholder="Buscar" 
-            fullWidth 
+          <TextField
+            size="small"
+            placeholder="Buscar"
+            fullWidth
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
           />
@@ -260,7 +290,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
           }}
           editData={editData}
           pacienteId={pacienteId}
-          onGuardar={async (titulo, archivo) => {
+          onGuardar={async (titulo, archivo, medicoId) => {
             if (!pacienteId) return
 
             setLoading(true)
@@ -268,7 +298,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
             try {
               // Subir archivo si hay uno nuevo
               let urlArchivo = editData?.urlArchivo || ''
-              
+
               if (archivo) {
                 const formData = new FormData()
 
@@ -289,10 +319,11 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
               }
 
               const archivoData = {
-                pacienteId,
-                titulo,
-                urlArchivo,
-                tipo: 1 // Tipo 1 para Resultados
+                pacienteId: pacienteId || 0,
+                titulo: titulo || '',
+                urlArchivo: urlArchivo || '',
+                tipo: 1, // Tipo 1 para Resultados
+                medicoId: medicoId || 0
               }
 
               let result
@@ -306,6 +337,33 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
               }
 
               if (result) {
+                // Enviar notificación al usuario
+
+                if (IdProfile) {
+                  try {
+                    const values = localStorage.getItem('Values');
+                    const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+
+                    await NotificationSendUser({
+                      empresaId: empresaId || 0,
+                      usuarioId: IdProfile,
+                      title: 'Nuevo Resultado Médico',
+                      body: editData
+                        ? `Se ha actualizado el resultado: "${titulo}"`
+                        : `Se ha subido un nuevo resultado médico: "${titulo}"`,
+                      imageUrl: ''
+                    });
+
+                  } catch (error) {
+                    console.error('Error al enviar notificación:', error);
+
+                    // No mostrar error al usuario, solo loguear
+                  }
+                } else {
+                  console.warn('No se envió notificación porque IdProfile es:', IdProfile);
+                }
+
                 onRefresh()
                 setOpenSubirArchivo(false)
                 setEditData(null)
@@ -319,7 +377,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
             }
           }}
         />
-           <Button 
+           <Button
             variant='contained'
             onClick={() => {
               setEditData(null)
@@ -371,7 +429,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
           ) : (
             <tbody>
               {table.getRowModel().rows.slice(0, table.getState().pagination.pageSize).map(row => (
-                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                <tr key={row.id}>
                   {row.getVisibleCells().map(cell => (
                     <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}

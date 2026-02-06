@@ -64,8 +64,13 @@ export const GetTerminalesCards = async params => {
 
 export const GetInfoKeys = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetInfoKeys?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()

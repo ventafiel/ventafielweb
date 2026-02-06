@@ -26,6 +26,7 @@ import { useAtom } from 'jotai'
 
 import SupportTracker2 from '@/components/CRM/Dashboard/SupportTracker2'
 import { formatNumber } from '@/utils/formatNumber'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 import type { SystemMode } from '@/@core/types'
 import { ReporteGrupo, ReporteSubGrupo } from '@/libs/CreditcLine/Cliente/Recarga'
@@ -296,32 +297,29 @@ const FormValidationBasic = ({ serverMode }: { serverMode: SystemMode }) => {
                     fullWidth
                     label='Asignación Fija'
                     placeholder='Asginación Fija'
-                    type="number"
-                    inputProps={{ step: '0.0001' }}
-                    value={tarjeta.asignacionFija}
-                    onChange={(e) => setTarjeta({ ...tarjeta, asignacionFija: parseFloat(e.target.value) })}
+                    type="text"
+                    value={formatNumberInput(tarjeta.asignacionFija, 4)}
+                    onChange={(e) => setTarjeta({ ...tarjeta, asignacionFija: parseNumberInput(e.target.value) })}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <CustomTextField
                     fullWidth
                     label='Monto Tope'
-                    type="number"
-                    inputProps={{ step: '0.0001' }}
+                    type="text"
                     placeholder='State'
-                    value={tarjeta.montoTope}
-                    onChange={(e) => setTarjeta({ ...tarjeta, montoTope: parseFloat(e.target.value) })}
+                    value={formatNumberInput(tarjeta.montoTope, 4)}
+                    onChange={(e) => setTarjeta({ ...tarjeta, montoTope: parseNumberInput(e.target.value) })}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <CustomTextField
                     fullWidth
                     label='Tolerancia Minutos'
-                    type="number"
-                    inputProps={{ step: '0.0001' }}
+                    type="text"
                     placeholder='State'
-                    value={tarjeta.toleranciaMinuto}
-                    onChange={(e) => setTarjeta({ ...tarjeta, toleranciaMinuto: parseFloat(e.target.value) })}
+                    value={formatNumberInput(tarjeta.toleranciaMinuto, 4)}
+                    onChange={(e) => setTarjeta({ ...tarjeta, toleranciaMinuto: parseNumberInput(e.target.value) })}
                   />
                 </Grid>
                 <Grid item xs={6}>

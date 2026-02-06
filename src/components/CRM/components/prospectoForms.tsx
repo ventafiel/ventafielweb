@@ -14,7 +14,8 @@ import type { FormDataType } from '@/types/apps/CRM/ProspectFormTypes'
 // import CustomSelectSellers from '../CustomSelectSellers'
 import { useAtom } from 'jotai'
 import { prospectoHasError } from './atom'
-import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
+import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 //import type { ProspectosTableTypes } from '../../../types/apps/CRM/ProspectosTableTypes';
 //import { FormDataType } from '../../../types/apps/CRM/ClientesTableTypes';
@@ -497,8 +498,10 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                 rules={{ required: true }}
                 render={({ field }) => (
                   <CustomTextField
-                    type='number'
+                    type='text'
                     {...field}
+                    value={formatNumberInput(field.value)}
+                    onChange={(e) => field.onChange(parseNumberInput(e.target.value))}
                     fullWidth
                     {...(errors.SucursalesAmount && {
                       error: true,
@@ -517,8 +520,10 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                 rules={{ required: true }}
                 render={({ field }) => (
                   <CustomTextField
-                    type='number'
+                    type='text'
                     {...field}
+                    value={formatNumberInput(field.value)}
+                    onChange={(e) => field.onChange(parseNumberInput(e.target.value))}
                     fullWidth
                     {...(errors.daily_transactions && {
                       error: true,

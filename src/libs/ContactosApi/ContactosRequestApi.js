@@ -15,7 +15,8 @@ export async function getToken() {
     const response = await fetch('https://apicloud.magycorp.com:48028/api/Auth/login', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(userRequest)
     })
@@ -52,10 +53,16 @@ export const GetContacts = async params => {
 
 export const GetRequest = async params => {
   try {
-    const response = await fetch(`${SoporteApI}/Soporte/getsupportrequest?clientcode=${params}&isVentafiel=1`, {
-      method: 'GET'
-    })
+    const token = localStorage.getItem('Token');
 
+    const response = await fetch(`${SoporteApI}/Soporte/getsupportrequest?clientcode=${params}&isVentafiel=1`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+addsolicitudcliente
     return response.json()
   } catch (error) {
     throw new Error(error)
@@ -64,11 +71,16 @@ export const GetRequest = async params => {
 
 export const getsolicitudescliente = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const { clienteId, empresaId } = params
     const response = await fetch(
       `${SoporteApI}/Soporte/solicitudescliente?clienteId=${clienteId}&empresaId=${empresaId}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -80,8 +92,14 @@ export const getsolicitudescliente = async params => {
 
 export const GetRequestCard = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${SoporteApI}/Soporte/getsupportrequestcards?clientcode=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -92,10 +110,13 @@ export const GetRequestCard = async params => {
 
 export const addsolicitudcliente = async solicitud => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${SoporteApI}/Soporte/addsolicitudcliente`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(solicitud)
     })
@@ -107,10 +128,13 @@ export const addsolicitudcliente = async solicitud => {
 
 export const editsolicitudcliente = async (solicitudID, solicitud) => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${SoporteApI}/Soporte/editsolicitudescliente?id=${solicitudID}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(solicitud)
     })
@@ -122,10 +146,13 @@ export const editsolicitudcliente = async (solicitudID, solicitud) => {
 
 export const cancelsolicitudcliente = async id => {
   try {
+    const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${SoporteApI}/Soporte/cancelsolicitudcliente?id=${id}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
     return response.json()

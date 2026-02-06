@@ -4,8 +4,13 @@ import { OffertsApi } from '../ApiConfi'
 
 export const GetOffertas = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${OffertsApi}/offert/getcategories?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -16,8 +21,13 @@ export const GetOffertas = async params => {
 
 export const GetcategoriesWithOffers = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${OffertsApi}/offert/getcatoriesWithOffers?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()

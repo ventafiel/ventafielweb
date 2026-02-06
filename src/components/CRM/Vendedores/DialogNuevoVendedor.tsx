@@ -24,6 +24,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import { updateVendedor } from '@/components/Tutorial/atom'
 import { useAtom } from 'jotai'
 import { UseLogin } from '@/store/loginStore'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import './vendorStyles.css'
 
 
@@ -875,8 +876,9 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                                 <CustomTextField
                                   {...field}
                                   fullWidth
-                                  type='number'
-                                  inputProps={{ min: 0 }}
+                                  type='text'
+                                  value={formatNumberInput(field.value)}
+                                  onChange={(e) => field.onChange(parseNumberInput(e.target.value))}
                                   disabled={puedeCrear ? false : true}
                                   error={!!errors.cantidadVendedores}
                                   helperText={errors.cantidadVendedores ? errors.cantidadVendedores.message : ''}

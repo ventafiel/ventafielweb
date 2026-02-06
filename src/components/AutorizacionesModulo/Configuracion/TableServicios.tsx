@@ -9,7 +9,6 @@ import {
   CircularProgress,
   Grid,
   TablePagination,
-  Checkbox,
   Button,
   Avatar
 } from '@mui/material'
@@ -62,7 +61,6 @@ type ServicioColumnType = ServicioType
 const columnHelper = createColumnHelper<ServicioColumnType>()
 
 const TableServicios = () => {
-  const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState<ServicioType[]>([])
   const [loading, setLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
@@ -187,28 +185,6 @@ const TableServicios = () => {
   const columns = useMemo<ColumnDef<ServicioColumnType, any>[]>(
     () => [
       {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            {...{
-              checked: row.getIsSelected(),
-              disabled: !row.getCanSelect(),
-              indeterminate: row.getIsSomeSelected(),
-              onChange: row.getToggleSelectedHandler()
-            }}
-          />
-        )
-      },
-      {
         id: 'Acciones',
         header: '',
         cell: ({ row }) => (
@@ -303,7 +279,6 @@ const TableServicios = () => {
       fuzzy: fuzzyFilter
     },
     state: {
-      rowSelection,
       globalFilter
     },
     initialState: {
@@ -311,9 +286,8 @@ const TableServicios = () => {
         pageSize: 7
       }
     },
-    enableRowSelection: true,
+    enableRowSelection: false,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
@@ -471,7 +445,7 @@ const TableServicios = () => {
                   .rows.slice(0, table.getState().pagination.pageSize)
                   .map(row => {
                     return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      <tr key={row.id}>
                         {row.getVisibleCells().map(cell => (
                           <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}

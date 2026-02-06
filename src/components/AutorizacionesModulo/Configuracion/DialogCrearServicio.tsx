@@ -92,7 +92,7 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
   const loadCategorias = async () => {
     try {
       const response = await getCategoriasServicios()
-      
+
       setCategorias(response || [])
     } catch (error) {
       // Error al cargar categorías
@@ -140,7 +140,7 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
         const file = acceptedFiles[0]
 
         setImageFile(file)
-        
+
         // Crear preview
         const reader = new FileReader()
 
@@ -241,10 +241,14 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
                 <CustomTextField
                   fullWidth
                   label='Precio'
-                  type='number'
+                  type='text'
                   placeholder='$500'
-                  value={formData.precio}
-                  onChange={handleChange('precio')}
+                  value={formData.precio === '' ? '' : String(formData.precio)}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/[^0-9.]/g, '');
+
+                    setFormData({ ...formData, precio: val });
+                  }}
                   required
                 />
               </Grid>

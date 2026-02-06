@@ -22,6 +22,7 @@ import {
 import ResultadosTab from './ResultadosTab';
 import IndicacionesTab from './IndicacionesTab';
 import ServiciosTab from './ServiciosTab';
+import DocumentosPerfilModal from './DocumentosPerfilModal';
 import CustomTextField from '@/@core/components/mui/TextField';
 import type { AutorizacionesType, SolicitudMedicaType } from '@/types/apps/MisReferidosType/MisReferidosType';
 import { GetSolicitudesMedicasByPacienteId, GetArchivosMedicosByPacienteId, getAseguradorasByEmpresaId, updateAseguradoraPaciente } from '@/libs/Autorizaciones/AutorizacionesApi';
@@ -70,6 +71,13 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   onClose,
   data
 }) => {
+  // Función auxiliar para obtener IdProfile con diferentes variantes del nombre
+  const getIdProfile = () => {
+    if (!data) return undefined;
+
+    return (data as any).IdProfile || (data as any).idProfile || (data as any).idPerfil || (data as any).IdPerfil || data.IdProfile;
+  };
+
   const [valueTap, setValueTap] = useState(0);
   const [mesFilter, setMesFilter] = useState('');
   const [anoFilter, setAnoFilter] = useState('');
@@ -84,6 +92,8 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
   const [selectedAseguradoraId, setSelectedAseguradoraId] = useState<number | ''>('');
   const [loadingAseguradoras, setLoadingAseguradoras] = useState(false);
   const [savingAseguradora, setSavingAseguradora] = useState(false);
+  const [openDocumentosModal, setOpenDocumentosModal] = useState(false);
+  const [tipoDocumentoInicial, setTipoDocumentoInicial] = useState<'ID' | 'Seguro Medico' | null>(null);
 
   // Cargar datos cuando se abre el dialog y hay un paciente seleccionado
   useEffect(() => {
@@ -160,11 +170,12 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
       const mappedData = filteredData.map((archivo: any) => ({
         id: archivo.archivoMedicoId,
         titulo: archivo.titulo || '',
-        fecha: archivo.fechaSubida ? new Date(archivo.fechaSubida).toLocaleDateString() : '',
+        fecha: archivo.fechaSubida || '', // Mantener la fecha original en formato ISO
         urlArchivo: archivo.urlArchivo || '',
         archivoMedicoId: archivo.archivoMedicoId,
         pacienteId: archivo.pacienteId,
-        tipo: archivo.tipo
+        tipo: archivo.tipo,
+        medicoId: archivo.medicoId || null
       }))
 
       setResultadosData(mappedData)
@@ -189,11 +200,12 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
       const mappedData = filteredData.map((archivo: any) => ({
         id: archivo.archivoMedicoId,
         titulo: archivo.titulo || '',
-        fecha: archivo.fechaSubida ? new Date(archivo.fechaSubida).toLocaleDateString() : '',
+        fecha: archivo.fechaSubida || '', // Mantener la fecha original en formato ISO
         urlArchivo: archivo.urlArchivo || '',
         archivoMedicoId: archivo.archivoMedicoId,
         pacienteId: archivo.pacienteId,
-        tipo: archivo.tipo
+        tipo: archivo.tipo,
+        medicoId: archivo.medicoId || null
       }))
 
       setIndicacionesData(mappedData)
@@ -305,14 +317,48 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             <div className="flex gap-3 mb-4">
               <div
                 className="rounded-full w-10 h-10 flex items-center justify-center"
-                style={{ backgroundColor: '#28C76F29' }}
+                style={{
+                  backgroundColor: '#28C76F29',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'scale(1.1)';
+                  e.currentTarget.style.backgroundColor = '#28C76F40';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'scale(1)';
+                  e.currentTarget.style.backgroundColor = '#28C76F29';
+                }}
+                onClick={() => {
+                  setTipoDocumentoInicial('ID');
+                  setOpenDocumentosModal(true);
+                }}
+                title="Ver Cédula"
               >
                 <i className="tabler-id" style={{ color: '#28C76F' }} />
               </div>
 
               <div
                 className="rounded-full w-10 h-10 flex items-center justify-center"
-                style={{ backgroundColor: '#00BAD129' }}
+                style={{
+                  backgroundColor: '#00BAD129',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'scale(1.1)';
+                  e.currentTarget.style.backgroundColor = '#00BAD140';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'scale(1)';
+                  e.currentTarget.style.backgroundColor = '#00BAD129';
+                }}
+                onClick={() => {
+                  setTipoDocumentoInicial('Seguro Medico');
+                  setOpenDocumentosModal(true);
+                }}
+                title="Ver Seguro Médico"
               >
                 <i className="tabler-id-badge" style={{ color: '#00BAD1' }} />
               </div>
@@ -428,6 +474,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             <ServiciosTab
               serviciosData={serviciosData}
               loading={loadingServicios}
+              onRefresh={loadServicios}
             />
           </TabPanel>
 
@@ -436,6 +483,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             <ResultadosTab
               resultadosData={resultadosData}
               pacienteId={data?.pacienteId || data?.Id}
+              IdProfile={getIdProfile()}
               mesFilter={mesFilter}
               setMesFilter={setMesFilter}
               anoFilter={anoFilter}
@@ -455,6 +503,7 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
             <IndicacionesTab
               indicacionesData={indicacionesData}
               pacienteId={data?.pacienteId || data?.Id}
+              IdProfile={getIdProfile()}
               mesFilter={mesFilter}
               setMesFilter={setMesFilter}
               anoFilter={anoFilter}
@@ -470,6 +519,17 @@ const DetalleClienteDialog: React.FC<DetalleClienteDialogProps> = ({
           </TabPanel>
         </Box>
       </CardContent>
+
+      {/* Modal de Documentos del Perfil */}
+      <DocumentosPerfilModal
+        open={openDocumentosModal}
+        onClose={() => {
+          setOpenDocumentosModal(false);
+          setTipoDocumentoInicial(null);
+        }}
+        idPerfil={data?.pacienteId || data?.Id || null}
+        tipoDocumentoInicial={tipoDocumentoInicial}
+      />
     </Dialog>
   );
 };

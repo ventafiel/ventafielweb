@@ -104,7 +104,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const [, setMisTarjetas] = useAtom(misTarjetasNavigation)
 
     // Estados para los nuevos selects
-    const [status, setStatus] = useState('0')
+    const [status, setStatus] = useState('ACT')
     const [grupos, setGrupos] = useState<{ areaid: number, nombre: string }[]>([])
     const [subgrupos, setSubgrupos] = useState<{ subareaid: number, nombre: string }[]>([])
     const [empresas, setEmpresas] = useState<{ empresaid: number, nombre: string }[]>([])
