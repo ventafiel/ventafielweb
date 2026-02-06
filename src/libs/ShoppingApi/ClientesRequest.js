@@ -5,6 +5,7 @@ import { Ecommerce } from '../ApiConfi'
 export const GetClientes = async params => {
   try {
     const token = sessionStorage.getItem('token')
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/GetClientes?empresaid=${params.empresaid}`, {
       method: 'GET',
       headers: {
@@ -37,6 +38,7 @@ export const InsertarCliente = async params => {
 
 
     const token = sessionStorage.getItem('token')
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/InsertarCliente`, {
       method: 'POST',
 
@@ -56,6 +58,7 @@ export const InsertarCliente = async params => {
 export const EditarCliente = async params => {
   try {
      const token = sessionStorage.getItem('token')
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/EditarCliente`, {
       method: 'PUT',
       headers: {
@@ -89,6 +92,7 @@ export const EditarCliente = async params => {
 export const EditIsEnable = async params => {
   try {
      const token = sessionStorage.getItem('token')
+     
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/EditIsEnable`, {
       method: 'PUT',
       headers: {

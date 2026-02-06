@@ -20,6 +20,7 @@ export const PostReferidosInvitado = async (payload) => {
     }
 
     // Realizar la petición al API
+    
     const response = await fetch(`${EmpresaApI}/Referidos/InsertLinkReferidos`, {
       method: 'POST',
       headers: {
@@ -77,9 +78,6 @@ return {
     };
   }
 };
-
-
-
 
 
 export const GetEmpresaLinkID = async ({ empresaid }) => {

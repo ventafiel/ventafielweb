@@ -14,11 +14,13 @@ export const GetAllActivosByEmpresaId = async empresaId => {
 
     const url = `${RentaApi}/Activo/GetAllActivosByEmpresaId?empresaId=${empresaId}`
 
+    const token = localStorage.getItem('Token')
+    
     const response = await fetch(url, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`
+       Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -44,12 +46,14 @@ export const PostCreateActivos = async params => {
   try {
     const url = `${RentaApi}/Activo/CreateActivo`
 
+    const token = localStorage.getItem('Token')
+
     const respuesta = await fetch(url, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -67,16 +71,18 @@ export const PostCreateActivos = async params => {
 }
 
 export const DeleteActivosById = async params => {
-  const { token } = localStorage.getItem('Token')
+ // const { token } = localStorage.getItem('Token')
 
   try {
     const url = `${RentaApi}/Activo/DeleteActivo?id=${params.id}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`
+
+    const token = localStorage.getItem('Token')
 
     const respuesta = await fetch(url, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -106,12 +112,14 @@ export const PutActivoUpdate = async params => {
   const url = `${RentaApi}/Activo/UpdateActivo?id=${params.id}`
 
   try {
+    const token = localStorage.getItem('Token')
+
     const respuesta = await fetch(url, {
       method: 'PUT',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -127,16 +135,18 @@ export const PutActivoUpdate = async params => {
 }
 
 export const ActivoCategoriaUpdate = async (Id, empresaId, nombre, description) => {
-  const token = localStorage.getItem('Token')?.token
+  //const token = localStorage.getItem('Token')?.token
 
   try {
     const url = `${RentaApi}/Activo/UpdateActivo?id=${Id}`
+
+    const token = localStorage.getItem('Token')
 
     const respuesta = await fetch(url, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({ empresaId, nombre, description })
     })
@@ -175,11 +185,13 @@ export const GetActivoById = async Id => {
 
     const url = `${RentaApi}/Activo/GetActivoById?id=${Id}`
 
+    const token = localStorage.getItem('Token')
+
     const response = await fetch(url, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 

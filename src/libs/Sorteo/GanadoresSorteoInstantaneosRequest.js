@@ -4,12 +4,18 @@ import { SorteoApI, EmpresaApI } from '../ApiConfi'
 
 export const GetGanadoresInstantaneos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     console.log('parametros: ', params)
 
     const response = await fetch(
       `${SorteoApI}/sorteos/GetGanadoresInstantaneos?rnc=${params.rnc}&fechaIni=${params.fechaInit}&fechaFin=${params.fechaEnd}&operario=${params.operario}&Terminal=${params.Terminal}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -22,10 +28,11 @@ export const GetGanadoresInstantaneos = async params => {
 export const GetSucursales = async params => {
   try {
     const token = localStorage.getItem('Token');
-    
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${params.realRNC}`, {
       method: 'GET',
-      headers: {  
+      headers: {
+        'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
@@ -50,8 +57,14 @@ export const GetOperators = async params => {
 
 export const GetTerminals = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/GetTerminales?rncEmpresa=${params.realRNC}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()

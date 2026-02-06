@@ -4,8 +4,14 @@ import { SorteoApI } from '../ApiConfi'
 
 export const GetParametrosInfo = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${SorteoApI}/sorteos/GetParametroSorteos?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -16,12 +22,15 @@ export const GetParametrosInfo = async params => {
 
 export const UpdateParametroSorteos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     console.log('Estos son los parametros de updateparmas', params)
 
     const response = await fetch(`${SorteoApI}/sorteos/UpdateParametroSorteos`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,

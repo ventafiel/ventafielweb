@@ -20,8 +20,14 @@ export const GetVideoDuration = async params => {
 
 export const GetTutorial = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Tutorial/GetTutorial?producto=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -43,10 +49,13 @@ export const InsertTutorial = async params => {
   }
 
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(`${EmpresaApI}/Tutorial/InsertTutorial`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })
@@ -69,10 +78,13 @@ export const UpdateTutorial = async params => {
   }
 
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(`${EmpresaApI}/Tutorial/UpdateTutorial?id=${data.id}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })
@@ -83,10 +95,13 @@ export const UpdateTutorial = async params => {
 
 export const DeleteTutorial = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(`${EmpresaApI}/Tutorial/DeleteTutorial?id=${params.id}&producto=${params.producto}`, {
       method: 'DELETE',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
   } catch (error) {
