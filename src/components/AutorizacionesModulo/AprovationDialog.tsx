@@ -17,12 +17,14 @@ import TableRow from '@mui/material/TableRow'
 import Paper from '@mui/material/Paper'
 import IconButton from '@mui/material/IconButton'
 import CloseIcon from '@mui/icons-material/Close'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
 import CheckIcon from '@mui/icons-material/Check'
 import XIcon from '@mui/icons-material/X'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import CircularProgress from '@mui/material/CircularProgress'
-import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas, updateMontoSeguroSolicitud } from '@/libs/Autorizaciones/AutorizacionesApi'
+import OptionMenu from '@/@core/components/option-menu'
+import { GetResumenSolicitudesMedicas, AprobarTodasSolicitudesMedicas, RechazarTodasSolicitudesMedicas, updateMontoSeguroSolicitud, aprobarSolicitudMedica, rechazarSolicitudMedica } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 
 // Tipos para los datos
 export type ResumenSolicitudType = {
@@ -50,6 +52,16 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
   const [editingCell, setEditingCell] = useState<number | null>(null)
   const [editingValue, setEditingValue] = useState<string>('')
   const [savingCell, setSavingCell] = useState<number | null>(null)
+  const [approvingSolicitud, setApprovingSolicitud] = useState<number | null>(null)
+  const [rejectingSolicitud, setRejectingSolicitud] = useState<number | null>(null)
+
+  // Función auxiliar para obtener IdProfile con diferentes variantes del nombre
+  const getIdProfile = () => {
+    if (!data) return undefined;
+
+    return (data as any).IdProfile || (data as any).idProfile || (data as any).idPerfil || (data as any).IdPerfil;
+  };
+
 
   useEffect(() => {
     if (open && pacienteId) {
@@ -106,16 +118,30 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
       return
     }
 
-    if (!window.confirm('¿Está seguro de que desea rechazar todas las solicitudes?')) {
-      return
-    }
-
     setLoadingAction(true)
 
     try {
       const result = await RechazarTodasSolicitudesMedicas(pacienteId)
 
       if (result) {
+        // Enviar notificación al usuario
+        if (data?.IdProfile) {
+          try {
+            const values = localStorage.getItem('Values');
+            const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+            await NotificationSendUser({
+              empresaId: empresaId || 0,
+              usuarioId: data.IdProfile,
+              title: 'Solicitudes Rechazadas',
+              body: 'Todas las solicitudes médicas pendientes han sido rechazadas',
+              imageUrl: ''
+            });
+          } catch (error) {
+            console.error('Error al enviar notificación:', error);
+          }
+        }
+
         alert('Solicitudes rechazadas exitosamente')
         await loadResumenSolicitudes()
         onClose()
@@ -142,7 +168,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
   // Función para iniciar edición
   const handleStartEdit = (solicitudId: number, currentValue: number) => {
     setEditingCell(solicitudId)
-    setEditingValue(currentValue?.toString() || '0')
+    setEditingValue(formatNumberInput(currentValue) || '0')
   }
 
   // Función para cancelar edición
@@ -153,7 +179,7 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
 
   // Función para guardar cambios
   const handleSaveEdit = async (solicitudId: number) => {
-    const numericValue = parseFloat(editingValue)
+    const numericValue = parseNumberInput(editingValue)
 
     if (isNaN(numericValue) || numericValue < 0) {
       alert('Por favor ingrese un monto válido')
@@ -192,6 +218,68 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
       console.error('Error al actualizar monto:', error)
     } finally {
       setSavingCell(null)
+    }
+  }
+
+  // Función para aprobar una solicitud individual
+  const handleApproveIndividual = async (solicitudId: number) => {
+    setApprovingSolicitud(solicitudId)
+
+    try {
+      await aprobarSolicitudMedica(solicitudId)
+      alert('Solicitud aprobada exitosamente')
+      await loadResumenSolicitudes()
+    } catch (error) {
+      alert('Error al aprobar la solicitud')
+      console.error('Error al aprobar solicitud:', error)
+    } finally {
+      setApprovingSolicitud(null)
+    }
+  }
+
+  // Función para rechazar una solicitud individual
+  const handleRejectIndividual = async (solicitudId: number) => {
+    setRejectingSolicitud(solicitudId)
+
+    try {
+      await rechazarSolicitudMedica(solicitudId)
+
+      // Obtener el nombre de la solicitud rechazada
+      const solicitudRechazada = serviceData.find(s => s.solicitudMedica === solicitudId);
+      const nombreSolicitud = solicitudRechazada?.nombreSolicitud || 'solicitud';
+
+      // Enviar notificación al usuario
+      const idProfile = getIdProfile();
+
+      if (idProfile) {
+
+        try {
+          const values = localStorage.getItem('Values');
+          const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+
+          await NotificationSendUser({
+            empresaId: empresaId || 0,
+            usuarioId: idProfile,
+            title: 'Solicitud Rechazada',
+            body: `La solicitud "${nombreSolicitud}" ha sido rechazada`,
+            imageUrl: ''
+          });
+
+        } catch (error) {
+          console.error('Error al enviar notificación:', error);
+        }
+      } else {
+        console.warn('No se envió notificación porque IdProfile es:', idProfile);
+      }
+
+      alert('Solicitud rechazada exitosamente')
+      await loadResumenSolicitudes()
+    } catch (error) {
+      alert('Error al rechazar la solicitud')
+      console.error('Error al rechazar solicitud:', error)
+    } finally {
+      setRejectingSolicitud(null)
     }
   }
 
@@ -344,9 +432,39 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                   serviceData.map((service, index) => (
                     <TableRow key={service.solicitudMedica || index}>
                       <TableCell>
-                        <IconButton size="small">
-                          <MoreVertIcon />
-                        </IconButton>
+                        {approvingSolicitud === service.solicitudMedica || rejectingSolicitud === service.solicitudMedica ? (
+                          <CircularProgress size={20} />
+                        ) : (
+                          <OptionMenu
+                            iconClassName='text-[22px] text-textSecondary'
+                            options={[
+                              {
+                                text: 'Aprobar',
+                                icon: 'tabler-check text-[22px]',
+                                menuItemProps: {
+                                  className: 'flex items-center gap-2 text-success',
+                                  onClick: (e: React.MouseEvent) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    handleApproveIndividual(service.solicitudMedica)
+                                  }
+                                }
+                              },
+                              {
+                                text: 'Rechazar',
+                                icon: 'tabler-x text-[22px]',
+                                menuItemProps: {
+                                  className: 'flex items-center gap-2 text-error',
+                                  onClick: (e: React.MouseEvent) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    handleRejectIndividual(service.solicitudMedica)
+                                  }
+                                }
+                              }
+                            ]}
+                          />
+                        )}
                       </TableCell>
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -364,15 +482,11 @@ const AprovationDialog: React.FC<AprovationDialogProps> = ({ open, onClose, paci
                         ) : editingCell === service.solicitudMedica ? (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <CustomTextField
-                              type="number"
+                              type="text"
                               value={editingValue}
                               onChange={(e) => setEditingValue(e.target.value)}
                               size="small"
                               sx={{ width: 120 }}
-                              inputProps={{
-                                min: 0,
-                                step: 0.01
-                              }}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                   handleSaveEdit(service.solicitudMedica)

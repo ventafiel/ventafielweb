@@ -32,6 +32,7 @@ import { useAtom } from 'jotai'
 import CustomSelectSellers from '../CustomSelectSellers'
 import { makeStyles } from '@mui/styles'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 
 type PropCreate = {
@@ -921,8 +922,9 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
                                   <CustomTextField
                                     {...field}
                                     fullWidth
-                                    type='number'
-                                    inputProps={{ min: 0 }}
+                                    type='text'
+                                    value={formatNumberInput(field.value)}
+                                    onChange={(e) => field.onChange(parseNumberInput(e.target.value))}
                                     disabled={!puedeCrear}
                                     error={!!errors.cantidadVendedores}
                                     helperText={errors.cantidadVendedores ? errors.cantidadVendedores.message : ''}

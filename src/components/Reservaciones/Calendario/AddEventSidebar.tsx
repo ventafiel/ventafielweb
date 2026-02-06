@@ -25,6 +25,7 @@ import type { EventDateType, AddEventSidebarType } from '@/types/apps/Reservacio
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import { formatNumberInput } from '@/utils/formatNumberInput'
 
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
@@ -500,10 +501,10 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             </div> */}
 
             <CustomTextField
-              type='number'
+              type='text'
               label='Precio'
               disabled={true}
-              value={formData.price}
+              value={formatNumberInput(formData.price)}
               placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
             />
 

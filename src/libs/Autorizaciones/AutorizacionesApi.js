@@ -1,4 +1,4 @@
-import { EmpresaApI } from '../ApiConfi'
+import { EmpresaApI, AuthApI } from '../ApiConfi'
 
 
 export const GetPacientesAutorizaciones = async (empresaId) => {
@@ -19,6 +19,7 @@ export const GetPacientesAutorizaciones = async (empresaId) => {
     } catch (error) {
         throw new Error(error)
     }
+
 }
 
 export const GetSolicitudesMedicasByPacienteId = async (pacienteId) => {
@@ -144,10 +145,11 @@ export const RechazarTodasSolicitudesMedicas = async (pacienteId) => {
 export const createArchivoMedico = async (archivoData) => {
   try {
     const requestData = {
-      pacienteId: archivoData.pacienteId,
-      titulo: archivoData.titulo,
+      pacienteId: archivoData.pacienteId || 0,
+      titulo: archivoData.titulo || '',
       urlArchivo: archivoData.urlArchivo || '',
-      tipo: archivoData.tipo || 1
+      tipo: archivoData.tipo || 1,
+      medicoId: archivoData.medicoId || 0
     }
 
     const response = await fetch(`${EmpresaApI}/Empresas/ArchivosMedicos`, {
@@ -171,10 +173,11 @@ export const createArchivoMedico = async (archivoData) => {
 export const updateArchivoMedico = async (id, archivoData) => {
   try {
     const requestData = {
-      pacienteId: archivoData.pacienteId,
-      titulo: archivoData.titulo,
+      pacienteId: archivoData.pacienteId || 0,
+      titulo: archivoData.titulo || '',
       urlArchivo: archivoData.urlArchivo || '',
-      tipo: archivoData.tipo || 1
+      tipo: archivoData.tipo || 1,
+      medicoId: archivoData.medicoId || 0
     }
 
     const response = await fetch(`${EmpresaApI}/Empresas/ArchivosMedicos/${id}`, {
@@ -802,5 +805,85 @@ export const updateMontoSeguroSolicitud = async (solicitudId, montoSeguro) => {
     return true;
   } catch (error) {
     throw new Error(error.message || 'Error al actualizar el monto del seguro');
+  }
+};
+
+// Aprobar una solicitud médica individual
+export const aprobarSolicitudMedica = async (solicitudId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/SolicitudesMedicas/${solicitudId}/Aprobar`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al aprobar la solicitud médica');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al aprobar la solicitud médica');
+  }
+};
+
+// Rechazar una solicitud médica individual
+export const rechazarSolicitudMedica = async (solicitudId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/SolicitudesMedicas/${solicitudId}/Rechazar`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al rechazar la solicitud médica');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al rechazar la solicitud médica');
+  }
+};
+
+// Completar una solicitud médica individual
+export const completarSolicitudMedica = async (solicitudId) => {
+  try {
+    const response = await fetch(`${EmpresaApI}/Empresas/SolicitudesMedicas/${solicitudId}/Completar`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al completar la solicitud médica');
+    }
+
+    return true;
+  } catch (error) {
+    throw new Error(error.message || 'Error al completar la solicitud médica');
+  }
+};
+
+
+export const GetDocumentosPerfilMedico = async (idPerfil) => {
+  try {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/UploadDocumentoPerfilMedico?idPerfil=${idPerfil}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al obtener documentos del perfil médico');
+    }
+
+    return await response.json();
+  } catch (error) {
+    throw new Error(error.message || 'Error al obtener documentos del perfil médico');
   }
 };

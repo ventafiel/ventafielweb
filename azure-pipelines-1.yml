@@ -10,7 +10,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  BUILD_FOLDER: '.next'        # cambia si tu build genera otro folder
+  BUILD_FOLDER: ''        # cambia si tu build genera otro folder
   ARTIFACT_NAME: 'drop'
 
 steps:
@@ -39,7 +39,13 @@ steps:
 - task: CopyFiles@2
   inputs:
     SourceFolder: '$(Build.SourcesDirectory)/$(BUILD_FOLDER)'
-    Contents: '**/*'
+    Contents: |
+      **/*
+      !node_modules/**
+      !.git/**
+      !.next/cache/**
+      !coverage/**
+      !.env*
     TargetFolder: '$(Build.ArtifactStagingDirectory)/$(BUILD_FOLDER)'
   displayName: 'Prepare artifact folder'
 
@@ -49,3 +55,4 @@ steps:
     pathToPublish: '$(Build.ArtifactStagingDirectory)'
     artifactName: '$(ARTIFACT_NAME)'
   displayName: 'Publish artifact'
+

@@ -87,7 +87,7 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     firstErrorTab = firstErrorTab || "Cliente";
   }
 
-  if (!clientInformationForm.BusinessAdress) {
+  if (!clientInformationForm.BusinessAdress && clientInformationForm.appCreation == false) {
     newErrors.BusinessAdress = 'La Dirección de la Empresa es Requerido'
     isValid = false
     firstErrorTab = firstErrorTab || "Cliente";
@@ -105,7 +105,7 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     firstErrorTab = firstErrorTab || "Cliente";
   }
 
-  if (!clientInformationForm.BusinessState) {
+  if (!clientInformationForm.BusinessState  && clientInformationForm.appCreation == false) {
     newErrors.BusinessState = 'El Estado o Sector es Requerido'
     isValid = false
     firstErrorTab = firstErrorTab || "Cliente";
@@ -140,6 +140,8 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     isValid = false
     firstErrorTab = firstErrorTab || "Contact";
   }
+
+  if(clientInformationForm.appCreation){
 
   if (!clientInformationForm.AppName) {
     newErrors.AppName = 'El Nombre de la Aplicación es Requerido'
@@ -182,6 +184,7 @@ export const validateForm = (clientInformationForm: ClientInformation): Validati
     isValid = false
     firstErrorTab = firstErrorTab || "Product";
   }
+}
 
   return {
     isValid,
