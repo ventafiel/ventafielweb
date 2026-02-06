@@ -112,11 +112,14 @@ export const newTarjetaFidelizacion = async params => {
   }
 
   try {
+    const token = localStorage.getItem('token');
+    
     const response = await fetch(`${AuthApI}/Fidelizacion/customer/newCustomer`, {
       method: 'POST',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        autorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(request)
     })
@@ -284,8 +287,13 @@ export const getAllStates = async CountryID => {
 
 export const GetAllDireccionUsuario = async  usuarioId => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`/Fidelizacion/customer/GetAllDireccionUsuario?usuarioId=${usuarioId}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()

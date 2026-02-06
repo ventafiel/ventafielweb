@@ -16,7 +16,7 @@ export const GetReferimientos = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -85,7 +85,7 @@ export const GetReferidos = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -103,7 +103,7 @@ export const GetCodeReferimiento = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -121,20 +121,26 @@ export const GetUserBycode = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
 
 export const GetReferimientosCards = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferimientosCards?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -185,7 +191,7 @@ export const GetConfiguracion = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -205,7 +211,7 @@ export const GetUsuariosReferidos = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -223,7 +229,7 @@ export const GetIndiceConversionReferido = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -241,7 +247,7 @@ export const GetConversionesPendientes = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -259,7 +265,7 @@ export const GetPromedioReferidosDiarios = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }
 
@@ -277,6 +283,6 @@ export const GetClientesPotenciales = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }

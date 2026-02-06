@@ -66,13 +66,9 @@ export const NotificationFirebaseApps = async params => {
 
 export const NotificationSendUser = async params => {
   try {
-<<<<<<< HEAD
     const token = localStorage.getItem('Token');
 
     const response = await fetch(`${notificacionesApi}/send-user`, {
-=======
-    const response = await fetch(`${notificacionesApi}/notifications/send-user`, {
->>>>>>> master
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

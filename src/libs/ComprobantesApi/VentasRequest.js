@@ -36,6 +36,7 @@ export const GetAllConsumos = async params => {
 
 export const GetAllConsumosCards = async params => {
   try {
+    
     const token = localStorage.getItem('Token');
 
     const response = await fetch(`${ComprobantesApI}/comprobante/GetConsumosCards?rnc_empresa=${params}`, {
