@@ -302,7 +302,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                     {dictionary['navigation'].Usuario}
                    </MenuItem> */}
                   <MenuItem
-                    href={`/${locale}/Consumos`}
+                    href={`/${locale}/Consumos/Consumos`}
                     icon={<i className='tabler-credit-card' />}
                     className='ts-active'
                     style={{ display: !VerificarMen('/Consumos') ? 'none' : 'flex' }}

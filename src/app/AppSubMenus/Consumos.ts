@@ -31,10 +31,9 @@ export function Consumos(locale: string): RouteItem[] {
       break
   }
 
-  const suscripciones = (translations as any).Suscripciones;
-
   return [
-    { name: suscripciones.Clientes, route: '/Suscripciones' },
+    { name: 'Consumos', route: '/Consumos/Consumos' },
+    { name: 'agua de coco', route: '/Consumos' }
 
     // { name: suscripciones.Configuracion, route: '/Suscripciones/Configuracion' },
     // { name: suscripciones.Tutoriales, route: '/Suscripciones/Tutoriales' },
