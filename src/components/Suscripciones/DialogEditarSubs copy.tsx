@@ -21,6 +21,7 @@ import Button from '@mui/material/Button'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import { useParams } from 'next/navigation'
 
 // import { useDropzone } from 'react-dropzone'
@@ -207,8 +208,9 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                             <CustomTextField
                               {...field}
                               fullWidth
-                              type='number'
-                              inputProps={{ min: 0 }}
+                              type='text'
+                              value={formatNumberInput(field.value)}
+                              onChange={(e) => field.onChange(parseNumberInput(e.target.value))}
                               {...(errors.precio && {
                                 error: true,
                                 helperText: 'This field is required.'
@@ -227,8 +229,9 @@ const DialogEditarSubs = ({ open, onClose, editData }: PropCreate) => {
                             <CustomTextField
                               {...field}
                               fullWidth
-                              type='number'
-                              inputProps={{ min: 0 }}
+                              type='text'
+                              value={formatNumberInput(field.value)}
+                              onChange={(e) => field.onChange(parseNumberInput(e.target.value))}
                               {...(errors.cantidadMaxima && {
                                 error: true,
                                 helperText: 'This field is required.'

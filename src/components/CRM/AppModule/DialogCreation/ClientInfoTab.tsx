@@ -52,8 +52,8 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             }))}
           />
         </Grid>
-        
-        <Grid item xs={3}>
+
+        {/* <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.BusinessEmail}
             fullWidth
@@ -68,7 +68,7 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             }))}
           />
         </Grid>
-        
+        */}
         <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.BusinessPhone}
@@ -83,8 +83,8 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             }))}
           />
         </Grid>
-        
-        <Grid item xs={3}>
+
+        {/* <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.BusinessRNC}
             fullWidth
@@ -98,8 +98,8 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
               BusinessRNC: e.target.value
             }))}
           />
-        </Grid>
-        
+        </Grid>*/}
+
         <Grid item xs={9}>
           <CustomTextField
             error={!!validationErros.BusinessAdress}
@@ -115,7 +115,7 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             }))}
           />
         </Grid>
-        
+
         <Grid item xs={3}>
           <CustomTextField
             select
@@ -157,7 +157,7 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             ))}
           </CustomTextField>
         </Grid>
-        
+
         <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.BusinessCountry}
@@ -186,7 +186,7 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             ))}
           </CustomTextField>
         </Grid>
-        
+
         <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.BusinessState}
@@ -202,7 +202,7 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             }))}
           />
         </Grid>
-        
+
         <Grid item xs={3}>
           <CustomTextField
             error={!!validationErros.BusinessCity}
@@ -218,7 +218,7 @@ const ClientInfoTab: React.FC<ClientInfoTabProps> = ({
             }))}
           />
         </Grid>
-{/* 
+        {/* 
         <Grid item xs={3}> //TODO: habilitar si es necesario que este en la tabla empresa
           <CustomTextField
             select

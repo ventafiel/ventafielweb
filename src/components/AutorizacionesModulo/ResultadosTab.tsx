@@ -22,6 +22,7 @@ import OptionMenu from '@/@core/components/option-menu';
 import Buttonexport from '../utils/Buttonexport';
 import DialogoSubirArchivo from './DialogoSubirArchivo';
 import { createArchivoMedico, updateArchivoMedico, deleteArchivoMedico } from '@/libs/Autorizaciones/AutorizacionesApi';
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain';
 
 interface ResultadosType {
   id: number;
@@ -30,6 +31,7 @@ interface ResultadosType {
   urlArchivo?: string;
   archivoMedicoId?: number;
   pacienteId?: number;
+  medicoId?: number;
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -45,6 +47,7 @@ export type ResultadosColumnType = ResultadosType;
 interface ResultadosTabProps {
   resultadosData: ResultadosType[];
   pacienteId?: number;
+  IdProfile?: number;
   mesFilter: string;
   setMesFilter: (v: string) => void;
   anoFilter: string;
@@ -63,6 +66,7 @@ const columnHelper = createColumnHelper<ResultadosColumnType>();
 const ResultadosTab: React.FC<ResultadosTabProps> = ({
   resultadosData,
   pacienteId,
+  IdProfile,
   mesFilter,
   setMesFilter,
   anoFilter,
@@ -286,7 +290,7 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
           }}
           editData={editData}
           pacienteId={pacienteId}
-          onGuardar={async (titulo, archivo) => {
+          onGuardar={async (titulo, archivo, medicoId) => {
             if (!pacienteId) return
 
             setLoading(true)
@@ -315,10 +319,11 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
               }
 
               const archivoData = {
-                pacienteId,
-                titulo,
-                urlArchivo,
-                tipo: 1 // Tipo 1 para Resultados
+                pacienteId: pacienteId || 0,
+                titulo: titulo || '',
+                urlArchivo: urlArchivo || '',
+                tipo: 1, // Tipo 1 para Resultados
+                medicoId: medicoId || 0
               }
 
               let result
@@ -332,6 +337,33 @@ const ResultadosTab: React.FC<ResultadosTabProps> = ({
               }
 
               if (result) {
+                // Enviar notificación al usuario
+
+                if (IdProfile) {
+                  try {
+                    const values = localStorage.getItem('Values');
+                    const empresaId = values ? JSON.parse(values).empresaId : 0;
+
+
+                    await NotificationSendUser({
+                      empresaId: empresaId || 0,
+                      usuarioId: IdProfile,
+                      title: 'Nuevo Resultado Médico',
+                      body: editData
+                        ? `Se ha actualizado el resultado: "${titulo}"`
+                        : `Se ha subido un nuevo resultado médico: "${titulo}"`,
+                      imageUrl: ''
+                    });
+
+                  } catch (error) {
+                    console.error('Error al enviar notificación:', error);
+
+                    // No mostrar error al usuario, solo loguear
+                  }
+                } else {
+                  console.warn('No se envió notificación porque IdProfile es:', IdProfile);
+                }
+
                 onRefresh()
                 setOpenSubirArchivo(false)
                 setEditData(null)

@@ -27,6 +27,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import classnames from 'classnames'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -167,9 +168,9 @@ const TableTicketsGenerar = ({ handleValueChangeCantidad }: any) => {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <CustomTextField
-              type='number'
-              value={inputValues[row.index] || ''}
-              onChange={e => handleValueChange(row.index, Number(e.target.value), Number(row.original.valor))}
+              type='text'
+              value={formatNumberInput(inputValues[row.index])}
+              onChange={e => handleValueChange(row.index, parseNumberInput(e.target.value), Number(row.original.valor))}
               className='is-[70px]'
             />
           </div>
