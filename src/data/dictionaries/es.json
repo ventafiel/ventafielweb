@@ -1328,7 +1328,7 @@
         }
       },
       "Tarjetas": {
-        "title": "Mis Tarjetas",
+        "title": "Lista de Tarjetas",
         "opciones": {
           "Salir": "Cancelar",
           "Guardar": "Guardar",

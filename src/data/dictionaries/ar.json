@@ -1381,7 +1381,7 @@
         }
       },
         "Tarjetas": {
-          "title": "بطاقاتي",
+          "title": "قائمة البطاقات",
           "opciones": {
             "Salir": "إلغاء",
             "Guardar": "حفظ",

@@ -1325,7 +1325,7 @@
         }
       },
       "Tarjetas": {
-        "title": "Mes Tarjets",
+        "title": "Liste des cartes",
         "opciones": {
           "Salir": "Quitter",
           "Guardar": "Enregistrer",

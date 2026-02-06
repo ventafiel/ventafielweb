@@ -1319,7 +1319,7 @@
           }
         },
         "Tarjetas": {
-          "title": "我的卡片",
+          "title": "卡片清單",
           "opciones": {
             "Salir": "取消",
             "Guardar": "保存",
