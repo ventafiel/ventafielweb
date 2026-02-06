@@ -8,10 +8,12 @@ import { useState, useEffect, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
+import Box from '@mui/material/Box'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -524,7 +526,7 @@ const TableSupport = () => {
 
 
 
-    const handleFilterSubmit = async () => {
+   /* const handleFilterSubmit = async () => {
         const nuevosFiltros = {
             ...filtros,
             fecha_desde: fecha_desde.toISOString().split('T')[0],
@@ -552,7 +554,7 @@ const TableSupport = () => {
             setData([]);
             setTotal(0);
         }
-    };
+    };*/
 
     const getConsumosFiltros = async () => {
         try {
@@ -654,13 +656,13 @@ const TableSupport = () => {
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Consumos
+                       Reporte de  Consumos
                     </Typography>
                 </CardContent>
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                     <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
                                 value={filtros.empresa}
@@ -684,7 +686,7 @@ const TableSupport = () => {
                             </CustomTextField>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
                                 value={filtros.sucursales}
@@ -754,18 +756,7 @@ const TableSupport = () => {
                             />
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                value={filtros.busqueda}
-                                placeholder='Ingrese su busqueda'
-                                fullWidth
-                                label='Busqueda'
-                                onChange={(e) => setFiltros((prevValue) => ({
-                                    ...prevValue,
-                                    busqueda: e.target.value
-                                }))}
-                            />
-                        </Grid>
+                        
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
@@ -841,7 +832,7 @@ const TableSupport = () => {
                             </CustomTextField>
                         </Grid>
 
-
+                        
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
@@ -914,7 +905,6 @@ const TableSupport = () => {
                                 </MenuItem>
                             </CustomTextField>
                         </Grid>
-
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
@@ -945,7 +935,7 @@ const TableSupport = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
+                            <Typography className='hidden sm:block'></Typography>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
@@ -969,14 +959,35 @@ const TableSupport = () => {
                             placeholder='Buscar ticket'
                             className='is-[250px]'
                         /> */}
+                        
+                        
+                        <Grid item xs={12} sm={6} md={3}>
+                            <Grid container spacing={4} alignItems="center"></Grid>
+                            <CustomTextField
+                                sx={{ mt: 3 }} 
+                                value={filtros.busqueda}
+                                placeholder='Ingrese su busqueda'
+                                fullWidth
+                                label='Busqueda'
+                                onChange={(e) => setFiltros((prevValue) => ({
+                                    ...prevValue,
+                                    busqueda: e.target.value
+                                }))}
+                            />
+                        </Grid>
 
-                        <Button
-                            variant='contained'
-                            onClick={handleFilterSubmit}
+                        <Box
+                        sx={{
+                            pt: 3,
+                            display: "flex",
+                            justifyContent: "flex-end",
+                            gap: 2
+                        }}
                         >
-                            Buscar
-                        </Button>
                         <Buttonexport data={data} />
+                        </Box>
+
+                        
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
