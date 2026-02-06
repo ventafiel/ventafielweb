@@ -3,8 +3,14 @@ import {CrmApi} from '../ApiConfi';
 
 export const GetNegotiations = async (params) => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.Year}&SellerId=${params.SellerId}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -23,10 +29,13 @@ export const GetNegotiations = async (params) => {
 
 export const updateNegotiationPhase = async ( negotiationObject ) => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/updateNegotiationPhase`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(negotiationObject)
     });
@@ -49,8 +58,14 @@ export const updateNegotiationPhase = async ( negotiationObject ) => {
 
 export const GetClientsToSelect = async () => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetClientsToSelect`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -69,8 +84,14 @@ export const GetClientsToSelect = async () => {
 
 export const GetProspectsToSelect = async () => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetProspectsToSelect`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -89,8 +110,14 @@ export const GetProspectsToSelect = async () => {
 
 export const GetContactsToSelect = async (customerCode) => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetContactsToSelect?CustomerCode=${customerCode}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -109,8 +136,14 @@ export const GetContactsToSelect = async (customerCode) => {
 
 export const GetSellersToSelect = async () => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetSellersToSelect`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -129,8 +162,14 @@ export const GetSellersToSelect = async () => {
 
 export const GetCustomerServicesToSelect = async () => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetCustomerServicesToSelect`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -149,8 +188,14 @@ export const GetCustomerServicesToSelect = async () => {
 
 export const GetProductsToSelect = async () => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetProductsToSelect`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -169,8 +214,14 @@ export const GetProductsToSelect = async () => {
 
 export const GetDeaslsTypesToSelect = async () => {
   try {
+     const token = localStorage.getItem('Token');
+     
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDeaslsTypesToSelect`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -189,8 +240,14 @@ export const GetDeaslsTypesToSelect = async () => {
 
 export const GetCurrenciesToSelect = async () => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetCurrenciesToSelect`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -209,8 +266,14 @@ export const GetCurrenciesToSelect = async () => {
 
 export const GetPlansVentafielToSelect = async () => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetPlansVentafiel`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -228,7 +291,7 @@ export const GetPlansVentafielToSelect = async () => {
 }
 
 export const GetEmployeeBySellerId = async (sellerId) => {
-  const token = await getToken();
+  const token = localStorage.getItem('Token');
 
     try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
@@ -254,8 +317,14 @@ export const GetEmployeeBySellerId = async (sellerId) => {
 
 export const GetUserIDBySeller = async (sellerId) => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetUserIDBySeller?SellerId=${sellerId}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
     if (!response.ok) {
@@ -275,10 +344,13 @@ export const GetUserIDBySeller = async (sellerId) => {
 
 export const AddNewNegotiation = async ( negotiationObject ) => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/AddNewNegotiation`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(negotiationObject)
     });
@@ -299,6 +371,7 @@ export const AddNewNegotiation = async ( negotiationObject ) => {
 
 // export const UpdateNegotiation = async ( negotiationObject ) => {
 //   try {
+//     const token = localStorage.getItem('Token');
 //     const response = await fetch(`${CrmApi}/CRM/Negociaciones/UpdateNegotiation`, {
 //       method: 'PUT',
 //       headers: {
@@ -323,10 +396,13 @@ export const AddNewNegotiation = async ( negotiationObject ) => {
 
 export const UpdateNegotiation = async ( negotiationObject ) => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/UpdateNegotiation`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(negotiationObject)
     });
@@ -362,10 +438,13 @@ export const getTasksDetailsObjectivesReport = async (parameters) => {
     const url = `${CrmApi}/CRM/Negociaciones/GetTasksDetailsObjectivesReport?${queryParams}`;
 
     try {
+       const token = localStorage.getItem('Token');
+
         const response = await fetch(url, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
             }
         });
 
@@ -384,13 +463,15 @@ export const getTasksDetailsObjectivesReport = async (parameters) => {
 
 export const addTaskGantt = async (taskData, currentUserId = 1370, companySelected = "TB") => {
     try {
+       const token = localStorage.getItem('Token');
         const url = `${CrmApi}/CRM/Negociaciones/AddTaskGantt?currentUserId=${currentUserId}&companySelected=${companySelected}`;
 
         const response = await fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
             },
             body: JSON.stringify(taskData)
         });
@@ -418,11 +499,14 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
     const url = `${CrmApi}/CRM/Negociaciones/GetAllEmployees?${queryParams}`;
 
     try {
+       const token = localStorage.getItem('Token');
+
         const response = await fetch(url, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
             }
         });
 
@@ -444,12 +528,14 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
 
 export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025,sellerName='Carlos Planas') => {
   try {
+     const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones?pageNumber=${pageNumber}&pageSize=${pageSize}&year=${year}&sellerName=${sellerName} `;
 
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -470,12 +556,14 @@ export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100
 
 export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber,tipo) => {
   try {
+     const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetDetallesSupervisionNegociaciones?negociacionNumber=${NegociacionNumber}&tipo=${tipo}`;
 
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -494,12 +582,14 @@ export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber,tipo
 
 export const GetNegotiationbyId = async (negociacionId) => {
   try {
+     const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetNegotiationbyId?negociacionId=${negociacionId} `;
 
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -519,11 +609,13 @@ export const DisableDeal = async (dealId) => {
   const token = await getToken();
 
   try {
+
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         dealId: dealId,
@@ -549,7 +641,7 @@ export const DisableDeal = async (dealId) => {
 
 export const GetNegotiationPhases = async () => {
   try {
-    const token = await getToken();
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/GetDealsPhases`, {
 
@@ -575,12 +667,14 @@ export const GetNegotiationPhases = async () => {
 
 export const GetInternalServiceRequestsByDealId = async (negociacionId) => {
   try {
+     const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetInternalServiceRequestsByDealId?dealId=${negociacionId} `;
 
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -598,10 +692,13 @@ export const GetInternalServiceRequestsByDealId = async (negociacionId) => {
 
 export const GetDirections = async () => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDirectionsList`, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -620,10 +717,13 @@ export const GetDirections = async () => {
 
 export const GetDepartments = async (DirectionId) => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDepartmentsList?DirectionId=${DirectionId}`, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -642,10 +742,13 @@ export const GetDepartments = async (DirectionId) => {
 
 export const GetServiceRequestTypes = async (DirectionId, DepartmentId) => {
   try {
+     const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetServiceRequestTypesList?DirectionId=${DirectionId}&DepartmentId=${DepartmentId}`, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -665,13 +768,15 @@ export const GetServiceRequestTypes = async (DirectionId, DepartmentId) => {
 
 export const addNewInternalServiceRequest = async (requestData) => {
     try {
+       const token = localStorage.getItem('Token');
         const url = `${CrmApi}/CRM/Negociaciones/AddNewInternalRequest`;
 
         const response = await fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
             },
             body: JSON.stringify(requestData)
         });

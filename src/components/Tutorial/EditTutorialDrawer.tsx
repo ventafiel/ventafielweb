@@ -45,6 +45,7 @@ import { CRM } from '@/app/AppSubMenus/CRM'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 import { Suscripciones } from '@/app/AppSubMenus/Suscripciones'
 import { Renta } from '@/app/AppSubMenus/Renta'
+import { Consumos } from '@/app/AppSubMenus/Consumos'
 
 type Props = {
   open: boolean
@@ -108,9 +109,13 @@ const EditTutorialDrawer = ({ open, setOpen, titulo, data, updateTable }: Props)
           case pathname.includes('/Offers'):
             submodulo = await Offers('es')
             break
+
           case pathname.includes('/CreditLine'):
             submodulo = await CreditLine('es')
-            break
+            break 
+          case pathname.includes('/Consumos'):
+            submodulo = await Consumos('es')
+            break 
           case pathname.includes('/Renta'):
             submodulo = await Renta('es')
             break

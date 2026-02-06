@@ -143,7 +143,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           if (Type == 'p') {
             router.push('/MyCompany')
           } else if (Type == 'c') {
-            router.push('/usuario')
+            router.push('/Consumos/Consumos')
           } else if (Type == 'th') {
             localStorage.setItem('tarjetaid', params.user)
             router.push('/TarjetaHabiente')
