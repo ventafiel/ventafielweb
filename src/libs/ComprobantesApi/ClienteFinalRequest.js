@@ -18,10 +18,13 @@ export const InsertClinteFinal = async params => {
   console.log('paramas: ', params)
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ComprobantesApI}/comprobante/InsertClienteFinal`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         rnc: params.rnc,
@@ -44,10 +47,13 @@ export const EditClinteFinal = async params => {
   console.log('paramas: ', params)
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${ComprobantesApI}/comprobante/EditClienteFinal`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         clienteid: params.clienteid,

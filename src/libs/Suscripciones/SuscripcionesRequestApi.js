@@ -2,8 +2,14 @@ import { Suscripciones } from '../ApiConfi'
 
 export const ReporteSuscripciones = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${Suscripciones}/suscripciones/ReporteSuscripciones?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -25,10 +31,13 @@ export const CrearSuscripcion = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     await fetch(`${Suscripciones}/suscripciones/CrearSuscripcion`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })
@@ -51,10 +60,13 @@ export const ActualizarSuscripcion = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     await fetch(`${Suscripciones}/suscripciones/ActualizarSuscripcion`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })
@@ -65,10 +77,16 @@ export const ActualizarSuscripcion = async params => {
 
 export const EliminarSuscripcion = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     await fetch(
       `${Suscripciones}/suscripciones/EliminarSuscripcion?suscripcionid=${params.suscripcionid}&empresaid=${params.empresaid}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
   } catch (error) {
@@ -81,7 +99,11 @@ export const ActivarSuscripcion = async params => {
     await fetch(
       `${Suscripciones}/suscripciones/ActivarSuscripcion?suscripcionid=${params.suscripcionid}&empresaid=${params.empresaid}`,
       {
-        method: 'PUT'
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
   } catch (error) {
@@ -94,7 +116,11 @@ export const InactivarSuscripcion = async params => {
     await fetch(
       `${Suscripciones}/suscripciones/InactivarSuscripcion?suscripcionid=${params.suscripcionid}&empresaid=${params.empresaid}`,
       {
-        method: 'PUT'
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
   } catch (error) {
@@ -105,10 +131,16 @@ export const InactivarSuscripcion = async params => {
 //// usuarios
 export const ReporteSuscripcionesUsuarioEmpresa = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${Suscripciones}/suscripciones/usuarios/ReporteSuscripcionesUsuarioEmpresa?empresaid=${params.empresaId}&suscripcionid=${params.suscripcionId}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -127,10 +159,13 @@ export const ActivarSuscripcionUsuario = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     await fetch(`${Suscripciones}/suscripciones/usuarios/ActivarSuscripcionUsuario`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })
@@ -148,10 +183,13 @@ export const InactivarSuscripcionUsuario = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     await fetch(`${Suscripciones}/suscripciones/usuarios/InactivarSuscripcionUsuario`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })
@@ -169,10 +207,13 @@ export const CancelarSuscripcionUsuario = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     const res = await fetch(`${Suscripciones}/suscripciones/usuarios/CancelarSuscripcionUsuario`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(data)
     })

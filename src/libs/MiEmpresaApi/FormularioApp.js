@@ -7,9 +7,14 @@ export const GetFormularios = async params => {
 
   try {
     console.log({ params })
+    const token = localStorage.getItem('token'); 
 
     const response = await fetch(`${EmpresaApI}/Empresas/GetFormularios?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()

@@ -4,10 +4,13 @@ import { EmpresaApI, notificacionesApi } from '../ApiConfi'
 
 export const NotificationList = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${EmpresaApI}/Notification/NotificationList`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -20,10 +23,13 @@ export const NotificationList = async params => {
 
 export const IsReadNotification = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${EmpresaApI}/Notification/IsReadNotification`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -38,10 +44,13 @@ export const IsReadNotification = async params => {
 
 export const NotificationFirebaseApps = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${notificacionesApi}/notifications/send-massive`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     });
@@ -57,10 +66,13 @@ export const NotificationFirebaseApps = async params => {
 
 export const NotificationSendUser = async params => {
   try {
-    const response = await fetch(`${notificacionesApi}/notifications/send-user`, {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${notificacionesApi}/send-user`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaId: params.empresaId || 0,

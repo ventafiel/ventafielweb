@@ -4,10 +4,16 @@ import { SorteoApI } from '../ApiConfi'
 
 export const GetPremiosInstantaneos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     console.log({ params })
 
     const response = await fetch(`${SorteoApI}/sorteos/GetPremiosInstantaneos?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -19,10 +25,16 @@ export const GetPremiosInstantaneos = async params => {
 
 export const GetEmpresaAcceso = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     console.log({ params })
 
     const response = await fetch(`${SorteoApI}/Empresa/GetEmpresaAcceso?empresaid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -36,10 +48,16 @@ export const DeletePremiosInstantaneos = async params => {
   const { empresaid, premioid, usuarioid } = params
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${SorteoApI}/sorteos/DeletePremiosInstantaneos?empresaid=${empresaid}&premioid=${premioid}&usuarioid=${usuarioid}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -62,11 +80,14 @@ export const InsertPremiosInstantaneos = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${SorteoApI}/sorteos/InsertPremiosInstantaneos`, {
       method: 'POST',
 
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(param)
     })
@@ -101,10 +122,13 @@ export const UpdatePremiosInstantaneos = async params => {
   }
 
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${SorteoApI}/sorteos/UpdatePremiosInstantaneos`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(param)
     })

@@ -4,10 +4,13 @@ import { SorteoApI } from '../ApiConfi'
 
 export const GetBoletosAutomaticos = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${SorteoApI}/sorteos/GetBoletosAutomaticos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
