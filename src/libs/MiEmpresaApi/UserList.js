@@ -68,13 +68,13 @@ export const GetUser = async params => {
 
 export const GetRolesList = async params => {
   try {
-    const token = localStorage.getItem('token');
+    
 
     const response = await fetch(`${EmpresaApI}/Roles/GetRoles?EmpresaID=${params}`, {
       method: 'GET',
        headers: {
-        'Content-Type': 'application/json', 
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        'Content-Type': 'application/json'
+        
             }
     })
 
