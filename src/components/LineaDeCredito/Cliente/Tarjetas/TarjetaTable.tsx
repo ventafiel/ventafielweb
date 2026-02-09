@@ -888,8 +888,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                 </CustomTextField>
                             </Grid>
 
-                            {/* Espacio vacío md={4.5} para empujar los siguientes elementos a la derecha */}
-                            <Grid item xs={0} sm={0} md={4.5}>
+                            {/* Espacio vacío md={4.8} para empujar los siguientes elementos a la derecha */}
+                            <Grid item xs={0} sm={0} md={4.8}>
                             </Grid>
 
                             {/* Campo de búsqueda: Solo cambio de tamaño md={3} (antes md={3}) */}
@@ -902,8 +902,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                 />
                             </Grid>
 
-                            {/* Export: Reducido a md={1.5} (antes md={3}) */}
-                            <Grid item xs={6} sm={3} md={1.5}>
+                            {/* Export: md={1.2} para mantener distancia apropiada con botón Solicitar Tarjeta */}
+                            <Grid item xs={6} sm={3} md={1.2}>
                                 <Buttonexport data={{ ...data }} />
                             </Grid>
 
