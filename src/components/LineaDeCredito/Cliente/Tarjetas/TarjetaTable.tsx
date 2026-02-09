@@ -10,7 +10,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
@@ -43,7 +42,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { Alert, CircularProgress } from '@mui/material'
+import { Alert, CircularProgress, Divider } from '@mui/material'
 
 import OptionMenu from '@/@core/components/option-menu'
 
@@ -359,29 +358,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
             {
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        {...{
-                            checked: table.getIsAllRowsSelected(),
-                            indeterminate: table.getIsSomeRowsSelected(),
-                            onChange: table.getToggleAllRowsSelectedHandler()
-                        }}
-                    />
-                ),
-                cell: ({ row }) => (
-                    <Checkbox
-                        {...{
-                            checked: row.getIsSelected(),
-                            disabled: !row.getCanSelect(),
-                            indeterminate: row.getIsSomeSelected(),
-                            onChange: row.getToggleSelectedHandler()
-                        }}
-                    />
-                )
-            },
-            {
-                id: 'select',
+                // Columna de menú de opciones (tres puntos) para las acciones de cada tarjeta
+                id: 'actions',
                 header: () => (
                     ''
                 ),
@@ -792,75 +770,9 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     </CardContent>
                     <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                         <Grid container spacing={2}>
-
-                            <Grid item xs={12} sm={6} md={3}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    value={status}
-                                    onChange={handleChange}
-                                    label="Estado"
-                                >
-                                    <MenuItem value="0">Todas</MenuItem>
-                                    <MenuItem value="ACT">Activas</MenuItem>
-                                    <MenuItem value="VEN">Vencidas</MenuItem>
-                                    <MenuItem value="INA">Inactivas</MenuItem>
-                                    <MenuItem value="PEN">Pendientes</MenuItem>
-                                    <MenuItem value="CAN">Canceladas</MenuItem>
-                                </CustomTextField>
-                            </Grid>
-
-                            <Grid item xs={12} sm={6} md={3}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    value={balance}
-                                    onChange={(e) => setBalance(Number(e.target.value))}
-                                    label="Balance"
-                                >
-                                    <MenuItem value={3}>Todas</MenuItem>
-                                    <MenuItem value={1}> {`> 0`}</MenuItem>
-                                    <MenuItem value={0}>{`= 0`}</MenuItem>
-
-                                </CustomTextField>
-                            </Grid>
-
-                            <Grid item xs={12} sm={6} md={3}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    value={selectedGrupo}
-                                    onChange={(e) => handleGrupoChange(e as any)}
-                                    label="Grupo"
-                                >
-                                    <MenuItem value=''>Todos los Grupos</MenuItem>
-                                    {grupos.map((grupo) => (
-                                        <MenuItem key={grupo.areaid} value={grupo.areaid.toString()}>
-                                            {grupo.nombre}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                            </Grid>
-
-                            <Grid item xs={12} sm={6} md={3}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    value={selectedSubgrupo}
-                                    onChange={(e) => setSelectedSubgrupo(e.target.value)}
-                                    disabled={!selectedGrupo}
-                                    label="Subgrupo"
-                                >
-                                    <MenuItem value=''>Todos los Subgrupos</MenuItem>
-                                    {subgrupos.map((subgrupo) => (
-                                        <MenuItem key={subgrupo.subareaid} value={subgrupo.subareaid.toString()}>
-                                            {subgrupo.nombre}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                            </Grid>
-
-                            <Grid item xs={12} sm={6} md={3}>
+                            {/* PRIMERA FILA: 5 filtros principales con md={2.4} (antes eran 4 filtros con md={3}) */}
+                            {/* Orden cambiado: Empresa primero (antes estaba en 5ta posición) */}
+                            <Grid item xs={12} sm={6} md={2.4}>
                                 <CustomTextField
                                     select
                                     fullWidth
@@ -884,50 +796,124 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                 </CustomTextField>
                             </Grid>
 
-                            <Grid item xs={12} sm={6} md={3}>
+                            {/* Estado ahora en 2da posición (antes era 1ra) */}
+                            <Grid item xs={12} sm={6} md={2.4}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={status}
+                                    onChange={handleChange}
+                                    label="Estado"
+                                >
+                                    <MenuItem value="0">Todas</MenuItem>
+                                    <MenuItem value="ACT">Activas</MenuItem>
+                                    <MenuItem value="VEN">Vencidas</MenuItem>
+                                    <MenuItem value="INA">Inactivas</MenuItem>
+                                    <MenuItem value="PEN">Pendientes</MenuItem>
+                                    <MenuItem value="CAN">Canceladas</MenuItem>
+                                </CustomTextField>
+                            </Grid>
+
+                            {/* Balance ahora en 3ra posición (antes era 2da) */}
+                            <Grid item xs={12} sm={6} md={2.4}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={balance}
+                                    onChange={(e) => setBalance(Number(e.target.value))}
+                                    label="Balance"
+                                >
+                                    <MenuItem value={3}>Todas</MenuItem>
+                                    <MenuItem value={1}> {`> 0`}</MenuItem>
+                                    <MenuItem value={0}>{`= 0`}</MenuItem>
+                                </CustomTextField>
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={2.4}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={selectedGrupo}
+                                    onChange={(e) => handleGrupoChange(e as any)}
+                                    label="Grupo"
+                                >
+                                    <MenuItem value=''>Todos los Grupos</MenuItem>
+                                    {grupos.map((grupo) => (
+                                        <MenuItem key={grupo.areaid} value={grupo.areaid.toString()}>
+                                            {grupo.nombre}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={2.4}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    value={selectedSubgrupo}
+                                    onChange={(e) => setSelectedSubgrupo(e.target.value)}
+
+                                    //disabled={!selectedGrupo}
+                                    label="Subgrupo"
+                                >
+                                    <MenuItem value=''>Todos los Subgrupos</MenuItem>
+                                    {subgrupos.map((subgrupo) => (
+                                        <MenuItem key={subgrupo.subareaid} value={subgrupo.subareaid.toString()}>
+                                            {subgrupo.nombre}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+
+                            {/* SEPARADOR: Línea horizontal entre los filtros y los controles */}
+                            <Grid item xs={12}>
+                                <Divider sx={{ my: 2 }} />
+                            </Grid>
+
+                            {/* SEGUNDA FILA: Controles alineados a la derecha */}
+                            {/* Selector de registros movido aquí (antes estaba fuera del Grid con label "Show"), reducido a md={1} */}
+                            <Grid item xs={6} sm={2} md={1}>
+                                <CustomTextField
+                                    select
+                                    value={table.getState().pagination.pageSize}
+                                    onChange={(e) => {
+                                        table.setPageSize(Number(e.target.value))
+                                        setRows(Number(e.target.value))
+                                    }}
+                                    fullWidth
+                                >
+                                    <MenuItem value='10'>10</MenuItem>
+                                    <MenuItem value='25'>25</MenuItem>
+                                    <MenuItem value='50'>50</MenuItem>
+                                </CustomTextField>
+                            </Grid>
+
+                            {/* Espacio vacío md={4.8} para empujar los siguientes elementos a la derecha */}
+                            <Grid item xs={0} sm={0} md={4.8}>
+                            </Grid>
+
+                            {/* Campo de búsqueda: Solo cambio de tamaño md={3} (antes md={3}) */}
+                            <Grid item xs={12} sm={4} md={3}>
                                 <CustomTextField
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     fullWidth
-                                    label={TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}
                                     placeholder={TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}
                                 />
                             </Grid>
 
-                            <Grid item xs={12} sm={6} md={3}>
-                                <Button variant='contained' color='inherit' fullWidth onClick={() => { getData() }}>
-                                    {TraduccionPages(useParams())!.CreditLine.Cliente.recargas.recargaAutomatica.opciones.Buscar}
-                                </Button>
-                            </Grid>
-
-                            <Grid item xs={12} sm={6} md={3}>
+                            {/* Export: md={1.2} para mantener distancia apropiada con botón Solicitar Tarjeta */}
+                            <Grid item xs={6} sm={3} md={1.2}>
                                 <Buttonexport data={{ ...data }} />
                             </Grid>
 
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <Button variant='contained' fullWidth onClick={() => { }}>
-                                {TraduccionPages(useParams())!.CreditLine.Cliente.Tarjetas.opciones.solicitarNuevaTarjeta}
-                            </Button>
-                        </Grid>
-
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <Typography className='hidden sm:block'>Show</Typography>
-                            <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
-                                    setRows(Number(e.target.value))
-                                }
-                                }
-                                className='is-[70px]'
-                            >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField>
+                            {/* Botón Solicitar Tarjeta: Movido dentro del Grid (antes fuera), reducido a md={2}, agregado "+" */}
+                            {/* Botón "Buscar" eliminado (se aplicaba filtros manualmente, ahora es automático con useEffect) */}
+                            <Grid item xs={6} sm={3} md={2}>
+                                <Button variant='contained' fullWidth onClick={() => { }}>
+                                    + {TraduccionPages(useParams())!.CreditLine.Cliente.Tarjetas.opciones.solicitarNuevaTarjeta}
+                                </Button>
+                            </Grid>
 
                         </Grid>
                     </CardContent>
