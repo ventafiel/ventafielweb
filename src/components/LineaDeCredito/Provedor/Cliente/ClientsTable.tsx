@@ -855,7 +855,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
               <CustomTextField
                 select
                 value={params.empresaid}
-                onChange={e => handleInputChange('empresaid', Number(e.target.value))}
+                onChange={e =>  {handleInputChange('empresaid', Number(e.target.value));
+                _getClientes();
+                }}
                 fullWidth
                 label='Empresa'
               >
@@ -871,7 +873,11 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
               <CustomTextField
                 select
                 value={grupos}
-                onChange={e => handleInputChange('grupo', String(e.target.value))}
+                onChange={
+                  e => {handleInputChange('grupo', String(e.target.value));
+                  _getClientes();
+                }}
+
                 fullWidth
                 label='Grupo de Clientes'
               >
@@ -889,7 +895,12 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 fullWidth
                 select
                 value={params.cxcFilter}
-                onChange={e => handleInputChange('cxcFilter', e.target.value)}
+                onChange={
+                  e => {
+                    handleInputChange('cxcFilter', e.target.value);
+                    _getClientes();
+                  }
+                }
               >
                 {listTipoCXC.map(item => (
                   <MenuItem key={item.key} value={item.valor}>
@@ -903,7 +914,11 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
               <CustomTextField
                 select
                 value={params.estado}
-                onChange={e => handleInputChange('estado', String(e.target.value))}
+                onChange={
+                  e => {handleInputChange('estado', String(e.target.value));
+                  _getClientes();
+                }
+              }
                 fullWidth
                 label='Estatus'
               >
@@ -921,6 +936,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 value={params.Tipo}
                 onChange={(e) => {
                   handleInputChange('Tipo', e.target.value);
+                  _getClientes();
                 }}
                 fullWidth
                 label='Tipo de Cliente'
@@ -939,7 +955,11 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 selected={(date === null) ? new Date() : date}
                 boxProps={{ className: 'is-full' }}
                 id='payment-date'
-                onChange={(date: Date | null) => handleInputChange('fechaCorteCxc', (date) ? date.toISOString() : '')}
+                onChange={(date: Date | null) => 
+                  {handleInputChange('fechaCorteCxc', (date) ? date.toISOString() : '');
+                    _getClientes();
+                  }
+                }
                 customInput={<CustomTextField fullWidth label='Fecha Corte CXC' />}
               />
             </Grid>
@@ -948,6 +968,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 value={params.search}
                 onChange={(e) => {
                   handleInputChange('search', e.target.value);
+                  _getClientes();
                 }}
                 fullWidth
                 placeholder='Ingrese una busqueda'
@@ -979,9 +1000,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
             </div>
           </div>
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { setPage(1); _getClientes(); }}>
+            {/* <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { setPage(1); _getClientes(); }}>
               Buscar
-            </Button>
+            </Button> */}
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
               <Buttonexport data={data} />
             </AccionPermisoWrapper>
