@@ -246,22 +246,25 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
         <DialogContent>
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-10'>
             <Grid container spacing={{ xs: 2, md: 5 }}>
-              <Grid item xs={12} sm={2} md={6} lg={15}>
-                <CustomTextField
-                  select
-                  disabled
-                  label={'Empresa'}
-                  fullWidth
-                  value={data.empresaid}
-                  aria-readonly
-                >
-                  {optionsEmpresas.map(option => (
-                    <MenuItem key={option.empresaid} value={option.empresaid}>
-                      {option.nombre}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              </Grid>
+              {/* Modificado: Se agregó condición Values.tipoUsuariO === 'v' para ocultar el campo Empresa de clientes ('c') y proveedores ('p') */}
+              {Values.tipoUsuariO === 'v' && (
+                <Grid item xs={12} sm={2} md={6} lg={15}>
+                  <CustomTextField
+                    select
+                    disabled
+                    label={'Empresa'}
+                    fullWidth
+                    value={data.empresaid}
+                    aria-readonly
+                  >
+                    {optionsEmpresas.map(option => (
+                      <MenuItem key={option.empresaid} value={option.empresaid}>
+                        {option.nombre}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                </Grid>
+              )}
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={'RNC o Cédula'}
