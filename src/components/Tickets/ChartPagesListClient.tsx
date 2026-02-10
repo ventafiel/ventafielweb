@@ -11,10 +11,13 @@ import { GetClientesCards } from '@/libs/Tickets/TicketsMain.js'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import CardStatVertical from '@/components/card-statistics/Vertical'
-import LineAreaYearlySalesChartv2 from '../LoyaltyComponents/Clientes/LineAreaMonthlySalesChartv2'
-import SalesOverviewv2 from '../MyCompanyComponets/Terminales/SalesOverviewv2'
+
+// import LineAreaYearlySalesChartv2 from '../LoyaltyComponents/Clientes/LineAreaMonthlySalesChartv2'
+
+// import SalesOverviewv2 from '../MyCompanyComponets/Terminales/SalesOverviewv2'
 import LineAreaDailySalesChartv2 from './LineAreaDailySalesChartv2'
-import { getPercentage } from '@/utils/getPercentage'
+
+// import { getPercentage } from '@/utils/getPercentage'
 import { formatNumber } from '@/utils/formatNumber'
 
 type TicketData = {
@@ -38,7 +41,7 @@ interface props {
 }
 
 export default function ChartPagesListClient({ isTickets, data }: props) {
-  const params = useParams()
+  // const params = useParams()
   const theme = useTheme()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -46,10 +49,11 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
   const [series, setSeries] = useState<SeriesData[] | undefined>(undefined)
   const [cxc, setCxc] = useState(0)
   const [percentageCxC, setPercentageCxC] = useState('');
-  const [totalDisponible, setTotalDisponible] = useState('');
-  const [totalPrepago, setTPrepago] = useState('');
-  const [totalCredito, setTCredito] = useState('');
-  const [totalLimiteC, setTotalLimiteC] = useState(0);
+
+  // const [totalDisponible, setTotalDisponible] = useState('');
+  // const [totalPrepago, setTPrepago] = useState('');
+  // const [totalCredito, setTCredito] = useState('');
+  // const [totalLimiteC, setTotalLimiteC] = useState(0);
   const [totalClientes, setTotalClientes] = useState(0);
 
   const initialTicketsResponse: TicketData = {
@@ -80,10 +84,10 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
       setPercentageCxC("0%");
     }
 
-    setTCredito(`${data?.totalCredito ?? 0}`);
-    setTPrepago(`${data?.totalPrepago ?? 0}`);
-    setTotalDisponible(`${data?.totalDisponible ?? 0}`);
-    setTotalLimiteC(data?.totalLimiteCredito ?? 0);
+    // setTCredito(`${data?.totalCredito ?? 0}`);
+    // setTPrepago(`${data?.totalPrepago ?? 0}`);
+    // setTotalDisponible(`${data?.totalDisponible ?? 0}`);
+    // setTotalLimiteC(data?.totalLimiteCredito ?? 0);
     setTotalClientes(data?.total ?? 0);
   }, [data])
 
@@ -101,21 +105,23 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
     setSeries(series)
   }, [ticketsCardsRequest])
 
-  const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
+  // const seriesData = [{ data: [2924.0, 4904.0, 1636.0, 1797.0, 1407.0, 3418.0, 2158.0] }]
 
   const traduccionParams = useParams();
 
   return (
     <>
+
+    
       {/* <Grid container spacing={6}> */}
-      <Grid item xs={12} sm={6} md={4}>
+      {/* <Grid item xs={12} sm={6} md={4}>
         <SalesOverviewv2
           Total={
             (isTickets) ?
               String(ticketsCardsRequest.totalTickets)
               :
               `$${formatNumber(Number(totalDisponible))}`
-          }
+          } 
           title={
             (isTickets) ?
               TraduccionPages(params)?.Tickets.TicketsCards.ClienteTitulo
@@ -179,7 +185,7 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
           }
           valor={getPercentage(Number(totalCredito), Number(totalDisponible)).higher}
         />
-      </Grid>
+      </Grid> */}
 
 
       <Grid item xs={12} sm={6} md={4} lg={2}>
@@ -216,7 +222,7 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
           chipVariant='tonal'
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={2}>
+      {/* <Grid item xs={12} sm={6} md={4} lg={2}>
         <LineAreaYearlySalesChartv2
           title={
             (isTickets) ?
@@ -239,7 +245,7 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
           series={seriesData}
           height='300px'
         />
-      </Grid>
+      </Grid> */}
 
       <Grid item xs={12} sm={6} md={4}>
         <LineAreaDailySalesChartv2
