@@ -454,8 +454,10 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </div>
         )
       }),
+
+      // Modificado: El header cambia según el tipo de usuario - 'Cédula' para proveedores ('p'), 'RNC' para clientes ('c')
       columnHelper.accessor('clienteRnc', {
-        header: 'RNC',
+        header: valor.tipoUsuariO === 'p' ? 'Cédula' : 'RNC',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
