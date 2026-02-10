@@ -4,10 +4,13 @@ import { TicketsApi } from '../ApiConfi'
 
 export const GetTicketOrden = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${TicketsApi}/tickets/GetTicketOrden`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -41,10 +44,16 @@ export const GetClienteTickets = async params => {
 
 export const GetTicketOrdenCards = async params => {
   try {
+    const { token } = localStorage.getItem('Token');
+
     const response = await fetch(
       `${TicketsApi}/tickets/GetTicketOrdenCards?empresaid=${params.empresaid}&clienteid=${params.clienteid}`,
       {
-        method: 'GET'
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 

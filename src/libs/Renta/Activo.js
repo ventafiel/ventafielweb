@@ -2,10 +2,13 @@ import { renta } from '../ApiConfi'
 
 export const CreateActivo = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${renta}/Activo/CreateActivo`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })
@@ -19,6 +22,8 @@ export const CreateActivo = async params => {
 
 export const SaveImage = async params => {
   try {
+    const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${renta}/Activo/SaveImage`, {
       method: 'PUT',
       body: JSON.stringify({
@@ -26,7 +31,8 @@ export const SaveImage = async params => {
         imageUrl: params.imageUrl
       }),
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     });
 
@@ -40,12 +46,15 @@ export const SaveImage = async params => {
 
 export const GetAllActivoCategoriaByEmpresaId = async params => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(
       `${renta}/ActivoCategoria/GetAllActivoCategoriaByEmpresaId?empresaId=${params.empresaId}`,
       {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+           Authorization: `Bearer ${token.slice(1, -1)}`
         }
       }
     )

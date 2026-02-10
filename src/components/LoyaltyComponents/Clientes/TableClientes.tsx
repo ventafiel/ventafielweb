@@ -6,9 +6,10 @@ import { useState, useEffect, useMemo } from 'react'
 // Next Imports
 
 // MUI Imports
-import Card from '@mui/material/Card'
+import Card from '@mui/material/Card' 
 import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
@@ -73,6 +74,7 @@ import { useTour } from '@reactour/tour'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -595,6 +597,8 @@ const ClientesListTable = ({ params }: Props) => {
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
+                fullWidth
+                sx={{ mx:-20}}
                 id='select-country'
                 value={estado}
                 onChange={e => setEstado(e.target.value)}
@@ -605,7 +609,7 @@ const ClientesListTable = ({ params }: Props) => {
                   {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion.Estado}
                 </MenuItem>
 
-                {estadoOptions.map(option => (
+                {estadoOptions?.map(option => (
                   <MenuItem key={option.regionId} value={option.regionId}>
                     {option.region}
                   </MenuItem>
@@ -615,6 +619,8 @@ const ClientesListTable = ({ params }: Props) => {
             <Grid item xs={15} sm={8} md={5} lg={3}>
               <CustomTextField
                 select
+                fullWidth
+                sx={{ mx: -40}}
                 id='select-country'
                 value={ciudad}
                 onChange={e => setCiudad(e.target.value)}
@@ -686,6 +692,7 @@ const ClientesListTable = ({ params }: Props) => {
                 <Buttonexport data={data} />
               </AccionPermisoWrapper>
             </div>
+            {/*
             <AccionPermisoWrapper accionId={ACTION_IDS.NUEVO_CLIENTE_LOYALTY}>
               <Button
                 variant='contained'
@@ -695,7 +702,7 @@ const ClientesListTable = ({ params }: Props) => {
               >
                 {TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.NuevoCliente}
               </Button>
-            </AccionPermisoWrapper>
+            </AccionPermisoWrapper> */}
           </div>
         </CardContent>
         <div className='overflow-x-auto'>

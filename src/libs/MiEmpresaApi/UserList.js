@@ -4,8 +4,14 @@ import { EmpresaApI } from '../ApiConfi'
 
 export const GetUserList = async params => {
   try {
+    const token = localStorage.getItem('Token');
+    
     const response = await fetch(`${EmpresaApI}/Users/GetUsers?EmpresaID=${params}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -16,8 +22,14 @@ export const GetUserList = async params => {
 
 export const GetUserListByCliente = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Users/GetUsuariosByCliente?clienteid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+       headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
+            }
     })
 
     return response.json()
@@ -28,8 +40,14 @@ export const GetUserListByCliente = async params => {
 
 export const GetUser = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Users/GetUser?usuarioid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+       headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`
+            }
     })
 
     if (!response.ok) {
@@ -50,8 +68,14 @@ export const GetUser = async params => {
 
 export const GetRolesList = async params => {
   try {
+    
+
     const response = await fetch(`${EmpresaApI}/Roles/GetRoles?EmpresaID=${params}`, {
-      method: 'GET'
+      method: 'GET',
+       headers: {
+        'Content-Type': 'application/json'
+        
+            }
     })
 
     return response.json()
@@ -62,8 +86,14 @@ export const GetRolesList = async params => {
 
 export const GetRolesByCliente = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Roles/GetRolesbyCliente?clienteid=${params}`, {
-      method: 'GET'
+      method: 'GET',
+       headers: {
+        'Content-Type': 'application/json',
+         Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -74,8 +104,14 @@ export const GetRolesByCliente = async params => {
 
 export const GetRol = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Roles/GetRol?EmpresaID=${params.empresaId}&RolID=${params.RolId}`, {
-      method: 'GET'
+      method: 'GET',
+       headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -86,9 +122,13 @@ export const GetRol = async params => {
 
 export const createNewRol = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Roles/CreateNewRol`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+       },
       body: JSON.stringify({
         nombre: params.nombre,
         usuarioid: params.usuarioid,
@@ -111,10 +151,16 @@ export const createNewRol = async params => {
 
 export const GetRolPermiso = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Roles/GetRolAccesos?rolid=${params.rolid}&empresaid=${params.empresaid}&clienteid=${params.clienteid}`,
       {
-        method: 'GET'
+        method: 'GET',
+         headers: {
+        'Content-Type': 'application/json',
+         Authorization: `Bearer ${token.slice(1, -1)}`
+       }
       }
     )
 
@@ -126,10 +172,16 @@ export const GetRolPermiso = async params => {
 
 export const GetRolByCliente = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Roles/GetRolByCliente?clienteid=${params.clienteid}&RolID=${params.RolId}`,
       {
-        method: 'GET'
+        method: 'GET',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -141,12 +193,18 @@ export const GetRolByCliente = async params => {
 
 export const GetProducts = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Roles/GetProductos?tipo=${params.tipo}&RolID=${params.RolId}&EmpresaID=${params.EmpresaID}`,
       {
-        method: 'GET'
+        method: 'GET',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
-    )
+    }
+  )
 
     return response.json()
   } catch (error) {
@@ -156,10 +214,16 @@ export const GetProducts = async params => {
 
 export const GetProductosCliente = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Roles/GetProductosCliente?tipo=p&RolID=${params.RolId}&EmpresaID=${params.EmpresaID}`,
       {
-        method: 'GET'
+         method: 'GET',
+          headers: {
+         'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
 
@@ -171,10 +235,16 @@ export const GetProductosCliente = async params => {
 
 export const GetModulos = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Roles/GetModulos?tipo=${params.tipo}&ProductoID=${params.ProductoId}&Rolid=${params.Rolid}&EmpresaID=${params.EmpresaID}`,
       {
-        method: 'GET'
+        method: 'GET',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
 
@@ -186,10 +256,16 @@ export const GetModulos = async params => {
 
 export const GetAcciones = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Roles/GetPermisos?moduloid=${params.moduloid}&submoduloid=${params.submoduloid}`,
       {
-        method: 'GET'
+        method: 'GET',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
 
@@ -201,11 +277,17 @@ export const GetAcciones = async params => {
 
 export const UpdateProducts = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(
       `${EmpresaApI}/Roles/UpdateProductos?empresaid=${params.empresaId}&moduloid=${params.ModuloId}
         &RolID=${params.RolId}&ProductoID=${params.productoId}&PermisoID=${params.PermisoID}&Value=${params.Value}`,
       {
-        method: 'PUT'
+          method: 'PUT',
+          headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
   } catch (error) {
@@ -215,11 +297,17 @@ export const UpdateProducts = async params => {
 
 export const NewRol = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(
       `${EmpresaApI}/Roles/CreateNewRol?nombre=${params.nombre}&empresaid=${params.empresaid}
         &clienteid=${params.clienteid}`,
       {
-        method: 'POST'
+        method: 'POST',
+         headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
   } catch (error) {
@@ -229,11 +317,17 @@ export const NewRol = async params => {
 
 export const UpdateRol = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(
       `${EmpresaApI}/Roles/UpdateRol?nombre=${params.nombre}&empresaid=${params.empresaid}
         &clienteid=${params.clienteid}&rolid=${params.rolid}`,
       {
-        method: 'PUT'
+        method: 'PUT',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
   } catch (error) {
@@ -243,10 +337,16 @@ export const UpdateRol = async params => {
 
 export const DeleteRol = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(
       `${EmpresaApI}/Roles/DeleteRol?empresaid=${params.empresaId}&clienteid=${params.clienteid}&rolid=${params.rolid}&usuarioid=${params.usuarioid}`,
       {
-        method: 'DELETE'
+        method: 'DELETE',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
   } catch (error) {
@@ -266,10 +366,16 @@ export const DeleteRolByClienteId = async params => {
 
 export const AsignarRolUsuario = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(
       `${EmpresaApI}/Users/AsignarRol?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}&clienteid=${params.clienteid}&rolid=${params.rolid}`,
       {
-        method: 'PUT'
+        method: 'PUT',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
   } catch (error) {
@@ -279,12 +385,18 @@ export const AsignarRolUsuario = async params => {
 
 export const CreateUsuario = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Users/CreateUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}
       &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
       &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
       {
-        method: 'POST'
+        method: 'POST',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
 
@@ -310,12 +422,18 @@ export const CreateUsuario = async params => {
 
 export const CreateUserByCliente = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${EmpresaApI}/Users/CreateUserByCliente?usuarioid=${params.usuarioid}&clienteid=${params.clienteid}
         &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
         &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
       {
-        method: 'POST'
+        method: 'POST',
+         headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+         }
       }
     )
 
@@ -341,8 +459,14 @@ export const CreateUserByCliente = async params => {
 
 export const DeleteUsuario = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     await fetch(`${EmpresaApI}/Users/DeleteUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}&currentUser=${params.currentUser}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+       headers: {
+       'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+       }
     })
   } catch (error) {
     throw new Error(error)
@@ -366,10 +490,13 @@ export const UpdateEmpresasContacsInfo = async (params, empresaid) => {
   console.log(params.colorWeb, 'colores')
 
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/UpdateEmpresasContacsInfo?empresaid=${empresaid}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresa: {
@@ -410,10 +537,13 @@ export const UpdateEmpresasLogo = async (params, empresaid) => {
   console.log(params.colorWeb, 'colores')
 
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/UpdateEmpresasContacsInfo?empresaid=${empresaid}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify({
         empresa: {
@@ -490,10 +620,13 @@ export const UpdateEmpresasLogo = async (params, empresaid) => {
 // Update Banner URL
 export const UpdateBannerUrl = async (empresaId, bannerUrl) => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/UpdateBannerUrl?empresaId=${empresaId}&bannerUrl=${encodeURIComponent(bannerUrl)}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -512,10 +645,13 @@ export const UpdateBannerUrl = async (empresaId, bannerUrl) => {
 // Update Logo URL
 export const UpdateLogoUrl = async (empresaId, logoUrl) => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${EmpresaApI}/Empresas/UpdateLogo?empresaId=${empresaId}&logoUrl=${encodeURIComponent(logoUrl)}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 

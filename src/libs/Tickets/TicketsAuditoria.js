@@ -9,7 +9,7 @@ export const GetAuditoriaTickets = async params => {
     console.log({ params })
 
     const response = await fetch(
-      `${TicketsApi}/tickets/GetTicketAuditoria?empresaid=${params.empresaid}&fechadesde=${params.fechadesde}&fechahasta=${params.fechahasta}`,
+      `${TicketsApi}/tickets/GetTicketOrdenCards?empresaid=${params.empresaid}&fechadesde=${params.fechadesde}&fechahasta=${params.fechahasta}`,
       {
         method: 'GET'
       }

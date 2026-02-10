@@ -8,7 +8,7 @@
 
 //export const GiftCardApi = 'http://localhost:5241/api'
 
-//export const ComprobantesApI = 'https://localhost:7143/api'
+//xport const ComprobantesApI = 'https://localhost:7143/api'
 
 //export const ReferimientosApi = 'https://localhost:7210/api'
 
@@ -28,7 +28,7 @@
 
 //export const Suscripciones = 'https://localhost:7012/api'
 
-// export const SorteoApI = 'https://localhost:7015/api'
+//export const SorteoApI = 'https://localhost:7015/api'
 
 //export const EmpresaApI = 'https://localhost:7060/api'
 
@@ -45,6 +45,8 @@
 // export const SoporteApI = 'https://localhost:7028/api'
 
 // export const evento = 'https://localhost:7028/api'
+
+//export const notificacionesApi= 'https://localhost:7003/api'
 
 // Produccion
 
