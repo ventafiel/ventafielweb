@@ -89,7 +89,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
     // setTipoContentido(...[String(data ? data.img2 : '')])
 
-    setChecked(data?.fecha_fin && data?.fecha_inicio ? true : false)
+    setChecked(false)
 
     GetOffertas(empresaId).then(response => {
       const data = response
@@ -412,7 +412,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 <Grid item xs={12} sm={12} md={12} lg={12}>
                   <FormControlLabel
                     className='step-5'
-                    control={<Switch defaultChecked checked={checked} onChange={handleChangeCheck} />}
+                    control={<Switch checked={checked} onChange={handleChangeCheck} />}
                     label='Programar contenido'
                   />
                 </Grid>
