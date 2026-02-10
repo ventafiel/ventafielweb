@@ -28,7 +28,8 @@ type Prop = {
 type Cliente = {
   empresaid: number
   rnc: string
-  referencia: string
+
+  //referencia: string
   nombre: string
   email: string
   direccion: string
@@ -56,7 +57,8 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
     setData({
       empresaid: Values.empresaId,
       rnc: '',
-      referencia: '',
+
+      //  referencia: '',
       nombre: '',
       email: '',
       direccion: '',
@@ -72,7 +74,8 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
     setData({
       empresaid: Values.empresaId,
       rnc: '',
-      referencia: '',
+
+      //referencia: '',
       nombre: '',
       email: '',
       direccion: '',
@@ -139,7 +142,8 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
   const [data, setData] = useState<Cliente>({
     empresaid: Values.empresaId,
     rnc: '',
-    referencia: '',
+
+    //referencia: '',
     nombre: '',
     email: '',
     direccion: '',
@@ -270,14 +274,14 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
                   onChange={e => handleInputChange('rnc', e.target.value)}
                 />
               </Grid>
-              <Grid item xs={12} sm={2} md={6} lg={6}>
+              {/* <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={'Referencia'}
                   fullWidth
                   value={data.referencia}
                   onChange={e => handleInputChange('referencia', e.target.value)}
                 />
-              </Grid>
+              </Grid> */}
               <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={'Nombre o Razón social'}
@@ -319,7 +323,7 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
                 />
               </Grid>
 
-              <Grid item xs={4}>
+              <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={'Sector/Ciudad'}
                   fullWidth
@@ -327,7 +331,7 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
                   onChange={e => handleInputChange('sector', e.target.value)}
                 />
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={'Teléfono'}
                   fullWidth
@@ -335,7 +339,7 @@ const CreateNewClientDIalog = ({ open, onClose, onFinish }: Prop) => {
                   onChange={e => handleInputChange('telefono', e.target.value)}
                 />
               </Grid>
-              <Grid item xs={4}>
+              <Grid item xs={12} sm={2} md={6} lg={6}>
                 <CustomTextField
                   label={'Tipo de Cliente'}
                   select
