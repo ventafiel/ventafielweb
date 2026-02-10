@@ -833,7 +833,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
           {/* Icono alineado a la derecha */}
 
-          <Grid item>
+          {/* Comentado: Botón de refrescar (tabler-refresh) - No es necesario ya que la tabla se actualiza automáticamente */}
+          {/* <Grid item>
             <CardContent>
               <Button
                 size='medium'
@@ -846,7 +847,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
               </Button>
 
             </CardContent>
-          </Grid>
+          </Grid> */}
         </Grid>
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
