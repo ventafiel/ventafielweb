@@ -44,7 +44,7 @@ export interface Grupo {
 }
 
 export interface Empresas {
-  nombreEmpresa: string
+  nombre: string
   rnc_empresa: string
   empresaid: number
 }

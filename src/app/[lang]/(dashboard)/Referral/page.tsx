@@ -5,7 +5,8 @@ import CardStatsVertical from '@/components/card-statistics/Vertical'
 import { useTheme } from '@mui/material/styles'
 import { Grid } from '@mui/material'
 import DistributedBarChartOrder from '@/components/LoyaltyComponents/Clientes/DistributedBarchartOrder'
-import { AppReactApexReferrissCharts } from '@/components/LoyaltyComponents/Clientes/AppReactApexReferrisCharts'
+
+// import { AppReactApexReferrissCharts } from '@/components/LoyaltyComponents/Clientes/AppReactApexReferrisCharts'
 import TableReferimientos from '@/components/Referral/TableReferred'
 import { useEffect, useState } from 'react'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -116,7 +117,7 @@ export default function Referral() {
     return value
   }
 
-  const value = [8, 1, 2, 0, 5]
+  // const value = [8, 1, 2, 0, 5]
 
   const FacturasPerMonths = GetValuSeriesMonth()
   const Theme = useTheme()
@@ -179,18 +180,19 @@ export default function Referral() {
             />
           </Grid>
 
-          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+          {/* <Grid item xs={8} sm={6} md={4} lg={2.2}>
             <AppReactApexReferrissCharts
               title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.titulo}
               subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Clientes.subtitulo}
               monto={data.clientesPotencialesMesActual}
-              percent={'10%'}
+              percent={'0%'}
               serverMode='dark'
-              series={value}
+              series={
+                value}
               height='300px'
               width='350px'
             ></AppReactApexReferrissCharts>
-          </Grid>
+          </Grid> */}
         </Grid>
         <Grid item xs={12}>
           <TableReferimientos updateCards={updateCards} code={code ?? ''} />

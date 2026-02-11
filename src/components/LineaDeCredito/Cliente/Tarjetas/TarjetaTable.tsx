@@ -110,7 +110,9 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const [empresas, setEmpresas] = useState<{ empresaid: number, nombre: string }[]>([])
     const [selectedGrupo, setSelectedGrupo] = useState('')
     const [selectedSubgrupo, setSelectedSubgrupo] = useState('')
-    const [selectedEmpresa, setSelectedEmpresa] = useState('')
+
+    // Modificado: Inicializa con empresaId para que la data cargue correctamente desde el inicio
+    const [selectedEmpresa, setSelectedEmpresa] = useState(String(valor.empresaId || ''))
 
     const [tarjetaId, setTarjetaId] = useState<string>('')
 
@@ -119,7 +121,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const [showAppBalance, setShowAppBalance] = useState(false)
     const [showAuditoriaEstado, setShowAuditoriaEstado] = useState(false)
 
-    const [balance, setBalance] = useState<number | null>(3);
+    // const [balance, setBalance] = useState<number | null>(3);
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -157,7 +159,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     "subgrupoid": selectedSubgrupo || null,
                     "status": (status == '0') ? null : status,
                     "busqueda": search,
-                    "balance": (balance === 3) ? null : balance
+                    
+                //    "balance": (balance === 3) ? null : balance
                 }
             })
 
@@ -346,9 +349,9 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     }, [])
 
     // Llamar getData cuando cambien los filtros
-    useEffect(() => {
-        getData();
-    }, [status, selectedGrupo, selectedSubgrupo, selectedEmpresa, balance])
+    // useEffect(() => {
+    //     getData();
+    // }, [status, selectedGrupo, selectedSubgrupo, selectedEmpresa, balance])
 
 
     const [globalFilter, setGlobalFilter] = useState('')
@@ -771,29 +774,32 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                         <Grid container spacing={2}>
                             {/* PRIMERA FILA: 5 filtros principales con md={2.4} (antes eran 4 filtros con md={3}) */}
                             {/* Orden cambiado: Empresa primero (antes estaba en 5ta posición) */}
-                            <Grid item xs={12} sm={6} md={2.4}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    value={selectedEmpresa}
-                                    onChange={(e) => {
-                                        setSelectedEmpresa(e.target.value)
-                                        setMisTarjetas((prev) => ({
-                                            ...prev,
-                                            empresaid: Number(e.target.value)
-                                        }))
-                                    }
-                                    }
-                                    label="Empresa"
-                                >
-                                    <MenuItem value=''>Todas las Empresas</MenuItem>
-                                    {empresas.map((empresa) => (
-                                        <MenuItem key={empresa.empresaid} value={empresa.empresaid.toString()}>
-                                            {empresa.nombre}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                            </Grid>
+                            {/* Modificado: Campo oculto para proveedores pero funcional en segundo plano */}
+                            {valor.tipoUsuariO !== 'p' && (
+                                <Grid item xs={12} sm={6} md={2.4}>
+                                    <CustomTextField
+                                        select
+                                        fullWidth
+                                        value={selectedEmpresa}
+                                        onChange={(e) => {
+                                            setSelectedEmpresa(e.target.value)
+                                            setMisTarjetas((prev) => ({
+                                                ...prev,
+                                                empresaid: Number(e.target.value)
+                                            }))
+                                        }
+                                        }
+                                        label="Empresa"
+                                    >
+                                        <MenuItem value=''>Todas las Empresas</MenuItem>
+                                        {empresas.map((empresa) => (
+                                            <MenuItem key={empresa.empresaid} value={empresa.empresaid.toString()}>
+                                                {empresa.nombre}
+                                            </MenuItem>
+                                        ))}
+                                    </CustomTextField>
+                                </Grid>
+                            )}
 
                             {/* Estado ahora en 2da posición (antes era 1ra) */}
                             <Grid item xs={12} sm={6} md={2.4}>
@@ -814,7 +820,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                             </Grid>
 
                             {/* Balance ahora en 3ra posición (antes era 2da) */}
-                            <Grid item xs={12} sm={6} md={2.4}>
+                            {/* <Grid item xs={12} sm={6} md={2.4}>
                                 <CustomTextField
                                     select
                                     fullWidth
@@ -826,7 +832,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                     <MenuItem value={1}> {`> 0`}</MenuItem>
                                     <MenuItem value={0}>{`= 0`}</MenuItem>
                                 </CustomTextField>
-                            </Grid>
+                            </Grid> */}
 
                             <Grid item xs={12} sm={6} md={2.4}>
                                 <CustomTextField
