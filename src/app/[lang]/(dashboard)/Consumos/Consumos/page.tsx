@@ -48,7 +48,7 @@ import type { Consumos } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid, useTheme } from '@mui/material'
+import { Button, CircularProgress, Grid, useTheme } from '@mui/material'
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
@@ -61,6 +61,7 @@ import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } fr
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
 import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
+import { GetClienteEmpresaByUsuario } from '@/libs/CreditcLine/Cliente/Tarjeta'
 
 
 declare module '@tanstack/table-core' {
@@ -124,6 +125,8 @@ const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const [data, setData] = useState<Consumos[]>([])
+
+    const formatDate = (value: Date | null) => (value ? value.toISOString().split('T')[0] : '')
 
     useEffect(() => { }, [])
 
@@ -431,7 +434,7 @@ const TableSupport = () => {
 
 
     const [rows, setRows] = useState(10)
-    const [page] = useState(1)
+    const [page, setPage] = useState(1)
 
     const [total, setTotal] = useState(0)
 
@@ -454,14 +457,19 @@ const TableSupport = () => {
     const fetchData = async () => {
         try {
             if (filtros.empresa == '0') filtros.empresa = valor.rnc
-            const filtrosCopy = { ...filtros };
 
-            if (filtrosCopy.fecha_desde == "undefined") filtrosCopy.fecha_desde = ''
-            if (filtrosCopy.fecha_hasta == "undefined") filtrosCopy.fecha_hasta = ''
+            const filtrosCopy = {
+                ...filtros,
+                fecha_desde: formatDate(fecha_desde),
+                fecha_hasta: formatDate(fecha_hasta),
+                page: page,
+                rows: rows,
+                rnc_sucursal: filtros.sucursales
+            };
 
             const response = await ReporteConsumosDetalleCliente(filtrosCopy);
 
-            if (!response || !response.consumos) {
+            if ((response.consumos as Consumos[]).length == 0) {
                 setData([]);
                 setTotal(0);
 
@@ -526,46 +534,70 @@ const TableSupport = () => {
 
 
 
-   /* const handleFilterSubmit = async () => {
-        const nuevosFiltros = {
-            ...filtros,
-            fecha_desde: fecha_desde.toISOString().split('T')[0],
-            fecha_hasta: fecha_hasta.toISOString().split('T')[0]
-        };
-
-        setFiltros(nuevosFiltros);
-
+    /* const handleFilterSubmit = async () => {
+         const nuevosFiltros = {
+             ...filtros,
+             fecha_desde: fecha_desde.toISOString().split('T')[0],
+             fecha_hasta: fecha_hasta.toISOString().split('T')[0]
+         };
+ 
+         setFiltros(nuevosFiltros);
+ 
+         try {
+             const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
+ 
+             if (!response || !response.consumos) {
+                 setData([]);
+                 setTotal(0);
+ 
+                 return;
+ 
+             }
+ 
+             setData(response.consumos as Consumos[]);
+             setTotal(Number(response.numberOfPages));
+ 
+         } catch (error) {
+             console.error('Error al obtener los datos:', error);
+             setData([]);
+             setTotal(0);
+         }
+     };*/
+    const loadEmpresas = async () => {
         try {
-            const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
+            const res = await GetClienteEmpresaByUsuario({
+                clienteid: valor.clienteId,
+                usuarioid: valor.usuarioid
+            });
 
-            if (!response || !response.consumos) {
-                setData([]);
-                setTotal(0);
+            setEmpresas(res || []);
 
-                return;
+            // Set the first empresa as default if no empresa is selected
+            if (res && res.length > 0) {
 
+                setFiltros((prevValue) => ({
+                    ...prevValue,
+                    empresa: res[0]?.empresaid
+                }))
             }
-
-            setData(response.consumos as Consumos[]);
-            setTotal(Number(response.numberOfPages));
-
         } catch (error) {
-            console.error('Error al obtener los datos:', error);
-            setData([]);
-            setTotal(0);
+            console.error('Error loading empresas:', error);
+            setEmpresas([]);
         }
-    };*/
+    }
 
     const getConsumosFiltros = async () => {
         try {
             const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
+
+            loadEmpresas();
 
             setSucursales(res.sucursales || [])
             setOperarios(res.operarios || [])
             setGrupos(res.grupos || [])
             setTerminales(res.terminales || [])
             setTarjetasHabientes(res.tarjetasHabiente || [])
-            setEmpresas(res.empresas || [])
+
             setSubgrupos(res.subgrupos || [])
 
 
@@ -600,7 +632,7 @@ const TableSupport = () => {
     useEffect(() => {
         getConsumosFiltros();
         fetchData();
-    }, [page, rows, filtros]);
+    }, [page, rows]);
 
     useEffect(() => {
         fetchdatacard();
@@ -656,7 +688,7 @@ const TableSupport = () => {
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                       Reporte de  Consumos
+                        Reporte de  Consumos
                     </Typography>
                 </CardContent>
 
@@ -679,8 +711,8 @@ const TableSupport = () => {
                                     Todos
                                 </MenuItem>
                                 {empresas?.map(option => (
-                                    <MenuItem key={option.empresaid} value={option.rnc_empresa}>
-                                        {option.nombreEmpresa}
+                                    <MenuItem key={option.empresaid} value={option.empresaid}>
+                                        {option.nombre}
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
@@ -756,7 +788,7 @@ const TableSupport = () => {
                             />
                         </Grid>
 
-                        
+
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
@@ -832,7 +864,7 @@ const TableSupport = () => {
                             </CustomTextField>
                         </Grid>
 
-                        
+
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
@@ -959,12 +991,18 @@ const TableSupport = () => {
                             placeholder='Buscar ticket'
                             className='is-[250px]'
                         /> */}
-                        
-                        
+                        <Button
+                            variant='contained'
+                            onClick={fetchData}
+                        >
+                            Buscar
+                        </Button>
+
+
                         <Grid item xs={12} sm={6} md={3}>
                             <Grid container spacing={4} alignItems="center"></Grid>
                             <CustomTextField
-                                sx={{ mt: 3 }} 
+                                sx={{ mt: 3 }}
                                 value={filtros.busqueda}
                                 placeholder='Ingrese su busqueda'
                                 fullWidth
@@ -977,17 +1015,17 @@ const TableSupport = () => {
                         </Grid>
 
                         <Box
-                        sx={{
-                            pt: 3,
-                            display: "flex",
-                            justifyContent: "flex-end",
-                            gap: 2
-                        }}
+                            sx={{
+                                pt: 3,
+                                display: "flex",
+                                justifyContent: "flex-end",
+                                gap: 2
+                            }}
                         >
-                        <Buttonexport data={data} />
+                            <Buttonexport data={data} />
                         </Box>
 
-                        
+
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
@@ -1058,22 +1096,16 @@ const TableSupport = () => {
                             table={table}
                             total={total}
                             onChange={(e) => {
-                                setFiltros((prev) => ({
-                                    ...prev,
-                                    page: e
-                                }))
+                                setPage(e)
                             }}
-                            selectedPage={filtros.page}
+                            selectedPage={page}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setFiltros((prev) => ({
-                            ...prev,
-                            page: page
-                        }))
+                        setPage(page)
                     }}
                     onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
                 />
