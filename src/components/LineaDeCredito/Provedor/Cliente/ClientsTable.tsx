@@ -248,7 +248,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
       referencia: null,
       tipo: null,
       balance_tarjetas: 0,
-      disponible_distribuir: 0,
+
+      //disponible_distribuir: 0,
     }));
 
     try {
