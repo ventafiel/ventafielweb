@@ -506,8 +506,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         )
       }),
 
+      // Modificado: Se cambió el nombre de la columna de 'TIPO' a 'CONSUMO'
       columnHelper.accessor('tipo', {
-        header: 'TIPO',
+        header: 'CONSUMO',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
