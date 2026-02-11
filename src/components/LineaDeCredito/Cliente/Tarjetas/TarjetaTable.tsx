@@ -119,7 +119,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const [showAppBalance, setShowAppBalance] = useState(false)
     const [showAuditoriaEstado, setShowAuditoriaEstado] = useState(false)
 
-    const [balance, setBalance] = useState<number | null>(3);
+    // const [balance, setBalance] = useState<number | null>(3);
 
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -157,7 +157,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     "subgrupoid": selectedSubgrupo || null,
                     "status": (status == '0') ? null : status,
                     "busqueda": search,
-                    "balance": (balance === 3) ? null : balance
+                    
+                //    "balance": (balance === 3) ? null : balance
                 }
             })
 
@@ -346,9 +347,9 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     }, [])
 
     // Llamar getData cuando cambien los filtros
-    useEffect(() => {
-        getData();
-    }, [status, selectedGrupo, selectedSubgrupo, selectedEmpresa, balance])
+    // useEffect(() => {
+    //     getData();
+    // }, [status, selectedGrupo, selectedSubgrupo, selectedEmpresa, balance])
 
 
     const [globalFilter, setGlobalFilter] = useState('')
@@ -815,7 +816,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                             </Grid>
 
                             {/* Balance ahora en 3ra posición (antes era 2da) */}
-                            <Grid item xs={12} sm={6} md={2.4}>
+                            {/* <Grid item xs={12} sm={6} md={2.4}>
                                 <CustomTextField
                                     select
                                     fullWidth
@@ -827,7 +828,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                     <MenuItem value={1}> {`> 0`}</MenuItem>
                                     <MenuItem value={0}>{`= 0`}</MenuItem>
                                 </CustomTextField>
-                            </Grid>
+                            </Grid> */}
 
                             <Grid item xs={12} sm={6} md={2.4}>
                                 <CustomTextField
