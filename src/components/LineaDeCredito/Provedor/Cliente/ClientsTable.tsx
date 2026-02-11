@@ -509,8 +509,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         )
       }),
 
+      // Modificado: Se cambió el nombre de la columna de 'TIPO' a 'CONSUMO'
       columnHelper.accessor('tipo', {
-        header: 'TIPO',
+        header: 'CONSUMO',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -581,31 +582,31 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </div>
         )
       }),
-      columnHelper.accessor('balance_tarjetas', {
-        header: 'BALANCE TARJETAS',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.balance_tarjetas}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
       
-      // columnHelper.accessor('disponible_distribuir', {
-      //   header: 'POR DISTIBUIR',
+      // columnHelper.accessor('balance_tarjetas', {
+      //   header: 'BALANCE TARJETAS',
       //   cell: ({ row }) => (
       //     <div className='flex items-center gap-3'>
       //       <div className='flex flex-col'>
       //         <Typography className='font-medium' color='text.primary'>
-      //           {row.original.disponible_distribuir}
+      //           {row.original.balance_tarjetas}
       //         </Typography>
       //       </div>
       //     </div>
       //   )
       // }),
+      columnHelper.accessor('disponible_distribuir', {
+        header: 'POR DISTIBUIR',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.disponible_distribuir}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('balance_cxc', {
         header: 'TOTAL CxC',
         cell: ({ row }) => (
