@@ -578,18 +578,19 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </div>
         )
       }),
-      columnHelper.accessor('balance_tarjetas', {
-        header: 'BALANCE TARJETAS',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.balance_tarjetas}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      
+      // columnHelper.accessor('balance_tarjetas', {
+      //   header: 'BALANCE TARJETAS',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.balance_tarjetas}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
       columnHelper.accessor('disponible_distribuir', {
         header: 'POR DISTIBUIR',
         cell: ({ row }) => (
