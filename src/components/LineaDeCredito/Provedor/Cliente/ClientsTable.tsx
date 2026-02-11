@@ -455,8 +455,10 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </div>
         )
       }),
+
+      // Modificado: El header cambia según el tipo de usuario - 'Cédula' para proveedores ('p'), 'RNC' para clientes ('c')
       columnHelper.accessor('clienteRnc', {
-        header: 'RNC',
+        header: valor.tipoUsuariO === 'p' ? 'Cédula' : 'RNC',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -835,7 +837,8 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
 
           {/* Icono alineado a la derecha */}
 
-          <Grid item>
+          {/* Comentado: Botón de refrescar (tabler-refresh) - No es necesario ya que la tabla se actualiza automáticamente */}
+          {/* <Grid item>
             <CardContent>
               <Button
                 size='medium'
@@ -848,7 +851,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
               </Button>
 
             </CardContent>
-          </Grid>
+          </Grid> */}
         </Grid>
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>

@@ -380,13 +380,16 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
         <DialogContent className='step-3'>
           <CardContent>
             <Grid container spacing={2} display='flex' justifyContent='center' alignItems='center'>
-              <Grid container xs={12} sm={12} md={12} lg={12} marginLeft={'50px'}>
-                <Grid item xs={12} sm={8} md={6} lg={6}>
+              {/* Modificado: Agregado spacing={2} para espaciado uniforme entre campos */}
+              <Grid container spacing={2} xs={12} sm={12} md={12} lg={12}>
+                {/* Modificado: Cambiado a xs={12} md={6} y agregado fullWidth para ajustar al ancho del dialog */}
+                <Grid item xs={12} md={6}>
                   <Typography>Nombre Contenido</Typography>
-                  <CustomTextField value={nombre} onChange={e => setNombre(e.target.value)} className='is-[300px]' />
+                  <CustomTextField fullWidth value={nombre} onChange={e => setNombre(e.target.value)} />
                 </Grid>
 
-                <Grid item xs={12} sm={8} md={6} lg={6}>
+                {/* Modificado: Cambiado a xs={12} md={6} para ajustar al ancho del dialog */}
+                <Grid item xs={12} md={6}>
                   <Typography>Reglones</Typography>
                   <CustomTextField
                     select
@@ -416,12 +419,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
                 {checked && (
                   <>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    {/* Modificado: Cambiado a xs={12} md={6} y eliminada clase is-[300px] para ajustar al ancho del dialog */}
+                    <Grid item xs={12} md={6}>
                       <Typography>Fecha de Inicio</Typography>
                       <AppReactDatepicker
                         boxProps={{ className: 'is-full' }}
                         selected={initDate}
-                        className='is-[300px]'
                         placeholderText='YYYY-MM-DD'
                         dateFormat={'yyyy-MM-dd'}
                         onChange={(date: Date) => setInitDate(date)}
@@ -429,12 +432,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                       />
                     </Grid>
 
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    {/* Modificado: Cambiado a xs={12} md={6} y eliminada clase is-[300px] para ajustar al ancho del dialog */}
+                    <Grid item xs={12} md={6}>
                       <Typography>Fecha de Fin</Typography>
                       <AppReactDatepicker
                         boxProps={{ className: 'is-full' }}
                         selected={endDate}
-                        className='is-[300px]'
                         placeholderText='YYYY-MM-DD'
                         dateFormat={'yyyy-MM-dd'}
                         onChange={(date: Date) => setEndDate(date)}
@@ -445,16 +448,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 )}
               </Grid>
 
-              <Grid item xs={12} sm={8} md={12} lg={12} marginLeft={'50px'}>
+              {/* Modificado: Cambiado a xs={12}, agregado fullWidth y eliminada clase is-[700px] para ajustar al ancho del dialog */}
+              <Grid item xs={12}>
                 <Typography>Descripción</Typography>
                 <CustomTextField
                   rows={4}
                   multiline
+                  fullWidth
                   value={descripcion}
                   onChange={e => setDescripcion(e.target.value)}
                   defaultValue=''
                   id='textarea-outlined-static'
-                  className='is-[700px]'
                 />
               </Grid>
 
