@@ -86,6 +86,8 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '@/components/PermisosAcciones'
 
+//import spacing from '../../../../@core/theme/spacing';
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -556,7 +558,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
         )
       }),
       columnHelper.accessor('balance_credito', {
-        header: 'CREDITO',
+        header: 'CREDITO TOTAL',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
@@ -616,18 +618,19 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
           </div>
         )
       }),
-      columnHelper.accessor('termino', {
-        header: 'TERMINOS',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.termino}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+
+      // columnHelper.accessor('termino', {
+      //   header: 'TERMINOS',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           {row.original.termino}
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
       columnHelper.accessor('fecha_limite', {
         header: 'FECHA LIMITE',
         cell: ({ row }) => (
@@ -968,19 +971,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 customInput={<CustomTextField fullWidth label='Fecha Corte CXC' />}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <CustomTextField
-                value={params.search}
-                onChange={(e) => {
-                  handleInputChange('search', e.target.value);
-                  _getClientes();
-                }}
-                fullWidth
-                placeholder='Ingrese una busqueda'
-                label='Buscar'
-              />
-
-            </Grid>
+            
           </Grid>
         </CardContent>
 
@@ -1004,10 +995,28 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
               </CustomTextField>
             </div>
           </div>
-          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <div className='mt-3 flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+
+            
             {/* <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { setPage(1); _getClientes(); }}>
               Buscar
             </Button> */}
+            
+            <Grid item xs={12} sm={6} md={4} mt={-4}>
+              <Grid container spacing={-4}></Grid>     
+              <CustomTextField
+                value={params.search}
+                onChange={(e) => {
+                  handleInputChange('search', e.target.value);
+                  _getClientes();
+                }}
+                fullWidth
+                placeholder='Ingrese una busqueda'
+                label='Buscar'
+
+              />
+
+            </Grid>
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
               <Buttonexport data={data} />
             </AccionPermisoWrapper>
@@ -1022,6 +1031,7 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 Crear Cliente
               </Button>
             </AccionPermisoWrapper>
+            
           </div>
         </CardContent>
 
