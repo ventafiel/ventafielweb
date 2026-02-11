@@ -680,7 +680,7 @@ const TableSupport = () => {
                                 </MenuItem>
                                 {empresas?.map(option => (
                                     <MenuItem key={option.empresaid} value={option.rnc_empresa}>
-                                        {option.nombre}
+                                        {option.nombreEmpresa}
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
