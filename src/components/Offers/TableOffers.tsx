@@ -103,6 +103,9 @@ const Item = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(1),
   textAlign: 'center',
   color: theme.palette.text.secondary,
+  elevation: 0, // Remove shadow
+  boxShadow: 'none', // Explicitly remove box-shadow
+  border: `1px solid ${theme.palette.divider}`, // Add a border to replace the shadow
   ...theme.applyStyles('dark', {
     backgroundColor: '#1A2027'
   })
