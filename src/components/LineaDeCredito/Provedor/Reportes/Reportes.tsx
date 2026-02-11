@@ -414,7 +414,7 @@ const Reportesdeconsumo = () => {
     <div>
       {/* Tarjetas de estadísticas */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <StatisticsCard
             title='Total'
             value={totalPercentage}
@@ -424,7 +424,7 @@ const Reportesdeconsumo = () => {
             chartData={totalChartData}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <BalanceCard
             title='Balance'
             title1v='Prepago'
@@ -438,7 +438,7 @@ const Reportesdeconsumo = () => {
             valor={62.2}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <StatisticsCard
             title='Impuesto'
             value={impuestoPercentage}
@@ -448,7 +448,7 @@ const Reportesdeconsumo = () => {
             chartData={[30, 50, 20, 40, 60, 50, 70]}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        {/* <Grid item xs={12} md={3}>
           <ProductsCard
             title='Productos'
             value={productsCount}
@@ -456,7 +456,7 @@ const Reportesdeconsumo = () => {
             chartColor='#4caf50'
             chartData={productsChartData}
           />
-        </Grid>
+        </Grid> */}
       </Grid>
 
       {/* Filtros y tabla */}
@@ -620,7 +620,7 @@ const Reportesdeconsumo = () => {
               </CustomTextField>
             </Grid>
 
-            {/* Tarjetahabiente */}
+            {/* Tarjetahabiente
             <Grid item xs={12} md={3}>
               <CustomTextField
                 select
@@ -637,7 +637,7 @@ const Reportesdeconsumo = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
+            </Grid> */}
 
             {/* Tipo de consumo */}
             <Grid item xs={12} md={3}>
@@ -719,7 +719,7 @@ const Reportesdeconsumo = () => {
           {/* Controles de la tabla */}
           <Grid container spacing={2} alignItems='center' sx={{ mb: 2 }}>
             {/* Consumos x Página */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={7}>
               <CustomTextField
                 select
                 label='Consumos x Página'
@@ -749,7 +749,7 @@ const Reportesdeconsumo = () => {
             </Grid>
 
             {/* Botón Buscar */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={1}>
               <Button
                 variant='contained'
                 fullWidth
@@ -761,7 +761,7 @@ const Reportesdeconsumo = () => {
             </Grid>
 
             {/* Exportar */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={1}>
               <Buttonexport data={data} />
             </Grid>
           </Grid>

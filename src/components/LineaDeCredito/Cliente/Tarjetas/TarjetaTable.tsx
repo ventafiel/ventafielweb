@@ -492,7 +492,18 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     </div>
                 )
             },
-
+            columnHelper.accessor('controlada', {
+                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.controlada).toUpperCase(),
+                cell: ({ row }) => (
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.controlada}
+                            </Typography>
+                        </div>
+                    </div>
+                )
+            }),
             columnHelper.accessor('tarjetaid', {
                 header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.numero).toUpperCase(),
                 cell: ({ row }) => (
@@ -541,18 +552,6 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     </div>
                 )
             }),
-            columnHelper.accessor('controlada', {
-                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.controlada).toUpperCase(),
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.controlada}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
             columnHelper.accessor('asignacion', {
                 header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.asignacion).toUpperCase(),
                 cell: ({ row }) => (
@@ -565,18 +564,18 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     </div>
                 )
             }),
-            columnHelper.accessor('Metodo_Autorizacion', {
-                header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.tipoAutorizacion).toUpperCase(),
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.Metodo_Autorizacion}
-                            </Typography>
-                        </div>
-                    </div>
-                )
-            }),
+            // columnHelper.accessor('Metodo_Autorizacion', {
+            //     header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.tipoAutorizacion).toUpperCase(),
+            //     cell: ({ row }) => (
+            //         <div className='flex items-center gap-3'>
+            //             <div className='flex flex-col'>
+            //                 <Typography className='font-medium' color='text.primary'>
+            //                     {row.original.Metodo_Autorizacion}
+            //                 </Typography>
+            //             </div>
+            //         </div>
+            //     )
+            // }),
             columnHelper.accessor('monto_tope', {
                 header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.montoTope).toUpperCase(),
                 cell: ({ row }) => (
