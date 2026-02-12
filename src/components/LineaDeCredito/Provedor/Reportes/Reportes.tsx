@@ -12,7 +12,9 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Buttonexport from '@/components/utils/Buttonexport'
 import type { ConsumoData } from './TableReporte/ConsumoTable'
 import ConsumoTable from './TableReporte/ConsumoTable'
-import { BalanceCard, ProductsCard, StatisticsCard } from './Cards'
+import { BalanceCard, StatisticsCard } from './Cards'
+
+// ProductCard pertenece a Cards
 import { ReporteConsumo } from '@/libs/CreditcLine/CreditLineCards'
 import { GetClientesReporteConsumo, GetGrupoReporteConsumo, GetOperarioAndTerminales, GetSucursarEmpresa, ReporteGetEmpresasPrepago, GetSubGrupoReporteConsumo, GetReporteTarjetBienteConsumo } from '@/libs/CreditcLine/reportes'
 import type { Empresa, Sucursales, Cliente, Operario, Terminale, GrupoClientes, Subgrupo, Tarjetabiente } from '@/types/apps/LineaDeCredito/Reportes'
@@ -47,7 +49,7 @@ const Reportesdeconsumo = () => {
   const [operarios, setOperarios] = useState<Operario[]>([])
   const [terminales, setTerminales] = useState<Terminale[]>([])
   const [subGrupos, setSubGrupos] = useState<Subgrupo[]>([])
-  const [tarjetahabientes, setTarjetahabientes] = useState<Tarjetabiente[]>([]) 
+  const [ , setTarjetahabientes] = useState<Tarjetabiente[]>([]) 
 
   // Parámetros para filtrar
   const [params, setParams] = useState({
@@ -399,9 +401,11 @@ const Reportesdeconsumo = () => {
   const growthPercentage = '0.0%'
   const prepagoData = { percentage: '0.0%', count: '0,0' }
   const creditoData = { percentage: '25.5%', count: '0,0' }
-  const productsCount = '0.0k'
+
+  // const productsCount = '0.0k'
   const totalChartData = [40, 20, 60, 30, 70, 40, 50]
-  const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
+
+  // const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
 
   // Ejecutar búsqueda inicial al cargar el componente si tiene RNC seleccionado
   useEffect(() => {
@@ -414,7 +418,7 @@ const Reportesdeconsumo = () => {
     <div>
       {/* Tarjetas de estadísticas */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <StatisticsCard
             title='Total'
             value={totalPercentage}
@@ -424,7 +428,7 @@ const Reportesdeconsumo = () => {
             chartData={totalChartData}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <BalanceCard
             title='Balance'
             title1v='Prepago'
@@ -438,7 +442,7 @@ const Reportesdeconsumo = () => {
             valor={62.2}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <StatisticsCard
             title='Impuesto'
             value={impuestoPercentage}
@@ -448,7 +452,7 @@ const Reportesdeconsumo = () => {
             chartData={[30, 50, 20, 40, 60, 50, 70]}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        {/* <Grid item xs={12} md={3}>
           <ProductsCard
             title='Productos'
             value={productsCount}
@@ -456,7 +460,7 @@ const Reportesdeconsumo = () => {
             chartColor='#4caf50'
             chartData={productsChartData}
           />
-        </Grid>
+        </Grid> */}
       </Grid>
 
       {/* Filtros y tabla */}
@@ -620,7 +624,7 @@ const Reportesdeconsumo = () => {
               </CustomTextField>
             </Grid>
 
-            {/* Tarjetahabiente */}
+            {/* Tarjetahabiente
             <Grid item xs={12} md={3}>
               <CustomTextField
                 select
@@ -637,7 +641,7 @@ const Reportesdeconsumo = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
+            </Grid> */}
 
             {/* Tipo de consumo */}
             <Grid item xs={12} md={3}>
@@ -719,7 +723,7 @@ const Reportesdeconsumo = () => {
           {/* Controles de la tabla */}
           <Grid container spacing={2} alignItems='center' sx={{ mb: 2 }}>
             {/* Consumos x Página */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={7}>
               <CustomTextField
                 select
                 label='Consumos x Página'
@@ -749,7 +753,7 @@ const Reportesdeconsumo = () => {
             </Grid>
 
             {/* Botón Buscar */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={1}>
               <Button
                 variant='contained'
                 fullWidth
@@ -761,7 +765,7 @@ const Reportesdeconsumo = () => {
             </Grid>
 
             {/* Exportar */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={1}>
               <Buttonexport data={data} />
             </Grid>
           </Grid>

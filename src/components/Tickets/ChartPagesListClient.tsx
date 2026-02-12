@@ -198,7 +198,7 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
           subtitle={
             (isTickets) ?
               TraduccionPages(traduccionParams).FidelizacionSubmenu.ClientesMenu.chartCantidadClientes.Subtitulo
-              : 'Last week'
+              : 'La semana pasada'
 
           }
           stats={
