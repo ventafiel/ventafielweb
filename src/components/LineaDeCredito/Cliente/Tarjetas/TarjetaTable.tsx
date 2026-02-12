@@ -567,6 +567,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     </div>
                 )
             }),
+            
             // columnHelper.accessor('Metodo_Autorizacion', {
             //     header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.tipoAutorizacion).toUpperCase(),
             //     cell: ({ row }) => (
