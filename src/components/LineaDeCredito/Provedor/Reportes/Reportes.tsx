@@ -12,7 +12,9 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Buttonexport from '@/components/utils/Buttonexport'
 import type { ConsumoData } from './TableReporte/ConsumoTable'
 import ConsumoTable from './TableReporte/ConsumoTable'
-import { BalanceCard, ProductsCard, StatisticsCard } from './Cards'
+import { BalanceCard, StatisticsCard } from './Cards'
+
+// ProductCard pertenece a Cards
 import { ReporteConsumo } from '@/libs/CreditcLine/CreditLineCards'
 import { GetClientesReporteConsumo, GetGrupoReporteConsumo, GetOperarioAndTerminales, GetSucursarEmpresa, ReporteGetEmpresasPrepago, GetSubGrupoReporteConsumo, GetReporteTarjetBienteConsumo } from '@/libs/CreditcLine/reportes'
 import type { Empresa, Sucursales, Cliente, Operario, Terminale, GrupoClientes, Subgrupo, Tarjetabiente } from '@/types/apps/LineaDeCredito/Reportes'
@@ -47,7 +49,7 @@ const Reportesdeconsumo = () => {
   const [operarios, setOperarios] = useState<Operario[]>([])
   const [terminales, setTerminales] = useState<Terminale[]>([])
   const [subGrupos, setSubGrupos] = useState<Subgrupo[]>([])
-  const [tarjetahabientes, setTarjetahabientes] = useState<Tarjetabiente[]>([]) 
+  const [ , setTarjetahabientes] = useState<Tarjetabiente[]>([]) 
 
   // Parámetros para filtrar
   const [params, setParams] = useState({
@@ -399,9 +401,11 @@ const Reportesdeconsumo = () => {
   const growthPercentage = '0.0%'
   const prepagoData = { percentage: '0.0%', count: '0,0' }
   const creditoData = { percentage: '25.5%', count: '0,0' }
-  const productsCount = '0.0k'
+
+  // const productsCount = '0.0k'
   const totalChartData = [40, 20, 60, 30, 70, 40, 50]
-  const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
+
+  // const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
 
   // Ejecutar búsqueda inicial al cargar el componente si tiene RNC seleccionado
   useEffect(() => {
