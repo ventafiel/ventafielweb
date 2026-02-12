@@ -143,14 +143,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('nombre_tarjeta', {
-      header: 'TARJETAHABIENTE',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.nombre_tarjeta}
-        </Typography>
-      )
-    }),
+
+    //Deshabilitando columna de Tarjeta Habiente
+    // columnHelper.accessor('nombre_tarjeta', {
+    //   header: 'TARJETAHABIENTE',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.nombre_tarjeta}
+    //     </Typography>
+    //   )
+    // }),
 
     columnHelper.accessor('identificacion', {
       header: 'IDENTIFICACIÓN',
