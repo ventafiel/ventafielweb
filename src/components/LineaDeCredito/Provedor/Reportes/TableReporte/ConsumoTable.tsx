@@ -144,7 +144,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
 
-    //Deshabilitando columna de Tarjeta Habiente
+    //Deshabilitando columna de TARJETA HABIENTE
     // columnHelper.accessor('nombre_tarjeta', {
     //   header: 'TARJETAHABIENTE',
     //   cell: ({ row }) => (
@@ -195,14 +195,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('itbis', {
-      header: 'Inpuesto',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.cantidad.toFixed(2)}
-        </Typography>
-      )
-    }),
+
+    //Deshabilitando la columna IMPUESTO
+    // columnHelper.accessor('itbis', {
+    //   header: 'Inpuesto',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.cantidad.toFixed(2)}
+    //     </Typography>
+    //   )
+    // }),
 
     columnHelper.accessor('total', {
       header: 'TOTAL',
