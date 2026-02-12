@@ -1,10 +1,12 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+// useCallback y useRef agregados para optimizar el filtrado automático
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
+
+//import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 import CustomTextField from '@core/components/mui/TextField'
@@ -352,10 +354,12 @@ const Reportesdeconsumo = () => {
   }
 
   // Fetch para datos del reporte en table
-  const fetchData = async () => {
+  // Cambio: Convertida a useCallback para permitir filtrado automático sin renders innecesarios
+  // Ahora incluye todas las dependencias de filtros para que se ejecute automáticamente al cambiar cualquier filtro
+  const fetchData = useCallback(async () => {
     try {
       if (!selectedRnc || !params.fechaInicio || !params.fechaFin) {
-        throw new Error('Faltan parámetros obligatorios: RNC de empresa, fecha de inicio o fecha de fin');
+        return; // No hacer nada si faltan parámetros obligatorios
       }
   
       // Construir objeto de parámetros solo con valores existentes
@@ -391,7 +395,22 @@ const Reportesdeconsumo = () => {
     } catch (error) {
       //console.error('Error fetching report data:', error);
     }
-  };
+  }, [
+    selectedRnc,
+    params.fechaInicio,
+    params.fechaFin,
+    params.cliente,
+    params.operario,
+    params.terminal,
+    params.grupoCliente,
+    params.subGrupo,
+    params.tarjetahabiente,
+    params.estado,
+    params.formaConsumo,
+    params.tipoCliente,
+    selectedSucursal?.rnc,
+    globalFilter
+  ]);
 
 
   // Datos para las tarjetas
@@ -407,12 +426,56 @@ const Reportesdeconsumo = () => {
 
   // const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
 
-  // Ejecutar búsqueda inicial al cargar el componente si tiene RNC seleccionado
+  // Cambio: Ref agregado para controlar la primera carga y evitar llamadas duplicadas
+  const isFirstLoad = useRef(true);
+
+  // Cambio: Este useEffect ejecuta la búsqueda automáticamente al cambiar cualquier filtro
+  // En la primera carga solo busca si hay RNC, fechas de inicio y fin
+  // En cambios posteriores, ejecuta automáticamente sin necesidad de botón de búsqueda
   useEffect(() => {
-    if (selectedRnc && params.fechaInicio && params.fechaFin) {
+    if (isFirstLoad.current) {
+      // En la primera carga, solo ejecutar si hay RNC seleccionado
+      if (selectedRnc && params.fechaInicio && params.fechaFin) {
+        fetchData();
+      }
+
+      isFirstLoad.current = false;
+    } else {
+      // En cambios posteriores, ejecutar automáticamente
       fetchData();
     }
-  }, []);
+  }, [
+    params.empresaId,
+    params.cliente,
+    params.operario,
+    params.fechaInicio,
+    params.fechaFin,
+    params.grupoCliente,
+    params.subGrupo,
+    params.tarjetahabiente,
+    params.formaConsumo,
+    params.terminal,
+    params.estado,
+    params.tipoCliente,
+    params.fechaCorte,
+    params.sucursal,
+    selectedRnc,
+    selectedSucursal?.rnc,
+    fetchData
+  ]);
+
+  // Cambio: Filtrado automático al escribir en el textbox de búsqueda
+  // Implementa debounce para optimizar el rendimiento
+  useEffect(() => {
+    // Debounce de 500ms: espera a que el usuario termine de escribir antes de buscar
+    const delayDebounce = setTimeout(() => {
+      if (selectedRnc && params.fechaInicio && params.fechaFin) {
+        fetchData();
+      }
+    }, 500);
+
+    return () => clearTimeout(delayDebounce);
+  }, [globalFilter, fetchData, selectedRnc, params.fechaInicio, params.fechaFin]);
 
   return (
     <div>
@@ -721,9 +784,9 @@ const Reportesdeconsumo = () => {
           </Grid>
 
           {/* Controles de la tabla */}
-          <Grid container spacing={2} alignItems='center' sx={{ mb: 2 }}>
+          <Grid container spacing={2} alignItems='center' justifyContent='space-between' sx={{ mb: 2 }}>
             {/* Consumos x Página */}
-            <Grid item xs={12} sm={6} md={7}>
+            <Grid item xs={12} sm={4} md='auto'>
               <CustomTextField
                 select
                 label='Consumos x Página'
@@ -731,8 +794,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => {
                   setParams(prev => ({ ...prev, rows: Number(e.target.value), page: 1 }))
                 }}
-                className='is-[70px]'
-                fullWidth
+                sx={{ minWidth: 150 }}
               >
                 <MenuItem value='30'>30</MenuItem>
                 <MenuItem value='50'>50</MenuItem>
@@ -742,8 +804,11 @@ const Reportesdeconsumo = () => {
               </CustomTextField>
             </Grid>
 
+            {/* Espacio flexible para separar elementos */}
+            <Grid item xs={false} sx={{ flexGrow: 1, display: { xs: 'none', md: 'block' } }} />
+
             {/* Búsqueda */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={8} md={3}>
               <CustomTextField
                 placeholder='Búsqueda'
                 value={globalFilter ?? ''}
@@ -752,8 +817,9 @@ const Reportesdeconsumo = () => {
               />
             </Grid>
 
-            {/* Botón Buscar */}
-            <Grid item xs={12} sm={6} md={1}>
+            {/* Botón Buscar - DESHABILITADO */}
+            {/* Cambio: Botón de búsqueda comentado porque ahora el filtrado es automático */}
+            {/* <Grid item xs={12} sm={6} md={1}>
               <Button
                 variant='contained'
                 fullWidth
@@ -762,10 +828,10 @@ const Reportesdeconsumo = () => {
               >
                 Buscar
               </Button>
-            </Grid>
+            </Grid> */}
 
             {/* Exportar */}
-            <Grid item xs={12} sm={6} md={1}>
+            <Grid item xs={12} sm={4} md={1}>
               <Buttonexport data={data} />
             </Grid>
           </Grid>

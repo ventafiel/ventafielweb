@@ -193,14 +193,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('itbis', {
-      header: 'Inpuesto',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.cantidad.toFixed(2)}
-        </Typography>
-      )
-    }),
+
+    //Deshabilitando la columna IMPUESTO
+    // columnHelper.accessor('itbis', {
+    //   header: 'Inpuesto',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.cantidad.toFixed(2)}
+    //     </Typography>
+    //   )
+    // }),
 
     columnHelper.accessor('total', {
       header: 'TOTAL',
