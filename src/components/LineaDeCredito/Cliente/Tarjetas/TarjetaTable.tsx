@@ -118,6 +118,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const [tarjetaIds, setTarjetaIds] = useState<string[]>([])
     const [tarjetaIdIndividual, setTarjetaIdIndividual] = useState<string>('')
     const [selectedAction, setSelectedAction] = useState('')
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const openMenu = Boolean(anchorEl)
 
     const [isLoading, setIsLoading] = useState<Boolean>(false)
     const [showCreateRecargaAutomatica, setShowCreateRecargaAutomatica] = useState(false)
@@ -894,49 +896,105 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                         <div
                             style={{
                                 position: 'fixed',
-                                bottom: '30px',
+                                bottom: '80px',
                                 right: '30px',
                                 zIndex: 1000
                             }}
                         >
-                            <CustomTextField
-                                select
-                                value={selectedAction}
-                                onChange={(e) => {
-                                    const action = e.target.value
-                                    const selectedRows = table.getSelectedRowModel().rows
-
-                                    if (action === 'recargar') {
-                                        abrirRecargaMultiple(selectedRows)
-                                    } else if (action === 'disminuir') {
-                                        abrirDisminuirMultiple(selectedRows)
-                                    } else if (action === 'activar' || action === 'inactivar' || action === 'cancelar') {
-                                        ejecutarAccionMultiple(action as 'activar' | 'inactivar' | 'cancelar', selectedRows)
-                                    }
-
-                                    setSelectedAction('')
-                                }}
-                                label={`Acciones (${Object.keys(rowSelection).length})`}
-                                size='medium'
-                                style={{
-                                    minWidth: '250px',
-                                    backgroundColor: 'white',
+                            <Button
+                                variant='contained'
+                                onClick={(e) => setAnchorEl(e.currentTarget)}
+                                sx={{
                                     boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                                    borderRadius: '8px'
+                                    minWidth: '300px',
+                                    height: '56px',
+                                    textTransform: 'none',
+                                    fontSize: '1.1rem',
+                                    fontWeight: 'bold'
                                 }}
-                                InputProps={{
-                                    style: {
-                                        fontWeight: 'bold'
+                                endIcon={<i className='tabler-chevron-down' />}
+                            >
+                                Acciones ({Object.keys(rowSelection).length})
+                            </Button>
+                            <Menu
+                                anchorEl={anchorEl}
+                                open={openMenu}
+                                onClose={() => setAnchorEl(null)}
+                                anchorOrigin={{
+                                    vertical: 'top',
+                                    horizontal: 'left'
+                                }}
+                                transformOrigin={{
+                                    vertical: 'bottom',
+                                    horizontal: 'left'
+                                }}
+                                sx={{
+                                    '& .MuiPaper-root': {
+                                        minWidth: '300px'
                                     }
                                 }}
                             >
-                                <MenuItem value=''>Seleccione una acción</MenuItem>
-                                <MenuItem value='recargar'>Recargar Balance</MenuItem>
-                                <MenuItem value='activar'>Activar Tarjetas</MenuItem>
-                                <MenuItem value='inactivar'>Inactivar Tarjetas</MenuItem>
-                                <MenuItem value='disminuir'>Disminuir Balance</MenuItem>
-                                <MenuItem value='cancelar'>Cancelar Tarjetas</MenuItem>
-                            </CustomTextField>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        abrirRecargaMultiple(selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-refresh text-[22px]' style={{ marginRight: '12px' }} />
+                                    Recargar Balance
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        ejecutarAccionMultiple('activar', selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-check text-[22px]' style={{ marginRight: '12px' }} />
+                                    Activar Tarjetas
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        ejecutarAccionMultiple('inactivar', selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-x text-[22px]' style={{ marginRight: '12px' }} />
+                                    Inactivar Tarjetas
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        abrirDisminuirMultiple(selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-trending-down text-[22px]' style={{ marginRight: '12px' }} />
+                                    Disminuir Balance
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        ejecutarAccionMultiple('cancelar', selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-trash text-[22px]' style={{ marginRight: '12px' }} />
+                                    Cancelar Tarjetas
+                                </MenuItem>
+                            </Menu>
                         </div>
                     )}
                     <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
