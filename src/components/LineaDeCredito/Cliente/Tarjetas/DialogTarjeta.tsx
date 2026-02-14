@@ -24,11 +24,11 @@ type Prop = {
     open: boolean
     onClose: () => void
     isDisminuir: boolean
-    tarjetaId: string
+    tarjetaIds: string[]
     empresaid: number
 }
 
-const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId, empresaid }: Prop) => {
+const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaIds, empresaid }: Prop) => {
     const Values = JSON.parse(localStorage.getItem('Values')!)
 
     const params = useParams()
@@ -48,7 +48,7 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId, empresaid }: Pro
     }, [empresaid, misTarjetas?.empresaid, Values.empresaId])
 
     const [data, setData] = useState<RecargaTarjeta>({
-        tarjetaid: String(tarjetaId),
+        tarjetaid: tarjetaIds[0] || '',
         clienteid: Values.clienteId,
         empresaid: selectedEmpresa,
         monto: 1,
@@ -76,21 +76,36 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId, empresaid }: Pro
     }, 5000)
 
     const InsertarData = async () => {
-        await (isDisminuir ? DisminuirBalance : recargarTarjeta)({
-            ...data,
-            tarjetaid: String(tarjetaId)
-        })
-            .then((resp) => {
-                if (String(resp).includes("correctamente")) {
-                    setAlert({ message: resp, severity: 'success' })
-                } else {
-                    setAlert({ message: resp, severity: 'warning' })
-                }
-            }).catch((resp) => {
-                setAlert({ message: resp, severity: 'error' })
-            }).finally(() => {
-                handleClose()
+        let successCount = 0
+        let errorCount = 0
+
+        for (const tarjetaId of tarjetaIds) {
+            try {
+                await (isDisminuir ? DisminuirBalance : recargarTarjeta)({
+                    ...data,
+                    tarjetaid: String(tarjetaId)
+                })
+                successCount++
+            } catch (error) {
+                errorCount++
+            }
+        }
+
+        if (errorCount === 0) {
+            setAlert({
+                message: `${successCount} tarjeta(s) ${isDisminuir ? 'disminuidas' : 'recargadas'} correctamente`,
+                severity: 'success'
             })
+        } else {
+            setAlert({
+                message: `${successCount} exitosas, ${errorCount} fallidas`,
+                severity: 'warning'
+            })
+        }
+
+        setTimeout(() => {
+            handleClose()
+        }, 2000)
     }
 
     useEffect(() => {
@@ -146,6 +161,7 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaId, empresaid }: Pro
                     <Typography variant='h3' component='span'>
                         {isDisminuir ? TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.disminuirBalance
                             : TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.dialogs.recargar}
+                        {tarjetaIds.length > 1 && ` (${tarjetaIds.length} tarjetas)`}
                     </Typography>
 
                     <DialogCloseButton
