@@ -135,34 +135,32 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
 
-    columnHelper.accessor('referencia', {
-      header: 'REFERENCIA',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.referencia}
-        </Typography>
-      )
-    }),
-
-    //Deshabilitando columna de TARJETA HABIENTE
-    // columnHelper.accessor('nombre_tarjeta', {
-    //   header: 'TARJETAHABIENTE',
+    // columnHelper.accessor('referencia', {
+    //   header: 'REFERENCIA',
     //   cell: ({ row }) => (
     //     <Typography className='font-medium' color='text.primary'>
-    //       {row.original.nombre_tarjeta}
+    //       {row.original.referencia}
     //     </Typography>
     //   )
     // }),
-
-    columnHelper.accessor('identificacion', {
-      header: 'IDENTIFICACIÓN',
-      id: 'identificacion_id',
+    columnHelper.accessor('nombre_tarjeta', {
+      header: 'TARJETAHABIENTE',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
-          {row.original.identificacion}
+          {row.original.nombre_tarjeta}
         </Typography>
       )
     }),
+
+    // columnHelper.accessor('identificacion', {
+    //   header: 'IDENTIFICACIÓN',
+    //   id: 'identificacion_id',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.identificacion}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('producto', {
       header: 'PRODUCTO',
       cell: ({ row }) => (
