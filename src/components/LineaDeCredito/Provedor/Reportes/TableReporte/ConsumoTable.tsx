@@ -119,7 +119,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
     columnHelper.accessor('rnc_cliente', {
-      header: 'RNC',
+      header: 'CEDULA',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.rnc_cliente}
