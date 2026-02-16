@@ -37,4 +37,5 @@ export type OptionsMenuType = {
   options: OptionType[]
   leftAlignMenu?: boolean
   iconButtonProps?: IconButtonProps
+  disablePortal?: boolean
 }
