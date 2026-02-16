@@ -471,24 +471,28 @@ const Reportesdeconsumo = () => {
           </Typography>
 
           {/* Sección de filtros */}
-          <Grid container spacing={2} sx={{ mb: 4 }}>
-            {/* Empresa */}
-            <Grid item xs={12} md={3}>
-              <CustomTextField
-                select
-                fullWidth
-                label='Empresa'
-                value={params.empresaId}
-                onChange={e => handleInputChange('empresaId', Number(e.target.value))}
-              >
-                <MenuItem value={0}>Todas</MenuItem>
-                {empresas.map((empresa, index) => (
-                  <MenuItem key={empresa.rnc} value={index + 1}>
-                    {empresa.nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
+            <Grid container spacing={2} sx={{ mb: 4 }}>
+              {/* Empresa */}
+              {
+                sucursales.length > 0 && (
+                  <Grid item xs={12} md={3}>
+                    <CustomTextField
+                      select
+                      fullWidth
+                      label='Empresa'
+                      value={params.empresaId}
+                      onChange={e => handleInputChange('empresaId', Number(e.target.value))}
+                    >
+                      <MenuItem value={0}>Todas</MenuItem>
+                      {empresas.map((empresa, index) => (
+                        <MenuItem key={empresa.rnc} value={index + 1}>
+                          {empresa.nombre}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  </Grid>
+                )
+              }
 
             {/* Sucursal */}
             <Grid item xs={12} md={3}>
