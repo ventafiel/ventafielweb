@@ -135,14 +135,14 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
 
-    columnHelper.accessor('referencia', {
-      header: 'REFERENCIA',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.referencia}
-        </Typography>
-      )
-    }),
+    // columnHelper.accessor('referencia', {
+    //   header: 'REFERENCIA',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.referencia}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('nombre_tarjeta', {
       header: 'TARJETAHABIENTE',
       cell: ({ row }) => (
@@ -152,15 +152,15 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
 
-    columnHelper.accessor('identificacion', {
-      header: 'IDENTIFICACIÓN',
-      id: 'identificacion_id',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.identificacion}
-        </Typography>
-      )
-    }),
+    // columnHelper.accessor('identificacion', {
+    //   header: 'IDENTIFICACIÓN',
+    //   id: 'identificacion_id',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.identificacion}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('producto', {
       header: 'PRODUCTO',
       cell: ({ row }) => (
@@ -193,14 +193,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('itbis', {
-      header: 'Inpuesto',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.cantidad.toFixed(2)}
-        </Typography>
-      )
-    }),
+
+    //Deshabilitando la columna IMPUESTO
+    // columnHelper.accessor('itbis', {
+    //   header: 'Inpuesto',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.cantidad.toFixed(2)}
+    //     </Typography>
+    //   )
+    // }),
 
     columnHelper.accessor('total', {
       header: 'TOTAL',

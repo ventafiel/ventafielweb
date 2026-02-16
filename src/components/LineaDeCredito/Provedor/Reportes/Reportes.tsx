@@ -1,10 +1,12 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+// useCallback y useRef agregados para optimizar el filtrado automático
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
+
+//import Button from '@mui/material/Button'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 import CustomTextField from '@core/components/mui/TextField'
@@ -12,7 +14,9 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import Buttonexport from '@/components/utils/Buttonexport'
 import type { ConsumoData } from './TableReporte/ConsumoTable'
 import ConsumoTable from './TableReporte/ConsumoTable'
-import { BalanceCard, ProductsCard, StatisticsCard } from './Cards'
+import { BalanceCard, StatisticsCard } from './Cards'
+
+// ProductCard pertenece a Cards
 import { ReporteConsumo } from '@/libs/CreditcLine/CreditLineCards'
 import { GetClientesReporteConsumo, GetGrupoReporteConsumo, GetOperarioAndTerminales, GetSucursarEmpresa, ReporteGetEmpresasPrepago, GetSubGrupoReporteConsumo, GetReporteTarjetBienteConsumo } from '@/libs/CreditcLine/reportes'
 import type { Empresa, Sucursales, Cliente, Operario, Terminale, GrupoClientes, Subgrupo, Tarjetabiente } from '@/types/apps/LineaDeCredito/Reportes'
@@ -47,7 +51,7 @@ const Reportesdeconsumo = () => {
   const [operarios, setOperarios] = useState<Operario[]>([])
   const [terminales, setTerminales] = useState<Terminale[]>([])
   const [subGrupos, setSubGrupos] = useState<Subgrupo[]>([])
-  const [tarjetahabientes, setTarjetahabientes] = useState<Tarjetabiente[]>([]) 
+  const [ , setTarjetahabientes] = useState<Tarjetabiente[]>([]) 
 
   // Parámetros para filtrar
   const [params, setParams] = useState({
@@ -350,10 +354,12 @@ const Reportesdeconsumo = () => {
   }
 
   // Fetch para datos del reporte en table
-  const fetchData = async () => {
+  // Cambio: Convertida a useCallback para permitir filtrado automático sin renders innecesarios
+  // Ahora incluye todas las dependencias de filtros para que se ejecute automáticamente al cambiar cualquier filtro
+  const fetchData = useCallback(async () => {
     try {
       if (!selectedRnc || !params.fechaInicio || !params.fechaFin) {
-        throw new Error('Faltan parámetros obligatorios: RNC de empresa, fecha de inicio o fecha de fin');
+        return; // No hacer nada si faltan parámetros obligatorios
       }
   
       // Construir objeto de parámetros solo con valores existentes
@@ -389,7 +395,22 @@ const Reportesdeconsumo = () => {
     } catch (error) {
       //console.error('Error fetching report data:', error);
     }
-  };
+  }, [
+    selectedRnc,
+    params.fechaInicio,
+    params.fechaFin,
+    params.cliente,
+    params.operario,
+    params.terminal,
+    params.grupoCliente,
+    params.subGrupo,
+    params.tarjetahabiente,
+    params.estado,
+    params.formaConsumo,
+    params.tipoCliente,
+    selectedSucursal?.rnc,
+    globalFilter
+  ]);
 
 
   // Datos para las tarjetas
@@ -399,22 +420,68 @@ const Reportesdeconsumo = () => {
   const growthPercentage = '0.0%'
   const prepagoData = { percentage: '0.0%', count: '0,0' }
   const creditoData = { percentage: '25.5%', count: '0,0' }
-  const productsCount = '0.0k'
-  const totalChartData = [40, 20, 60, 30, 70, 40, 50]
-  const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
 
-  // Ejecutar búsqueda inicial al cargar el componente si tiene RNC seleccionado
+  // const productsCount = '0.0k'
+  const totalChartData = [40, 20, 60, 30, 70, 40, 50]
+
+  // const productsChartData = [60, 50, 40, 45, 50, 30, 20, 10, 30, 15, 20]
+
+  // Cambio: Ref agregado para controlar la primera carga y evitar llamadas duplicadas
+  const isFirstLoad = useRef(true);
+
+  // Cambio: Este useEffect ejecuta la búsqueda automáticamente al cambiar cualquier filtro
+  // En la primera carga solo busca si hay RNC, fechas de inicio y fin
+  // En cambios posteriores, ejecuta automáticamente sin necesidad de botón de búsqueda
   useEffect(() => {
-    if (selectedRnc && params.fechaInicio && params.fechaFin) {
+    if (isFirstLoad.current) {
+      // En la primera carga, solo ejecutar si hay RNC seleccionado
+      if (selectedRnc && params.fechaInicio && params.fechaFin) {
+        fetchData();
+      }
+
+      isFirstLoad.current = false;
+    } else {
+      // En cambios posteriores, ejecutar automáticamente
       fetchData();
     }
-  }, []);
+  }, [
+    params.empresaId,
+    params.cliente,
+    params.operario,
+    params.fechaInicio,
+    params.fechaFin,
+    params.grupoCliente,
+    params.subGrupo,
+    params.tarjetahabiente,
+    params.formaConsumo,
+    params.terminal,
+    params.estado,
+    params.tipoCliente,
+    params.fechaCorte,
+    params.sucursal,
+    selectedRnc,
+    selectedSucursal?.rnc,
+    fetchData
+  ]);
+
+  // Cambio: Filtrado automático al escribir en el textbox de búsqueda
+  // Implementa debounce para optimizar el rendimiento
+  useEffect(() => {
+    // Debounce de 500ms: espera a que el usuario termine de escribir antes de buscar
+    const delayDebounce = setTimeout(() => {
+      if (selectedRnc && params.fechaInicio && params.fechaFin) {
+        fetchData();
+      }
+    }, 500);
+
+    return () => clearTimeout(delayDebounce);
+  }, [globalFilter, fetchData, selectedRnc, params.fechaInicio, params.fechaFin]);
 
   return (
     <div>
       {/* Tarjetas de estadísticas */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <StatisticsCard
             title='Total'
             value={totalPercentage}
@@ -424,7 +491,7 @@ const Reportesdeconsumo = () => {
             chartData={totalChartData}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <BalanceCard
             title='Balance'
             title1v='Prepago'
@@ -438,7 +505,7 @@ const Reportesdeconsumo = () => {
             valor={62.2}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={4}>
           <StatisticsCard
             title='Impuesto'
             value={impuestoPercentage}
@@ -448,7 +515,7 @@ const Reportesdeconsumo = () => {
             chartData={[30, 50, 20, 40, 60, 50, 70]}
           />
         </Grid>
-        <Grid item xs={12} md={3}>
+        {/* <Grid item xs={12} md={3}>
           <ProductsCard
             title='Productos'
             value={productsCount}
@@ -456,7 +523,7 @@ const Reportesdeconsumo = () => {
             chartColor='#4caf50'
             chartData={productsChartData}
           />
-        </Grid>
+        </Grid> */}
       </Grid>
 
       {/* Filtros y tabla */}
@@ -620,7 +687,7 @@ const Reportesdeconsumo = () => {
               </CustomTextField>
             </Grid>
 
-            {/* Tarjetahabiente */}
+            {/* Tarjetahabiente
             <Grid item xs={12} md={3}>
               <CustomTextField
                 select
@@ -637,7 +704,7 @@ const Reportesdeconsumo = () => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
+            </Grid> */}
 
             {/* Tipo de consumo */}
             <Grid item xs={12} md={3}>
@@ -717,9 +784,9 @@ const Reportesdeconsumo = () => {
           </Grid>
 
           {/* Controles de la tabla */}
-          <Grid container spacing={2} alignItems='center' sx={{ mb: 2 }}>
+          <Grid container spacing={2} alignItems='center' justifyContent='space-between' sx={{ mb: 2 }}>
             {/* Consumos x Página */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={4} md='auto'>
               <CustomTextField
                 select
                 label='Consumos x Página'
@@ -727,8 +794,7 @@ const Reportesdeconsumo = () => {
                 onChange={e => {
                   setParams(prev => ({ ...prev, rows: Number(e.target.value), page: 1 }))
                 }}
-                className='is-[70px]'
-                fullWidth
+                sx={{ minWidth: 150 }}
               >
                 <MenuItem value='30'>30</MenuItem>
                 <MenuItem value='50'>50</MenuItem>
@@ -738,8 +804,11 @@ const Reportesdeconsumo = () => {
               </CustomTextField>
             </Grid>
 
+            {/* Espacio flexible para separar elementos */}
+            <Grid item xs={false} sx={{ flexGrow: 1, display: { xs: 'none', md: 'block' } }} />
+
             {/* Búsqueda */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={8} md={3}>
               <CustomTextField
                 placeholder='Búsqueda'
                 value={globalFilter ?? ''}
@@ -748,8 +817,9 @@ const Reportesdeconsumo = () => {
               />
             </Grid>
 
-            {/* Botón Buscar */}
-            <Grid item xs={12} sm={6} md={3}>
+            {/* Botón Buscar - DESHABILITADO */}
+            {/* Cambio: Botón de búsqueda comentado porque ahora el filtrado es automático */}
+            {/* <Grid item xs={12} sm={6} md={1}>
               <Button
                 variant='contained'
                 fullWidth
@@ -758,10 +828,10 @@ const Reportesdeconsumo = () => {
               >
                 Buscar
               </Button>
-            </Grid>
+            </Grid> */}
 
             {/* Exportar */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={4} md={1}>
               <Buttonexport data={data} />
             </Grid>
           </Grid>

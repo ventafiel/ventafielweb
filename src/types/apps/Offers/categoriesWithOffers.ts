@@ -22,5 +22,6 @@ type OffertsIdDTO = {
   likes: number
   views: number
   comments: number
+  created: string
   
 }
