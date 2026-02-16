@@ -245,7 +245,7 @@ const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, in
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      // handleEditNegotiation(row.original.number, true)
+                    //  handleEditNegotiation(row.original.number, true)
                     }
                   }
                 },
