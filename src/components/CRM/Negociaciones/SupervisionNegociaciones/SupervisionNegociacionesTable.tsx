@@ -480,6 +480,7 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
+  //!!Agendar Cita
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -489,6 +490,7 @@ const SupervisionNegociacionesTable = () => {
           cell: ({ row }) => (
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
+              disablePortal={false}
               options={[
                 {
                   text: 'Ver Negociación',
@@ -612,6 +614,11 @@ const SupervisionNegociacionesTable = () => {
           ),
           enableSorting: false
         }),
+
+
+
+        //!!
+        
         columnHelper.accessor('number', {
           header: 'NUMERO',
           cell: ({ row }) => (
