@@ -571,11 +571,14 @@ const TableSupport = () => {
                 <Buttonexport data={data} />
               </AccionPermisoWrapper>
             </div>
-            <div className='step-5'>
-              <AccionPermisoWrapper accionId={ACTION_IDS.NUEVA_SOLICITUD_SOLICITUDES}>
-                <ButtonCrear2 buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
-              </AccionPermisoWrapper>
-            </div>
+            {/* Solo los clientes pueden crear nuevas solicitudes. Los proveedores solo pueden ver, leer y responder solicitudes existentes */}
+            {tipoUsuario === 'c' && (
+              <div className='step-5'>
+                <AccionPermisoWrapper accionId={ACTION_IDS.NUEVA_SOLICITUD_SOLICITUDES}>
+                  <ButtonCrear2 buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+                </AccionPermisoWrapper>
+              </div>
+            )}
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
