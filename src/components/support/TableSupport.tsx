@@ -149,7 +149,7 @@ const TableSupport = ({
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const params = useParams()
 
-  const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.ultimoMes)
+  const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.todos)
   const [estado, setEstado] = useState(0)
 
   const [rowSelection, setRowSelection] = useState({})

@@ -58,6 +58,7 @@ import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
 
 
 export interface SupervidorNegociacionDTO {
+  dealsId: number
   number: number
   description: string
   tipo: string
@@ -272,62 +273,72 @@ const SupervisionNegociacionesTable = () => {
   //     console.log('nPhases updated:', nPhases);
   // }, [nPhases]);
 
-  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
+  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false, fallbackDescription: string = '') => {
     try {
       setIsReadOnly(readOnly)
       setDrawerOpen(true)
+      setLoadingNegotiation(true)
 
       let negotiation = negotiationsList.find(n => n.dealsId === dealId)
 
       // Si no está en la lista cargada, cargar solo esa negociación específica
       if (!negotiation) {
-        setLoadingNegotiation(true)
-
         try {
-          const { GetNegotiations } = await import('@/libs/CRMApi/NegotiationsRequests')
-          const response = await GetNegotiations()
+          const { GetNegotiationbyId } = await import('@/libs/CRMApi/NegotiationsRequests')
+          const response = await GetNegotiationbyId(dealId)
 
-          setNegotiationsList(response)
-          negotiation = response.find((n: NegotiationType) => n.dealsId === dealId)
-          setLoadingNegotiation(false)
+          console.log('Response from GetNegotiationbyId:', response)
+
+          if (response) {
+            negotiation = response
+          }
         } catch (error) {
-
+          console.error('Error cargando negociación:', error)
           setLoadingNegotiation(false)
           setDrawerOpen(false)
-
-          return
+          setAlert({ message: 'Error al cargar la negociación', severity: 'error' })
+          setTimeout(() => setAlert(null), 3000)
+          
+        return
         }
       }
 
       if (negotiation) {
+        console.log('Setting current negotiation:', negotiation)
         setCurrentNegotiation(negotiation)
 
         const task: TaskType = {
-          id: negotiation.dealsId,
-          title: negotiation.companyName,
-          description: negotiation.dealDescription,
-          PlanPrice: negotiation.totalAmount,
-          badgeText: [negotiation.productName, negotiation.totalAmount.toString()],
+          id: negotiation.dealsId || dealId,
+          title: negotiation.companyName || '',
+          description: negotiation.dealDescription || fallbackDescription || '',
+          PlanPrice: negotiation.totalAmount || 0,
+          badgeText: [negotiation.productName || '', (negotiation.totalAmount || '').toString()],
           attachments: 0,
           comments: 0,
-          assigned: [
-            { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName }
-          ],
-          dueDate: new Date(negotiation.finalDate),
-          phaseId: negotiation.phaseId,
-          appStatus: negotiation.appStatusProspect
+          assigned: negotiation.salesPersonPhoto ? [
+            { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName || '' }
+          ] : [],
+          dueDate: negotiation.finalDate ? new Date(negotiation.finalDate) : new Date(),
+          phaseId: negotiation.phaseId || 0,
+          appStatus: negotiation.appStatusProspect ? Number(negotiation.appStatusProspect) : undefined
         }
 
         setCurrentTask(task)
         dispatch(getCurrentTask(dealId))
+        setLoadingNegotiation(false)
       } else {
-
+        console.warn('Negociación no encontrada después de cargar:', dealId)
         setDrawerOpen(false)
+        setLoadingNegotiation(false)
+        setAlert({ message: 'No se pudo cargar la negociación', severity: 'error' })
+        setTimeout(() => setAlert(null), 3000)
       }
     } catch (error) {
-
+      console.error('Error en handleEditNegotiation:', error)
       setLoadingNegotiation(false)
       setDrawerOpen(false)
+      setAlert({ message: 'Error al abrir la negociación', severity: 'error' })
+      setTimeout(() => setAlert(null), 3000)
     }
   }
 
@@ -480,6 +491,7 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
+  //!!Agendar Cita
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -489,6 +501,7 @@ const SupervisionNegociacionesTable = () => {
           cell: ({ row }) => (
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
+              disablePortal={false}
               options={[
                 {
                   text: 'Ver Negociación',
@@ -496,17 +509,19 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      handleEditNegotiation(row.original.number, true)
+                      handleEditNegotiation(row.original.number, true, row.original.description)
+
                     }
                   }
                 },
+
                 {
                   text: 'Editar Negociación',
                   icon: 'tabler-edit text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      handleEditNegotiation(row.original.number, false)
+                      handleEditNegotiation(row.original.number, false, row.original.description)
                     }
                   }
                 },
@@ -612,6 +627,11 @@ const SupervisionNegociacionesTable = () => {
           ),
           enableSorting: false
         }),
+
+
+
+        //!!
+        
         columnHelper.accessor('number', {
           header: 'NUMERO',
           cell: ({ row }) => (

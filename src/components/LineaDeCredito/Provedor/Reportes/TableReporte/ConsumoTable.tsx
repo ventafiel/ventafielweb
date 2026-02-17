@@ -119,7 +119,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
     columnHelper.accessor('rnc_cliente', {
-      header: 'RNC',
+      header: 'CEDULA',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.rnc_cliente}
@@ -135,34 +135,32 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
 
-    columnHelper.accessor('referencia', {
-      header: 'REFERENCIA',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.referencia}
-        </Typography>
-      )
-    }),
-
-    //Deshabilitando columna de TARJETA HABIENTE
-    // columnHelper.accessor('nombre_tarjeta', {
-    //   header: 'TARJETAHABIENTE',
+    // columnHelper.accessor('referencia', {
+    //   header: 'REFERENCIA',
     //   cell: ({ row }) => (
     //     <Typography className='font-medium' color='text.primary'>
-    //       {row.original.nombre_tarjeta}
+    //       {row.original.referencia}
     //     </Typography>
     //   )
     // }),
-
-    columnHelper.accessor('identificacion', {
-      header: 'IDENTIFICACIÓN',
-      id: 'identificacion_id',
+    columnHelper.accessor('nombre_tarjeta', {
+      header: 'TARJETAHABIENTE',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
-          {row.original.identificacion}
+          {row.original.nombre_tarjeta}
         </Typography>
       )
     }),
+
+    // columnHelper.accessor('identificacion', {
+    //   header: 'IDENTIFICACIÓN',
+    //   id: 'identificacion_id',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.identificacion}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('producto', {
       header: 'PRODUCTO',
       cell: ({ row }) => (
@@ -239,14 +237,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('kilometraje', {
-      header: 'KILOMETRAJE',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {(row.original.kilometraje?? 0 ).toFixed(2)}
-        </Typography>
-      )
-    }),
+    
+    //TODO se pidio que sea retirado el kilometraje por que hiria a otra pantalla ticket 109593
+    // columnHelper.accessor('kilometraje', {
+    //   header: 'KILOMETRAJE',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {(row.original.kilometraje?? 0 ).toFixed(2)}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('rendimiento', {
       header: 'RENDIMIENTO',
       cell: ({ row }) => (
