@@ -525,6 +525,7 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
+
   //!!Agendar Cita
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (

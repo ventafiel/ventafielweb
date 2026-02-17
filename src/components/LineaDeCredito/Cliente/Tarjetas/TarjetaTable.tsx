@@ -117,7 +117,6 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
 
     const [tarjetaIds, setTarjetaIds] = useState<string[]>([])
     const [tarjetaIdIndividual, setTarjetaIdIndividual] = useState<string>('')
-    const [selectedAction, setSelectedAction] = useState('')
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const openMenu = Boolean(anchorEl)
 
