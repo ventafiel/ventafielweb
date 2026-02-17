@@ -49,7 +49,7 @@ const OptionMenu = (props: MenuPropos) => {
   const { setCurrentStep } = useTour()
 
   // Props
-  const { icon, iconClassName, options, leftAlignMenu, iconButtonProps, tourProps, tourClass } = props
+  const { icon, iconClassName, options, leftAlignMenu, iconButtonProps, tourProps, tourClass, disablePortal } = props
 
   // States
   const [open, setOpen] = useState(false)
@@ -89,8 +89,8 @@ const OptionMenu = (props: MenuPropos) => {
         anchorEl={anchorRef.current}
         placement={leftAlignMenu ? 'bottom-start' : 'bottom-end'}
         transition
-        disablePortal
-        sx={{ zIndex: 1 }}
+        disablePortal={disablePortal ?? false}
+        sx={{ zIndex: theme => theme.zIndex.tooltip }}
       >
         {({ TransitionProps }) => (
           <Fade {...TransitionProps}>
