@@ -6,7 +6,7 @@ import { SoporteApI } from '../ApiConfi'
 export async function getToken() {
   const userRequest = {
     username: 'fquezada',
-    password: '@Tennos2022',
+    password: 'dev987654321',
     remember_me: false
   }
   let token = ''

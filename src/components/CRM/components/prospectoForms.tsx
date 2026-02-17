@@ -129,6 +129,8 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         setTipoMarketplace(prospeInfo.tipoMarketplace)
       }
     }
+
+    handleSellerSelect(prospeInfo.sellerId)
   }, [prospeInfo])
 
   useEffect(() => {
@@ -164,6 +166,8 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
     GetVendedorById(valor.sellerId).then(response => {
       setVendedores([response])
     })
+
+    handleSellerSelect(prospeInfo.sellerId)
   }, [valor.sellerId])
 
   const {
@@ -539,7 +543,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
               valor.sellerId === '4' && (
                 <><Grid item xs={12} sm={4} md={4} lg={4}>
                   <Typography>Vendedor Asignado</Typography>
-                  <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} />
+                  <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} selectedSeller={String(prospeInfo?.sellerId) || String(SupV)} />
                   {/* <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
                     sellerIprop={SupV}
                   /> */}

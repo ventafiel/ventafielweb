@@ -200,19 +200,34 @@ const DialogTarjeta = ({ open, onClose, isDisminuir, tarjetaIds, empresaid }: Pr
                             </Grid>
 
                             {!isDisminuir && (
-                                <Grid item xs={4} sm={4} md={4} lg={4}>
-                                    <CustomTextField
-                                        select
-                                        label={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.Accion}
-                                        fullWidth
-                                        value={data.accion}
-                                        onChange={e => handleInputChange('accion', e.target.value)}
-                                    >
-                                        <MenuItem value="A">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.A}</MenuItem>
-                                        <MenuItem value="C">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.C}</MenuItem>
-                                        <MenuItem value="R">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.R}</MenuItem>
-                                    </CustomTextField>
-                                </Grid>
+                                <>
+                                    <Grid item xs={4} sm={4} md={4} lg={4}>
+                                        <CustomTextField
+                                            select
+                                            label={TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.Accion}
+                                            fullWidth
+                                            value={data.accion}
+                                            onChange={e => handleInputChange('accion', e.target.value)}
+                                        >
+                                            <MenuItem value="A">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.A}</MenuItem>
+                                            <MenuItem value="C">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.C}</MenuItem>
+                                            <MenuItem value="R">{TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.R}</MenuItem>
+                                        </CustomTextField>
+                                    </Grid>
+                                    <Grid item xs={4} sm={4} md={4} lg={4}>
+                                        <CustomTextField
+                                            select
+                                            label={'Tipo de recarga'}
+                                            fullWidth
+                                            value={data.accion}
+                                            onChange={e => handleInputChange('accion', e.target.value)}
+                                        >
+                                            <MenuItem value={1}>Cantidad manual</MenuItem>
+                                            <MenuItem value={2}>Asignación fija</MenuItem>
+                                        </CustomTextField>
+                                    </Grid>
+                                </>
+
                             )}
 
                             <Grid item xs={12} sm={12} md={12} lg={12}>
