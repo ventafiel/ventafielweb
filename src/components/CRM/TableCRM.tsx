@@ -14,7 +14,6 @@ import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
 import { Button, CircularProgress, Grid, TextField/*, Grid*/ } from '@mui/material';
 import Chip from '@mui/material/Chip'
-import Alert from '@mui/material/Alert'
 
 // Third-party Imports
 import classnames from 'classnames';
@@ -117,7 +116,6 @@ const TableCRM = () => {
   const [openNuevo, setOpenNuevo] = useState<boolean>(false);
   const [openEdit, setOpenEdit] = useState<boolean>(false);
   const [openAppCreationDialog, setOpenAppCreationDialog] = useState<boolean>(false);
-  const [isClient, setIsClient] = useState<boolean>(false);
   const [openMarketplaceDialog, setOpenMarketplaceDialog] = useState<boolean>(false);
   const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
 
@@ -159,10 +157,6 @@ const TableCRM = () => {
 
   const [total, setTotal] = useState(0)
   const [search, setSearch] = useState('')
-
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
-    null
-  )
 
 
   const LoadData = async () => {
@@ -315,24 +309,12 @@ const TableCRM = () => {
     setContactCode(rowdata.contactCode)
     setDataForClient(rowdata)
     setwhatIsThisFor(0)
-    setIsClient(false)  // Asegurarse de que isClient sea false para crear App
-    setOpenAppCreationDialog(true);
-  }
-
-  const handleClickOpenClientCreationDialog = (rowdata: ProspectosTableTypes) => {
-    setContactCode(rowdata.contactCode)
-    setDataForClient(rowdata)
-    setwhatIsThisFor(0)
-    setIsClient(true)  // isClient es true para crear Cliente
     setOpenAppCreationDialog(true);
   }
 
   const handleCloseAppCreationDialog = () => {
     setContactCode("")
     setOpenAppCreationDialog(false);
-    setIsClient(false);  // Resetear isClient al cerrar
-    setUpdate(prev => !prev)
-    setUpdateCards(prev => !prev)
   }
 
   const ValorData = (datos: String) => {
@@ -441,10 +423,6 @@ const TableCRM = () => {
     return `${formattedValue.replace(/\s?US\$|\s?\$$/, '').trim()}`;
   };
 
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
-
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
     () => [
       columnHelper.accessor('acciones', {
@@ -483,22 +461,6 @@ const TableCRM = () => {
                     }
                   }
                 },
-                {
-                  text: 'Crear cliente',
-                  icon: `tabler-user text-[22px]`,
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      if (row.original.appStatus == null) {
-                        setAlert({ message: 'No se puede crear un cliente, debe crear una aplicación o marketplace', severity: 'warning' })
-                      } else {
-                        handleClickOpenClientCreationDialog(row.original);
-                      }
-
-                    }
-                  }
-                }
-                ,
                 {
                   text: 'Crear negociación',
                   icon: 'tabler-edit text-[22px]',
