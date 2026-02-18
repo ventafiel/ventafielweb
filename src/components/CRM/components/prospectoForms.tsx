@@ -129,6 +129,8 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         setTipoMarketplace(prospeInfo.tipoMarketplace)
       }
     }
+
+    handleSellerSelect(prospeInfo.sellerId)
   }, [prospeInfo])
 
   useEffect(() => {
@@ -164,6 +166,8 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
     GetVendedorById(valor.sellerId).then(response => {
       setVendedores([response])
     })
+
+    handleSellerSelect(prospeInfo.sellerId)
   }, [valor.sellerId])
 
   const {
@@ -203,15 +207,35 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
   const uploadImage = async (file: File): Promise<string | null> => {
     try {
-      const formData = new FormData()
+      const formData = new FormData();
 
-      formData.append('image', file)
+      formData.append('file', file);
 
-      return imagen
+      const resp = await fetch('/api/Empresa', {
+        body: formData,
+        method: 'POST'
+      });
+
+      if (!resp.ok) {
+        throw new Error(`HTTP error! Status: ${resp.status}`);
+      }
+
+      const res = await resp.json();
+      const { url } = res;
+
+      if (url) {
+        setImagen(url);
+
+        return url;
+      } else {
+        console.error('URL not found in the response');
+
+        return null;
+      }
     } catch (error) {
-      console.error('Error uploading image:', error)
+      console.error('Error uploading file:', error);
 
-      return null
+      return null;
     }
   }
 
@@ -246,7 +270,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         daily_transactions: data.daily_transactions,
         SucursalesAmount: data.SucursalesAmount,
         tipoMarketplace: tipoMarketplace,
-        imageUrl: imageUrl,
+        prospectPhoto: imageUrl,
         usuarioid: valor.usuarioid,
         usuarioNombre: valor.empresaName,
         usuarioCorreo: valor.correo,
@@ -539,7 +563,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
               valor.sellerId === '4' && (
                 <><Grid item xs={12} sm={4} md={4} lg={4}>
                   <Typography>Vendedor Asignado</Typography>
-                  <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} />
+                  <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} selectedSeller={String(prospeInfo?.sellerId) || String(SupV)} />
                   {/* <CustomSelectSellers supervisor={0} onSellerSelect={handleSellerSelect}
                     sellerIprop={SupV}
                   /> */}

@@ -9,14 +9,14 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogCloseButton from '@components/utils/DialogCloseButton';
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes';
 
 type PropCreate = {
   open: boolean;
   onClose: () => void;
   onCloseUpdate: () => void;
   type: number;
-  data?: ProspectosTableTypes;
+  data?: ProspectoResponse;
 };
 
 const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCreate) => {
