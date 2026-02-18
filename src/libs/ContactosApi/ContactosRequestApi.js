@@ -12,11 +12,11 @@ export async function getToken() {
   let token = ''
 
   try {
+
     const response = await fetch('https://apicloud.magycorp.com:48028/api/Auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(userRequest)
     })
