@@ -98,6 +98,11 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
   useEffect(() => {
     setsellerId("todos")
     onSellerSelect("0")
+
+    if (selectedSeller != "0" && selectedSeller != "" && selectedSeller != undefined && selectedSeller != null) {
+      setsellerId(selectedSeller)
+      onSellerSelect(selectedSeller)
+    }
   }, [])
 
 

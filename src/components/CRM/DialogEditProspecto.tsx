@@ -19,7 +19,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 
 // import { useDropzone } from 'react-dropzone'
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes'
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes'
 import { EditProspecto } from '@/libs/CRMApi/ProspectosRequestApi'
 
 // import FiltroTipoPlan from './FiltroTipoPlan'
@@ -36,6 +36,7 @@ type FormDataType = {
   vatRegistrationNumber: string
   address: string
   pais: string
+  prospectPhoto?: string
 
   // city: string
   CountryId: number
@@ -73,7 +74,7 @@ type PropCreate = {
   onClose: () => void
   onCloseUpdate: () => void
   type: number
-  data?: ProspectosTableTypes
+  data?: ProspectoResponse
 }
 
 // type FileProp = {
@@ -178,8 +179,8 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
         pais: data.pais || '',
         ciudadid: data.cityId || 0,
         paisid: data.countryId || 0,
-        transacciones_diarias: data.transacciones_diarias || 0
-
+        transacciones_diarias: data.transacciones_diarias || 0,
+        prospectPhoto: data.pictureDirectory || ''
 
       })
     }
@@ -202,11 +203,12 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   const handlerSubmit = async (e: FormDataType) => {
     //e.preventDefault()
 
-    const params = {
+    const params: ProspectoResponse = {
+      ...data,
       id: e.id,
       companyName: e.companyName,
       vatRegistrationNumber: e.vatRegistrationNumber,
-      address: e.address,
+      contactAddress: e.address,
       city: e.city,
       firstName: e.firstName,
       middleName: e.middleName,
@@ -215,15 +217,16 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       email: e.email,
       sellerId: e.sellerId,
       salesPersonCode: e.salesPersonCode,
-      salesPersonName: e.salesPersonName,
+      sellerName: e.salesPersonName,
       contactCode: e.contactCode,
       companyId: 'TB',
       type: e.type,
-      typePlan: e.TypePlan,
-      daily_transactions: e.daily_transactions,
-      CountryId: e.CountryId,
-      CityId: e.CityId,
-      SucursalesAmount: e.SucursalesAmount
+      typePlan: e.typePlan,
+      transacciones_diarias: e.transacciones_diarias,
+      countryId: e.CountryId,
+      cityId: e.CityId,
+      sucursalesAmount: e.SucursalesAmount,
+      pictureDirectory: e.prospectPhoto
     }
 
     EditProspecto(params).then(() => {

@@ -92,7 +92,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
   const loadCategorias = async () => {
     try {
       const response = await getCategoriasDoctores()
-      
+
       setCategorias(response || [])
     } catch (error) {
       // Error al cargar categorías
@@ -106,9 +106,10 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
     })
   }
 
+
   const uploadFile = async (file: File): Promise<string> => {
     const formData = new FormData()
-    
+
     formData.append('file', file)
 
     try {
@@ -140,7 +141,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
         const file = acceptedFiles[0]
 
         setImageFile(file)
-        
+
         // Crear preview
         const reader = new FileReader()
 
