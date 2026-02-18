@@ -284,7 +284,7 @@ const SupervisionNegociacionesTable = () => {
   //     console.log('nPhases updated:', nPhases);
   // }, [nPhases]);
 
-  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
+  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false, description?: string) => {
     try {
       setIsReadOnly(readOnly)
       setDrawerOpen(true)
@@ -321,7 +321,7 @@ const SupervisionNegociacionesTable = () => {
         const task: TaskType = {
           id: negotiation.dealsId || dealId,
           title: negotiation.companyName || '',
-          description: negotiation.dealDescription || '',
+          description: description || negotiation.dealDescription || '',
           PlanPrice: negotiation.totalAmount || 0,
           badgeText: [negotiation.productName || '', (negotiation.totalAmount || '').toString()],
           attachments: 0,
@@ -518,7 +518,7 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                    handleEditNegotiation(row.original.number, true)
+                    handleEditNegotiation(row.original.number, true, row.original.description)
 
                     }
                   }
@@ -530,7 +530,7 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      handleEditNegotiation(row.original.number, false)
+                      handleEditNegotiation(row.original.number, false, row.original.description)
                     }
                   }
                 },
