@@ -54,7 +54,7 @@ import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRM
 import tableStyles from '@core/styles/table.module.css';
 
 // Type Imports
-import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes';
+import type { ProspectoResponse, ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
 import CustomAvatar from '@/@core/components/mui/Avatar';
 import Swal from 'sweetalert2';
 import CustomSelectVendedores from './CustomSelectVendedores';
@@ -1260,7 +1260,7 @@ const TableCRM = () => {
             : undefined
         }
         disableProspectSelector={true}
-        dataForClient={dataForClient}
+        dataForClient={dataForClient as ProspectosTableTypes}
       />
       <DialogCrearMarketplace
         open={openMarketplaceDialog}

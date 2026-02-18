@@ -63,17 +63,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data }: PropCrea
           <Grid container spacing={3} display='flex' justifyContent='center' alignItems='center'>
             <Grid item xs={12} sm={8} md={4} lg={4}>
               <Typography>Nombre</Typography>
-              <CustomTextField name='nombre' value={data?.FullName || ''} fullWidth />
+              <CustomTextField name='nombre' value={data?.fullName || ''} fullWidth />
             </Grid>
 
             <Grid item xs={12} sm={8} md={4} lg={4}>
               <Typography>Correo Electrónico</Typography>
-              <CustomTextField name='correo' value={data?.Email || ''} fullWidth />
+              <CustomTextField name='correo' value={data?.email || ''} fullWidth />
             </Grid>
 
             <Grid item xs={12} sm={8} md={4} lg={4}>
               <Typography>Telefono</Typography>
-              <CustomTextField name='telefono' value={data?.PhoneNumber || ''} fullWidth />
+              <CustomTextField name='telefono' value={data?.phoneNumber || ''} fullWidth />
             </Grid>
 
             <Grid item xs={11.2}>
