@@ -41,7 +41,7 @@ import { Button, Checkbox, Menu } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders, UpdateStatusOrden,CaptureHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrders, UpdateStatusOrden, CaptureHoldAZulPayment, CancelHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
@@ -475,19 +475,19 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   }
                 },
                 {
-                  text: 'Cerrar Orden',
+                  text: 'Confirmar Orden',
                   icon: 'tabler-lock text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
-                    style: { backgroundColor: '#FF4C5129', color: '#FF4C51', marginBottom: '10px' },
+                    style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                     onClick: () => {
                       sweealert.fire({
-                        title: 'Cerrar Orden',
-                        text: `¿Estás seguro de cerrar la orden #${row.original.ID}?`,
+                        title: 'Confirmar Orden',
+                        text: `¿Estás seguro de confirmar la orden #${row.original.ID}?`,
                         icon: 'warning',
                         showCancelButton: true,
                         cancelButtonText: 'Cancelar',
-                        confirmButtonText: 'Sí, cerrar',
+                        confirmButtonText: 'Sí, confirmar',
                         preConfirm: () => {
                           return CaptureHoldAZulPayment({
                             customOrderId: row.original.ID.toString(),
@@ -497,13 +497,72 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           }).then((result) => {
                             if (result.success) {
                               sweealert.fire({
-                                text: 'Orden cerrada correctamente',
+                                text: 'La orden fue confirmada',
                                 icon: 'success',
                                 preConfirm: () => location.reload()
                               });
+                            } else if (result.message && result.message.includes('Captured')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue confirmada',
+                                icon: 'info'
+                              });
+                            } else if (result.message && result.message.includes('Void')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue cancelada',
+                                icon: 'info'
+                              });
                             } else {
                               sweealert.fire({
-                                text: result.message || 'Ha ocurrido un error cerrando la orden',
+                                text: result.message || 'Ha ocurrido un error confirmando la orden',
+                                icon: 'error'
+                              });
+                            }
+                          });
+                        }
+                      });
+                    }
+                  }
+                },
+                {
+                  text: 'Cancelar Orden',
+                  icon: 'tabler-circle-x text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#FF4C5129', color: '#FF4C51', marginBottom: '10px' },
+                    onClick: () => {
+                      sweealert.fire({
+                        title: 'Cancelar Orden',
+                        text: `¿Estás seguro de cancelar la orden #${row.original.ID}?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        cancelButtonText: 'No',
+                        confirmButtonText: 'Sí, cancelar',
+                        preConfirm: () => {
+                          return CancelHoldAZulPayment({
+                            customOrderId: row.original.ID.toString(),
+                            amount: row.original.Total,
+                            itbis: 0.18,
+                            userId: row.original.ClienteID
+                          }).then((result) => {
+                            if (result.success) {
+                              sweealert.fire({
+                                text: 'La orden fue cancelada',
+                                icon: 'success',
+                                preConfirm: () => location.reload()
+                              });
+                            } else if (result.message && result.message.includes('Void')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue cancelada',
+                                icon: 'info'
+                              });
+                            } else if (result.message && result.message.includes('Captured')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue confirmada',
+                                icon: 'info'
+                              });
+                            } else {
+                              sweealert.fire({
+                                text: result.message || 'Ha ocurrido un error cancelando la orden',
                                 icon: 'error'
                               });
                             }
