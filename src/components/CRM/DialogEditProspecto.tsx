@@ -203,11 +203,12 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   const handlerSubmit = async (e: FormDataType) => {
     //e.preventDefault()
 
-    const params = {
+    const params: ProspectoResponse = {
+      ...data,
       id: e.id,
       companyName: e.companyName,
       vatRegistrationNumber: e.vatRegistrationNumber,
-      address: e.address,
+      contactAddress: e.address,
       city: e.city,
       firstName: e.firstName,
       middleName: e.middleName,
@@ -216,16 +217,16 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       email: e.email,
       sellerId: e.sellerId,
       salesPersonCode: e.salesPersonCode,
-      salesPersonName: e.salesPersonName,
+      sellerName: e.salesPersonName,
       contactCode: e.contactCode,
       companyId: 'TB',
       type: e.type,
-      typePlan: e.TypePlan,
-      daily_transactions: e.daily_transactions,
-      CountryId: e.CountryId,
-      CityId: e.CityId,
-      SucursalesAmount: e.SucursalesAmount,
-      prospectPhoto: e.prospectPhoto
+      typePlan: e.typePlan,
+      transacciones_diarias: e.transacciones_diarias,
+      countryId: e.CountryId,
+      cityId: e.CityId,
+      sucursalesAmount: e.SucursalesAmount,
+      pictureDirectory: e.prospectPhoto
     }
 
     EditProspecto(params).then(() => {

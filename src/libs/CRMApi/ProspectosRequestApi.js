@@ -131,7 +131,7 @@ export const InsertProspecto = async params => {
 }
 
 export const EditProspecto = async params => {
-  let data = {
+ /* let data = {
     id: params.id,
     companyName: params.companyName,
     address: params.address,
@@ -155,17 +155,17 @@ export const EditProspecto = async params => {
     CountryId: params.CountryId,
     CityId: params.CityId,
     PictureDirectory: params.prospectPhoto
-  }
+  }*/
 
   try {
     await fetch(
-      `${CrmApi}/CRM/EditProspecto?Id=${data.id}&SalesPersonCode=${data.salesPersonCode}&ContactCode=${data.contactCode}`,
+      `${CrmApi}/CRM/EditProspecto?Id=${params.id}&SalesPersonCode=${params.salesPersonCode}&ContactCode=${params.contactCode}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(params)
       }
     )
   } catch (error) {
