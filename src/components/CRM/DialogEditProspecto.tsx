@@ -216,7 +216,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       phoneNumber: e.phoneNumber,
       email: e.email,
       sellerId: e.sellerId,
-      salesPersonCode: e.salesPersonCode,
+      salesPersonCode: String(e.sellerId),
       sellerName: e.salesPersonName,
       contactCode: e.contactCode,
       companyId: 'TB',
