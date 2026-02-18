@@ -349,19 +349,26 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   useEffect(() => {
-    if (drawerOpen) {
-
-
-      if (whatsFor === "edit") {
-        currentNegotiation?.customerCode !== null ? setClientSelected(currentNegotiation?.customerCode || "Todos") : setProspectSelected(currentNegotiation?.contactDocument)
-        setPlanventafielSelected(currentNegotiation?.unitPrice || 0)
-        setContactSelected(currentNegotiation?.contactDocument || "")
-        setSellersSelected(currentNegotiation?.sellerId.toString() || "")
-        setCustServSelected(currentNegotiation?.customerServiceExecContact || 0)
-
-      }
+    if (!drawerOpen || whatsFor !== "edit" || !currentNegotiation) {
+      return
     }
-  }, [drawerOpen])
+
+    const hasCustomerCode =
+      currentNegotiation.customerCode !== null &&
+      currentNegotiation.customerCode !== undefined &&
+      currentNegotiation.customerCode !== ""
+
+    if (hasCustomerCode) {
+      setClientSelected(currentNegotiation.customerCode || "Todos")
+    } else {
+      setProspectSelected(currentNegotiation.contactDocument || "")
+    }
+
+    setPlanventafielSelected(currentNegotiation.unitPrice || 0)
+    setContactSelected(currentNegotiation.contactDocument || "")
+    setSellersSelected(currentNegotiation.sellerId?.toString() || "")
+    setCustServSelected(currentNegotiation.customerServiceExecContact || 0)
+  }, [drawerOpen, whatsFor, currentNegotiation])
 
   useEffect(() => {
     GetCustomersForSelect();
@@ -626,13 +633,11 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         <MenuItem value="Todos">
                           Todos los Clientes
                         </MenuItem>
-                        {
-                          filteredClientsForSelect?.map((client) => (
-                            <MenuItem value={client?.customerCode} key={client?.customerCode}>
-                              {client?.customerName}
-                            </MenuItem>
-                          ))
-                        }
+                        {filteredClientsForSelect?.map((client) => (
+                          <MenuItem value={client?.customerCode} key={client?.customerCode}>
+                            {client?.customerName}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                       {/* )}
                     /> */}
@@ -677,13 +682,11 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         <MenuItem value="Todos">
                           Todos los Prospectos
                         </MenuItem>
-                        {
-                          filteredProspectsForSelect?.map((prospect) => (
-                            <MenuItem value={prospect?.prospectCode} key={prospect?.prospectCode}>
-                              {prospect?.prospectName}
-                            </MenuItem>
-                          ))
-                        }
+                        {filteredProspectsForSelect?.map((prospect) => (
+                          <MenuItem value={prospect?.prospectCode} key={prospect?.prospectCode}>
+                            {prospect?.prospectName}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                       {/* )}
                     /> */}

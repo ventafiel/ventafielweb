@@ -119,7 +119,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
     columnHelper.accessor('rnc_cliente', {
-      header: 'RNC',
+      header: 'CEDULA',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.rnc_cliente}
@@ -237,14 +237,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('kilometraje', {
-      header: 'KILOMETRAJE',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {(row.original.kilometraje?? 0 ).toFixed(2)}
-        </Typography>
-      )
-    }),
+    
+    //TODO se pidio que sea retirado el kilometraje por que hiria a otra pantalla ticket 109593
+    // columnHelper.accessor('kilometraje', {
+    //   header: 'KILOMETRAJE',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {(row.original.kilometraje?? 0 ).toFixed(2)}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('rendimiento', {
       header: 'RENDIMIENTO',
       cell: ({ row }) => (
