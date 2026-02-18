@@ -301,6 +301,7 @@ const TableSupport = () => {
                       }
                     }
                   },
+                  
                   {
                     text: 'Cancelar Solicitud',
                     icon: 'tabler-x text-[22px]',
