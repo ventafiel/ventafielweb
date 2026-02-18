@@ -49,6 +49,18 @@ import {PhasesColumnsAtom} from '@/components/CRM/Negociaciones/Navigation'
 
 
 const KanbanBoard = () => {
+  // Get logged-in user from localStorage
+  const getLoggedInSellerId = () => {
+    try {
+      const values = JSON.parse(localStorage.getItem('Values') || '{}')
+      
+      // Return the sellerId of the logged-in user (typically a vendor/seller ID)
+      return values?.sellerId ?? 0
+    } catch {
+      return 0
+    }
+  }
+
   // State
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[]>([])
@@ -59,7 +71,7 @@ const KanbanBoard = () => {
   const [lastColumnDrag /*, setLastColumnDrag*/] = useState<any>(null)
   const [negotiationList, setNegotiationList] = useState<NegotiationType[]>([])
   const [negotiationListFiltered, setNegotiationListFiltered] = useState<NegotiationType[]>([])
-  const [selectedSellerId, setSelectedSellerId] = useState<string | number | null>(null)
+  const [selectedSellerId, setSelectedSellerId] = useState<string | number | null>(() => getLoggedInSellerId())
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
   const [globalSearchValue, setGlobalSearchValue] = useState<string | number | null>(null)
   const [whatsTheFormFor, setWhatsTheFormFor] = useState<string>("create")
