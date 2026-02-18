@@ -6,17 +6,17 @@ import { SoporteApI } from '../ApiConfi'
 export async function getToken() {
   const userRequest = {
     username: 'fquezada',
-    password: '@Tennos2022',
+    password: 'dev987654321',
     remember_me: false
   }
   let token = ''
 
   try {
+
     const response = await fetch('https://apicloud.magycorp.com:48028/api/Auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(userRequest)
     })

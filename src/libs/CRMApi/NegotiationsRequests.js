@@ -291,7 +291,7 @@ export const GetPlansVentafielToSelect = async () => {
 }
 
 export const GetEmployeeBySellerId = async (sellerId) => {
-  const token = localStorage.getItem('Token');
+  const token = await getToken();
 
     try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
@@ -615,7 +615,7 @@ export const DisableDeal = async (dealId) => {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        
       },
       body: JSON.stringify({
         dealId: dealId,
@@ -641,7 +641,7 @@ export const DisableDeal = async (dealId) => {
 
 export const GetNegotiationPhases = async () => {
   try {
-    const token = localStorage.getItem('Token');
+    const token = await GetToken();
 
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/GetDealsPhases`, {
 
