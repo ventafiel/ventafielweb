@@ -41,7 +41,7 @@ import { Button, Checkbox, Menu } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders, UpdateStatusOrden } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrders, UpdateStatusOrden,CaptureHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
@@ -471,6 +471,45 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           preConfirm: () => location.reload()
                         });
                       }
+                    }
+                  }
+                },
+                {
+                  text: 'Cerrar Orden',
+                  icon: 'tabler-lock text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#FF4C5129', color: '#FF4C51', marginBottom: '10px' },
+                    onClick: () => {
+                      sweealert.fire({
+                        title: 'Cerrar Orden',
+                        text: `¿Estás seguro de cerrar la orden #${row.original.ID}?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        confirmButtonText: 'Sí, cerrar',
+                        preConfirm: () => {
+                          return CaptureHoldAZulPayment({
+                            customOrderId: row.original.ID.toString(),
+                            amount: row.original.Total,
+                            itbis: 0.18,
+                            userId: row.original.ClienteID
+                          }).then((result) => {
+                            if (result.success) {
+                              sweealert.fire({
+                                text: 'Orden cerrada correctamente',
+                                icon: 'success',
+                                preConfirm: () => location.reload()
+                              });
+                            } else {
+                              sweealert.fire({
+                                text: result.message || 'Ha ocurrido un error cerrando la orden',
+                                icon: 'error'
+                              });
+                            }
+                          });
+                        }
+                      });
                     }
                   }
                 }
