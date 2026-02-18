@@ -12,8 +12,9 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
-
+import Checkbox from '@mui/material/Checkbox'
 import TablePagination from '@mui/material/TablePagination'
+import Menu from '@mui/material/Menu'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -114,7 +115,10 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     // Modificado: Inicializa con empresaId para que la data cargue correctamente desde el inicio
     const [selectedEmpresa, setSelectedEmpresa] = useState(String(valor.empresaId || ''))
 
-    const [tarjetaId, setTarjetaId] = useState<string>('')
+    const [tarjetaIds, setTarjetaIds] = useState<string[]>([])
+    const [tarjetaIdIndividual, setTarjetaIdIndividual] = useState<string>('')
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const openMenu = Boolean(anchorEl)
 
     const [isLoading, setIsLoading] = useState<Boolean>(false)
     const [showCreateRecargaAutomatica, setShowCreateRecargaAutomatica] = useState(false)
@@ -159,8 +163,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     "subgrupoid": selectedSubgrupo || null,
                     "status": (status == '0') ? null : status,
                     "busqueda": search,
-                    
-                //    "balance": (balance === 3) ? null : balance
+
+                    //    "balance": (balance === 3) ? null : balance
                 }
             })
 
@@ -255,6 +259,8 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     const hideCreateRecargaAutomatica = () => {
         setShowCreateRecargaAutomatica(false)
         setIsDisminuir(false)
+        setTarjetaIds([])
+        setRowSelection({})
         getData()
     }
 
@@ -338,6 +344,94 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
         }
     }
 
+    // Funciones para acciones múltiples
+    const getSelectedTarjetaIds = (selectedRows: any[]) => {
+        return selectedRows.map(row => row.original.tarjetaid)
+    }
+
+    const ejecutarAccionMultiple = async (accion: 'activar' | 'inactivar' | 'cancelar', selectedRows: any[]) => {
+        const tarjetasSeleccionadas = getSelectedTarjetaIds(selectedRows)
+
+        if (tarjetasSeleccionadas.length === 0) {
+            setAlert({ message: 'No hay tarjetas seleccionadas', severity: 'warning' })
+
+            return
+        }
+
+        setIsLoading(true)
+        let successCount = 0
+        let errorCount = 0
+
+        for (const tarjetaId of tarjetasSeleccionadas) {
+            try {
+                if (accion === 'activar') {
+                    await ActivarTarjeta({
+                        tarjetaid: String(tarjetaId),
+                        usuarioid: valor.usuarioid
+                    })
+                } else if (accion === 'inactivar') {
+                    await InactivarTarjeta({
+                        tarjetaid: String(tarjetaId),
+                        usuarioid: valor.usuarioid
+                    })
+                } else if (accion === 'cancelar') {
+                    await CancelarTarjeta({
+                        tarjetaid: String(tarjetaId),
+                        usuarioid: valor.usuarioid
+                    })
+                }
+
+                successCount++
+            } catch (error) {
+                errorCount++
+            }
+        }
+
+        setIsLoading(false)
+        setRowSelection({})
+
+        if (errorCount === 0) {
+            setAlert({
+                message: `${successCount} tarjeta(s) ${accion === 'activar' ? 'activadas' : accion === 'inactivar' ? 'inactivadas' : 'canceladas'} correctamente`,
+                severity: 'success'
+            })
+        } else {
+            setAlert({
+                message: `${successCount} exitosas, ${errorCount} fallidas`,
+                severity: 'warning'
+            })
+        }
+
+        getData()
+    }
+
+    const abrirRecargaMultiple = (selectedRows: any[]) => {
+        const tarjetasSeleccionadas = getSelectedTarjetaIds(selectedRows)
+
+        if (tarjetasSeleccionadas.length === 0) {
+            setAlert({ message: 'No hay tarjetas seleccionadas', severity: 'warning' })
+
+            return
+        }
+
+        setTarjetaIds(tarjetasSeleccionadas.map(id => String(id)))
+        openCreate()
+    }
+
+    const abrirDisminuirMultiple = (selectedRows: any[]) => {
+        const tarjetasSeleccionadas = getSelectedTarjetaIds(selectedRows)
+
+        if (tarjetasSeleccionadas.length === 0) {
+            setAlert({ message: 'No hay tarjetas seleccionadas', severity: 'warning' })
+
+            return
+        }
+
+        setIsDisminuir(true)
+        setTarjetaIds(tarjetasSeleccionadas.map(id => String(id)))
+        openCreate()
+    }
+
     useEffect(() => {
         getData();
     }, [rows, page])
@@ -349,9 +443,11 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
     }, [])
 
     // Llamar getData cuando cambien los filtros
-    // useEffect(() => {
-    //     getData();
-    // }, [status, selectedGrupo, selectedSubgrupo, selectedEmpresa, balance])
+    useEffect(() => {
+        if (selectedEmpresa) {
+            getData();
+        }
+    }, [status, selectedGrupo, selectedSubgrupo, search])
 
 
     const [globalFilter, setGlobalFilter] = useState('')
@@ -360,6 +456,28 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
+            {
+                id: 'select',
+                header: ({ table }) => (
+                    <Checkbox
+                        {...{
+                            checked: table.getIsAllRowsSelected(),
+                            indeterminate: table.getIsSomeRowsSelected(),
+                            onChange: table.getToggleAllRowsSelectedHandler()
+                        }}
+                    />
+                ),
+                cell: ({ row }) => (
+                    <Checkbox
+                        {...{
+                            checked: row.getIsSelected(),
+                            disabled: !row.getCanSelect(),
+                            indeterminate: row.getIsSomeSelected(),
+                            onChange: row.getToggleSelectedHandler()
+                        }}
+                    />
+                )
+            },
             {
                 // Columna de menú de opciones (tres puntos) para las acciones de cada tarjeta
                 id: 'actions',
@@ -399,7 +517,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                         menuItemProps: {
                                             disabled: false,
                                             onClick: () => {
-                                                setTarjetaId(String(row.original.tarjetaid))
+                                                setTarjetaIds([String(row.original.tarjetaid)])
                                                 openCreate()
                                             }
                                         }
@@ -439,7 +557,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                         menuItemProps: {
                                             disabled: false,
                                             onClick: () => {
-                                                setTarjetaId(String(row.original.tarjetaid))
+                                                setTarjetaIdIndividual(String(row.original.tarjetaid))
                                                 openAppBalance()
                                             }
                                         }
@@ -454,7 +572,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                             disabled: false,
                                             onClick: () => {
                                                 setIsDisminuir(true)
-                                                setTarjetaId(String(row.original.tarjetaid))
+                                                setTarjetaIds([String(row.original.tarjetaid)])
                                                 openCreate()
                                             }
                                         }
@@ -481,7 +599,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                                         menuItemProps: {
                                             disabled: false,
                                             onClick: () => {
-                                                setTarjetaId(String(row.original.tarjetaid))
+                                                setTarjetaIdIndividual(String(row.original.tarjetaid))
                                                 openAuditoriaEstado()
                                             }
                                         }
@@ -567,7 +685,7 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                     </div>
                 )
             }),
-            
+
             // columnHelper.accessor('Metodo_Autorizacion', {
             //     header: String(TraduccionPages(params)!.CreditLine.Cliente.Tarjetas.tarjetaType.tipoAutorizacion).toUpperCase(),
             //     cell: ({ row }) => (
@@ -762,15 +880,122 @@ const TarjetaTable = ({ visible }: { visible: (visible: boolean) => void }) => {
                         </Alert>
                     </div>
                 )}
-                <DialogTarjeta tarjetaId={String(tarjetaId)} open={showCreateRecargaAutomatica} onClose={hideCreateRecargaAutomatica} isDisminuir={isDisminuir} empresaid={Number(selectedEmpresa)} />
-                <DialogAppBalance tarjetaId={String(tarjetaId)} open={showAppBalance} onClose={hideAppBalance} />
-                <DialogAuditoriaEstado open={showAuditoriaEstado} onClose={hideAuditoriaEstado} tarjetaId={String(tarjetaId)} />
+                <DialogTarjeta tarjetaIds={tarjetaIds} open={showCreateRecargaAutomatica} onClose={hideCreateRecargaAutomatica} isDisminuir={isDisminuir} empresaid={Number(selectedEmpresa)} />
+                <DialogAppBalance tarjetaId={String(tarjetaIdIndividual)} open={showAppBalance} onClose={hideAppBalance} />
+                <DialogAuditoriaEstado open={showAuditoriaEstado} onClose={hideAuditoriaEstado} tarjetaId={String(tarjetaIdIndividual)} />
                 <Card className='mt-5'>
                     <CardContent className='mt-5 flex items-center justify-between'>
                         <Typography variant='h2' component='h2'>
                             {TraduccionPages(useParams())!.CreditLine.Cliente.Tarjetas.title}
                         </Typography>
                     </CardContent>
+
+                    {/* Botón flotante de acciones múltiples */}
+                    {Object.keys(rowSelection).length > 0 && (
+                        <div
+                            style={{
+                                position: 'fixed',
+                                bottom: '80px',
+                                right: '30px',
+                                zIndex: 1000
+                            }}
+                        >
+                            <Button
+                                variant='contained'
+                                onClick={(e) => setAnchorEl(e.currentTarget)}
+                                sx={{
+                                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                                    minWidth: '300px',
+                                    height: '56px',
+                                    textTransform: 'none',
+                                    fontSize: '1.1rem',
+                                    fontWeight: 'bold'
+                                }}
+                                endIcon={<i className='tabler-chevron-down' />}
+                            >
+                                Acciones ({Object.keys(rowSelection).length})
+                            </Button>
+                            <Menu
+                                anchorEl={anchorEl}
+                                open={openMenu}
+                                onClose={() => setAnchorEl(null)}
+                                anchorOrigin={{
+                                    vertical: 'top',
+                                    horizontal: 'left'
+                                }}
+                                transformOrigin={{
+                                    vertical: 'bottom',
+                                    horizontal: 'left'
+                                }}
+                                sx={{
+                                    '& .MuiPaper-root': {
+                                        minWidth: '300px'
+                                    }
+                                }}
+                            >
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        abrirRecargaMultiple(selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-refresh text-[22px]' style={{ marginRight: '12px' }} />
+                                    Recargar Balance
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        ejecutarAccionMultiple('activar', selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-check text-[22px]' style={{ marginRight: '12px' }} />
+                                    Activar Tarjetas
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        ejecutarAccionMultiple('inactivar', selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-x text-[22px]' style={{ marginRight: '12px' }} />
+                                    Inactivar Tarjetas
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        abrirDisminuirMultiple(selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-trending-down text-[22px]' style={{ marginRight: '12px' }} />
+                                    Disminuir Balance
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        const selectedRows = table.getSelectedRowModel().rows
+
+                                        ejecutarAccionMultiple('cancelar', selectedRows)
+                                        setAnchorEl(null)
+                                    }}
+                                    sx={{ fontSize: '1.1rem', padding: '12px 16px' }}
+                                >
+                                    <i className='tabler-trash text-[22px]' style={{ marginRight: '12px' }} />
+                                    Cancelar Tarjetas
+                                </MenuItem>
+                            </Menu>
+                        </div>
+                    )}
                     <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                         <Grid container spacing={2}>
                             {/* PRIMERA FILA: 5 filtros principales con md={2.4} (antes eran 4 filtros con md={3}) */}
