@@ -1,6 +1,7 @@
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import {CrmApi} from '../ApiConfi';
 
+
 export const GetNegotiations = async (params) => {
   try {
     const token = localStorage.getItem('Token');
@@ -641,13 +642,14 @@ export const DisableDeal = async (dealId) => {
 
 export const GetNegotiationPhases = async () => {
   try {
-    const token = await GetToken();
+    const token = await getToken()
 
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/GetDealsPhases`, {
 
       method: 'GET',
       headers: {
         'authorization': `Bearer ${token}`
+        
       }
     });
 

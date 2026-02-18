@@ -284,7 +284,7 @@ const SupervisionNegociacionesTable = () => {
   //     console.log('nPhases updated:', nPhases);
   // }, [nPhases]);
 
-  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false, fallbackDescription: string = '') => {
+  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
     try {
       setIsReadOnly(readOnly)
       setDrawerOpen(true)
@@ -321,7 +321,7 @@ const SupervisionNegociacionesTable = () => {
         const task: TaskType = {
           id: negotiation.dealsId || dealId,
           title: negotiation.companyName || '',
-          description: negotiation.dealDescription || fallbackDescription || '',
+          description: negotiation.dealDescription || '',
           PlanPrice: negotiation.totalAmount || 0,
           badgeText: [negotiation.productName || '', (negotiation.totalAmount || '').toString()],
           attachments: 0,
@@ -502,7 +502,6 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
-  //!!Agendar Cita
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -512,7 +511,6 @@ const SupervisionNegociacionesTable = () => {
           cell: ({ row }) => (
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
-              disablePortal={false}
               options={[
                 {
                   text: 'Ver Negociación',
@@ -520,7 +518,7 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      handleEditNegotiation(row.original.number, true, row.original.description)
+                    handleEditNegotiation(row.original.number, true)
 
                     }
                   }
@@ -532,7 +530,7 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      handleEditNegotiation(row.original.number, false, row.original.description)
+                      handleEditNegotiation(row.original.number, false)
                     }
                   }
                 },
@@ -638,11 +636,6 @@ const SupervisionNegociacionesTable = () => {
           ),
           enableSorting: false
         }),
-
-
-
-        //!!
-        
         columnHelper.accessor('number', {
           header: 'NUMERO',
           cell: ({ row }) => (
