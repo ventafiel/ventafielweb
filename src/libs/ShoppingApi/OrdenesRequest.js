@@ -1,6 +1,6 @@
 'use client'
 
-import { Ecommerce } from '../ApiConfi'
+import { Ecommerce, AzulMethodPayAPi } from '../ApiConfi'
 
 export const GetOrders = async params => {
   console.log(params)
@@ -224,3 +224,26 @@ export const UpdateDeliveryOrder = async (params, deliveryid) => {
   }
 }
 
+
+
+export const CaptureHoldAZulPayment = async (params) => {
+  try {
+    const token = localStorage.getItem('Token');
+    
+    console.log( "el token!! "+ token.slice(1, -1))
+    
+    const response  = await fetch(`${AzulMethodPayAPi}/datavault/capture-hold`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+    body: JSON.stringify(params)
+    })
+
+    return response.json()
+
+  } catch (error) {
+    throw new Error(error)
+  }
+}

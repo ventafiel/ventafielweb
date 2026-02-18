@@ -22,6 +22,9 @@
 
 //export const Ecommerce = 'https://localhost:7061/api'
 
+//export const AzulMethodPayAPi = 'https://localhost:7003/api'
+
+
  //export const CrmApi = 'https://localhost:7161/api'
 
 //export const CrmApi = 'https://localhost:44339/api'
@@ -96,3 +99,4 @@ export const evento = 'https://eventos.api.tennosbusiness.com/api'
 
 export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
 
+export const AzulMethodPayAPi = 'https://8e88-148-101-254-107.ngrok-free.app/api'
