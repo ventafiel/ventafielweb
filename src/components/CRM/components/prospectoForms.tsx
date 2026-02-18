@@ -242,7 +242,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         sellerId: SupV,
         salesPersonCode: valor.sellerId,
         salesPersonName: vendedores[0]?.nombre ?? '',
-        TypePlan: TypePlan == "" ? "Plan Avanzado USD 10,000" : TypePlan,
+        TypePlan: TypePlan == "" ? "Plan Avanzado USD 9,900" : TypePlan,
         daily_transactions: data.daily_transactions,
         SucursalesAmount: data.SucursalesAmount,
         tipoMarketplace: tipoMarketplace,
