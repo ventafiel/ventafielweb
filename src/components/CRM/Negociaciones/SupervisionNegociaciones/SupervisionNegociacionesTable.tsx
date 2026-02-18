@@ -36,7 +36,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import Buttonexport from '@/components/utils/Buttonexport'
 import OptionMenu from '@/@core/components/option-menu'
 import tableStyles from '@core/styles/table.module.css'
-import { GetSupervisionNegociaciones, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetNegotiations, GetSupervisionNegociaciones, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedores from '../../CustomSelectVendedores'
 import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
@@ -239,6 +239,16 @@ const SupervisionNegociacionesTable = () => {
     try {
       setLoading(true)
 
+      const negotiations = await GetNegotiations({
+        SellerId: 0,
+        Year: selectedYear
+      })
+
+      const sellerMapFromNegotiations = (negotiations || []).map((item: any) => ({
+        dealId: Number(item.dealsId),
+        sellerId: Number(item.sellerId)
+      }))
+
       const response = await GetSupervisionNegociaciones(
         1, // pageNumber
         1000, // pageSize
@@ -246,11 +256,12 @@ const SupervisionNegociacionesTable = () => {
         selectedSellerName || ''
       )
 
-
-      const sellerMap = response.map((item: any) => ({
-        dealId: Number(item.number),
-        sellerId: Number(item.sellerId)
-      }))
+      const sellerMap = sellerMapFromNegotiations.length > 0
+        ? sellerMapFromNegotiations
+        : response.map((item: any) => ({
+          dealId: Number(item.dealsId || item.number),
+          sellerId: Number(item.sellerId)
+        }))
 
       setSellerList(sellerMap)
 
@@ -273,7 +284,7 @@ const SupervisionNegociacionesTable = () => {
   //     console.log('nPhases updated:', nPhases);
   // }, [nPhases]);
 
-  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false, fallbackDescription: string = '') => {
+  const handleEditNegotiation = async (dealId: number, readOnly: boolean = false) => {
     try {
       setIsReadOnly(readOnly)
       setDrawerOpen(true)
@@ -310,7 +321,7 @@ const SupervisionNegociacionesTable = () => {
         const task: TaskType = {
           id: negotiation.dealsId || dealId,
           title: negotiation.companyName || '',
-          description: negotiation.dealDescription || fallbackDescription || '',
+          description: negotiation.dealDescription || '',
           PlanPrice: negotiation.totalAmount || 0,
           badgeText: [negotiation.productName || '', (negotiation.totalAmount || '').toString()],
           attachments: 0,
@@ -491,7 +502,6 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
-  //!!Agendar Cita
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -501,7 +511,6 @@ const SupervisionNegociacionesTable = () => {
           cell: ({ row }) => (
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
-              disablePortal={false}
               options={[
                 {
                   text: 'Ver Negociación',
@@ -509,7 +518,7 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      handleEditNegotiation(row.original.number, true, row.original.description)
+                    handleEditNegotiation(row.original.number, true)
 
                     }
                   }
@@ -521,7 +530,7 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                      handleEditNegotiation(row.original.number, false, row.original.description)
+                      handleEditNegotiation(row.original.number, false)
                     }
                   }
                 },
@@ -532,7 +541,7 @@ const SupervisionNegociacionesTable = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
                       setSelectedDealForCita({
-                        id: row.original.number,
+                        id: row.original.dealsId || row.original.number,
                         title: row.original.clientProspectName,
                         description: row.original.description
                       })
@@ -548,7 +557,7 @@ const SupervisionNegociacionesTable = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
                       setSelectedDealForCita({
-                        id: row.original.number,
+                        id: row.original.dealsId || row.original.number,
                         title: row.original.clientProspectName,
                         description: row.original.description
                       })
@@ -627,11 +636,6 @@ const SupervisionNegociacionesTable = () => {
           ),
           enableSorting: false
         }),
-
-
-
-        //!!
-        
         columnHelper.accessor('number', {
           header: 'NUMERO',
           cell: ({ row }) => (
