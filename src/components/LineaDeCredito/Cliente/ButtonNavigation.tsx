@@ -34,6 +34,7 @@ export default function ButtonNavigation({ tabContentList }: props) {
               <Tab value='ReporteConsumo' label='Reporte de Consumo' className='mr-2' />
               <Tab value='ResumenConsumo' label='Resumen de Consumos' className='mr-2' />
               <Tab value='ConsumoTarjeta' label='Consumo de Tarjeta' className='mr-2' />
+              <Tab value='ReporteRecargas' label='Reporte de Recargas' className='mr-2' />
             </CustomTabList>
           </Grid>
           <Grid item xs={12}>
