@@ -36,7 +36,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import Buttonexport from '@/components/utils/Buttonexport'
 import OptionMenu from '@/@core/components/option-menu'
 import tableStyles from '@core/styles/table.module.css'
-import { GetNegotiations, GetSupervisionNegociaciones, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetSupervisionNegociaciones, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedores from '../../CustomSelectVendedores'
 import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
@@ -201,10 +201,14 @@ const SupervisionNegociacionesTable = () => {
   ]
 
   useEffect(() => {
-
     // GetPhases()
-    fetchSellers()
-    fetchData()
+    const initData = async () => {
+      const sellersData = await fetchSellers()
+
+      await fetchData(sellersData)
+    }
+
+    initData()
   }, [])
 
   useEffect(() => {
@@ -235,19 +239,9 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async () => {
+  const fetchData = async (sellersData?: SellerType[]) => {
     try {
       setLoading(true)
-
-      const negotiations = await GetNegotiations({
-        SellerId: 0,
-        Year: selectedYear
-      })
-
-      const sellerMapFromNegotiations = (negotiations || []).map((item: any) => ({
-        dealId: Number(item.dealsId),
-        sellerId: Number(item.sellerId)
-      }))
 
       const response = await GetSupervisionNegociaciones(
         1, // pageNumber
@@ -256,12 +250,21 @@ const SupervisionNegociacionesTable = () => {
         selectedSellerName || ''
       )
 
-      const sellerMap = sellerMapFromNegotiations.length > 0
-        ? sellerMapFromNegotiations
-        : response.map((item: any) => ({
-          dealId: Number(item.dealsId || item.number),
-          sellerId: Number(item.sellerId)
-        }))
+      // Usar los sellers pasados como parámetro o los del estado
+      const currentSellers = sellersData || sellers
+
+      // Mapear sellerId usando el nombre del vendedor
+      const sellerMap = response.map((item: any) => {
+        // Buscar el sellerId en el array de sellers usando el nombre
+        const seller = currentSellers.find((s: any) => 
+          s.nombre?.toLowerCase() === item.sellerName?.toLowerCase()
+        )
+        
+        return {
+          dealId: Number(item.number),
+          sellerId: seller?.sellerId || null
+        }
+      })
 
       setSellerList(sellerMap)
 
@@ -380,10 +383,13 @@ const SupervisionNegociacionesTable = () => {
 
       if (Array.isArray(response)) {
         setSellers(response)
+
+        return response
       }
     } catch (error) {
 
-      setSellers([])
+      
+      return []
     }
   }
 
@@ -541,7 +547,7 @@ const SupervisionNegociacionesTable = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
                       setSelectedDealForCita({
-                        id: row.original.dealsId || row.original.number,
+                        id: row.original.number,
                         title: row.original.clientProspectName,
                         description: row.original.description
                       })
@@ -557,7 +563,7 @@ const SupervisionNegociacionesTable = () => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
                       setSelectedDealForCita({
-                        id: row.original.dealsId || row.original.number,
+                        id: row.original.number,
                         title: row.original.clientProspectName,
                         description: row.original.description
                       })
