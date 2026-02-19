@@ -13,14 +13,14 @@ export const db: KanbanType = {
     },
     {
       id: 2,
-      title: 'Presentación',
+      title: 'Presentadas',
       taskIds: [],
       color: 'warning',
       icon: 'tabler-presentation'
     },
     {
       id: 3,
-      title: 'Cotización',
+      title: 'Cotizadas',
       taskIds: [],
       color: 'info',
       icon: 'tabler-file-invoice'

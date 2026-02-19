@@ -10,8 +10,7 @@ import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
 import CheckIcon from '@mui/icons-material/Check'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
+
 import Alert from '@mui/material/Alert'
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -115,8 +114,8 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const getPhaseConfig = (phaseId: number): { color: ThemeColor; icon: string } => {
   const phaseMap: Record<number, { name: string; color: ThemeColor; icon: string }> = {
     1: { name: 'Nueva', color: 'secondary', icon: 'tabler-plus' },
-    2: { name: 'Presentación', color: 'warning', icon: 'tabler-presentation' },
-    3: { name: 'Cotización', color: 'info', icon: 'tabler-file-invoice' },
+    2: { name: 'Presentadas', color: 'warning', icon: 'tabler-presentation' },
+    3: { name: 'Cotizadas', color: 'info', icon: 'tabler-file-invoice' },
     4: { name: 'Propuesta', color: 'primary', icon: 'tabler-presentation-analytics' },
     5: { name: 'Cliente', color: 'info', icon: 'tabler-user-cog' },
     9: { name: 'Creación de app', color: 'secondary', icon: 'tabler-device-mobile' },
@@ -196,9 +195,9 @@ const SupervisionNegociacionesTable = () => {
   const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
   const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState<boolean>(false)
 
-  const phases = [
-    ...nPhases
-  ]
+  /* const phases = [
+     ...nPhases
+   ]*/
 
   useEffect(() => {
     // GetPhases()
@@ -312,8 +311,8 @@ const SupervisionNegociacionesTable = () => {
           setDrawerOpen(false)
           setAlert({ message: 'Error al cargar la negociación', severity: 'error' })
           setTimeout(() => setAlert(null), 3000)
-          
-        return
+
+          return
         }
       }
 
@@ -436,55 +435,80 @@ const SupervisionNegociacionesTable = () => {
   // Phase mapping with order
 
 
-  // const phases = [
-  //     { name: 'Nueva', id: 1 },
-  //     { name: 'Presentación', id: 2 },
-  //     { name: 'Cotización', id: 3 },
-  //     { name: 'Propuesta', id: 4 },
-  //     { name: 'Cliente', id: 5 },
-  //     { name: 'Ganadas', id: 6 },
-  //     { name: 'Firmado', id: 7 },
-  //     { name: 'Perdida', id: 8 },
-  //     { name: 'Producción', id: 9 }
-  // ]
+  // Phase mapping with order
+  const phases = [
+    { name: 'Nueva', id: 1, active: true },
+    { name: 'Presentadas', id: 2, active: true },
+    { name: 'Cotizada', id: 3, active: true },
+    { name: 'Desactivada', id: 4, active: false },
+    { name: 'Desactivada', id: 5, active: false },
+    { name: 'Ganadas', id: 6, active: true },
+    { name: 'Desactivada', id: 7, active: false },
+    { name: 'Perdida', id: 8, active: true },
+    { name: 'Creación de app', id: 9, active: true },
+    { name: 'Logística', id: 10, active: true },
+    { name: 'Métodos de pagos', id: 11, active: true },
+    { name: 'Entrenamientos final', id: 12, active: true },
+    { name: 'Producción', id: 13, active: true }
+  ]
 
-  const rerender = () => {
-    table.setOptions((prev) => ({ ...prev }));
-  };
-
-  const handlePhaseChange = async (dealId: number, direction: 'left' | 'right', currentPhase: string, phaseID: number) => {
-    const currentPhaseIndex = phases.findIndex(phase => phase.Id === phaseID)
+  const handlePhaseChange = async (dealId: number, direction: 'left' | 'right', currentPhase: string) => {
+    const currentPhaseIndex = phases.findIndex(phase => phase.name === currentPhase)
 
     if (currentPhaseIndex === -1) return
 
-    let newPhaseIndex: number
+    let newPhaseIndex: number | null = null
 
-    if (direction === 'left' && currentPhaseIndex > 1) {
-      newPhaseIndex = currentPhaseIndex - 1
-    } else if (direction === 'right' && currentPhaseIndex < phases.length - 1) {
-      newPhaseIndex = currentPhaseIndex + 1
-    } else {
-      return // No change possible
+    // Buscar la siguiente fase activa según la dirección
+    if (direction === 'left') {
+      // Buscar hacia atrás la primera fase activa
+      for (let i = currentPhaseIndex - 1; i >= 0; i--) {
+        if (phases[i].active) {
+          newPhaseIndex = i
+          break
+        }
+      }
+    } else if (direction === 'right') {
+      // Buscar hacia adelante la primera fase activa
+      for (let i = currentPhaseIndex + 1; i < phases.length; i++) {
+        if (phases[i].active) {
+          newPhaseIndex = i
+          break
+        }
+      }
+    }
+
+    // Si no se encontró una fase activa, no hacer nada
+    if (newPhaseIndex === null) {
+      setAlert({ message: 'No hay fases activas disponibles en esa dirección', severity: 'warning' })
+      setTimeout(() => setAlert(null), 3000)
+
+      return
     }
 
     const newPhase = phases[newPhaseIndex]
+
+    // Validación adicional: asegurar que la fase es activa
+    if (!newPhase.active) {
+      setAlert({ message: 'No se puede mover a una fase desactivada', severity: 'error' })
+      setTimeout(() => setAlert(null), 3000)
+
+      return
+    }
 
     setUpdatingPhase(prev => ({ ...prev, [dealId]: true }))
 
     try {
       await updateNegotiationPhase({
         DealID: dealId,
-
-        //PhaseID: phaseID
-
-        PhaseID: newPhase.Id
+        PhaseID: newPhase.id
       })
 
       // Update local data
       setData(prevData =>
         prevData.map(item =>
           item.number === dealId
-            ? { ...item, phase: newPhase.Name }
+            ? { ...item, phase: newPhase.name }
             : item
         )
       )
@@ -495,7 +519,7 @@ const SupervisionNegociacionesTable = () => {
         setPhaseUpdateSuccess(prev => ({ ...prev, [dealId]: false }))
       }, 2000)
 
-      setAlert({ message: `Fase actualizada a ${newPhase.Name}`, severity: 'success' })
+      setAlert({ message: `Fase actualizada a ${newPhase.name}`, severity: 'success' })
       setTimeout(() => setAlert(null), 3000)
 
     } catch (error) {
@@ -504,10 +528,11 @@ const SupervisionNegociacionesTable = () => {
       setTimeout(() => setAlert(null), 3000)
     } finally {
       setUpdatingPhase(prev => ({ ...prev, [dealId]: false }))
-      rerender();
     }
   }
 
+
+  //!!Agendar Cita
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -517,6 +542,7 @@ const SupervisionNegociacionesTable = () => {
           cell: ({ row }) => (
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
+              disablePortal={false}
               options={[
                 {
                   text: 'Ver Negociación',
@@ -536,6 +562,7 @@ const SupervisionNegociacionesTable = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
+                      handleEditNegotiation(row.original.number, false, row.original.description)
                       handleEditNegotiation(row.original.number, false, row.original.description)
                     }
                   }
@@ -642,6 +669,11 @@ const SupervisionNegociacionesTable = () => {
           ),
           enableSorting: false
         }),
+
+
+
+        //!!
+
         columnHelper.accessor('number', {
           header: 'NUMERO',
           cell: ({ row }) => (
@@ -674,42 +706,28 @@ const SupervisionNegociacionesTable = () => {
         columnHelper.accessor('phase', {
           header: 'ETAPA',
           cell: ({ row }) => {
-
-
             const phaseConfig = getPhaseConfig(row.original.phaseID)
-
-            const currentPhaseIndex = phases.findIndex(phase => phase.Id === row.original.phaseID)
-
+            const currentPhaseIndex = phases.findIndex(phase => phase.name === row.original.phase)
             const isUpdating = updatingPhase[row.original.number] || false
             const showSuccess = phaseUpdateSuccess[row.original.number] || false
 
-
-            const canMoveLeft = currentPhaseIndex > 1
-
-            //const canMoveLeft = row.original.phaseID > 1
-
+            const canMoveLeft = currentPhaseIndex > 0
             const canMoveRight = currentPhaseIndex < phases.length - 1 && currentPhaseIndex !== -1
-
-            //const canMoveRight = row.original.phaseID < Math.max(...nPhases.map(p => p.Id))
 
             return (
               <div className='flex items-center justify-center gap-1'>
                 <IconButton
                   size="small"
                   disabled={!canMoveLeft || isUpdating}
-                  onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase, row.original.phaseID)}
+                  onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase)}
                   sx={{
                     opacity: canMoveLeft && !isUpdating ? 1 : 0.3,
-                    minWidth: '32px',
-                    width: '32px',
-                    height: '32px',
-                    backgroundColor: canMoveLeft && !isUpdating ? 'action.hover' : 'transparent',
-                    '&:hover': {
-                      backgroundColor: canMoveLeft && !isUpdating ? 'primary.light' : 'transparent',
-                    }
+                    minWidth: '24px',
+                    width: '24px',
+                    height: '24px'
                   }}
                 >
-                  <ArrowBackIcon sx={{ fontSize: 18, color: canMoveLeft && !isUpdating ? 'primary.main' : 'text.disabled' }} />
+                  <i className='tabler-chevron-left text-sm' />
                 </IconButton>
 
                 <div className='flex items-center gap-1'>
@@ -734,19 +752,15 @@ const SupervisionNegociacionesTable = () => {
                 <IconButton
                   size="small"
                   disabled={!canMoveRight || isUpdating}
-                  onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase, row.original.phaseID)}
+                  onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase)}
                   sx={{
                     opacity: canMoveRight && !isUpdating ? 1 : 0.3,
-                    minWidth: '32px',
-                    width: '32px',
-                    height: '32px',
-                    backgroundColor: canMoveRight && !isUpdating ? 'action.hover' : 'transparent',
-                    '&:hover': {
-                      backgroundColor: canMoveRight && !isUpdating ? 'primary.light' : 'transparent',
-                    }
+                    minWidth: '24px',
+                    width: '24px',
+                    height: '24px'
                   }}
                 >
-                  <ArrowForwardIcon sx={{ fontSize: 18, color: canMoveRight && !isUpdating ? 'primary.main' : 'text.disabled' }} />
+                  <i className='tabler-chevron-right text-sm' />
                 </IconButton>
               </div>
             )
