@@ -84,7 +84,6 @@ import { Alert } from '@mui/material'
 
 
 
-
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -325,6 +324,30 @@ const TableSupport = () => {
                         }
                       }
                     }
+                  },
+                  {
+                    text: 'Cancelar Solicitud',
+                    icon: 'tabler-x text-[22px]',
+                    accionId: ACTION_IDS.CANCELAR_SOLICITUD_SUPPORT,
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        setEditData(row.original);
+
+                        try {
+                          const res = await cancelsolicitudcliente(row.original.SolicitudID);
+
+                          if (res === "Solicitud cancelada correctamente" || res === 1) {
+                            setAlert({ message: 'Solicitud cancelada correctamente', severity: 'success' });
+                            getData();
+                          } else {
+                            setAlert({ message: 'No se pudo cancelar la solicitud', severity: 'error' });
+                          }
+                        } catch (error) {
+                          setAlert({ message: 'Error al cancelar la solicitud', severity: 'error' });
+                        }
+                      }
+                    }
                   }
 
                   // solo el proveedor puede enviar la solicitud a tennos y cerrar
@@ -366,7 +389,7 @@ const TableSupport = () => {
                         }
                       }
                     }
-                  }
+                  },
                 ])
               ]}
             >
