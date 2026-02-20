@@ -674,7 +674,6 @@ const TableCRM = () => {
                 placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                 className='is-[250px]'
               />
-              {/* NUEVO: Filtro de supervisores con búsqueda en tiempo real (solo admins) */}
               {
                 valor.sellerId == '4' ? (
                   <CustomTextField select value={supervisorId} onChange={e => setSupervisorId(Number(e.target.value))} className='is-[250px]'
@@ -804,7 +803,7 @@ const TableCRM = () => {
             )}
           </table>
         </div>
-        {/* NUEVO: Paginación del servidor con TablePaginationComponentv2 */}
+
         <TablePagination
           component={() =>
 
