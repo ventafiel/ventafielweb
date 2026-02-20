@@ -139,7 +139,8 @@ const TableCRM = () => {
     sellerId: 0
   })
 
-  const defaultSellerId = valor.sellerId == '4' ? '0' : (String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId)
+  // Todos inician con su vendedor logueado. Supervisores pueden cambiar a "Todos" manualmente
+  const defaultSellerId = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : valor.sellerId
 
   const [seller, setSeller] = useState(defaultSellerId)
   const { setSupSellerId } = DataSupSellerState();
@@ -345,7 +346,8 @@ const TableCRM = () => {
     setSeller(selectedSellerId)
 
     //getfilterdatos(selectedSellerId, typePlanFilter)
-    LoadData()
+    //LoadData se ejecuta automáticamente por useEffect[seller], evita duplicados
+    // LoadData()
     setPage(1)
   }
 
@@ -365,6 +367,7 @@ const TableCRM = () => {
   }, [])
 
 
+  //Solo establecer supervisorId al montar, no sobrescribir seller
   useEffect(() => {
 
     if (valor.sellerId === 4 && supervisorId === 4) {
@@ -376,9 +379,11 @@ const TableCRM = () => {
     if (valor.sellerId !== '4') {
 
       setSupervisorId(valor.sellerId)
-      setSeller(String(valor.sellerId))
+
+      // Se comenta para no sobrescribir seller ya inicializado
+      // setSeller(String(valor.sellerId))
     }
-  }, [valor.sellerId, supervisorId])
+  }, [])
 
   /*useEffect(() => {
 
