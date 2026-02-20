@@ -57,7 +57,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { CircularProgress, Grid, IconButton, TextField } from '@mui/material'
+import { CircularProgress, Grid, /*IconButton,*/ TextField } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
@@ -576,20 +576,20 @@ const TableCRM = () => {
         )
       }),
 
-      columnHelper.accessor('verProductos', {
-        header: 'Ver Productos',
-        cell: ({ }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                <IconButton>
-                  <i className='tabler-eye text-[30px]'></i>
-                </IconButton>
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      // columnHelper.accessor('verProductos', {
+      //   header: 'Ver Productos',
+      //   cell: ({ }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           <IconButton>
+      //             <i className='tabler-eye text-[30px]'></i>
+      //           </IconButton>
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
     ],
     []
   )
