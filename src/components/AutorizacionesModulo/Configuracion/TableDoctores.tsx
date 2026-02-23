@@ -11,12 +11,19 @@ import {
   Avatar,
   Grid,
   TablePagination,
-  Button
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import DialogCrearDoctor from './DialogCrearDoctor'
+import { getLocalizedUrl } from '@/utils/i18n'
+import type { Locale } from '@/configs/i18n'
+import { useParams } from 'next/navigation'
 import {
   useReactTable,
   getCoreRowModel,
@@ -61,16 +68,20 @@ type DoctorColumnType = DoctorType
 const columnHelper = createColumnHelper<DoctorColumnType>()
 
 const TableDoctores = () => {
+  const { lang: locale } = useParams()
   const [data, setData] = useState<DoctorType[]>([])
   const [loading, setLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowsPerPage, setRowsPerPage] = useState(7)
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [editData, setEditData] = useState<any>(null)
   const [categorias, setCategorias] = useState<any[]>([])
 
   // Estados para filtros
   const [searchTerm, setSearchTerm] = useState('')
+
+  // Estados para dialog de confirmación de eliminación
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [doctorToDelete, setDoctorToDelete] = useState<any>(null)
+  const [deleteError, setDeleteError] = useState(false)
 
   // Cargar categorías primero
   useEffect(() => {
@@ -139,45 +150,39 @@ const TableDoctores = () => {
     }
   }
 
-  const handleEdit = (doctor: any) => {
-    setEditData({
-      doctorID: doctor.doctorID,
-      nombreDoctor: doctor.nombreDoctor,
-      categoriaDoctorID: doctor.categoriaDoctorID,
-      estado: doctor.estado,
-      email: doctor.email,
-      telefono: doctor.telefono,
-      imagesUrl: doctor.imagesUrl,
-      cedula: doctor.cedula
-    })
-    setDialogOpen(true)
+  const handleDeleteClick = (doctor: any) => {
+    if (!doctor.doctorID) return
+    setDoctorToDelete(doctor)
+    setDeleteError(false)
+    setDeleteDialogOpen(true)
   }
 
-  const handleDelete = async (doctor: any) => {
-    if (!doctor.doctorID) return
+  const handleDeleteConfirm = async () => {
+    if (!doctorToDelete) return
+    setLoading(true)
+    setDeleteDialogOpen(false)
 
-    if (window.confirm(`¿Está seguro de que desea eliminar el doctor "${doctor.nombreDoctor || doctor.nombre}"?`)) {
-      setLoading(true)
+    try {
+      const result = await deleteDoctor(doctorToDelete.doctorID)
 
-      try {
-        const result = await deleteDoctor(doctor.doctorID)
-
-        if (result) {
-          loadDoctores()
-        } else {
-          alert('Error al eliminar el doctor')
-        }
-      } catch (error) {
-        alert('Error al eliminar el doctor')
-      } finally {
-        setLoading(false)
+      if (result) {
+        loadDoctores()
+      } else {
+        setDeleteError(true)
+        setDeleteDialogOpen(true)
       }
+    } catch (error) {
+      setDeleteError(true)
+      setDeleteDialogOpen(true)
+    } finally {
+      setLoading(false)
     }
   }
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false)
-    setEditData(null)
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false)
+    setDoctorToDelete(null)
+    setDeleteError(false)
   }
 
   const columns = useMemo<ColumnDef<DoctorColumnType, any>[]>(
@@ -194,10 +199,8 @@ const TableDoctores = () => {
                 icon: 'tabler-edit text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
-                  onClick: (e: React.MouseEvent) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleEdit(row.original)
+                  onClick: () => {
+                    location.href = getLocalizedUrl(`/Autorizaciones/configuracion/AddDoctor?id=${row.original.id}`, locale as Locale)
                   }
                 }
               },
@@ -209,7 +212,7 @@ const TableDoctores = () => {
                   onClick: (e: React.MouseEvent) => {
                     e.preventDefault()
                     e.stopPropagation()
-                    handleDelete(row.original)
+                    handleDeleteClick(row.original)
                   }
                 }
               }
@@ -370,7 +373,7 @@ const TableDoctores = () => {
             <Button
               variant='contained'
               startIcon={<i className='tabler-plus' />}
-              onClick={() => setDialogOpen(true)}
+              href='configuracion/AddDoctor'
             >
               Crear Doctor
             </Button>
@@ -460,15 +463,45 @@ const TableDoctores = () => {
         />
       </Card>
 
-      <DialogCrearDoctor
-        open={dialogOpen}
-        onClose={handleCloseDialog}
-        onSuccess={() => {
-          loadDoctores()
-          handleCloseDialog()
-        }}
-        editData={editData}
-      />
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={handleDeleteCancel}
+        maxWidth='xs'
+        fullWidth
+      >
+        {deleteError ? (
+          <>
+            <DialogTitle sx={{ color: 'error.main' }}>Error</DialogTitle>
+            <DialogContent>
+              <DialogContentText>
+                Ocurrió un error al eliminar el doctor. Por favor, intente nuevamente.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleDeleteCancel} variant='contained'>
+                Cerrar
+              </Button>
+            </DialogActions>
+          </>
+        ) : (
+          <>
+            <DialogTitle>Confirmar eliminación</DialogTitle>
+            <DialogContent>
+              <DialogContentText>
+                ¿Está seguro de que desea eliminar el doctor <strong>"{doctorToDelete?.nombreDoctor || doctorToDelete?.nombre}"</strong>? Esta acción no se puede deshacer.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleDeleteCancel} color='secondary'>
+                Cancelar
+              </Button>
+              <Button onClick={handleDeleteConfirm} variant='contained' color='error'>
+                Eliminar
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </div>
   )
 }
