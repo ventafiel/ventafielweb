@@ -488,7 +488,7 @@ const TableDoctores = () => {
             <DialogTitle>Confirmar eliminación</DialogTitle>
             <DialogContent>
               <DialogContentText>
-                ¿Está seguro de que desea eliminar el doctor <strong>&quot;{doctorToDelete?.nombreDoctor || doctorToDelete?.nombre}"</strong>? Esta acción no se puede deshacer.
+                ¿Está seguro de que desea eliminar el doctor <strong>&quot;{doctorToDelete?.nombreDoctor || doctorToDelete?.nombre}&quot;</strong>? Esta acción no se puede deshacer.
               </DialogContentText>
             </DialogContent>
             <DialogActions>
