@@ -347,6 +347,42 @@ export const GetRecargasPagos = async params => {
   }
 }
 
+
+//Reporte Recargas
+export const GetReporteRecargas = async params => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const mapTipo = t => {
+      if (t === '0') return null
+      if (t === 'C') return 1
+      if (t === 'P') return 2
+
+      return null
+    }
+
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteRecargas`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify({
+        rows: Number(params.rows ?? 10),
+        page: Number(params.page ?? 1),
+        month: Number(params.month),
+        year: Number(params.year),
+        tipo: mapTipo(params.tipo)
+      })
+    })
+
+    return await respuesta.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+
 //tarjetaHabienteCliente 
 
 
