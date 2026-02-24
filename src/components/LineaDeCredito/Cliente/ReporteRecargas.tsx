@@ -306,8 +306,8 @@ const RecargasPagos = () => {
                 }}
               >
                 <MenuItem value='0'>Tipo</MenuItem>
-                <MenuItem value='C'>Crédito</MenuItem>
-                <MenuItem value='P'>Prepago</MenuItem>
+                <MenuItem value='C'>Recarga</MenuItem>
+                <MenuItem value='P'>Disminucion</MenuItem>
               </CustomTextField>
             </Grid>
 
