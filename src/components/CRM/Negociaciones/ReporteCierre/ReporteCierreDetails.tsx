@@ -295,21 +295,25 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('SupportSellerName', {
                 header: 'Soporte de Venta',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
-                        {getAvatar({ avatar: row.original.SupportSellerPhoto })}
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.SupportSellerName}
-                            </Typography>
+                    row.original.SupportSellerName && row.original.SupportSellerName !== 'null' ? (
+                        <div className='flex items-center gap-4'>
+                            {getAvatar({ avatar: row.original.SupportSellerPhoto })}
+                            <div className='flex flex-col'>
+                                <Typography className='font-medium' color='text.primary'>
+                                    {row.original.SupportSellerName}
+                                </Typography>
+                            </div>
                         </div>
-                    </div>
+                    ) : (
+                        <Typography className='font-medium' color='text.secondary'>
+                            N/A
+                        </Typography>
+                    )
                 )
             }),
         ],
         []
     )
-
-
 
     const table = useReactTable({
         data: data,
