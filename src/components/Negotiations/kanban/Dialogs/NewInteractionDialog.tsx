@@ -60,12 +60,6 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
         return () => clearTimeout(t)
     }, [alert])
     
-    // const handleClose = () => {
-    //     setSelectedMonth(0)
-    //     setSelectedDetails('')
-    //     sentOpenDetails(false)
-    //     onClose()
-    // }
 
     const handleInputChange = (field: string, value: any) => {
         setData((prev: any) => ({
