@@ -92,6 +92,7 @@ const RecargasPagos = () => {
 
   // filtros
   const [empresa, setEmpresa] = useState('0')
+  const [cliente, setCliente] = useState('0')
   const [tipo, setTipo] = useState('C') // Cambiado a 'C' por defecto para que traiga datos
   const [mes, setMes] = useState<string>((new Date().getMonth() + 1).toString())
   const [year, setYear] = useState<string>(new Date().getFullYear().toString())
@@ -149,14 +150,18 @@ const RecargasPagos = () => {
         const fechaRaw = String(pick(x, ['fecha', 'Fecha', 'date', 'Date'], ''))
         const fechaFormateada = fechaRaw ? new Date(fechaRaw).toLocaleDateString('es-DO', { year: 'numeric', month: '2-digit', day: '2-digit' }) : ''
         
+        // Obtener tarjetahabiente sin correo (formato: "Nombre (correo@ejemplo.com)")
+        const tarjetahabienteRaw = String(pick(x, ['usuario', 'Usuario', 'nombre', 'Nombre', 'tarjetahabiente', 'Tarjetahabiente', 'name', 'Name'], '')).trim()
+        const tarjetahabiente = tarjetahabienteRaw.split('(')[0].trim() // Eliminar texto entre paréntesis (correo)
+        
         return {
           id: Number(pick(x, ['ID', 'id', 'recargaid', 'RecargaId'], 0)),
-          tarjeta: String(pick(x, ['tarjeta', 'Tarjeta', 'card', 'Card', 'numeroTarjeta', 'NumeroTarjeta'], '-')),
-          tarjetahabiente: String(pick(x, ['nombre', 'Nombre', 'tarjetahabiente', 'Tarjetahabiente', 'name', 'Name'], '')).trim(),
+          tarjeta: String(pick(x, ['tarjetaId', 'TarjetaId', 'tarjetaid', 'idTarjeta', 'IdTarjeta'], '-')).trim(),
+          tarjetahabiente,
           rnc: String(pick(x, ['rnc', 'RNC', 'documento', 'Documento'], '-')),
-          proveedor: String(pick(x, ['usuario', 'Usuario', 'user', 'User'], '')),
+          proveedor: String(pick(x, ['proveedor', 'Proveedor', 'supplier', 'Supplier'], '')),
           fecha: fechaFormateada,
-          cantidad: `RD$${(Number.isFinite(monto) ? monto : 0).toFixed(2)}`
+          cantidad: `RD$${(Number.isFinite(monto) ? monto : 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
         }
       })
 
@@ -246,7 +251,7 @@ const RecargasPagos = () => {
                 <i className='tabler-report-money text-[28px]' />
               </Box>
               <Box>
-                <Typography variant='h4'>RD${totalMonto.toFixed(2)}</Typography>
+                <Typography variant='h4'>RD${totalMonto.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
                 <Typography variant='body2' color='text.secondary'>
                   Total
                 </Typography>
@@ -274,6 +279,18 @@ const RecargasPagos = () => {
                 <MenuItem value='0'>Empresa</MenuItem>
                 <MenuItem value='1'>Empresa 1</MenuItem>
                 <MenuItem value='2'>Empresa 2</MenuItem>
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={2.4}>
+              <CustomTextField
+                select
+                fullWidth
+                placeholder='Cliente'
+                value={cliente}
+                onChange={e => setCliente(e.target.value)}
+              >
+                <MenuItem value='0'>Cliente</MenuItem>
               </CustomTextField>
             </Grid>
 
