@@ -28,6 +28,10 @@ export type productosType = {
   ITBS: number
   Monto: number
   empresaid: number
+  revenue: number
+  nombreproduct: string
+  descriptionproduct: string
+  variantId: number
   TarifaEnvio: number
   DireccionEntrega: string
   Total: number
@@ -38,5 +42,5 @@ export type ActivityOption ={
   Nombre: string;
   Descripcion : string;
   Done: number;
-  
+
 }
