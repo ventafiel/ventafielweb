@@ -55,7 +55,7 @@ export default function OrdenesDetail() {
       id: 0,
       ordenid: 0,
       StatusID: 0,
-      Fecha: "2024",
+      Fecha: "",
       Usuario: 0,
       Done: 0
     },

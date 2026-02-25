@@ -164,7 +164,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [verboton, setverboton] = useState(false)
   const [datosparams, setdatosparams] = useState({})
 
-  // Opciones para Caribbean (empresaid = 1000)
+  // Opciones para Caribbean (empresaid = 1267)
   const optionsCaribbean = new Set([
     'Detalle del cliente',
     'Confirmar Orden',
