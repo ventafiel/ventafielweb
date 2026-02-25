@@ -215,12 +215,12 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
 
     const columns = useMemo<ColumnDef<NegotiationType2, any>[]>(
         () => [
-            columnHelper.accessor('DealsId', {
-                header: 'NO',
-                cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.DealsId}
-                    </Typography>
+            columnHelper.display({
+                header: 'ACTION',
+                cell: () => (
+                    <IconButton size='small'>
+                        <i className='tabler-dots-vertical' />
+                    </IconButton>
                 )
             }),
             columnHelper.accessor('DealDescription', {
@@ -295,21 +295,25 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('SupportSellerName', {
                 header: 'Soporte de Venta',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
-                        {getAvatar({ avatar: row.original.SupportSellerPhoto })}
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.SupportSellerName}
-                            </Typography>
+                    row.original.SupportSellerName && row.original.SupportSellerName !== 'null' ? (
+                        <div className='flex items-center gap-4'>
+                            {getAvatar({ avatar: row.original.SupportSellerPhoto })}
+                            <div className='flex flex-col'>
+                                <Typography className='font-medium' color='text.primary'>
+                                    {row.original.SupportSellerName}
+                                </Typography>
+                            </div>
                         </div>
-                    </div>
+                    ) : (
+                        <Typography className='font-medium' color='text.secondary'>
+                            N/A
+                        </Typography>
+                    )
                 )
             }),
         ],
         []
     )
-
-
 
     const table = useReactTable({
         data: data,
@@ -347,7 +351,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 anchor='right'
                 variant='temporary'
                 ModalProps={{ keepMounted: true }}
-                sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
+                sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1500 } } }}
                 onClose={handleClose}
             >
                 <div className='flex justify-between items-center pli-6 plb-5 border-be'>

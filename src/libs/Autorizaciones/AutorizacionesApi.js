@@ -498,7 +498,8 @@ export const createDoctor = async (doctorData) => {
       email: doctorData.email || '',
       telefono: doctorData.telefono || '',
       imagesUrl: doctorData.imagesUrl || '',
-      cedula: doctorData.cedula || ''
+      cedula: doctorData.cedula || '',
+      disponibilidad: doctorData.disponibilidad || undefined
     };
 
     const response = await fetch(`${EmpresaApI}/Empresas/Doctores`, {
@@ -532,7 +533,8 @@ export const updateDoctor = async (id, doctorData) => {
       email: doctorData.email || '',
       telefono: doctorData.telefono || '',
       imagesUrl: doctorData.imagesUrl || '',
-      cedula: doctorData.cedula || ''
+      cedula: doctorData.cedula || '',
+      disponibilidad: doctorData.disponibilidad || undefined
     };
 
     const response = await fetch(`${EmpresaApI}/Empresas/Doctores/${id}`, {

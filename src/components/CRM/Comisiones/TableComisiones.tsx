@@ -134,7 +134,7 @@ const TableVentas = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [supervisores, setSupervisores] = useState<Array<filtroSupervisores>>([])
   const [supervisorId, setSupervisorId] = useState<number>(0)
-  const [year, setYear] = useState('2024')
+  const [year, setYear] = useState(new Date().getFullYear().toString())
   const [open, setOpen] = useState(false)
   const [total, setTotal] = useState(0)
   const [totalComision, setTotalComision] = useState(0)
@@ -239,7 +239,6 @@ const TableVentas = () => {
 
       return newCodeProductSales;
     });
-
   }
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(

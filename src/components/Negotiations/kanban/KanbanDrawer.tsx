@@ -583,8 +583,10 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         render={({ field }) => (
                           <CustomTextField
                             fullWidth
+                            type='number'
                             label='Cantidad de Transacciones'
                             {...field}
+                            onChange={(e) => field.onChange(Number(e.target.value))}
                             error={Boolean(errors.quantity)}
                             helperText={errors.quantity?.message}
                             disabled={readOnly}

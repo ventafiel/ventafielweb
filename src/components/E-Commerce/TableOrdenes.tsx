@@ -41,7 +41,7 @@ import { Button, Checkbox, Menu } from '@mui/material'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders, UpdateStatusOrden,CaptureHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrders, UpdateStatusOrden, CaptureHoldAZulPayment, CancelHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
@@ -164,6 +164,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [verboton, setverboton] = useState(false)
   const [datosparams, setdatosparams] = useState({})
 
+  // Opciones para Caribbean (empresaid = 1267)
+  const optionsCaribbean = new Set([
+    'Detalle del cliente',
+    'Confirmar Orden',
+    'Listo para Entregar',
+    'Entregado',
+    'Cancelar Orden'
+  ])
+
   const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string) => {
     const params = {
       Empresaid: valor.empresaId,
@@ -195,8 +204,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
               await NotificationSendUser(notificationData);
             } catch (notificationError) {
-              
-            
+
+
             // No bloqueamos el flujo principal si falla la notificación
             sweealert.fire({
               text: 'Error al enviar notificación',
@@ -350,11 +359,60 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#9E9E9E29', color: '#9E9E9E', marginBottom: '10px' },
                     onClick: () => {
-                      window.location.href = getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ID}`, locale as Locale);
+                      window.location.href = getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?ordenId=${row.original.ID}`, locale as Locale);
                     },
                   },
                 },
-                {
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Confirmar Orden')) || valor.empresaId !== 1267 ? [{
+                  text: 'Confirmar Orden',
+                  icon: 'tabler-lock text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
+                    onClick: () => {
+                      sweealert.fire({
+                        title: 'Confirmar Orden',
+                        text: `¿Estás seguro de confirmar la orden #${row.original.ID}?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        confirmButtonText: 'Sí, confirmar',
+                        preConfirm: () => {
+                          return CaptureHoldAZulPayment({
+                            customOrderId: row.original.ID.toString(),
+                            amount: row.original.Total,
+                            itbis: 0.18,
+                            userId: row.original.ClienteID
+                          }).then((result) => {
+                            if (result.success) {
+                              sweealert.fire({
+                                text: 'La orden fue confirmada',
+                                icon: 'success',
+                                preConfirm: () => location.reload()
+                              });
+                            } else if (result.message && result.message.includes('Captured')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue confirmada',
+                                icon: 'info'
+                              });
+                            } else if (result.message && result.message.includes('Void')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue cancelada',
+                                icon: 'info'
+                              });
+                            } else {
+                              sweealert.fire({
+                                text: result.message || 'Ha ocurrido un error confirmando la orden',
+                                icon: 'error'
+                              });
+                            }
+                          });
+                        }
+                      });
+                    }
+                  }
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
                   text: 'Preparando',
                   icon: 'tabler-package text-[22px]',
                   accionId: ACTION_IDS.PREPARANDO,
@@ -373,8 +431,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     },
                   },
-                },
-                {
+                }] : []),
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Listo para Entregar')) || valor.empresaId !== 1267 ? [{
                   text: 'Listo para Entregar',
                   icon: 'tabler-truck-loading text-[22px]',
                   accionId: ACTION_IDS.LISTO_PARA_ENTREGAR,
@@ -382,7 +440,17 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' },
                     onClick: () => {
-                      if (row.original.StatusID == 16) {
+                      // VALIDACIONES PARA CARIBBEAN
+                      // if (valor.empresaId === 1267 && row.original.StatusID == 16) {
+                      //   handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
+                      // } else {
+                      //   sweealert.fire({
+                      //     text: 'No puedes saltar estados en tus órdenes',
+                      //     icon: 'error',
+                      //     preConfirm: () => location.reload()
+                      //   })
+                      // }
+                      if (row.original.StatusID == 16 ) {
                         handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
                       } else {
                         sweealert.fire({
@@ -393,8 +461,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }
-                },
-                {
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
                   text: 'Despachado',
                   icon: 'tabler-check text-[22px]',
                   accionId: ACTION_IDS.DESPACHADO,
@@ -413,8 +481,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }
-                },
-                {
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
                   text: 'Asignacion de Delivery',
                   icon: 'tabler-user-check text-[22px]',
                   accionId: ACTION_IDS.ASIGNACION_DELIVERY,
@@ -433,8 +501,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }
-                },
-                {
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
                   text: 'En ruta',
                   icon: 'tabler-truck-delivery text-[22px]',
                   accionId: ACTION_IDS.EN_RUTA,
@@ -453,8 +521,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }
-                },
-                {
+                }] : []),
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Entregado')) || valor.empresaId !== 1267 ? [{
                   text: 'Entregado',
                   icon: 'tabler-home-check text-[22px]',
                   accionId: ACTION_IDS.ENTREGADO,
@@ -473,23 +541,23 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }
-                },
-                {
-                  text: 'Cerrar Orden',
-                  icon: 'tabler-lock text-[22px]',
+                }] : []),
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Cancelar Orden')) || valor.empresaId !== 1267 ? [{
+                  text: 'Cancelar Orden',
+                  icon: 'tabler-circle-x text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#FF4C5129', color: '#FF4C51', marginBottom: '10px' },
                     onClick: () => {
                       sweealert.fire({
-                        title: 'Cerrar Orden',
-                        text: `¿Estás seguro de cerrar la orden #${row.original.ID}?`,
+                        title: 'Cancelar Orden',
+                        text: `¿Estás seguro de cancelar la orden #${row.original.ID}?`,
                         icon: 'warning',
                         showCancelButton: true,
-                        cancelButtonText: 'Cancelar',
-                        confirmButtonText: 'Sí, cerrar',
+                        cancelButtonText: 'No',
+                        confirmButtonText: 'Sí, cancelar',
                         preConfirm: () => {
-                          return CaptureHoldAZulPayment({
+                          return CancelHoldAZulPayment({
                             customOrderId: row.original.ID.toString(),
                             amount: row.original.Total,
                             itbis: 0.18,
@@ -497,13 +565,23 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           }).then((result) => {
                             if (result.success) {
                               sweealert.fire({
-                                text: 'Orden cerrada correctamente',
+                                text: 'La orden fue cancelada',
                                 icon: 'success',
                                 preConfirm: () => location.reload()
                               });
+                            } else if (result.message && result.message.includes('Void')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue cancelada',
+                                icon: 'info'
+                              });
+                            } else if (result.message && result.message.includes('Captured')) {
+                              sweealert.fire({
+                                text: 'La orden ya fue confirmada',
+                                icon: 'info'
+                              });
                             } else {
                               sweealert.fire({
-                                text: result.message || 'Ha ocurrido un error cerrando la orden',
+                                text: result.message || 'Ha ocurrido un error cancelando la orden',
                                 icon: 'error'
                               });
                             }
@@ -512,7 +590,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       });
                     }
                   }
-                }
+                }] : []),
               ]}
             >
               {(filteredOptions) => (

@@ -113,7 +113,7 @@ export const newTarjetaFidelizacion = async params => {
 
   try {
     const token = localStorage.getItem('token');
-    
+
     const response = await fetch(`${AuthApI}/Fidelizacion/customer/newCustomer`, {
       method: 'POST',
 

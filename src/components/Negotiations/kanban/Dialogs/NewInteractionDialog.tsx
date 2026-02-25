@@ -35,14 +35,16 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
 
     const currentNegotiation = negotiations.find(n => n.dealsId === dealId)
 
-    const [data, setData] = useState<any>({
+    const initialData = {
         tipoInteraccion: '',
         producto: '28',
         iniciadaPor: 0,
         contacto: '',
         objetivo: '',
         descripcion: ''
-    })
+    }
+
+    const [data, setData] = useState<any>(initialData)
 
     //const [interactionTypes, setInteractionTypes] = useState<InteractionType[]>([])
     const [contacts, setContacts] = useState<ContactProspect[]>([])
@@ -51,17 +53,25 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
         null
     )
 
-    setTimeout(() => {
-        if (alert) {
-            setAlert(null)
-        }
-    }, 5000)
+    useEffect(() => {
+        if (!alert) return
+        const t = setTimeout(() => setAlert(null), 5000)
+
+        return () => clearTimeout(t)
+    }, [alert])
+    
 
     const handleInputChange = (field: string, value: any) => {
         setData((prev: any) => ({
             ...prev,
             [field]: value
         }))
+    }
+
+    const handleClose = () => {
+        setData(initialData)
+        setContacts([])
+        onClose()
     }
 
     const fetchData = async () => {
@@ -108,10 +118,11 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
     }
 
     useEffect(() => {
-
-
-        if (open && currentNegotiation) {
-            fetchData()
+        if (open) {
+            setData(initialData)
+            setContacts([])
+            setAlert(null)
+            if (currentNegotiation) fetchData()
         }
     }, [open, currentNegotiation?.contactDocument])
 
@@ -151,7 +162,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                 body: JSON.stringify(body)
             }).then(() => {
                 setAlert({ message: 'Interaction created successfully', severity: 'success' })
-                onClose()
+                handleClose()
             })
 
         } catch (error) {
@@ -319,3 +330,4 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
 }
 
 export default NewInteractionDialog;
+

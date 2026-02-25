@@ -57,7 +57,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 //import { GetReferimientos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 
-import { CircularProgress, Grid, IconButton, TextField } from '@mui/material'
+import { CircularProgress, Grid, /*IconButton,*/ TextField } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import OptionMenu from '@/@core/components/option-menu'
@@ -187,9 +187,11 @@ const TableCRM = () => {
   const [DisableClient, setDisableClient] = useState<boolean>(false)
   const [openCrearNegociacion, setOpenCrearNegociacion] = useState<boolean>(false)
   const [searchTerm, setSearchTerm] = useState('');
-  const [total, setTotal] = useState(0);
-  const [rows, setRows] = useState(10);
-  const [page, setPage] = useState(1);
+  
+  //Estados para paginación del lado del servidor
+  const [total, setTotal] = useState(0); // Total de registros desde el servidor
+  const [rows, setRows] = useState(10); // Filas por página
+  const [page, setPage] = useState(1); // Página actual
 
   const [negociaciones, setNegociaciones] = useState<NegotiationClient>({
     ClienteId: '',
@@ -232,7 +234,7 @@ const TableCRM = () => {
 
       if (Array.isArray(response.items)) {
         setData(response.items)
-        setTotal(response.total);
+        setTotal(response.total); // Guardar total de registros del servidor
         setLoading(false)
       }
 
@@ -576,20 +578,20 @@ const TableCRM = () => {
         )
       }),
 
-      columnHelper.accessor('verProductos', {
-        header: 'Ver Productos',
-        cell: ({ }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                <IconButton>
-                  <i className='tabler-eye text-[30px]'></i>
-                </IconButton>
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
+      // columnHelper.accessor('verProductos', {
+      //   header: 'Ver Productos',
+      //   cell: ({ }) => (
+      //     <div className='flex items-center gap-3'>
+      //       <div className='flex flex-col'>
+      //         <Typography className='font-medium' color='text.primary'>
+      //           <IconButton>
+      //             <i className='tabler-eye text-[30px]'></i>
+      //           </IconButton>
+      //         </Typography>
+      //       </div>
+      //     </div>
+      //   )
+      // }),
     ],
     []
   )
@@ -607,7 +609,7 @@ const TableCRM = () => {
     initialState: {
       pagination: {
         pageIndex: 0,
-        pageSize: 10
+        pageSize: rows
       }
     },
     enableRowSelection: true, //enable row selection for all rows
@@ -621,7 +623,9 @@ const TableCRM = () => {
     getPaginationRowModel: getPaginationRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
+    getFacetedMinMaxValues: getFacetedMinMaxValues(),
+    manualPagination: true, //Paginación manual controlada desde el servidor
+    pageCount: Math.ceil(total / rows) //Total de páginas calculado con datos del servidor
   })
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
@@ -723,8 +727,8 @@ const TableCRM = () => {
               onChange={(e) => {
                 table.setPageSize(Number(e.target.value))
 
-                setPage(1)
-                setRows(Number(e.target.value))
+                setPage(1) // Resetear a página 1 cuando cambia el tamaño
+                setRows(Number(e.target.value)) // Actualizar rows para la petición al servidor
 
               }}
               className='is-[70px]'
@@ -785,7 +789,7 @@ const TableCRM = () => {
               <tbody>
                 {table
                   .getRowModel()
-                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .rows
                   .map(row => {
                     return (
                       <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
@@ -799,6 +803,7 @@ const TableCRM = () => {
             )}
           </table>
         </div>
+
         <TablePagination
           component={() =>
 
@@ -812,13 +817,10 @@ const TableCRM = () => {
               }}
               selectedPage={page}
             />}
-          count={table.getFilteredRowModel().rows.length}
+          count={total}
           rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
-            setPage(page)
-          }}
+          page={page - 1}
+          onPageChange={() => {}}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />
       </Card>
