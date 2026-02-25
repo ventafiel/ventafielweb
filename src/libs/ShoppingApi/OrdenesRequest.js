@@ -148,13 +148,14 @@ export const CountOrdersByStatus = async params => {
 
 export const GetOrdenesDetalles = async params => {
   try {
-    const token = localStorage.getItem('token');
-    
+    // const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrdenesDetalles?ordenid=${params}`, {
       method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+
+      // headers: {
+      //   Authorization: `Bearer ${token.slice(1, -1)}`
+      // }
     })
 
     return response.json()
@@ -205,7 +206,7 @@ export const UpdateStatusOrden = async params => {
 export const UpdateDeliveryOrder = async (params, deliveryid) => {
   try {
     const token = localStorage.getItem('token');
-    
+
     const response  = await fetch(`${Ecommerce}/Ecommerce/Ordenes/UpdateDeliveryOrder?Empresaid=${params.Empresaid}&deliveryid=${deliveryid}&usuarioId=${params.usuarioID}`, {
       method: 'PUT',
       headers: {
