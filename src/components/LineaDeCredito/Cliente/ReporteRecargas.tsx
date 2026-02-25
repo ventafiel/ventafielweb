@@ -143,27 +143,23 @@ const RecargasPagos = () => {
         month: mes,
         year,
         clienteid: valor.clienteId,
+        empresaid: valor.empresaId,
         ...(tipo !== '0' && { tipo }) // Solo envía tipo si no es '0'
       })
 
-      //console.log('[ReporteRecargas] Respuesta del backend:', resp)
-
       const { items } = normalizeResponse(resp)
       
-      console.log(resp)
+      //console.log(resp)
       setTotal(Number((resp as any)[0]?.total || 0))
 
-      //console.log('[ReporteRecargas] Items recibidos:', items.length, 'Total:', totalFromApi)
-
-    
       const mapped: ReporteRecargasType[] = items.map((x: any) => {
         const monto = Number(pick(x, ['monto', 'Monto', 'amount', 'Amount'], 0))
         const fechaRaw = String(pick(x, ['fecha', 'Fecha', 'date', 'Date'], ''))
         const fechaFormateada = fechaRaw ? new Date(fechaRaw).toLocaleDateString('es-DO', { year: 'numeric', month: '2-digit', day: '2-digit' }) : ''
         
-        // Obtener tarjetahabiente sin correo (formato: "Nombre (correo@ejemplo.com)")
+       
         const tarjetahabienteRaw = String(pick(x, ['usuario', 'Usuario', 'nombre', 'Nombre', 'tarjetahabiente', 'Tarjetahabiente', 'name', 'Name'], '')).trim()
-        const tarjetahabiente = tarjetahabienteRaw.split('(')[0].trim() // Eliminar texto entre paréntesis (correo)
+        const tarjetahabiente = tarjetahabienteRaw.split('(')[0].trim() 
         
         return {
           id: Number(pick(x, ['ID', 'id', 'recargaid', 'RecargaId'], 0)),

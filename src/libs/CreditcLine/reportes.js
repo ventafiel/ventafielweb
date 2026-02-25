@@ -373,7 +373,8 @@ export const GetReporteRecargas = async params => {
         month: Number(params.month),
         year: Number(params.year),
         tipo: mapTipo(params.tipo),
-        clienteid: params.clienteid
+        clienteid: params.clienteid,
+        empresaid: params.empresaid
       })
     })
 
@@ -383,6 +384,58 @@ export const GetReporteRecargas = async params => {
   }
 }
 
+//Filtro Empresa para reporte recargas
+export const GetFiltroEmpresaReporteRecargas = async ({ empresaid = undefined, clienteid, usuarioid }) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/FiltroEmpresa`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        },
+        body: JSON.stringify({ 
+          ...(empresaid !== undefined ? { empresaid } : {}),
+          clienteid, 
+          usuarioid
+        })
+      }
+    );
+    
+    return await respuesta.json();
+  } catch (error) {
+    throw new Error(error);
+  }
+};
+
+//Filtro Cliente para reporte recargas
+export const GetFiltroClienteReporteRecargas = async ({ clienteid, usuarioid }) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const respuesta = await fetch(
+      `${lineacredito}/perfilCliente/FiltroCliente`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        },
+        body: JSON.stringify({ 
+          clienteid, 
+          usuarioid
+        })
+      }
+    );
+    
+    return await respuesta.json();
+  } catch (error) {
+    throw new Error(error);
+  }
+};
 
 //tarjetaHabienteCliente 
 
