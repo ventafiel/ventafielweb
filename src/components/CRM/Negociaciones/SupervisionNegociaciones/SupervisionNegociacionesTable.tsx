@@ -179,7 +179,7 @@ const SupervisionNegociacionesTable = () => {
   const [loadingNegotiation, setLoadingNegotiation] = useState(false)
   const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
   const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests' }>({ id: 0, description: '' })
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
+  const [selectedYear, setSelectedYear] = useState<number>(0) 
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
   const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
@@ -189,6 +189,18 @@ const SupervisionNegociacionesTable = () => {
 
   const [typeAgenda, setTypeAgenda] = useState<number>(1);
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  const [selectedSellerId, setSelectedSellerId] = useState<string>(
+    (() => {
+      try {
+        const v = JSON.parse(localStorage.getItem('Values')!)
+        
+        return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
+      } catch (e) {
+        return ''
+      }
+    })()
+  )
 
   const [, setSellerList] = useAtom(sellerListAtom)
   const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
@@ -204,6 +216,21 @@ const SupervisionNegociacionesTable = () => {
     const initData = async () => {
       const sellersData = await fetchSellers()
 
+      if (sellersData && sellersData.length > 0) {
+        const seller = sellersData.find(s =>
+          String(s.sellerId) === selectedSellerId ||
+          String(s.sellerId).padStart(2, '0') === selectedSellerId
+        )
+
+        if (seller) {
+          setSelectedSellerName(seller.nombre)
+
+          await fetchData(sellersData, seller.nombre)
+
+          return
+        }
+      }
+
       await fetchData(sellersData)
     }
 
@@ -211,6 +238,8 @@ const SupervisionNegociacionesTable = () => {
   }, [])
 
   useEffect(() => {
+    // Ejecutar cuando cambia el vendedor o el año
+    // Si selectedSellerName es vacío, significa "Todos"
     fetchData()
 
     // return()=> {
@@ -238,15 +267,18 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async (sellersData?: SellerType[]) => {
+  const fetchData = async (sellersData?: SellerType[], sellerNameParam?: string) => {
     try {
       setLoading(true)
+
+      // Usar el parámetro pasado o el estado actual
+      const finalSellerName = sellerNameParam !== undefined ? sellerNameParam : (selectedSellerName || '')
 
       const response = await GetSupervisionNegociaciones(
         1, // pageNumber
         1000, // pageSize
         selectedYear,
-        selectedSellerName || ''
+        finalSellerName
       )
 
       // Usar los sellers pasados como parámetro o los del estado
@@ -392,16 +424,21 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
-  const handleSellerSelected = (selectedSellerId: string) => {
-    if (selectedSellerId === '0' || selectedSellerId === '00' || !selectedSellerId) {
-      setSelectedSellerName('')
 
+  
+  const handleSellerSelected = (sellerId: string) => {
+    setSelectedSellerId(sellerId)
+    
+    if (sellerId === '0' || sellerId === '00' || !sellerId) {
+      // Cuando selecciona "Todos", setear cadena vacía para que el API cargue todas
+      setSelectedSellerName('')
+      
       return
     }
 
     const seller = sellers.find(s =>
-      String(s.sellerId) === selectedSellerId ||
-      String(s.sellerId).padStart(2, '0') === selectedSellerId
+      String(s.sellerId) === sellerId ||
+      String(s.sellerId).padStart(2, '0') === sellerId
     )
 
     if (seller) {
@@ -531,8 +568,6 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
-
-  //!!Agendar Cita
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -669,10 +704,6 @@ const SupervisionNegociacionesTable = () => {
           ),
           enableSorting: false
         }),
-
-
-
-        //!!
 
         columnHelper.accessor('number', {
           header: 'NUMERO',
@@ -1019,6 +1050,7 @@ const SupervisionNegociacionesTable = () => {
               }}
               disabled={loading}
             >
+              <MenuItem value={0}>Todos</MenuItem>
               <MenuItem value={2020}>2020</MenuItem>
               <MenuItem value={2021}>2021</MenuItem>
               <MenuItem value={2022}>2022</MenuItem>
@@ -1099,7 +1131,7 @@ const SupervisionNegociacionesTable = () => {
               <MenuItem value='APP'>APP</MenuItem>
             </CustomTextField>
 
-            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+            <CustomSelectVendedores label="" supervisor={0} selectedSeller={selectedSellerId} onSellerSelect={handleSellerSelected} />
           </div>
 
           <div className='flex justify-between items-center'>
