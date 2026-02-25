@@ -164,6 +164,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [verboton, setverboton] = useState(false)
   const [datosparams, setdatosparams] = useState({})
 
+  // Opciones para Caribbean (empresaid = 1000)
+  const optionsCaribbean = new Set([
+    'Detalle del cliente',
+    'Confirmar Orden',
+    'Listo para Entregar',
+    'Entregado',
+    'Cancelar Orden'
+  ])
+
   const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string) => {
     const params = {
       Empresaid: valor.empresaId,
@@ -195,8 +204,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
               await NotificationSendUser(notificationData);
             } catch (notificationError) {
-              
-            
+
+
             // No bloqueamos el flujo principal si falla la notificación
             sweealert.fire({
               text: 'Error al enviar notificación',
@@ -350,131 +359,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     className: 'flex items-center gap-5 text-textSecondary',
                     style: { backgroundColor: '#9E9E9E29', color: '#9E9E9E', marginBottom: '10px' },
                     onClick: () => {
-                      window.location.href = getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?orden=${row.original.ID}`, locale as Locale);
+                      window.location.href = getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?ordenId=${row.original.ID}`, locale as Locale);
                     },
                   },
                 },
-                {
-                  text: 'Preparando',
-                  icon: 'tabler-package text-[22px]',
-                  accionId: ACTION_IDS.PREPARANDO,
-                  menuItemProps: {
-                    className: 'flex items-center gap-5 text-textSecondary',
-                    style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
-                    onClick: () => {
-                      if (row.original.StatusID == 17 || row.original.StatusID == 15) {
-                        handlerClickEvent([row.original.ID], 16, 'Preparando')
-                      } else {
-                        sweealert.fire({
-                          text: 'No puedes saltar estados en tus órdenes',
-                          icon: 'error',
-                          preConfirm: () => location.reload()
-                        });
-                      }
-                    },
-                  },
-                },
-                {
-                  text: 'Listo para Entregar',
-                  icon: 'tabler-truck-loading text-[22px]',
-                  accionId: ACTION_IDS.LISTO_PARA_ENTREGAR,
-                  menuItemProps: {
-                    className: 'flex items-center gap-5 text-textSecondary',
-                    style: { backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' },
-                    onClick: () => {
-                      if (row.original.StatusID == 16) {
-                        handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
-                      } else {
-                        sweealert.fire({
-                          text: 'No puedes saltar estados en tus órdenes',
-                          icon: 'error',
-                          preConfirm: () => location.reload()
-                        });
-                      }
-                    }
-                  }
-                },
-                {
-                  text: 'Despachado',
-                  icon: 'tabler-check text-[22px]',
-                  accionId: ACTION_IDS.DESPACHADO,
-                  menuItemProps: {
-                    className: 'flex items-center gap-5 text-textSecondary',
-                    style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
-                    onClick: () => {
-                      if (row.original.StatusID == 17) {
-                        handlerClickEvent([row.original.ID], 18, 'Despachado');
-                      } else {
-                        sweealert.fire({
-                          text: 'No puedes saltar estados en tus órdenes',
-                          icon: 'error',
-                          preConfirm: () => location.reload()
-                        });
-                      }
-                    }
-                  }
-                },
-                {
-                  text: 'Asignacion de Delivery',
-                  icon: 'tabler-user-check text-[22px]',
-                  accionId: ACTION_IDS.ASIGNACION_DELIVERY,
-                  menuItemProps: {
-                    className: 'flex items-center gap-5 text-textSecondary',
-                    style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
-                    onClick: () => {
-                      if (row.original.StatusID == 18) {
-                        OpenDelivey([row.original.ID])
-                      } else {
-                        sweealert.fire({
-                          text: 'No puedes saltar o regresar el estatus de una orden',
-                          icon: 'error',
-                          preConfirm: () => location.reload()
-                        });
-                      }
-                    }
-                  }
-                },
-                {
-                  text: 'En ruta',
-                  icon: 'tabler-truck-delivery text-[22px]',
-                  accionId: ACTION_IDS.EN_RUTA,
-                  menuItemProps: {
-                    className: 'flex items-center gap-5 text-textSecondary',
-                    style: { backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' },
-                    onClick: () => {
-                      if (row.original.StatusID == 19) {
-                        handlerClickEvent([row.original.ID], 20, 'En ruta')
-                      } else {
-                        sweealert.fire({
-                          text: 'No puedes saltar estados en tus órdenes',
-                          icon: 'error',
-                          preConfirm: () => location.reload()
-                        });
-                      }
-                    }
-                  }
-                },
-                {
-                  text: 'Entregado',
-                  icon: 'tabler-home-check text-[22px]',
-                  accionId: ACTION_IDS.ENTREGADO,
-                  menuItemProps: {
-                    className: 'flex items-center gap-5 text-textSecondary',
-                    style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
-                    onClick: () => {
-                      if (row.original.StatusID == 20) {
-                        handlerClickEvent([row.original.ID], 21, 'Entregado')
-                      } else {
-                        sweealert.fire({
-                          text: 'No puedes saltar estados en tus órdenes',
-                          icon: 'error',
-                          preConfirm: () => location.reload()
-                        });
-                      }
-                    }
-                  }
-                },
-                {
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Confirmar Orden')) || valor.empresaId !== 1267 ? [{
                   text: 'Confirmar Orden',
                   icon: 'tabler-lock text-[22px]',
                   menuItemProps: {
@@ -522,8 +411,138 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       });
                     }
                   }
-                },
-                {
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
+                  text: 'Preparando',
+                  icon: 'tabler-package text-[22px]',
+                  accionId: ACTION_IDS.PREPARANDO,
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
+                    onClick: () => {
+                      if (row.original.StatusID == 17 || row.original.StatusID == 15) {
+                        handlerClickEvent([row.original.ID], 16, 'Preparando')
+                      } else {
+                        sweealert.fire({
+                          text: 'No puedes saltar estados en tus órdenes',
+                          icon: 'error',
+                          preConfirm: () => location.reload()
+                        });
+                      }
+                    },
+                  },
+                }] : []),
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Listo para Entregar')) || valor.empresaId !== 1267 ? [{
+                  text: 'Listo para Entregar',
+                  icon: 'tabler-truck-loading text-[22px]',
+                  accionId: ACTION_IDS.LISTO_PARA_ENTREGAR,
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' },
+                    onClick: () => {
+                      // VALIDACIONES PARA CARIBBEAN
+                      // if (valor.empresaId === 1267 && row.original.StatusID == 16) {
+                      //   handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
+                      // } else {
+                      //   sweealert.fire({
+                      //     text: 'No puedes saltar estados en tus órdenes',
+                      //     icon: 'error',
+                      //     preConfirm: () => location.reload()
+                      //   })
+                      // }
+                      if (row.original.StatusID == 16 ) {
+                        handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
+                      } else {
+                        sweealert.fire({
+                          text: 'No puedes saltar estados en tus órdenes',
+                          icon: 'error',
+                          preConfirm: () => location.reload()
+                        });
+                      }
+                    }
+                  }
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
+                  text: 'Despachado',
+                  icon: 'tabler-check text-[22px]',
+                  accionId: ACTION_IDS.DESPACHADO,
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
+                    onClick: () => {
+                      if (row.original.StatusID == 17) {
+                        handlerClickEvent([row.original.ID], 18, 'Despachado');
+                      } else {
+                        sweealert.fire({
+                          text: 'No puedes saltar estados en tus órdenes',
+                          icon: 'error',
+                          preConfirm: () => location.reload()
+                        });
+                      }
+                    }
+                  }
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
+                  text: 'Asignacion de Delivery',
+                  icon: 'tabler-user-check text-[22px]',
+                  accionId: ACTION_IDS.ASIGNACION_DELIVERY,
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
+                    onClick: () => {
+                      if (row.original.StatusID == 18) {
+                        OpenDelivey([row.original.ID])
+                      } else {
+                        sweealert.fire({
+                          text: 'No puedes saltar o regresar el estatus de una orden',
+                          icon: 'error',
+                          preConfirm: () => location.reload()
+                        });
+                      }
+                    }
+                  }
+                }] : []),
+                ...(valor.empresaId !== 1267 ? [{
+                  text: 'En ruta',
+                  icon: 'tabler-truck-delivery text-[22px]',
+                  accionId: ACTION_IDS.EN_RUTA,
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' },
+                    onClick: () => {
+                      if (row.original.StatusID == 19) {
+                        handlerClickEvent([row.original.ID], 20, 'En ruta')
+                      } else {
+                        sweealert.fire({
+                          text: 'No puedes saltar estados en tus órdenes',
+                          icon: 'error',
+                          preConfirm: () => location.reload()
+                        });
+                      }
+                    }
+                  }
+                }] : []),
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Entregado')) || valor.empresaId !== 1267 ? [{
+                  text: 'Entregado',
+                  icon: 'tabler-home-check text-[22px]',
+                  accionId: ACTION_IDS.ENTREGADO,
+                  menuItemProps: {
+                    className: 'flex items-center gap-5 text-textSecondary',
+                    style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
+                    onClick: () => {
+                      if (row.original.StatusID == 20) {
+                        handlerClickEvent([row.original.ID], 21, 'Entregado')
+                      } else {
+                        sweealert.fire({
+                          text: 'No puedes saltar estados en tus órdenes',
+                          icon: 'error',
+                          preConfirm: () => location.reload()
+                        });
+                      }
+                    }
+                  }
+                }] : []),
+                ...((valor.empresaId === 1267 && optionsCaribbean.has('Cancelar Orden')) || valor.empresaId !== 1267 ? [{
                   text: 'Cancelar Orden',
                   icon: 'tabler-circle-x text-[22px]',
                   menuItemProps: {
@@ -571,7 +590,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       });
                     }
                   }
-                }
+                }] : []),
               ]}
             >
               {(filteredOptions) => (

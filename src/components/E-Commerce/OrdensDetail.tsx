@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
-
+import { useMemo } from 'react'
 import {
   createColumnHelper,
   flexRender,
@@ -14,95 +13,49 @@ import {
   getPaginationRowModel,
   getSortedRowModel
 } from '@tanstack/react-table'
-
-import classnames from 'classnames'
-
-
-import { rankItem } from '@tanstack/match-sorter-utils'
-import tableStyles from '@core/styles/table.module.css'
-
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { productosType } from '@/types/apps/Shopping/Ordenes'
-import { useParams, useSearchParams } from 'next/navigation'
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import { GetOrdenesDetalles } from '@/libs/ShoppingApi/OrdenesRequest'
+import { rankItem } from '@tanstack/match-sorter-utils'
+import classnames from 'classnames'
+import tableStyles from '@core/styles/table.module.css'
 import Typography from '@mui/material/Typography'
+import { useParams } from 'next/navigation'
+
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import { TraduccionPages } from '@/utils/TraduccionPages'
+import type { productosType } from '@/types/apps/Shopping/Ordenes'
 
-
-type UsersTypeWithAction = any & {
-  action?: string
-}
+type UsersTypeWithAction = any & { action?: string }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
+  addMeta({ itemRank })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
-export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
-
-  const getAvatar = (params: Pick<any, 'imageUrl' | 'nombre'>) => {
-    const { imageUrl } = params
-
-    if (imageUrl) {
-      return <CustomAvatar src={imageUrl} skin='light' size={34} />
-    } else {
-      return (
-        <CustomAvatar skin='light' size={34}>
-          {/* {getInitials(nombre as string)} */}
-        </CustomAvatar>
-      )
-    }
-  }
-
-  const search = useSearchParams()
-  const orden = search.get('orden')
+export default function OrdenesDetailTable({ dataTable }: { dataTable: productosType[] }) {
   const params = useParams()
 
-  //const valor = JSON.parse(localStorage.getItem('Values')!)
+  const getAvatar = (p: { imageUrl?: string; nombre?: string }) => {
+    if (p.imageUrl) return <CustomAvatar src={p.imageUrl} skin='light' size={34} />
 
-  const [data, setData] = useState(...[dataTable])
-
-  // useEffect(() => {
-  //   setData(...[dataTable])
-  // }, [dataTable])
-
-  useEffect(() => {
-    GetOrdenesDetalles(orden)
-      .then(result => {
-        setData(result.order_details)
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
-  }, [orden])
-
-  const [rowSelection, setRowSelection] = useState({})
-  const [globalFilter, setGlobalFilter] = useState('')
+    return <CustomAvatar skin='light' size={34} />
+  }
 
   const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, productosType>[]>(
     () => [
-
       columnHelper.accessor('producto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Producto,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-             {getAvatar({ imageUrl: row.original.image, nombre: row.original.NombreProducto })}
+            {getAvatar({ imageUrl: row.original.image, nombre: row.original.NombreProducto })}
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
                 {row.original.NombreProducto}
               </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
           </div>
         )
@@ -110,71 +63,40 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
       columnHelper.accessor('Monto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Precio,
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                ${row.original.Monto}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
+          <Typography color='text.primary' className='font-medium'>
+            ${Number(row.original.Monto ?? 0).toFixed(2)}
+          </Typography>
         )
       }),
       columnHelper.accessor('qty', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.QTY,
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.QTY}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
+          <Typography color='text.primary' className='font-medium'>
+            {row.original.QTY}
+          </Typography>
         )
       }),
       columnHelper.accessor('total', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total,
         cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.FotoProducto, reviewer: row.original.product })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                ${row.original.Monto}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
+          <Typography color='text.primary' className='font-medium'>
+            ${Number(row.original.Total ?? 0).toFixed(2)}
+          </Typography>
         )
       })
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [params]
   )
 
   const table = useReactTable({
-    data: data as productosType[],
+    data: (dataTable ?? []) as productosType[],
     columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
-    state: {
-      rowSelection,
-      globalFilter
-    },
-    initialState: {
-      pagination: {
-        pageSize: 10
-      }
-    },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    filterFns: { fuzzy: fuzzyFilter },
+    state: { rowSelection: {}, globalFilter: '' },
+    initialState: { pagination: { pageSize: 10 } },
+    enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -193,28 +115,27 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
                 {headerGroup.headers.map(header => (
                   <th key={header.id}>
                     {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {{
-                            asc: <i className='tabler-chevron-up text-xl' />,
-                            desc: <i className='tabler-chevron-down text-xl' />
-                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
+                      <div
+                        className={classnames({
+                          'flex items-center': header.column.getIsSorted(),
+                          'cursor-pointer select-none': header.column.getCanSort()
+                        })}
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {{
+                          asc: <i className='tabler-chevron-up text-xl' />,
+                          desc: <i className='tabler-chevron-down text-xl' />
+                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                      </div>
                     )}
                   </th>
                 ))}
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
+
+          {table.getRowModel().rows.length === 0 ? (
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
@@ -224,32 +145,18 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: any }) {
             </tbody>
           ) : (
             <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
+              {table.getRowModel().rows.map(row => (
+                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           )}
         </table>
       </div>
-       <div className="border-t border-gray-500 my-4" />
-     {/* <TablePagination
-        component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
-        rowsPerPage={table.getState().pagination.pageSize}
-        page={table.getState().pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-      />*/}
+      <div className='border-t border-gray-500 my-4' />
     </div>
   )
 }
