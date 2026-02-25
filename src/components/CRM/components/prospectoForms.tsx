@@ -270,7 +270,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         daily_transactions: data.daily_transactions,
         SucursalesAmount: data.SucursalesAmount,
         tipoMarketplace: tipoMarketplace,
-        prospectPhoto: imageUrl,
+        PictureDirectory: imageUrl,
         usuarioid: valor.usuarioid,
         usuarioNombre: valor.empresaName,
         usuarioCorreo: valor.correo,
