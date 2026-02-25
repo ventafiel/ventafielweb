@@ -67,6 +67,7 @@ type FormDataType = {
   TypePlan?: string
   transacciones_diarias?: number
   daily_transactions?: number
+  PictureDirectory?: string
 }
 
 type PropCreate = {
@@ -226,7 +227,7 @@ const DialogEditProspecto = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       countryId: e.CountryId,
       cityId: e.CityId,
       sucursalesAmount: e.SucursalesAmount,
-      pictureDirectory: e.prospectPhoto
+      pictureDirectory: e.PictureDirectory
     }
 
     EditProspecto(params).then(() => {
