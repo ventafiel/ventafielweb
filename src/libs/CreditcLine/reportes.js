@@ -372,7 +372,8 @@ export const GetReporteRecargas = async params => {
         page: Number(params.page ?? 1),
         month: Number(params.month),
         year: Number(params.year),
-        tipo: mapTipo(params.tipo)
+        tipo: mapTipo(params.tipo),
+        clienteid: params.clienteid
       })
     })
 

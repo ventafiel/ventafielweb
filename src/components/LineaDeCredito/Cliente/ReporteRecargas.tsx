@@ -89,6 +89,7 @@ const RecargasPagos = () => {
   const [data, setData] = useState<ReporteRecargasType[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [globalFilter, setGlobalFilter] = useState('')
+  const valor = JSON.parse(localStorage.getItem('Values')!)
 
   // filtros
   const [empresa, setEmpresa] = useState('0')
@@ -141,10 +142,18 @@ const RecargasPagos = () => {
         page,
         month: mes,
         year,
+        clienteid: valor.clienteId,
         ...(tipo !== '0' && { tipo }) // Solo envía tipo si no es '0'
       })
 
-      const { items, total: totalFromApi } = normalizeResponse(resp)
+      //console.log('[ReporteRecargas] Respuesta del backend:', resp)
+
+      const { items } = normalizeResponse(resp)
+      
+      console.log(resp)
+      setTotal(Number((resp as any)[0]?.total || 0))
+
+      //console.log('[ReporteRecargas] Items recibidos:', items.length, 'Total:', totalFromApi)
 
     
       const mapped: ReporteRecargasType[] = items.map((x: any) => {
@@ -168,7 +177,7 @@ const RecargasPagos = () => {
       })
 
       setData(mapped)
-      setTotal(totalFromApi)
+      
       setTotalTransacciones(mapped.length)
 
       const sumMonto = items.reduce((acc: number, x: any) => acc + Number(pick(x, ['monto', 'Monto', 'amount', 'Amount'], 0)), 0)
