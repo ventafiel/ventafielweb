@@ -18,6 +18,7 @@ import { rankItem } from '@tanstack/match-sorter-utils'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import Typography from '@mui/material/Typography'
+import TablePaginationComponent from '@components/TablePaginationComponent'
 import { useParams } from 'next/navigation'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
@@ -156,7 +157,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: productos
           )}
         </table>
       </div>
-      <div className='border-t border-gray-500 my-4' />
+      <TablePaginationComponent table={table} />
     </div>
   )
 }
