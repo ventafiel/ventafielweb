@@ -24,12 +24,15 @@ import type { OrdenType, productosType } from '@/types/apps/Shopping/Ordenes'
 
 export default function OrdenesDetail() {
   const params = useParams()
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+
 
   const search = useSearchParams()
 
-  const orden = search.get('orden')
-  const [data, setData] = useState<productosType>()
+  const orden = search.get('ordenId')
+
+  const ordenId = orden ? Number(orden) : null
+
+  const [data, setData] = useState<productosType[]>([])
 
 
   const [dataCliente, setDataCliente] = useState<any>([
@@ -93,16 +96,16 @@ export default function OrdenesDetail() {
       Done: 0
     },
     {
-      "ID": 19,
-      "Nombre": "Entregado",
-      "Descripcion": "",
-      "IsEnable": false,
-      "id": 0,
-      "ordenid": 0,
-      "StatusID": 0,
-      "Fecha": "",
-      "Usuario": 0,
-      "Done": 0
+      ID: 21,
+      Nombre: "Entregado",
+      Descripcion: "",
+      IsEnable: false,
+      id: 0,
+      ordenid: 0,
+      StatusID: 0,
+      Fecha: "",
+      Usuario: 0,
+      Done: 0
     }
   ]
   )
@@ -110,12 +113,13 @@ export default function OrdenesDetail() {
   // const [dataActivityOrden, setdataActivityOrden] = useState<any>([])
   const [dataClient, setDataClient] = useState<OrdenType>()
   const [, setDataCountOrders] = useState<number>(0)
+  const [valor, setValor] = useState<any>(null)
   const router = useRouter()
 
-  const subtotal = data?.Monto || 0
-  const impuesto = data?.ITBS || 0
-  const tarifaenvio = data?.TarifaEnvio || 0
-  const total = data?.Total || 0
+  const subtotal = data.reduce((acc, it) => acc + (it.Monto ?? 0), 0)
+  const impuesto = data.reduce((acc, it) => acc + (it.ITBS ?? 0), 0)
+  const tarifaenvio = data.reduce((acc, it) => acc + (it.TarifaEnvio ?? 0), 0)
+  const total = data.reduce((acc, it) => acc + (it.Total ?? 0), 0)
 
   // const cliente = dataClient?.Cliente || ''
   // const clienteid = dataClient?.ClienteID || 0
@@ -139,11 +143,23 @@ export default function OrdenesDetail() {
   const [direccionEnvio, setDireccionEnvio] = useState<string>('No tiene direccion de envio')
 
   useEffect(() => {
-    GetOrdenesDetalles(orden)
+    try {
+      const raw = localStorage.getItem('Values');
+
+      setValor(raw ? JSON.parse(raw) : null)
+    } catch {
+      setValor(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!ordenId) return;
+
+    GetOrdenesDetalles(ordenId)
       .then(result => {
-        setData(result.order_details[0])
-        setDataActivity(result.orden_Activity)
-        setDataCliente(result.clientInfo)
+        setData(result.order_details ?? [])
+        setDataActivity(result.orden_Activity ?? [])
+        setDataCliente(result.clientInfo ?? [])
 
 
       })
@@ -151,9 +167,11 @@ export default function OrdenesDetail() {
         console.error('Error fetching states:', error)
       })
 
-  }, [orden])
+  }, [ordenId])
 
   useEffect(() => {
+    if (!valor?.empresaId) return
+
     const params = {
       empresaid: valor.empresaId
     }
@@ -165,35 +183,36 @@ export default function OrdenesDetail() {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
-  }, [valor.empresaId])
+  }, [valor?.empresaId])
 
   useEffect(() => {
+    if (!valor?.empresaId) return
+
     const params = {
       empresaid: valor.empresaId
     }
 
     CountOrdersByClient(params)
       .then(result => {
-        setDataCountOrders(result[0].Total_Ordenes_Cliente)
-        console.log(result[0].Total_Ordenes_Cliente)
+        setDataCountOrders(result?.[0]?.Total_Ordenes_Cliente ?? 0)
+        console.log(result?.[0]?.Total_Ordenes_Cliente ?? 0)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
       })
-  }, [valor.empresaId])
+  }, [valor?.empresaId])
 
   useEffect(() => {
- 
-    const usuarioId = dataCliente[0]?.usuarioId || valor.usuarioid
-  
-    if (usuarioId) {
-      GetAllDireccionUsuario(usuarioId)
-        .then(result => {
-          setDireccionEnvio(result[0]?.direccion || 'No tiene dirección de envío')
-        })
-        .catch(() => setDireccionEnvio('No tiene dirección de envío'))
-    }
-  }, [dataCliente, valor.usuarioid])
+    const usuarioId = dataCliente?.[0]?.usuarioId ?? valor?.usuarioid
+
+    if (!usuarioId) return
+
+    GetAllDireccionUsuario(usuarioId)
+      .then(result => {
+        setDireccionEnvio(result?.[0]?.direccion ?? 'No tiene dirección de envío')
+      })
+      .catch(() => setDireccionEnvio('No tiene dirección de envío'))
+  }, [dataCliente, valor?.usuarioid])
 
   function getTimeElapsed(startTimeString: any) {
     if (!startTimeString) {
@@ -245,50 +264,52 @@ export default function OrdenesDetail() {
       <br />
       <Grid container spacing={5}>
         <Grid item xs={8}>
-          <Card style={{ height: '540px' }}>
-            <CardContent>
+          <Card style={{ display: 'flex', flexDirection: 'column', height: 'auto' }}>
+            <CardContent style={{ flex: 1, overflowY: 'auto' }}>
               <Typography variant='h4'>
                 {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.OrderDetails}
               </Typography>
               <br />
-              <OrdenesDetailTable dataTable={[{}]} />
-              <br />
+              <OrdenesDetailTable dataTable={data} />
+            </CardContent>
+            <CardContent style={{ paddingTop: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}> {/* Ajusta el ancho según sea necesario */}
+                <div style={{ width: '400px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <Typography variant='h5'>
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Subtotal}
+                    </Typography>
+                    <Typography variant='h5'>
+                      {`$${Number(subtotal).toFixed(2)}`}
+                    </Typography>
+                  </div>
 
-              <div style={{ float: 'right', width: '400px' }}> {/* Ajusta el ancho según sea necesario */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <Typography variant='h5'>
-                    {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Subtotal}
-                  </Typography>
-                  <Typography variant='h5'>
-                    {`$${subtotal}`}
-                  </Typography>
-                </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <Typography variant='h5'>
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.TarifaEnvio}
+                    </Typography>
+                    <Typography variant='h5'>
+                      {`$${Number(tarifaenvio).toFixed(2)}`}
+                    </Typography>
+                  </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <Typography variant='h5'>
-                    {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.TarifaEnvio}
-                  </Typography>
-                  <Typography variant='h5'>
-                    {`$${tarifaenvio}`}
-                  </Typography>
-                </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <Typography variant='h5'>
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Impuesto}
+                    </Typography>
+                    <Typography variant='h5'>
+                      {`$${Number(impuesto).toFixed(2)}`}
+                    </Typography>
+                  </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <Typography variant='h5'>
-                    {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Impuesto}
-                  </Typography>
-                  <Typography variant='h5'>
-                    {`$${impuesto}`}
-                  </Typography>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <Typography variant='h5'>
-                    {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total}
-                  </Typography>
-                  <Typography variant='h5'>
-                    {`$${total}`}
-                  </Typography>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <Typography variant='h5'>
+                      {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total}
+                    </Typography>
+                    <Typography variant='h5'>
+                      {`$${Number(total).toFixed(2)}`}
+                    </Typography>
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -327,7 +348,7 @@ export default function OrdenesDetail() {
                   <TimelineContent>
                     <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                       <Typography className='font-medium' color='text.primary'>
-                        Listo para Recoger
+                        Orden Confirmada
                       </Typography>
                       <Typography className='caption'>
                         {getTimeElapsed(dataActivity[1].Fecha)}
@@ -335,37 +356,18 @@ export default function OrdenesDetail() {
                     </div>
                   </TimelineContent>
                 </TimelineItem>
-
                 <TimelineItem>
                   <TimelineSeparator>
-                    <TimelineDot color={dataActivity[2].Done === 1 ? 'primary' : 'grey'} />
+                    <TimelineDot color={dataActivity[2].Done === 1 ? 'info' : 'grey'} />
                     <TimelineConnector />
                   </TimelineSeparator>
                   <TimelineContent>
                     <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
                       <Typography className='font-medium' color='text.primary'>
-                        En salida para Entrega
+                        Listo para Recoger
                       </Typography>
                       <Typography className='caption'>
                         {getTimeElapsed(dataActivity[2].Fecha)}
-                      </Typography>
-                    </div>
-                  </TimelineContent>
-                </TimelineItem>
-
-                <TimelineItem>
-                  <TimelineSeparator>
-                    <TimelineDot color={dataActivity[3].Done === 1 ? 'warning' : 'grey'} />
-                    <TimelineConnector />
-                  </TimelineSeparator>
-                  <TimelineContent>
-                    <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
-                      <Typography className='font-medium' color='text.primary'>
-                        Despachado
-                      </Typography>
-                      <Typography className='caption'>
-                        {getTimeElapsed(dataActivity[3].Fecha)}
-
                       </Typography>
                     </div>
                   </TimelineContent>
@@ -477,7 +479,7 @@ export default function OrdenesDetail() {
                 <Typography className='font-medium' color='text.secundary' width={150}>
                   {`${dirEnvio}`}
                 </Typography>
-                
+
               </div>
               <br />
               <div>
