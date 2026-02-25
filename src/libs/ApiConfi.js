@@ -86,7 +86,7 @@ export const OffertsApi = 'https://ofertas.api.tennosbusiness.com/api'
 
 export const Ecommerce = 'https://ecommerce.api.tennosbusiness.com/api'
 
-export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
+//export const CrmApi = 'https://crm-vendedores.api.tennosbusiness.com/api'
 
 export const Suscripciones = 'https://subscripciones.api.tennosbusiness.com/api'
 
