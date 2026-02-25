@@ -93,9 +93,11 @@ const RecargasPagos = () => {
   // filtros
   const [empresa, setEmpresa] = useState('0')
   const [cliente, setCliente] = useState('0')
-  const [tipo, setTipo] = useState('C') // Cambiado a 'C' por defecto para que traiga datos
+  const [tipo, setTipo] = useState('0') // '0' trae todos (recargas y disminuciones)
   const [mes, setMes] = useState<string>((new Date().getMonth() + 1).toString())
   const [year, setYear] = useState<string>(new Date().getFullYear().toString())
+  const [mesSeleccionado, setMesSeleccionado] = useState(false)
+  const [yearSeleccionado, setYearSeleccionado] = useState(false)
 
   // paginación (tu backend es 1-based por page)
   const [page, setPage] = useState(1)
@@ -139,7 +141,7 @@ const RecargasPagos = () => {
         page,
         month: mes,
         year,
-        tipo
+        ...(tipo !== '0' && { tipo }) // Solo envía tipo si no es '0'
       })
 
       const { items, total: totalFromApi } = normalizeResponse(resp)
@@ -298,14 +300,14 @@ const RecargasPagos = () => {
               <CustomTextField
                 select
                 fullWidth
-                placeholder='Tipo'
+                placeholder='Todos'
                 value={tipo}
                 onChange={e => {
                   setTipo(e.target.value)
                   setPage(1)
                 }}
               >
-                <MenuItem value='0'>Tipo</MenuItem>
+                <MenuItem value='0'>Todos</MenuItem>
                 <MenuItem value='C'>Recarga</MenuItem>
                 <MenuItem value='P'>Disminucion</MenuItem>
               </CustomTextField>
@@ -320,10 +322,14 @@ const RecargasPagos = () => {
                 value={mes}
                 onChange={e => {
                   setMes(e.target.value)
+                  setMesSeleccionado(true)
                   setPage(1)
                 }}
                 style={{ minWidth: '110px' }}
-                SelectProps={{ renderValue: () => 'Mes', IconComponent: () => null }}
+                SelectProps={{ 
+                  renderValue: (value) => mesSeleccionado ? meses.find(m => m.value === value)?.label || 'Mes' : 'Mes', 
+                  IconComponent: () => null 
+                }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position='end'>
@@ -347,10 +353,14 @@ const RecargasPagos = () => {
                 value={year}
                 onChange={e => {
                   setYear(e.target.value)
+                  setYearSeleccionado(true)
                   setPage(1)
                 }}
                 style={{ minWidth: '110px' }}
-                SelectProps={{ renderValue: () => 'Año', IconComponent: () => null }}
+                SelectProps={{ 
+                  renderValue: (value) => yearSeleccionado ? String(value) : 'Año', 
+                  IconComponent: () => null 
+                }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position='end'>
