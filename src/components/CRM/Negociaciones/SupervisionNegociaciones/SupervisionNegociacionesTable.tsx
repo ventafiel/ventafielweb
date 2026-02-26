@@ -1131,7 +1131,7 @@ const SupervisionNegociacionesTable = () => {
               <MenuItem value='APP'>APP</MenuItem>
             </CustomTextField>
 
-            <CustomSelectVendedores label="" supervisor={0} selectedSeller={selectedSellerId} onSellerSelect={handleSellerSelected} />
+            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
           </div>
 
           <div className='flex justify-between items-center'>

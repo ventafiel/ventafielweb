@@ -54,13 +54,12 @@ import { GetUserIDBySeller, GetNegotiationbyId } from '@/libs/CRMApi/Negotiation
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
-
-// negotiation drawer
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanTypes'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
+
 type ReporteCierreDetailsProps = {
     open: boolean
     onClose: () => void
@@ -157,14 +156,6 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
     const [globalFilter, setGlobalFilter] = useState('')
     const [rowSelection, setRowSelection] = useState({})
     const [UserID, setUserID] = useState<number>(0)
-
-    // details drawer state (legacy, may not be used)
-    // legacy detail drawer state (no longer used)
-    // const [detailsOpen, setDetailsOpen] = useState(false)
-    // const [selectedDeal, setSelectedDeal] = useState<any>(null)
-    // const [loadingDetails, setLoadingDetails] = useState(false)
-
-    // negotiation edit drawer state
     const dispatch = useDispatch<AppDispatch>()
     const [drawerOpen, setDrawerOpen] = useState(false)
     const [isReadOnly, setIsReadOnly] = useState(true)
@@ -179,17 +170,22 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
         onClose()
     }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const handleViewNegotiation = async (dealId: number, description: string) => {
-        // open the full negotiation drawer in read-only mode
+       
         setIsReadOnly(true)
         setDrawerOpen(true)
         setLoadingNegotiation(true)
 
         try {
             const negotiation = await GetNegotiationbyId(dealId)
+
             if (negotiation) {
+
                 setCurrentNegotiation(negotiation)
+
                 const task: TaskType = {
+
                     id: negotiation.dealsId || dealId,
                     title: negotiation.companyName || '',
                     description: description || negotiation.dealDescription || '',
@@ -204,25 +200,24 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                     phaseId: negotiation.phaseId || 0,
                     appStatus: negotiation.appStatusProspect ? Number(negotiation.appStatusProspect) : undefined
                 }
+
                 setCurrentTask(task)
                 dispatch(getCurrentTask(dealId))
             } else {
+
                 console.warn('Negociación no encontrada:', dealId)
                 setDrawerOpen(false)
             }
         } catch (error) {
+
             console.error('Error al abrir negociación:', error)
             setDrawerOpen(false)
         } finally {
+
             setLoadingNegotiation(false)
         }
     }
 
-    // unused since details drawer removed
-    // const handleCloseDetails = () => {
-    //     setDetailsOpen(false)
-    //     setSelectedDeal(null)
-    // }
 
     const getUserId = () => {
         GetUserIDBySeller(valor.sellerId).then(userId => {

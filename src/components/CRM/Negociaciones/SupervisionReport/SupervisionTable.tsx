@@ -419,7 +419,7 @@ const SupervisionTable = () => {
                                 className='is-[180px]'
                                 disabled={loading}
                             />
-                            <CustomSelectVendedores label="" supervisor={0} selectedSeller={selectedSellerId} onSellerSelect={handleSellerSelected} />
+                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
