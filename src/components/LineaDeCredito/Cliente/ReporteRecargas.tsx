@@ -39,7 +39,6 @@ import {
   GetFiltroClienteReporteRecargas
 } from '@/libs/CreditcLine/reportes'
 
-//import { usuario } from '@/app/AppSubMenus/usuario'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -109,16 +108,6 @@ const safeParse = (s: string | null) => {
     return {}
   }
 }
-
-// const parseError = async (r: Response) => {
-//   const text = await r.text()
-  
-//   try {
-//     return JSON.parse(text)
-//   } catch {
-//     return text
-//   }
-// }
 
 const RecargasPagos = () => {
   const [data, setData] = useState<ReporteRecargasType[]>([])
@@ -272,7 +261,6 @@ const RecargasPagos = () => {
 
       const { items } = normalizeResponse(resp)
 
-      // si tu backend te manda total en la primera fila:
       setTotal(Number((resp as any)?.[0]?.total || items.length))
 
       const mapped: ReporteRecargasType[] = items.map((x: any) => {
@@ -416,8 +404,6 @@ const RecargasPagos = () => {
                   setPage(1)
                 }}
                 fullWidth
-                
-                // label='Empresa'
               >
                 {empresas.length === 0 && <MenuItem value='0'>Todas</MenuItem>}
                 {empresas.map(option => (

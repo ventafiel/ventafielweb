@@ -235,7 +235,7 @@ export const GetGrupoReporteConsumo = async clienteid => {
 
     const resp = await respuesta.json()
 
-    console.log('Esto es la respuesta: ', resp)
+    //console.log('Esto es la respuesta: ', resp)
 
     return resp
   } catch (error) {
@@ -375,7 +375,7 @@ export const GetReporteRecargas = async (params = {}) => {
 
     if (tipoMapped !== null) body.tipo = tipoMapped
 
-    console.log('ReporteRecargas BODY', body)
+    //console.log('ReporteRecargas BODY', body)
 
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteRecargas`, {
       method: 'POST',
