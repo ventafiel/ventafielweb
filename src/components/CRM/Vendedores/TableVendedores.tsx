@@ -1,5 +1,6 @@
 'use client'
 
+// #region Imports
 // React Imports
 import { useState, useEffect, useMemo } from 'react'
 
@@ -79,6 +80,7 @@ import CustomSelectVendedores from '../CustomSelectVendedores'
 import type { filtroSupervisores } from '@/types/apps/CRM/ComisionesTableTypes'
 import { DataSupSellerState } from '@/store/datafiltroStoreSupVen'
 
+// #endregion
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
