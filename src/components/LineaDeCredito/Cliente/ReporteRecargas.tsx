@@ -32,7 +32,14 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { GetReporteRecargas } from '@/libs/CreditcLine/reportes'
+
+import {
+  GetReporteRecargas,
+  GetFiltroEmpresaReporteRecargas,
+  GetFiltroClienteReporteRecargas
+} from '@/libs/CreditcLine/reportes'
+
+//import { usuario } from '@/app/AppSubMenus/usuario'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -53,9 +60,19 @@ type ReporteRecargasType = {
   cantidad: string
 }
 
+type EmpresaFiltroType = {
+  empresaid?: number | string
+  nombre: string
+}
+
+type ClienteFiltroType = {
+  clienteid?: number | string
+  nombre: string
+}
+
 const fuzzyFilter: FilterFn<any> = (row: any, columnId: string, value: any, addMeta: any) => {
   const itemRank = rankItem(row.getValue(columnId), value)
-
+  
   addMeta({ itemRank })
   
   return itemRank.passed
@@ -66,10 +83,10 @@ const columnHelper = createColumnHelper<ReporteRecargasType>()
 const pick = (obj: any, keys: string[], fallback: any = '') => {
   for (const k of keys) {
     const v = obj?.[k]
-
+    
     if (v !== undefined && v !== null && v !== '') return v
   }
-
+  
   return fallback
 }
 
@@ -77,7 +94,7 @@ const normalizeResponse = (resp: any): { items: any[]; total: number } => {
   if (Array.isArray(resp)) return { items: resp, total: resp.length }
 
   const items = pick(resp, ['items', 'Items', 'data', 'Data', 'reporte', 'Reporte', 'result', 'Result'], [])
-  const total = pick(resp, ['total', 'Total', 'count', 'Count', 'totalRecords', 'TotalRecords', 'numberOfPages', 'NumberOfPages'], 0)
+  const total = pick(resp, ['total', 'Total', 'count', 'Count', 'totalRecords', 'TotalRecords'], 0)
 
   const safeItems = Array.isArray(items) ? items : []
   const safeTotal = Number(total)
@@ -85,22 +102,49 @@ const normalizeResponse = (resp: any): { items: any[]; total: number } => {
   return { items: safeItems, total: Number.isFinite(safeTotal) && safeTotal > 0 ? safeTotal : safeItems.length }
 }
 
+const safeParse = (s: string | null) => {
+  try {
+    return s ? JSON.parse(s) : {}
+  } catch {
+    return {}
+  }
+}
+
+// const parseError = async (r: Response) => {
+//   const text = await r.text()
+  
+//   try {
+//     return JSON.parse(text)
+//   } catch {
+//     return text
+//   }
+// }
+
 const RecargasPagos = () => {
   const [data, setData] = useState<ReporteRecargasType[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [globalFilter, setGlobalFilter] = useState('')
-  const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  // Values seguro
+  const valor = safeParse(localStorage.getItem('Values'))
+
+  // IDs seguros (por si vienen con distinta capitalización)
+  const clienteidFromStorage =
+    valor?.clienteId ?? valor?.clienteid ?? valor?.ClienteId ?? valor?.ClienteID ?? 0
+
+  const usuarioidFromStorage =
+    valor?.usuarioId ?? valor?.usuarioid ?? valor?.UsuarioId ?? valor?.UsuarioID ?? 0
 
   // filtros
   const [empresa, setEmpresa] = useState('0')
   const [cliente, setCliente] = useState('0')
-  const [tipo, setTipo] = useState('0') // '0' trae todos (recargas y disminuciones)
+  const [tipo, setTipo] = useState('0') // 0 todos
   const [mes, setMes] = useState<string>((new Date().getMonth() + 1).toString())
   const [year, setYear] = useState<string>(new Date().getFullYear().toString())
   const [mesSeleccionado, setMesSeleccionado] = useState(false)
   const [yearSeleccionado, setYearSeleccionado] = useState(false)
 
-  // paginación (tu backend es 1-based por page)
+  // paginación (backend 1-based)
   const [page, setPage] = useState(1)
   const [rows, setRows] = useState(10)
   const [total, setTotal] = useState(0)
@@ -108,6 +152,10 @@ const RecargasPagos = () => {
   // stats
   const [totalTransacciones, setTotalTransacciones] = useState(0)
   const [totalMonto, setTotalMonto] = useState(0)
+
+  // combos
+  const [empresas, setEmpresas] = useState<EmpresaFiltroType[]>([])
+  const [clientes, setClientes] = useState<ClienteFiltroType[]>([])
 
   const meses = [
     { value: '1', label: 'Enero' },
@@ -133,34 +181,114 @@ const RecargasPagos = () => {
         return yearsList
   }
 
+  // --- Cargar Empresas (FiltroEmpresa) ---
+  useEffect(() => {
+    const cargarEmpresas = async () => {
+      try {
+        const clienteid = Number(clienteidFromStorage)
+        const usuarioid = Number(usuarioidFromStorage)
+
+        if (!clienteid || !usuarioid) {
+          console.warn('No hay clienteid/usuarioid en localStorage Values:', valor)
+          setEmpresas([])
+          
+          return
+        }
+
+        const res = await GetFiltroEmpresaReporteRecargas({ clienteid, usuarioid })
+
+        const lista = Array.isArray(res) ? res : []
+        
+        setEmpresas(lista)
+
+        // default empresa = primera (si existe)
+        if (lista.length > 0) {
+          setEmpresa(lista[0].empresaid?.toString() ?? '0')
+        } else {
+          setEmpresa('0')
+        }
+      } catch (error) {
+        console.error('Error al cargar empresas:', error)
+        setEmpresas([])
+        setEmpresa('0')
+      }
+    }
+
+    cargarEmpresas()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clienteidFromStorage, usuarioidFromStorage])
+
+  // --- Cargar Clientes (FiltroCliente) ---
+  useEffect(() => {
+    const cargarClientes = async () => {
+      try {
+        const clienteid = Number(clienteidFromStorage)
+        const usuarioid = Number(usuarioidFromStorage)
+
+        if (!clienteid || !usuarioid) {
+          setClientes([])
+          
+          return
+        }
+
+        const res = await GetFiltroClienteReporteRecargas({  usuarioid })
+
+        const lista = Array.isArray(res) ? res : []
+        
+        setClientes(lista)
+
+        // opcional: seleccionar el primero
+        if (lista.length > 0) {
+          setCliente(lista[0].clienteid?.toString() ?? '0')
+        } else {
+          setCliente('0')
+        }
+      } catch (error) {
+        console.error('Error al cargar clientes:', error)
+        setClientes([])
+        setCliente('0')
+      }
+    }
+
+    cargarClientes()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clienteidFromStorage, usuarioidFromStorage])
+
+  // --- Traer data del reporte ---
   const getData = useCallback(async () => {
     try {
       setIsLoading(true)
 
       const resp = await GetReporteRecargas({
-        rows,
-        page,
-        month: mes,
-        year,
-        clienteid: valor.clienteId,
-        empresaid: valor.empresaId,
-        ...(tipo !== '0' && { tipo }) // Solo envía tipo si no es '0'
-      })
+          rows,
+          page,
+          month: mes,
+          year,
+          tipo,
+          clienteid: cliente !== '0' ? cliente : clienteidFromStorage,
+          usuarioid: usuarioidFromStorage,
+          empresaid: empresa !== '0' ? empresa : null
+})
 
       const { items } = normalizeResponse(resp)
-      
-      //console.log(resp)
-      setTotal(Number((resp as any)[0]?.total || 0))
+
+      // si tu backend te manda total en la primera fila:
+      setTotal(Number((resp as any)?.[0]?.total || items.length))
 
       const mapped: ReporteRecargasType[] = items.map((x: any) => {
         const monto = Number(pick(x, ['monto', 'Monto', 'amount', 'Amount'], 0))
         const fechaRaw = String(pick(x, ['fecha', 'Fecha', 'date', 'Date'], ''))
-        const fechaFormateada = fechaRaw ? new Date(fechaRaw).toLocaleDateString('es-DO', { year: 'numeric', month: '2-digit', day: '2-digit' }) : ''
         
-       
-        const tarjetahabienteRaw = String(pick(x, ['usuario', 'Usuario', 'nombre', 'Nombre', 'tarjetahabiente', 'Tarjetahabiente', 'name', 'Name'], '')).trim()
-        const tarjetahabiente = tarjetahabienteRaw.split('(')[0].trim() 
+        const fechaFormateada = fechaRaw
+          ? new Date(fechaRaw).toLocaleDateString('es-DO', { year: 'numeric', month: '2-digit', day: '2-digit' })
+          : ''
+
+        const tarjetahabienteRaw = String(
+          pick(x, ['usuario', 'Usuario', 'nombre', 'Nombre', 'tarjetahabiente', 'Tarjetahabiente', 'name', 'Name'], '')
+        ).trim()
         
+        const tarjetahabiente = tarjetahabienteRaw.split('(')[0].trim()
+
         return {
           id: Number(pick(x, ['ID', 'id', 'recargaid', 'RecargaId'], 0)),
           tarjeta: String(pick(x, ['tarjetaId', 'TarjetaId', 'tarjetaid', 'idTarjeta', 'IdTarjeta'], '-')).trim(),
@@ -168,30 +296,30 @@ const RecargasPagos = () => {
           rnc: String(pick(x, ['rnc', 'RNC', 'documento', 'Documento'], '-')),
           proveedor: String(pick(x, ['proveedor', 'Proveedor', 'supplier', 'Supplier'], '')),
           fecha: fechaFormateada,
-          cantidad: `RD$${(Number.isFinite(monto) ? monto : 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          cantidad: `RD$${(Number.isFinite(monto) ? monto : 0).toLocaleString('es-DO', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          })}`
         }
       })
 
       setData(mapped)
-      
       setTotalTransacciones(mapped.length)
 
       const sumMonto = items.reduce((acc: number, x: any) => acc + Number(pick(x, ['monto', 'Monto', 'amount', 'Amount'], 0)), 0)
       
       setTotalMonto(Number.isFinite(sumMonto) ? sumMonto : 0)
-
-      setIsLoading(false)
     } catch (error) {
       console.error('[ReporteRecargas] error:', error)
       setData([])
       setTotal(0)
       setTotalTransacciones(0)
       setTotalMonto(0)
+    } finally {
       setIsLoading(false)
     }
-  }, [rows, page, mes, year, tipo])
+  }, [rows, page, mes, year, tipo, empresa, cliente, clienteidFromStorage])
 
-  
   useEffect(() => {
     getData()
   }, [getData])
@@ -258,7 +386,9 @@ const RecargasPagos = () => {
                 <i className='tabler-report-money text-[28px]' />
               </Box>
               <Box>
-                <Typography variant='h4'>RD${totalMonto.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+                <Typography variant='h4'>
+                  RD${totalMonto.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </Typography>
                 <Typography variant='body2' color='text.secondary'>
                   Total
                 </Typography>
@@ -275,32 +405,51 @@ const RecargasPagos = () => {
           </Typography>
 
           <Grid container spacing={3} alignItems='center'>
-            <Grid item xs={12} sm={6} md={2.4}>
+            {/* Empresa */}
+            <Grid item xs={12} sm={6} md={3}>
               <CustomTextField
                 select
-                fullWidth
                 placeholder='Empresa'
                 value={empresa}
-                onChange={e => setEmpresa(e.target.value)}
+                onChange={e => {
+                  setEmpresa(e.target.value)
+                  setPage(1)
+                }}
+                fullWidth
+                
+                // label='Empresa'
               >
-                <MenuItem value='0'>Empresa</MenuItem>
-                <MenuItem value='1'>Empresa 1</MenuItem>
-                <MenuItem value='2'>Empresa 2</MenuItem>
+                {empresas.length === 0 && <MenuItem value='0'>Todas</MenuItem>}
+                {empresas.map(option => (
+                  <MenuItem key={option.empresaid?.toString()} value={option.empresaid?.toString() ?? '0'}>
+                    {option.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 
+            {/* Cliente */}
             <Grid item xs={12} sm={6} md={2.4}>
               <CustomTextField
                 select
                 fullWidth
                 placeholder='Cliente'
                 value={cliente}
-                onChange={e => setCliente(e.target.value)}
+                onChange={e => {
+                  setCliente(e.target.value)
+                  setPage(1)
+                }}
               >
                 <MenuItem value='0'>Cliente</MenuItem>
+                {clientes.map(c => (
+                  <MenuItem key={c.clienteid?.toString()} value={c.clienteid?.toString() ?? '0'}>
+                    {c.nombre}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             </Grid>
 
+            {/* Tipo */}
             <Grid item xs={12} sm={6} md={2.4}>
               <CustomTextField
                 select
@@ -320,6 +469,7 @@ const RecargasPagos = () => {
 
             <Grid item xs={false} sm={false} md={true} />
 
+            {/* Mes */}
             <Grid item xs={12} sm={6} md='auto'>
               <CustomTextField
                 select
@@ -331,9 +481,9 @@ const RecargasPagos = () => {
                   setPage(1)
                 }}
                 style={{ minWidth: '110px' }}
-                SelectProps={{ 
-                  renderValue: (value) => mesSeleccionado ? meses.find(m => m.value === value)?.label || 'Mes' : 'Mes', 
-                  IconComponent: () => null 
+                SelectProps={{
+                  renderValue: value => (mesSeleccionado ? meses.find(m => m.value === value)?.label || 'Mes' : 'Mes'),
+                  IconComponent: () => null
                 }}
                 InputProps={{
                   endAdornment: (
@@ -351,6 +501,7 @@ const RecargasPagos = () => {
               </CustomTextField>
             </Grid>
 
+            {/* Año */}
             <Grid item xs={12} sm={6} md='auto'>
               <CustomTextField
                 select
@@ -362,9 +513,9 @@ const RecargasPagos = () => {
                   setPage(1)
                 }}
                 style={{ minWidth: '110px' }}
-                SelectProps={{ 
-                  renderValue: (value) => yearSeleccionado ? String(value) : 'Año', 
-                  IconComponent: () => null 
+                SelectProps={{
+                  renderValue: value => (yearSeleccionado ? String(value) : 'Año'),
+                  IconComponent: () => null
                 }}
                 InputProps={{
                   endAdornment: (
@@ -481,10 +632,10 @@ const RecargasPagos = () => {
           )}
           count={total}
           rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex} 
+          page={table.getState().pagination.pageIndex}
           onPageChange={(_, pageIndex) => {
             table.setPageIndex(pageIndex)
-            setPage(pageIndex + 1) 
+            setPage(pageIndex + 1)
           }}
           onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
         />

@@ -349,17 +349,33 @@ export const GetRecargasPagos = async params => {
 
 
 //Reporte Recargas
-export const GetReporteRecargas = async params => {
+//Reporte Recargas (JS)
+export const GetReporteRecargas = async (params = {}) => {
   try {
-    const token = localStorage.getItem('Token')
+    const token = localStorage.getItem('Token') || ''
 
     const mapTipo = t => {
-      if (t === '0') return null
       if (t === 'C') return 1
       if (t === 'P') return 2
 
-      return null
+      return null 
     }
+
+    const body = {
+      rows: Number(params.rows ?? 10),
+      page: Number(params.page ?? 1),
+      month: Number(params.month),
+      year: Number(params.year),
+      clienteid: Number(params.clienteid),
+      usuarioid: Number(params.usuarioid),
+      empresaid: params.empresaid ? Number(params.empresaid) : null
+    }
+
+    const tipoMapped = mapTipo(params.tipo)
+
+    if (tipoMapped !== null) body.tipo = tipoMapped
+
+    console.log('ReporteRecargas BODY', body)
 
     const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteRecargas`, {
       method: 'POST',
@@ -367,43 +383,34 @@ export const GetReporteRecargas = async params => {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
       },
-      body: JSON.stringify({
-        rows: Number(params.rows ?? 10),
-        page: Number(params.page ?? 1),
-        month: Number(params.month),
-        year: Number(params.year),
-        tipo: mapTipo(params.tipo),
-        clienteid: params.clienteid,
-        empresaid: params.empresaid
-      })
+      body: JSON.stringify(body)
     })
+
+    if (!respuesta.ok) {
+      const text = await respuesta.text()
+
+      console.error('ReporteRecargas ERROR', respuesta.status, text)
+      throw new Error(text)
+    }
 
     return await respuesta.json()
   } catch (error) {
-    throw new Error(error)
+    throw error
   }
 }
 
 //Filtro Empresa para reporte recargas
-export const GetFiltroEmpresaReporteRecargas = async ({ empresaid = undefined, clienteid, usuarioid }) => {
+export const GetFiltroEmpresaReporteRecargas = async params => {
   try {
-    const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token')
 
-    const respuesta = await fetch(
-      `${lineacredito}/perfilCliente/FiltroEmpresa`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token.slice(1, -1)}`
-        },
-        body: JSON.stringify({ 
-          ...(empresaid !== undefined ? { empresaid } : {}),
-          clienteid, 
-          usuarioid
-        })
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/FiltroEmpresa?usuarioid=${params.usuarioid}&clienteid=${params.clienteid}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
-    );
+    })
     
     return await respuesta.json();
   } catch (error) {
@@ -412,24 +419,17 @@ export const GetFiltroEmpresaReporteRecargas = async ({ empresaid = undefined, c
 };
 
 //Filtro Cliente para reporte recargas
-export const GetFiltroClienteReporteRecargas = async ({ clienteid, usuarioid }) => {
+export const GetFiltroClienteReporteRecargas = async params => {
   try {
-    const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token')
 
-    const respuesta = await fetch(
-      `${lineacredito}/perfilCliente/FiltroCliente`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token.slice(1, -1)}`
-        },
-        body: JSON.stringify({ 
-          clienteid, 
-          usuarioid
-        })
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/FiltroCliente?usuarioid=${params.usuarioid}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
       }
-    );
+    })
     
     return await respuesta.json();
   } catch (error) {
