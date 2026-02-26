@@ -349,7 +349,6 @@ export const GetRecargasPagos = async params => {
 
 
 //Reporte Recargas
-//Reporte Recargas (JS)
 export const GetReporteRecargas = async (params = {}) => {
   try {
     const token = localStorage.getItem('Token') || ''
