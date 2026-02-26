@@ -147,7 +147,7 @@ const ReporteDeCierre = () => {
     const [loading, setLoading] = useState(true)
     const [UserID, setUserID] = useState<number>(0)
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
-    const [selectedPhaseId, setSelectedPhaseId] = useState<string>('1')
+    const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
 
     const [selectedSellerDetail, setSelectedSellerDetail] = useState<number>(0)
 
@@ -394,6 +394,7 @@ const ReporteDeCierre = () => {
                                 <MenuItem value='5'>En el cliente</MenuItem>
                                 <MenuItem value='6'>Ganadas</MenuItem>
                                 <MenuItem value='8'>Perdida</MenuItem>
+                                
                             </CustomTextField>
                             <CustomTextField
                                 select

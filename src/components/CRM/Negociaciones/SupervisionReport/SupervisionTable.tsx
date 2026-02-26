@@ -165,7 +165,17 @@ const SupervisionTable = () => {
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
+    const [selectedSellerId, setSelectedSellerId] = useState<string>(
+        (() => {
+            try {
+                const v = JSON.parse(localStorage.getItem('Values')!)
+                
+                return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
+            } catch (e) {
+                return ''
+            }
+        })()
+    )
 
 
     useEffect(() => {
@@ -229,8 +239,10 @@ const SupervisionTable = () => {
     }
 
     useEffect(() => {
-        fetchSupervisionData()
-    }, [selectedSellerId])
+        if (UserID !== 0) {
+            fetchSupervisionData()
+        }
+    }, [selectedSellerId, UserID])
 
     const handleSupervisionDetail = (month: number, detail: string) => {
         setSelectedMonth(month)
@@ -407,7 +419,7 @@ const SupervisionTable = () => {
                                 className='is-[180px]'
                                 disabled={loading}
                             />
-                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            <CustomSelectVendedores label="" supervisor={0} selectedSeller={selectedSellerId} onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
