@@ -50,9 +50,15 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetUserIDBySeller, GetNegotiationbyId } from '@/libs/CRMApi/NegotiationsRequests'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import OptionMenu from '@/@core/components/option-menu'
+import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
+import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanTypes'
+import { useDispatch } from 'react-redux'
+import type { AppDispatch } from '@/redux-store'
+import { getCurrentTask } from '@/redux-store/slices/kanban'
 
 type ReporteCierreDetailsProps = {
     open: boolean
@@ -150,12 +156,68 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
     const [globalFilter, setGlobalFilter] = useState('')
     const [rowSelection, setRowSelection] = useState({})
     const [UserID, setUserID] = useState<number>(0)
+    const dispatch = useDispatch<AppDispatch>()
+    const [drawerOpen, setDrawerOpen] = useState(false)
+    const [isReadOnly, setIsReadOnly] = useState(true)
+    const [currentTask, setCurrentTask] = useState<TaskType | undefined>(undefined)
+    const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
+    const [kanbanColumns, setKanbanColumns] = useState<ColumnType[]>([])
+    const [loadingNegotiation, setLoadingNegotiation] = useState(false)
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const handleClose = () => {
         onClose()
     }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const handleViewNegotiation = async (dealId: number, description: string) => {
+       
+        setIsReadOnly(true)
+        setDrawerOpen(true)
+        setLoadingNegotiation(true)
+
+        try {
+            const negotiation = await GetNegotiationbyId(dealId)
+
+            if (negotiation) {
+
+                setCurrentNegotiation(negotiation)
+
+                const task: TaskType = {
+
+                    id: negotiation.dealsId || dealId,
+                    title: negotiation.companyName || '',
+                    description: description || negotiation.dealDescription || '',
+                    PlanPrice: negotiation.totalAmount || 0,
+                    badgeText: [negotiation.productName || '', (negotiation.totalAmount || '').toString()],
+                    attachments: 0,
+                    comments: 0,
+                    assigned: negotiation.salesPersonPhoto ? [
+                        { src: negotiation.salesPersonPhoto, name: negotiation.salesPersonName || '' }
+                    ] : [],
+                    dueDate: negotiation.finalDate ? new Date(negotiation.finalDate) : new Date(),
+                    phaseId: negotiation.phaseId || 0,
+                    appStatus: negotiation.appStatusProspect ? Number(negotiation.appStatusProspect) : undefined
+                }
+
+                setCurrentTask(task)
+                dispatch(getCurrentTask(dealId))
+            } else {
+
+                console.warn('Negociación no encontrada:', dealId)
+                setDrawerOpen(false)
+            }
+        } catch (error) {
+
+            console.error('Error al abrir negociación:', error)
+            setDrawerOpen(false)
+        } finally {
+
+            setLoadingNegotiation(false)
+        }
+    }
+
 
     const getUserId = () => {
         GetUserIDBySeller(valor.sellerId).then(userId => {
@@ -217,10 +279,23 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
         () => [
             columnHelper.display({
                 header: 'ACTION',
-                cell: () => (
-                    <IconButton size='small'>
-                        <i className='tabler-dots-vertical' />
-                    </IconButton>
+                cell: ({ row }) => (
+                    <OptionMenu
+                        iconClassName='text-[22px] text-textSecondary'
+                        disablePortal={false}
+                        options={[
+                            {
+                                text: 'Ver Negociación',
+                                icon: 'tabler-eye text-[22px]',
+                                menuItemProps: {
+                                    className: 'flex items-center gap-2 text-textSecondary',
+                                    onClick: () => {
+                                        handleViewNegotiation(row.original.DealsId, row.original.DealDescription || '')
+                                    }
+                                }
+                            }
+                        ]}
+                    />
                 )
             }),
             columnHelper.accessor('DealDescription', {
@@ -312,7 +387,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 )
             }),
         ],
-        []
+        [handleViewNegotiation]
     )
 
     const table = useReactTable({
@@ -458,6 +533,23 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                     </Card>
                 </div>
             </Drawer>
+
+            {/* full negotiation edit/view drawer */}
+            {drawerOpen && (
+                <KanbanDrawer
+                    task={currentTask}
+                    currentNegotiation={currentNegotiation}
+                    drawerOpen={drawerOpen}
+                    setDrawerOpen={setDrawerOpen}
+                    dispatch={dispatch}
+                    columns={kanbanColumns}
+                    setColumns={setKanbanColumns}
+                    NegotiantionCreated={() => {}}
+                    whatsFor="edit"
+                    readOnly={isReadOnly}
+                    loading={loadingNegotiation}
+                />
+            )}
         </div>
     )
 }
