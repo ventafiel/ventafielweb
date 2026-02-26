@@ -90,15 +90,25 @@ const pick = (obj: any, keys: string[], fallback: any = '') => {
 }
 
 const normalizeResponse = (resp: any): { items: any[]; total: number } => {
-  if (Array.isArray(resp)) return { items: resp, total: resp.length }
+  // Si la respuesta es un array de objetos, buscar el campo 'Total' en el primer objeto
+  if (Array.isArray(resp)) {
+    const total = resp[0]?.Total ?? resp.length;
 
-  const items = pick(resp, ['items', 'Items', 'data', 'Data', 'reporte', 'Reporte', 'result', 'Result'], [])
-  const total = pick(resp, ['total', 'Total', 'count', 'Count', 'totalRecords', 'TotalRecords'], 0)
+    return { items: resp, total: Number(total) };
+  }
 
-  const safeItems = Array.isArray(items) ? items : []
-  const safeTotal = Number(total)
-
-  return { items: safeItems, total: Number.isFinite(safeTotal) && safeTotal > 0 ? safeTotal : safeItems.length }
+  // Si la respuesta es un objeto, buscar el campo 'Total' en el primer item
+  const items = pick(resp, ['items', 'Items', 'data', 'Data', 'reporte', 'Reporte', 'result', 'Result'], []);
+  let total = pick(resp, ['total', 'Total', 'count', 'Count', 'totalRecords', 'TotalRecords'], 0);
+  
+  if (Array.isArray(items) && items.length > 0 && items[0]?.Total) {
+    total = items[0].Total;
+  }
+  
+  const safeItems = Array.isArray(items) ? items : [];
+  const safeTotal = Number(total);
+  
+  return { items: safeItems, total: Number.isFinite(safeTotal) && safeTotal >= 0 ? safeTotal : safeItems.length };
 }
 
 const safeParse = (s: string | null) => {
@@ -259,9 +269,9 @@ const RecargasPagos = () => {
           empresaid: empresa !== '0' ? empresa : null
 })
 
-      const { items } = normalizeResponse(resp)
+      const { items, total } = normalizeResponse(resp)
 
-      setTotal(Number((resp as any)?.[0]?.total || items.length))
+      setTotal(total)
 
       const mapped: ReporteRecargasType[] = items.map((x: any) => {
         const monto = Number(pick(x, ['monto', 'Monto', 'amount', 'Amount'], 0))
