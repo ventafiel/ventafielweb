@@ -15,6 +15,8 @@ const RecargasPago = dynamic(() => import('@/components/LineaDeCredito/Cliente/R
 const ReporteConsumo = dynamic(() => import('@/components/LineaDeCredito/Cliente/ReporteConsumo'))
 const ResumenConsumo = dynamic(() => import('@/components/LineaDeCredito/Cliente/ResumenConsumo'))
 const ConsumoTarjeta = dynamic(() => import('@/components/LineaDeCredito/Cliente/ConsumoTarjeta'))
+const ReporteRecargas = dynamic(() => import('@/components/LineaDeCredito/Cliente/ReporteRecargas'))
+
 
 
 // Vars
@@ -22,7 +24,8 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
     RecargasPago: <RecargasPago />,
     ReporteConsumo: <ReporteConsumo />,
     ResumenConsumo: <ResumenConsumo />,
-    ConsumoTarjeta: <ConsumoTarjeta />
+    ConsumoTarjeta: <ConsumoTarjeta />,
+    ReporteRecargas: <ReporteRecargas />
 })
 
 const UserViewTab = () => {

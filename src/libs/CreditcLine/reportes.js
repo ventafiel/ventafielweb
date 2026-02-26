@@ -235,7 +235,7 @@ export const GetGrupoReporteConsumo = async clienteid => {
 
     const resp = await respuesta.json()
 
-    console.log('Esto es la respuesta: ', resp)
+    //console.log('Esto es la respuesta: ', resp)
 
     return resp
   } catch (error) {
@@ -346,6 +346,95 @@ export const GetRecargasPagos = async params => {
     throw new Error(error)
   }
 }
+
+
+//Reporte Recargas
+export const GetReporteRecargas = async (params = {}) => {
+  try {
+    const token = localStorage.getItem('Token') || ''
+
+    const mapTipo = t => {
+      if (t === 'C') return 1
+      if (t === 'P') return 2
+
+      return null 
+    }
+
+    const body = {
+      rows: Number(params.rows ?? 10),
+      page: Number(params.page ?? 1),
+      month: Number(params.month),
+      year: Number(params.year),
+      clienteid: Number(params.clienteid),
+      usuarioid: Number(params.usuarioid),
+      empresaid: params.empresaid ? Number(params.empresaid) : null
+    }
+
+    const tipoMapped = mapTipo(params.tipo)
+
+    if (tipoMapped !== null) body.tipo = tipoMapped
+
+    //console.log('ReporteRecargas BODY', body)
+
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/ReporteRecargas`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(body)
+    })
+
+    if (!respuesta.ok) {
+      const text = await respuesta.text()
+
+      console.error('ReporteRecargas ERROR', respuesta.status, text)
+      throw new Error(text)
+    }
+
+    return await respuesta.json()
+  } catch (error) {
+    throw error
+  }
+}
+
+//Filtro Empresa para reporte recargas
+export const GetFiltroEmpresaReporteRecargas = async params => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/FiltroEmpresa?usuarioid=${params.usuarioid}&clienteid=${params.clienteid}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+    
+    return await respuesta.json();
+  } catch (error) {
+    throw new Error(error);
+  }
+};
+
+//Filtro Cliente para reporte recargas
+export const GetFiltroClienteReporteRecargas = async params => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const respuesta = await fetch(`${lineacredito}/perfilCliente/FiltroCliente?usuarioid=${params.usuarioid}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+    
+    return await respuesta.json();
+  } catch (error) {
+    throw new Error(error);
+  }
+};
 
 //tarjetaHabienteCliente 
 
