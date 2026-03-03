@@ -154,7 +154,7 @@ const TablaCategoria = () => {
     console.log('DATOS A EDITAR', rowdata)
   }
 
-  const [deleteErroropen, setDeleteErrorOpen] = React.useState(false)
+  const [deleteErroropen, setDeleteErrorOpen] = useState(false)
   const [TypeMessage, setTypeMessage] = useState<'error' | 'warning' | 'info' | 'success'>('info')
 
   const [ErrorMessage, setErrorMessage] = useState('')
