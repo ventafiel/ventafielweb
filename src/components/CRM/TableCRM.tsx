@@ -233,7 +233,6 @@ const TableCRM = () => {
   }
 
 
-
   useEffect(() => {
     setIsLoading(true);
     LoadData();
@@ -1091,7 +1090,7 @@ const TableCRM = () => {
                   onChange={e => setSearch(e.target.value)}
                 />
 
-                <Button variant='contained' color='primary' onClick={() => { LoadData(); setPage(1) }}>
+                <Button variant='contained' color='primary' onClick={() => { LoadData() }}>
                   <i className='tabler-search text-[24px]'></i> Buscar
                 </Button>
 
