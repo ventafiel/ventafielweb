@@ -306,11 +306,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
             <div className='flex flex-col gap-1'>
               <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
-              <Typography>Please sign-in to your account and start the adventure Yerlin y Jesus </Typography>
+              <Typography>Please sign-in to your account and start the adventure</Typography>
             </div>
 
             <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
-             
+
               <CustomTextField
                 autoFocus
                 fullWidth
@@ -335,7 +335,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   Tarjeta Habiente
                 </MenuItem>
               </CustomTextField>
-              
+
               <CustomTextField
                 autoFocus
                 fullWidth
