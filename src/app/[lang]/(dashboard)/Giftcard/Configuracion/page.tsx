@@ -25,6 +25,7 @@ import {
 import {
   GetAllMontos,
   CreateMonto,
+  EditarMontoGiftcard,
   DeleteMonto,
   GetMontoAbiertoIsActive,
   ActivarMontoAbierto,
@@ -112,6 +113,57 @@ function Configuracion() {
     setMonto(Number(numericValue) || 0)
   }
 
+  const updateMontoHelper = async () => {
+    if (!editingMonto) return
+
+    const request = {
+      Id: editingMonto.id,
+      empresaId: userInfo.empresaId,
+      monto: monto,
+      usuarioId: userInfo.usuarioid,
+      createdBy: userInfo.empresaName,
+      diasValidz: diasValidez.toString(),
+      estado: estado ? '1' : '0',
+      fechaVencimientoFija: vigencia ? vigencia.toISOString().split('T')[0] : ''
+    }
+
+    await EditarMontoGiftcard(request)
+
+    const updatedVigenciaMap = { ...vigenciaMap }
+
+    updatedVigenciaMap[editingMonto.id] = {
+      tipo: vigenciaTipo,
+      valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
+    }
+    setVigenciaMap(updatedVigenciaMap)
+
+    setMontoGiftcard(prev => prev.map(m => (m.id === editingMonto.id ? { ...m, monto: monto, tipoVigencia: vigenciaTipo, valorVigencia: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento } : m)))
+
+    setAlert({ message: 'Se ha actualizado el monto correctamente', severity: 'success' })
+  }
+
+  const createMontoHelper = async () => {
+    const request = {
+      Id: 0,
+      empresaId: userInfo.empresaId,
+      monto: monto,
+      usuarioId: userInfo.usuarioid,
+      createdBy: userInfo.empresaName,
+      diasValidz: diasValidez.toString(),
+      estado: estado ? '1' : '0',
+      fechaVencimientoFija: vigencia ? vigencia.toISOString().split('T')[0] : ''
+    }
+
+    await CreateMonto(request)
+
+    setTempVigencia({
+      tipo: vigenciaTipo,
+      valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
+    })
+
+    setAlert({ message: 'Se ha agregado un nuevo monto correctamente', severity: 'success' })
+  }
+
   const handleGuardar = async () => {
     console.log('Monto: ', monto)
 
@@ -128,51 +180,10 @@ function Configuracion() {
     }
 
     try {
-        if (isEditMode && editingMonto) {
-        // Modo edición: actualizar monto existente
-        const updatedVigenciaMap = { ...vigenciaMap }
-
-        updatedVigenciaMap[editingMonto.id] = {
-          tipo: vigenciaTipo,
-          valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
-        }
-        setVigenciaMap(updatedVigenciaMap)
-
-        setAlert({
-          message: 'Se ha actualizado el monto correctamente',
-          severity: 'success'
-        })
+      if (isEditMode && editingMonto) {
+        await updateMontoHelper()
       } else {
-        // Modo creación: crear nuevo monto
-        const request = {
-          Id: 0,
-          empresaId: userInfo.empresaId,
-          monto: monto,
-          usuarioId: userInfo.usuarioid,
-          createdBy: userInfo.empresaName,
-          diasValidz: diasValidez.toString(),
-          estado: estado ? '1' : '0',
-          fechaVencimientoFija: vigencia ? vigencia.toISOString().split('T')[0] : ''
-        }
-
-        await CreateMonto(request)
-
-        // Guardar la vigencia temporal para asociarla al nuevo monto
-        setTempVigencia({
-          tipo: vigenciaTipo,
-          valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
-        })
-
-        // Guardar la vigencia temporal para asociarla al nuevo monto
-        setTempVigencia({
-          tipo: vigenciaTipo,
-          valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
-        })
-
-        setAlert({
-          message: 'Se ha agregado un nuevo monto correctamente',
-          severity: 'success'
-        })
+        await createMontoHelper()
       }
     } catch (error) {
       setAlert({
@@ -350,7 +361,7 @@ function Configuracion() {
             <Grid item xs={6} display='flex' alignItems='center'>
               <FormControlLabel
                 value="fecha"
-                control={<Radio checked={vigenciaTipo === 'fecha'} onChange={() => setVigenciaTipo('fecha')} />}
+                control={<Radio checked={vigenciaTipo === 'fecha'} onChange={() => { setVigenciaTipo('fecha'); if (fechaVencimiento) setVigencia(new Date(fechaVencimiento)); }} />}
                 label="Fecha de vencimiento fija"
                 sx={{ m: 0 }}
               />
@@ -364,6 +375,7 @@ function Configuracion() {
                   const newDate = e.target.value
 
                   setFechaVencimiento(newDate)
+                  setVigencia(new Date(newDate))
 
                   if (newDate) {
                     const today = new Date()
