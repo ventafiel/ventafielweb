@@ -1055,10 +1055,10 @@
     },
     "Configuracion": "Paramètres",
     "ConfiguracionFormulario": {
-      "titulo": "Paramètres de Parrainage",
+      "titulo": "Configuration de référence",
       "porcentajeReferidor": "Pourcentage du Parrain",
       "porcentajeReferido": "Pourcentage du Parrainé",
-      "tipoReferidor": "Type d'Application pour le Parrain",
+      "tipoReferidor": "Quand accorder",
       "tipoReferido": "Type d'Application pour le Parrainé",
       "tipoPlaceholderUno": "Premier Achat",
       "tipoPlaceholderDos": "Tous les Achats",
@@ -1066,7 +1066,10 @@
       "cancelar": "Annuler",
       "mensaje": "Une configuration pour cette entreprise existe déjà",
       "Referidor": "Référent",
-      "Referido": "Référé"
+      "Referido": "Référé",
+      "ReferidorMonto": "Montant du Parrain",
+      "ReferidoSeguridad": "Sécurité et lutte contre la fraude",
+      "ReferidorLimite": "Limite des avantages par utilisateur"
     }
   },
   "Reseervaciones": {

@@ -1060,7 +1060,7 @@
       "titulo": "Referral Settings",
       "porcentajeReferidor": "Referrer Percentage",
       "porcentajeReferido": "Referred Percentage",
-      "tipoReferidor": "Application Type for Referrer",
+      "tipoReferidor": "When to grant",
       "tipoReferido": "Application Type for Referred",
       "tipoPlaceholderUno": "First Purchase",
       "tipoPlaceholderDos": "All Purchases",
@@ -1068,7 +1068,10 @@
       "cancelar": "Cancel",
       "mensaje": "A configuration for this company already exists",
       "Referidor": "Referrer",
-      "Referido": "Referee"
+      "Referido": "Referee",
+      "ReferidorMonto": "Referrer Amount",
+      "ReferidoSeguridad": "Security and Anti-fraud",
+      "ReferidorLimite": "Limit of benefits per user"
     }
   },
   "Reseervaciones": {

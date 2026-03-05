@@ -1058,10 +1058,10 @@
     },
     "Configuracion": "Configuracion",
     "ConfiguracionFormulario": {
-      "titulo": "Configuracion Referimientos",
+      "titulo": "Configuración Referimientos",
       "porcentajeReferidor": "Porcentaje para Referidor",
       "porcentajeReferido": "Porcentaje para Referido",
-      "tipoReferidor": "Tipo de Aplicacion para Referidor",
+      "tipoReferidor": "Cuando otorgar",
       "tipoReferido": "Tipo de Aplicacion para Referido",
       "tipoPlaceholderUno": "Primera compra",
       "tipoPlaceholderDos": "Todas las compras",
@@ -1069,7 +1069,10 @@
       "cancelar": "Cancelar",
       "mensaje": "Ya existe una configuracion para esta empresa",
       "Referidor": "Referidor",
-      "Referido": "Referido"
+      "Referido": "Referido",
+      "ReferidorMonto": "Monto de Recompensa (RD$)",
+      "ReferidoSeguridad": "Seguridad y Anti-fraude",
+      "ReferidorLimite": "Limite de beneficios por usuario"
     }
   },
   "Reseervaciones": {
