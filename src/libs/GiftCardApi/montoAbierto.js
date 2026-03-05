@@ -33,12 +33,7 @@ export const CreateMonto = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        empresaId: params.empresaId,
-        monto: params.monto,
-        usuarioId: params.usuarioId,
-        createdBy: params.createdBy
-      })
+      body: JSON.stringify(params)
     })
 
     return response.json()

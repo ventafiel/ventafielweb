@@ -56,7 +56,8 @@ function Configuracion() {
   const [monto, setMonto] = useState<number>(0)
   const [montoGiftcard, setMontoGiftcard] = useState<MontoGiftCard[]>([])
   const [montoAbierto, setMontoAbierto] = useState(false)
-  const [vigencia, setVigencia] = useState<string>('dias')
+  const [vigencia, setVigencia] = useState<Date>(new Date())
+  const [vigenciaTipo, setVigenciaTipo] = useState<string>('dias')
   const [estado, setEstado] = useState<boolean>(false)
   const [diasValidez, setDiasValidez] = useState<number>(180)
   const [fechaVencimiento, setFechaVencimiento] = useState<string>('')
@@ -127,13 +128,13 @@ function Configuracion() {
     }
 
     try {
-      if (isEditMode && editingMonto) {
+        if (isEditMode && editingMonto) {
         // Modo edición: actualizar monto existente
         const updatedVigenciaMap = { ...vigenciaMap }
 
         updatedVigenciaMap[editingMonto.id] = {
-          tipo: vigencia,
-          valor: vigencia === 'dias' ? diasValidez : fechaVencimiento
+          tipo: vigenciaTipo,
+          valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
         }
         setVigenciaMap(updatedVigenciaMap)
 
@@ -144,24 +145,28 @@ function Configuracion() {
       } else {
         // Modo creación: crear nuevo monto
         const request = {
+          Id: 0,
           empresaId: userInfo.empresaId,
           monto: monto,
           usuarioId: userInfo.usuarioid,
-          createdBy: userInfo.empresaName
+          createdBy: userInfo.empresaName,
+          diasValidz: diasValidez.toString(),
+          estado: estado ? '1' : '0',
+          fechaVencimientoFija: vigencia ? vigencia.toISOString().split('T')[0] : ''
         }
 
         await CreateMonto(request)
 
         // Guardar la vigencia temporal para asociarla al nuevo monto
         setTempVigencia({
-          tipo: vigencia,
-          valor: vigencia === 'dias' ? diasValidez : fechaVencimiento
+          tipo: vigenciaTipo,
+          valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
         })
 
         // Guardar la vigencia temporal para asociarla al nuevo monto
         setTempVigencia({
-          tipo: vigencia,
-          valor: vigencia === 'dias' ? diasValidez : fechaVencimiento
+          tipo: vigenciaTipo,
+          valor: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento
         })
 
         setAlert({
@@ -189,7 +194,8 @@ function Configuracion() {
     setDiasValidez(180)
     setFechaVencimiento('')
     setEstado(false)
-    setVigencia('dias')
+    setVigenciaTipo('dias')
+    setVigencia(new Date())
     setOpenModal(true)
   }
 
@@ -201,19 +207,21 @@ function Configuracion() {
     const vigenciaData = vigenciaMap[montoGiftcard.id]
     
     if (vigenciaData) {
-      setVigencia(vigenciaData.tipo)
-      
+      setVigenciaTipo(vigenciaData.tipo)
+
       if (vigenciaData.tipo === 'dias') {
         setDiasValidez(Number(vigenciaData.valor) || 180)
         setFechaVencimiento('')
-
+        setVigencia(new Date())
       } else {
         setFechaVencimiento(String(vigenciaData.valor) || '')
         setDiasValidez(180)
+        setVigencia(new Date(String(vigenciaData.valor)))
       }
       
     } else {
-      setVigencia('dias')
+      setVigenciaTipo('dias')
+      setVigencia(new Date())
       setDiasValidez(180)
       setFechaVencimiento('')
     }
@@ -322,7 +330,7 @@ function Configuracion() {
             <Grid item xs={6} display='flex' alignItems='center'>
               <FormControlLabel
                 value="dias"
-                control={<Radio checked={vigencia === 'dias'} onChange={() => setVigencia('dias')} />}
+                control={<Radio checked={vigenciaTipo === 'dias'} onChange={() => setVigenciaTipo('dias')} />}
                 label="Días de validez"
                 sx={{ m: 0 }}
               />
@@ -334,7 +342,7 @@ function Configuracion() {
                 onChange={(e) => setDiasValidez(Number(e.target.value) || 0)}
                 placeholder="180"
                 inputProps={{ inputMode: "numeric" }}
-                disabled={vigencia !== "dias"}
+                disabled={vigenciaTipo !== "dias"}
                 sx={{ width: 180 }}
               />
             </Grid>
@@ -342,7 +350,7 @@ function Configuracion() {
             <Grid item xs={6} display='flex' alignItems='center'>
               <FormControlLabel
                 value="fecha"
-                control={<Radio checked={vigencia === 'fecha'} onChange={() => setVigencia('fecha')} />}
+                control={<Radio checked={vigenciaTipo === 'fecha'} onChange={() => setVigenciaTipo('fecha')} />}
                 label="Fecha de vencimiento fija"
                 sx={{ m: 0 }}
               />
@@ -366,7 +374,7 @@ function Configuracion() {
                     setDiasValidez(Math.max(diffDays, 0))
                   }
                 }}
-                disabled={vigencia !== 'fecha'}
+                disabled={vigenciaTipo !== 'fecha'}
                 InputLabelProps={{ shrink: true }}
                 sx={{ width: 180 }}
               />
