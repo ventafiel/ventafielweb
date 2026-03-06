@@ -3,15 +3,16 @@ import { EmpresaApI,CrmApi } from '../ApiConfi'
 
 export const PostReferidosInvitado = async (payload) => {
   try {
+
     // Obtener el token del localStorage (solo en el cliente)
-    let token = null;
+    // let token = null;
 
     if (typeof window !== 'undefined') {
       const tokenData = localStorage.getItem('Token');
 
       if (tokenData) {
         try {
-          token = JSON.parse(tokenData).token;
+          // token = JSON.parse(tokenData).token;
         } catch (e) {
           
           throw new Error('Error al parsear el token', e)
