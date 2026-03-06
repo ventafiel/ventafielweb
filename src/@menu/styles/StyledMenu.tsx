@@ -1,4 +1,4 @@
-import * as React from "react";
+import {  useState } from 'react'
 import { styled, alpha } from "@mui/material/styles";
 import Button from "@mui/material/Button";
 import type { MenuProps } from "@mui/material/Menu";
@@ -49,8 +49,8 @@ interface DropdownMenuProps {
 }
 
 const DropdownMenu: React.FC<DropdownMenuProps> = ({ label, options, onSelect, isContained = true }) => {
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [selectedOption, setSelectedOption] = React.useState(label);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [selectedOption, setSelectedOption] = useState(label);
 
     const open = Boolean(anchorEl);
 

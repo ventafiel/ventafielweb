@@ -149,9 +149,9 @@ function ViewProducts() {
   const [productSizes, setProductSizes] = useState<ProductSizes[]>([])
   const [productColors, setProductColors] = useState<ProductColors[]>([])
 
-  const [size, setsize] = React.useState('')
-  const [color, setcolor] = React.useState('')
-  const [quantity, setquantity] = React.useState('')
+  const [size, setsize] = useState('')
+  const [color, setcolor] = useState('')
+  const [quantity, setquantity] = useState('')
 
   const handleSizeChange = (event: SelectChangeEvent) => {
     console.log('sizeevent: ', event)

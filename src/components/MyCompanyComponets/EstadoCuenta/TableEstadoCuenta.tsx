@@ -326,7 +326,7 @@ const TableEstadoCuenta = ({ param }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen] = useState(false)
 
   const handleClickOpen = () => {
     console.log(useFacturasSelecionadasStore.getState());
