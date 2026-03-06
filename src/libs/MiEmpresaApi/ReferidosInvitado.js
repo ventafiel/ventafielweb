@@ -24,8 +24,9 @@ export const PostReferidosInvitado = async (payload) => {
     const response = await fetch(`${EmpresaApI}/Referidos/InsertLinkReferidos`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
+        'Content-Type': 'application/json'
+
+        // ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
       body: JSON.stringify(payload)
     });
@@ -93,8 +94,9 @@ export const GetEmpresaLinkID = async ({ empresaid }) => {
     const respuesta = await fetch(url, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+        
+        // Authorization: `Bearer ${token}`,
       },
     });
     
