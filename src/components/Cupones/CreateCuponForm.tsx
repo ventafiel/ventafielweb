@@ -26,6 +26,7 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
   const [establecerLimite, setEstablecerLimite] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+
   const [form, setForm] = useState({
     codigoCupon: '',
     titulo: '',
@@ -40,40 +41,50 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
+
     setForm(prev => ({ ...prev, [name]: value }))
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }))
   }
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
+
     if (!form.codigoCupon.trim()) newErrors.codigoCupon = 'El código del cupón es requerido'
     if (!fechaInicio) newErrors.fechaInicio = 'La fecha de inicio es requerida'
     if (!fechaExpiracion) newErrors.fechaExpiracion = 'La fecha de expiración es requerida'
     if (fechaInicio && fechaExpiracion && fechaExpiracion < fechaInicio)
       newErrors.fechaExpiracion = 'La fecha de expiración debe ser mayor o igual a la de inicio'
+
     if (!form.valorDescuento) {
       newErrors.valorDescuento = 'El monto a descontar es requerido'
     } else if (form.tipoDescuento === 'PORCENTAJE') {
       const val = Number(form.valorDescuento)
+
       if (val < 1 || val > 100) newErrors.valorDescuento = 'El porcentaje debe estar entre 1 y 100'
     } else if (Number(form.valorDescuento) <= 0) {
       newErrors.valorDescuento = 'El monto debe ser mayor a 0'
     }
+
     if (establecerLimite && (!form.qtyCupones || Number(form.qtyCupones) <= 0))
       newErrors.qtyCupones = 'El límite global debe ser mayor a 0'
+    
     return newErrors
   }
 
   const handleSubmit = async () => {
     const newErrors = validate()
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
+      
       return
     }
 
     setLoading(true)
+
     try {
       const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+
       await CreateCuponPlantilla({
         empresaId,
         codigoCupon: form.codigoCupon.toUpperCase(),

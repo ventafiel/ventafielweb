@@ -41,7 +41,9 @@ const estadoChip = (estado: string) => {
     Expirado:   { bgcolor: '#f5f5f5', color: '#757575' },
     Programado: { bgcolor: '#e0f7fa', color: '#0097a7' }
   }
+
   const sx = styles[estado] ?? { bgcolor: '#f5f5f5', color: '#757575' }
+
   return <Chip label={estado} size='small' sx={{ ...sx, fontWeight: 500, borderRadius: '6px' }} />
 }
 
@@ -63,8 +65,10 @@ const TableCupones = ({ onCreateNew }: Props) => {
 
   const fetchData = async (searchValue: string) => {
     setLoading(true)
+
     try {
       const result = await GetCuponesPlantilla({ empresaId, estado: statusFilter, search: searchValue, page, pageSize })
+
       setData(result.data ?? [])
       setTotalRecords(result.totalRecords ?? 0)
     } catch {
