@@ -20,7 +20,7 @@ const getModuleData = (params: any): { [key: number]: { icon: string; name: stri
     47: { icon: 'tabler-check', name: TraduccionPages(params)!.navigation.Autorizaciones },
     49: { icon: 'tabler-confetti', name: TraduccionPages(params)!.navigation.Eventos },
     50: { icon: 'tabler-building-store', name: 'Marketplace' },
-    
+   53: { icon: 'tabler-ticket', name: 'Cupones' },
 
     //Clients
     38: { icon: 'tabler-users', name: TraduccionPages(params)!.navigation.Usuario },

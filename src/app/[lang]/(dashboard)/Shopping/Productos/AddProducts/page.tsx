@@ -101,12 +101,12 @@ function AddProductos() {
   const [, setVariantList] = useState<productConfg[]>([])
   const [, setFoodVariantList] = useState<productConfgFood[]>([])
 
-  const [size, setsize] = React.useState('')
-  const [VariantCategory, setVariantCategory] = React.useState(3)
-  const [color, setcolor] = React.useState('')
-  const [quantity, setquantity] = React.useState('')
-  const [ProdOpt, setProdOpt] = React.useState('')
-  const [AddedPrice, setAddedPrice] = React.useState('')
+  const [size, setsize] = useState('')
+  const [VariantCategory, setVariantCategory] = useState(3)
+  const [color, setcolor] = useState('')
+  const [quantity, setquantity] = useState('')
+  const [ProdOpt, setProdOpt] = useState('')
+  const [AddedPrice, setAddedPrice] = useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
   const [/*ProductQuantity*/, setProductQuantity] = useState<Number>(0)

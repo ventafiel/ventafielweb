@@ -167,10 +167,10 @@ function EditProductos() {
   const [productColors, setProductColors] = useState<ProductColors[]>([])
 
   const [size, setsize] = React.useState('')
-  const [color, setcolor] = React.useState('')
-  const [quantity, setquantity] = React.useState('')
-  const [ProdOpt, setProdOpt] = React.useState('')
-  const [AddedPrice, setAddedPrice] = React.useState('')
+  const [color, setcolor] = useState('')
+  const [quantity, setquantity] = useState('')
+  const [ProdOpt, setProdOpt] = useState('')
+  const [AddedPrice, setAddedPrice] = useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
   const [, setVariantList] = useState<productConfg[]>([])
