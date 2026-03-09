@@ -124,3 +124,12 @@ code {
   background-color: rgb(var(--mui-palette-info-mainChannel) / 0.08);
   border: 0;
 }
+
+.top-submenu-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.top-submenu-scroll::-webkit-scrollbar {
+  display: none;
+}
