@@ -16,7 +16,8 @@ type FormType = {
     politicaPrivacidad: string
     descripcionBreve: string
     descripcionCompleta: string
-    linkAppStore: string
+    linkAppStore: string,
+    linkAppleStore: string,
     empresaid: number
   }[]
 }
@@ -50,6 +51,7 @@ function FormApp() {
         descripcionBreve: '',
         descripcionCompleta: '',
         linkAppStore: '',
+        linkAppleStore: '',
         empresaid: valor.empresaId
       }
     ]
@@ -97,6 +99,7 @@ function FormApp() {
         descripcionBreve: '',
         descripcionCompleta: '',
         linkAppStore: '',
+        linkAppleStore: '',
         empresaid: valor.empresaId
       }
 
@@ -281,11 +284,24 @@ function FormApp() {
                 <CustomTextField
                   fullWidth
                   multiline
-                  label='Link de App'
+                  label='Link de App Play Store'
                   name='linkAppStore'
                   variant='outlined'
                   value={getFieldValue('linkAppStore')}
                   onChange={e => handleInputChange('linkAppStore', e.target.value)}
+                />
+                <p>(80 caracteres)</p>
+              </Grid>
+
+              <Grid item xs={12}>
+                <CustomTextField
+                  fullWidth
+                  multiline
+                  label='Link de App Apple Store'
+                  name='linkAppleStore'
+                  variant='outlined'
+                  value={getFieldValue('linkAppleStore')}
+                  onChange={e => handleInputChange('linkAppleStore', e.target.value)}
                 />
                 <p>(80 caracteres)</p>
               </Grid>
