@@ -202,8 +202,6 @@ function Configuracion() {
     setIsEditMode(false)
     setEditingMonto(null)
     setMonto(0)
-
-    // No reiniciar diasValidez si ya tiene valor
     setDiasValidez(prev => prev || 0)
     setFechaVencimiento('')
     setEstado(false)
