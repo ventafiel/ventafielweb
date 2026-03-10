@@ -14,7 +14,7 @@ export const GetComplaints = async params => {
     url += params.month ? `&month=${params.month}` : ''
     url += params.motive ? `&motive=${params.motive}` : ''
     url += params.status ? `&status=${params.status}` : ''
-    
+
     // if (params.status !== undefined && params.status !== null){
     //   url += `?empresaid=${params.empresaId}&status=${params.status}`
     // }
@@ -176,6 +176,41 @@ export async function ChangeReasonsForComplaintsStatus(params) {
   } catch (error) {
     console.error("Error:", error);
     throw new Error(error)
+  }
+}
+
+// changes the status of a complaint
+export async function ChangeComplaintStatus(params) {
+  try {
+    const token = localStorage.getItem('Token');
+    let body = {
+      Id: params.complaintId,
+      EmpresaId: params.empresaId,
+      StatusId: params.statusId
+    }
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/ChangeComplaintStatus`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      console.error("Error:", response);
+      throw new Error(`HTTP error! ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    console.log(result);
+
+    return result;
+  } catch (error) {
+    console.error("Error:", error);
+    throw new Error(error);
   }
 }
 

@@ -13,13 +13,13 @@ import { useParams } from 'next/navigation'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent'
+import { Menu, MenuItem } from '@mui/material'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
 // import Checkbox from '@mui/material/Checkbox'
 // import IconButton from '@mui/material/IconButton'
-import MenuItem from '@mui/material/MenuItem'
 
 // import Tooltip from '@mui/material/Tooltip'
 import TablePagination from '@mui/material/TablePagination'
@@ -79,7 +79,8 @@ import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelec
 // import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
 import ComplainsStatusSelector from './Filters/ComplainsStatusSelector'
 import DetailsDialog from './Details/DetailsDialog'
-import { GetComplaints, GetReasonsComplaints } from '@/libs/Ecommerce/ComplaintsRequests'
+import StatusDialog from './StatusDialog'
+import { GetComplaints, GetReasonsComplaints, /* new */ ChangeComplaintStatus } from '@/libs/Ecommerce/ComplaintsRequests'
 import type { Complaint } from './ComplaintsTypes'
 import type { ReasonForComplaint } from '../ComplaintsSettings/SettingsType'
 
@@ -166,10 +167,23 @@ const Complaints = () => {
   const [reasondata, setReasonData] = useState<ReasonForComplaint[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [open, setOpen] = useState(false);
+  const [openStatusDialog, setOpenStatusDialog] = useState(false);
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint>({} as Complaint)
   const [ThisYear, setThisYear] = useState<number>(new Date().getFullYear())
   const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth() + 1)
+  const [statusAnchorEl, setStatusAnchorEl] = useState<null | HTMLElement>(null)
+
+  const openStatusMenu = Boolean(statusAnchorEl)
+
+  const handleOpenStatusMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setStatusAnchorEl(event.currentTarget)
+  }
+
+  const handleCloseStatusMenu = () => {
+    setStatusAnchorEl(null)
+  }
+
 
   // Hooks
   const { lang: locale } = useParams()
@@ -225,6 +239,33 @@ const Complaints = () => {
 
   const CloseDetailsDialog = () => {
     setOpen(false);
+  }
+
+  // const OpenStatusDialog = (row: Complaint) => {
+  //   setSelectedComplaint(row)
+  //   setOpenStatusDialog(true)
+  // }
+
+  const CloseStatusDialog = () => {
+    setOpenStatusDialog(false)
+  };
+
+  const HandleStatusSave = async (newStatusId: number) => {
+    try {
+      const params = {
+        complaintId: selectedComplaint.id,
+        empresaId: valor.empresaId,
+        statusId: newStatusId
+      }
+
+      await ChangeComplaintStatus(params).then(() => {
+        
+        GetComplaintsData()
+      })
+      CloseStatusDialog()
+    } catch (error) {
+      console.error('Failed to change status', error)
+    }
   }
 
   const columns = useMemo<ColumnDef<ComplaintTypeWithAction, any>[]>(
@@ -284,16 +325,20 @@ const Complaints = () => {
                 {
                   text: 'Cambiar estado',
                   icon: 'tabler-edit',
-                  href: getLocalizedUrl(`apps/invoice/edit/${row.original.id}`, locale as Locale),
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: (e: any) => {
+                      setSelectedComplaint(row.original)
+                      handleOpenStatusMenu(e)
+                    }
                   }
                 },
-                {
-                  text: 'Eliminar',
-                  icon: 'tabler-trash',
-                  menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
-                }
+
+                // {
+                //   text: 'Eliminar',
+                //   icon: 'tabler-trash',
+                //   menuItemProps: { className: 'flex items-center gap-2 text-textSecondary' }
+                // }
               ]}
             />
           </div>
@@ -371,7 +416,7 @@ const Complaints = () => {
             color={row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].color : 'default'}
             size='small'
             variant='tonal'
-            
+
           // icon={<i className={classnames('bs-4 is-4',row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].icon : '')} />}
           >
 
@@ -455,6 +500,13 @@ const Complaints = () => {
     await setStatus(Number(value))
 
     // await   GetComplaintsData();
+  }
+
+  const changeStatus = async (id: number, status: string) => {
+    console.log(id, status)
+    await HandleStatusSave(id);
+
+    // aquí puedes llamar tu API
   }
 
   return (
@@ -616,6 +668,54 @@ const Complaints = () => {
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
       <DetailsDialog openDialog={open} SetDialogClose={CloseDetailsDialog} DataToview={selectedComplaint} />
+      <StatusDialog
+        open={openStatusDialog}
+        currentStatus={selectedComplaint.statusId}
+        onClose={CloseStatusDialog}
+        onSave={HandleStatusSave}
+      />
+      <Menu
+        anchorEl={statusAnchorEl}
+        open={openStatusMenu}
+        onClose={handleCloseStatusMenu}
+        anchorOrigin={{
+          vertical: 'top',
+          horizontal: 'right'
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'left'
+        }}
+      >
+        <MenuItem
+          onClick={() => {
+            changeStatus(1, 'Nuevo')
+            handleCloseStatusMenu()
+          }}
+        >
+           <Chip label="Nuevo" color="info" size="small" />
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            changeStatus(2, 'En Proceso')
+            handleCloseStatusMenu()
+          }}
+        >
+           <Chip label="En Proceso" color="warning" size="small" />
+          
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            changeStatus(3, 'Resuelto')
+            handleCloseStatusMenu()
+          }}
+        >
+           <Chip label="Resuelto" color="success" size="small" />
+          
+        </MenuItem>
+      </Menu>
     </Card>
   )
 }
