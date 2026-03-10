@@ -202,7 +202,9 @@ function Configuracion() {
     setIsEditMode(false)
     setEditingMonto(null)
     setMonto(0)
-    setDiasValidez(180)
+
+    // No reiniciar diasValidez si ya tiene valor
+    setDiasValidez(prev => prev || 0)
     setFechaVencimiento('')
     setEstado(false)
     setVigenciaTipo('dias')
@@ -244,7 +246,7 @@ function Configuracion() {
   const getVigenciaDisplay = (montoId: number) => {
     const vigenciaData = vigenciaMap[montoId]
 
-    if (!vigenciaData) return 'Vence en 180 días'
+    if (!vigenciaData) return 'Vence en  días'
 
     if (vigenciaData.tipo === 'dias') {
       return `Vence en ${vigenciaData.valor} días`
@@ -331,7 +333,6 @@ function Configuracion() {
                 label="Estado"
               />
             </Grid>
-
             <Grid item xs={12}>
               <Typography sx={{ fontSize: '14px', fontWeight: 500, mt: 2 }}>
                 Configuraciones de Vigencia
@@ -351,7 +352,7 @@ function Configuracion() {
               <CustomTextField
                 value={diasValidez}
                 onChange={(e) => setDiasValidez(Number(e.target.value) || 0)}
-                placeholder="180"
+                placeholder=""
                 inputProps={{ inputMode: "numeric" }}
                 disabled={vigenciaTipo !== "dias"}
                 sx={{ width: 180 }}
