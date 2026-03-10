@@ -36,6 +36,8 @@ import TablePaginationComponent from '@/components/TablePaginationComponent'
 import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import EditBannerDialog from './EditBannerDialog'
+import { GetBanners, DeleteBanner } from '@/libs/ShoppingApi/BannersRequest'
+import type { BannerApi, BannerRow, BannerStatus } from '@/types/apps/Shopping/BannerTypes'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -46,16 +48,46 @@ declare module '@tanstack/table-core' {
   }
 }
 
-type BannerStatus = 'Activo' | 'Programado' | 'Inactivo'
+function formatDateOnly(iso: string): string {
+  try {
+    const d = new Date(iso)
 
-type BannerRow = {
-  id: number
-  titulo: string
-  descripcion: string
-  imageUrl: string
-  estado: BannerStatus
-  programacion: string
-  vigencia: string
+    return d.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  } catch {
+    return iso
+  }
+}
+
+const ESTADOS_VALIDOS: BannerStatus[] = ['Activo', 'Inactivo', 'Programado']
+
+function mapBannerApiToRow(b: BannerApi): BannerRow {
+  const estadoApi = b.estado?.trim()
+  let estado: BannerStatus =
+    ESTADOS_VALIDOS.includes(estadoApi as BannerStatus) ? (estadoApi as BannerStatus) : b.activo ? 'Activo' : 'Inactivo'
+
+  if (!b.estado && b.activo) {
+    const ahora = new Date()
+    const desde = new Date(b.fechaDesde)
+
+    if (desde > ahora) estado = 'Programado'
+  }
+
+  const programacion = `${b.horaInicio || '00:00'} - ${b.horaFin || '23:59'}`
+  const vigencia = `${formatDateOnly(b.fechaDesde)} - ${formatDateOnly(b.fechaHasta)}`
+
+  const titulo =
+    b.titulo ?? (b.descripcion?.slice(0, 50) || `Banner ${b.id}`) + (b.descripcion && b.descripcion.length > 50 ? '...' : '')
+
+  return {
+    id: b.id,
+    titulo,
+    descripcion: b.descripcion || '',
+    imageUrl: b.imagenUrl || '',
+    estado,
+    programacion,
+    vigencia,
+    raw: b
+  }
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -93,41 +125,13 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-const bannerMockData: BannerRow[] = [
-  {
-    id: 1,
-    titulo: 'Comelonch',
-    descripcion: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    imageUrl: '/images/cards/1.png',
-    estado: 'Activo',
-    programacion: 'Lun, Vie | 09:00 - 18:00',
-    vigencia: '8/08/2024 - 8/08/2024'
-  },
-  {
-    id: 2,
-    titulo: 'Martes y Jueves de 2x',
-    descripcion: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    imageUrl: '/images/cards/2.png',
-    estado: 'Programado',
-    programacion: 'Mar, Jue | 00:00 - 23:59',
-    vigencia: '8/08/2024 - 8/08/2024'
-  },
-  {
-    id: 3,
-    titulo: 'Preparar arroz con huevo',
-    descripcion: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
-    imageUrl: '/images/cards/3.png',
-    estado: 'Inactivo',
-    programacion: 'Todos los días | 00:00 - 23:59',
-    vigencia: '8/08/2024 - 8/08/2024'
-  }
-]
-
 const columnHelper = createColumnHelper<BannerRow>()
 
 const BannerTable = () => {
   const params = useParams()
   const lang = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
+  const valor = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('Values') || '{}') : {}
+  const empresaId = valor?.empresaId ?? 0
 
   const uiText =
     lang === 'es'
@@ -153,16 +157,38 @@ const BannerTable = () => {
         }
 
   const [rowSelection, setRowSelection] = useState({})
-  const [data] = useState<BannerRow[]>(bannerMockData)
+  const [data, setData] = useState<BannerRow[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [selectedBanner, setSelectedBanner] = useState<BannerRow | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const loadBanners = useCallback(async () => {
+    if (!empresaId) return
+    setLoading(true)
+
+    try {
+      const list = await GetBanners({ empresaid: empresaId })
+      const rows = Array.isArray(list) ? list.map((b: BannerApi) => mapBannerApiToRow(b)) : []
+
+      setData(rows)
+    } catch (e) {
+      console.error(e)
+      setData([])
+    } finally {
+      setLoading(false)
+    }
+  }, [empresaId])
+
+  useEffect(() => {
+    loadBanners()
+  }, [loadBanners])
 
   const handleGlobalFilterChange = useCallback((value: string | number) => {
     setGlobalFilter(String(value))
   }, [])
 
-  const handleOpenEditDialog = useCallback((banner: BannerRow) => {
+  const handleOpenEditDialog = useCallback((banner: BannerRow | null) => {
     setSelectedBanner(banner)
     setIsEditDialogOpen(true)
   }, [])
@@ -172,13 +198,29 @@ const BannerTable = () => {
     setSelectedBanner(null)
   }, [])
 
+  const handleDeleteBanner = useCallback(
+    async (row: BannerRow) => {
+      try {
+        await DeleteBanner({ empresaId, id: row.id })
+        setData(prev => prev.filter(b => b.id !== row.id))
+      } catch (e) {
+        console.error(e)
+      }
+    },
+    [empresaId]
+  )
+
   const columns = useMemo<ColumnDef<BannerRow, any>[]>(
     () => [
       {
         id: 'acciones',
-        header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones,
+        header: () => (
+          <div className='w-full flex justify-center uppercase font-semibold text-textSecondary text-[13px] border-r border-[#EAEAEA]'>
+            {TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Acciones}
+          </div>
+        ),
         cell: ({ row }) => (
-          <div className='flex items-center'>
+          <div className='flex items-center justify-center'>
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
               options={[
@@ -195,7 +237,7 @@ const BannerTable = () => {
                   icon: 'tabler-trash text-[22px]',
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => console.log('Eliminar banner', row.original.id)
+                    onClick: () => handleDeleteBanner(row.original)
                   }
                 }
               ]}
@@ -204,16 +246,30 @@ const BannerTable = () => {
         )
       },
 
-      columnHelper.accessor('titulo', {
-        header: 'CONTENIDO',
+      columnHelper.accessor('descripcion', {
+        header: () => (
+          <div className='w-full text-left uppercase font-semibold text-textSecondary text-[13px] border-r border-[#EAEAEA] pl-3'>
+            CONTENIDO
+          </div>
+        ),
         cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <img src={row.original.imageUrl} alt={row.original.titulo} className='w-28 h-14 rounded object-cover' />
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
+          <div className='flex items-center gap-4 py-1.5'>
+            {row.original.imageUrl ? (
+              <img
+                src={row.original.imageUrl}
+                alt={row.original.titulo}
+                className='w-[140px] h-[75px] rounded-md object-cover'
+              />
+            ) : (
+              <div className='w-[140px] h-[75px] rounded-md bg-actionSelected flex items-center justify-center'>
+                <i className='tabler-photo text-2xl text-textSecondary' />
+              </div>
+            )}
+            <div className='flex flex-col items-start'>
+              <Typography variant='subtitle2' className='font-semibold text-textPrimary leading-tight mb-0.5' sx={{ fontSize: '16px' }}>
                 {row.original.titulo}
               </Typography>
-              <Typography variant='body2' color='text.secondary'>
+              <Typography variant='body2' color='text.secondary' className='leading-tight' sx={{ fontSize: '14px' }}>
                 {row.original.descripcion}
               </Typography>
             </div>
@@ -222,44 +278,64 @@ const BannerTable = () => {
       }),
 
       columnHelper.accessor('estado', {
-        header: 'ESTADO',
+        header: () => (
+          <div className='w-full flex justify-center uppercase font-semibold text-textSecondary text-[13px] border-r border-[#EAEAEA]'>
+            ESTADO
+          </div>
+        ),
         cell: ({ row }) => (
-          <Chip
-            label={
-              row.original.estado === 'Activo'
-                ? uiText.statusActive
-                : row.original.estado === 'Programado'
-                  ? uiText.statusScheduled
-                  : uiText.statusInactive
-            }
-            color={
-              row.original.estado === 'Activo'
-                ? 'success'
-                : row.original.estado === 'Programado'
-                  ? 'info'
-                  : 'default'
-            }
-            size='small'
-            variant='tonal'
-          />
+          <div className='flex justify-center w-full'>
+            <Chip
+              label={
+                row.original.estado === 'Activo'
+                  ? uiText.statusActive
+                  : row.original.estado === 'Programado'
+                    ? uiText.statusScheduled
+                    : uiText.statusInactive
+              }
+              color={
+                row.original.estado === 'Activo'
+                  ? 'success'
+                  : row.original.estado === 'Programado'
+                    ? 'info'
+                    : 'default'
+              }
+              size='small'
+              variant='tonal'
+              className='rounded-md font-medium px-2'
+              sx={{ '& .MuiChip-label': { fontSize: '14px', py: 0.5 } }}
+            />
+          </div>
         )
       }),
 
       columnHelper.accessor('programacion', {
-        header: 'PROGRAMACIÓN',
+        header: () => (
+          <div className='w-full flex justify-center uppercase font-semibold text-textSecondary text-[13px] border-r border-[#EAEAEA]'>
+            PROGRAMACIÓN
+          </div>
+        ),
         cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.programacion}
-          </Typography>
+          <div className='flex justify-center w-full'>
+            <Typography variant='body2' color='text.secondary' sx={{ fontSize: '15px' }}>
+              {row.original.programacion}
+            </Typography>
+          </div>
         )
       }),
 
       columnHelper.accessor('vigencia', {
-        header: 'VIGENCIA',
+        header: () => (
+          <div className='w-full flex justify-center uppercase font-semibold text-textSecondary text-[13px]'>
+            VIGENCIA
+          </div>
+        ),
         cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            {row.original.vigencia}
-          </Typography>
+          <div className='flex justify-center w-full'>
+            <Typography variant='body2' color='text.secondary' sx={{ fontSize: '15px' }}>
+              {row.original.vigencia}
+            </Typography>
+          </div>
         )
       })
     ],
@@ -325,7 +401,7 @@ const BannerTable = () => {
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
 
-          <Button variant='contained' startIcon={<i className='tabler-plus' />}>
+          <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => handleOpenEditDialog(null)}>
             {uiText.createBanner}
           </Button>
         </div>
@@ -361,11 +437,19 @@ const BannerTable = () => {
             ))}
           </thead>
 
-          {table.getFilteredRowModel().rows.length === 0 ? (
+          {loading ? (
+            <tbody>
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-8'>
+                  Cargando...
+                </td>
+              </tr>
+            </tbody>
+          ) : table.getFilteredRowModel().rows.length === 0 ? (
             <tbody>
               <tr>
                 <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
+                  No hay banners
                 </td>
               </tr>
             </tbody>
@@ -396,7 +480,15 @@ const BannerTable = () => {
         }}
       />
 
-      <EditBannerDialog open={isEditDialogOpen} onClose={handleCloseEditDialog} banner={selectedBanner} />
+      <EditBannerDialog
+        open={isEditDialogOpen}
+        onClose={handleCloseEditDialog}
+        banner={selectedBanner}
+        empresaId={empresaId}
+        rnc={valor?.rnc}
+        empresaName={valor?.empresaName}
+        onSave={loadBanners}
+      />
     </Card>
   )
 }
