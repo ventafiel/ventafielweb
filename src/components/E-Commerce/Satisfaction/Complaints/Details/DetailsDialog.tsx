@@ -178,7 +178,7 @@ const DetailsDialog = ({ openDialog, SetDialogClose, DataToview }: Props) => {
                     </Typography>
                   </Grid>
                   <Grid item xs={6} className='text-right'>
-                    <Typography variant='body2' className="text-sm leading-snug">{detailData.fecha.toString()}</Typography>
+                    <Typography variant='body2' className="text-sm leading-snug">{detailData?.fecha?.toString()}</Typography>
                   </Grid>
                 </Grid>
                 <Divider />
