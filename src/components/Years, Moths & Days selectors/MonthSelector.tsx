@@ -5,9 +5,9 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { MenuItem, TextField } from '@mui/material';
 
 type props = {
-    label: string
+    label?: string
     setMonth: (month: number) => void,
-    month: string[]
+    month?: string[]
     selectAll?: boolean
 }
 

@@ -47,6 +47,7 @@ import getAutorizaciones from '@/app/AppSubMenus/Autorizaciones'
 import Eventos from '@/app/AppSubMenus/eventos'
 import Marketplace from '@/app/AppSubMenus/Marketplace'
 import { TarjetaHabiente } from '@/app/AppSubMenus/TarjetaHabiente'
+import { Cupones } from '@/app/AppSubMenus/Cupones'
 
 
 // Importaciones de utilidades
@@ -174,6 +175,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/Marketplace'):
           data = await Marketplace(locale)
+          break
+        case pathname.includes('/Cupones'):
+          data = await Cupones(locale)
           break
         default:
           data = await getHome(locale)
@@ -316,33 +320,35 @@ const NavbarContent: React.FC = () => {
   return (
     <>
       <div className={classnames('flex items-center justify-between w-full')}>
-        <MenuList
-          className={`${'flex flex-row gap-4'} ${productName == 'home'
-            ? 'step-7'
-            : productName == 'Offers'
-              ? 'step-11'
-              : productName == 'Giftcard'
-                ? 'step-7'
-                : productName == 'Shopping'
+        <div className='top-submenu-scroll flex-1 min-w-0 overflow-x-auto overflow-y-hidden'>
+          <MenuList
+            className={`${'flex flex-row gap-4 whitespace-nowrap w-max'} ${productName == 'home'
+              ? 'step-7'
+              : productName == 'Offers'
+                ? 'step-11'
+                : productName == 'Giftcard'
                   ? 'step-7'
-                  : productName == 'Sorteo'
-                    ? 'step-3'
-                    : productName == 'Vouchers'
-                      ? 'step-8'
-                      : productName == 'Tickets'
-                        ? 'step-4'
-                        : productName == 'MyCompany'
-                          ? 'step-11'
-                          : ''
-            }`}
-        >
-          {' '}
-          {/* Adjusted for horizontal layout */}
-          {links}
-          {/* <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem> */}
-        </MenuList>
+                  : productName == 'Shopping'
+                    ? 'step-7'
+                    : productName == 'Sorteo'
+                      ? 'step-3'
+                      : productName == 'Vouchers'
+                        ? 'step-8'
+                        : productName == 'Tickets'
+                          ? 'step-4'
+                          : productName == 'MyCompany'
+                            ? 'step-11'
+                            : ''
+              }`}
+          >
+            {' '}
+            {/* Adjusted for horizontal layout */}
+            {links}
+            {/* <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem> */}
+          </MenuList>
+        </div>
 
-        <div className='flex items-center gap-2'>
+        <div className='flex items-center gap-2 pl-2'>
           <LanguageDropdown />
           <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
             <div style={{ backgroundColor: '#FFD43B', padding: '5px', borderRadius: '8px' }}>
