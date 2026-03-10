@@ -15,7 +15,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 // API utils
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import CrearEventoCalendarioDialog from './AgendarCitaCalendar'
-import { GetEmployeeBySellerId, GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetEmployeeBySellerId, GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests';
 
 type AgendarCitaProps = {
     open: boolean

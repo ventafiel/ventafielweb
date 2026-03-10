@@ -23,7 +23,7 @@ const YearSelector = ({ label, setYear }: props) => {
         const date = new Date()
         const years: number[] = []
 
-        for (let i = -5; i <= 5; i++) {
+        for (let i = -10; i <= 10; i++) {
             years.push(date.getFullYear() + i)
         }
 
@@ -57,6 +57,7 @@ const YearSelector = ({ label, setYear }: props) => {
                     onMouseDown={e => e.stopPropagation()} // También evita el cierre
                 />
             </MenuItem>
+            <MenuItem key={-1} value={-1}>Todos los Años</MenuItem>
             {filteredYears.map((year, i) => {
                 return <MenuItem key={i} value={year}>{year}</MenuItem>
             })}
