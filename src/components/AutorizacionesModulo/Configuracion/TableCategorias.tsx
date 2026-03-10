@@ -228,7 +228,7 @@ const TableCategorias = () => {
   useEffect(() => {
     setTotal(data.length)
   }, [data])
-
+ 
   return (
     <div>
       <Card className='mt-5'>
