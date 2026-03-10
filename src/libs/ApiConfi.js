@@ -6,7 +6,7 @@
 
 //export const AuthApI = 'https://localhost:7018/api'
 
-//export const GiftCardApi = 'http://localhost:5241/api'
+// export const GiftCardApi = 'http://localhost:5241/api'
 
 //xport const ComprobantesApI = 'https://localhost:7143/api'
 

@@ -4,13 +4,14 @@ import { Ecommerce } from '../ApiConfi'
 
 export const GetClientes = async params => {
   try {
-    const token = sessionStorage.getItem('token')
+    // const token = sessionStorage.getItem('token')
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/GetClientes?empresaid=${params.empresaid}`, {
       method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+      
+      // headers: {
+      //   Authorization: `Bearer ${token.slice(1, -1)}`
+      // }
     })
 
     return response.json()

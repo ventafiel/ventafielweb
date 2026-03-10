@@ -150,7 +150,8 @@ export const InsertConfiguracion = async params => {
     porcentaje_referidor: params.porcentaje_referidor,
     porcentaje_referido: params.porcentaje_referido,
     aplicacion_para_referidor: params.aplicacion_para_referidor,
-    aplicacion_para_referido: params.aplicacion_para_referido
+    aplicacion_para_referido: params.aplicacion_para_referido,
+    limit: params.limit
   }
 
   try {
@@ -165,10 +166,10 @@ export const InsertConfiguracion = async params => {
       body: JSON.stringify(data)
     })
 
-    const text = await response.text()
+    // const text = await response.text()
 
     try {
-      return JSON.parse(text)
+      return response.status
     } catch {
       return
     }
