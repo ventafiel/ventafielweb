@@ -51,7 +51,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import ApexLineChart from '../../components/ApexLineChart'
-import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests';
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type SupervisionDetailByMonthProps = {

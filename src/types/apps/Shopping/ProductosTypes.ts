@@ -21,6 +21,8 @@ export type ProductosTypes2 = {
   isEnable: boolean
   puntos: number
   puntosTotal: number
+  isSugerido?: boolean | number
+  montoRegalo?: number | null
 
   itbis: number
   nombreCategoria: string
