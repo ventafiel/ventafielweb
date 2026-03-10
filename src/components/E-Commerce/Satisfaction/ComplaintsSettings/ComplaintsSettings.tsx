@@ -354,7 +354,6 @@ const [reasonStatus, setReasonStatus] = useState<number>()
               color={ReasonStatusObj[row.original.isActive === true? 1 : 0].color }
               size='small'
               variant='tonal'
-              Skin='light'
               icon={<i className={classnames('bs-4 is-4', ReasonStatusObj[row.original.isActive === true? 1 : 0].icon)} />}
             >
 

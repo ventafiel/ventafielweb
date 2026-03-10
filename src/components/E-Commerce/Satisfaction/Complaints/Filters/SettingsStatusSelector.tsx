@@ -4,10 +4,10 @@
 import CustomTextField from '@/@core/components/mui/TextField'
 import type { ThemeColor } from '@/@core/types'
 import { Chip, MenuItem } from '@mui/material'
-import React, {type Key, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 type InvoiceStatusObj = {
-  key: Key
+  key: number
   label: String,
   icon: string
   color: ThemeColor
@@ -25,7 +25,7 @@ interface Props {
   ReasonSettingsLabel?: string
 }
 
- const SettingsStatusSelector = ({SetReasonSettingsStatus, ReasonSettingsStatus, ReasonSettingsLabel} :Props) => {
+const SettingsStatusSelector = ({ SetReasonSettingsStatus, ReasonSettingsStatus, ReasonSettingsLabel }: Props) => {
   const [status, setStatus] = useState<number>()
 
 
@@ -53,10 +53,10 @@ interface Props {
       value={status}
       label={ReasonSettingsLabel}
       onChange={e => OnStatusChange(e.target.value)}
-      
+
       fullWidth
-      slotProps={{
-        select: { displayEmpty: true }
+      SelectProps={{
+        displayEmpty: true
       }}
     >
 
@@ -71,8 +71,6 @@ interface Props {
               color={status.color}
               size='small'
               variant='tonal'
-              Skin='light'
-              icon={<i className={status.icon} />}
             >
 
             </Chip>

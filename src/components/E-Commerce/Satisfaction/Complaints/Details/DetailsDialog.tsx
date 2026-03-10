@@ -111,7 +111,6 @@ const DetailsDialog = ({ openDialog, SetDialogClose, DataToview }: Props) => {
             color={DataToview.statusId !== undefined ? invoiceStatusObj[DataToview.statusId].color : 'default'}
             size='small'
             variant='tonal'
-            Skin='light'
 
           // icon={<i className={invoiceStatusObj[0].icon} />}
           />
@@ -179,7 +178,7 @@ const DetailsDialog = ({ openDialog, SetDialogClose, DataToview }: Props) => {
                     </Typography>
                   </Grid>
                   <Grid item xs={6} className='text-right'>
-                    <Typography variant='body2' className="text-sm leading-snug">{detailData.fecha}</Typography>
+                    <Typography variant='body2' className="text-sm leading-snug">{detailData.fecha.toString()}</Typography>
                   </Grid>
                 </Grid>
                 <Divider />

@@ -63,7 +63,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 // import fake-db
 // import { db } from '@/fake-db/apps/invoice'
-import {  Chip, Divider } from '@mui/material'
+import { Chip, Divider } from '@mui/material'
 
 // import spacing from '../../../../@core/theme/spacing';
 // import typography from '../../../../@core/theme/overrides/typography';
@@ -169,24 +169,24 @@ const Complaints = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint>({} as Complaint)
   const [ThisYear, setThisYear] = useState<number>(new Date().getFullYear())
-  const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth()+1) 
+  const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth() + 1)
 
   // Hooks
   const { lang: locale } = useParams()
 
-    useEffect(() => {
-      GetReasonsData();
-      GetComplaintsData();
-    }, [])
+  useEffect(() => {
+    GetReasonsData();
+    GetComplaintsData();
+  }, [])
 
-    useEffect(() => {
-      GetComplaintsData();
-    }, [
-      ThisYear,
-      ThisMonth,
-      motive,
-      status,
-    ])
+  useEffect(() => {
+    GetComplaintsData();
+  }, [
+    ThisYear,
+    ThisMonth,
+    motive,
+    status,
+  ])
 
   // Functions
 
@@ -200,7 +200,7 @@ const Complaints = () => {
       pageNumber: 1,
       pageSize: 10
     }
-    
+
     const complaintsData: Complaint[] = await GetComplaints(params);
 
     setData(complaintsData);
@@ -213,12 +213,12 @@ const Complaints = () => {
       empresaId: valor.empresaId
     }
 
-    const reasonsData: ReasonForComplaint[]  = await GetReasonsComplaints(params);
-    
+    const reasonsData: ReasonForComplaint[] = await GetReasonsComplaints(params);
+
     setReasonData(reasonsData);
   }
 
-  const OpenDetailsDialog = (row : Complaint) => {
+  const OpenDetailsDialog = (row: Complaint) => {
     setSelectedComplaint(row)
     setOpen(true);
   }
@@ -319,7 +319,7 @@ const Complaints = () => {
 
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre} 
+                {row.original.nombre}
               </Typography>
               <Typography color={'text.primary'}>
                 <small>
@@ -357,26 +357,25 @@ const Complaints = () => {
       columnHelper.accessor('creationDate', {
         header: 'FECHA',
         cell: ({ row }) => (
-        <Typography>{row.original.creationDate}</Typography>
+          <Typography>{row.original.creationDate.toString()}</Typography>
         )
       }),
       columnHelper.accessor('statusId', {
         header: 'ESTADO',
         cell: ({ row }) => (
-          
-            <Chip
-              label={row.original.statusName}
 
-              //style={{ backgroundColor: invoiceStatusObj[row.original.invoiceStatus].color, color: invoiceStatusObj[row.original.invoiceStatus].color }}
-              color={row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].color : 'default'}
-              size='small'
-              variant='tonal'
-              Skin='light'
-              
-              // icon={<i className={classnames('bs-4 is-4',row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].icon : '')} />}
-            >
-              
-            </Chip>
+          <Chip
+            label={row.original.statusName}
+
+            //style={{ backgroundColor: invoiceStatusObj[row.original.invoiceStatus].color, color: invoiceStatusObj[row.original.invoiceStatus].color }}
+            color={row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].color : 'default'}
+            size='small'
+            variant='tonal'
+            
+          // icon={<i className={classnames('bs-4 is-4',row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].icon : '')} />}
+          >
+
+          </Chip>
 
         )
       }),
@@ -436,35 +435,35 @@ const Complaints = () => {
 
   const yearSelected = async (value: number) => {
     await setThisYear(value)
-    
+
     // await GetComplaintsData();
   }
 
   const monthSelected = async (value: number) => {
     await setThisMonth(value)
-    
+
     // await   GetComplaintsData();
   }
 
   const motiveSelected = async (value: string) => {
     await setMotive(Number(value))
-    
+
     // await   GetComplaintsData();
   }
 
   const statusSelected = async (value: string) => {
     await setStatus(Number(value))
-    
+
     // await   GetComplaintsData();
   }
 
   return (
     <Card>
-      <CardHeader title='Lista de Reclamaciones'/>
+      <CardHeader title='Lista de Reclamaciones' />
       <CardContent className='flex justify-between flex-wrap items-start gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
-            <YearSelector setYear={yearSelected}/>
+            <YearSelector setYear={yearSelected} />
           </div>
           <div className='flex items-center gap-2'>
             <MonthSelector setMonth={monthSelected} />
@@ -480,16 +479,14 @@ const Complaints = () => {
               value={status}
               onChange={e => motiveSelected(e.target.value)}
               className='max-sm:is-full sm:is-[160px]'
-              slotProps={{
-                select: {
-                  displayEmpty: true,
-                  renderValue: (selected: any) => {
-                    if (!selected) {
-                      return <span className='opacity-50'>Motivo de Queja</span>
-                    }
-
-                    return selected
+              SelectProps={{
+                displayEmpty: true,
+                renderValue: (selected: any) => {
+                  if (!selected) {
+                    return <span className='opacity-50'>Motivo de Queja</span>
                   }
+
+                  return selected
                 }
               }}
             >
@@ -500,11 +497,11 @@ const Complaints = () => {
                   </MenuItem>
                 ))
               }
-              
+
             </CustomTextField>
           </div>
           <div className='flex items-center gap-2'>
-            <ComplainsStatusSelector setStatus={statusSelected}/>
+            <ComplainsStatusSelector setStatus={statusSelected} />
           </div>
         </div>
         <Divider />

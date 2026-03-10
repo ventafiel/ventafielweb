@@ -3,11 +3,11 @@
 import CustomTextField from '@/@core/components/mui/TextField'
 import { type ThemeColor } from '@/@core/types'
 import { Chip, MenuItem } from '@mui/material'
-import React, { type Key } from 'react'
+import React, { useState } from 'react'
 
 
 type InvoiceStatusObj = {
-  key: Key
+  key: number
   label: String,
   icon: string
   color: ThemeColor
@@ -25,36 +25,40 @@ type props = {
 }
 
 const ComplainsStatusSelector = ({ setStatus }: props) => {
-  
+  const [componetStatus, setComponentStatus] = useState<number>()
+
+  const OnStatusChange = (value: string) => {
+    setComponentStatus(Number(value))
+    setStatus(value)
+  }
 
   return (
     <CustomTextField
       select
       id='select-status'
-      value={status}
-      onChange={e => setStatus(e.target.value)}
+      value={componetStatus}
+      onChange={e => OnStatusChange(e.target.value)}
       className='max-sm:is-full sm:is-[160px]'
-      slotProps={{
-        select: { displayEmpty: true }
+      SelectProps={{
+        displayEmpty: true
       }}
     >
 
       {
         invoiceStatusObj.map(status => (
-          <MenuItem className='flex justify-center' key={status.key} value={status.label}>
+          <MenuItem key={status.key} value={status.key} className='flex justify-center' >
 
             <Chip
               label={status.label}
-              
+
               //style={{ backgroundColor: invoiceStatusObj[row.original.invoiceStatus].color, color: invoiceStatusObj[row.original.invoiceStatus].color }}
               color={status.color}
               size='small'
               variant='tonal'
-              Skin='light'
-              
-              // icon={<i className={status.icon} />}
+
+            // icon={<i className={status.icon} />}
             >
-              
+
             </Chip>
 
           </MenuItem>
