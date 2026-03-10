@@ -101,11 +101,11 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     const [statusFilter, setStatusFilter] = useState<string>('')
-    const [loading, setLoading] = useState(false)
+    const [loading,] = useState(false)
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
     // Mock data - reemplazar con llamada a API real
-    const [data, setData] = useState<Notificacion[]>([
+    const [data,] = useState<Notificacion[]>([
         {
             id: 1,
             titulo: 'Oferta de San Valentin',
