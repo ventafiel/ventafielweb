@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -15,10 +15,15 @@ import FormControl from '@mui/material/FormControl'
 import InputAdornment from '@mui/material/InputAdornment'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
+import Autocomplete from '@mui/material/Autocomplete'
+import Box from '@mui/material/Box'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import CustomAvatar from '@/@core/components/mui/Avatar'
+import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 
 type Props = {
     onCancel: () => void
@@ -29,26 +34,32 @@ type NotificacionForm = {
     titulo: string
     mensaje: string
     imagen: string
-    deeplink: string
     audiencia: string
     sucursal: string
     programacion: 'inmediata' | 'programada'
     fecha: Date | null
     hora: string
+    productId: string
 }
 
 const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+    const [products, setProducts] = useState<ProductosTypes2[]>([])
+    const [loadingProducts, setLoadingProducts] = useState(false)
+
     const [formData, setFormData] = useState<NotificacionForm>({
         titulo: '',
         mensaje: '',
         imagen: '',
-        deeplink: '',
         audiencia: '',
         sucursal: '',
         programacion: 'inmediata',
         fecha: null,
-        hora: ''
+        hora: '',
+        productId: ''
     })
+
+    const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
 
     const audienciaOptions = [
         { value: 'todos', label: 'Todos los usuarios' },
@@ -64,6 +75,42 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         { value: 'bella_vista', label: 'Bella Vista' },
         { value: 'todas', label: 'Todas las sucursales' }
     ]
+
+    // Fetch products on component mount
+    useEffect(() => {
+        const fetchProducts = async () => {
+            setLoadingProducts(true)
+
+            try {
+                const params = {
+                    empresaid: valor.empresaId,
+                    statusCategoria: '0'
+                }
+
+                const result = await GetProducts(params)
+
+                setProducts(result)
+            } catch (error) {
+                console.error('Error fetching products:', error)
+            } finally {
+                setLoadingProducts(false)
+            }
+        }
+
+        if (valor?.empresaId) {
+            fetchProducts()
+        }
+    }, [valor?.empresaId])
+
+    const getProductAvatar = (product: ProductosTypes2) => {
+        const imageUrl = product.imagenUrl || (product.productImages && product.productImages.length > 0 ? product.productImages[0].imageUrl : null)
+
+        if (imageUrl) {
+            return <CustomAvatar src={imageUrl} skin='light' size={34} variant='square' />
+        } else {
+            return <CustomAvatar skin='light' size={34} variant='square'>{product.nombre.charAt(0)}</CustomAvatar>
+        }
+    }
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -84,13 +131,14 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             titulo: '',
             mensaje: '',
             imagen: '',
-            deeplink: '',
             audiencia: '',
             sucursal: '',
             programacion: 'inmediata',
             fecha: null,
-            hora: ''
+            hora: '',
+            productId: ''
         })
+        setSelectedProduct(null)
     }
 
     const handleReset = () => {
@@ -99,13 +147,14 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             titulo: '',
             mensaje: '',
             imagen: '',
-            deeplink: '',
             audiencia: '',
             sucursal: '',
             programacion: 'inmediata',
             fecha: null,
-            hora: ''
+            hora: '',
+            productId: ''
         })
+        setSelectedProduct(null)
     }
 
     return (
@@ -188,19 +237,41 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                         </Grid>
 
                                         <Grid item xs={12} sm={6}>
-                                            <CustomTextField
-                                                label='Deeplink / Acción'
-                                                fullWidth
-                                                placeholder='app://products/123'
-                                                value={formData.deeplink}
-                                                onChange={e => setFormData({ ...formData, deeplink: e.target.value })}
-                                                InputProps={{
-                                                    startAdornment: (
-                                                        <InputAdornment position='start'>
-                                                            <i className='tabler-link' />
-                                                        </InputAdornment>
-                                                    )
+                                            <Autocomplete
+                                                options={products}
+                                                value={selectedProduct}
+                                                onChange={(event, newValue) => {
+                                                    setSelectedProduct(newValue)
+                                                    setFormData({ ...formData, productId: newValue?.id || '' })
                                                 }}
+                                                getOptionLabel={(option) => option.nombre}
+                                                disabled={loadingProducts}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label='Producto (Opcional)'
+                                                        placeholder='Buscar...'
+                                                        InputProps={{
+                                                            ...params.InputProps,
+                                                            startAdornment: (
+                                                                <>
+                                                                    <InputAdornment position='start'>
+                                                                        <i className='tabler-search' />
+                                                                    </InputAdornment>
+                                                                    {params.InputProps.startAdornment}
+                                                                </>
+                                                            )
+                                                        }}
+                                                    />
+                                                )}
+                                                renderOption={(props, option) => (
+                                                    <Box component='li' {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                                        {getProductAvatar(option)}
+                                                        <Typography>{option.nombre}</Typography>
+                                                    </Box>
+                                                )}
+                                                noOptionsText='No se encontraron productos'
+                                                isOptionEqualToValue={(option, value) => option.id === value.id}
                                             />
                                         </Grid>
                                     </Grid>
