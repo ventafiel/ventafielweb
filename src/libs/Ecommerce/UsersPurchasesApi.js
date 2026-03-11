@@ -1,15 +1,12 @@
 import { Ecommerce } from '../ApiConfi'
 
 export const GetOrdersByClients = async params => {
-  try {
-    const token = localStorage.getItem('token');
-    
+  try {    
     const respuesta = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetPurchasesByClients`, {
       method: 'POST',
 
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
     })

@@ -331,7 +331,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('septiembre', {
                 header: 'Septiembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(1, row.original.titulo)}>
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(9, row.original.titulo)}>
                         {row.original.septiembre || '-'}
                     </Typography>
                 )
