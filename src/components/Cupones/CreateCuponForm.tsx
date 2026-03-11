@@ -244,7 +244,7 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   <Typography
                     variant='body2'
-                    sx={{ fontWeight: 600, color: form.tipoDescuento === 'PORCENTAJE' ? 'error.main' : 'text.disabled' }}
+                    sx={{fontWeight: 600, color: form.tipoDescuento === 'PORCENTAJE' ? 'error.main' : 'text.disabled' }}
                   >
                     % Porcentaje
                   </Typography>
