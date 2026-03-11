@@ -57,12 +57,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
   const params = useParams()
   const path = usePathname();
-  const { lang: locale } = params
+  const locale = params && 'lang' in params ? params.lang : ''
 
   useEffect(() => {
     document.getElementById('itme1')?.classList.add('ts-ative')
 
-    if (document.getElementsByClassName(path)[0]) {
+    if (path && document.getElementsByClassName(path)[0]) {
 
       document.getElementsByClassName(path)[0].classList.add('ts-active');
     }
@@ -293,13 +293,22 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
                 >
                   {dictionary['navigation'].Ofertas}
                 </MenuItem>
+
+                <MenuItem
+                  href={`/${locale}/Notificaciones`}
+                  icon={<i className='tabler-bell' />}
+                  style={{ display: !VerificarMen('/Notificaciones') ? 'none' : 'flex' }}
+                >
+                  Notificaciones
+                </MenuItem>
+
               </MenuSection>
             )}
 
             {datos.tipoUsuariO == 'c' && (
               <>
                 <MenuSection label={dictionary['navigation'].Productos}>
-                   {/* este boton se desactivo debidoa  temas de dise;o   */}
+                  {/* este boton se desactivo debidoa  temas de dise;o   */}
                   {/* <MenuItem
                     href={`/${locale}/usuario`}p
                     icon={<i className='tabler-user-search' />}
