@@ -242,7 +242,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 value={selectedProduct}
                                                 onChange={(event, newValue) => {
                                                     setSelectedProduct(newValue)
-                                                    setFormData({ ...formData, productId: newValue?.id || '' })
+                                                    setFormData({ ...formData })
                                                 }}
                                                 getOptionLabel={(option) => option.nombre}
                                                 disabled={loadingProducts}
