@@ -296,7 +296,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }: Props) => {
 
                 <MenuItem
                   href={`/${locale}/Notificaciones`}
-                  icon={<i className='tabler-heart' />}
+                  icon={<i className='tabler-bell' />}
                   style={{ display: !VerificarMen('/Notificaciones') ? 'none' : 'flex' }}
                 >
                   Notificaciones
