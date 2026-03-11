@@ -41,8 +41,8 @@ export const InsertReferimiento = async params => {
 }
 
 export const InsertReferido = async params => {
-  
- 
+
+
 
   try {
     const token = localStorage.getItem('Token');
@@ -75,7 +75,7 @@ export const GetReferidos = async params => {
     const token = localStorage.getItem('Token');
 
 
-    const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferidos?usuarioId=${params}`, {
+    const response = await fetch(`${ReferimientosApi}/Referimientos/GetReferimientos?empresaid=${params}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -181,6 +181,10 @@ export const InsertConfiguracion = async params => {
 export const GetConfiguracion = async params => {
   try {
     const token = localStorage.getItem('Token');
+    const newToken = token.slice(1, -1);
+
+    console.log('Token original:', token);
+    console.log('Token sin comillas:', newToken);
 
     const response = await fetch(`${ReferimientosApi}/Referimientos/GetConfiguracion?empresaid=${params}`, {
       method: 'GET',
