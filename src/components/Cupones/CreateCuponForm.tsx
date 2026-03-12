@@ -35,7 +35,6 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
     valorDescuento: '',
     consumoMinimo: '',
     topeMaximo: '',
-    alAcumular: '',
     qtyCupones: ''
   })
 
@@ -94,7 +93,7 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
         valorDescuento: Number(form.valorDescuento),
         topeMaximoDescuento: Number(form.topeMaximo) || 0,
         consumoMinimo: Number(form.consumoMinimo) || 0,
-        alAcumular: Number(form.alAcumular) || 0,
+        alAcumular: 0,
         qtyCupones: establecerLimite ? Number(form.qtyCupones) : 0,
         fechaInicio: format(fechaInicio!, 'yyyy-MM-dd'),
         fechaVencimiento: format(fechaExpiracion!, 'yyyy-MM-dd')
@@ -278,16 +277,6 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
                     InputProps={{
                       startAdornment: <InputAdornment position='start'>{form.tipoDescuento === 'PORCENTAJE' ? '%' : '$'}</InputAdornment>
                     }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <InputLabel>Al Acumular (Puntos)</InputLabel>
-                  <CustomTextField
-                    name='alAcumular'
-                    value={form.alAcumular}
-                    onChange={handleChange}
-                    fullWidth
-                    type='number'
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
