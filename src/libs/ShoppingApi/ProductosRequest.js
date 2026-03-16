@@ -229,6 +229,66 @@ export const DeleteVariants = async params => {
   )
 }
 
+export const EditIsSugerido = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    await fetch(
+      `${Ecommerce}/Products/EditIsSugerido?empresaId=${params.empresaid}&productoId=${params.productoId}&isSugerido=${params.isSugerido}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    )
+  } catch (error) {
+    console.error('error al actualizar isSugerido: ', error)
+    throw new Error(error)
+  }
+}
+
+export const InsertRegaloAutomaticoProducto = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    await fetch(
+      `${Ecommerce}/Products/InsertRegaloAutomaticoProducto?productoId=${params.productoId}&montoRegalo=${params.montoRegalo}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    )
+  } catch (error) {
+    console.error('error al insertar regalo automático: ', error)
+    throw new Error(error)
+  }
+}
+
+export const DeleteRegaloAutomaticoProducto = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    await fetch(
+      `${Ecommerce}/Products/DeleteRegaloAutomaticoProducto?productoid=${params.productoid}`,
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    )
+  } catch (error) {
+    console.error('error al eliminar regalo automático: ', error)
+    throw new Error(error)
+  }
+}
+
 export const GetStatusOrder = async () => {
   try {
     const token = localStorage.getItem('Token');

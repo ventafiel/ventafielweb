@@ -48,6 +48,7 @@ import Eventos from '@/app/AppSubMenus/eventos'
 import Marketplace from '@/app/AppSubMenus/Marketplace'
 import { TarjetaHabiente } from '@/app/AppSubMenus/TarjetaHabiente'
 import { Cupones } from '@/app/AppSubMenus/Cupones'
+import { Notificaciones } from '@/app/AppSubMenus/Notificaciones'
 
 
 // Importaciones de utilidades
@@ -166,6 +167,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/MisReferidos'):
           data = await getMisReferidos(locale)
+          break
+        case pathname.includes('/Notificaciones'):
+          data = await Notificaciones(locale)
           break
         case pathname.includes('/Autorizaciones'):
           data = await getAutorizaciones(locale)

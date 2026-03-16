@@ -30,6 +30,7 @@ type cards = {
     totalSemana3: number
   }
   promedioReferidosDiarios: number
+  totalSemanaAnterior: number
   clientesPotencialesMesActual: number
   conversionesPendientes: number
   indiceConversionReferidos: number
@@ -62,6 +63,7 @@ export default function Referral() {
   const initialData: cards = {
     result: { totalSemanaActual: 0, usuariosReferidos: 0, totalSemana1: 0, totalSemana2: 0, totalSemana3: 0 },
     promedioReferidosDiarios: 0,
+    totalSemanaAnterior: 0,
     clientesPotencialesMesActual: 0,
     conversionesPendientes: 0,
     indiceConversionReferidos: 0
@@ -76,11 +78,8 @@ export default function Referral() {
       setData(prevState => ({
         ...prevState,
         result: {
-          totalSemanaActual: response.result.totalSemanaActual,
-          usuariosReferidos: response.result.usuariosReferidos,
-          totalSemana1: response.result.totalSemana1,
-          totalSemana2: response.result.totalSemana2,
-          totalSemana3: response.result.totalSemana3
+          ...prevState.result,
+          usuariosReferidos: response.result.TotalDelMes
         }
       }))
     })
@@ -91,7 +90,7 @@ export default function Referral() {
       setData(prevState => ({ ...prevState, conversionesPendientes: response[0]?.conversionesPendientes }))
     })
     GetPromedioReferidosDiarios(Valores.empresaId).then(response => {
-      setData(prevState => ({ ...prevState, promedioReferidosDiarios: response[0]?.promedioReferidosDiarios }))
+      setData(prevState => ({ ...prevState, promedioReferidosDiarios: response[0]?.PromedioReferidosDiarios, totalSemanaAnterior: response[0]?.ReferidosSemanaPasada }))
     })
     GetClientesPotenciales(Valores.empresaId).then(response => {
       setData(prevState => ({ ...prevState, clientesPotencialesMesActual: response[0]?.clientesPotencialesMesActual }))
@@ -126,7 +125,7 @@ export default function Referral() {
     <div style={{ display: 'flex' }}>
       <Grid container>
         <Grid container spacing={6} className='mb-4 step-1'>
-          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+          <Grid item xs={8} sm={6} md={6} lg={3}>
             <LineAreaYearlySalesChart
               title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.titulo}
               subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.UsuariosReferidos.subtitulo}
@@ -142,10 +141,9 @@ export default function Referral() {
                 }
               ]}
               height='300px'
-              width='220px'
             />
           </Grid>
-          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+          <Grid item xs={8} sm={6} md={6} lg={3}>
             <RadialBarChart
               title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Indice.titulo}
               subheader=''
@@ -154,7 +152,7 @@ export default function Referral() {
               chartColor={[Theme.palette.warning.main]}
             />
           </Grid>
-          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+          <Grid item xs={8} sm={6} md={6} lg={3}>
             <DistributedBarChartOrder
               title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.titulo}
               subheader={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Conversiones.subtitulo}
@@ -164,17 +162,17 @@ export default function Referral() {
               actionSelectedColor={Theme.palette.action.selected}
             ></DistributedBarChartOrder>
           </Grid>
-          <Grid item xs={8} sm={6} md={4} lg={2.2}>
+          <Grid item xs={8} sm={6} md={6} lg={3}>
             <CardStatsVertical
               title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.titulo}
               subtitle={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.subtitulo}
-              stats={String(data.promedioReferidosDiarios)}
+              stats={String(data.totalSemanaAnterior)}
               avatarColor='success'
               avatarIcon='tabler-currency-dollar'
               avatarSkin='light'
               avatarSize={44}
               avatarIconSize={28}
-              chipText={String(data.promedioReferidosDiarios)}
+              chipText={String(data.promedioReferidosDiarios.toFixed(2))}
               chipColor='success'
               chipVariant='tonal'
             />

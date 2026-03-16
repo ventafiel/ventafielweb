@@ -39,7 +39,14 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
-import { DeleteProducts, EditIsEnable, GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import {
+  DeleteProducts,
+  EditIsEnable,
+  GetProducts,
+  EditIsSugerido,
+  InsertRegaloAutomaticoProducto,
+  DeleteRegaloAutomaticoProducto
+} from '@/libs/ShoppingApi/ProductosRequest'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -64,6 +71,7 @@ import { ProductsDataAtom } from './Products/ProductsAtoms'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
+import ConfigurarRegaloAutomaticoDialog from './ConfigurarRegaloAutomaticoDialog'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -133,6 +141,12 @@ type CategorySeleted = {
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
+const isProductoSugerido = (producto: ProductosTypes2) =>
+  producto.isSugerido === true || producto.isSugerido === 1
+
+const tieneRegaloAutomatico = (producto: ProductosTypes2) =>
+  producto.montoRegalo !== null && producto.montoRegalo !== undefined
+
 const TableProducts = ({ tableData, params }: Props) => {
   const { setCurrentStep } = useTour()
   const router = useRouter()
@@ -153,6 +167,8 @@ const TableProducts = ({ tableData, params }: Props) => {
   // const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
   const [CategoriaSelected, setCategoriaSelected] = useState<CategorySeleted[]>([])
   const [, setProductsData] = useAtom(ProductsDataAtom)
+  const [giftDialogOpen, setGiftDialogOpen] = useState(false)
+  const [giftProduct, setGiftProduct] = useState<ProductosTypes2 | null>(null)
 
   useEffect(() => {
     GetAllCategories(valor.empresaId).then((result: any) => {
@@ -236,6 +252,60 @@ const TableProducts = ({ tableData, params }: Props) => {
     }
   }
 
+  const toggleSugerido = async (row: ProductosTypes2) => {
+    try {
+      const actualmenteSugerido = isProductoSugerido(row)
+      const nuevoValor = !actualmenteSugerido
+
+      await EditIsSugerido({
+        empresaid: row.empresaid,
+        productoId: row.id,
+        isSugerido: nuevoValor
+      })
+
+      setData(prevData =>
+        (prevData as ProductosTypes2[]).map(product =>
+          product.id === row.id ? { ...product, isSugerido: nuevoValor } : product
+        )
+      )
+    } catch (error) {
+      console.error('Error al actualizar sugerido:', error)
+    }
+  }
+
+  const guardarRegaloAutomatico = async (producto: ProductosTypes2, monto: number) => {
+    try {
+      await InsertRegaloAutomaticoProducto({
+        productoId: producto.id,
+        montoRegalo: monto
+      })
+
+      setData(prevData =>
+        (prevData as ProductosTypes2[]).map(product =>
+          product.id === producto.id ? { ...product, montoRegalo: monto } : product
+        )
+      )
+    } catch (error) {
+      console.error('Error al guardar regalo automático:', error)
+    }
+  }
+
+  const desactivarRegaloAutomatico = async (producto: ProductosTypes2) => {
+    try {
+      await DeleteRegaloAutomaticoProducto({
+        productoid: producto.id
+      })
+
+      setData(prevData =>
+        (prevData as ProductosTypes2[]).map(product =>
+          product.id === producto.id ? { ...product, montoRegalo: null } : product
+        )
+      )
+    } catch (error) {
+      console.error('Error al desactivar regalo automático:', error)
+    }
+  }
+
   // Hooks
   // const { lang: locale } = useParams()
 
@@ -276,7 +346,6 @@ const TableProducts = ({ tableData, params }: Props) => {
 
                       router.push(`/Shopping/Productos/EditProducts`)
 
-                      //handleClickOpen(row.original)
                     }
                   }
                 },
@@ -290,6 +359,31 @@ const TableProducts = ({ tableData, params }: Props) => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       await EditHabilitar(row.original)
+                    }
+                  }
+                },
+                {
+                  text: isProductoSugerido(row.original) ? 'Quitar sugerido' : 'Marcar como sugerido',
+                  icon: 'tabler-shopping-cart text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      await toggleSugerido(row.original)
+                    }
+                  }
+                },
+                {
+                  text: tieneRegaloAutomatico(row.original) ? 'Eliminar regalo automático' : 'Agregar como regalo automático',
+                  icon: 'tabler-gift text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: async () => {
+                      if (tieneRegaloAutomatico(row.original)) {
+                        await desactivarRegaloAutomatico(row.original)
+                      } else {
+                        setGiftProduct(row.original)
+                        setGiftDialogOpen(true)
+                      }
                     }
                   }
                 },
@@ -410,6 +504,44 @@ const TableProducts = ({ tableData, params }: Props) => {
             </div>
           </div>
         )
+      }),
+      columnHelper.accessor('isSugerido', {
+        header: 'Sugerido',
+        cell: ({ row }) => {
+          const sugerido = isProductoSugerido(row.original)
+
+          return (
+            <div className='flex items-center gap-2'>
+              <span
+                className={sugerido ? 'text-success text-[18px]' : 'text-textDisabled text-[18px]'}
+              >
+                ●
+              </span>
+              <Typography
+                color={sugerido ? 'success.main' : 'text.secondary'}
+                className='font-medium'
+              >
+                {sugerido ? 'Sugerido' : 'No Sugerido'}
+              </Typography>
+            </div>
+          )
+        }
+      }),
+      columnHelper.accessor('montoRegalo', {
+        header: 'Regalo automático',
+        cell: ({ row }) => {
+          const activo = tieneRegaloAutomatico(row.original)
+
+          return (
+            <div className='flex items-center gap-2'>
+              {activo ? (
+                <Chip label='Activado' color='warning' size='small' variant='tonal' />
+              ) : (
+                <Chip label='Desactivado' color='secondary' size='small' variant='tonal' />
+              )}
+            </div>
+          )
+        }
       }),
 
       columnHelper.accessor('isEnable', {
@@ -615,6 +747,22 @@ const TableProducts = ({ tableData, params }: Props) => {
         data={DrawerData}
         titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
         setOpen={value => setOpen(value)}
+      />
+      <ConfigurarRegaloAutomaticoDialog
+        open={giftDialogOpen}
+        onClose={() => {
+          setGiftDialogOpen(false)
+          setGiftProduct(null)
+        }}
+        product={giftProduct}
+        onSave={async amount => {
+          if (giftProduct) {
+            await guardarRegaloAutomatico(giftProduct, amount)
+          }
+
+          setGiftDialogOpen(false)
+          setGiftProduct(null)
+        }}
       />
     </React.Fragment>
   )

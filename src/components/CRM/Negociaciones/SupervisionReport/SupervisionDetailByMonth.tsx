@@ -51,7 +51,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import ApexLineChart from '../../components/ApexLineChart'
-import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests';
 import CustomAvatar from '@/@core/components/mui/Avatar'
 
 type SupervisionDetailByMonthProps = {
@@ -145,9 +145,12 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
     const fetchChartData = async () => {
         try {
             const token = await getToken()
+            const normalizedDetail = detail.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+            const phaseId = normalizedDetail === 'presentacion' ? 2 : normalizedDetail === 'perdida' || normalizedDetail === 'perdidas' ? 8 : 0
+            const detailsParam = phaseId === 0 ? detail : 'general'
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/BusinessDetailsChartSuper?CompanyId=TB&year=2025&Deteals=${detail}&month=${month}&Phaseid=0&deparmentId=0&SalesCode=0&currentUserId=${UserID}&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/BusinessDetailsChartSuper?CompanyId=TB&year=2025&Deteals=${detailsParam}&month=${month}&Phaseid=${phaseId}&deparmentId=0&SalesCode=0&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`

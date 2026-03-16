@@ -26,13 +26,8 @@ export const GetOrders = async params => {
 
 export const GetSatisfaccion = async params => {
   try {
-    const token = localStorage.getItem('token');
-
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetSatisfaccion?empresaid=${params.empresaid}`, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+      method: 'GET'
     })
 
     return response.json()

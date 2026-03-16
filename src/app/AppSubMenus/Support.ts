@@ -27,7 +27,8 @@ export function Support(locale: string): RouteItem[] {
 
   return [
     { name: translations.Support.Soporte, route: '/Support' },
-    { name: 'Clientes', route: '/Support/Clientes' },
+    { name: 'Clientes Web', route: '/Support/ClientesWeb' },
+    { name: 'Clientes App', route: '/Support/ClientesApp' },
     { name: 'Solicitudes', route: '/Support/Solicitudes' },
 
 
