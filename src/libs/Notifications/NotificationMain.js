@@ -93,3 +93,25 @@ export const NotificationSendUser = async params => {
     throw new Error(error);
   }
 };
+
+export const GetNotificacionesTable = async (empresaId) => {
+  try {
+
+    const response = await fetch(`${notificacionesApi}/Notificacionestable/${empresaId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al obtener las notificaciones');
+    }
+
+    return response.json();
+  } catch (error) {
+    console.error('Error al obtener notificaciones:', error);
+    throw new Error(error);
+  }
+};
+
