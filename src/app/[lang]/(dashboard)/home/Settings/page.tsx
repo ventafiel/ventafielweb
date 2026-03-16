@@ -104,7 +104,9 @@ const Page = () => {
     dias_vencer_puntos: 0,
     generar_boletos_puntos: 0,
     imprime_boletos: false,
-    fid_periodo_vencimiento: 'T'
+    fid_periodo_vencimiento: 'T',
+    bonificar_puntos: 0,
+    acumular_puntos: 0
   })
 
   const [valueTap, setValueTap] = useState(0)
@@ -126,6 +128,8 @@ const Page = () => {
   }, [datacompany.data])
 
   type AddGeneralsData = {
+    acumular_puntos: number
+    bonificar_puntos: number
     nombre?: string
     monto_calcular_puntos?: number
     cantidad_punto_regalar?: number
@@ -162,7 +166,10 @@ const Page = () => {
     generar_boletos_puntos: data.generar_boletos_puntos,
     imprime_boletos: data.imprime_boletos,
     empresaid: valor.empresaId,
-    fid_periodo_vencimiento: 'T'
+    fid_periodo_vencimiento: 'T',
+    bonificar_puntos: data.bonificar_puntos,
+    acumular_puntos: data.acumular_puntos 
+    
   }
 
   const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
@@ -276,7 +283,7 @@ const Page = () => {
                       InputProps={{
                         startAdornment: <InputAdornment position='start'>$</InputAdornment>
                       }}
-                    ></TextField>
+                    ></TextField>                    
                   </div>
 
                   {/*               <div className='flex flex-wrap items-center justify-between gap-x-2 mbe-2.5'>
@@ -309,6 +316,7 @@ const Page = () => {
                     ></TextField>
                   </div>*/}
                   <FormControlLabel
+                  sx={{ mb: 2.5 }} 
                     control={
                       <Switch
                         defaultChecked
@@ -321,6 +329,43 @@ const Page = () => {
                         .ImprimirTotaldePuntos
                     }
                   />
+                  
+               <h2 style={{ marginBottom: '20px'}}>
+                Reglas de Bonificación
+              </h2>
+              
+              <div style={{ marginBottom: '16px' }}></div>
+              <div style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', minWidth: '200px' }}>
+
+                  <Typography className='font-medium' color='text.primary' style={{ marginBottom: '4px' }}>
+                    Al Acumular (Puntos)
+                  </Typography>
+                  <TextField
+                    className='is-[200px]'
+                    type='text'
+                    inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { height: '25px', fontSize: '15px', padding: '6px 10px' } }}
+                    value={value?.acumular_puntos || ''}
+                    onChange={e => setValue({ ...value, acumular_puntos: Number(e.target.value.replace(/[^0-9]/g, '')) })}
+                    style={{ minHeight: '32px', fontSize: '15px', padding: '0' }}
+                  />
+                </div>
+             
+                <div style={{ display: 'flex', flexDirection: 'column', minWidth: '200px' }}>
+                  <Typography className='font-medium' color='text.primary' style={{ marginBottom: '4px' }}>
+                    Bonificar con (Puntos)
+                  </Typography>
+                  <TextField
+                    className='is-[200px]'
+                    type='text'
+                    inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { height: '25px', fontSize: '15px', padding: '6px 10px' } }}
+                    value={value?.bonificar_puntos || ''}
+                    onChange={e => setValue({ ...value, bonificar_puntos: Number(e.target.value.replace(/[^0-9]/g, '')) })}
+                    style={{ minHeight: '32px', fontSize: '15px', padding: '0' }}
+                  />  
+                </div>
+              </div>
+
                 </CardContent>
               </Card>
             </Grid>
