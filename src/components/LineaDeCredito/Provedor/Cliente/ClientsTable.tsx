@@ -72,6 +72,7 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetEmpresasByEmpresaid } from '@/libs/UserData'
 import Buttonexport from '@/components/utils/Buttonexport'
 import ButtonexportTarjetasHabientes from '@/components/utils/ButtonexportTarjetasHabientes'
+import ButtonexportTickets from '@/components/utils/ButtonexportTickets'
 
 //import { useParams } from 'next/navigation'
 import { GetGruposClientes } from '@/libs/Tickets/TicketsMain'
@@ -1027,6 +1028,9 @@ const ClientsTable = ({ isTickets, setTable, setClienteId }: props) => {
                 empresaid={params.empresaid} 
                 rnc_empresa={params.search} 
               />
+            </AccionPermisoWrapper>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
+              <ButtonexportTickets empresaid={params.empresaid} />
             </AccionPermisoWrapper>
             <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CLIENTE}>
               <Button

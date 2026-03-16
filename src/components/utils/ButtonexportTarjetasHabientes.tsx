@@ -22,9 +22,10 @@ const exportToExcel = (data: object[]) => {
   const blob = new Blob([excelBuffer], { type: 'application/octet-stream' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
+  const fecha = new Date().toISOString().split('T')[0]
 
   link.href = url
-  link.setAttribute('download', `tarjetas-habientes-${new Date().toISOString().split('T')[0]}.xlsx`)
+  link.setAttribute('download', `TarjetasHabientes_${fecha}.xlsx`)
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
@@ -63,7 +64,7 @@ const ButtonexportTarjetasHabientes = ({ empresaid, rnc_empresa = '' }: Props) =
   return (
     <Button
       variant='contained'
-      startIcon={loading ? <CircularProgress size={20} /> : <i className='tabler-upload' />}
+      startIcon={loading ? <CircularProgress size={20} /> : <i className='tabler-user-search' />}
       className='is-full sm:is-auto'
       onClick={handleExport}
       disabled={loading}

@@ -620,3 +620,36 @@ export const GetReporteTarjetasHabientesExport = async params => {
   }
 }
 
+export const GetReporteTicketsExport = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${lineacredito}/perfilProveedor/ReporteTicketsExport`;
+    
+    const body = {
+      empresaid: params.empresaid
+    };
+
+    console.log('URL:', url);
+    console.log('Parámetros:', body);
+
+    const respuesta = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(body)
+    })
+
+    if (!respuesta.ok) {
+      const errorText = await respuesta.text()
+
+      throw new Error(`Error en la respuesta del servidor: ${errorText}`)
+    }
+
+    return await respuesta.json()
+  } catch (error) {
+    throw new Error(`Hubo un problema al obtener el reporte de tickets: ${error.message}`)
+  }
+}
+
