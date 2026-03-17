@@ -22,6 +22,30 @@ export const GetPacientesAutorizaciones = async (empresaId) => {
 
 }
 
+export const GetSolicitudesMedicasCalendario = async (empresaId, filters = {}) => {
+  try {
+    const params = new URLSearchParams()
+
+    if (filters.doctorId) params.append('doctorId', filters.doctorId)
+    if (filters.categoriaServicioId) params.append('categoriaServicioId', filters.categoriaServicioId)
+    if (filters.categoriaDoctorId) params.append('categoriaDoctorId', filters.categoriaDoctorId)
+    if (filters.busqueda) params.append('busqueda', filters.busqueda)
+
+    const query = params.toString() ? `?${params}` : ''
+
+    const response = await fetch(`${EmpresaApI}/Empresas/Empresas/${empresaId}/SolicitudesMedicasCalendario${query}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    })
+
+    if (!response.ok) throw new Error('Error al obtener solicitudes médicas del calendario')
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al obtener solicitudes médicas del calendario')
+  }
+}
+
 export const GetSolicitudesMedicasByPacienteId = async (pacienteId) => {
   try {
 
