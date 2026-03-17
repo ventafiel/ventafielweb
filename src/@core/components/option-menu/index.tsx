@@ -113,7 +113,9 @@ const OptionMenu = (props: MenuPropos) => {
                           {...option.menuItemProps}
                           {...(option.href && { className: 'p-0' })}
                           onClick={e => {
-                            handleClose(e)
+                            if (!option.keepOpenOnClick) {
+                              handleClose(e)
+                            }
                             option.menuItemProps && option.menuItemProps.onClick
                               ? option.menuItemProps.onClick(e)
                               : null

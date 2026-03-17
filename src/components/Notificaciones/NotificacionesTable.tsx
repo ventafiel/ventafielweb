@@ -39,7 +39,7 @@ import MetricasDrawer from './MetricasDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // API Imports
-import { GetNotificacionesTable } from '@/libs/Notifications/NotificationMain'
+import { GetNotificacionesTable, GetNotificationMetrics } from '@/libs/Notifications/NotificationMain'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -55,10 +55,16 @@ declare module '@tanstack/table-core' {
 
 // Types
 type NotificacionAPI = {
+    id?: number
+    notificacionId?: number
+    notificationId?: number
     titulo: string
     estado: number
     fecha: string
-    audiencia: number
+    audiencia: number | string
+    sucursal?: string
+    imageUrl?: string
+    imagen?: string
 }
 
 type Notificacion = {
@@ -67,6 +73,15 @@ type Notificacion = {
     estado: 'Enviado' | 'Programado' | 'Borrador'
     audiencia: string
     fecha: string
+    sucursal: string
+    imagen: string
+}
+
+type NotificationMetrics = {
+    alcance: number
+    interacciones: number
+    visualizaciones: number
+    fechas: string[]
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -118,7 +133,18 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
     const [metricasDrawerOpen, setMetricasDrawerOpen] = useState(false)
     const [selectedNotificacion, setSelectedNotificacion] = useState<Notificacion | null>(null)
+    const [selectedMetrics, setSelectedMetrics] = useState<NotificationMetrics | null>(null)
+    const [loadingMetrics, setLoadingMetrics] = useState(false)
+    const [statusMenuNotificationId, setStatusMenuNotificationId] = useState<number | null>(null)
     const [data, setData] = useState<Notificacion[]>([])
+
+    const getNotificationId = (item: NotificacionAPI, fallback: number) => {
+        if (typeof item.id === 'number') return item.id
+        if (typeof item.notificacionId === 'number') return item.notificacionId
+        if (typeof item.notificationId === 'number') return item.notificationId
+
+        return fallback
+    }
 
     // Helper function to convert estado number to string
     const getEstadoLabel = (estado: number): 'Enviado' | 'Programado' | 'Borrador' => {
@@ -134,17 +160,37 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         }
     }
 
-    // Helper function to convert audiencia number to string
-    const getAudienciaLabel = (audiencia: number): string => {
+    // Helper function to convert audiencia values to display labels
+    const getAudienciaLabel = (audiencia: number | string): string => {
+        if (typeof audiencia === 'string') {
+            const inactivosMatch = audiencia.match(/^inactivos_(\d+)$/i)
+
+            if (inactivosMatch) {
+                return `Inactivos ${inactivosMatch[1]} días`
+            }
+
+            const sinComprarMatch = audiencia.match(/^comprar_(\d+)$/i)
+
+            if (sinComprarMatch) {
+                return `Sin comprar ${sinComprarMatch[1]} días`
+            }
+
+            if (audiencia.toLowerCase() === 'todos') {
+                return 'Todos'
+            }
+
+            return audiencia
+        }
+
         switch (audiencia) {
             case 0:
                 return 'Todos'
             case 1:
-                return 'Usuarios Inactivos (30 días)'
+                return 'Inactivos 30 días'
             case 2:
-                return 'Usuarios Inactivos (21 días)'
+                return 'Inactivos 21 días'
             case 3:
-                return 'Usuarios Inactivos (14 días)'
+                return 'Inactivos 14 días'
             case 4:
                 return 'Nuevos usuarios'
             default:
@@ -171,11 +217,13 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
 
                 // Transform API data to table format
                 const transformedData: Notificacion[] = result.map((item, index) => ({
-                    id: index + 1,
+                    id: getNotificationId(item, index + 1),
                     titulo: item.titulo,
                     estado: getEstadoLabel(item.estado),
                     audiencia: getAudienciaLabel(item.audiencia),
-                    fecha: new Date(item.fecha).toLocaleDateString('es-ES')
+                    fecha: new Date(item.fecha).toLocaleDateString('es-ES'),
+                    sucursal: item.sucursal ?? 'todas',
+                    imagen: item.imageUrl ?? item.imagen ?? ''
                 }))
 
                 setData(transformedData)
@@ -220,10 +268,6 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         }
     }
 
-    const handleEdit = (id: number) => {
-        console.log('Editar notificación:', id)
-    }
-
     const handleDelete = (id: number) => {
         console.log('Eliminar notificación:', id)
         setAlert({
@@ -232,13 +276,54 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         })
     }
 
-    const handleDuplicate = (id: number) => {
-        console.log('Duplicar notificación:', id)
+    const handleChangeStatus = (id: number) => {
+        setStatusMenuNotificationId(prev => (prev === id ? null : id))
     }
 
-    const handleViewMetrics = (notificacion: Notificacion) => {
+    const applyStatusChange = (id: number, nextEstado: Notificacion['estado']) => {
+
+        setData(prevData =>
+            prevData.map(item => {
+                if (item.id !== id) return item
+
+                return {
+                    ...item,
+                    estado: nextEstado
+                }
+            })
+        )
+
+        setStatusMenuNotificationId(null)
+
+        setAlert({
+            message: 'Estado actualizado correctamente',
+            severity: 'success'
+        })
+    }
+
+    const handleViewMetrics = async (notificacion: Notificacion) => {
         setSelectedNotificacion(notificacion)
         setMetricasDrawerOpen(true)
+        setLoadingMetrics(true)
+
+        try {
+            const metrics = await GetNotificationMetrics(notificacion.id)
+
+            setSelectedMetrics({
+                alcance: Number(metrics?.alcance ?? 0),
+                interacciones: Number(metrics?.interacciones ?? 0),
+                visualizaciones: Number(metrics?.visualizaciones ?? 0),
+                fechas: Array.isArray(metrics?.fechas) ? metrics.fechas : []
+            })
+        } catch (error) {
+            setSelectedMetrics(null)
+            setAlert({
+                message: 'No se pudieron cargar las métricas de la notificación',
+                severity: 'error'
+            })
+        } finally {
+            setLoadingMetrics(false)
+        }
     }
 
     useEffect(() => {
@@ -271,25 +356,50 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                                 }
                             },
                             {
-                                text: 'Editar',
-                                icon: 'tabler-edit text-[22px]',
+                                text: 'Cambiar Estado',
+                                icon: 'tabler-circle-check text-[22px]',
+                                keepOpenOnClick: true,
                                 linkProps: {
                                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                 },
                                 menuItemProps: {
-                                    onClick: () => handleEdit(row.original.id)
+                                    onClick: () => handleChangeStatus(row.original.id)
                                 }
                             },
-                            {
-                                text: 'Duplicar',
-                                icon: 'tabler-copy text-[22px]',
-                                linkProps: {
-                                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                                },
-                                menuItemProps: {
-                                    onClick: () => handleDuplicate(row.original.id)
-                                }
-                            },
+                            ...(statusMenuNotificationId === row.original.id
+                                ? [
+                                    {
+                                        text: 'Activo',
+                                        icon: 'tabler-circle-check text-[20px] text-success',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-8 gap-2 text-success'
+                                        },
+                                        menuItemProps: {
+                                            onClick: () => applyStatusChange(row.original.id, 'Enviado')
+                                        }
+                                    },
+                                    {
+                                        text: 'Programado',
+                                        icon: 'tabler-clock text-[20px] text-info',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-8 gap-2 text-info'
+                                        },
+                                        menuItemProps: {
+                                            onClick: () => applyStatusChange(row.original.id, 'Programado')
+                                        }
+                                    },
+                                    {
+                                        text: 'Inactivo',
+                                        icon: 'tabler-circle-x text-[20px] text-secondary',
+                                        linkProps: {
+                                            className: 'flex items-center is-full plb-2 pli-8 gap-2 text-textSecondary'
+                                        },
+                                        menuItemProps: {
+                                            onClick: () => applyStatusChange(row.original.id, 'Borrador')
+                                        }
+                                    }
+                                ]
+                                : []),
                             {
                                 text: 'Eliminar',
                                 icon: 'tabler-trash text-[22px]',
@@ -537,8 +647,13 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
 
             <MetricasDrawer
                 open={metricasDrawerOpen}
-                onClose={() => setMetricasDrawerOpen(false)}
+                onClose={() => {
+                    setMetricasDrawerOpen(false)
+                    setSelectedMetrics(null)
+                }}
                 notificacion={selectedNotificacion}
+                metrics={selectedMetrics}
+                loading={loadingMetrics}
             />
         </>
     )

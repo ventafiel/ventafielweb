@@ -44,13 +44,11 @@ export const IsReadNotification = async params => {
 
 export const NotificationFirebaseApps = async params => {
   try {
-    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${notificacionesApi}/notifications/send-massive`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(params)
     });
@@ -58,6 +56,22 @@ export const NotificationFirebaseApps = async params => {
     return response.json();
   } catch (error) {
    
+    throw new Error(error);
+  }
+};
+
+export const NotificationScheduleMassive = async params => {
+  try {
+    const response = await fetch(`${notificacionesApi}/notifications/schedule-massive`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    });
+
+    return response.json();
+  } catch (error) {
     throw new Error(error);
   }
 };
@@ -111,6 +125,26 @@ export const GetNotificacionesTable = async (empresaId) => {
     return response.json();
   } catch (error) {
     console.error('Error al obtener notificaciones:', error);
+    throw new Error(error);
+  }
+};
+
+export const GetNotificationMetrics = async id => {
+  try {
+    const response = await fetch(`${notificacionesApi}/notifications/metrics?id=${id}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al obtener las métricas de la notificación');
+    }
+
+    return response.json();
+  } catch (error) {
+    console.error('Error al obtener métricas:', error);
     throw new Error(error);
   }
 };
