@@ -54,9 +54,9 @@ const CalendarWrapperAutorizaciones = ({ events }: CalendarWrapperAutorizaciones
     dispatch({ type: 'selected_calendars', calendar })
   }
 
-  const handleAllCalendars = (view_all: boolean) => {
+ /* const handleAllCalendars = (view_all: boolean) => {
     dispatch({ type: 'selected_all_calendars', view_all })
-  }
+  }*/
 
   return (
     <>
