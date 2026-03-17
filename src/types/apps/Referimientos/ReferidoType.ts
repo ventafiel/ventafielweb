@@ -1,15 +1,12 @@
 export type ReferidoType = {
-  id?: number
-  usuarioid?:number
-  nombre?:string
-  codigo?:string
-  referido: string
-  telefono: string
-  correo: string
-  fecha: Date
+  Id: number
+  EmpresaId: number
+  Nombre:string
+  Telefono: string
+  Correo:string
+  Estado: number
+  FechaRegistro: string
+  ImageUrl: string
   UsuarioName: string
   UsuarioCorreo: string
-  foto:string
-  completado?: boolean
-  empresaid:string
 }

@@ -80,7 +80,12 @@ function AddProductos() {
   }, [])
 
   const params = useParams()
-  const { lang: locale } = useParams()
+
+  const locale = params && typeof params === 'object' && 'lang' in params
+    ? Array.isArray(params['lang'])
+      ? params['lang'][0]
+      : params['lang']
+    : undefined;
 
   const [imageFiles, setImageFiles] = useState<File[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
