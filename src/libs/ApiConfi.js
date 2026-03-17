@@ -34,7 +34,7 @@ export const FidelizacionAPI = 'http://localhost:5268/api'
 
 //export const SorteoApI = 'https://localhost:7015/api'
 
-//export const EmpresaApI = 'https://localhost:7060/api'
+// export const EmpresaApI = 'https://localhost:7060/api'
 
 // export const CardNetApi = 'https://localhost:7169/api'
 

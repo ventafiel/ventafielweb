@@ -104,9 +104,9 @@ const Page = () => {
     dias_vencer_puntos: 0,
     generar_boletos_puntos: 0,
     imprime_boletos: false,
-    fid_periodo_vencimiento: 'T',
-    bonificar_puntos: 0,
-    acumular_puntos: 0
+    Fid_periodo_vencimiento: 'T',
+    Fid_bonificar_con_puntos: 0,
+    Fid_al_acumular_puntos: 0
   })
 
   const [valueTap, setValueTap] = useState(0)
@@ -128,8 +128,8 @@ const Page = () => {
   }, [datacompany.data])
 
   type AddGeneralsData = {
-    acumular_puntos: number
-    bonificar_puntos: number
+    Fid_al_acumular_puntos: number
+    Fid_bonificar_con_puntos: number
     nombre?: string
     monto_calcular_puntos?: number
     cantidad_punto_regalar?: number
@@ -144,7 +144,7 @@ const Page = () => {
     generar_boletos_puntos?: number
     imprime_boletos?: boolean
     empresaid: number
-    fid_periodo_vencimiento?: string
+    Fid_periodo_vencimiento: string
   }
 
   type AddGeneralsDataProps = {
@@ -166,19 +166,35 @@ const Page = () => {
     generar_boletos_puntos: data.generar_boletos_puntos,
     imprime_boletos: data.imprime_boletos,
     empresaid: valor.empresaId,
-    fid_periodo_vencimiento: 'T',
-    bonificar_puntos: data.bonificar_puntos,
-    acumular_puntos: data.acumular_puntos 
-    
+    Fid_periodo_vencimiento: 'T',
+    Fid_bonificar_con_puntos: data.Fid_bonificar_con_puntos,
+    Fid_al_acumular_puntos: data.Fid_al_acumular_puntos
   }
 
-  const [value, setValue] = useState<AddGeneralsData>(initialgenearlData)
+  const [value, setValue] = useState<AddGeneralsData>(() => {
+    // Al iniciar, intenta cargar desde localStorage
+    const stored = localStorage.getItem('TempEmpresaConfig')
+
+    if (stored) {
+      return JSON.parse(stored)
+    }
+
+    return initialgenearlData
+  })
 
   useEffect(() => {
     if (datacompany.data && typeof datacompany.data === 'object') {
       setValue(prevState => ({ ...prevState, ...datacompany.data }))
+      
+      // Guardar en localStorage al cargar datos del endpoint
+      localStorage.setItem('TempEmpresaConfig', JSON.stringify({ ...value, ...datacompany.data }))
     }
   }, [datacompany.data])
+
+  // Guardar en localStorage cada vez que se edita
+  useEffect(() => {
+    localStorage.setItem('TempEmpresaConfig', JSON.stringify(value))
+  }, [value])
 
   // const isBelowSmScreen = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
 
@@ -317,6 +333,7 @@ const Page = () => {
                   </div>*/}
                   <FormControlLabel
                   sx={{ mb: 2.5 }} 
+                  
                     control={
                       <Switch
                         defaultChecked
@@ -324,13 +341,15 @@ const Page = () => {
                         onChange={e => setValue({ ...value, imprimir_Total_puntos: e.target.checked })}
                       />
                     }
+                    
+                   style={{ marginBottom: '20px' }}
                     label={
                       TraduccionPages(useParams()).FidelizacionSubmenu.ClientesMenu.LabelsFidelizacion
                         .ImprimirTotaldePuntos
                     }
                   />
                   
-               <h2 style={{ marginBottom: '20px'}}>
+               <h2 style={{ marginBottom: '26px'}}>
                 Reglas de Bonificación
               </h2>
               
@@ -345,8 +364,8 @@ const Page = () => {
                     className='is-[200px]'
                     type='text'
                     inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { height: '25px', fontSize: '15px', padding: '6px 10px' } }}
-                    value={value?.acumular_puntos || ''}
-                    onChange={e => setValue({ ...value, acumular_puntos: Number(e.target.value.replace(/[^0-9]/g, '')) })}
+                    value={value?.Fid_al_acumular_puntos || ''}
+                    onChange={e => setValue({ ...value, Fid_al_acumular_puntos: Number(e.target.value.replace(/[^0-9]/g, '')) })}
                     style={{ minHeight: '32px', fontSize: '15px', padding: '0' }}
                   />
                 </div>
@@ -359,8 +378,8 @@ const Page = () => {
                     className='is-[200px]'
                     type='text'
                     inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { height: '25px', fontSize: '15px', padding: '6px 10px' } }}
-                    value={value?.bonificar_puntos || ''}
-                    onChange={e => setValue({ ...value, bonificar_puntos: Number(e.target.value.replace(/[^0-9]/g, '')) })}
+                    value={value?.Fid_bonificar_con_puntos || ''}
+                    onChange={e => setValue({ ...value, Fid_bonificar_con_puntos: Number(e.target.value.replace(/[^0-9]/g, '')) })}
                     style={{ minHeight: '32px', fontSize: '15px', padding: '0' }}
                   />  
                 </div>
@@ -411,8 +430,10 @@ const Page = () => {
                     <CustomTextField
                       select
                       className='is-[150px]'
-                      value={value?.fid_periodo_vencimiento || 'T'}
-                      onChange={(e) => setValue((prev) => ({ ...prev, fid_periodo_vencimiento: e.target.value }))}
+
+                      // value={value?.fid_periodo_vencimiento || 'T'}
+                      value={value?.Fid_periodo_vencimiento || 'T'}
+                      onChange={(e) => setValue((prev) => ({ ...prev, Fid_periodo_vencimiento: e.target.value }))}
                     >
                       <MenuItem value='T'>Seleccionar</MenuItem>
                       <MenuItem value='1'>Semanal</MenuItem>
@@ -422,6 +443,7 @@ const Page = () => {
                       <MenuItem value='5'>Semestral</MenuItem>
                       <MenuItem value='6'>Anual</MenuItem>
                     </CustomTextField>
+                  
                     <TextField
                       className='is-[150px]'
                       type='date'
@@ -598,7 +620,8 @@ const Page = () => {
         <div className='flex flex-row gap-2 justify-between'>
           <br />
           <div className='step-10'>
-            <ButtonUpdateEmpresa responseMessage={reponseMessage} data={value} />
+            {/* Al guardar, usar los datos temporales de localStorage */}
+            <ButtonUpdateEmpresa responseMessage={reponseMessage} data={JSON.parse(localStorage.getItem('TempEmpresaConfig') || '{}')}/>
           </div>
         </div>
       </div>
