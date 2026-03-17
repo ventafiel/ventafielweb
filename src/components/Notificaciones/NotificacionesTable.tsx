@@ -10,6 +10,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
 import MenuItem from '@mui/material/MenuItem'
+import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import { Alert, CircularProgress } from '@mui/material'
 
@@ -34,6 +35,11 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import OptionMenu from '@/@core/components/option-menu'
+import MetricasDrawer from './MetricasDrawer'
+import TablePaginationComponent from '@components/TablePaginationComponent'
+
+// API Imports
+import { GetNotificacionesTable } from '@/libs/Notifications/NotificationMain'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -48,6 +54,13 @@ declare module '@tanstack/table-core' {
 }
 
 // Types
+type NotificacionAPI = {
+    titulo: string
+    estado: number
+    fecha: string
+    audiencia: number
+}
+
 type Notificacion = {
     id: number
     titulo: string
@@ -101,33 +114,84 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     const [statusFilter, setStatusFilter] = useState<string>('')
-    const [loading,] = useState(false)
+    const [loading, setLoading] = useState(false)
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+    const [metricasDrawerOpen, setMetricasDrawerOpen] = useState(false)
+    const [selectedNotificacion, setSelectedNotificacion] = useState<Notificacion | null>(null)
+    const [data, setData] = useState<Notificacion[]>([])
 
-    // Mock data - reemplazar con llamada a API real
-    const [data,] = useState<Notificacion[]>([
-        {
-            id: 1,
-            titulo: 'Oferta de San Valentin',
-            estado: 'Enviado',
-            audiencia: 'Todos',
-            fecha: '12/09/2024'
-        },
-        {
-            id: 2,
-            titulo: 'Oferta de San Valentin',
-            estado: 'Enviado',
-            audiencia: 'Usuarios Inactivo',
-            fecha: '12/09/2024'
-        },
-        {
-            id: 3,
-            titulo: 'Oferta de San Valentin',
-            estado: 'Programado',
-            audiencia: 'Nuevos usuarios',
-            fecha: '12/09/2024'
+    // Helper function to convert estado number to string
+    const getEstadoLabel = (estado: number): 'Enviado' | 'Programado' | 'Borrador' => {
+        switch (estado) {
+            case 0:
+                return 'Enviado'
+            case 1:
+                return 'Programado'
+            case 2:
+                return 'Borrador'
+            default:
+                return 'Enviado'
         }
-    ])
+    }
+
+    // Helper function to convert audiencia number to string
+    const getAudienciaLabel = (audiencia: number): string => {
+        switch (audiencia) {
+            case 0:
+                return 'Todos'
+            case 1:
+                return 'Usuarios Inactivos (30 días)'
+            case 2:
+                return 'Usuarios Inactivos (21 días)'
+            case 3:
+                return 'Usuarios Inactivos (14 días)'
+            case 4:
+                return 'Nuevos usuarios'
+            default:
+                return 'Todos'
+        }
+    }
+
+    // Fetch notifications from API
+    useEffect(() => {
+        const fetchNotificaciones = async () => {
+            setLoading(true)
+
+            try {
+                const valores = localStorage.getItem('Values')
+
+                if (!valores) {
+                    console.error('No se encontró empresaId en localStorage')
+
+                    return
+                }
+
+                const { empresaId } = JSON.parse(valores)
+                const result: NotificacionAPI[] = await GetNotificacionesTable(empresaId)
+
+                // Transform API data to table format
+                const transformedData: Notificacion[] = result.map((item, index) => ({
+                    id: index + 1,
+                    titulo: item.titulo,
+                    estado: getEstadoLabel(item.estado),
+                    audiencia: getAudienciaLabel(item.audiencia),
+                    fecha: new Date(item.fecha).toLocaleDateString('es-ES')
+                }))
+
+                setData(transformedData)
+            } catch (error) {
+                console.error('Error al obtener notificaciones:', error)
+                setAlert({
+                    message: 'Error al cargar las notificaciones',
+                    severity: 'error'
+                })
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        fetchNotificaciones()
+    }, [])
 
     const getStatusColor = (status: string): 'success' | 'info' | 'warning' | 'error' | 'primary' | 'secondary' => {
         switch (status) {
@@ -172,6 +236,11 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         console.log('Duplicar notificación:', id)
     }
 
+    const handleViewMetrics = (notificacion: Notificacion) => {
+        setSelectedNotificacion(notificacion)
+        setMetricasDrawerOpen(true)
+    }
+
     useEffect(() => {
         if (alert) {
             const timeout = setTimeout(() => {
@@ -191,6 +260,16 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                     <OptionMenu
                         iconClassName='text-[22px] text-textSecondary'
                         options={[
+                            {
+                                text: 'Ver Métricas',
+                                icon: 'tabler-chart-bar text-[22px]',
+                                linkProps: {
+                                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                                },
+                                menuItemProps: {
+                                    onClick: () => handleViewMetrics(row.original)
+                                }
+                            },
                             {
                                 text: 'Editar',
                                 icon: 'tabler-edit text-[22px]',
@@ -443,69 +522,24 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                                 )}
                             </table>
                         </div>
-
-                        <div className='flex justify-between items-center flex-wrap pli-6 border-bs bs-auto plb-[12.5px] gap-2'>
-                            <Typography color='text.disabled'>
-                                {`Showing ${table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to ${Math.min(
-                                    (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
-                                    table.getFilteredRowModel().rows.length
-                                )} of ${table.getFilteredRowModel().rows.length} entries`}
-                            </Typography>
-                            <div className='flex gap-2'>
-                                <Button
-                                    variant='tonal'
-                                    color='secondary'
-                                    disabled={!table.getCanPreviousPage()}
-                                    onClick={() => table.setPageIndex(0)}
-                                    size='small'
-                                >
-                                    <i className='tabler-chevrons-left' />
-                                </Button>
-                                <Button
-                                    variant='tonal'
-                                    color='secondary'
-                                    disabled={!table.getCanPreviousPage()}
-                                    onClick={() => table.previousPage()}
-                                    size='small'
-                                >
-                                    <i className='tabler-chevron-left' />
-                                </Button>
-
-                                {Array.from({ length: table.getPageCount() }, (_, i) => i).map(pageIndex => (
-                                    <Button
-                                        key={pageIndex}
-                                        variant={table.getState().pagination.pageIndex === pageIndex ? 'contained' : 'tonal'}
-                                        color='primary'
-                                        onClick={() => table.setPageIndex(pageIndex)}
-                                        size='small'
-                                    >
-                                        {pageIndex + 1}
-                                    </Button>
-                                ))}
-
-                                <Button
-                                    variant='tonal'
-                                    color='secondary'
-                                    disabled={!table.getCanNextPage()}
-                                    onClick={() => table.nextPage()}
-                                    size='small'
-                                >
-                                    <i className='tabler-chevron-right' />
-                                </Button>
-                                <Button
-                                    variant='tonal'
-                                    color='secondary'
-                                    disabled={!table.getCanNextPage()}
-                                    onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-                                    size='small'
-                                >
-                                    <i className='tabler-chevrons-right' />
-                                </Button>
-                            </div>
-                        </div>
+                        <TablePagination
+                            component={() => <TablePaginationComponent table={table} />}
+                            count={table.getFilteredRowModel().rows.length}
+                            rowsPerPage={table.getState().pagination.pageSize}
+                            page={table.getState().pagination.pageIndex}
+                            onPageChange={(_, page) => {
+                                table.setPageIndex(page)
+                            }}
+                        />
                     </>
                 )}
             </Card>
+
+            <MetricasDrawer
+                open={metricasDrawerOpen}
+                onClose={() => setMetricasDrawerOpen(false)}
+                notificacion={selectedNotificacion}
+            />
         </>
     )
 }

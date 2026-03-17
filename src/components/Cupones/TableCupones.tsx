@@ -18,9 +18,9 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
-  Typography
+  Typography,
+  Pagination
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { GetCuponesPlantilla } from '@/libs/Cupones/CuponesRequest'
@@ -76,7 +76,7 @@ const TableCupones = ({ onCreateNew }: Props) => {
     } finally {
       setLoading(false)
     }
-  }
+  } 
 
   useEffect(() => {
     fetchData(search)
@@ -202,17 +202,21 @@ const TableCupones = ({ onCreateNew }: Props) => {
           </Table>
         </TableContainer>
 
-        <TablePagination
-          component='div'
-          count={totalRecords}
-          page={page - 1}
-          rowsPerPage={pageSize}
-          onPageChange={(_, newPage) => setPage(newPage + 1)}
-          onRowsPerPageChange={e => { setPageSize(Number(e.target.value)); setPage(1) }}
-          rowsPerPageOptions={[7, 10, 25]}
-          labelDisplayedRows={({ from, to, count }) => `Showing ${from} to ${to} of ${count} entries`}
-          labelRowsPerPage=''
-        />
+        <div className='flex justify-between items-center flex-wrap pli-6 border-bs bs-auto plb-[12.5px] gap-2'>
+          <Typography color='text.disabled'>
+            {`Showing ${totalRecords === 0 ? 0 : (page - 1) * pageSize + 1} to ${Math.min(page * pageSize, totalRecords)} of ${totalRecords} entries`}
+          </Typography>
+          <Pagination
+            shape='rounded'
+            color='primary'
+            variant='tonal'
+            count={Math.ceil(totalRecords / pageSize) || 1}
+            page={page}
+            onChange={(_, newPage) => setPage(newPage)}
+            showFirstButton
+            showLastButton
+          />
+        </div>
       </CardContent>
     </Card>
   )

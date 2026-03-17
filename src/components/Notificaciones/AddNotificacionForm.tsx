@@ -23,7 +23,10 @@ import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
+import { NotificationFirebaseApps } from '@/libs/Notifications/NotificationMain'
+import { GetSucursalesByRncReal } from '@/libs/CreditcLine/CreditLineCards'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
+import type { Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
 
 type Props = {
     onCancel: () => void
@@ -35,6 +38,7 @@ type NotificacionForm = {
     mensaje: string
     imagen: string
     audiencia: string
+    diasSinComprar: string
     sucursal: string
     programacion: 'inmediata' | 'programada'
     fecha: Date | null
@@ -46,13 +50,16 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const [products, setProducts] = useState<ProductosTypes2[]>([])
     const [loadingProducts, setLoadingProducts] = useState(false)
+    const [sucursales, setSucursales] = useState<Sucursal[]>([])
+    const [loadingSucursales, setLoadingSucursales] = useState(false)
 
     const [formData, setFormData] = useState<NotificacionForm>({
         titulo: '',
         mensaje: '',
         imagen: '',
-        audiencia: '',
-        sucursal: '',
+        audiencia: 'todos',
+        diasSinComprar: '',
+        sucursal: 'todas',
         programacion: 'inmediata',
         fecha: null,
         hora: '',
@@ -62,18 +69,16 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
 
     const audienciaOptions = [
-        { value: 'todos', label: 'Todos los usuarios' },
-        { value: 'inactivos_30', label: 'Usuarios Inactivos (30 días)' },
-        { value: 'inactivos_21', label: 'Usuarios Inactivos (21 días)' },
-        { value: 'inactivos_14', label: 'Usuarios Inactivos (14 días)' },
-        { value: 'nuevos', label: 'Nuevos usuarios' }
+        { value: 'todos', label: 'Todos los usuarios', num: 0 },
+        { value: 'inactivos_30', label: 'Usuarios Inactivos (30 días)', num: 1 },
+        { value: 'inactivos_21', label: 'Usuarios Inactivos (21 días)', num: 2 },
+        { value: 'inactivos_14', label: 'Usuarios Inactivos (14 días)', num: 3 },
+        { value: 'sin_compra_dias', label: 'Usuarios sin comprar en x cantidad de dias', num: 5 }
     ]
 
     const sucursalOptions = [
-        { value: 'naco', label: 'Naco' },
-        { value: 'plaza_lama', label: 'Plaza Lama' },
-        { value: 'bella_vista', label: 'Bella Vista' },
-        { value: 'todas', label: 'Todas las sucursales' }
+        { value: 'todas', label: 'Todas las sucursales', id: 0 },
+        ...sucursales.map((s, i) => ({ value: s.rnc, label: s.nombre, id: i + 1 }))
     ]
 
     // Fetch products on component mount
@@ -102,6 +107,15 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }, [valor?.empresaId])
 
+    useEffect(() => {
+        if (!valor?.rnc) return
+        setLoadingSucursales(true)
+        GetSucursalesByRncReal({ rnc_real: valor.rnc })
+            .then((data: Sucursal[]) => setSucursales(data ?? []))
+            .catch(() => setSucursales([]))
+            .finally(() => setLoadingSucursales(false))
+    }, [valor?.rnc])
+
     const getProductAvatar = (product: ProductosTypes2) => {
         const imageUrl = product.imagenUrl || (product.productImages && product.productImages.length > 0 ? product.productImages[0].imageUrl : null)
 
@@ -115,15 +129,31 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
-        // Aquí iría la lógica para enviar la notificación
-        console.log('Datos del formulario:', formData)
+        const audienciaNum = audienciaOptions.find(o => o.value === formData.audiencia)?.num ?? 0
+        const sucursalId = sucursalOptions.find(o => o.value === formData.sucursal)?.id ?? 0
 
-        // Simular llamada a API
-        // await NotificationFirebaseApps(formData)
+        const bodyText = formData.productId
+            ? `{{${formData.productId}}} ${formData.mensaje}`
+            : formData.mensaje
 
-        // Notificar éxito
-        if (onSuccess) {
-            onSuccess()
+        const payload = {
+            empresaId: valor.empresaId,
+            title: formData.titulo,
+            body: bodyText,
+            imageUrl: formData.imagen,
+            audiencia: audienciaNum,
+            audienciaDays: formData.diasSinComprar ? Number(formData.diasSinComprar) : 0,
+            sucursalId
+        }
+
+        try {
+            await NotificationFirebaseApps(payload)
+
+            if (onSuccess) {
+                onSuccess()
+            }
+        } catch (error) {
+            console.error('Error al enviar la notificación:', error)
         }
 
         // Reset form
@@ -131,8 +161,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             titulo: '',
             mensaje: '',
             imagen: '',
-            audiencia: '',
-            sucursal: '',
+            audiencia: 'todos',
+            diasSinComprar: '',
+            sucursal: 'todas',
             programacion: 'inmediata',
             fecha: null,
             hora: '',
@@ -147,8 +178,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             titulo: '',
             mensaje: '',
             imagen: '',
-            audiencia: '',
-            sucursal: '',
+            audiencia: 'todos',
+            diasSinComprar: '',
+            sucursal: 'todas',
             programacion: 'inmediata',
             fecha: null,
             hora: '',
@@ -242,7 +274,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 value={selectedProduct}
                                                 onChange={(event, newValue) => {
                                                     setSelectedProduct(newValue)
-                                                    setFormData({ ...formData })
+                                                    setFormData({ ...formData, productId: String(newValue?.id ?? '') })
                                                 }}
                                                 getOptionLabel={(option) => option.nombre}
                                                 disabled={loadingProducts}
@@ -296,7 +328,24 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 label='Audiencia'
                                                 fullWidth
                                                 value={formData.audiencia}
-                                                onChange={e => setFormData({ ...formData, audiencia: e.target.value })}
+                                                onChange={e =>
+                                                    setFormData({
+                                                        ...formData,
+                                                        audiencia: e.target.value,
+                                                        diasSinComprar: e.target.value === 'sin_compra_dias' ? formData.diasSinComprar : ''
+                                                    })
+                                                }
+                                                SelectProps={{
+                                                    renderValue: (selected) => {
+                                                        if (selected === 'sin_compra_dias') {
+                                                            return formData.diasSinComprar
+                                                                ? `Usuarios sin comprar en ${formData.diasSinComprar} días`
+                                                                : 'Usuarios sin comprar en x cantidad de dias'
+                                                        }
+
+                                                        return audienciaOptions.find(o => o.value === selected)?.label ?? ''
+                                                    }
+                                                }}
                                                 required
                                             >
                                                 {audienciaOptions.map(option => (
@@ -307,6 +356,20 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                             </CustomTextField>
                                         </Grid>
 
+                                        {formData.audiencia === 'sin_compra_dias' && (
+                                            <Grid item xs={12} sm={6}>
+                                                <CustomTextField
+                                                    label='Cantidad de dias'
+                                                    type='number'
+                                                    fullWidth
+                                                    value={formData.diasSinComprar}
+                                                    onChange={e => setFormData({ ...formData, diasSinComprar: e.target.value })}
+                                                    inputProps={{ min: 1 }}
+                                                    required
+                                                />
+                                            </Grid>
+                                        )}
+
                                         <Grid item xs={12} sm={6}>
                                             <CustomTextField
                                                 select
@@ -314,6 +377,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 fullWidth
                                                 value={formData.sucursal}
                                                 onChange={e => setFormData({ ...formData, sucursal: e.target.value })}
+                                                disabled={loadingSucursales}
                                                 required
                                             >
                                                 {sucursalOptions.map(option => (
