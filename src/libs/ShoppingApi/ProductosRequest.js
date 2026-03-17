@@ -99,6 +99,37 @@ export const InsertProducts = async params => {
   }
 }
 
+export const InsertImageProductPalaPizza = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Images/insertImage`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        empresaId: params.empresaId,
+        productId: params.productId,
+        imageUrl: params.imageUrl
+      })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+
+      console.error('Error insertando imagen PalaPizza:', errorData);
+      throw new Error('Error insertando imagen PalaPizza');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error en InsertImageProductPalaPizza:', error);
+    throw error;
+  }
+}
+
+
+
+
 export const UpdateProductos = async params => {
   try {
     const token = localStorage.getItem('Token');

@@ -37,7 +37,7 @@ import type {
 
 // import type { status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import { GetProductsSizes, GetProductsColors, UpdateProductos, DeleteVariants, InsertVariants } from '@/libs/ShoppingApi/ProductosRequest'
+import { GetProductsSizes, GetProductsColors, UpdateProductos, DeleteVariants, InsertVariants, InsertImageProductPalaPizza } from '@/libs/ShoppingApi/ProductosRequest'
 
 // import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import { useParams, useRouter } from 'next/navigation'
@@ -66,7 +66,7 @@ import { useAtom } from 'jotai'
 import DeleteIcon from '@mui/icons-material/Delete';
 
 //import EditIcon from '@mui/icons-material/Edit';
-
+import { IsPalaPizza } from '@/utils/palapizza'
 
 const paginationModel = { page: 0, pageSize: 5 }
 
@@ -541,7 +541,30 @@ function EditProductos() {
   }
 
   const UpdateProducto = async (params: ProductosTypes2) => {
-    params.empresaid = valor.empresaId
+    params.empresaid = valor.empresaId;
+
+    if (IsPalaPizza(valor.empresaId)) {
+
+      let imageUrl = '';
+
+      if (imageFiles.length > 0) {
+
+        const resp = await UploadSingleFile(imageFiles[0]);
+
+        imageUrl = resp.url;
+      }
+
+      const productId = data?.id;
+
+      const palaPizzaParams = {
+        empresaId: valor.empresaId,
+        productId: productId,
+        imageUrl: String(imageUrl)
+      };
+
+      await InsertImageProductPalaPizza(palaPizzaParams);
+      router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+    }
 
     if (!value?.nombre) {
       setAlert({ severity: 'error', message: 'Por favor escriba el nombre del producto' })
