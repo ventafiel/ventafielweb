@@ -349,7 +349,7 @@ const Page = () => {
                     }
                   />
                   
-               <h2 style={{ marginBottom: '26px'}}>
+               <h2 style={{ marginBottom: '22x'}}>
                 Reglas de Bonificación
               </h2>
               
