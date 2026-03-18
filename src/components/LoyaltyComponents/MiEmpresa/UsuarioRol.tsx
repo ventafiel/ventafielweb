@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 
-import { GetUser, AsignarRolUsuario } from '@/libs/MiEmpresaApi/UserList'
+import { AsignarRolUsuario } from '@/libs/MiEmpresaApi/UserList'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useTour } from '@reactour/tour'
 
@@ -33,10 +33,6 @@ type Rol = {
   Rol?: string
 }
 
-type cliente = {
-  clienteid?: number
-}[]
-
 export default function UsuarioRol({ open, onClose, Filtros, params, Refrescardata, isCliente = false }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
 
@@ -50,10 +46,18 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
 
   const [dataFiltroRol, setdataFiltroRol] = useState(...[Filtros as Rol])
   const [dataRol, SetDataRol] = useState(...[Filtros as Rol])
+  const [selectedRolId, setSelectedRolId] = useState<number | ''>('')
 
   useEffect(() => {
     setdataFiltroRol(Filtros as Rol)
     SetDataRol(Filtros as Rol)
+
+    const roles = (Filtros as Rol)?.Roles || []
+    const rolName = (Filtros as Rol)?.Rol
+    const rolByName = roles.find(r => r.nombre === rolName)?.rolid
+    const firstValidRolId = roles.find(r => typeof r.rolid === 'number')?.rolid
+
+    setSelectedRolId(typeof rolByName === 'number' ? rolByName : (typeof firstValidRolId === 'number' ? firstValidRolId : ''))
   }, [Filtros, setdataFiltroRol])
 
   const handleClose = () => {
@@ -62,29 +66,30 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
   }
 
   const handlerSave = async () => {
-    const usuario = Number(dataFiltroRol.Usuario?.map(x => x.usuarioid))
+    const usuario = Number(dataFiltroRol.Usuario?.[0]?.usuarioid || 0)
 
-    const cliente: cliente = await GetUser(usuario)
-
-    console.log(Number(cliente.map(x => x.clienteid)))
+    const rolid = Number(selectedRolId || dataFiltroRol.Roles?.[0]?.rolid || 0)
 
     const params = {
       empresaid: (isCliente) ? 0 : valueslocal.empresaId,
       usuarioid: Number(usuario),
       clienteid: (isCliente) ? valueslocal.clienteId : 0,
-      rolid: Number(dataFiltroRol.Roles?.map(x => x.rolid)),
+      rolid,
       currentUsuarioid: valueslocal.usuarioid
     }
 
     console.log(params)
 
-    if (params.rolid > 0) {
-      await AsignarRolUsuario(params).then(() => {
+    try {
+      if (params.rolid > 0) {
+        await AsignarRolUsuario(params)
         Refrescardata()
-      })
+      }
+    } catch (error) {
+      console.error('Error al asignar rol:', error)
+    } finally {
+      handleClose()
     }
-
-    onClose()
 
     // location.reload()
   }
@@ -122,8 +127,16 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
                 select
                 label={dataFiltroRol.Rol}
                 className={'is-[460px]'}
+                value={selectedRolId}
                 onChange={x => {
-                  setdataFiltroRol({ ...dataFiltroRol, Roles: [{ nombre: x.target.value, rolid: Number(x.target.value) }] })
+                  const nextRolId = Number(x.target.value)
+                  const selectedRol = dataRol.Roles?.find(r => r.rolid === nextRolId)
+
+                  setSelectedRolId(nextRolId)
+                  setdataFiltroRol({
+                    ...dataFiltroRol,
+                    Roles: selectedRol ? [{ nombre: selectedRol.nombre, rolid: selectedRol.rolid }] : [{ rolid: nextRolId }]
+                  })
                 }}
               >
                 {dataRol.Roles?.map(x => (
