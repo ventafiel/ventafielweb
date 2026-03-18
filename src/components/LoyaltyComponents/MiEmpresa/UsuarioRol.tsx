@@ -72,7 +72,8 @@ export default function UsuarioRol({ open, onClose, Filtros, params, Refrescarda
       empresaid: (isCliente) ? 0 : valueslocal.empresaId,
       usuarioid: Number(usuario),
       clienteid: (isCliente) ? valueslocal.clienteId : 0,
-      rolid: Number(dataFiltroRol.Roles?.map(x => x.rolid))
+      rolid: Number(dataFiltroRol.Roles?.map(x => x.rolid)),
+      currentUsuarioid: valueslocal.usuarioid
     }
 
     console.log(params)

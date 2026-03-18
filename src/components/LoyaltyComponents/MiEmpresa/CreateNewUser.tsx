@@ -366,6 +366,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
               usuarioid: usuarioid,
               clienteid: isCliente ? valueslocal.clienteId : 0,
               rolid: Number(selectedRolId),
+              currentUsuarioid: valueslocal.usuarioid
             }
 
             await AsignarRolUsuario(rolParams)
