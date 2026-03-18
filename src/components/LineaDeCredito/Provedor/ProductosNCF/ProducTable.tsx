@@ -27,6 +27,10 @@ type Props = {
   productosData: ProductsTypes[]
   rnc?: string
   onRefresh?: () => void
+  sucursalOptions?: Array<{ rnc: string; nombre: string }>
+  selectedRnc?: string
+  onSucursalChange?: (rnc: string) => void
+  emptyMessage?: string
 }
 
 type ProductRow = {
@@ -57,8 +61,15 @@ const toProductRow = (item: ProductsTypes, index: number): ProductRow => ({
   dividir: toYesNo(item.dividir)
 })
 
-const ProducTable = ({ productosData, rnc, onRefresh }: Props) => {
-  const [empresaFilter, setEmpresaFilter] = useState('all')
+const ProducTable = ({
+  productosData,
+  rnc,
+  onRefresh,
+  sucursalOptions = [],
+  selectedRnc = '',
+  onSucursalChange,
+  emptyMessage = 'No hay productos para mostrar.'
+}: Props) => {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const rowsPerPage = 10
@@ -67,17 +78,10 @@ const ProducTable = ({ productosData, rnc, onRefresh }: Props) => {
 
   const allRows = useMemo(() => (productosData ?? []).map(toProductRow), [productosData])
 
-  const empresas = useMemo(
-    () => ['all', ...Array.from(new Set(allRows.map(item => item.empresa))).filter(Boolean)],
-    [allRows]
-  )
-
   const filteredRows = useMemo(() => {
     const searchText = search.trim().toLowerCase()
 
     return allRows.filter(row => {
-      const empresaOk = empresaFilter === 'all' || row.empresa === empresaFilter
-
       const searchOk =
         searchText.length === 0
           ? true
@@ -85,9 +89,9 @@ const ProducTable = ({ productosData, rnc, onRefresh }: Props) => {
               value.toLowerCase().includes(searchText)
             )
 
-      return empresaOk && searchOk
+      return searchOk
     })
-  }, [allRows, empresaFilter, search])
+  }, [allRows, search])
 
   const paginatedRows = useMemo(() => {
     const start = page * rowsPerPage
@@ -131,8 +135,10 @@ const ProducTable = ({ productosData, rnc, onRefresh }: Props) => {
   }
 
   const handleSaveProducto = async (producto: ProductsTypes) => {
+    const selectedSucursalRnc = String(rnc || '').trim()
+
     const criteria = {
-      rnc: producto.rnc || rnc || '',
+      rnc: selectedProducto ? producto.rnc || selectedSucursalRnc : selectedSucursalRnc,
       codigo: producto.codigo,
       nombre: producto.nombre,
       codigoRefencia: producto.codigoRefencia || '',
@@ -164,21 +170,18 @@ const ProducTable = ({ productosData, rnc, onRefresh }: Props) => {
             <CustomTextField
               select
               fullWidth
-              label='Empresa'
-              value={empresaFilter}
+              label='Sucursal'
+              value={selectedRnc}
               onChange={event => {
-                setEmpresaFilter(event.target.value)
+                onSucursalChange?.(event.target.value)
                 setPage(0)
               }}
             >
-              <MenuItem value='all'>Todas</MenuItem>
-              {empresas
-                .filter(option => option !== 'all')
-                .map(empresa => (
-                  <MenuItem key={empresa} value={empresa}>
-                    {empresa}
-                  </MenuItem>
-                ))}
+              {sucursalOptions.map((sucursal, index) => (
+                <MenuItem key={`${sucursal.rnc}-${sucursal.nombre}-${index}`} value={sucursal.rnc}>
+                  {sucursal.nombre}
+                </MenuItem>
+              ))}
             </CustomTextField>
           </Grid>
 
@@ -223,7 +226,7 @@ const ProducTable = ({ productosData, rnc, onRefresh }: Props) => {
                     <TableRow>
                       <TableCell colSpan={9}>
                         <Typography variant='body2' className='text-center py-4'>
-                          No hay productos para mostrar.
+                          {emptyMessage}
                         </Typography>
                       </TableCell>
                     </TableRow>

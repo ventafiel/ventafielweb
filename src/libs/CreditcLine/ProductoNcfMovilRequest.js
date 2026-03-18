@@ -76,3 +76,21 @@ export const EliminarProducto = async ({ rnc, codigo }) => {
     throw new Error(error)
   }
 }
+
+export const GetSucursalesNCFMovil = async (rnc) => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const response = await fetch(`${EmpresaApI}/ProductoNcfMovil/GetSucursales?rnc=${rnc}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}

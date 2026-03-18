@@ -1,25 +1,27 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-
 import ProducTable from '@/components/LineaDeCredito/Provedor/ProductosNCF/ProducTable'
-import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetProductosNcfMovil } from '@/libs/CreditcLine/ProductoNcfMovilRequest'
-import type { ProductsTypes } from '@/types/apps/Comprobantes/ProductsTypes'
+import { useCreditLineProductos } from '@/hooks/useCreditLineProductos'
 
 export default function CreditLineProductos() {
-	const values = JSON.parse(localStorage.getItem('Values') || '{}')
-	const requestData = UseFidelizacionHook(GetProductosNcfMovil, values?.rnc)
+	const {
+		productosData,
+		emptyMessage,
+		sucursalOptions,
+		selectedRnc,
+		handleSucursalChange,
+		refreshProductos
+	} = useCreditLineProductos()
 
-	const [productosData, setProductosData] = useState<ProductsTypes[]>([])
-
-	useEffect(() => {
-		if (Array.isArray(requestData.data)) {
-			setProductosData(requestData.data as ProductsTypes[])
-		}
-	}, [requestData.data])
-
-
-    
-	return <ProducTable productosData={productosData} rnc={values?.rnc} onRefresh={requestData.refresh} />
+	return (
+		<ProducTable
+			productosData={productosData}
+			rnc={selectedRnc}
+			onRefresh={refreshProductos}
+			sucursalOptions={sucursalOptions}
+			selectedRnc={selectedRnc}
+			onSucursalChange={handleSucursalChange}
+			emptyMessage={emptyMessage}
+		/>
+	)
 }
