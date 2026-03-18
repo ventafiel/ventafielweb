@@ -28,6 +28,11 @@ import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import type { Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
 
+type SucursalApi = Sucursal & {
+    empresaId?: number
+    empresaid?: number
+}
+
 type Props = {
     onCancel: () => void
     onSuccess?: () => void
@@ -50,7 +55,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const [products, setProducts] = useState<ProductosTypes2[]>([])
     const [loadingProducts, setLoadingProducts] = useState(false)
-    const [sucursales, setSucursales] = useState<Sucursal[]>([])
+    const [sucursales, setSucursales] = useState<SucursalApi[]>([])
     const [loadingSucursales, setLoadingSucursales] = useState(false)
 
     const [formData, setFormData] = useState<NotificacionForm>({
@@ -78,7 +83,11 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
     const sucursalOptions = [
         { value: 'todas', label: 'Todas las sucursales', id: 0 },
-        ...sucursales.map((s, i) => ({ value: s.rnc, label: s.nombre, id: i + 1 }))
+        ...sucursales.map(s => ({
+            value: s.rnc,
+            label: s.nombre,
+            id: Number(s.empresaId ?? s.empresaid ?? 0)
+        }))
     ]
 
     // Fetch products on component mount
@@ -111,7 +120,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         if (!valor?.rnc) return
         setLoadingSucursales(true)
         GetSucursales({ rnc: valor.rnc, status: 'ACT' })
-            .then((data: Sucursal[]) => setSucursales(data ?? []))
+            .then((data: SucursalApi[]) => setSucursales(data ?? []))
             .catch(() => setSucursales([]))
             .finally(() => setLoadingSucursales(false))
     }, [valor?.rnc])
@@ -143,9 +152,23 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
         const isSinCompraAudience = formData.audiencia === 'sin_compra_dias'
 
-        const audienciaV = isSinCompraAudience
-            ? `comprar_${formData.diasSinComprar}`
-            : (audienciaOptions.find(o => o.value === formData.audiencia)?.value ?? '')
+        // Extract days from predefined audience options like "inactivos_30"
+        let extractedDays = ''
+        let audienciaV = formData.audiencia
+
+        if (!isSinCompraAudience && formData.audiencia !== 'todos') {
+            const match = formData.audiencia.match(/_(\d+)$/)
+
+            if (match) {
+
+                extractedDays = match[1]
+                audienciaV = formData.audiencia.replace(/_\d+$/, '')
+            }
+        }
+
+        if (isSinCompraAudience) {
+            audienciaV = `comprar_${formData.diasSinComprar}`
+        }
 
         const audienciaPayload = !audienciaV || audienciaV === 'todos' ? null : audienciaV
 
@@ -157,6 +180,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             ? `{{${formData.productId}}} ${formData.mensaje}`
             : formData.mensaje
 
+        const audienciaDaysValue = isSinCompraAudience
+            ? Number(formData.diasSinComprar)
+            : (extractedDays ? Number(extractedDays) : 0)
+
         const payload = {
             empresaId: valor.empresaId,
             title: formData.titulo,
@@ -164,7 +191,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             productId: formData.productId,
             imageUrl: formData.imagen,
             audiencia: audienciaPayload,
-            audienciaDays: formData.diasSinComprar ? Number(formData.diasSinComprar) : 0,
+            audienciaDays: audienciaDaysValue,
             sucursalId
         }
 
