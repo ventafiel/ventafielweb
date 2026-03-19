@@ -2,13 +2,8 @@ import { ReservacionesApi } from '../ApiConfi'
 
 export const GetLocalidades = async params => {
   try {
-    const token = localStorage.getItem('Token');
-
     const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalidades?empresaid=${params}`, {
-      method: 'GET',
-      headers: {  
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+      method: 'GET'
     })
 
     return response.json()
@@ -20,13 +15,8 @@ export const GetLocalidades = async params => {
 
 export const GetLocalida = async params => {
   try {
-    const token = localStorage.getItem('Token');
-
     const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalida?empresaid=${params}`, {
-      method: 'GET',
-      headers: {  
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+      method: 'GET'
     })
 
     return response.json()
@@ -38,13 +28,10 @@ export const GetLocalida = async params => {
 
 export const CreateLocalidad = async params => {
   try {
-    const token = localStorage.getItem('Token');
-
     await fetch(`${ReservacionesApi}/Localidades/CreateLocalidad`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         empresaId: params.empresaId,
@@ -66,8 +53,7 @@ export const UpdateLocalidad = async params => {
     await fetch(`${ReservacionesApi}/Localidades/UpdateLocalidad`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         id: params.id,
@@ -105,13 +91,10 @@ await fetch(`${ReservacionesApi}/Localidades/Update_isEnable`, {
 
 export const Update_Enable_Precio = async params => {
   try {
-    const token = localStorage.getItem('Token');
-    
     await fetch(`${ReservacionesApi}/Localidades/Update_Enable_Precio`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         id: params.id,
