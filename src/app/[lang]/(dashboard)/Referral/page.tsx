@@ -166,13 +166,13 @@ export default function Referral() {
             <CardStatsVertical
               title={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.titulo}
               subtitle={TraduccionPages(useParams())?.Referimiento.ReferidosCards.Promedio.subtitulo}
-              stats={String(data.totalSemanaAnterior)}
+              stats={data.totalSemanaAnterior != null ? String(data.totalSemanaAnterior) : '0'}
               avatarColor='success'
               avatarIcon='tabler-currency-dollar'
               avatarSkin='light'
               avatarSize={44}
               avatarIconSize={28}
-              chipText={String(data.promedioReferidosDiarios.toFixed(2))}
+              chipText={data.promedioReferidosDiarios != null ? String(Number(data.promedioReferidosDiarios).toFixed(2)) : '0'}
               chipColor='success'
               chipVariant='tonal'
             />
