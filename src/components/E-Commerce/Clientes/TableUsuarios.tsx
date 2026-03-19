@@ -72,7 +72,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button, CardHeader, Chip } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 import DialogCrearCliente from './DialogCrearCliente'
-import { EditIsEnable, GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
+import {  GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { ClientesTypes } from '@/types/apps/Shopping/ClientesTypes'
@@ -167,7 +167,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     const params = useParams()
     const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
-    const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
+   // const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
     // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
 
@@ -179,7 +179,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [updateTrigger, setUpdateTrigger] = useState(false)
 
-    const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    const [alert, ] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
     )
 
@@ -218,7 +218,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     }, [empresaId, updateTrigger])
 
 
-    const EditHabilitar = async (row: ClientesTypes) => {
+   /* const EditHabilitar = async (row: ClientesTypes) => {
         try {
             const nuevoEstado = !row.isEnable
 
@@ -247,7 +247,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
             console.error('Error al actualizar el estado habilitado:', error)
         }
     }
-
+*/
 
 
     const columns = useMemo<ColumnDef<UsersTypeWithAction, ClientesTypes>[]>(
