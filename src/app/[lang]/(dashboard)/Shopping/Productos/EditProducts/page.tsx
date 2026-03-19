@@ -564,6 +564,8 @@ function EditProductos() {
 
       await InsertImageProductPalaPizza(palaPizzaParams);
       router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+
+      return
     }
 
     if (!value?.nombre) {
