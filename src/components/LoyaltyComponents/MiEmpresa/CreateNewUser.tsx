@@ -132,7 +132,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
   useEffect(() => {
     if (open) {
       setDataFiltro({ ...Filtros, Roles: Filtros?.Roles || [] })
-      setSelectedRolId(undefined)
+      setSelectedRolId(Filtros?.User?.[0]?.rolid)
       setFoto(Filtros?.User?.[0]?.foto || undefined)
 
       if (Filtros.User && Filtros.User.length > 0) {
@@ -228,9 +228,8 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
   // Upload profile image
   const UploadFile = async () => {
     if (files.length !== 1) {
-
-      setAlert({ message: 'No se seleccionó ningún foto ', severity: "warning" })
-
+      // Si no hay archivo nuevo, conservar la foto actual sin mostrar advertencia.
+      return foto || null
     }
 
     const file = files[0]
@@ -366,6 +365,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
               usuarioid: usuarioid,
               clienteid: isCliente ? valueslocal.clienteId : 0,
               rolid: Number(selectedRolId),
+              currentUsuarioid: valueslocal.usuarioid
             }
 
             await AsignarRolUsuario(rolParams)
@@ -520,7 +520,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                     <TextField
                       select
                       label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Rol}
-                      value={selectedRolId || ''}
+                      value={selectedRolId}
                       onChange={x => {
                         const rolId = Number(x.target.value)
 
