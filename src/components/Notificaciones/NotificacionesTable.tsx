@@ -81,7 +81,10 @@ type NotificationMetrics = {
     alcance: number
     interacciones: number
     visualizaciones: number
-    fechas: string[]
+    visualizacionesPorFecha: Array<{
+        fecha: string
+        visualizaciones: number
+    }>
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -309,11 +312,30 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         try {
             const metrics = await GetNotificationMetrics(notificacion.id)
 
+            const visualizacionesPorFecha = Array.isArray(metrics?.visualizacionesPorFecha)
+                ? metrics.visualizacionesPorFecha.map((item: { fecha?: string; visualizaciones?: number }) => ({
+                    fecha: String(item?.fecha ?? ''),
+                    visualizaciones: Number(item?.visualizaciones ?? 0)
+                }))
+                : []
+
+            const visualizacionesFromDates = (() => {
+                let total = 0
+
+                for (const item of visualizacionesPorFecha) {
+                    total += item.visualizaciones
+                }
+
+                return total
+            })()
+
+            const visualizacionesTotal = metrics?.visualizaciones ?? visualizacionesFromDates
+
             setSelectedMetrics({
                 alcance: Number(metrics?.alcance ?? 0),
                 interacciones: Number(metrics?.interacciones ?? 0),
-                visualizaciones: Number(metrics?.visualizaciones ?? 0),
-                fechas: Array.isArray(metrics?.fechas) ? metrics.fechas : []
+                visualizaciones: Number(visualizacionesTotal ?? 0),
+                visualizacionesPorFecha
             })
         } catch (error) {
             setSelectedMetrics(null)
@@ -454,7 +476,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 )
             })
         ],
-        []
+        [statusMenuNotificationId]
     )
 
     const filteredData = useMemo(() => {

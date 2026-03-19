@@ -131,7 +131,7 @@ export const GetNotificacionesTable = async (empresaId) => {
 
 export const GetNotificationMetrics = async id => {
   try {
-    const response = await fetch(`${notificacionesApi}/notifications/metrics?id=${id}`, {
+    const response = await fetch(`${notificacionesApi}/notifications/${id}/stats`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json'

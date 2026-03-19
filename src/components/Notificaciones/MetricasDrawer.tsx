@@ -32,7 +32,10 @@ type NotificationMetrics = {
     alcance: number
     interacciones: number
     visualizaciones: number
-    fechas: string[]
+    visualizacionesPorFecha: Array<{
+        fecha: string
+        visualizaciones: number
+    }>
 }
 
 type Props = {
@@ -43,24 +46,21 @@ type Props = {
     loading?: boolean
 }
 
-const buildChartData = (dates: string[]): ChartDataPoint[] => {
-    if (!Array.isArray(dates) || dates.length === 0) {
+const buildChartData = (
+    values: Array<{ fecha: string; visualizaciones: number }>
+): ChartDataPoint[] => {
+    if (!Array.isArray(values) || values.length === 0) {
         return [{ date: 'Sin datos', views: 0 }]
     }
 
-    const grouped = dates.reduce<Record<string, number>>((acc, date) => {
-        const key = String(date)
-
-        acc[key] = (acc[key] ?? 0) + 1
-
-        return acc
-    }, {})
-
-    return Object.entries(grouped).map(([date, views]) => ({ date, views }))
+    return values.map(item => ({
+        date: String(item.fecha ?? '').split('T')[0] || 'Sin fecha',
+        views: Number(item.visualizaciones ?? 0)
+    }))
 }
 
 const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false }: Props) => {
-    const chartData = buildChartData(metrics?.fechas ?? [])
+    const chartData = buildChartData(metrics?.visualizacionesPorFecha ?? [])
     const alcance = metrics?.alcance ?? 0
     const interacciones = metrics?.interacciones ?? 0
     const visualizaciones = metrics?.visualizaciones ?? 0
