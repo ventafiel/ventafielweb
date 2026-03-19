@@ -149,3 +149,49 @@ export const GetNotificationMetrics = async id => {
   }
 };
 
+export const UpdateNotificationStatus = async (notificacionId, status) => {
+  try {
+    const response = await fetch(`${notificacionesApi}/notifications/updateStatus`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        notificacionId,
+        notificationId: notificacionId,
+        status,
+        estado: status
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al actualizar estado de la notificación');
+    }
+
+    return response.json();
+  } catch (error) {
+    console.error('Error al actualizar estado:', error);
+    throw new Error(error);
+  }
+};
+
+export const NotificationDelete = async id => {
+  try {
+    const response = await fetch(`${notificacionesApi}/notifications/delete/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al inactivar la notificación');
+    }
+
+    return response.json();
+  } catch (error) {
+    console.error('Error al inactivar notificación:', error);
+    throw new Error(error);
+  }
+};
+

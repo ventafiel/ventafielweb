@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState, useMemo } from 'react'
+import { useCallback, useEffect, useState, useMemo } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -9,6 +9,7 @@ import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
+import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -39,7 +40,7 @@ import MetricasDrawer from './MetricasDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 
 // API Imports
-import { GetNotificacionesTable, GetNotificationMetrics } from '@/libs/Notifications/NotificationMain'
+import { GetNotificacionesTable, GetNotificationMetrics, UpdateNotificationStatus, NotificationDelete } from '@/libs/Notifications/NotificationMain'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -56,6 +57,7 @@ declare module '@tanstack/table-core' {
 // Types
 type NotificacionAPI = {
     id?: number
+    NotificacionId?: number
     notificacionId?: number
     notificationId?: number
     titulo: string
@@ -69,8 +71,9 @@ type NotificacionAPI = {
 
 type Notificacion = {
     id: number
+    notificacionId: number | null
     titulo: string
-    estado: 'Enviado' | 'Programado' | 'Borrador'
+    estado: 'Activo' | 'Programado' | 'Inactivo'
     audiencia: string
     fecha: string
     sucursal: string
@@ -124,6 +127,69 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<Notificacion>()
 
+const getNotificationApiId = (item: NotificacionAPI): number | null => {
+    if (typeof item.NotificacionId === 'number') return item.NotificacionId
+    if (typeof item.notificacionId === 'number') return item.notificacionId
+    if (typeof item.notificationId === 'number') return item.notificationId
+    if (typeof item.id === 'number') return item.id
+
+    return null
+}
+
+const getNotificationId = (item: NotificacionAPI, fallback: number) => {
+    return getNotificationApiId(item) ?? fallback
+}
+
+const getEstadoLabel = (estado: number): 'Activo' | 'Programado' | 'Inactivo' => {
+    switch (estado) {
+        case 0:
+            return 'Activo'
+        case 1:
+            return 'Programado'
+        case 2:
+            return 'Inactivo'
+        default:
+            return 'Activo'
+    }
+}
+
+const getAudienciaLabel = (audiencia: number | string): string => {
+    if (typeof audiencia === 'string') {
+        const inactivosMatch = audiencia.match(/^inactivos_(\d+)$/i)
+
+        if (inactivosMatch) {
+            return `Inactivos ${inactivosMatch[1]} días`
+        }
+
+        const sinComprarMatch = audiencia.match(/^comprar_(\d+)$/i)
+
+        if (sinComprarMatch) {
+            return `Sin comprar ${sinComprarMatch[1]} días`
+        }
+
+        if (audiencia.toLowerCase() === 'todos') {
+            return 'Todos'
+        }
+
+        return audiencia
+    }
+
+    switch (audiencia) {
+        case 0:
+            return 'Todos'
+        case 1:
+            return 'Inactivos 30 días'
+        case 2:
+            return 'Inactivos 21 días'
+        case 3:
+            return 'Inactivos 14 días'
+        case 4:
+            return 'Nuevos usuarios'
+        default:
+            return 'Todos'
+    }
+}
+
 type NotificacionesTableProps = {
     onCreateClick?: () => void
 }
@@ -138,120 +204,64 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
     const [selectedNotificacion, setSelectedNotificacion] = useState<Notificacion | null>(null)
     const [selectedMetrics, setSelectedMetrics] = useState<NotificationMetrics | null>(null)
     const [loadingMetrics, setLoadingMetrics] = useState(false)
+    const [statusAnchorEl, setStatusAnchorEl] = useState<HTMLElement | null>(null)
     const [statusMenuNotificationId, setStatusMenuNotificationId] = useState<number | null>(null)
     const [data, setData] = useState<Notificacion[]>([])
 
-    const getNotificationId = (item: NotificacionAPI, fallback: number) => {
-        if (typeof item.id === 'number') return item.id
-        if (typeof item.notificacionId === 'number') return item.notificacionId
-        if (typeof item.notificationId === 'number') return item.notificationId
+    const openStatusMenu = Boolean(statusAnchorEl)
 
-        return fallback
-    }
+    const fetchNotificaciones = useCallback(async () => {
+        setLoading(true)
 
-    // Helper function to convert estado number to string
-    const getEstadoLabel = (estado: number): 'Enviado' | 'Programado' | 'Borrador' => {
-        switch (estado) {
-            case 0:
-                return 'Enviado'
-            case 1:
-                return 'Programado'
-            case 2:
-                return 'Borrador'
-            default:
-                return 'Enviado'
-        }
-    }
+        try {
+            const valores = localStorage.getItem('Values')
 
-    // Helper function to convert audiencia values to display labels
-    const getAudienciaLabel = (audiencia: number | string): string => {
-        if (typeof audiencia === 'string') {
-            const inactivosMatch = audiencia.match(/^inactivos_(\d+)$/i)
+            if (!valores) {
+                console.error('No se encontró empresaId en localStorage')
 
-            if (inactivosMatch) {
-                return `Inactivos ${inactivosMatch[1]} días`
+                return
             }
 
-            const sinComprarMatch = audiencia.match(/^comprar_(\d+)$/i)
+            const { empresaId } = JSON.parse(valores)
+            const result: NotificacionAPI[] = await GetNotificacionesTable(empresaId)
 
-            if (sinComprarMatch) {
-                return `Sin comprar ${sinComprarMatch[1]} días`
-            }
+            // Transform API data to table format
+            const transformedData: Notificacion[] = result.map((item, index) => ({
+                id: getNotificationId(item, index + 1),
+                notificacionId: getNotificationApiId(item),
+                titulo: item.titulo,
+                estado: getEstadoLabel(item.estado),
+                audiencia: getAudienciaLabel(item.audiencia),
+                fecha: new Date(item.fecha).toLocaleDateString('es-ES'),
+                sucursal: item.sucursal ?? 'todas',
+                imagen: item.imageUrl ?? item.imagen ?? ''
+            }))
 
-            if (audiencia.toLowerCase() === 'todos') {
-                return 'Todos'
-            }
-
-            return audiencia
+            setData(transformedData)
+        } catch (error) {
+            console.error('Error al obtener notificaciones:', error)
+            setAlert({
+                message: 'Error al cargar las notificaciones',
+                severity: 'error'
+            })
+        } finally {
+            setLoading(false)
         }
-
-        switch (audiencia) {
-            case 0:
-                return 'Todos'
-            case 1:
-                return 'Inactivos 30 días'
-            case 2:
-                return 'Inactivos 21 días'
-            case 3:
-                return 'Inactivos 14 días'
-            case 4:
-                return 'Nuevos usuarios'
-            default:
-                return 'Todos'
-        }
-    }
+    }, [])
 
     // Fetch notifications from API
     useEffect(() => {
-        const fetchNotificaciones = async () => {
-            setLoading(true)
-
-            try {
-                const valores = localStorage.getItem('Values')
-
-                if (!valores) {
-                    console.error('No se encontró empresaId en localStorage')
-
-                    return
-                }
-
-                const { empresaId } = JSON.parse(valores)
-                const result: NotificacionAPI[] = await GetNotificacionesTable(empresaId)
-
-                // Transform API data to table format
-                const transformedData: Notificacion[] = result.map((item, index) => ({
-                    id: getNotificationId(item, index + 1),
-                    titulo: item.titulo,
-                    estado: getEstadoLabel(item.estado),
-                    audiencia: getAudienciaLabel(item.audiencia),
-                    fecha: new Date(item.fecha).toLocaleDateString('es-ES'),
-                    sucursal: item.sucursal ?? 'todas',
-                    imagen: item.imageUrl ?? item.imagen ?? ''
-                }))
-
-                setData(transformedData)
-            } catch (error) {
-                console.error('Error al obtener notificaciones:', error)
-                setAlert({
-                    message: 'Error al cargar las notificaciones',
-                    severity: 'error'
-                })
-            } finally {
-                setLoading(false)
-            }
-        }
-
         fetchNotificaciones()
-    }, [])
+    }, [fetchNotificaciones])
 
     const getStatusColor = (status: string): 'success' | 'info' | 'warning' | 'error' | 'primary' | 'secondary' => {
         switch (status) {
-            case 'Enviado':
+            case 'Activo':
                 return 'success'
             case 'Programado':
                 return 'info'
-            case 'Borrador':
-                return 'warning'
+            case 'Inactivo':
+                return 'secondary'
             default:
                 return 'secondary'
         }
@@ -271,46 +281,92 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         }
     }
 
-    const handleDelete = (id: number) => {
-        console.log('Eliminar notificación:', id)
-        setAlert({
-            message: 'Notificación eliminada correctamente',
-            severity: 'success'
-        })
-    }
-
-    const handleChangeStatus = (id: number) => {
-        setStatusMenuNotificationId(prev => (prev === id ? null : id))
-    }
-
-    const applyStatusChange = (id: number, nextEstado: Notificacion['estado']) => {
-
-        setData(prevData =>
-            prevData.map(item => {
-                if (item.id !== id) return item
-
-                return {
-                    ...item,
-                    estado: nextEstado
-                }
+    const handleDelete = async (notificacionId: number | null) => {
+        if (!notificacionId) {
+            setAlert({
+                message: 'No se encontró NotificacionId para inactivar',
+                severity: 'error'
             })
-        )
 
-        setStatusMenuNotificationId(null)
+            return
+        }
 
-        setAlert({
-            message: 'Estado actualizado correctamente',
-            severity: 'success'
-        })
+        try {
+            await NotificationDelete(notificacionId)
+            await fetchNotificaciones()
+
+            setAlert({
+                message: 'Notificación inactivada correctamente',
+                severity: 'success'
+            })
+        } catch (error) {
+            console.error('Error al inactivar notificación:', error)
+            setAlert({
+                message: 'No se pudo inactivar la notificación',
+                severity: 'error'
+            })
+        }
+    }
+
+    const handleOpenStatusMenu = (event: React.MouseEvent<HTMLElement>, notificacionId: number | null) => {
+        if (!notificacionId) {
+            setAlert({
+                message: 'No se encontró NotificacionId para cambiar estado',
+                severity: 'error'
+            })
+
+            return
+        }
+
+        setStatusAnchorEl(event.currentTarget)
+        setStatusMenuNotificationId(notificacionId)
+    }
+
+    const handleCloseStatusMenu = () => {
+        setStatusAnchorEl(null)
+    }
+
+    const applyStatusChange = async (statusCode: 0 | 1 | 2, nextEstado: Notificacion['estado']) => {
+        if (!statusMenuNotificationId) return
+
+        const currentNotificationId = statusMenuNotificationId
+
+        try {
+            await UpdateNotificationStatus(currentNotificationId, statusCode)
+            await fetchNotificaciones()
+
+            setAlert({
+                message: 'Estado actualizado correctamente',
+                severity: 'success'
+            })
+        } catch (error) {
+            console.error('Error al actualizar estado:', error)
+            setAlert({
+                message: 'No se pudo actualizar el estado de la notificación',
+                severity: 'error'
+            })
+        } finally {
+            handleCloseStatusMenu()
+            setStatusMenuNotificationId(null)
+        }
     }
 
     const handleViewMetrics = async (notificacion: Notificacion) => {
+        if (!notificacion.notificacionId) {
+            setAlert({
+                message: 'No se encontró NotificacionId para métricas',
+                severity: 'error'
+            })
+
+            return
+        }
+
         setSelectedNotificacion(notificacion)
         setMetricasDrawerOpen(true)
         setLoadingMetrics(true)
 
         try {
-            const metrics = await GetNotificationMetrics(notificacion.id)
+            const metrics = await GetNotificationMetrics(notificacion.notificacionId)
 
             const visualizacionesPorFecha = Array.isArray(metrics?.visualizacionesPorFecha)
                 ? metrics.visualizacionesPorFecha.map((item: { fecha?: string; visualizaciones?: number }) => ({
@@ -380,48 +436,13 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                             {
                                 text: 'Cambiar Estado',
                                 icon: 'tabler-circle-check text-[22px]',
-                                keepOpenOnClick: true,
                                 linkProps: {
                                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                 },
                                 menuItemProps: {
-                                    onClick: () => handleChangeStatus(row.original.id)
+                                    onClick: (event: React.MouseEvent<HTMLElement>) => handleOpenStatusMenu(event, row.original.notificacionId)
                                 }
                             },
-                            ...(statusMenuNotificationId === row.original.id
-                                ? [
-                                    {
-                                        text: 'Activo',
-                                        icon: 'tabler-circle-check text-[20px] text-success',
-                                        linkProps: {
-                                            className: 'flex items-center is-full plb-2 pli-8 gap-2 text-success'
-                                        },
-                                        menuItemProps: {
-                                            onClick: () => applyStatusChange(row.original.id, 'Enviado')
-                                        }
-                                    },
-                                    {
-                                        text: 'Programado',
-                                        icon: 'tabler-clock text-[20px] text-info',
-                                        linkProps: {
-                                            className: 'flex items-center is-full plb-2 pli-8 gap-2 text-info'
-                                        },
-                                        menuItemProps: {
-                                            onClick: () => applyStatusChange(row.original.id, 'Programado')
-                                        }
-                                    },
-                                    {
-                                        text: 'Inactivo',
-                                        icon: 'tabler-circle-x text-[20px] text-secondary',
-                                        linkProps: {
-                                            className: 'flex items-center is-full plb-2 pli-8 gap-2 text-textSecondary'
-                                        },
-                                        menuItemProps: {
-                                            onClick: () => applyStatusChange(row.original.id, 'Borrador')
-                                        }
-                                    }
-                                ]
-                                : []),
                             {
                                 text: 'Eliminar',
                                 icon: 'tabler-trash text-[22px]',
@@ -429,7 +450,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                                 },
                                 menuItemProps: {
-                                    onClick: () => handleDelete(row.original.id)
+                                    onClick: () => handleDelete(row.original.notificacionId)
                                 }
                             }
                         ]}
@@ -476,7 +497,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 )
             })
         ],
-        [statusMenuNotificationId]
+        []
     )
 
     const filteredData = useMemo(() => {
@@ -550,9 +571,9 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                             }}
                         >
                             <MenuItem value=''>Todos los estados</MenuItem>
-                            <MenuItem value='Enviado'>Enviado</MenuItem>
+                            <MenuItem value='Activo'>Activo</MenuItem>
                             <MenuItem value='Programado'>Programado</MenuItem>
-                            <MenuItem value='Borrador'>Borrador</MenuItem>
+                            <MenuItem value='Inactivo'>Inactivo</MenuItem>
                         </CustomTextField>
 
                         <DebouncedInput
@@ -677,6 +698,44 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 metrics={selectedMetrics}
                 loading={loadingMetrics}
             />
+
+            <Menu
+                anchorEl={statusAnchorEl}
+                open={openStatusMenu}
+                onClose={handleCloseStatusMenu}
+                anchorOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right'
+                }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'left'
+                }}
+            >
+                <MenuItem
+                    onClick={() => {
+                        applyStatusChange(0, 'Activo')
+                    }}
+                >
+                    <Chip label='Activo' color='success' size='small' variant='tonal' />
+                </MenuItem>
+
+                <MenuItem
+                    onClick={() => {
+                        applyStatusChange(1, 'Programado')
+                    }}
+                >
+                    <Chip label='Programado' color='info' size='small' variant='tonal' />
+                </MenuItem>
+
+                <MenuItem
+                    onClick={() => {
+                        applyStatusChange(2, 'Inactivo')
+                    }}
+                >
+                    <Chip label='Inactivo' color='secondary' size='small' variant='tonal' />
+                </MenuItem>
+            </Menu>
         </>
     )
 }
