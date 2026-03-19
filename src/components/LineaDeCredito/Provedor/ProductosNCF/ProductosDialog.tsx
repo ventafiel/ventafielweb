@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -75,25 +74,6 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
   const [error, setError] = useState<string | null>(null)
   
   // const [errorKey, setErrorKey] = useState<string | null>(null)
-  const params = useParams()
-  const lang = (params?.lang as string) || 'es'
-  const [dict, setDict] = useState<any>(null)
-
-  useEffect(() => {
-    let mounted = true
-    
-    import(`@/data/dictionaries/${lang}.json`)
-      .then(mod => {
-        if (mounted) setDict(mod.default || mod)
-      })
-      .catch(() => setDict(null))
-
-    return () => {
-      mounted = false
-    }
-  }, [lang])
-
-  const t = (key: string) => dict?.ProductosTabla?.[key] ?? dict?.[key] ?? key
 
   useEffect(() => {
     if (producto) {
@@ -156,7 +136,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
       }}
     >
       <DialogTitle sx={{ textAlign: 'center', pr: 9, fontSize: '1.70rem' }}>
-        {isEditMode ? t('Modificar') || 'Editar Producto' : t('boton') || 'Crear Producto'}
+        {isEditMode ? 'Editar Producto' : 'Crear Producto'}
       </DialogTitle>
       <IconButton
         onClick={onClose}
@@ -181,7 +161,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
           <Grid item xs={12} md={5}>
             <CustomTextField
               fullWidth
-              label={t('nombreProducto') || 'Nombre'}
+              label={'Nombre'}
               value={form.nombre}
               onChange={e => handleChange('nombre', e.target.value)}
             />
@@ -192,7 +172,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
               fullWidth
               type='text'
               inputMode='decimal'
-              label={t('precio') || 'Precio'}
+              label={'Precio'}
               value={form.precio === 0 ? '' : form.precio}
               onChange={e => handleChange('precio', e.target.value.replace(/[^0-9.]/g, ''))}
               InputProps={{ inputProps: { min: undefined, max: undefined, step: undefined }, style: { MozAppearance: 'textfield' } }}
@@ -203,7 +183,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
             <CustomTextField
               select
               fullWidth
-              label={t('unidad') || 'Unidad'}
+              label={'Unidad'}
               value={form.unidad}
               onChange={e => handleChange('unidad', e.target.value)}
             >
@@ -218,7 +198,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
           <Grid item xs={12} md={5}>
             <CustomTextField
               fullWidth
-              label={t('codigoBarra') || 'Código de referencia'}
+              label={'Código de referencia'}
               value={form.codigoRefencia || ''}
               onChange={e => handleChange('codigoRefencia', e.target.value)}
             />
@@ -229,14 +209,14 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
             <Grid container spacing={2} alignItems='center'>
               <Grid item xs={12} md={7} sx={{ display: 'flex', alignItems: 'center' }}>
                   <FormControlLabel
-                  control={
-                    <Switch
-                      checked={normalizeSN(form.itbis) === 'S'}
-                      onChange={event => handleSwitchChange('itbis', event.target.checked)}
-                    />
-                  }
-                  label={t('tiene') || 'Calcular itbis'}
-                />
+                    control={
+                      <Switch
+                        checked={normalizeSN(form.itbis) === 'S'}
+                        onChange={event => handleSwitchChange('itbis', event.target.checked)}
+                      />
+                    }
+                    label={'Calcular itbis'}
+                  />
               </Grid>
 
               <Grid item xs={12} md={5}>
@@ -244,7 +224,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
                   fullWidth
                   type='text'
                   inputMode='decimal'
-                  label={t('porcentaje') || 'Porcentaje de itbis'}
+                  label={'Porcentaje de itbis'}
                   value={form.monto_itbis === '' || form.monto_itbis === null || form.monto_itbis === undefined ? '0.00' : String(form.monto_itbis)}
                   onChange={e => handleChange('monto_itbis', e.target.value.replace(/[^0-9.]/g, ''))}
                   InputProps={{
@@ -267,7 +247,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
                       onChange={event => handleSwitchChange('dividir', event.target.checked)}
                     />
                   }
-                  label={t('dividir') || 'Calcula la cantidad'}
+                  label={'Calcula la cantidad'}
                 />
               </Grid>
 
@@ -275,7 +255,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
                 <CustomTextField
                   fullWidth
                   type='text'
-                  label={t('codigo') || 'Código'}
+                  label={'Código'}
                   value={form.codigo || ''}
                   onChange={e => handleChange('codigo', e.target.value)}
                 />
@@ -293,7 +273,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
                       onChange={event => handleSwitchChange('cambio_programar', event.target.checked)}
                     />
                   }
-                  label={t('programarCambio') || 'Programar cambio de precio'}
+                  label={'Programar cambio de precio'}
                 />
               </Grid>
 
@@ -301,7 +281,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
                 <CustomTextField
                   select
                   fullWidth
-                  label={t('diaCambio') || 'Día de cambio de precio'}
+                  label={'Día de cambio de precio'}
                   value={form.cambio_dia}
                   onChange={e => handleChange('cambio_dia', e.target.value)}
                   disabled={normalizeSN(form.cambio_programar) !== 'S'}
@@ -321,7 +301,7 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
               fullWidth
               type='text'
               inputMode='decimal'
-              label={t('Nuevo precio') || 'Nuevo precio'}
+              label={'Nuevo precio'}
               value={form.cambio_precio === '0' ? '' : form.cambio_precio}
               onChange={e => handleChange('cambio_precio', e.target.value.replace(/[^0-9.]/g, ''))}
               disabled={normalizeSN(form.cambio_programar) !== 'S'}
@@ -331,16 +311,16 @@ const ProductosDialog = ({ open, onClose, onSave, producto, rnc }: Props) => {
         </Grid>
         {error && (
           <Grid item xs={12}>
-            <div style={{ color: 'red', textAlign: 'center', marginTop: 8 }}>{t(error) || error}</div>
+            <div style={{ color: 'red', textAlign: 'center', marginTop: 8 }}>{error}</div>
           </Grid>
         )}
       </DialogContent>
       <DialogActions sx={{ p: 2, justifyContent: 'center', gap: 2 }}>
         <Button variant='tonal' onClick={onClose}>
-          {t('cancelar') || 'Cancelar'}
+          Cancelar
         </Button>
         <Button variant='contained' onClick={handleSave}>
-          {t('aceptar') || 'Guardar'}
+          Guardar
         </Button>
       </DialogActions>
     </Dialog>

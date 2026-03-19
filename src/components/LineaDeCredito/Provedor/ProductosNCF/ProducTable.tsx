@@ -1,7 +1,6 @@
 'use client'
 
-import { useMemo, useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
+import { useMemo, useState } from 'react'
 
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -46,7 +45,6 @@ type ProductRow = {
   precio: number
   medida: string
   impuesto: string
-  porcentajeImpuesto: string
   dividir: string
 }
 
@@ -67,7 +65,6 @@ const toProductRow = (item: ProductsTypes, index: number): ProductRow => ({
   precio: Number(item.precio ?? 0),
   medida: item.unidad ? String(item.unidad).trim().toLowerCase() : '-',
   impuesto: toYesNo(item.itbis),
-  porcentajeImpuesto: item.monto_itbis || '0',
   dividir: toYesNo(item.dividir)
 })
 
@@ -86,43 +83,22 @@ const ProducTable = ({
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedProducto, setSelectedProducto] = useState<ProductsTypes | null>(null)
-  const params = useParams()
-  const lang = (params?.lang as string) || 'es'
-  const [dict, setDict] = useState<any>(null)
 
-  useEffect(() => {
-    let mounted = true
-    
-    import(`@/data/dictionaries/${lang}.json`)
-      .then(mod => {
-        if (mounted) setDict(mod.default || mod)
-      })
-      .catch(() => setDict(null))
-
-    return () => {
-      mounted = false
-    }
-  }, [lang])
-
-  const t = (key: string) => {
-    return (
-      dict?.ProductosTabla?.[key] ?? dict?.Funciones?.[key] ?? dict?.[key] ?? key
-    )
-  }
+  
 
   const allRows = useMemo(() => (productosData ?? []).map(toProductRow), [productosData])
 
   const medidaOptions = useMemo(() => {
-    const map = new Map<string, string>()
+    const keys = new Set<string>()
 
     allRows.forEach(item => {
       const key = String(item.medida || '').trim().toLowerCase()
       
       if (!key || key === '-') return
-      if (!map.has(key)) map.set(key, item.medida)
+      keys.add(key)
     })
 
-    return ['all', ...Array.from(map.keys())]
+    return ['all', ...Array.from(keys)]
   }, [allRows])
 
   const filteredRows = useMemo(() => {
@@ -222,7 +198,7 @@ const ProducTable = ({
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Box>
                   <Typography variant='h5'>{productosData.length}</Typography>
-                  <Typography color='text.secondary'>{t('Productos') || 'Productos'}</Typography>
+                  <Typography color='text.secondary'>Productos</Typography>
                 </Box>
 
                 <Box
@@ -247,8 +223,8 @@ const ProducTable = ({
         <Grid item xs={12}>
           <Card>
             <CardContent>
-              <Typography variant='h6' sx={{ mb: 4 }}>
-                {t('titulo') || 'Lista de productos y servicios'}
+              <Typography variant='h3' sx={{ mb: 4 }}>
+                Lista de productos y servicios
               </Typography>
 
               <Grid container spacing={4}>
@@ -256,7 +232,7 @@ const ProducTable = ({
                   <CustomTextField
                     select
                     fullWidth
-                    label={t('Sucursal') || 'Sucursal'}
+                    label='Empresa'
                     value={selectedRnc}
                     onChange={event => {
                       onSucursalChange?.(event.target.value)
@@ -272,17 +248,17 @@ const ProducTable = ({
                 </Grid>
 
                 <Grid item xs={12} md={3}>
-                  <CustomTextField
+                    <CustomTextField
                     select
                     fullWidth
-                    label={t('unidad') || 'Medida'}
+                    label='Medida'
                     value={medidaFilter}
                     onChange={event => {
                       setMedidaFilter(event.target.value)
                       setPage(0)
                     }}
                   >
-                    <MenuItem value='all'>{t('todos') || 'Todas'}</MenuItem>
+                    <MenuItem value='all'>Todas</MenuItem>
                     {medidaOptions
                       .filter(option => option !== 'all')
                       .map(option => (
@@ -294,7 +270,7 @@ const ProducTable = ({
                 </Grid>
 
                 <Grid item xs={12}>
-                  <Grid container spacing={2} alignItems='flex-end'>
+                  <Grid container spacing={3} alignItems='flex-end'>
                     <Grid item xs={12} md={2}>
                       <CustomTextField
                         select
@@ -312,14 +288,14 @@ const ProducTable = ({
                         ))}
                       </CustomTextField>
                     </Grid>
-
+                    
                     <Grid item xs={12} md={10}>
                       <Grid container spacing={2} alignItems='flex-end' justifyContent={{ xs: 'flex-start', md: 'flex-end' }}>
                         <Grid item xs={12} md={4} lg={3}>
                           <CustomTextField
                             fullWidth
-                            label={t('buscar') || 'Búsqueda'}
-                            placeholder={t('buscar') || 'Buscar...'}
+                            label={'Búsqueda'}
+                            placeholder={'Buscar...'}
                             value={search}
                             onChange={event => {
                               setSearch(event.target.value)
@@ -334,7 +310,7 @@ const ProducTable = ({
 
                         <Grid item xs={12} md={3} lg={2.5 as any}>
                           <Button variant='contained' fullWidth startIcon={<i className='tabler-plus' />} onClick={handleOpenDialog}>
-                            {t('boton') || 'Añadir Producto'}
+                            Añadir Producto
                           </Button>
                         </Grid>
                       </Grid>
@@ -346,16 +322,121 @@ const ProducTable = ({
                   <TableContainer>
                     <Table>
                       <TableHead>
-                        <TableRow>
-                          <TableCell align='center'>{t('Accion') || 'ACTIONS'}</TableCell>
-                          <TableCell>{t('codigo') || 'CÓDIGO'}</TableCell>
-                          <TableCell>{t('nombreProducto') || 'NOMBRE DEL PRODUCTO'}</TableCell>
-                          <TableCell>{t('codigoBarra') || 'CÓDIGO REFERENCIA'}</TableCell>
-                          <TableCell>{t('precio') || 'PRECIO'}</TableCell>
-                          <TableCell>{t('unidad') || 'MEDIDA'}</TableCell>
-                          <TableCell>{t('tiene') || 'IMPUESTO'}</TableCell>
-                          <TableCell>{t('porcentaje') || '%IMPUESTO'}</TableCell>
-                          <TableCell>{t('dividir') || 'DIVIDIR'}</TableCell>
+                        <TableRow sx={{ borderTop: theme => `1px solid ${theme.palette.divider}` }}>
+                          <TableCell
+                            align='center'
+                            sx={{
+                              position: 'relative',
+                              '&:not(:last-child)::after': {
+                                content: '""',
+                                position: 'absolute',
+                                right: 0,
+                                top: '30%',
+                                bottom: '30%',
+                                width: '1px',
+                                backgroundColor: theme => theme.palette.divider
+                              }
+                            }}
+                          >
+                            ACTIONS
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              position: 'relative',
+                              '&:not(:last-child)::after': {
+                                content: '""',
+                                position: 'absolute',
+                                right: 0,
+                                top: '30%',
+                                bottom: '30%',
+                                width: '1px',
+                                backgroundColor: theme => theme.palette.divider
+                              }
+                            }}
+                          >
+                            CÓDIGO
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              position: 'relative',
+                              '&:not(:last-child)::after': {
+                                content: '""',
+                                position: 'absolute',
+                                right: 0,
+                                top: '30%',
+                                bottom: '30%',
+                                width: '1px',
+                                backgroundColor: theme => theme.palette.divider
+                              }
+                            }}
+                          >
+                            NOMBRE DEL PRODUCTO
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              position: 'relative',
+                              '&:not(:last-child)::after': {
+                                content: '""',
+                                position: 'absolute',
+                                right: 0,
+                                top: '30%',
+                                bottom: '30%',
+                                width: '1px',
+                                backgroundColor: theme => theme.palette.divider
+                              }
+                            }}
+                          >
+                            CÓDIGO REFERENCIA
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              position: 'relative',
+                              '&:not(:last-child)::after': {
+                                content: '""',
+                                position: 'absolute',
+                                right: 0,
+                                top: '30%',
+                                bottom: '30%',
+                                width: '1px',
+                                backgroundColor: theme => theme.palette.divider
+                              }
+                            }}
+                          >
+                            PRECIO
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              position: 'relative',
+                              '&:not(:last-child)::after': {
+                                content: '""',
+                                position: 'absolute',
+                                right: 0,
+                                top: '30%',
+                                bottom: '30%',
+                                width: '1px',
+                                backgroundColor: theme => theme.palette.divider
+                              }
+                            }}
+                          >
+                            MEDIDA
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              position: 'relative',
+                              '&:not(:last-child)::after': {
+                                content: '""',
+                                position: 'absolute',
+                                right: 0,
+                                top: '30%',
+                                bottom: '30%',
+                                width: '1px',
+                                backgroundColor: theme => theme.palette.divider
+                              }
+                            }}
+                          >
+                            IMPUESTO
+                          </TableCell>
+                          <TableCell sx={{ position: 'relative' }}>DIVIDIR</TableCell>
                         </TableRow>
                       </TableHead>
 
@@ -380,7 +461,7 @@ const ProducTable = ({
                                   iconClassName='text-[20px] text-textSecondary'
                                   options={[
                                     {
-                                      text: t('Modificar') || 'Editar',
+                                      text: 'Editar',
                                       icon: 'tabler-edit text-[18px]',
                                       menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -392,7 +473,7 @@ const ProducTable = ({
                                       }
                                     },
                                     {
-                                      text: t('Eliminar') || 'Eliminar',
+                                      text: 'Eliminar',
                                       icon: 'tabler-trash text-[18px]',
                                       menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -419,7 +500,6 @@ const ProducTable = ({
                                   variant='tonal'
                                 />
                               </TableCell>
-                              <TableCell>{row.porcentajeImpuesto}</TableCell>
                               <TableCell>
                                 <Chip
                                   label={row.dividir}
