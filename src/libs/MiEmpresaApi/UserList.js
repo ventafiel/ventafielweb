@@ -384,7 +384,7 @@ export const AsignarRolUsuario = async params => {
     // const token = localStorage.getItem('token');
 
     await fetch(
-      `${EmpresaApI}/Users/AsignarRol?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}&clienteid=${params.clienteid}&rolid=${params.rolid}`,
+      `${EmpresaApI}/Users/AsignarRol?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}&clienteid=${params.clienteid}&rolid=${params.rolid}&currentUser=${params.currentUsuarioid}`,
       {
         method: 'PUT',
          headers: {

@@ -161,18 +161,19 @@ const TableComprobantesProductos = ({ ProductosData }: any) => {
           </div>
         )
       }),
-      columnHelper.accessor('barra', {
+      
+      /*columnHelper.accessor('barra', {
         header: 'Codigo de barra',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.barra}
+                {row.original.}
               </Typography>
             </div>
           </div>
         )
-      }),
+      }),*/
 
       columnHelper.accessor('nombre', {
         header: 'Nombre del Producto',

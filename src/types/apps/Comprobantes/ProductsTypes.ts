@@ -1,7 +1,7 @@
 export type ProductsTypes = {
   rnc: string
   codigo: string
-  barra: string | null
+  codigoRefencia: string | null
   nombre: string
   precio: number
   itbis: string

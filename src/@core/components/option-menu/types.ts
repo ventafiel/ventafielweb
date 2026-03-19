@@ -25,6 +25,7 @@ export type OptionMenuItemType = {
   linkProps?: BoxProps
   href?: LinkProps['href']
   menuItemProps?: MenuItemProps
+  keepOpenOnClick?: boolean
   divider?: never
   dividerProps?: never
 }
