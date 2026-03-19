@@ -326,7 +326,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         setStatusAnchorEl(null)
     }
 
-    const applyStatusChange = async (statusCode: 0 | 1 | 2, nextEstado: Notificacion['estado']) => {
+    const applyStatusChange = async (statusCode: 0 | 1 | 2) => {
         if (!statusMenuNotificationId) return
 
         const currentNotificationId = statusMenuNotificationId
@@ -714,7 +714,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
             >
                 <MenuItem
                     onClick={() => {
-                        applyStatusChange(0, 'Activo')
+                        applyStatusChange(0)
                     }}
                 >
                     <Chip label='Activo' color='success' size='small' variant='tonal' />
@@ -722,7 +722,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
 
                 <MenuItem
                     onClick={() => {
-                        applyStatusChange(1, 'Programado')
+                        applyStatusChange(1)
                     }}
                 >
                     <Chip label='Programado' color='info' size='small' variant='tonal' />
@@ -730,7 +730,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
 
                 <MenuItem
                     onClick={() => {
-                        applyStatusChange(2, 'Inactivo')
+                        applyStatusChange(2)
                     }}
                 >
                     <Chip label='Inactivo' color='secondary' size='small' variant='tonal' />
