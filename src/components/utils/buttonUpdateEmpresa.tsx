@@ -25,6 +25,9 @@ type AddGeneralsData = {
   Generar_boletos_puntos?: number
   Imprime_boletos?: boolean
   empresaid: number
+  Fid_periodo_vencimiento: string | null
+  Fid_bonificar_con_puntos: number
+  Fid_al_acumular_puntos: number
 }
 
 // Define el tipo Props que contiene un arreglo de objetos de ConfiguracionEmpresa
@@ -39,7 +42,27 @@ const UpdateEmpresa = async (params: any, responseMessage: any) => {
 
   params.empresaid = empresaId
 
-  await UpdateEmpresaConfiguracion({ ...params, usuarioid })
+  // Obtener datos actuales de la empresa
+  let currentData = {}
+  
+  try {
+
+    const stored = localStorage.getItem('ConfiguracionEmpresa')
+
+    if (stored) {
+
+      currentData = JSON.parse(stored)
+    }
+
+  } catch (e) {
+
+    currentData = {}
+  }
+
+  // Fusionar datos actuales con los nuevos
+  const mergedPayload = { ...currentData, ...params, usuarioid }
+
+  await UpdateEmpresaConfiguracion(mergedPayload)
 
   responseMessage()
 }

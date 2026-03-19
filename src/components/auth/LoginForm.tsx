@@ -117,7 +117,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
 
           localStorage.setItem('Values', JSON.stringify(valueRequest))
           localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
-          localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage).slice(1, -1))
+          localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
           localStorage.setItem('LoginType', Type)
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
