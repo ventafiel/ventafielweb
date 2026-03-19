@@ -13,7 +13,7 @@ import { useParams } from 'next/navigation'
 import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent'
-import { Menu, MenuItem } from '@mui/material'
+import { CircularProgress, Menu, MenuItem } from '@mui/material'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -80,9 +80,12 @@ import MonthSelector from '@/components/Years, Moths & Days selectors/MonthSelec
 import ComplainsStatusSelector from './Filters/ComplainsStatusSelector'
 import DetailsDialog from './Details/DetailsDialog'
 import StatusDialog from './StatusDialog'
-import { GetComplaints, GetReasonsComplaints, /* new */ ChangeComplaintStatus } from '@/libs/Ecommerce/ComplaintsRequests'
-import type { Complaint } from './ComplaintsTypes'
-import type { ReasonForComplaint } from '../ComplaintsSettings/SettingsType'
+import { GetComplaints,  /* new */ ChangeComplaintStatus } from '@/libs/Ecommerce/ComplaintsRequests'
+import type { Complaint, TotalComplaints } from './ComplaintsTypes'
+
+import SucursalSelector from './Filters/SucursalSelector'
+import ComplaintMotiveSelector from './Filters/ComplaintMotiveSelector'
+
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -164,7 +167,7 @@ const Complaints = () => {
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<Complaint[]>([])
-  const [reasondata, setReasonData] = useState<ReasonForComplaint[]>([])
+
   const [globalFilter, setGlobalFilter] = useState('')
   const [open, setOpen] = useState(false);
   const [openStatusDialog, setOpenStatusDialog] = useState(false);
@@ -173,6 +176,11 @@ const Complaints = () => {
   const [ThisYear, setThisYear] = useState<number>(new Date().getFullYear())
   const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth() + 1)
   const [statusAnchorEl, setStatusAnchorEl] = useState<null | HTMLElement>(null)
+  const [sucurasalId, setSucursalId] = useState<number>(0)
+  const [dataLoaded, setDataLoaded] = useState<boolean>(false)
+  const [acutalPage, setActualPage] = useState<number>(1)
+  const [actualPageSize, setActualPageSize] = useState<number>(10)
+  const [totalComplaints, setTotalComplaints] = useState<number>(0)
 
   const openStatusMenu = Boolean(statusAnchorEl)
 
@@ -189,47 +197,44 @@ const Complaints = () => {
   const { lang: locale } = useParams()
 
   useEffect(() => {
-    GetReasonsData();
+
     GetComplaintsData();
   }, [])
 
   useEffect(() => {
     GetComplaintsData();
   }, [
+    sucurasalId,
     ThisYear,
     ThisMonth,
     motive,
     status,
+    acutalPage,
+    actualPageSize
   ])
 
   // Functions
 
   const GetComplaintsData = async () => {
+    setDataLoaded(false);
+
     const params = {
       empresaid: valor.empresaId,
+      sucursalId: sucurasalId,
       year: ThisYear,
       month: ThisMonth,
       motive: motive,
       status: status,
-      pageNumber: 1,
-      pageSize: 10
+      pageNumber: acutalPage,
+      pageSize: actualPageSize
     }
+    
+    const complaintsData: TotalComplaints = await GetComplaints(params);
+    
+    setTotalComplaints(complaintsData.total);
+    setDataLoaded(true);
+    setData(complaintsData.complaints);
 
-    const complaintsData: Complaint[] = await GetComplaints(params);
-
-    setData(complaintsData);
-
-  }
-
-  const GetReasonsData = async () => {
-
-    const params = {
-      empresaId: valor.empresaId
-    }
-
-    const reasonsData: ReasonForComplaint[] = await GetReasonsComplaints(params);
-
-    setReasonData(reasonsData);
   }
 
   const OpenDetailsDialog = (row: Complaint) => {
@@ -259,13 +264,39 @@ const Complaints = () => {
       }
 
       await ChangeComplaintStatus(params).then(() => {
-        
+
         GetComplaintsData()
       })
       CloseStatusDialog()
     } catch (error) {
       console.error('Failed to change status', error)
     }
+  }
+
+  const FormatDates = (date: Date, format: 'date' | 'datetime' | 'day-month-year' | 'day-month-year-hour-minute') => {
+
+    switch (format) {
+      case 'date': {
+        return new Date(date).toLocaleDateString('es-DO', { year: 'numeric', month: 'long', day: 'numeric' })
+        break;
+      }
+
+      case 'datetime': {
+        return new Date(date).toLocaleString('es-DO', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        break;
+      }
+
+      case 'day-month-year': {
+        return new Date(date).toLocaleDateString('es-DO', { year: '2-digit', month: '2-digit', day: '2-digit' })
+        break;
+      }
+
+      case 'day-month-year-hour-minute': {
+        return new Date(date).toLocaleString('es-DO', { year: '2-digit', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        break;
+      }
+    }
+
   }
 
   const columns = useMemo<ColumnDef<ComplaintTypeWithAction, any>[]>(
@@ -377,18 +408,28 @@ const Complaints = () => {
         enableSorting: true
       }),
       columnHelper.accessor('reasonType', {
-        header: /*TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente*/"RESEÑA",
+        header: /*TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente*/"Motivo",
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.reasonType}
               </Typography>
-              <Typography color={'text.primary'}>
-                <small>
-                  {row.original.description}
-                </small>
+
+            </div>
+          </div>
+        ),
+        enableSorting: true
+      }),
+      columnHelper.accessor('description', {
+        header: /*TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Cliente*/"Reclamación",
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.description}
               </Typography>
+
             </div>
           </div>
         ),
@@ -402,25 +443,31 @@ const Complaints = () => {
       columnHelper.accessor('creationDate', {
         header: 'FECHA',
         cell: ({ row }) => (
-          <Typography>{row.original.creationDate.toString()}</Typography>
+          <Typography>{FormatDates(row.original.creationDate, "datetime")}</Typography>
+
+
         )
       }),
       columnHelper.accessor('statusId', {
         header: 'ESTADO',
+
         cell: ({ row }) => (
+          <div className='flex justify-center'>
 
-          <Chip
-            label={row.original.statusName}
+            <Chip
+              label={row.original.statusName}
 
-            //style={{ backgroundColor: invoiceStatusObj[row.original.invoiceStatus].color, color: invoiceStatusObj[row.original.invoiceStatus].color }}
-            color={row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].color : 'default'}
-            size='small'
-            variant='tonal'
+              //style={{ backgroundColor: invoiceStatusObj[row.original.invoiceStatus].color, color: invoiceStatusObj[row.original.invoiceStatus].color }}
+              color={row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].color : 'default'}
+              size='small'
+              variant='tonal'
 
-          // icon={<i className={classnames('bs-4 is-4',row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].icon : '')} />}
-          >
 
-          </Chip>
+            // icon={<i className={classnames('bs-4 is-4',row.original.statusId !== undefined ? invoiceStatusObj[row.original.statusId].icon : '')} />}
+            >
+
+            </Chip>
+          </div>
 
         )
       }),
@@ -490,11 +537,6 @@ const Complaints = () => {
     // await   GetComplaintsData();
   }
 
-  const motiveSelected = async (value: string) => {
-    await setMotive(Number(value))
-
-    // await   GetComplaintsData();
-  }
 
   const statusSelected = async (value: string) => {
     await setStatus(Number(value))
@@ -507,6 +549,11 @@ const Complaints = () => {
     await HandleStatusSave(id);
 
     // aquí puedes llamar tu API
+  }
+
+  const onPageSizeChange = (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+    setActualPageSize(Number(e.target.value))
+    table.setPageSize(Number(e.target.value))
   }
 
   return (
@@ -522,38 +569,13 @@ const Complaints = () => {
           </div>
           <div className='flex items-center gap-2'>
 
-            <CustomTextField
-              select
-              id='select-status'
-              InputLabelProps={{
-                shrink: false
-              }}
-              value={status}
-              onChange={e => motiveSelected(e.target.value)}
-              className='max-sm:is-full sm:is-[160px]'
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected: any) => {
-                  if (!selected) {
-                    return <span className='opacity-50'>Motivo de Queja</span>
-                  }
-
-                  return selected
-                }
-              }}
-            >
-              {
-                reasondata.map(reason => (
-                  <MenuItem className='flex justify-center' key={reason.id} value={reason.id}>
-                    {reason.reasonType}
-                  </MenuItem>
-                ))
-              }
-
-            </CustomTextField>
+            <ComplaintMotiveSelector setMotiveState={setMotive} />
           </div>
           <div className='flex items-center gap-2'>
             <ComplainsStatusSelector setStatus={statusSelected} />
+          </div>
+          <div className='flex items-center gap-2'>
+            <SucursalSelector setSucursal={setSucursalId} />
           </div>
         </div>
         <Divider />
@@ -574,12 +596,13 @@ const Complaints = () => {
             <CustomTextField
               select
               value={table.getState().pagination.pageSize}
-              onChange={e => table.setPageSize(Number(e.target.value))}
+              onChange={e => onPageSizeChange(e)}
               className='is-[70px]'
             >
-              <MenuItem value='6'>6</MenuItem>
-              <MenuItem value='24'>24</MenuItem>
+              <MenuItem value='1'>1</MenuItem>
+              <MenuItem value='10'>10</MenuItem>
               <MenuItem value='50'>50</MenuItem>
+              <MenuItem value='100'>100</MenuItem>
             </CustomTextField>
           </div>
           <div className='step-4'>
@@ -602,6 +625,7 @@ const Complaints = () => {
 
 
       </CardContent>
+
       <div className='overflow-x-auto'>
         <table className={tableStyles.table}>
           <thead>
@@ -631,42 +655,53 @@ const Complaints = () => {
               </tr>
             ))}
           </thead>
-          {table.getFilteredRowModel().rows.length === 0 ? (
+          {!dataLoaded ?
             <tbody>
               <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  No data available
+                <td colSpan={table.getVisibleFlatColumns().length} className='flex justify-center items-center text-center'>
+                  <CircularProgress />
                 </td>
               </tr>
             </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
+            :
+            table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <tbody>
+                {table
+                  .getRowModel()
+                  .rows.slice(0, table.getState().pagination.pageSize)
+                  .map(row => {
+                    return (
+                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            )}
         </table>
       </div>
       <TablePagination
         component={() => <TablePaginationComponent table={table} />}
-        count={table.getFilteredRowModel().rows.length}
+        count={totalComplaints}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => {
+          setActualPage(page + 1)
           table.setPageIndex(page)
         }}
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
+
       <DetailsDialog openDialog={open} SetDialogClose={CloseDetailsDialog} DataToview={selectedComplaint} />
       <StatusDialog
         open={openStatusDialog}
@@ -692,8 +727,9 @@ const Complaints = () => {
             changeStatus(1, 'Nuevo')
             handleCloseStatusMenu()
           }}
+          className='flex justify-center'
         >
-           <Chip label="Nuevo" color="info" size="small" />
+          <Chip label="Nuevo" color="info" size="small" variant='tonal' />
         </MenuItem>
 
         <MenuItem
@@ -701,9 +737,10 @@ const Complaints = () => {
             changeStatus(2, 'En Proceso')
             handleCloseStatusMenu()
           }}
+          className='flex justify-center'
         >
-           <Chip label="En Proceso" color="warning" size="small" />
-          
+          <Chip label="En Proceso" color="warning" size="small" variant='tonal' />
+
         </MenuItem>
 
         <MenuItem
@@ -711,12 +748,16 @@ const Complaints = () => {
             changeStatus(3, 'Resuelto')
             handleCloseStatusMenu()
           }}
+          className='flex justify-center'
         >
-           <Chip label="Resuelto" color="success" size="small" />
-          
+          <Chip label="Resuelto" color="success" size="small" variant='tonal' />
+
         </MenuItem>
       </Menu>
+
     </Card>
+
+
   )
 }
 

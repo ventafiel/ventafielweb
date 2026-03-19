@@ -7,9 +7,10 @@ export const GetComplaints = async params => {
     const token = localStorage.getItem('Token');
 
     let url = `/Ecommerce/Ordenes/GetComplaints`
-    
+
     url += `?empresaid=${params.empresaid}&pageNumber=${params.pageNumber}&pageSize=${params.pageSize}`
 
+    url += params.sucursalId ? `&sucursalId=${params.sucursalId}` : ''
     url += params.year ? `&year=${params.year}` : ''
     url += params.month ? `&month=${params.month}` : ''
     url += params.motive ? `&motive=${params.motive}` : ''
@@ -46,7 +47,7 @@ export const GetComplaintDetails = async params => {
     const token = localStorage.getItem('Token');
 
     let url = `/Ecommerce/Ordenes/GetComplaintDetails`
-    
+
     url += `?complaintId=${params.complaintId}&empresaid=${params.empresaid}`
 
     // if (params.status !== undefined && params.status !== null){
@@ -148,7 +149,7 @@ export async function insertReasonsForComplaints(params) {
 export async function ChangeReasonsForComplaintsStatus(params) {
   try {
      const token = localStorage.getItem('Token');
-     
+
     let body = {
       Id: params.reasonId,
       EmpresaId: params.empresaId,
@@ -217,7 +218,7 @@ export async function ChangeComplaintStatus(params) {
 export async function updateReasonsForComplaints(params) {
   try {
      const token = localStorage.getItem('Token');
-     
+
     let body = {
       Id: params.reasonId,
       EmpresaId: params.empresaId,
@@ -279,6 +280,32 @@ export async function DeleteReasonsForComplaints(params) {
 
   } catch (error) {
     console.error("Error:", error);
+    throw new Error(error)
+  }
+}
+
+
+export const GetSucursalesForComplaints = async () => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    let url = `/palapizza/Sucursall/all`
+
+
+    const response = await fetch(`${Ecommerce}${url}`, {
+      method: 'GET',
+      headers: {
+           'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`,
+      },
+    })
+
+     if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    return response.json()
+  } catch (error) {
     throw new Error(error)
   }
 }
