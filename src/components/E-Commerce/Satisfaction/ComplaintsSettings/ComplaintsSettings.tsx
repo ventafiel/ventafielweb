@@ -161,7 +161,7 @@ const columnHelper = createColumnHelper<ReasonTypewithAction>()
 
  const ComplaintsSettings = () => {
 
-const [reasonStatus, setReasonStatus] = useState<number>()
+const [reasonStatus, setReasonStatus] = useState<number|null>()
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<ReasonForComplaint[]>([])
@@ -185,7 +185,7 @@ const [reasonStatus, setReasonStatus] = useState<number>()
 
   // Functions
 
-  const GetReasonsData = async (status?: number) => {
+  const GetReasonsData = async (status?: number|null) => {
     const params = {
       empresaId: valor.empresaId,
       status: status
@@ -240,7 +240,7 @@ const [reasonStatus, setReasonStatus] = useState<number>()
     })
   }
 
-  const OnSettingStatusChange = (value: number) => {
+  const OnSettingStatusChange = (value: number|null) => {
     setReasonStatus(value)
   }
 
@@ -437,7 +437,7 @@ const [reasonStatus, setReasonStatus] = useState<number>()
         <div className='flex items-center justify-between gap-4'>
 
           <div className='flex items-center gap-2'>
-            <SettingsStatusSelector SetReasonSettingsStatus={OnSettingStatusChange} />
+            <SettingsStatusSelector SetReasonSettingsStatus={OnSettingStatusChange} showOptionAll={true}/>
           </div>
 
         </div>

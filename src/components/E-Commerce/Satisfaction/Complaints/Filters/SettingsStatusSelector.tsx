@@ -7,7 +7,7 @@ import { Chip, MenuItem } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 
 type InvoiceStatusObj = {
-  key: number
+  key: string
   label: String,
   icon: string
   color: ThemeColor
@@ -15,31 +15,32 @@ type InvoiceStatusObj = {
 
 const invoiceStatusObj: InvoiceStatusObj[] = [
 
-  { key: 0, label: 'Inactivo', color: 'secondary', icon: 'tabler-x' },
-  { key: 1, label: 'Activo', color: 'success', icon: 'tabler-check' }
+  { key: '0', label: 'Inactivo', color: 'secondary', icon: 'tabler-x' },
+  { key: '1', label: 'Activo', color: 'success', icon: 'tabler-check' }
 ]
 
 interface Props {
-  SetReasonSettingsStatus: (status: number) => void,
+  SetReasonSettingsStatus: (status: number|null) => void,
   ReasonSettingsStatus?: number
   ReasonSettingsLabel?: string
+  showOptionAll? : boolean
 }
 
-const SettingsStatusSelector = ({ SetReasonSettingsStatus, ReasonSettingsStatus, ReasonSettingsLabel }: Props) => {
-  const [status, setStatus] = useState<number>()
+const SettingsStatusSelector = ({ SetReasonSettingsStatus, ReasonSettingsStatus, ReasonSettingsLabel, showOptionAll = true }: Props) => {
+  const [status, setStatus] = useState<string>('')
 
 
   // Hooks
   useEffect(() => {
-    setStatus(ReasonSettingsStatus);
+    setStatus(ReasonSettingsStatus ? String(ReasonSettingsStatus) : '');
   }, [ReasonSettingsStatus])
 
   // Functions
 
   const OnStatusChange = (value: string) => {
-    const convertToNumber = Number(value)
+    const convertToNumber = value === '' ? null : Number(value)
 
-    setStatus(convertToNumber)
+    setStatus(value)
 
     // const convertToBoolean = Boolean(convertToNumber)
 
@@ -49,6 +50,7 @@ const SettingsStatusSelector = ({ SetReasonSettingsStatus, ReasonSettingsStatus,
   return (
     <CustomTextField
       select
+    
       id='select-status'
       value={status}
       label={ReasonSettingsLabel}
@@ -56,10 +58,38 @@ const SettingsStatusSelector = ({ SetReasonSettingsStatus, ReasonSettingsStatus,
 
       fullWidth
       SelectProps={{
-        displayEmpty: true
-      }}
-    >
+        displayEmpty: true,
+        renderValue: (selected: any) => {
+          if (!selected) {
+            return <span className='opacity-50'>Estados</span>
+          }
 
+          return invoiceStatusObj.filter(status => status.key === selected).map(status => (
+
+
+            <Chip
+              key={status.key}
+              label={status.label}
+
+              //style={{ backgroundColor: invoiceStatusObj[row.original.invoiceStatus].color, color: invoiceStatusObj[row.original.invoiceStatus].color }}
+              color={status.color}
+              size='small'
+              variant='tonal'
+            >
+
+            </Chip>
+
+
+          )) 
+        }
+      }}
+
+    >
+      {
+        showOptionAll && <MenuItem className='flex justify-start' key='' value=''>Todos los estados</MenuItem>
+        
+      }
+            
       {
         invoiceStatusObj.map(status => (
           <MenuItem className='flex justify-center' key={status.key} value={status.key}>
