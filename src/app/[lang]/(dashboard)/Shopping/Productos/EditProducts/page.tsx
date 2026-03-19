@@ -544,28 +544,28 @@ function EditProductos() {
     params.empresaid = valor.empresaId;
 
     if (IsPalaPizza(valor.empresaId)) {
-
-      let imageUrl = '';
-
-      if (imageFiles.length > 0) {
-
-        const resp = await UploadSingleFile(imageFiles[0]);
-
-        imageUrl = resp.url;
-      }
-
       const productId = data?.id;
 
-      const palaPizzaParams = {
-        empresaId: valor.empresaId,
-        productId: productId,
-        imageUrl: String(imageUrl)
-      };
+      if (imageFiles.length > 0) {
+        // Subir todas las imágenes
+        for (const file of imageFiles) {
 
-      await InsertImageProductPalaPizza(palaPizzaParams);
+          const resp = await UploadSingleFile(file);
+          const imageUrl = resp.url;
+
+          const palaPizzaParams = {
+            empresaId: valor.empresaId,
+            productId: productId,
+            imageUrl: String(imageUrl)
+          };
+
+          await InsertImageProductPalaPizza(palaPizzaParams);
+        }
+      }
+
       router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
 
-      return
+      return;
     }
 
     if (!value?.nombre) {
