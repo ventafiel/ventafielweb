@@ -347,7 +347,15 @@ export const ACTION_IDS = {
 
   // ***** Reservaciones Calendario *****
   AGREGAR_EVENTO_RESERVACIONES: 300,
-  AÑADIR_DIA_FERIADO_RESERVACIONES: 301
+  AÑADIR_DIA_FERIADO_RESERVACIONES: 301,
+
+  // ***** Shopping Ordenes - Control global de acciones *****
+  ACCIONES_ORDENES: 319,
+
+  // ***** Banner - E-Commerce *****
+  ELIMINAR_BANNER: 322,
+  EDITAR_BANNER: 323,
+  EXPORTAR_BANNER: 324
 } as const
 
 // IDs de submodulos comunes
