@@ -1,5 +1,7 @@
 'use client'
 
+import { ApiPortalWeb } from "../ApiConfi"
+
 export const getToken = async () => {
   const data = new URLSearchParams()
 
@@ -8,8 +10,10 @@ export const getToken = async () => {
   data.append('username', 'agreyes@magycorp.com')
   data.append('password', 123456)
 
+  const baseUrl = ApiPortalWeb
+
   try {
-    const response = await fetch('https://apicloud.magycorp.com:48099/Token', {
+    const response = await fetch(`${baseUrl}/Token`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded'
@@ -48,8 +52,10 @@ export const InsertSolicitud = async params => {
     formData.append('file', params.file[0])
   } */
 
+    const baseUrl = ApiPortalWeb
+
   try {
-    const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/Ventafiel/NewSolicitud`, {
+    const response = await fetch(`${baseUrl}/api/Solicitudes/Ventafiel/NewSolicitud`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`
@@ -66,9 +72,11 @@ export const CancelSolicitud = async params => {
   const comment = 'Se cancelo la solicitud'
   const userAccount = 'Anderson Gomez'
 
+   const baseUrl = ApiPortalWeb
+
   try {
     const response = await fetch(
-      `https://apicloud.magycorp.com:48099/api/Solicitudes/CancelSolicitud?requestId=${params}&userAccount=${userAccount}&comment=${comment}`,
+      `${baseUrl}/api/Solicitudes/CancelSolicitud?requestId=${params}&userAccount=${userAccount}&comment=${comment}`,
       {
         method: 'POST',
         headers: {
@@ -92,17 +100,18 @@ export const postEnviarATennos = async params => {
   formData.append('companyCode', params.companyCode)
   formData.append('contactCode', params.contactCode)
   formData.append('serviceTypeId', params.serviceTypeId)
-  
+
+   const baseUrl = ApiPortalWeb
 
   try {
-    const response = await fetch(`https://apicloud.magycorp.com:48099/api/Solicitudes/Ventafiel/NewSolicitud`, {
+    const response = await fetch(`${baseUrl}/api/Solicitudes/Ventafiel/NewSolicitud`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`
       },
       body: formData
     })
-    
+
     return response.json()
   } catch (error) {
     throw new Error(error)
