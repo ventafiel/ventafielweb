@@ -74,6 +74,7 @@ import type { RequestType } from '@/types/apps/Request'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
+import { FormatDates } from '../DateFormatter/DateFormatter'
 
 
 
@@ -166,7 +167,7 @@ const TableSupport = ({
   }, 5000)
 
   const getData = async () => {
-    GetRequest(valor.clientcode).then(response => {
+    await GetRequest(valor.clientcode).then(response => {
       if (Array.isArray(response)) {
         const now = new Date()
 
@@ -204,9 +205,9 @@ const TableSupport = ({
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
-  const updateTable = () => {
+  const updateTable = async () => {
     setAlert({ message: 'Solicitud creada', severity: 'success' })
-    getData()
+    await getData()
     setUpdateTable(updated => !updated)
     handleUpdateCards()
   }
@@ -281,7 +282,7 @@ const TableSupport = ({
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha}
+                {FormatDates(row.original.fecha, "datetime")}
               </Typography>
             </div>
           </div>
