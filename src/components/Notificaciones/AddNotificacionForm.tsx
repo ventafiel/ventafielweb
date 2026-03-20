@@ -191,9 +191,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             ? null
             : (sucursalOptions.find(o => o.value === formData.sucursal)?.id ?? null)
 
-        const bodyText = formData.productId
-            ? `{{${formData.productId}}} ${formData.mensaje}`
-            : formData.mensaje
+        const bodyText = formData.mensaje
 
         const audienciaDaysValue = isSinCompraAudience
             ? Number(formData.diasSinComprar)
