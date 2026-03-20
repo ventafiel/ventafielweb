@@ -135,6 +135,21 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
+    const buildScheduledAtUtc = (date: Date, time: string): string | null => {
+        const [hh, mm] = time.split(':').map(Number)
+
+        if (!Number.isInteger(hh) || !Number.isInteger(mm)) return null
+
+        const localDateTime = new Date(date)
+
+        localDateTime.setHours(hh, mm, 0, 0)
+
+        if (Number.isNaN(localDateTime.getTime())) return null
+
+        // ISO 8601 UTC, ejemplo: 2026-03-19T22:51:36.289Z
+        return localDateTime.toISOString()
+    }
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
@@ -188,11 +203,20 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             empresaId: valor.empresaId,
             title: formData.titulo,
             body: bodyText,
-            productId: formData.productId,
+            productId: Number(formData.productId),
             imageUrl: formData.imagen,
             audiencia: audienciaPayload,
             audienciaDays: audienciaDaysValue,
             sucursalId
+        }
+
+        const scheduledAt =
+            formData.programacion === 'programada' && formData.fecha
+                ? buildScheduledAtUtc(formData.fecha, formData.hora)
+                : null
+
+        if (formData.programacion === 'programada' && !scheduledAt) {
+            return
         }
 
         try {
@@ -201,12 +225,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             } else {
                 await NotificationScheduleMassive({
                     ...payload,
-                    ...(formData.programacion === 'programada'
-                        ? {
-                            fecha: formData.fecha,
-                            hora: formData.hora
-                        }
-                        : {})
+                    ...(scheduledAt ? { scheduledAt } : {})
                 })
             }
 
