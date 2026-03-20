@@ -15,3 +15,8 @@ export interface Complaint {
   statusId: number,
   statusName: string
 }
+
+export interface TotalComplaints {
+  total: number
+  complaints: Complaint[]
+}

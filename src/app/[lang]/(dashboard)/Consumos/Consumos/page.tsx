@@ -984,25 +984,19 @@ const TableSupport = () => {
                             </CustomTextField>
                         </div>
                     </div>
-                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-end gap-4'>
                         {/* <DebouncedInput
                             value={filtros.busqueda}
                             onChange={value => setGlobalFilter(String(value))}
                             placeholder='Buscar ticket'
                             className='is-[250px]'
                         /> */}
-                        <Button
-                            variant='contained'
-                            onClick={fetchData}
-                        >
+                        <Button variant='contained' className='self-end sm:self-auto' onClick={fetchData}>
                             Buscar
                         </Button>
 
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <Grid container spacing={4} alignItems="center"></Grid>
+                        <div className='is-full sm:is-[280px]'>
                             <CustomTextField
-                                sx={{ mt: 3 }}
                                 value={filtros.busqueda}
                                 placeholder='Ingrese su busqueda'
                                 fullWidth
@@ -1012,11 +1006,10 @@ const TableSupport = () => {
                                     busqueda: e.target.value
                                 }))}
                             />
-                        </Grid>
+                        </div>
 
                         <Box
                             sx={{
-                                pt: 3,
                                 display: "flex",
                                 justifyContent: "flex-end",
                                 gap: 2

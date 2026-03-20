@@ -134,6 +134,15 @@ export default function ComplaintsSttingsForm({ openDialog, SetDialogClose, acti
         }
 
         updateReasonsForComplaints(params)
+        .then(() => {
+
+            UpdateComplaintSettingsTable();
+            handleClose();
+            toast.success('Form Submitted')
+          })
+          .catch((error) => {
+            toast.error(error)
+          })
         break;
       }
 
@@ -212,7 +221,7 @@ export default function ComplaintsSttingsForm({ openDialog, SetDialogClose, acti
                   control={control}
                   rules={{ required: true }}
                   render={({ field }) => (
-                    <SettingsStatusSelector SetReasonSettingsStatus={field.onChange} ReasonSettingsStatus={Number(field.value)} ReasonSettingsLabel='Estado' />
+                    <SettingsStatusSelector SetReasonSettingsStatus={field.onChange} ReasonSettingsStatus={Number(field.value)} ReasonSettingsLabel='Estado' showOptionAll={false} />
                   )}
                 />
               </Grid>

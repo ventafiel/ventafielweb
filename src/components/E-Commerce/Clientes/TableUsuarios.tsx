@@ -72,16 +72,14 @@ import tableStyles from '@core/styles/table.module.css'
 import { Button, CardHeader, Chip } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 import DialogCrearCliente from './DialogCrearCliente'
-import { EditIsEnable, GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
+import {  GetClientes } from '@/libs/ShoppingApi/ClientesRequest'
 
 // import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import type { ClientesTypes } from '@/types/apps/Shopping/ClientesTypes'
-import OptionMenu from '@/@core/components/option-menu'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
-import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
-import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
@@ -169,7 +167,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     const params = useParams()
     const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
-    const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
+   // const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
     // const DataRequest: any = UseFidelizacionHook(GetClientes, valor.empresaId)
 
@@ -181,7 +179,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     const [globalFilter, setGlobalFilter] = useState('')
     const [updateTrigger, setUpdateTrigger] = useState(false)
 
-    const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    const [alert, ] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
     )
 
@@ -220,7 +218,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     }, [empresaId, updateTrigger])
 
 
-    const EditHabilitar = async (row: ClientesTypes) => {
+   /* const EditHabilitar = async (row: ClientesTypes) => {
         try {
             const nuevoEstado = !row.isEnable
 
@@ -249,71 +247,11 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
             console.error('Error al actualizar el estado habilitado:', error)
         }
     }
-
+*/
 
 
     const columns = useMemo<ColumnDef<UsersTypeWithAction, ClientesTypes>[]>(
         () => [
-            columnHelper.accessor('acciones', {
-                header: () => (
-                    <div className='flex items-center'>
-                        <i className='tabler-dots-vertical text-[22px]' />
-                    </div>
-                ),
-
-                cell: ({ row }) => (
-                    <div className='flex items-center'>
-                        <PermisosAcciones
-                            submoduloId={SUBMODULE_IDS.USUARIOS_ECOMMERCE || SUBMODULE_IDS.USUARIOS_SISTEMA || SUBMODULE_IDS.ECOMMERCE_USUARIOS_ADICIONAL}
-                            options={[
-                                {
-                                    text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
-                                    icon: 'tabler-edit text-[22px]',
-                                    accionId: ACTION_IDS.EDITAR_USUARIO_ECOMMERCE || ACTION_IDS.EDITAR_USUARIO_SISTEMA || ACTION_IDS.EDITAR_USUARIO_ECOMMERCE_ADICIONAL,
-                                    linkProps: {
-                                        className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                                    },
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary ',
-                                        onClick: async () => {
-                                            handleClickOpen(row.original, 1)
-                                        }
-                                    }
-                                },
-                                {
-                                    text: row.original.isEnable
-                                        ? TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Deshabilitar
-                                        : TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Habilitar,
-                                    icon: row.original.isEnable
-                                        ? 'tabler-user-off text-[22px]'
-                                        : 'tabler-user-check text-[22px]',
-                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE || ACTION_IDS.DESHABILITAR_USUARIO_SISTEMA || ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE_ADICIONAL,
-                                    linkProps: {
-                                        className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                                    },
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: async () => {
-                                            await EditHabilitar(row.original);
-                                        }
-                                    }
-                                }
-                            ]}
-                        >
-                            {(filteredOptions) => (
-                                <OptionMenu
-                                    iconClassName='text-[22px] text-textSecondary step-12'
-                                    tourClass='step-13'
-                                    tourProps={12}
-                                    options={filteredOptions}
-                                />
-                            )}
-                        </PermisosAcciones>
-                    </div>
-                )
-
-            }),
-
             columnHelper.accessor('nombre', {
                 header: TraduccionPages(params)?.Compras.ComprasSubMenu.Clientes.Nombre,
                 cell: ({ row }) => (

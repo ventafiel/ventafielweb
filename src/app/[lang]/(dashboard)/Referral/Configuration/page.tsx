@@ -87,11 +87,11 @@ export default function Configuration() {
   //     ...formData,
   //     Unidad: valor.empresaId,
   //   }
-  
+
   //   try {
 
   //       await InsertConfiguracion(datosAEnviar)
-  
+
   //       Swal.fire({
   //         icon: 'success',
   //         title: 'Servicio',
@@ -100,8 +100,8 @@ export default function Configuration() {
   //       }).then(() => {
   //         location.reload()
   //       })
-  
-  
+
+
   //   } catch (error) {
   //     Swal.fire({
   //       icon: 'error',
@@ -182,7 +182,7 @@ export default function Configuration() {
                 value={formData?.aplicacion_para_referidor || '' }
                 onChange={e => setFormData({ ...formData, aplicacion_para_referidor: e.target.value })}
               >
-                
+
                 <MenuItem value='' disabled>
                   Primer pedido del referido
                 </MenuItem>
@@ -194,7 +194,31 @@ export default function Configuration() {
                 </MenuItem>
               </CustomTextField>
             </Grid>
-            
+
+            <Grid item xs={12} sm={6} mt={3}>
+              <Typography className='font-medium mr-2' color='text.primary'>
+                {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoReferidor}
+              </Typography>
+              <CustomTextField
+                select
+                name='Tipo de Aplicación para Referidor'
+                className='is-[380px]'
+                value={formData?.aplicacion_para_referido || '' }
+                onChange={e => setFormData({ ...formData, aplicacion_para_referido: e.target.value })}
+              >
+
+                <MenuItem value='' disabled>
+                  Primer pedido del referido
+                </MenuItem>
+                <MenuItem value='Primera compra'>
+                  {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderUno}
+                </MenuItem>
+                <MenuItem value='Todas las compras'>
+                  {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
+                </MenuItem>
+              </CustomTextField>
+            </Grid>
+
             <Grid item xs={12} mt={5}>
               <Divider />
             </Grid>

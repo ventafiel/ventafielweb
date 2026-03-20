@@ -4,8 +4,14 @@ import { FidelizacionAPI } from '../ApiConfi'
 
 export const GetConfiguracionEmpresa = async empresaid => {
   try {
+    const token = localStorage.getItem('Token')
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetConfiguracionEmpresa?EmpresaId=${empresaid}`, {
-      method: 'GET'
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -16,12 +22,19 @@ export const GetConfiguracionEmpresa = async empresaid => {
 
 export const UpdateEmpresaConfiguracion = async params => {
   try {
+
+
+const token = localStorage.getItem('Token')
+
     const response = await fetch(
       `${FidelizacionAPI}/Fidelizacion/UpdateEmpresaConfiguracion?EmpresaId=${params.empresaid}`,
       {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          authorization: `Bearer ${token.slice(1, -1)}`
+
         },
         body: JSON.stringify({
           usuarioid: params.usuarioid,
@@ -37,13 +50,17 @@ export const UpdateEmpresaConfiguracion = async params => {
           puntos_referimiento: params.puntos_referimiento,
           puntos_valor: params.puntos_valor,
           redimir_boletos: params.redimir_boletos,
-          fid_periodo_vencimiento: params.fid_periodo_vencimiento == 'T' ? null : Number(params.fid_periodo_vencimiento)
+          Fid_periodo_vencimiento: params.Fid_periodo_vencimiento == 'T' ? null : Number(params.Fid_periodo_vencimiento),
+          Fid_Bonificar_con_puntos: params.Fid_bonificar_con_puntos,
+          Fid_al_acumular_puntos: params.Fid_al_acumular_puntos
         })
       }
     )
 
+    
     return response.json()
   } catch (error) {
+    
     console.log(error)
   }
 }

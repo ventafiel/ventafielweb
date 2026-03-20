@@ -116,6 +116,7 @@ const OptionMenu = (props: MenuPropos) => {
                             if (!option.keepOpenOnClick) {
                               handleClose(e)
                             }
+
                             option.menuItemProps && option.menuItemProps.onClick
                               ? option.menuItemProps.onClick(e)
                               : null

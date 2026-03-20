@@ -338,18 +338,6 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
             </div>
           </div>
         )
-      }),
-      columnHelper.accessor('siteadmin', {
-        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.AdministraSitio,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.siteadmin}
-              </Typography>
-            </div>
-          </div>
-        )
       })
     ],
     []
