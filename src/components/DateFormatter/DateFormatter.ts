@@ -1,6 +1,6 @@
 
 
-export   const FormatDates = (date: Date, format: 'date' | 'datetime' | 'day-month-year' | 'day-month-year-hour-minute') => {
+export   const FormatDates = (date: Date = new Date(), format: 'date' | 'datetime' | 'day-month-year' | 'day-month-year-hour-minute') => {
 
     switch (format) {
       case 'date': {
