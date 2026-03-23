@@ -23,10 +23,15 @@ import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
-import { NotificationFirebaseApps } from '@/libs/Notifications/NotificationMain'
-import { GetSucursalesByRncReal } from '@/libs/CreditcLine/CreditLineCards'
+import { NotificationFirebaseApps, NotificationScheduleMassive } from '@/libs/Notifications/NotificationMain'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import type { Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
+
+type SucursalApi = Sucursal & {
+    empresaId?: number
+    empresaid?: number
+}
 
 type Props = {
     onCancel: () => void
@@ -50,7 +55,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const [products, setProducts] = useState<ProductosTypes2[]>([])
     const [loadingProducts, setLoadingProducts] = useState(false)
-    const [sucursales, setSucursales] = useState<Sucursal[]>([])
+    const [sucursales, setSucursales] = useState<SucursalApi[]>([])
     const [loadingSucursales, setLoadingSucursales] = useState(false)
 
     const [formData, setFormData] = useState<NotificacionForm>({
@@ -78,7 +83,11 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
     const sucursalOptions = [
         { value: 'todas', label: 'Todas las sucursales', id: 0 },
-        ...sucursales.map((s, i) => ({ value: s.rnc, label: s.nombre, id: i + 1 }))
+        ...sucursales.map(s => ({
+            value: s.rnc,
+            label: s.nombre,
+            id: Number(s.empresaId ?? s.empresaid ?? 0)
+        }))
     ]
 
     // Fetch products on component mount
@@ -110,8 +119,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     useEffect(() => {
         if (!valor?.rnc) return
         setLoadingSucursales(true)
-        GetSucursalesByRncReal({ rnc_real: valor.rnc })
-            .then((data: Sucursal[]) => setSucursales(data ?? []))
+        GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+            .then((data: SucursalApi[]) => setSucursales(data ?? []))
             .catch(() => setSucursales([]))
             .finally(() => setLoadingSucursales(false))
     }, [valor?.rnc])
@@ -126,28 +135,99 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
+    const buildScheduledAtUtc = (date: Date, time: string): string | null => {
+        const [hh, mm] = time.split(':').map(Number)
+
+        if (!Number.isInteger(hh) || !Number.isInteger(mm)) return null
+
+        const localDateTime = new Date(date)
+
+        localDateTime.setHours(hh, mm, 0, 0)
+
+        if (Number.isNaN(localDateTime.getTime())) return null
+
+        // ISO 8601 UTC, ejemplo: 2026-03-19T22:51:36.289Z
+        return localDateTime.toISOString()
+    }
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
-        const audienciaNum = audienciaOptions.find(o => o.value === formData.audiencia)?.num ?? 0
-        const sucursalId = sucursalOptions.find(o => o.value === formData.sucursal)?.id ?? 0
+        if (!formData.imagen.trim() || !formData.productId) {
+            return
+        }
+
+        if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
+            return
+        }
+
+        if (formData.programacion === 'programada' && (!formData.fecha || !formData.hora)) {
+            return
+        }
+
+        const isSinCompraAudience = formData.audiencia === 'sin_compra_dias'
+
+        // Extract days from predefined audience options like "inactivos_30"
+        let extractedDays = ''
+        let audienciaV = formData.audiencia
+
+        if (!isSinCompraAudience && formData.audiencia !== 'todos') {
+            const match = formData.audiencia.match(/_(\d+)$/)
+
+            if (match) {
+
+                extractedDays = match[1]
+                audienciaV = formData.audiencia.replace(/_\d+$/, '')
+            }
+        }
+
+        if (isSinCompraAudience) {
+            audienciaV = `comprar_${formData.diasSinComprar}`
+        }
+
+        const audienciaPayload = !audienciaV || audienciaV === 'todos' ? null : audienciaV
+
+        const sucursalId = !formData.sucursal || formData.sucursal === 'todas'
+            ? null
+            : (sucursalOptions.find(o => o.value === formData.sucursal)?.id ?? null)
 
         const bodyText = formData.productId
             ? `{{${formData.productId}}} ${formData.mensaje}`
             : formData.mensaje
 
+        const audienciaDaysValue = isSinCompraAudience
+            ? Number(formData.diasSinComprar)
+            : (extractedDays ? Number(extractedDays) : 0)
+
         const payload = {
             empresaId: valor.empresaId,
             title: formData.titulo,
             body: bodyText,
+            productId: Number(formData.productId),
             imageUrl: formData.imagen,
-            audiencia: audienciaNum,
-            audienciaDays: formData.diasSinComprar ? Number(formData.diasSinComprar) : 0,
+            audiencia: audienciaPayload,
+            audienciaDays: audienciaDaysValue,
             sucursalId
         }
 
+        const scheduledAt =
+            formData.programacion === 'programada' && formData.fecha
+                ? buildScheduledAtUtc(formData.fecha, formData.hora)
+                : null
+
+        if (formData.programacion === 'programada' && !scheduledAt) {
+            return
+        }
+
         try {
-            await NotificationFirebaseApps(payload)
+            if (formData.programacion === 'inmediata' && !isSinCompraAudience) {
+                await NotificationFirebaseApps(payload)
+            } else {
+                await NotificationScheduleMassive({
+                    ...payload,
+                    ...(scheduledAt ? { scheduledAt } : {})
+                })
+            }
 
             if (onSuccess) {
                 onSuccess()
@@ -253,11 +333,12 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                     <Grid container spacing={2}>
                                         <Grid item xs={12} sm={6}>
                                             <CustomTextField
-                                                label='Imagen (Opcional)'
+                                                label='Imagen'
                                                 fullWidth
                                                 placeholder='https://...'
                                                 value={formData.imagen}
                                                 onChange={e => setFormData({ ...formData, imagen: e.target.value })}
+                                                required
                                                 InputProps={{
                                                     startAdornment: (
                                                         <InputAdornment position='start'>
@@ -281,8 +362,13 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
-                                                        label='Producto (Opcional)'
+                                                        label='Producto'
                                                         placeholder='Buscar...'
+                                                        required
+                                                        inputProps={{
+                                                            ...params.inputProps,
+                                                            required: !selectedProduct
+                                                        }}
                                                         InputProps={{
                                                             ...params.InputProps,
                                                             startAdornment: (
@@ -426,6 +512,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     customInput={
                                                         <CustomTextField
                                                             fullWidth
+                                                            required={formData.programacion === 'programada'}
                                                             InputProps={{
                                                                 startAdornment: (
                                                                     <InputAdornment position='start'>
@@ -445,6 +532,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     fullWidth
                                                     value={formData.hora}
                                                     onChange={e => setFormData({ ...formData, hora: e.target.value })}
+                                                    required={formData.programacion === 'programada'}
                                                     InputProps={{
                                                         startAdornment: (
                                                             <InputAdornment position='start'>

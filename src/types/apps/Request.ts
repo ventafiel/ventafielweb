@@ -1,7 +1,7 @@
 export type RequestType = {
   ClientCode?: string
   companyCode?: string
-  fecha?: string
+  fecha?: Date
   closeDate?: string
   productCode?: number
   serviceTypeId?: number

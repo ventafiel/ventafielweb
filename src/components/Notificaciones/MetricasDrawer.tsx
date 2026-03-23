@@ -1,8 +1,5 @@
 'use client'
 
-// React Imports
-import { useState } from 'react'
-
 // MUI Imports
 import Drawer from '@mui/material/Drawer'
 import Typography from '@mui/material/Typography'
@@ -13,7 +10,7 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Box from '@mui/material/Box'
 import Avatar from '@mui/material/Avatar'
-import MenuItem from '@mui/material/MenuItem'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
@@ -24,58 +21,56 @@ type ChartDataPoint = {
     views: number
 }
 
+type NotificationData = {
+    titulo: string
+    audiencia: string
+    sucursal: string
+    imagen: string
+}
+
+type NotificationMetrics = {
+    alcance: number
+    interacciones: number
+    visualizaciones: number
+    visualizacionesPorFecha: Array<{
+        fecha: string
+        visualizaciones: number
+    }>
+}
+
 type Props = {
     open: boolean
     onClose: () => void
-    notificacion?: any
+    notificacion?: NotificationData | null
+    metrics?: NotificationMetrics | null
+    loading?: boolean
 }
 
-// Mock data for chart
-const chartData = [
-    { date: '06/22/2020', views: 350 },
-    { date: '07/22/2020', views: 300 },
-    { date: '08/22/2020', views: 380 },
-    { date: '09/22/2020', views: 250 },
-    { date: '10/22/2020', views: 400 },
-    { date: '11/22/2020', views: 380 },
-    { date: '12/22/2020', views: 100 },
-    { date: '01/22/2021', views: 350 },
-    { date: '02/22/2021', views: 400 },
-    { date: '03/22/2021', views: 450 },
-    { date: '04/22/2021', views: 320 },
-    { date: '05/22/2021', views: 280 },
-    { date: 'Hoy', views: 200 }
-]
+const buildChartData = (
+    values: Array<{ fecha: string; visualizaciones: number }>
+): ChartDataPoint[] => {
+    if (!Array.isArray(values) || values.length === 0) {
+        return [{ date: 'Sin datos', views: 0 }]
+    }
 
-const MetricasDrawer = ({ open, onClose, notificacion }: Props) => {
-    const [formData] = useState({
-        titulo: notificacion?.titulo || 'Oferta de San Valentin',
-        audiencia: 'todos',
-        sucursal: 'naco',
-        imagen: 'https://...'
-    })
+    return values.map(item => ({
+        date: String(item.fecha ?? '').split('T')[0] || 'Sin fecha',
+        views: Number(item.visualizaciones ?? 0)
+    }))
+}
 
-    const audienciaOptions = [
-        { value: 'todos', label: 'Todos los usuarios' },
-        { value: 'inactivos_30', label: 'Usuarios Inactivos (30 días)' },
-        { value: 'inactivos_21', label: 'Usuarios Inactivos (21 días)' },
-        { value: 'inactivos_14', label: 'Usuarios Inactivos (14 días)' },
-        { value: 'nuevos', label: 'Nuevos usuarios' }
-    ]
-
-    const sucursalOptions = [
-        { value: 'naco', label: 'Naco' },
-        { value: 'plaza_lama', label: 'Plaza Lama' },
-        { value: 'bella_vista', label: 'Bella Vista' },
-        { value: 'todas', label: 'Todas las sucursales' }
-    ]
+const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false }: Props) => {
+    const chartData = buildChartData(metrics?.visualizacionesPorFecha ?? [])
+    const alcance = metrics?.alcance ?? 0
+    const interacciones = metrics?.interacciones ?? 0
+    const visualizaciones = metrics?.visualizaciones ?? 0
 
     // Simple SVG Line Chart component
     const SimpleLineChart = ({ data }: { data: ChartDataPoint[] }) => {
         const width = 600
         const height = 300
         const padding = 40
-        const maxValue = Math.max(...data.map(d => d.views))
+        const maxValue = Math.max(1, ...data.map(d => d.views))
 
         // Calculate points for the line
         const points = data.map((point, index) => {
@@ -164,50 +159,47 @@ const MetricasDrawer = ({ open, onClose, notificacion }: Props) => {
                                 <CustomTextField
                                     label='Titulo'
                                     fullWidth
-                                    value={formData.titulo}
+                                    value={notificacion?.titulo ?? ''}
                                     disabled
                                 />
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <CustomTextField
-                                    select
                                     label='Audiencia'
                                     fullWidth
-                                    value={formData.audiencia}
+                                    value={notificacion?.audiencia ?? ''}
                                     disabled
-                                >
-                                    {audienciaOptions.map(option => (
-                                        <MenuItem key={option.value} value={option.value}>
-                                            {option.label}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
+                                />
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <CustomTextField
-                                    select
                                     label='Sucursal'
                                     fullWidth
-                                    value={formData.sucursal}
+                                    value={notificacion?.sucursal ?? ''}
                                     disabled
-                                >
-                                    {sucursalOptions.map(option => (
-                                        <MenuItem key={option.value} value={option.value}>
-                                            {option.label}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
+                                />
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <CustomTextField
-                                    label='Imagen (Opcional)'
+                                    label='Imagen'
                                     fullWidth
-                                    value={formData.imagen}
+                                    value={notificacion?.imagen ?? ''}
                                     disabled
                                 />
                             </Grid>
                         </Grid>
                     </Grid>
+
+                    {loading && (
+                        <Grid item xs={12}>
+                            <Box className='flex items-center gap-3'>
+                                <CircularProgress size={20} />
+                                <Typography variant='body2' color='text.secondary'>
+                                    Cargando métricas...
+                                </Typography>
+                            </Box>
+                        </Grid>
+                    )}
 
                     {/* Métricas */}
                     <Grid item xs={12}>
@@ -222,15 +214,9 @@ const MetricasDrawer = ({ open, onClose, notificacion }: Props) => {
                                                 </Typography>
                                                 <Box className='flex items-baseline gap-2 mt-2'>
                                                     <Typography variant='h4' color='text.primary'>
-                                                        15,000
-                                                    </Typography>
-                                                    <Typography variant='body2' color='success.main'>
-                                                        (88%)
+                                                        {alcance.toLocaleString('es-ES')}
                                                     </Typography>
                                                 </Box>
-                                                <Typography variant='body2' color='text.secondary' className='mt-1'>
-                                                    Last week analytics
-                                                </Typography>
                                             </div>
                                             <Avatar
                                                 variant='rounded'
@@ -258,15 +244,9 @@ const MetricasDrawer = ({ open, onClose, notificacion }: Props) => {
                                                 </Typography>
                                                 <Box className='flex items-baseline gap-2 mt-2'>
                                                     <Typography variant='h4' color='text.primary'>
-                                                        9,000
-                                                    </Typography>
-                                                    <Typography variant='body2' color='info.main'>
-                                                        (60%)
+                                                        {interacciones.toLocaleString('es-ES')}
                                                     </Typography>
                                                 </Box>
-                                                <Typography variant='body2' color='text.secondary' className='mt-1'>
-                                                    Last week analytics
-                                                </Typography>
                                             </div>
                                             <Avatar
                                                 variant='rounded'
@@ -283,6 +263,36 @@ const MetricasDrawer = ({ open, onClose, notificacion }: Props) => {
                                     </CardContent>
                                 </Card>
                             </Grid>
+
+                            <Grid item xs={12}>
+                                <Card>
+                                    <CardContent>
+                                        <Box className='flex items-start justify-between'>
+                                            <div>
+                                                <Typography variant='body2' color='text.secondary'>
+                                                    Visualizaciones
+                                                </Typography>
+                                                <Box className='flex items-baseline gap-2 mt-2'>
+                                                    <Typography variant='h4' color='text.primary'>
+                                                        {visualizaciones.toLocaleString('es-ES')}
+                                                    </Typography>
+                                                </Box>
+                                            </div>
+                                            <Avatar
+                                                variant='rounded'
+                                                sx={{
+                                                    backgroundColor: 'warning.main',
+                                                    color: 'white',
+                                                    width: 42,
+                                                    height: 42
+                                                }}
+                                            >
+                                                <i className='tabler-eye text-[22px]' />
+                                            </Avatar>
+                                        </Box>
+                                    </CardContent>
+                                </Card>
+                            </Grid>
                         </Grid>
                     </Grid>
 
@@ -293,7 +303,7 @@ const MetricasDrawer = ({ open, onClose, notificacion }: Props) => {
                                 <Box className='flex items-center justify-between mb-6'>
                                     <Typography variant='h6'>Vista a lo Largo del Tiempo</Typography>
                                     <Typography variant='body2' color='text.secondary'>
-                                        06/22/2020 - Hoy
+                                        {chartData.length > 0 ? `${chartData[0].date} - ${chartData[chartData.length - 1].date}` : 'Sin datos'}
                                     </Typography>
                                 </Box>
                                 <Typography variant='body2' color='text.secondary' className='mb-4'>

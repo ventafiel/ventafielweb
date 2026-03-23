@@ -56,8 +56,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
         { value: 'todos', label: 'Todos los usuarios' },
         { value: 'inactivos_30', label: 'Usuarios Inactivos (30 días)' },
         { value: 'inactivos_21', label: 'Usuarios Inactivos (21 días)' },
-        { value: 'inactivos_14', label: 'Usuarios Inactivos (14 días)' },
-        { value: 'nuevos', label: 'Nuevos usuarios' }
+        { value: 'inactivos_14', label: 'Usuarios Inactivos (14 días)' }
     ]
 
     const sucursalOptions = [
