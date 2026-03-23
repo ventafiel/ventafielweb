@@ -432,7 +432,21 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
                                     <Grid container spacing={2}>
                                         <Grid item xs={12} sm={6}>
-                                            <Card variant='outlined' sx={{ p: 2, borderStyle: 'dashed', borderColor: '#ccc', cursor: 'pointer', minHeight: 160 }}
+                                            <Box mb={1}>
+                                                <Typography variant='subtitle2' color='text.primary'>Imagen (opcional)</Typography>
+                                            </Box>
+                                            <Card
+                                                variant='outlined'
+                                                sx={{
+                                                    p: 2,
+                                                    borderStyle: 'dashed',
+                                                    borderColor: imagePreview ? 'primary.main' : '#ccc',
+                                                    cursor: 'pointer',
+                                                    minHeight: 180,
+                                                    background: imagePreview ? '#f8fafc' : '#fcfcfc',
+                                                    transition: 'border-color 0.2s, background 0.2s',
+                                                    boxShadow: imagePreview ? 2 : 0
+                                                }}
                                                 onDrop={handleDrop}
                                                 onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
                                                 onClick={() => fileInputRef.current?.click()}
@@ -454,9 +468,12 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa' }} />
+                                                            <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
                                                             <Typography variant='body2' color='text.secondary' align='center'>
-                                                                Arrastra una imagen aquí o haz clic para seleccionar (opcional)
+                                                                Arrastra una imagen aquí o haz clic para seleccionar
+                                                            </Typography>
+                                                            <Typography variant='caption' color='text.disabled' align='center'>
+                                                                Tamaño máximo: 5MB
                                                             </Typography>
                                                         </>
                                                     )}
@@ -465,6 +482,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                         </Grid>
 
                                         <Grid item xs={12} sm={6}>
+                                            <Box mb={1}>
+                                                <Typography variant='subtitle2' color='text.primary'>Producto (opcional)</Typography>
+                                            </Box>
                                             <Autocomplete
                                                 options={products}
                                                 value={selectedProduct}
@@ -477,7 +497,6 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
-                                                        label='Producto (opcional)'
                                                         placeholder='Buscar...'
                                                         inputProps={{
                                                             ...params.inputProps
