@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { useTour } from '@reactour/tour'
 import Swal from 'sweetalert2'
+import { IsPalaPizza } from '@/utils/palapizza'
 
 export default function Configuration() {
   const { setIsOpen, setCurrentStep } = useTour()
@@ -26,6 +27,7 @@ export default function Configuration() {
 
   const param = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const isPalaPizza = IsPalaPizza(valor?.empresaId);
 
   const [, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -189,9 +191,11 @@ export default function Configuration() {
                 <MenuItem value='Primera compra'>
                   {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderUno}
                 </MenuItem>
-                <MenuItem value='Todas las compras'>
-                  {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
-                </MenuItem>
+                {!isPalaPizza && (
+                  <MenuItem value='Todas las compras'>
+                    {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
+                  </MenuItem>
+                )}
               </CustomTextField>
             </Grid>
 
@@ -213,9 +217,11 @@ export default function Configuration() {
                 <MenuItem value='Primera compra'>
                   {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderUno}
                 </MenuItem>
-                <MenuItem value='Todas las compras'>
-                  {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
-                </MenuItem>
+                {!isPalaPizza && (
+                  <MenuItem value='Todas las compras'>
+                    {TraduccionPages(param).Referimiento.ConfiguracionFormulario.tipoPlaceholderDos}
+                  </MenuItem>
+                )}
               </CustomTextField>
             </Grid>
 
