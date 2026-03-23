@@ -38,6 +38,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import EditBannerDialog from './EditBannerDialog'
 import { GetBanners, DeleteBanner } from '@/libs/ShoppingApi/BannersRequest'
 import type { BannerApi, BannerRow, BannerStatus } from '@/types/apps/Shopping/BannerTypes'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import { ACTION_IDS } from '@/const/actionIds'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -136,25 +138,25 @@ const BannerTable = () => {
   const uiText =
     lang === 'es'
       ? {
-          cardTitle: 'Banners Promocionales',
-          search: 'Buscar',
-          createBanner: 'Crear Banner',
-          edit: 'Editar',
-          delete: 'Eliminar',
-          statusActive: 'Activo',
-          statusScheduled: 'Programado',
-          statusInactive: 'Inactivo'
-        }
+        cardTitle: 'Banners Promocionales',
+        search: 'Buscar',
+        createBanner: 'Crear Banner',
+        edit: 'Editar',
+        delete: 'Eliminar',
+        statusActive: 'Activo',
+        statusScheduled: 'Programado',
+        statusInactive: 'Inactivo'
+      }
       : {
-          cardTitle: 'Promotional Banners',
-          search: 'Search',
-          createBanner: 'Create Banner',
-          edit: 'Edit',
-          delete: 'Delete',
-          statusActive: 'Active',
-          statusScheduled: 'Scheduled',
-          statusInactive: 'Inactive'
-        }
+        cardTitle: 'Promotional Banners',
+        search: 'Search',
+        createBanner: 'Create Banner',
+        edit: 'Edit',
+        delete: 'Delete',
+        statusActive: 'Active',
+        statusScheduled: 'Scheduled',
+        statusInactive: 'Inactive'
+      }
 
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState<BannerRow[]>([])
@@ -221,12 +223,12 @@ const BannerTable = () => {
         ),
         cell: ({ row }) => (
           <div className='flex items-center justify-center'>
-            <OptionMenu
-              iconClassName='text-[22px] text-textSecondary'
+            <PermisosAcciones
               options={[
                 {
                   text: uiText.edit,
                   icon: 'tabler-edit text-[22px]',
+                  accionId: ACTION_IDS.EDITAR_BANNER,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => handleOpenEditDialog(row.original)
@@ -235,13 +237,20 @@ const BannerTable = () => {
                 {
                   text: uiText.delete,
                   icon: 'tabler-trash text-[22px]',
+                  accionId: ACTION_IDS.ELIMINAR_BANNER,
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => handleDeleteBanner(row.original)
                   }
                 }
               ]}
-            />
+            >
+              {filteredOptions =>
+                filteredOptions.length > 0 ? (
+                  <OptionMenu iconClassName='text-[22px] text-textSecondary' options={filteredOptions} />
+                ) : null
+              }
+            </PermisosAcciones>
           </div>
         )
       },
@@ -340,6 +349,7 @@ const BannerTable = () => {
       })
     ],
     [
+      handleDeleteBanner,
       handleOpenEditDialog,
       params,
       uiText.delete,
