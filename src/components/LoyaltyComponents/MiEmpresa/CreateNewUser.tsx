@@ -534,7 +534,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                       }}
                       fullWidth
                       error={Boolean(errors.Rol)}
-                      helperText={errors.Rol || 'Seleccione un rol'}
+                      helperText={errors.Rol || ''}
                       SelectProps={{
                         displayEmpty: true,
                         renderValue: value => {
