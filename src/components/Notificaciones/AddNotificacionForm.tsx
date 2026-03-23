@@ -151,11 +151,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     }
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
 
-        if (!formData.imagen.trim() || !formData.productId) {
-            return
-        }
+        e.preventDefault()
 
         if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
             return
@@ -331,12 +328,11 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                     <Grid container spacing={2}>
                                         <Grid item xs={12} sm={6}>
                                             <CustomTextField
-                                                label='Imagen'
+                                                label='Imagen (opcional)'
                                                 fullWidth
                                                 placeholder='https://...'
                                                 value={formData.imagen}
                                                 onChange={e => setFormData({ ...formData, imagen: e.target.value })}
-                                                required
                                                 InputProps={{
                                                     startAdornment: (
                                                         <InputAdornment position='start'>
@@ -360,12 +356,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
-                                                        label='Producto'
+                                                        label='Producto (opcional)'
                                                         placeholder='Buscar...'
-                                                        required
                                                         inputProps={{
-                                                            ...params.inputProps,
-                                                            required: !selectedProduct
+                                                            ...params.inputProps
                                                         }}
                                                         InputProps={{
                                                             ...params.InputProps,
