@@ -85,15 +85,16 @@ function Configuracion() {
 
   useEffect(() => {
     GetAllMontos(userInfo.empresaId).then(res => {
-      // Si hay vigencia temporal, asociarla al nuevo monto
       if (tempVigencia && res && res.length > 0) {
-        const newMonto = res[res.length - 1]
+        const newMonto = res.reduce((max: any, current: any) => (max.id > current.id ? max : current), res[0])
 
         if (newMonto && !vigenciaMap[newMonto.id]) {
           const updatedMap = { ...vigenciaMap }
 
           updatedMap[newMonto.id] = tempVigencia
           setVigenciaMap(updatedMap)
+          setTempVigencia(null)
+        } else if (newMonto) {
           setTempVigencia(null)
         }
       }
@@ -216,7 +217,7 @@ function Configuracion() {
     setMonto(montoGiftcard.monto)
 
     const vigenciaData = vigenciaMap[montoGiftcard.id]
-    
+
     if (vigenciaData) {
       setVigenciaTipo(vigenciaData.tipo)
 
@@ -229,7 +230,7 @@ function Configuracion() {
         setDiasValidez(180)
         setVigencia(new Date(String(vigenciaData.valor)))
       }
-      
+
     } else {
       setVigenciaTipo('dias')
       setVigencia(new Date())
@@ -307,7 +308,7 @@ function Configuracion() {
 
         <DialogContent sx={{ minWidth: '600px' }}>
           <Grid container spacing={3}>
-          
+
             <Grid item xs={6}>
               <Typography sx={{ mb: 1, fontSize: '14px' }}>Monto</Typography>
               <CustomTextField
@@ -336,7 +337,7 @@ function Configuracion() {
                 Configuraciones de Vigencia
               </Typography>
             </Grid>
-            
+
             <Grid item xs={6} display='flex' alignItems='center'>
               <FormControlLabel
                 value="dias"
