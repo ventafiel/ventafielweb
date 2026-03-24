@@ -61,6 +61,7 @@ type NotificacionForm = {
     fecha: Date | null
     hora: string
     productId: string
+    redirectLink: string
 }
 
 const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
@@ -139,10 +140,28 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         programacion: 'inmediata',
         fecha: null,
         hora: '',
-        productId: ''
+        productId: '',
+        redirectLink: ''
     })
 
+
     const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
+
+    // Validación de URL para redirectLink
+    function isValidUrl(url: string): boolean {
+        if (!url) return true;
+
+        try {
+            new URL(url);
+
+            return true;
+        } catch {
+
+            return false;
+        }
+    }
+
+    const redirectLinkError = !!formData.redirectLink && !isValidUrl(formData.redirectLink);
 
     const audienciaOptions = [
         { value: 'todos', label: 'Todos los usuarios', num: 0 },
@@ -222,6 +241,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     }
 
 
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
@@ -267,13 +287,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         let imageUrl = ''
 
         if (imageFile) {
-
             try {
                 const form = new FormData()
 
                 form.append('file', imageFile)
-
-                // You may need to adjust the endpoint below to match your backend
 
                 const res = await fetch('/api/Empresa', {
                     method: 'POST',
@@ -292,12 +309,23 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             }
         }
 
+        // Lógica para determinar actionType
+        let actionType: string | null = null;
+
+        if (formData.productId) {
+            actionType = 'product';
+        } else if (formData.redirectLink) {
+            actionType = 'link';
+        }
+
         const payload = {
             empresaId: valor.empresaId,
             title: formData.titulo,
             body: bodyText,
-            productId: Number(formData.productId),
+            productId: formData.productId ? Number(formData.productId) : undefined,
             imageUrl: imageFile ? imageUrl : '',
+            redirectLink: formData.redirectLink,
+            actionType,
             audiencia: audienciaPayload,
             audienciaDays: audienciaDaysValue,
             sucursalId
@@ -340,7 +368,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             programacion: 'inmediata',
             fecha: null,
             hora: '',
-            productId: ''
+            productId: '',
+            redirectLink: ''
         })
         setSelectedProduct(null)
         setImageFile(null)
@@ -360,7 +389,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             programacion: 'inmediata',
             fecha: null,
             hora: '',
-            productId: ''
+            productId: '',
+                redirectLink: ''
         })
         setSelectedProduct(null)
         setImageFile(null)
@@ -431,7 +461,66 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
 
                                     <Grid container spacing={2}>
+                                        {/* Producto y Link en la misma fila */}
                                         <Grid item xs={12} sm={6}>
+                                            <Box mb={1}>
+                                                <Typography variant='subtitle2' color='text.primary'>Producto (opcional)</Typography>
+                                            </Box>
+                                            <Autocomplete
+                                                options={products}
+                                                value={selectedProduct}
+                                                onChange={(event, newValue) => {
+                                                    setSelectedProduct(newValue)
+                                                    setFormData({ ...formData, productId: String(newValue?.id ?? '') })
+                                                }}
+                                                getOptionLabel={(option) => option.nombre}
+                                                disabled={loadingProducts}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        placeholder='Buscar...'
+                                                        inputProps={{
+                                                            ...params.inputProps
+                                                        }}
+                                                        InputProps={{
+                                                            ...params.InputProps,
+                                                            startAdornment: (
+                                                                <>
+                                                                    <InputAdornment position='start'>
+                                                                        <i className='tabler-search' />
+                                                                    </InputAdornment>
+                                                                    {params.InputProps.startAdornment}
+                                                                </>
+                                                            )
+                                                        }}
+                                                    />
+                                                )}
+                                                renderOption={(props, option) => (
+                                                    <Box component='li' {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                                        {getProductAvatar(option)}
+                                                        <Typography>{option.nombre}</Typography>
+                                                    </Box>
+                                                )}
+                                                noOptionsText='No se encontraron productos'
+                                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={12} sm={6}>
+                                            <Box mb={1}>
+                                                <Typography variant='subtitle2' color='text.primary'>Link de redirección (opcional)</Typography>
+                                            </Box>
+                                            <CustomTextField
+                                                placeholder='https://tudominio.com/pagina'
+                                                fullWidth
+                                                value={formData.redirectLink}
+                                                onChange={e => setFormData({ ...formData, redirectLink: e.target.value })}
+                                                type='url'
+                                                error={!!redirectLinkError}
+                                                helperText={redirectLinkError ? 'Ingresa un link válido (ej: https://tudominio.com/pagina)' : ''}
+                                            />
+                                        </Grid>
+                                        {/* Imagen debajo de ambos */}
+                                        <Grid item xs={12}>
                                             <Box mb={1}>
                                                 <Typography variant='subtitle2' color='text.primary'>Imagen (opcional)</Typography>
                                             </Box>
@@ -479,50 +568,6 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     )}
                                                 </Box>
                                             </Card>
-                                        </Grid>
-
-                                        <Grid item xs={12} sm={6}>
-                                            <Box mb={1}>
-                                                <Typography variant='subtitle2' color='text.primary'>Producto (opcional)</Typography>
-                                            </Box>
-                                            <Autocomplete
-                                                options={products}
-                                                value={selectedProduct}
-                                                onChange={(event, newValue) => {
-                                                    setSelectedProduct(newValue)
-                                                    setFormData({ ...formData, productId: String(newValue?.id ?? '') })
-                                                }}
-                                                getOptionLabel={(option) => option.nombre}
-                                                disabled={loadingProducts}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        placeholder='Buscar...'
-                                                        inputProps={{
-                                                            ...params.inputProps
-                                                        }}
-                                                        InputProps={{
-                                                            ...params.InputProps,
-                                                            startAdornment: (
-                                                                <>
-                                                                    <InputAdornment position='start'>
-                                                                        <i className='tabler-search' />
-                                                                    </InputAdornment>
-                                                                    {params.InputProps.startAdornment}
-                                                                </>
-                                                            )
-                                                        }}
-                                                    />
-                                                )}
-                                                renderOption={(props, option) => (
-                                                    <Box component='li' {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                                        {getProductAvatar(option)}
-                                                        <Typography>{option.nombre}</Typography>
-                                                    </Box>
-                                                )}
-                                                noOptionsText='No se encontraron productos'
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                            />
                                         </Grid>
                                     </Grid>
                                 </div>
