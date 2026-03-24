@@ -534,7 +534,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     minHeight: 180,
                                                     background: imagePreview ? '#f8fafc' : '#fcfcfc',
                                                     transition: 'border-color 0.2s, background 0.2s',
-                                                    boxShadow: imagePreview ? 2 : 0
+                                                    boxShadow: imagePreview ? 2 : 0,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center'
                                                 }}
                                                 onDrop={handleDrop}
                                                 onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
@@ -547,7 +550,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     style={{ display: 'none' }}
                                                     onChange={handleImageChange}
                                                 />
-                                                <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' height='100%'>
+                                                <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' width='100%'>
                                                     {imagePreview ? (
                                                         <>
                                                             <ImagePreview src={imagePreview} alt='Preview' />
@@ -557,13 +560,15 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
-                                                            <Typography variant='body2' color='text.secondary' align='center'>
-                                                                Arrastra una imagen aquí o haz clic para seleccionar
-                                                            </Typography>
-                                                            <Typography variant='caption' color='text.disabled' align='center'>
-                                                                Tamaño máximo: 5MB
-                                                            </Typography>
+                                                            <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' width='100%'>
+                                                                <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
+                                                                <Typography variant='body2' color='text.secondary' align='center'>
+                                                                    Arrastra una imagen aquí o haz clic para seleccionar
+                                                                </Typography>
+                                                                <Typography variant='caption' color='text.disabled' align='center'>
+                                                                    Tamaño máximo: 5MB
+                                                                </Typography>
+                                                            </Box>
                                                         </>
                                                     )}
                                                 </Box>
