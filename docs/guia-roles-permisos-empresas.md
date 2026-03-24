@@ -1205,3 +1205,6 @@ Para evitar confusion en operaciones reales:
 4. Cambios de rol impactan permisos visibles en frontend.
 5. Alta/edicion de empresa mantiene servicios (`empresa_servicio`) correctos.
 6. Auditoria registra cambios en permisos y roles de usuario.
+
+## made with love for my guys <3 -Ros
+ 
