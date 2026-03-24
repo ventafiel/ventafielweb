@@ -28,10 +28,18 @@ import { GetCuponesPlantilla } from '@/libs/Cupones/CuponesRequest'
 type CuponRow = {
   id: number
   codigoCupon: string
+  tipoCupon: string
   descuento: string
   usoPorcentaje: number
   vigencia: string
   estado: string
+}
+
+const TIPO_CUPON_LABEL: Record<string, string> = {
+  PROMOCION: 'Promoción',
+  CORTESIA: 'Cortesía',
+  QUEJA: 'Queja',
+  COMPENSACION: 'Compensación'
 }
 
 const estadoChip = (estado: string) => {
@@ -59,6 +67,7 @@ const TableCupones = ({ onCreateNew }: Props) => {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(7)
   const [statusFilter, setStatusFilter] = useState('')
+  const [tipoCuponFilter, setTipoCuponFilter] = useState('')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(false)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -67,7 +76,7 @@ const TableCupones = ({ onCreateNew }: Props) => {
     setLoading(true)
 
     try {
-      const result = await GetCuponesPlantilla({ empresaId, estado: statusFilter, search: searchValue, page, pageSize })
+      const result = await GetCuponesPlantilla({ empresaId, estado: statusFilter, tipoCupon: tipoCuponFilter, search: searchValue, page, pageSize })
 
       setData(result.data ?? [])
       setTotalRecords(result.totalRecords ?? 0)
@@ -80,7 +89,7 @@ const TableCupones = ({ onCreateNew }: Props) => {
 
   useEffect(() => {
     fetchData(search)
-  }, [page, pageSize, statusFilter])
+  }, [page, pageSize, statusFilter, tipoCuponFilter])
 
   const handleSearchChange = (value: string) => {
     setSearch(value)
@@ -96,24 +105,44 @@ const TableCupones = ({ onCreateNew }: Props) => {
     setPage(1)
   }
 
+  const handleTipoCuponChange = (value: string) => {
+    setTipoCuponFilter(value)
+    setPage(1)
+  }
+
   return (
     <Card sx={{ mt: 4 }}>
       <CardHeader
         title='Cupones'
         action={
-          <Select
-            value={statusFilter}
-            onChange={e => handleStatusChange(e.target.value)}
-            displayEmpty
-            size='small'
-            sx={{ minWidth: 160 }}
-          >
-            <MenuItem value=''>Select Status</MenuItem>
-            <MenuItem value='Activo'>Activo</MenuItem>
-            <MenuItem value='Agotado'>Agotado</MenuItem>
-            <MenuItem value='Expirado'>Expirado</MenuItem>
-            <MenuItem value='Programado'>Programado</MenuItem>
-          </Select>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Select
+              value={tipoCuponFilter}
+              onChange={e => handleTipoCuponChange(e.target.value)}
+              displayEmpty
+              size='small'
+              sx={{ minWidth: 160 }}
+            >
+              <MenuItem value=''>Tipo: Todos</MenuItem>
+              <MenuItem value='PROMOCION'>Promoción</MenuItem>
+              <MenuItem value='CORTESIA'>Cortesía</MenuItem>
+              <MenuItem value='QUEJA'>Queja</MenuItem>
+              <MenuItem value='COMPENSACION'>Compensación</MenuItem>
+            </Select>
+            <Select
+              value={statusFilter}
+              onChange={e => handleStatusChange(e.target.value)}
+              displayEmpty
+              size='small'
+              sx={{ minWidth: 160 }}
+            >
+              <MenuItem value=''>Select Status</MenuItem>
+              <MenuItem value='Activo'>Activo</MenuItem>
+              <MenuItem value='Agotado'>Agotado</MenuItem>
+              <MenuItem value='Expirado'>Expirado</MenuItem>
+              <MenuItem value='Programado'>Programado</MenuItem>
+            </Select>
+          </Box>
         }
       />
       <CardContent>
@@ -154,6 +183,7 @@ const TableCupones = ({ onCreateNew }: Props) => {
               <TableRow>
                 <TableCell />
                 <TableCell>CUPÓN</TableCell>
+                <TableCell>TIPO</TableCell>
                 <TableCell>DESCUENTO</TableCell>
                 <TableCell>USO</TableCell>
                 <TableCell>VIGENCIA</TableCell>
@@ -182,6 +212,7 @@ const TableCupones = ({ onCreateNew }: Props) => {
                       </IconButton>
                     </TableCell>
                     <TableCell>{row.codigoCupon}</TableCell>
+                    <TableCell>{TIPO_CUPON_LABEL[row.tipoCupon] ?? row.tipoCupon}</TableCell>
                     <TableCell>{row.descuento}</TableCell>
                     <TableCell>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

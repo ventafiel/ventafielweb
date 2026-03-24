@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -11,6 +12,8 @@ import {
   Grid,
   InputAdornment,
   InputLabel,
+  MenuItem,
+  Select,
   Switch,
   Typography
 } from '@mui/material'
@@ -26,17 +29,50 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
   const [establecerLimite, setEstablecerLimite] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
+  useEffect(() => {
+    if (alert) {
+      const timer = setTimeout(() => setAlert(null), 5000)
+      
+      return () => clearTimeout(timer)
+    }
+  }, [alert])
 
   const [form, setForm] = useState({
     codigoCupon: '',
     titulo: '',
     descripcion: '',
+    tipoCupon: 'PROMOCION',
     tipoDescuento: 'PORCENTAJE',
     valorDescuento: '',
     consumoMinimo: '',
     topeMaximo: '',
     qtyCupones: ''
   })
+
+  const generateCouponCode = () => {
+    const CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+    const CODE_LENGTH = 13
+
+    const randomArray = new Uint8Array(CODE_LENGTH)
+
+    window.crypto.getRandomValues(randomArray)
+
+    const code = Array.from(randomArray, x => CHARSET[x % CHARSET.length]).join('')
+
+    setForm(prev => ({
+      ...prev,
+      codigoCupon: code
+    }))
+
+    if (errors.codigoCupon) {
+      setErrors(prev => ({
+        ...prev,
+        codigoCupon: ''
+      }))
+    }
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -90,6 +126,7 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
         titulo: form.titulo,
         descripcion: form.descripcion,
         tipo: form.tipoDescuento,
+        tipoCupon: form.tipoCupon,
         valorDescuento: Number(form.valorDescuento),
         topeMaximoDescuento: Number(form.topeMaximo) || 0,
         consumoMinimo: Number(form.consumoMinimo) || 0,
@@ -100,8 +137,10 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
       })
       toast.success('Cupón creado exitosamente')
       onDiscard?.()
-    } catch {
-      toast.error('Error al crear el cupón')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Error al crear el cupón'
+
+      setAlert({ message, severity: 'error' })
     } finally {
       setLoading(false)
     }
@@ -109,6 +148,13 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
 
   return (
     <Container maxWidth='lg' sx={{ mt: 4 }}>
+      {alert && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999, padding: '10px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
         <Box>
           <Typography variant='h5'>Crear Nuevo Cupón Promocional</Typography>
@@ -152,7 +198,30 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
                     fullWidth
                     error={!!errors.codigoCupon}
                     helperText={errors.codigoCupon}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position='end'>
+                          <Button size='small' onClick={generateCouponCode} sx={{ whiteSpace: 'nowrap' }}>
+                            Generar código
+                          </Button>
+                        </InputAdornment>
+                      )
+                    }}
                   />
+                </Grid>
+                <Grid item xs={12}>
+                  <InputLabel>Tipo de Cupón</InputLabel>
+                  <Select
+                    value={form.tipoCupon}
+                    onChange={e => setForm(prev => ({ ...prev, tipoCupon: e.target.value }))}
+                    fullWidth
+                    size='small'
+                  >
+                    <MenuItem value='PROMOCION'>Promoción</MenuItem>
+                    <MenuItem value='CORTESIA'>Cortesía</MenuItem>
+                    <MenuItem value='QUEJA'>Queja</MenuItem>
+                    <MenuItem value='COMPENSACION'>Compensación</MenuItem>
+                  </Select>
                 </Grid>
                 <Grid item xs={12}>
                   <InputLabel>Título Promocional</InputLabel>
