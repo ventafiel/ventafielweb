@@ -1,7 +1,19 @@
 'use client'
 
 // React Imports
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import IconButton from '@mui/material/IconButton'
+import { styled } from '@mui/material/styles'
+
+// Styled component for image preview
+const ImagePreview = styled('img')({
+        width: 120,
+        height: 120,
+        objectFit: 'cover',
+        borderRadius: 8,
+        border: '1px solid #eee',
+        marginTop: 8,
+})
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -49,6 +61,7 @@ type NotificacionForm = {
     fecha: Date | null
     hora: string
     productId: string
+    redirectLink: string
 }
 
 const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
@@ -57,6 +70,65 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const [loadingProducts, setLoadingProducts] = useState(false)
     const [sucursales, setSucursales] = useState<SucursalApi[]>([])
     const [loadingSucursales, setLoadingSucursales] = useState(false)
+
+
+    // Image upload state
+    const [imageFile, setImageFile] = useState<File | null>(null)
+    const [imagePreview, setImagePreview] = useState<string | null>(null)
+    const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+    // Handle image file selection
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0]
+
+        if (file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Solo se permiten archivos de imagen.')
+
+                return
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('La imagen no debe superar los 5MB.')
+
+                return
+            }
+
+            setImageFile(file)
+            setImagePreview(URL.createObjectURL(file))
+        }
+    }
+
+    // Handle drag-and-drop
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault()
+        e.stopPropagation()
+        const file = e.dataTransfer.files?.[0]
+
+        if (file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Solo se permiten archivos de imagen.')
+
+                return
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('La imagen no debe superar los 5MB.')
+
+                return
+            }
+
+            setImageFile(file)
+            setImagePreview(URL.createObjectURL(file))
+        }
+    }
+
+    // Remove selected image
+    const handleRemoveImage = () => {
+        setImageFile(null)
+        setImagePreview(null)
+        if (fileInputRef.current) fileInputRef.current.value = ''
+    }
 
     const [formData, setFormData] = useState<NotificacionForm>({
         titulo: '',
@@ -68,10 +140,28 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         programacion: 'inmediata',
         fecha: null,
         hora: '',
-        productId: ''
+        productId: '',
+        redirectLink: ''
     })
 
+
     const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
+
+    // Validación de URL para redirectLink
+    function isValidUrl(url: string): boolean {
+        if (!url) return true;
+
+        try {
+            new URL(url);
+
+            return true;
+        } catch {
+
+            return false;
+        }
+    }
+
+    const redirectLinkError = !!formData.redirectLink && !isValidUrl(formData.redirectLink);
 
     const audienciaOptions = [
         { value: 'todos', label: 'Todos los usuarios', num: 0 },
@@ -150,12 +240,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         return localDateTime.toISOString()
     }
 
+
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
-
-        if (!formData.imagen.trim() || !formData.productId) {
-            return
-        }
 
         if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
             return
@@ -175,7 +263,6 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             const match = formData.audiencia.match(/_(\d+)$/)
 
             if (match) {
-
                 extractedDays = match[1]
                 audienciaV = formData.audiencia.replace(/_\d+$/, '')
             }
@@ -191,20 +278,54 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             ? null
             : (sucursalOptions.find(o => o.value === formData.sucursal)?.id ?? null)
 
-        const bodyText = formData.productId
-            ? `{{${formData.productId}}} ${formData.mensaje}`
-            : formData.mensaje
+        const bodyText = formData.mensaje
 
         const audienciaDaysValue = isSinCompraAudience
             ? Number(formData.diasSinComprar)
             : (extractedDays ? Number(extractedDays) : 0)
 
+        let imageUrl = ''
+
+        if (imageFile) {
+            try {
+                const form = new FormData()
+
+                form.append('file', imageFile)
+
+                const res = await fetch('/api/Empresa', {
+                    method: 'POST',
+                    body: form
+                })
+
+                if (!res.ok) throw new Error('Error subiendo la imagen')
+
+                const data = await res.json()
+
+                imageUrl = data.url || ''
+            } catch (err) {
+                alert('Error subiendo la imagen. Intenta de nuevo.')
+
+                return
+            }
+        }
+
+        // Lógica para determinar actionType
+        let actionType: string | null = null;
+
+        if (formData.productId) {
+            actionType = 'product';
+        } else if (formData.redirectLink) {
+            actionType = 'link';
+        }
+
         const payload = {
             empresaId: valor.empresaId,
             title: formData.titulo,
             body: bodyText,
-            productId: Number(formData.productId),
-            imageUrl: formData.imagen,
+            productId: formData.productId ? Number(formData.productId) : undefined,
+            imageUrl: imageFile ? imageUrl : '',
+            redirectLink: formData.redirectLink,
+            actionType,
             audiencia: audienciaPayload,
             audienciaDays: audienciaDaysValue,
             sucursalId
@@ -236,7 +357,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             console.error('Error al enviar la notificación:', error)
         }
 
-        // Reset form
+        // Reset form and image state
         setFormData({
             titulo: '',
             mensaje: '',
@@ -247,9 +368,13 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             programacion: 'inmediata',
             fecha: null,
             hora: '',
-            productId: ''
+            productId: '',
+            redirectLink: ''
         })
         setSelectedProduct(null)
+        setImageFile(null)
+        setImagePreview(null)
+        if (fileInputRef.current) fileInputRef.current.value = ''
     }
 
     const handleReset = () => {
@@ -264,9 +389,13 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             programacion: 'inmediata',
             fecha: null,
             hora: '',
-            productId: ''
+            productId: '',
+                redirectLink: ''
         })
         setSelectedProduct(null)
+        setImageFile(null)
+        setImagePreview(null)
+        if (fileInputRef.current) fileInputRef.current.value = ''
     }
 
     return (
@@ -330,26 +459,13 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                         required
                                     />
 
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={12} sm={6}>
-                                            <CustomTextField
-                                                label='Imagen'
-                                                fullWidth
-                                                placeholder='https://...'
-                                                value={formData.imagen}
-                                                onChange={e => setFormData({ ...formData, imagen: e.target.value })}
-                                                required
-                                                InputProps={{
-                                                    startAdornment: (
-                                                        <InputAdornment position='start'>
-                                                            <i className='tabler-photo' />
-                                                        </InputAdornment>
-                                                    )
-                                                }}
-                                            />
-                                        </Grid>
 
+                                    <Grid container spacing={2}>
+                                        {/* Producto y Link en la misma fila */}
                                         <Grid item xs={12} sm={6}>
+                                            <Box mb={1}>
+                                                <Typography variant='subtitle2' color='text.primary'>Producto (opcional)</Typography>
+                                            </Box>
                                             <Autocomplete
                                                 options={products}
                                                 value={selectedProduct}
@@ -362,12 +478,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
-                                                        label='Producto'
                                                         placeholder='Buscar...'
-                                                        required
                                                         inputProps={{
-                                                            ...params.inputProps,
-                                                            required: !selectedProduct
+                                                            ...params.inputProps
                                                         }}
                                                         InputProps={{
                                                             ...params.InputProps,
@@ -391,6 +504,70 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 noOptionsText='No se encontraron productos'
                                                 isOptionEqualToValue={(option, value) => option.id === value.id}
                                             />
+                                        </Grid>
+                                        <Grid item xs={12} sm={6}>
+                                            <Box mb={1}>
+                                                <Typography variant='subtitle2' color='text.primary'>Link de redirección (opcional)</Typography>
+                                            </Box>
+                                            <CustomTextField
+                                                placeholder='https://tudominio.com/pagina'
+                                                fullWidth
+                                                value={formData.redirectLink}
+                                                onChange={e => setFormData({ ...formData, redirectLink: e.target.value })}
+                                                type='url'
+                                                error={!!redirectLinkError}
+                                                helperText={redirectLinkError ? 'Ingresa un link válido (ej: https://tudominio.com/pagina)' : ''}
+                                            />
+                                        </Grid>
+                                        {/* Imagen debajo de ambos */}
+                                        <Grid item xs={12}>
+                                            <Box mb={1}>
+                                                <Typography variant='subtitle2' color='text.primary'>Imagen (opcional)</Typography>
+                                            </Box>
+                                            <Card
+                                                variant='outlined'
+                                                sx={{
+                                                    p: 2,
+                                                    borderStyle: 'dashed',
+                                                    borderColor: imagePreview ? 'primary.main' : '#ccc',
+                                                    cursor: 'pointer',
+                                                    minHeight: 180,
+                                                    background: imagePreview ? '#f8fafc' : '#fcfcfc',
+                                                    transition: 'border-color 0.2s, background 0.2s',
+                                                    boxShadow: imagePreview ? 2 : 0
+                                                }}
+                                                onDrop={handleDrop}
+                                                onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
+                                                onClick={() => fileInputRef.current?.click()}
+                                            >
+                                                <input
+                                                    ref={fileInputRef}
+                                                    type='file'
+                                                    accept='image/*'
+                                                    style={{ display: 'none' }}
+                                                    onChange={handleImageChange}
+                                                />
+                                                <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' height='100%'>
+                                                    {imagePreview ? (
+                                                        <>
+                                                            <ImagePreview src={imagePreview} alt='Preview' />
+                                                            <IconButton aria-label='Eliminar imagen' color='error' onClick={e => { e.stopPropagation(); handleRemoveImage(); }}>
+                                                                <i className='tabler-trash' />
+                                                            </IconButton>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
+                                                            <Typography variant='body2' color='text.secondary' align='center'>
+                                                                Arrastra una imagen aquí o haz clic para seleccionar
+                                                            </Typography>
+                                                            <Typography variant='caption' color='text.disabled' align='center'>
+                                                                Tamaño máximo: 5MB
+                                                            </Typography>
+                                                        </>
+                                                    )}
+                                                </Box>
+                                            </Card>
                                         </Grid>
                                     </Grid>
                                 </div>
