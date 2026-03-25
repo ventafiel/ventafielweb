@@ -91,9 +91,9 @@ function Configuracion() {
         const unmappedMontos = res.filter((m: any) => !vigenciaMap[m.id]);
 
         if (unmappedMontos.length > 0) {
-          // Parsear a Number para evitar el infame bug de JS donde el string "9" es mayor que "10"
+          // Parsear a Number para evitar el infame bug
           const newMonto = unmappedMontos.reduce((max: any, current: any) => (Number(max.id) > Number(current.id) ? max : current), unmappedMontos[0])
-          
+
           const updatedMap = { ...vigenciaMap }
           updatedMap[newMonto.id] = tempVigencia
           setVigenciaMap(updatedMap)
@@ -276,18 +276,17 @@ function Configuracion() {
       }
     }
 
-    // Fallback: tratar de leer directo de la API si lo envía
     const currentMonto = montoGiftcard.find(m => m.id === montoId) as any
     if (currentMonto) {
       if (currentMonto.fechaVencimientoFija && String(currentMonto.fechaVencimientoFija).trim() !== '') {
         return `Vence el ${currentMonto.fechaVencimientoFija}`
       }
-      
+
       const diasV = currentMonto.diasValidz || currentMonto.diasValidez
       if (diasV && Number(diasV) > 0) {
         return `Vence en ${diasV} días`
       }
-      
+
       if (currentMonto.tipoVigencia === 'fecha' && currentMonto.valorVigencia) {
         return `Vence el ${currentMonto.valorVigencia}`
       } else if (currentMonto.tipoVigencia === 'dias' && currentMonto.valorVigencia) {

@@ -11,6 +11,8 @@ import Divider from '@mui/material/Divider'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import Snackbar from '@mui/material/Snackbar'
+import Alert from '@mui/material/Alert'
 
 import type { CustomersType } from '@/types/apps/GiftCard/Customers'
 import { EditarCard } from '@/libs/GiftCardApi/ClientesRequest'
@@ -50,6 +52,8 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
 
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
+  const [openSnackbar, setOpenSnackbar] = useState(false)
+  const [alertInfo, setAlertInfo] = useState({ message: '', severity: 'success' as 'success' | 'error' })
 
   useEffect(() => {
     if (data) {
@@ -69,7 +73,6 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     setCurrentStep(6)
-
     e.preventDefault()
 
     const params = {
@@ -81,13 +84,20 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
       usuarioid: valor.usuarioid
     }
 
-    await EditarCard(params)
+    try {
+      await EditarCard(params)
+      setAlertInfo({ message: 'Tarjeta editada correctamente.', severity: 'success' })
+      setOpenSnackbar(true)
 
-    setOpen(false)
-
-    setFormData(initialData)
-
-    updateTable()
+      setTimeout(() => {
+        setOpen(false)
+        setFormData(initialData)
+        updateTable()
+      }, 500)
+    } catch (error) {
+      setAlertInfo({ message: 'Hubo un error al editar. Verifica la información.', severity: 'error' })
+      setOpenSnackbar(true)
+    }
   }
 
   return (
@@ -113,7 +123,7 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
               fullWidth
               id='tarjetaid'
               value={formData.tarjetaid}
-              onChange={e => setFormData({ ...formData, tarjetaid: e.target.value })}
+              disabled
               label='Numero'
             ></CustomTextField>
 
@@ -154,6 +164,11 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
           </form>
         </div>
       </Drawer>
+      <Snackbar open={openSnackbar} autoHideDuration={4000} onClose={() => setOpenSnackbar(false)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+        <Alert onClose={() => setOpenSnackbar(false)} severity={alertInfo.severity} sx={{ width: '100%' }}>
+          {alertInfo.message}
+        </Alert>
+      </Snackbar>
     </>
   )
 }
