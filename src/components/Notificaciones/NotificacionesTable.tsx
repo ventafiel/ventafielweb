@@ -579,7 +579,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                         <DebouncedInput
                             value={globalFilter ?? ''}
                             onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Search Product'
+                            placeholder='Buscar Notificaciones...'
                             className='is-full sm:is-[250px]'
                         />
                     </div>

@@ -147,6 +147,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
     const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
 
+
     // Validación de URL para redirectLink
     function isValidUrl(url: string): boolean {
         if (!url) return true;
@@ -156,12 +157,15 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
             return true;
         } catch {
-
             return false;
         }
     }
 
     const redirectLinkError = !!formData.redirectLink && !isValidUrl(formData.redirectLink);
+
+    // Validación: producto y link no pueden estar juntos
+    const bothProductAndLink = !!formData.productId && !!formData.redirectLink;
+    const productAndLinkErrorMsg = bothProductAndLink ? 'No puedes seleccionar un producto y un link de redirección al mismo tiempo. Elige solo uno.' : '';
 
     const audienciaOptions = [
         { value: 'todos', label: 'Todos los usuarios', num: 0 },
@@ -242,8 +246,14 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
 
 
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+
+        // Bloquear envío si ambos tienen valor
+        if (bothProductAndLink) {
+            return;
+        }
 
         if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
             return
@@ -493,6 +503,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                                 </>
                                                             )
                                                         }}
+                                                        error={bothProductAndLink}
+                                                        helperText={bothProductAndLink ? productAndLinkErrorMsg : ''}
                                                     />
                                                 )}
                                                 renderOption={(props, option) => (
@@ -515,8 +527,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 value={formData.redirectLink}
                                                 onChange={e => setFormData({ ...formData, redirectLink: e.target.value })}
                                                 type='url'
-                                                error={!!redirectLinkError}
-                                                helperText={redirectLinkError ? 'Ingresa un link válido (ej: https://tudominio.com/pagina)' : ''}
+                                                error={!!redirectLinkError || bothProductAndLink}
+                                                helperText={bothProductAndLink ? productAndLinkErrorMsg : (redirectLinkError ? 'Ingresa un link válido (ej: https://tudominio.com/pagina)' : '')}
                                             />
                                         </Grid>
                                         {/* Imagen debajo de ambos */}
