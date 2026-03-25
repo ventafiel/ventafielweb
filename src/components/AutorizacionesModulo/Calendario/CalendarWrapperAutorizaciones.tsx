@@ -7,6 +7,7 @@ import type { CalendarType, EventType } from '@/types/apps/Reservaciones/calenda
 import calendarReducer from '@reducers/calendarReducer'
 import CalendarAutorizaciones from './CalendarAutorizaciones'
 import SidebarLeftAutorizaciones from './SidebarLeftAutorizaciones'
+import DetalleServicioDrawer from './DetalleServicioDrawer'
 
 const calendarsColor: any = {
   Aprobada: 'success',
@@ -60,6 +61,12 @@ const CalendarWrapperAutorizaciones = ({ events }: CalendarWrapperAutorizaciones
 
   return (
     <>
+      <DetalleServicioDrawer
+        open={addEventSidebarOpen}
+        event={calendars.selectedEvent}
+        onClose={handleAddEventSidebarToggle}
+      />
+
       <SidebarLeftAutorizaciones
         mdAbove={mdAbove}
         leftSidebarOpen={leftSidebarOpen}

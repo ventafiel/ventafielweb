@@ -90,7 +90,18 @@ const CalendarioAutorizaciones = () => {
                     isEnable: true,
                     extendedProps: {
                         calendar: s.estado,
-                        description: s.descripcion || ''
+                        description: s.descripcion || '',
+                        nombrePaciente: s.nombrePaciente,
+                        nombreDoctor: s.nombreDoctor,
+                        nombreServicio: s.nombreServicio,
+                        precioServicio: s.precioServicio,
+                        montoSeguro: s.montoSeguro,
+                        cedulaPaciente: s.cedulaPaciente,
+                        especialidad: s.especialidad,
+                        fechaSolicitud: s.fechaSolicitud,
+                        estado: s.estado,
+                        idSolicitudMedica: s.idSolicitudMedica,
+                        pacienteId: s.pacienteId
                     },
                     articulo: s.pacienteId,
                     eventId: s.idSolicitudMedica
