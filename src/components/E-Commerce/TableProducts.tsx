@@ -74,6 +74,7 @@ import { ACTION_IDS } from '@/const/actionIds'
 import ConfigurarRegaloAutomaticoDialog from './ConfigurarRegaloAutomaticoDialog'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
+import { IsPalaPizza } from '@/utils/palapizza'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -154,6 +155,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   const router = useRouter()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const isPalaPizza = IsPalaPizza(valor.empresaId);
 
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
@@ -654,23 +656,27 @@ const TableProducts = ({ tableData, params }: Props) => {
               </CustomTextField>
             </Grid>
 
-            <Grid item xs='auto'>
-              <CustomTextField
-                select
-                id='select-sucursal'
-                className='is-[250px]'
-                SelectProps={{ displayEmpty: true }}
-                value={statusSucursal}
-                onChange={e => setStatusSucursal(e.target.value)}
-              >
-                <MenuItem value='0'>Select Sucursal</MenuItem>
-                {sucursales?.map(x => (
-                  <MenuItem key={x.empresaid} value={String(x.empresaid)}>
-                    {x.nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
+            {
+              isPalaPizza && (
+                <Grid item xs='auto'>
+                  <CustomTextField
+                    select
+                    id='select-sucursal'
+                    className='is-[250px]'
+                    SelectProps={{ displayEmpty: true }}
+                    value={statusSucursal}
+                    onChange={e => setStatusSucursal(e.target.value)}
+                  >
+                    <MenuItem value='0'>Select Sucursal</MenuItem>
+                    {sucursales?.map(x => (
+                      <MenuItem key={x.empresaid} value={String(x.empresaid)}>
+                        {x.nombre}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                </Grid>
+              )
+            }
           </Grid>
         </CardContent>
 
