@@ -72,6 +72,8 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import ConfigurarRegaloAutomaticoDialog from './ConfigurarRegaloAutomaticoDialog'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -170,6 +172,17 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [giftDialogOpen, setGiftDialogOpen] = useState(false)
   const [giftProduct, setGiftProduct] = useState<ProductosTypes2 | null>(null)
 
+  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([]);
+  const [statusSucursal, setStatusSucursal] = useState<string>('0')
+
+  useEffect(() => {
+    if (!valor?.rnc) return
+
+    GetSucursales({ rnc: valor.rnc, status: 'ACT' }).then((sucursalesData) => {
+      setSucursales(sucursalesData)
+    })
+  }, [valor?.rnc])
+
   useEffect(() => {
     GetAllCategories(valor.empresaId).then((result: any) => {
       setCategoriaSelected(result)
@@ -188,7 +201,8 @@ const TableProducts = ({ tableData, params }: Props) => {
       empresaid: valor.empresaId,
 
       // status: String(ecommerceStatus),
-      statusCategoria: String(statusCategoria)
+      statusCategoria: String(statusCategoria),
+      sucursalID: Number(statusSucursal)
     }
 
     GetProducts(params)
@@ -199,7 +213,7 @@ const TableProducts = ({ tableData, params }: Props) => {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
-  }, [statusCategoria, valor.empresaId])
+  }, [statusCategoria, statusSucursal, valor.empresaId])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
   // const EditHabilitar = async (params: any) => {
@@ -620,9 +634,9 @@ const TableProducts = ({ tableData, params }: Props) => {
       <Card className='step-25'>
         <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <Grid container spacing={8}>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-[2px]'>
+          <Grid container spacing={0} sx={{ width: 'auto', gap: '10px' }}>
+            <Grid item xs='auto'>
               <CustomTextField
                 select
                 id='select-category'
@@ -634,6 +648,24 @@ const TableProducts = ({ tableData, params }: Props) => {
                 <MenuItem value='0'>Select Categoria</MenuItem>
                 {CategoriaSelected.map(x => (
                   <MenuItem key={x.id} value={x.id}>
+                    {x.nombre}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+
+            <Grid item xs='auto'>
+              <CustomTextField
+                select
+                id='select-sucursal'
+                className='is-[250px]'
+                SelectProps={{ displayEmpty: true }}
+                value={statusSucursal}
+                onChange={e => setStatusSucursal(e.target.value)}
+              >
+                <MenuItem value='0'>Select Sucursal</MenuItem>
+                {sucursales?.map(x => (
+                  <MenuItem key={x.empresaid} value={String(x.empresaid)}>
                     {x.nombre}
                   </MenuItem>
                 ))}
