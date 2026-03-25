@@ -165,7 +165,7 @@ const AddCategoryDrawer = ({ open, setOpen, data, updateTable }: Props) => {
         </div>
       </Drawer>
       <Snackbar open={openSnackbar} autoHideDuration={4000} onClose={() => setOpenSnackbar(false)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
-        <Alert onClose={() => setOpenSnackbar(false)} severity={alertInfo.severity} sx={{ width: '100%' }}>
+        <Alert variant='filled' elevation={6} onClose={() => setOpenSnackbar(false)} severity={alertInfo.severity} sx={{ width: '100%' }}>
           {alertInfo.message}
         </Alert>
       </Snackbar>
