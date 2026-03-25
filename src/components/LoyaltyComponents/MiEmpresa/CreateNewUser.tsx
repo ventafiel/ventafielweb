@@ -450,11 +450,11 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                 item
                 xs={12}
                 md={2}
-                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 30 }}
+                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 30, pr: 8 }}
               >
                 <div {...getRootProps()} style={{ display: 'inline-block' }} className='step-23'>
                   <input {...getInputProps()} />
-                  <IconButton component='span' sx={{ marginRight: 10 }}>
+                  <IconButton component='span' sx={{ marginRight: 1 }}>
                     <Avatar variant='circular' className={classes.avatar}>
                       {image ? (
                         <img src={image} alt='Uploaded' className={classes.image} />
@@ -468,8 +468,9 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                 </div>
               </Grid>
               <Grid item xs={12} md={10} className='step-24'>
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+                {/* Fila 1: Nombre y Correo */}
+                <Grid container spacing={2} sx={{ mb: 5 }}>
+                  <Grid item xs={12} sm={6} sx={{ maxWidth: 370, pr: 4 }}>
                     <TextField
                       label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Nombre}
                       value={Data.nombre || ''}
@@ -479,61 +480,66 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                       helperText={errors.nombre}
                     />
                   </Grid>
-                  <Grid item xs={12} sm={6} style={{ marginTop: 20 }}>
+                  <Grid item xs={12} sm={6} sx={{ maxWidth: 370 }}>
                     <TextField
                       type='email'
                       label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Correo}
                       value={Data.correo || ''}
-                      onChange={x => SetData({ ...Data, correo: x.target.value })}
+                      onChange={x => SetData({ ...Data, correo: x.target.value })} 
                       fullWidth
                       error={Boolean(errors.correo)}
                       helperText={errors.correo}
                     />
                   </Grid>
-                  {(dataFiltro.User && dataFiltro.User.length > 0) ? null : (
-                    <Grid container spacing={2}>
-                      <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                        <TextField
-                          label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Contraseña}
-                          value={Data.clave || ''}
-                          type='password'
-                          onChange={x => SetData({ ...Data, clave: x.target.value })}
-                          fullWidth
-                          error={Boolean(errors.clave)}
-                          helperText={errors.clave}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
-                        <TextField
-                          label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.RepetirContraseña}
-                          type='password'
-                          value={confirmPassword}
-                          onChange={x => setConfirmPassword(x.target.value)}
-                          fullWidth
-                          error={Boolean(errors.confirmPassword)}
-                          helperText={errors.confirmPassword}
-                        />
-                      </Grid>
+                </Grid>
+                
+                {(dataFiltro.User && dataFiltro.User.length > 0) ? null : (
+                  <Grid container spacing={2} sx={{ mb: 5 }}>
+                    <Grid item xs={12} sm={6} sx={{ maxWidth: 370, pr: 4 }}>
+                      <TextField
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Contraseña}
+                        value={Data.clave || ''}
+                        type='password'
+                        onChange={x => SetData({ ...Data, clave: x.target.value })}
+                        fullWidth
+                        error={Boolean(errors.clave)}
+                        helperText={errors.clave}
+                      />
                     </Grid>
-                  )}
-                  <Grid item xs={12} sm={6} style={{ marginTop: 30 }}>
+
+                    <Grid item xs={12} sm={6} sx={{ maxWidth: 370 }}>
+                      <TextField
+                        label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.RepetirContraseña}
+                        type='password'
+                        value={confirmPassword}
+                        onChange={x => setConfirmPassword(x.target.value)}
+                        fullWidth
+                        error={Boolean(errors.confirmPassword)}
+                        helperText={errors.confirmPassword}
+                      />
+                    </Grid>
+                  </Grid>
+                )}
+
+                <Grid container spacing={2} sx={{ mb: 5 }}>
+                  <Grid item xs={12} sm={6} sx={{ maxWidth: 370, pr: 4 }}>
                     <TextField
                       select
                       label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Rol}
                       value={selectedRolId}
                       onChange={x => {
                         const rolId = Number(x.target.value)
-
+                        
                         setSelectedRolId(rolId)
                       }}
                       fullWidth
                       error={Boolean(errors.Rol)}
-                      helperText={errors.Rol || 'Seleccione un rol'}
+                      helperText={errors.Rol || ''}
                       SelectProps={{
                         displayEmpty: true,
                         renderValue: value => {
                           if (!value) {
-                            return <em>Seleccione un rol</em>
+                            return <em></em>
                           }
 
                           return dataFiltro.Roles?.find(r => r.rolid === value)?.nombre || ''
@@ -547,18 +553,19 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                       ))}
                     </TextField>
                   </Grid>
+                </Grid>
 
-                  <Grid container justifyContent='center' spacing={2} style={{ marginTop: '1rem', marginRight: 100 }}>
-                    <Grid item>
-                      <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
-                        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
-                      </Button>
-                    </Grid>
-                    <Grid item>
-                      <Button size='large' variant='contained' color='primary' onClick={handleCreate}>
-                        {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
-                      </Button>
-                    </Grid>
+                {/* Botones */}
+                <Grid container justifyContent='center' spacing={2} sx={{ mt: 2, mr: 10 }}>
+                  <Grid item>
+                    <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
+                      {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Cancelar}
+                    </Button>
+                  </Grid>
+                  <Grid item>
+                    <Button size='large' variant='contained' color='primary' onClick={handleCreate}>
+                      {TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.Guardar}
+                    </Button>
                   </Grid>
                 </Grid>
               </Grid>
