@@ -543,13 +543,14 @@ function EditProductos() {
   const UpdateProducto = async (params: ProductosTypes2) => {
     params.empresaid = valor.empresaId;
 
+    // #region Flujo palapizza 
     if (IsPalaPizza(valor.empresaId)) {
       const productId = data?.id;
 
+      // Subir todas las imágenes
+      const uploadedInfos: ProductImageInfo[] = [];
       if (imageFiles.length > 0) {
-        // Subir todas las imágenes
         for (const file of imageFiles) {
-
           const resp = await UploadSingleFile(file);
           const imageUrl = resp.url;
 
@@ -560,13 +561,46 @@ function EditProductos() {
           };
 
           await InsertImageProductPalaPizza(palaPizzaParams);
+
+          const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
+          uploadedInfos.push({
+            id,
+            date: new Date().toISOString(),
+            productId: '',
+            imageUrl: String(imageUrl || ''),
+            empresaid: valor.empresaId
+          });
         }
       }
 
-      router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+      // Preparar la descripción desde el editor
+      const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent());
+      let descripcionFinal = '';
+
+      descripcionBlock.blocks.map(item => {
+        descripcionFinal += `${item.text}`;
+      });
+
+      // Parametros similares al flujo normal, solo campos requeridos para PalaPizza
+      params.productImages = [...(value.productImages || []), ...uploadedInfos];
+      params.descripcion = descripcionFinal;
+      params.empresaid = valor.empresaId;
+      params.nombre = value.nombre;
+      params.categoryId = value.categoryId;
+      params.precio = value.precio;
+      params.itbis = value.itbis;
+      params.imagenUrl = value.productImages?.[0]?.imageUrl || "";
+      params.imageUrl = value.imageUrl || "";
+
+      // En PalaPizza no necesitamos enviar code ni otros campos adicionales
+      // (mantener estructura equivalente a branch no-PalaPizza)
+      await UpdateProductos(params);
+
+      router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
 
       return;
     }
+    // #endregion
 
     if (!value?.nombre) {
       setAlert({ severity: 'error', message: 'Por favor escriba el nombre del producto' })
