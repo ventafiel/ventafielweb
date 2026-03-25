@@ -168,9 +168,9 @@ const TableCupones = ({ onCreateNew }: Props) => {
             </Button>
             <Button
               variant='contained'
+              color='primary'
               startIcon={<i className='tabler-plus' />}
               onClick={onCreateNew}
-              sx={{ bgcolor: '#4666FF', '&:hover': { bgcolor: '#3d5ae8' } }}
             >
               Crear Nuevo Cupón
             </Button>

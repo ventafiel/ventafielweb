@@ -165,7 +165,7 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
         <Box sx={{ display: 'flex', gap: 2 }}>
           <Button
             variant='contained'
-            className='mr-2 bg-[#F2F2F2] text-[#9E9E9E] px-4 py-2 rounded hover:bg-[#E0E0E0]'
+            color='inherit'
             onClick={onDiscard ?? (() => {})}
             disabled={loading}
           >
@@ -173,9 +173,9 @@ const CreateCuponForm = ({ onDiscard }: { onDiscard?: () => void }) => {
           </Button>
           <Button
             variant='contained'
+            color='primary'
             onClick={handleSubmit}
             disabled={loading}
-            sx={{ bgcolor: '#4666FF', color: 'white', px: 4, '&:hover': { bgcolor: '#3d5ae8' } }}
           >
             {loading ? 'Publicando...' : 'Publicar Cupón'}
           </Button>
