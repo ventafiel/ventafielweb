@@ -548,7 +548,9 @@ function EditProductos() {
       const productId = data?.id;
 
       // Subir todas las imágenes
+
       const uploadedInfos: ProductImageInfo[] = [];
+
       if (imageFiles.length > 0) {
         for (const file of imageFiles) {
           const resp = await UploadSingleFile(file);
@@ -563,6 +565,7 @@ function EditProductos() {
           await InsertImageProductPalaPizza(palaPizzaParams);
 
           const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
+
           uploadedInfos.push({
             id,
             date: new Date().toISOString(),
@@ -599,7 +602,9 @@ function EditProductos() {
       router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
 
       return;
+
     }
+    
     // #endregion
 
     if (!value?.nombre) {
