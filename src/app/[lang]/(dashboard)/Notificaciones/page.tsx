@@ -6,6 +6,7 @@ import AddNotificacionForm from '@/components/Notificaciones/AddNotificacionForm
 
 const NotificacionesPage = () => {
     const [showForm, setShowForm] = useState(false)
+    const [refreshTable, setRefreshTable] = useState(0)
 
     const handleOpenForm = () => {
         setShowForm(true)
@@ -17,16 +18,15 @@ const NotificacionesPage = () => {
 
     const handleSuccess = () => {
         setShowForm(false)
-
-        // Aquí se podría recargar los datos de la tabla
+        setRefreshTable(prev => prev + 1)
     }
 
     return (
-        <div >
+        <div>
             {showForm ? (
                 <AddNotificacionForm onCancel={handleCloseForm} onSuccess={handleSuccess} />
             ) : (
-                <NotificacionesTable onCreateClick={handleOpenForm} />
+                <NotificacionesTable onCreateClick={handleOpenForm} refreshTable={refreshTable} />
             )}
         </div>
     )
