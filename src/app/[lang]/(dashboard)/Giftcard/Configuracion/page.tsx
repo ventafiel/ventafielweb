@@ -92,15 +92,18 @@ function Configuracion() {
 
         if (unmappedMontos.length > 0) {
           // Parsear a Number para evitar el infame bug
-          const newMonto = unmappedMontos.reduce((max: any, current: any) => (Number(max.id) > Number(current.id) ? max : current), unmappedMontos[0])
+          const newMonto = unmappedMontos.reduce((max: any, current: any) => (Number(max.id) > Number(current.id) ? max : current), unmappedMontos[0]);
 
-          const updatedMap = { ...vigenciaMap }
-          updatedMap[newMonto.id] = tempVigencia
-          setVigenciaMap(updatedMap)
-          setTempVigencia(null)
+          const updatedMap = { ...vigenciaMap };
+
+          updatedMap[newMonto.id] = tempVigencia;
+
+          setVigenciaMap(updatedMap);
+
+          setTempVigencia(null);
         } else {
           // Limpiar si ya todos tienen configuración para evitar que se quede atorado
-          setTempVigencia(null)
+          setTempVigencia(null);
         }
       }
 
@@ -191,7 +194,9 @@ function Configuracion() {
         severity: 'warning'
       })
       setOpenSnackbar(true)
+
       return
+
     }
 
     if (vigenciaTipo === 'dias' && (!diasValidez || diasValidez <= 0)) {
@@ -200,7 +205,9 @@ function Configuracion() {
         severity: 'warning'
       })
       setOpenSnackbar(true)
+
       return
+
     }
 
     try {
@@ -270,19 +277,21 @@ function Configuracion() {
 
     if (vigenciaData && vigenciaData.valor) {
       if (vigenciaData.tipo === 'dias') {
-        return `Vence en ${vigenciaData.valor} días`
+        return `Vence en ${vigenciaData.valor} días`;
       } else {
-        return `Vence el ${vigenciaData.valor}`
+        return `Vence el ${vigenciaData.valor}`;
       }
     }
 
-    const currentMonto = montoGiftcard.find(m => m.id === montoId) as any
+    const currentMonto = montoGiftcard.find(m => m.id === montoId) as any;
+
     if (currentMonto) {
       if (currentMonto.fechaVencimientoFija && String(currentMonto.fechaVencimientoFija).trim() !== '') {
-        return `Vence el ${currentMonto.fechaVencimientoFija}`
+        return `Vence el ${currentMonto.fechaVencimientoFija}`;
       }
 
-      const diasV = currentMonto.diasValidz || currentMonto.diasValidez
+      const diasV = currentMonto.diasValidz || currentMonto.diasValidez;
+      
       if (diasV && Number(diasV) > 0) {
         return `Vence en ${diasV} días`
       }
