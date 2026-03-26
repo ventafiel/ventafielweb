@@ -192,9 +192,10 @@ const getAudienciaLabel = (audiencia: number | string): string => {
 
 type NotificacionesTableProps = {
     onCreateClick?: () => void
+    refreshTable?: number
 }
 
-const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
+const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTableProps) => {
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     const [statusFilter, setStatusFilter] = useState<string>('')
@@ -252,7 +253,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
     // Fetch notifications from API
     useEffect(() => {
         fetchNotificaciones()
-    }, [fetchNotificaciones])
+    }, [fetchNotificaciones, refreshTable])
 
     const getStatusColor = (status: string): 'success' | 'info' | 'warning' | 'error' | 'primary' | 'secondary' => {
         switch (status) {
@@ -497,7 +498,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 )
             })
         ],
-        []
+        [handleDelete]
     )
 
     const filteredData = useMemo(() => {
