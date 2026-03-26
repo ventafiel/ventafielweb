@@ -19,6 +19,8 @@ import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
 import TablePagination from '@mui/material/TablePagination'
+import Snackbar from '@mui/material/Snackbar'
+import Alert from '@mui/material/Alert'
 
 import type { TextFieldProps } from '@mui/material/TextField'
 
@@ -157,6 +159,9 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [open, setOpen] = useState(false)
 
+  const [openSnackbar, setOpenSnackbar] = useState(false)
+  const [alertInfo, setAlertInfo] = useState({ message: '', severity: 'success' as 'success' | 'error' })
+
   const handleClickOpen = (rowdata: any) => {
     setCustomerData(rowdata)
     setOpen(true)
@@ -180,15 +185,23 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const { tarjetaid, status } = row.original
+                      try {
+                        const { tarjetaid, status } = row.original
 
-                      if (status == 'INA') {
-                        await ActivateCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
-                      } else {
-                        await InactivateCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
+                        if (status == 'INA') {
+                          await ActivateCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
+                          setAlertInfo({ message: 'Tarjeta activada correctamente.', severity: 'success' })
+                        } else {
+                          await InactivateCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
+                          setAlertInfo({ message: 'Tarjeta desactivada correctamente.', severity: 'success' })
+                        }
+
+                        setOpenSnackbar(true)
+                        updateData()
+                      } catch (error) {
+                        setAlertInfo({ message: 'Ocurrió un error al cambiar el estado.', severity: 'error' })
+                        setOpenSnackbar(true)
                       }
-
-                      updateData()
                     }
                   }
                 },
@@ -199,11 +212,17 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const { tarjetaid } = row.original
+                      try {
+                        const { tarjetaid } = row.original
 
-                      await AnularCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
-
-                      updateData()
+                        await AnularCard({ tarjetaid, rnc, empresaid: valor.empresaId, usuarioid: valor.usuarioid })
+                        setAlertInfo({ message: 'Tarjeta anulada correctamente.', severity: 'success' })
+                        setOpenSnackbar(true)
+                        updateData()
+                      } catch (error) {
+                        setAlertInfo({ message: 'Ocurrió un error al anular la tarjeta.', severity: 'error' })
+                        setOpenSnackbar(true)
+                      }
                     }
                   }
                 },
@@ -433,6 +452,12 @@ const TableCustomers = ({ CustomersData, params, updateData }: Props) => {
         }}
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
+
+      <Snackbar open={openSnackbar} autoHideDuration={4000} onClose={() => setOpenSnackbar(false)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+        <Alert variant='filled' elevation={6} onClose={() => setOpenSnackbar(false)} severity={alertInfo.severity} sx={{ width: '100%' }}>
+          {alertInfo.message}
+        </Alert>
+      </Snackbar>
     </Card>
   )
 }

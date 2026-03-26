@@ -11,9 +11,9 @@ export const getAllCustomers = async params => {
       {
         method: 'GET',
         headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -227,9 +227,9 @@ export const getSubTipoCliente = async params => {
       {
         method: 'GET',
         headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -285,7 +285,7 @@ export const getAllStates = async CountryID => {
   }
 }
 
-export const GetAllDireccionUsuario = async  usuarioId => {
+export const GetAllDireccionUsuario = async usuarioId => {
   try {
     const token = localStorage.getItem('token');
 
