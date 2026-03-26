@@ -147,6 +147,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
     const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
 
+
     // Validación de URL para redirectLink
     function isValidUrl(url: string): boolean {
         if (!url) return true;
@@ -156,12 +157,17 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
             return true;
         } catch {
-
             return false;
         }
     }
 
     const redirectLinkError = !!formData.redirectLink && !isValidUrl(formData.redirectLink);
+
+
+    // Estado para radio de tipo de acción (producto o link)
+    const [actionField, setActionField] = useState<'product' | 'link'>('product');
+
+
 
     const audienciaOptions = [
         { value: 'todos', label: 'Todos los usuarios', num: 0 },
@@ -242,8 +248,11 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
 
 
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+
+
 
         if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
             return
@@ -449,7 +458,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                     />
 
                                     <CustomTextField
-                                        label='Mensaje (Body)'
+                                        label='Mensaje'
                                         fullWidth
                                         multiline
                                         rows={4}
@@ -461,63 +470,114 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
 
                                     <Grid container spacing={2}>
-                                        {/* Producto y Link en la misma fila */}
-                                        <Grid item xs={12} sm={6}>
+                                        <Grid item xs={12}>
                                             <Box mb={1}>
-                                                <Typography variant='subtitle2' color='text.primary'>Producto (opcional)</Typography>
                                             </Box>
-                                            <Autocomplete
-                                                options={products}
-                                                value={selectedProduct}
-                                                onChange={(event, newValue) => {
+                                            <FormControl component='fieldset' fullWidth sx={{ width: '100%' }}>
+                                            <RadioGroup
+                                              row={false}
+                                              name='actionField'
+                                              value={actionField}
+                                              onChange={(e, value) => {
+                                                setActionField(value as 'product' | 'link')
+
+                                                if (value === 'product') {
+                                                  setFormData(prev => ({ ...prev, redirectLink: '' }))
+                                                } else {
+                                                  setFormData(prev => ({ ...prev, productId: '' }))
+                                                  setSelectedProduct(null)
+                                                }
+                                              }}
+                                              sx={{ width: '100%' }}
+                                            >
+                                              <FormControlLabel
+                                                value='product'
+                                                control={<Radio color='error' />}
+                                                label={
+                                                  <Typography variant='body2' color='text.primary' sx={{ fontWeight: 400 }}>
+                                                    Producto (opcional)
+                                                  </Typography>
+                                                }
+                                              />
+
+                                              <Box mt={1} mb={2} sx={{ width: '100%' }}>
+                                                <Autocomplete
+                                                  options={products}
+                                                  value={selectedProduct}
+                                                  onChange={(event, newValue) => {
                                                     setSelectedProduct(newValue)
                                                     setFormData({ ...formData, productId: String(newValue?.id ?? '') })
-                                                }}
-                                                getOptionLabel={(option) => option.nombre}
-                                                disabled={loadingProducts}
-                                                renderInput={(params) => (
+                                                  }}
+                                                  getOptionLabel={option => option.nombre}
+                                                  disabled={actionField === 'link'}
+                                                  loading={loadingProducts}
+                                                  loadingText='Cargando productos...'
+                                                  noOptionsText={loadingProducts ? 'Cargando productos...' : 'No se encontraron productos'}
+                                                  fullWidth
+                                                  disablePortal
+                                                  sx={{ width: '100%' }}
+                                                  renderInput={params => (
                                                     <CustomTextField
-                                                        {...params}
-                                                        placeholder='Buscar...'
-                                                        inputProps={{
-                                                            ...params.inputProps
-                                                        }}
-                                                        InputProps={{
-                                                            ...params.InputProps,
-                                                            startAdornment: (
-                                                                <>
-                                                                    <InputAdornment position='start'>
-                                                                        <i className='tabler-search' />
-                                                                    </InputAdornment>
-                                                                    {params.InputProps.startAdornment}
-                                                                </>
-                                                            )
-                                                        }}
+                                                      {...params}
+                                                      fullWidth
+                                                      placeholder={loadingProducts ? 'Cargando productos...' : 'Buscar...'}
+                                                      InputProps={{
+                                                        ...params.InputProps,
+                                                        startAdornment: (
+                                                          <>
+                                                            <InputAdornment position='start'>
+                                                              <i className='tabler-search' />
+                                                            </InputAdornment>
+                                                            {params.InputProps.startAdornment}
+                                                          </>
+                                                        )
+                                                      }}
+                                                      disabled={actionField === 'link'}
                                                     />
-                                                )}
-                                                renderOption={(props, option) => (
+                                                  )}
+                                                  renderOption={(props, option) => (
                                                     <Box component='li' {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                                        {getProductAvatar(option)}
-                                                        <Typography>{option.nombre}</Typography>
+                                                      {getProductAvatar(option)}
+                                                      <Typography variant='body2' color='text.primary'>
+                                                        {option.nombre}
+                                                      </Typography>
                                                     </Box>
-                                                )}
-                                                noOptionsText='No se encontraron productos'
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} sm={6}>
-                                            <Box mb={1}>
-                                                <Typography variant='subtitle2' color='text.primary'>Link de redirección (opcional)</Typography>
-                                            </Box>
-                                            <CustomTextField
-                                                placeholder='https://tudominio.com/pagina'
-                                                fullWidth
-                                                value={formData.redirectLink}
-                                                onChange={e => setFormData({ ...formData, redirectLink: e.target.value })}
-                                                type='url'
-                                                error={!!redirectLinkError}
-                                                helperText={redirectLinkError ? 'Ingresa un link válido (ej: https://tudominio.com/pagina)' : ''}
-                                            />
+                                                  )}
+                                                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                />
+                                              </Box>
+
+                                              <FormControlLabel
+                                                value='link'
+                                                control={<Radio color='error' />}
+                                                label={
+                                                  <Typography variant='body2' color='text.primary' sx={{ fontWeight: 400 }}>
+                                                    Link de redirección (opcional)
+                                                  </Typography>
+                                                }
+                                              />
+
+                                              <Box mt={1} mb={2} sx={{ width: '100%' }}>
+                                                <CustomTextField
+                                                  fullWidth
+                                                  placeholder='https://tudominio.com/pagina'
+                                                  value={formData.redirectLink}
+                                                  onChange={e => setFormData({ ...formData, redirectLink: e.target.value })}
+                                                  type='url'
+                                                  error={!!redirectLinkError}
+                                                  helperText={redirectLinkError ? 'Ingresa un link válido (ej: https://tudominio.com/pagina)' : ''}
+                                                  InputProps={{
+                                                    startAdornment: (
+                                                      <InputAdornment position='start'>
+                                                        <i className='tabler-link' />
+                                                      </InputAdornment>
+                                                    )
+                                                  }}
+                                                  disabled={actionField === 'product'}
+                                                />
+                                              </Box>
+                                            </RadioGroup>
+                                          </FormControl>
                                         </Grid>
                                         {/* Imagen debajo de ambos */}
                                         <Grid item xs={12}>
@@ -534,7 +594,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     minHeight: 180,
                                                     background: imagePreview ? '#f8fafc' : '#fcfcfc',
                                                     transition: 'border-color 0.2s, background 0.2s',
-                                                    boxShadow: imagePreview ? 2 : 0
+                                                    boxShadow: imagePreview ? 2 : 0,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center'
                                                 }}
                                                 onDrop={handleDrop}
                                                 onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
@@ -547,7 +610,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     style={{ display: 'none' }}
                                                     onChange={handleImageChange}
                                                 />
-                                                <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' height='100%'>
+                                                <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' width='100%'>
                                                     {imagePreview ? (
                                                         <>
                                                             <ImagePreview src={imagePreview} alt='Preview' />
@@ -557,13 +620,15 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
-                                                            <Typography variant='body2' color='text.secondary' align='center'>
-                                                                Arrastra una imagen aquí o haz clic para seleccionar
-                                                            </Typography>
-                                                            <Typography variant='caption' color='text.disabled' align='center'>
-                                                                Tamaño máximo: 5MB
-                                                            </Typography>
+                                                            <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' width='100%'>
+                                                                <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
+                                                                <Typography variant='body2' color='text.secondary' align='center'>
+                                                                    Arrastra una imagen aquí o haz clic para seleccionar
+                                                                </Typography>
+                                                                <Typography variant='caption' color='text.disabled' align='center'>
+                                                                    Tamaño máximo: 5MB
+                                                                </Typography>
+                                                            </Box>
                                                         </>
                                                     )}
                                                 </Box>
@@ -676,51 +741,47 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                     </div>
 
                                     {formData.programacion === 'programada' && (
-                                        <Grid container spacing={2}>
+                                        <Grid container spacing={2} alignItems='flex-end'>
                                             <Grid item xs={12} sm={6}>
-                                                <Typography variant='body2' color='text.primary' className='mb-2'>
-                                                    Desde
-                                                </Typography>
-                                                <AppReactDatepicker
-                                                    selected={formData.fecha}
-                                                    onChange={(date: Date | null) => setFormData({ ...formData, fecha: date })}
-                                                    placeholderText='17/06/2024'
-                                                    dateFormat='dd/MM/yyyy'
-                                                    customInput={
-                                                        <CustomTextField
-                                                            fullWidth
-                                                            required={formData.programacion === 'programada'}
-                                                            InputProps={{
-                                                                startAdornment: (
-                                                                    <InputAdornment position='start'>
-                                                                        <i className='tabler-calendar' />
-                                                                    </InputAdornment>
-                                                                )
-                                                            }}
-                                                        />
-                                                    }
-                                                />
+                                                <Box>
+                                                    <Typography variant='body2' color='text.primary' sx={{ mb: 1, ml: 0.5 }}>
+                                                        Desde
+                                                    </Typography>
+                                                    <AppReactDatepicker
+                                                        selected={formData.fecha}
+                                                        onChange={(date: Date | null) => setFormData({ ...formData, fecha: date })}
+                                                        placeholderText='17/01/2026'
+                                                        dateFormat='dd/MM/yyyy'
+                                                        customInput={
+                                                            <CustomTextField
+                                                                fullWidth
+                                                                required={formData.programacion === 'programada'}
+                                                                InputProps={{
+                                                                    startAdornment: (
+                                                                        <InputAdornment position='start'>
+                                                                            <i className='tabler-calendar' />
+                                                                        </InputAdornment>
+                                                                    )
+                                                                }}
+                                                            />
+                                                        }
+                                                    />
+                                                </Box>
                                             </Grid>
-
                                             <Grid item xs={12} sm={6}>
-                                                <CustomTextField
-                                                    label='Hora'
-                                                    type='time'
-                                                    fullWidth
-                                                    value={formData.hora}
-                                                    onChange={e => setFormData({ ...formData, hora: e.target.value })}
-                                                    required={formData.programacion === 'programada'}
-                                                    InputProps={{
-                                                        startAdornment: (
-                                                            <InputAdornment position='start'>
-                                                                <i className='tabler-clock' />
-                                                            </InputAdornment>
-                                                        )
-                                                    }}
-                                                    InputLabelProps={{
-                                                        shrink: true
-                                                    }}
-                                                />
+                                                <Box>
+                                                    <CustomTextField
+                                                        label='Hora'
+                                                        type='time'
+                                                        fullWidth
+                                                        value={formData.hora}
+                                                        onChange={e => setFormData({ ...formData, hora: e.target.value })}
+                                                        required={formData.programacion === 'programada'}
+                                                        InputLabelProps={{
+                                                            shrink: true
+                                                        }}
+                                                    />
+                                                </Box>
                                             </Grid>
                                         </Grid>
                                     )}
