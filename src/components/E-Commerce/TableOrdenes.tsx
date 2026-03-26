@@ -52,6 +52,7 @@ import { ACTION_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../PermisosAcciones'
 import AccionPermisoWrapper from '../AccionPermisoWrapper'
 import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
+import { IsPalaPizza } from '@/utils/palapizza'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -363,7 +364,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       },
                     },
                   },
-                  ...((valor.empresaId === 1267 && optionsCaribbean.has('Confirmar Orden')) || valor.empresaId !== 1267 ? [{
+                  ...((valor.empresaId === 1267 && optionsCaribbean.has('Confirmar Orden')) || valor.empresaId !== 1267 && !IsPalaPizza(valor.empresaId) ? [{
                     text: 'Confirmar Orden',
                     icon: 'tabler-lock text-[22px]',
                     menuItemProps: {
@@ -460,7 +461,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }] : []),
-                  ...(valor.empresaId !== 1267 ? [{
+                   ...(valor.empresaId !== 1267 ? [{
                     text: 'Despachado',
                     icon: 'tabler-check text-[22px]',
                     menuItemProps: {
@@ -479,7 +480,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }] : []),
-                  ...(valor.empresaId !== 1267 ? [{
+                    ...(valor.empresaId !== 1267 ? [{
                     text: 'Asignacion de Delivery',
                     icon: 'tabler-user-check text-[22px]',
                     menuItemProps: {
@@ -536,7 +537,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }] : []),
-                  ...((valor.empresaId === 1267 && optionsCaribbean.has('Cancelar Orden')) || valor.empresaId !== 1267 ? [{
+                  ...((valor.empresaId === 1267 && optionsCaribbean.has('Cancelar Orden')) || valor.empresaId !== 1267 && !IsPalaPizza(valor.empresaId) ? [{
                     text: 'Cancelar Orden',
                     icon: 'tabler-circle-x text-[22px]',
                     menuItemProps: {
