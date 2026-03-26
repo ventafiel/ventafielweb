@@ -2,6 +2,28 @@
 
 import { Ecommerce, AzulMethodPayAPi } from '../ApiConfi'
 
+const restriccionesVentaEndpoint = `${Ecommerce}/Ecommerce/RestrincionVenta`
+
+const fetchRestriccionesVenta = async (path, options = {}) => {
+  const response = await fetch(`${restriccionesVentaEndpoint}${path}`, options)
+
+  if (!response.ok) {
+    let message = 'Error procesando solicitud de restricciones de venta'
+
+    try {
+      const text = await response.text()
+
+      if (text) message = text
+    } catch (parseError) {
+      // Ignorar errores de parseo del mensaje
+    }
+
+    throw new Error(message)
+  }
+
+  return response.json()
+}
+
 export const GetOrders = async params => {
   console.log(params)
 
@@ -259,6 +281,108 @@ export const CancelHoldAZulPayment = async (params) => {
 
     return response.json()
 
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetAllRestrincionesVenta = async params => {
+  try {
+    return fetchRestriccionesVenta(`/GetAll?empresaId=${params.empresaId}`, {
+      method: 'GET'
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetRestrincionVentaById = async params => {
+  try {
+    return fetchRestriccionesVenta(`/GetById?id=${params.id}&empresaId=${params.empresaId}`, {
+      method: 'GET'
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const AddRestrincionVenta = async params => {
+  try {
+    return fetchRestriccionesVenta('/Add', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const UpdateRestrincionVenta = async params => {
+  try {
+    return fetchRestriccionesVenta('/Update', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const DeleteRestrincionVenta = async params => {
+  try {
+    return fetchRestriccionesVenta(`/Delete?id=${params.id}&empresaId=${params.empresaId}`, {
+      method: 'DELETE'
+    })
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetRestrincionesVenta = async params => {
+  return GetAllRestrincionesVenta(params)
+}
+
+export const UpdateRestrincionesVenta = async params => {
+  if (params?.id || params?.ID) {
+    return UpdateRestrincionVenta(params)
+  }
+
+  return AddRestrincionVenta(params)
+}
+
+export const SaveRestrincionesVenta = async params => {
+  if (params?.id || params?.ID) {
+    return UpdateRestrincionVenta(params)
+  }
+
+  return AddRestrincionVenta(params)
+}
+
+export const UpsertRestrincionesVenta = async params => {
+  if (params?.id || params?.ID) {
+    return UpdateRestrincionVenta(params)
+  }
+
+  return AddRestrincionVenta(params)
+}
+
+export const UpdateRestrincionesVentaLegacy = async params => {
+  try {
+    const response = await fetch(`${restriccionesVentaEndpoint}/Update`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
   } catch (error) {
     throw new Error(error)
   }

@@ -7,7 +7,7 @@ export const GetProducts = async params => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}`,
+      `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}&sucursalId=${params.sucursalID}`,
       {
         method: 'GET',
         headers: {
