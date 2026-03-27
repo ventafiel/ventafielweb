@@ -12,6 +12,7 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
+import CircularProgress from '@mui/material/CircularProgress'
 
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -161,7 +162,9 @@ const TableProducts = ({ tableData, params }: Props) => {
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<ProductosTypes2[]>(tableData ?? [])
+  const [reload, setReload] = useState(0)
+  const [isTableLoading, setIsTableLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
   const [DrawerData,] = useState({} as ProductosTypes2)
 
@@ -199,6 +202,11 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [open, setOpen] = useState<boolean>(false)
 
   useEffect(() => {
+    let isActive = true
+
+    setReload(prev => prev + 1)
+    setIsTableLoading(true)
+
     const params = {
       empresaid: valor.empresaId,
 
@@ -209,12 +217,25 @@ const TableProducts = ({ tableData, params }: Props) => {
 
     GetProducts(params)
       .then(result => {
+        if (!isActive) return
 
-        setData(result)
+        setData(Array.isArray(result) ? result : [])
       })
       .catch(error => {
+        if (!isActive) return
+
         console.error('Error fetching states:', error)
+        setData([])
       })
+      .finally(() => {
+        if (!isActive) return
+
+        setIsTableLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
   }, [statusCategoria, statusSucursal, valor.empresaId])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
@@ -714,7 +735,7 @@ const TableProducts = ({ tableData, params }: Props) => {
             </AccionPermisoWrapper>
           </div>
         </div>
-        <div className='overflow-x-auto'>
+        <div key={reload} className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>
               {table.getHeaderGroups().map(headerGroup => (
@@ -743,7 +764,18 @@ const TableProducts = ({ tableData, params }: Props) => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isTableLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-3 py-8'>
+                      <CircularProgress size={24} />
+                      <Typography color='text.secondary'>Cargando productos...</Typography>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
