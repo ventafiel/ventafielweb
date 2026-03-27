@@ -557,7 +557,7 @@ const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTabl
                 </div>
             )}
             <Card>
-                <CardHeader title='Tabla de notificaciones activas' className='pbe-4' />
+                <CardHeader title='Tabla de Notificaciones Activas' className='pbe-4' />
 
                 <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
                     <div className='flex flex-col sm:flex-row gap-4 is-full sm:is-auto items-start sm:items-center'>
