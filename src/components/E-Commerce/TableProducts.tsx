@@ -221,10 +221,9 @@ const TableProducts = ({ tableData, params }: Props) => {
 
         setData(Array.isArray(result) ? result : [])
       })
-      .catch(error => {
+      .catch(() => {
         if (!isActive) return
 
-        console.error('Error fetching states:', error)
         setData([])
       })
       .finally(() => {
