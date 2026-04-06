@@ -127,6 +127,22 @@ export const InsertImageProductPalaPizza = async params => {
   }
 }
 
+export const DeleteImageProductPalaPizza = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Images/DeleteImage?productId=${params.productId}&imageId=${params.imageId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+    return response.json();
+  } catch (error) {
+    console.error('Error en DeleteImageProductPalaPizza:', error);
+    throw error;
+  }
+    
+}
+
 
 
 

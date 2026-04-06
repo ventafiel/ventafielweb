@@ -35,6 +35,7 @@ export type ProductosTypes2 = {
   variantCategory: number
   productConfg: productConfg[]
   productConfgFood: productConfgFood[]
+  productOdooName?: string
 }
 
 export type ProductImageInfo = {
