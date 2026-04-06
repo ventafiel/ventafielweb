@@ -4,8 +4,17 @@ import frTranslations from '@/data/dictionaries/fr.json'
 import arTranslations from '@/data/dictionaries/ar.json'
 import type { RouteItem } from '@/types/apps/RouteItemType'
 
+type NotificationsMenuTranslations = {
+  Notificaciones?: {
+    Menu?: string
+  }
+  Empresa?: {
+    Tutoriales?: string
+  }
+}
+
 export function Notificaciones(locale: string): RouteItem[] {
-  let translations
+  let translations: NotificationsMenuTranslations
 
   switch (locale) {
     case 'es':
@@ -26,7 +35,7 @@ export function Notificaciones(locale: string): RouteItem[] {
   }
 
   return [
-    { name: 'Notificaciones', route: '/Notificaciones' },
-    { name: translations.Empresa.Tutoriales, route: '/Notificaciones/Tutoriales' }
+    { name: translations.Notificaciones?.Menu ?? 'Notificaciones', route: '/Notificaciones' },
+    { name: translations.Empresa?.Tutoriales ?? 'Tutoriales', route: '/Notificaciones/Tutoriales' }
   ]
 }

@@ -1,11 +1,15 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useParams } from 'next/navigation'
 import { Alert } from '@mui/material'
 import NotificacionesTable from '@/components/Notificaciones/NotificacionesTable'
 import AddNotificacionForm from '@/components/Notificaciones/AddNotificacionForm'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 const NotificacionesPage = () => {
+    const params = useParams()
+    const translations = TraduccionPages(params)?.Notificaciones
     const [showForm, setShowForm] = useState(false)
     const [refreshTable, setRefreshTable] = useState(0)
     const [successAlert, setSuccessAlert] = useState(false)
@@ -49,7 +53,7 @@ const NotificacionesPage = () => {
                     }}
                 >
                     <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity='success' icon={<i className='tabler-check' style={{fontSize: 22}} />}>
-                        Notificación creada exitosamente
+                        {translations?.SuccessCreated ?? 'Notificación creada exitosamente'}
                     </Alert>
                 </div>
             )}
