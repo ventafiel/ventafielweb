@@ -10,6 +10,8 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import { useTour } from '@reactour/tour'
 import Swal from 'sweetalert2'
 import { IsPalaPizza } from '@/utils/palapizza'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 export default function Configuration() {
   const { setIsOpen, setCurrentStep } = useTour()
@@ -245,12 +247,16 @@ export default function Configuration() {
                   onChange={e => setFormData({ ...formData, limit: Number(e.target.value) })}
               />
             </Grid>
-            </Grid>
-          <div className='flex justify-center pt-8'>
-            <Button variant='contained' type='submit' className='mr-4 h-[38px] w-[200px]'>
+          </Grid>
+
+          <AccionPermisoWrapper
+            accionId={ACTION_IDS.GUARDAR_CONFIGURACION}>
+            <div className='flex justify-center pt-8'>
+              <Button variant='contained' type='submit' className='mr-4 h-[38px] w-[200px]'>
                 {TraduccionPages(param).Referimiento.ConfiguracionFormulario.guardar}
-            </Button>
-          </div>
+              </Button>
+            </div>
+          </AccionPermisoWrapper>
           </CardContent>
         </CardContent>
         <Divider />

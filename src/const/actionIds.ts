@@ -134,6 +134,7 @@ export const ACTION_IDS = {
   // ***** Referimientos *****
   EXPORTAR_REFERIMIENTOS: 168,
   COMPARTIR_LINK: 169,
+  GUARDAR_CONFIGURACION: 326,
 
   // ***** Tutoriales Referral *****
   AGREGAR_TUTORIAL_REFERRAL: 170,
