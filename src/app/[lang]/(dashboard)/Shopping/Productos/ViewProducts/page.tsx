@@ -56,6 +56,7 @@ import Paper from '@mui/material/Paper'
 //import { useSearchParams } from 'next/navigation'
 import { ProductsDataAtom } from '@/components/E-Commerce/Products/ProductsAtoms'
 import { useAtom } from 'jotai'
+import { IsPalaPizza } from '@/utils/palapizza'
 
 
 const columns: GridColDef[] = [
@@ -106,6 +107,7 @@ function ViewProducts() {
         ID: data.ID || 0,
         empresaid: valor.empresaId,
         nombre: data.nombre || '',
+        productOdooName: data.productOdooName || '',
         descripcion: data.descripcion || '',
         categoryId: data.categoryId || 0,
         imageUrl: data?.imageUrl || '',
@@ -211,7 +213,8 @@ function ViewProducts() {
     purchasePrice: data.purchasePrice,
     variantCategory: data.variantCategory,
     productConfgFood: data.productConfgFood,
-    productConfg: data.productConfg
+    productConfg: data.productConfg,
+    productOdooName: data.productOdooName
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
@@ -266,6 +269,16 @@ function ViewProducts() {
             <CardHeader title='Product Information' />
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
               <Grid container spacing={6}>
+                {
+                  IsPalaPizza(valor.empresaId) && (
+                    <Grid item xs={12} style={{ paddingBottom: 0 }}>
+                      <InputLabel htmlFor='invoice-note' className='inline-flex mbe-0 text-xl font-bold text-textPrimary'>
+                        Producto en Odoo: {value?.productOdooName || value?.nombre}
+                      </InputLabel>
+                    </Grid>
+                  )
+                }
+
                 <Grid item xs={12}>
                   <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
                     {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Nombre}
