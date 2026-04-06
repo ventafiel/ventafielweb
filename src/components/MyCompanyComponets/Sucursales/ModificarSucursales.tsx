@@ -49,6 +49,30 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   const [data, setData] = useState<SucursalesTypes>(...[dataTable])
 
   const handleInputChange = (field: keyof SucursalesTypes, value: string | number) => {
+    if (field === 'paisid') {
+      setData(prevData => ({
+        ...prevData,
+        paisid: String(value),
+        estadoid: '',
+        ciudadid: ''
+      }))
+      setEstadoOptions([])
+      setCiudadOptions([])
+
+      return
+    }
+
+    if (field === 'estadoid') {
+      setData(prevData => ({
+        ...prevData,
+        estadoid: String(value),
+        ciudadid: ''
+      }))
+      setCiudadOptions([])
+
+      return
+    }
+
     setData(prevData => ({
       ...prevData,
       [field]: value
@@ -69,22 +93,38 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   )
 
   useEffect(() => {
-    getAllCities(data?.paisid)
-      .then(result => {
-        setCiudadOptions(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
+    if (!data?.paisid) {
+      setEstadoOptions([])
 
-    getAllStates(data?.paisid)
+      return
+    }
+
+    getAllStates(data.paisid)
       .then(result => {
         setEstadoOptions(result)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
+        setEstadoOptions([])
       })
   }, [data?.paisid])
+
+  useEffect(() => {
+    if (!data?.estadoid) {
+      setCiudadOptions([])
+
+      return
+    }
+
+    getAllCities(data.estadoid)
+      .then(result => {
+        setCiudadOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching cities:', error)
+        setCiudadOptions([])
+      })
+  }, [data?.estadoid])
 
   const handlesModifeSucursales = (data: any) => {
     UpdateSucursal(data)

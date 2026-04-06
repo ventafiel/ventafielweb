@@ -41,11 +41,12 @@ export const getCustomer = async params => {
   }
 }
 
-export const getAllCities = async empresaid => {
+// Ciudades se cargan por RegionId (estado), no por país.
+export const getAllCities = async regionId => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCitys?CountryId=${empresaid}`, {
+    const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetCitys?RegionId=${regionId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -271,6 +272,8 @@ export const getReferidos = async params => {
 
 export const getAllStates = async CountryID => {
   try {
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${FidelizacionAPI}/Fidelizacion/GetEstados?CountryId=${CountryID}`, {
       method: 'GET',
       headers: {
