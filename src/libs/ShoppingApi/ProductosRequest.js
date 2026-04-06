@@ -135,7 +135,9 @@ export const DeleteImageProductPalaPizza = async params => {
         'Content-Type': 'application/json',
       }
     });
+
     return response.json();
+    
   } catch (error) {
     console.error('Error en DeleteImageProductPalaPizza:', error);
     throw error;
