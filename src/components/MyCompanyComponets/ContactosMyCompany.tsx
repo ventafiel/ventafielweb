@@ -420,7 +420,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                     onChange={e => handleInputChange('nombre', String(e.target.value))}
                   ></CustomTextField>
                 </Grid>
-                {/* 
+                {/*
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
                     fullWidth
@@ -481,7 +481,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
                 </Grid>
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
-                  <Cities selectCity={handleCityChange} defaulValue={infoEmpresa.contactoprincipal[0].ciudad} countrySelected={infoEmpresa.contactoprincipal[0].estado} />
+                  <Cities selectCity={handleCityChange} defaulValue={infoEmpresa.contactoprincipal[0].ciudad} regionSelected={infoEmpresa.contactoprincipal[0].estado} />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -567,7 +567,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
 
-                  <Cities selectCity={c => handleInputChangeContactoPago('ciudad', c)} defaulValue={infoEmpresa.contactopagos[0].ciudad} countrySelected={infoEmpresa.contactopagos[0].estado} />
+                  <Cities selectCity={c => handleInputChangeContactoPago('ciudad', c)} defaulValue={infoEmpresa.contactopagos[0].ciudad} regionSelected={infoEmpresa.contactopagos[0].estado} />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField
@@ -651,7 +651,7 @@ const ContactosMyCompany = ({ params }: CustomizerProps) => {
 
                 <Grid item xs={6} sm={6} md={4} lg={3}>
 
-                  <Cities selectCity={c => handleInputChangeContactoSistema('ciudad', c)} defaulValue={infoEmpresa.contactoSistema[0].ciudad} countrySelected={infoEmpresa.contactoSistema[0].estado} />
+                  <Cities selectCity={c => handleInputChangeContactoSistema('ciudad', c)} defaulValue={infoEmpresa.contactoSistema[0].ciudad} regionSelected={infoEmpresa.contactoSistema[0].estado} />
                 </Grid>
                 <Grid item xs={6} sm={6} md={4} lg={3}>
                   <CustomTextField

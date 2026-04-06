@@ -6,7 +6,7 @@ import { useState, useEffect, useMemo } from 'react'
 // Next Imports
 
 // MUI Imports
-import Card from '@mui/material/Card' 
+import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 
 // import Button from '@mui/material/Button'
@@ -476,14 +476,6 @@ const ClientesListTable = ({ params }: Props) => {
   // const EstadoOptions = []
 
   useEffect(() => {
-    getAllCities(parmas.pais)
-      .then(result => {
-        setCiudadOptions(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
-
     getAllStates(parmas.pais)
       .then(result => {
         setEstadoOptions(result)
@@ -491,6 +483,19 @@ const ClientesListTable = ({ params }: Props) => {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
+
+    if (estado) {
+      getAllCities(estado)
+        .then(result => {
+          setCiudadOptions(result)
+        })
+        .catch(error => {
+          console.error('Error fetching cities:', error)
+          setCiudadOptions([])
+        })
+    } else {
+      setCiudadOptions([])
+    }
 
     const filteredData = CustomersData?.filter(cliente => {
       if (
@@ -573,6 +578,8 @@ const ClientesListTable = ({ params }: Props) => {
                 onChange={(e) => {
                   setPaisName(countryOptions?.find(o => o.countryId == Number(e.target.value))?.country || '')
                   setPais(Number(e.target.value))
+                  setEstado('')
+                  setCiudad('')
                 }}
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
@@ -596,7 +603,10 @@ const ClientesListTable = ({ params }: Props) => {
                 sx={{ mx:-20}}
                 id='select-country'
                 value={estado}
-                onChange={e => setEstado(e.target.value)}
+                onChange={e => {
+                  setEstado(e.target.value)
+                  setCiudad('')
+                }}
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
               >
