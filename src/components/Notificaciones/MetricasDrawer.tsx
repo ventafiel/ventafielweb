@@ -132,11 +132,11 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                     })}
 
                     {/* Line path */}
-                    <path d={pathData} fill='none' stroke='#ff6b35' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round' />
+                    <path d={pathData} fill='none' stroke='var(--primary-color)' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round' />
 
                     {/* Data points */}
                     {points.map((point, index) => (
-                        <circle key={index} cx={point.x} cy={point.y} r='4' fill='#ff6b35'>
+                        <circle key={index} cx={point.x} cy={point.y} r='4' fill='var(--primary-color)'>
                             <title>{`${point.date}: ${point.views} ${dictionary?.ViewsLabel ?? 'views'}`}</title>
                         </circle>
                     ))}

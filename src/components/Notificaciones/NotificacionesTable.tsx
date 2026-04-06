@@ -655,7 +655,7 @@ const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTabl
                         </Button>
 
                         <Button
-                            color='error'
+                            color='primary'
                             variant='contained'
                             startIcon={<i className='tabler-plus' />}
                             onClick={handleCreateNotification}

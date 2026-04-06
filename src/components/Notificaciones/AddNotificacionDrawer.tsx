@@ -151,7 +151,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                     </Button>
                     <Button
                         variant='contained'
-                        color='error'
+                        color='primary'
                         type='submit'
                         size='large'
                     >

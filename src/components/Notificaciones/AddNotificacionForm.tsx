@@ -433,7 +433,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                         </Button>
                         <Button
                             variant='contained'
-                            color='error'
+                            color='primary'
                             type='submit'
                             size='large'
                         >
@@ -496,7 +496,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                             >
                                               <FormControlLabel
                                                 value='product'
-                                                control={<Radio color='error' />}
+                                                control={<Radio color='primary' />}
                                                 label={
                                                   <Typography variant='body2' color='text.primary' sx={{ fontWeight: 400 }}>
                                                                                                         {dictionary?.ProductOptional ?? 'Producto (opcional)'}
@@ -553,7 +553,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
                                               <FormControlLabel
                                                 value='link'
-                                                control={<Radio color='error' />}
+                                                control={<Radio color='primary' />}
                                                 label={
                                                   <Typography variant='body2' color='text.primary' sx={{ fontWeight: 400 }}>
                                                                                                         {dictionary?.RedirectLinkOptional ?? 'Link de redireccion (opcional)'}
@@ -618,7 +618,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     {imagePreview ? (
                                                         <>
                                                             <ImagePreview src={imagePreview} alt={dictionary?.ImagePreviewAlt ?? 'Vista previa'} />
-                                                            <IconButton aria-label={dictionary?.RemoveImage ?? 'Eliminar imagen'} color='error' onClick={e => { e.stopPropagation(); handleRemoveImage(); }}>
+                                                            <IconButton aria-label={dictionary?.RemoveImage ?? 'Eliminar imagen'} color='primary' onClick={e => { e.stopPropagation(); handleRemoveImage(); }}>
                                                                 <i className='tabler-trash' />
                                                             </IconButton>
                                                         </>
