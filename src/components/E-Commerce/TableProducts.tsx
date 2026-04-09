@@ -44,6 +44,7 @@ import {
   DeleteProducts,
   EditIsEnable,
   GetProducts,
+  UpdateProductos,
   EditIsSugerido,
   InsertRegaloAutomaticoProducto,
   DeleteRegaloAutomaticoProducto
@@ -245,26 +246,57 @@ const TableProducts = ({ tableData, params }: Props) => {
   // location.reload()
   // }
 
+  const UpdateProducto = async (params: ProductosTypes2) => {
+    params.empresaid = valor.empresaId
+
+    params.empresaid = valor.empresaId
+    params.nombre = params.nombre || ''
+    params.categoryId = Number(params.categoryId) || 0
+    params.descripcion = params.descripcion || ''
+    params.stock = params.stock || ''
+    params.sku = params.sku
+    params.precio = params.precio
+    params.quantity = Number(params.quantity) || 0
+    params.estadoId = params.estadoId
+    params.code = params.code
+    params.itbis = params.itbis
+    params.imagenUrl = params.productImages?.[0]?.imageUrl || params.imagenUrl || ''
+    params.purchasePrice = params.purchasePrice
+    params.productConfg = params.productConfg
+    params.isEnable = params.isEnable
+    params.usuarioid = valor.usuarioid
+
+    await UpdateProductos(params)
+  }
+
   const EditHabilitar = async (row: ProductosTypes2) => {
     try {
+      const nuevoEstado = !Boolean(row.isEnable)
 
-      const nuevoEstado = !row.isEnable
+      if (isPalaPizza) {
+        const params = {
+          ...row,
+          isEnable: nuevoEstado
+        }
 
-      await EditIsEnable({
-        id: row.id,
-        categoryId: row.categoryId,
-        code: isNaN(Number(row.code)) ? 0 : Number(row.code),
-        empresaid: row.empresaid,
-        usuarioid: valor.usuarioid,
-        nombre: row.nombre,
-        descripcion: row.descripcion,
-        precio: row.precio,
-        quantity: row.quantity,
-        sku: row.sku,
-        imagenUrl: row.imagenUrl,
-        estadoId: row.estadoId,
-        IsEnable: nuevoEstado
-      })
+        await UpdateProducto(params)
+      } else {
+        await EditIsEnable({
+          id: row.id,
+          categoryId: row.categoryId,
+          code: isNaN(Number(row.code)) ? 0 : Number(row.code),
+          empresaid: row.empresaid,
+          usuarioid: valor.usuarioid,
+          nombre: row.nombre,
+          descripcion: row.descripcion,
+          precio: row.precio,
+          quantity: row.quantity,
+          sku: row.sku,
+          imagenUrl: row.imagenUrl,
+          estadoId: row.estadoId,
+          IsEnable: nuevoEstado
+        })
+      }
 
       location.reload()
 
@@ -450,6 +482,19 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
+      columnHelper.accessor('isEnable', {
+        header: 'Habilitado',
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <AccionPermisoWrapper accionId={ACTION_IDS.DESHABILITAR_PRODUCTO}>
+              <Switch
+                checked={Boolean(row.original.isEnable)}
+                onChange={() => EditHabilitar(row.original)}
+              />
+            </AccionPermisoWrapper>
+          </div>
+        )
+      }),
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
@@ -579,27 +624,6 @@ const TableProducts = ({ tableData, params }: Props) => {
           )
         }
       }),
-
-      columnHelper.accessor('isEnable', {
-        header: 'Habilitado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.isEnable === true ? (
-                  <Chip label='Si' color='success' size='small' variant='tonal' />
-                ) : row.original.isEnable === false ? (
-                  <Chip label='No' color='secondary' size='small' variant='tonal' />
-                ) : (
-                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
-                )}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
