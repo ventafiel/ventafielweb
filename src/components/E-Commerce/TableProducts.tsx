@@ -280,6 +280,12 @@ const TableProducts = ({ tableData, params }: Props) => {
         }
 
         await UpdateProducto(params)
+
+        setData(prevData =>
+          (prevData as ProductosTypes2[]).map(item =>
+            item.id === row.id ? { ...item, isEnable: nuevoEstado } : item
+          )
+        )
       } else {
         await EditIsEnable({
           id: row.id,
@@ -296,9 +302,9 @@ const TableProducts = ({ tableData, params }: Props) => {
           estadoId: row.estadoId,
           IsEnable: nuevoEstado
         })
-      }
 
-      location.reload()
+        location.reload()
+      }
 
       // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
     } catch (error) {
