@@ -48,13 +48,13 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { /*Checkbox,*/ CircularProgress, Chip } from '@mui/material'
+import { /*Checkbox,*/ CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
 
 // api
-import { GetAllCategories, DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { GetAllCategories, DeleteCategory, UpdateCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
@@ -174,18 +174,41 @@ const TablaCategoria = () => {
   useEffect(() => {
     GetAllCategories(valor.empresaId).then(response => {
       if (Array.isArray(response)) {
-        const data: any = response.map(item => ({
-          ...item,
-          isEnable: item.isEnable ? 1 : 0,
-          isCategoria_principal: item.isCategoria_principal ? 1 : 0
-        }))
-
-        console.log('CategoryData: ', data)
-
-        setData(data)
+        setData(response as CategoriaTypes[])
       }
     })
   }, [updated])
+
+  const handleEnableCategory = async (row: CategoriaTypes) => {
+    try {
+      const nuevoEstado = !Boolean(row.isEnable)
+      const isCategoriaPrincipal = Boolean(row.isCategoria_principal)
+
+      const payload: any = {
+        id: row.id,
+        usuarioid: valor.usuarioid,
+        empresaId: valor.empresaId,
+        nombre: row.nombre,
+        descripcion: row.descripcion,
+        isEnable: nuevoEstado,
+        isCategoria_principal: isCategoriaPrincipal
+      }
+
+      if (!isCategoriaPrincipal) {
+        payload.categoria_principal = row.categoria_principal
+      }
+
+      await UpdateCategory(payload)
+
+      setData(prevData =>
+        (prevData as CategoriaTypes[]).map(item =>
+          item.id === row.id ? { ...item, isEnable: nuevoEstado } : item
+        )
+      )
+    } catch (error) {
+      console.error('Error al actualizar el estado de la categoria:', error)
+    }
+  }
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
@@ -256,6 +279,20 @@ const TablaCategoria = () => {
 
       }),
 
+      columnHelper.accessor('isEnable', {
+        header: TraduccionPages(params).Compras.CategoriaTabla.estado,
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_CATEGORIA_ECOMMERCE}>
+              <Switch
+                checked={Boolean(row.original.isEnable)}
+                onChange={() => handleEnableCategory(row.original)}
+              />
+            </AccionPermisoWrapper>
+          </div>
+        )
+      }),
+
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
         cell: ({ row }) => {
@@ -288,27 +325,6 @@ const TablaCategoria = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('isEnable', {
-        header: TraduccionPages(params).Compras.CategoriaTabla.estado,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.isEnable === 1 ? (
-                  <Chip label='Activada' color='success' size='small' variant='tonal' />
-                ) : row.original.isEnable === 0 ? (
-                  <Chip label='Desactivada' color='secondary' size='small' variant='tonal' />
-                ) : (
-                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
-                )}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-
 
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
