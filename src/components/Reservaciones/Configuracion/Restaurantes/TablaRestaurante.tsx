@@ -140,25 +140,26 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
           </Typography>
         )
       }),
-      columnHelper.accessor('descripcion', {
-        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo,
-        cell: ({ row }) => (
-          <Typography
-            className='capitalize'
-            color='text.primary'
-            sx={{
-              maxWidth: 180,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              display: 'block'
-            }}
-            title={row.original.descripcion}
-          >
-            {row.original.descripcion}
-          </Typography>
-        )
-      }),
+
+      // columnHelper.accessor('descripcion', {
+      //   header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo,
+      //   cell: ({ row }) => (
+      //     <Typography
+      //       className='capitalize'
+      //       color='text.primary'
+      //       sx={{
+      //         maxWidth: 180,
+      //         overflow: 'hidden',
+      //         textOverflow: 'ellipsis',
+      //         whiteSpace: 'nowrap',
+      //         display: 'block'
+      //       }}
+      //       title={row.original.descripcion}
+      //     >
+      //       {row.original.descripcion}
+      //     </Typography>
+      //   )
+      // }),
       columnHelper.accessor('cantidad_Persona', {
         header: 'Capacidad de Personas', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa,
         cell: ({ row }) => (
