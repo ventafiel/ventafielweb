@@ -126,7 +126,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
             <EditDeleteDropdown
               tipoNegocio={'restaurante'}
               data={row.original}
-              title='Editar Articulo'
+              title='Editar Mesa'
               finish={() => { }}
             />
           </AccionPermisoWrapper>
