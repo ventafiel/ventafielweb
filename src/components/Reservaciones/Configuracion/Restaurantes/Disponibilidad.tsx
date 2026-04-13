@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import Typography from '@mui/material/Typography'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CustomTextField from '@core/components/mui/TextField'
-import { Button, Card, CardContent, CardHeader, Checkbox, Grid } from '@mui/material'
+import { Alert, Button, Card, CardContent, CardHeader, Checkbox, Grid, Snackbar } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -11,20 +11,23 @@ import type { Locale } from '@/configs/i18n'
 import type { Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import moment from 'moment'
 import { CreateDisponibilidad, UpdateDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import Swal from 'sweetalert2'
 
 type OperariosData = {
   Horarios: Horarios
   disponibilidad: Disponibilidad
+  onSaved?: () => Promise<void> | void
 }
 
 interface FormatTimeToDateTime {
   (timeString: string): string;
 }
 
-const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) => {
+const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: OperariosData) => {
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
   const [DataHorario, SetDataHorario] = useState<Horarios>({} as Horarios)
   const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>({} as Disponibilidad)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const params = useParams()
   const { lang: locale } = useParams()
   const [time] = useState<Date | null | undefined>(new Date())
@@ -67,12 +70,39 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
 
 
     const formatTimeToDateTime: FormatTimeToDateTime = (timeString) => {
-      if (!timeString || timeString === '00:00 am') return '0001-01-01 00:00:00'; // Valor por defecto para no disponible
+      if (!timeString || timeString === '00:00 am') return `${today} 00:00:00`
       const date: string = moment().format('YYYY-MM-DD'); // Usa la fecha actual
       const time: string = moment(timeString, 'h:mm a').format('HH:mm:ss'); // Convierte la hora al formato 24h
 
       return `${date} ${time}`; // Combina fecha y hora
     };
+
+    const validateEnabledDay = (enabled: boolean, value: string | undefined, label: string) => {
+      if (enabled && (!value || value === '00:00 am')) {
+        throw new Error(`Debes seleccionar una hora válida para ${label}`)
+      }
+    }
+
+    try {
+      validateEnabledDay(DataDisponibilidad.Lunes, DataHorario.HoraInicio_Lunes, 'lunes (inicio)')
+      validateEnabledDay(DataDisponibilidad.Lunes, DataHorario.HoraFin_Lunes, 'lunes (fin)')
+      validateEnabledDay(DataDisponibilidad.Martes, DataHorario.HoraInicio_Martes, 'martes (inicio)')
+      validateEnabledDay(DataDisponibilidad.Martes, DataHorario.HoraFin_Martes, 'martes (fin)')
+      validateEnabledDay(DataDisponibilidad.Miercoles, DataHorario.HoraInicio_Miercoles, 'miércoles (inicio)')
+      validateEnabledDay(DataDisponibilidad.Miercoles, DataHorario.HoraFin_Miercoles, 'miércoles (fin)')
+      validateEnabledDay(DataDisponibilidad.Jueves, DataHorario.HoraInicio_Jueves, 'jueves (inicio)')
+      validateEnabledDay(DataDisponibilidad.Jueves, DataHorario.HoraFin_Jueves, 'jueves (fin)')
+      validateEnabledDay(DataDisponibilidad.Viernes, DataHorario.HoraInicio_Viernes, 'viernes (inicio)')
+      validateEnabledDay(DataDisponibilidad.Viernes, DataHorario.HoraFin_Viernes, 'viernes (fin)')
+      validateEnabledDay(DataDisponibilidad.Sabado, DataHorario.HoraInicio_Sabado, 'sábado (inicio)')
+      validateEnabledDay(DataDisponibilidad.Sabado, DataHorario.HoraFin_Sabado, 'sábado (fin)')
+      validateEnabledDay(DataDisponibilidad.Domingo, DataHorario.HoraInicio_Domingo, 'domingo (inicio)')
+      validateEnabledDay(DataDisponibilidad.Domingo, DataHorario.HoraFin_Domingo, 'domingo (fin)')
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Debes completar las horas antes de guardar')
+
+      return
+    }
 
     const formattedHorarios = {
       HoraInicio_Lunes: DataDisponibilidad.Lunes ? formatTimeToDateTime(DataHorario.HoraInicio_Lunes) : `${today} 00:00:00`,
@@ -91,13 +121,23 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
       HoraFin_Domingo: DataDisponibilidad.Domingo ? formatTimeToDateTime(DataHorario.HoraFin_Domingo) : `${today} 00:00:00`,
     }
 
-    if (disponibilidad) {
-      await UpdateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad, UserInfo.usuarioid)
-    } else {
-      await CreateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad)
-    }
+    try {
+      if (disponibilidad) {
+        await UpdateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad, UserInfo.usuarioid)
+      } else {
+        await CreateDisponibilidad(UserInfo.empresaId, formattedHorarios, DataDisponibilidad)
+      }
 
-    location.reload()
+      setErrorMessage(null)
+      await Swal.fire({
+        text: disponibilidad ? 'Editado exitosamente' : 'Guardado exitosamente',
+        icon: 'success'
+      })
+      await onSaved?.()
+    } catch (error) {
+      console.error('Error al guardar la disponibilidad:', error)
+      setErrorMessage(error instanceof Error ? error.message : 'No se pudo guardar la disponibilidad')
+    }
   }
 
   return (
@@ -475,6 +515,17 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad }: OperariosData) =>
           </Grid>
         </CardContent>
       </Card>
+
+      <Snackbar
+        open={!!errorMessage}
+        autoHideDuration={6000}
+        onClose={() => setErrorMessage(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert onClose={() => setErrorMessage(null)} severity='error' sx={{ width: '100%' }}>
+          {errorMessage}
+        </Alert>
+      </Snackbar>
     </>
   )
 }
