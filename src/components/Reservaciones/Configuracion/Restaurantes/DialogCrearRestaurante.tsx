@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 
 import Button from '@mui/material/Button'
@@ -112,12 +112,12 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   // Inicialización del formulario
-  const getValidLocalidad = (localidadFromData: number | undefined) => {
+  const getValidLocalidad = useCallback((localidadFromData: number | undefined) => {
     if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
     const isValid = Localidad.localidad.some(loc => loc.ID === localidadFromData)
 
     return isValid ? localidadFromData || Localidad.localidad[0].ID : Localidad.localidad[0].ID
-  }
+  }, [Localidad.localidad])
 
   const initialData: ArticulosType = {
     Nombre: data?.nombre || '',
@@ -151,7 +151,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
         Localidad: getValidLocalidad(data?.localidad)
       }))
     }
-  }, [Localidad.localidad, data?.localidad])
+  }, [Localidad.localidad, data?.localidad, getValidLocalidad])
 
   useEffect(() => {
     const determinarHorasDiaActual = async () => {
@@ -416,7 +416,6 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
       }
 
-      location.reload()
       setCurrentStep(title.includes('Editar') ? 15 : 11)
     } catch (error) {
       setErrorMessage('Error al procesar la operación de reservación')
