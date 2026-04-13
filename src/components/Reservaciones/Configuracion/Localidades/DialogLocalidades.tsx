@@ -176,7 +176,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
-        <Typography variant='h5'>{title || 'Crear Mesa'}</Typography>
+        <Typography variant='h5'>{title || 'Crear Zona'}</Typography>
         <IconButton onClick={handleClose}>
           <i className='tabler-x text-textPrimary' />
         </IconButton>
@@ -261,7 +261,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
             </Box>
           </Box>
 
-          <div className='flex items-center gap-4'>
+          <div className='flex items-center justify-center gap-4'>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
             </Button>

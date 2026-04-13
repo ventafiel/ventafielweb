@@ -163,7 +163,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         header: '',
         cell: ({ row }) => (
           <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_ZONA}>
-            <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion' />
+            <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Zona' />
           </AccionPermisoWrapper>
         )
       }),
