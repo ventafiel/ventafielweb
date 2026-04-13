@@ -31,22 +31,16 @@ import { DeleteMesas, DeleteReservationService } from '@/libs/ReservacionesApi/E
 import Swal from 'sweetalert2'
 
 
-const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio: string; data: any; title: string, finish?: (value: boolean) => void }) => {
+const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio: string; data: any; title: string; finish?: (value: boolean) => void }) => {
   const { setCurrentStep } = useTour()
-
   const params = useParams()
-
   const infoUSer = JSON.parse(localStorage.getItem('Values')!)
 
-  // States
   const [open, setOpen] = useState(false)
   const [tooltipOpen, setTooltipOpen] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
-
-  // Refs
+  const previousModalOpen = useRef(modalOpen)
   const anchorRef = useRef<HTMLButtonElement>(null)
-
-  // Hooks
 
   const handleClose = () => {
     setOpen(false)
@@ -64,7 +58,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
   }
 
   const handleEliminar = () => {
-    const params = {
+    const requestParams = {
       ServicioId: data.Id || data.id,
       EmpresaId: infoUSer.empresaId,
       usuarioid: infoUSer.usuarioid
@@ -77,29 +71,17 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
       showCancelButton: true,
       preConfirm: async () => {
         try {
-          let result;
-
-          if (tipoNegocio === 'servicios-profesionales') {
-            result = await DeleteReservationService(params);
-          } else {
-            result = await DeleteMesas(params);
-          }
+          const result = tipoNegocio === 'servicios-profesionales'
+            ? await DeleteReservationService(requestParams)
+            : await DeleteMesas(requestParams)
 
           if (result) {
             Swal.fire({
               text: 'Servicio Eliminado correctamente',
-              icon: 'success',
+              icon: 'success'
             }).then(() => {
-              if (finish != undefined) {
-                finish(true)
-              }
-
               handleClose()
-
-              // Refresh the parent component's data
-              if (finish) {
-                finish(true)
-              }
+              finish?.(true)
             })
           }
         } catch (error) {
@@ -113,9 +95,11 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
   }
 
   useEffect(() => {
-    if (finish != undefined && modalOpen === false) {
-      finish(true)
+    if (previousModalOpen.current && !modalOpen) {
+      finish?.(true)
     }
+
+    previousModalOpen.current = modalOpen
   }, [modalOpen, finish])
 
   const getModeIcon = () => {
@@ -131,7 +115,9 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
       case 'empresa-servicios':
         return <DialogCrearEmpresaServicio open={modalOpen} setOpen={setModalOpen} data={data} />
       case 'Localizacion':
-        return <DialogLocalidades open={modalOpen} setOpen={setModalOpen} data={data} title={title} />
+        return <DialogLocalidades open={modalOpen} setOpen={setModalOpen} data={data} title={title} onRefresh={() => finish?.(true)} />
+      default:
+        return null
     }
   }
 
@@ -141,7 +127,7 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
         title={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.titulo}
         onOpen={() => setTooltipOpen(true)}
         onClose={() => setTooltipOpen(false)}
-        open={open ? false : tooltipOpen ? true : false}
+        open={open ? false : tooltipOpen}
         PopperProps={{ className: 'capitalize' }}
       >
         <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary step-13'>
@@ -164,11 +150,11 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
             <Paper>
               <ClickAwayListener onClickAway={handleClose}>
                 <MenuList onKeyDown={handleClose}>
-                  <MenuItem className='gap-3' onClick={() => handleEditar()}>
-                    <i className='tabler-edit  text-[22px]' />
+                  <MenuItem className='gap-3' onClick={handleEditar}>
+                    <i className='tabler-edit text-[22px]' />
                     {TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
                   </MenuItem>
-                  <MenuItem className='gap-3' onClick={() => handleEliminar()}>
+                  <MenuItem className='gap-3' onClick={handleEliminar}>
                     <i className='tabler-trash text-[22px]' />
                     {TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.eliminar}
                   </MenuItem>

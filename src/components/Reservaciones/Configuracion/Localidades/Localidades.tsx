@@ -22,7 +22,7 @@ const Localidad = () => {
   return (
     <>
       <Grid item xs={12}>
-        <TablaZona tableData={data != null ? data : []} />
+        <TablaZona tableData={data != null ? data : []} onRefresh={DataRequest.refresh} />
       </Grid>
     </>
   )
