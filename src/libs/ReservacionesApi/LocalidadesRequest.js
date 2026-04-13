@@ -107,3 +107,23 @@ export const Update_Enable_Precio = async params => {
     throw new Error(error)
   }
 }
+
+export const DeleteLocalidad = async params => {
+  try {
+    const response = await fetch(
+      `${ReservacionesApi}/Localidades/DeleteLocalidad?ID=${params.ID}&EmpresaId=${params.EmpresaId}&usuarioid=${params.usuarioid}`,
+      {
+        method: 'DELETE'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    return true
+  } catch (error) {
+    console.log('Error: ', error)
+    throw new Error(error)
+  }
+}

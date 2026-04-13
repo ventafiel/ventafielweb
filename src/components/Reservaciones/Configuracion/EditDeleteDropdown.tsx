@@ -28,6 +28,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
 import { DeleteMesas, DeleteReservationService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { DeleteLocalidad } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import Swal from 'sweetalert2'
 
 
@@ -58,26 +59,52 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
   }
 
   const handleEliminar = () => {
-    const requestParams = {
-      ServicioId: data.Id || data.id,
-      EmpresaId: infoUSer.empresaId,
-      usuarioid: infoUSer.usuarioid
-    }
+    const requestParams =
+      tipoNegocio === 'Localizacion'
+        ? {
+            ID: data.ID,
+            EmpresaId: infoUSer.empresaId,
+            usuarioid: infoUSer.usuarioid
+          }
+        : {
+            ServicioId: data.Id || data.id,
+            EmpresaId: infoUSer.empresaId,
+            usuarioid: infoUSer.usuarioid
+          }
+
+    const confirmationText =
+      tipoNegocio === 'Localizacion'
+        ? 'Estas seguro de eliminar esta zona?'
+        : tipoNegocio === 'servicios-profesionales'
+          ? 'Estas seguro de eliminar este servicio profesional?'
+          : 'Estas seguro de eliminar esta mesa?'
+
+    const successText =
+      tipoNegocio === 'Localizacion'
+        ? 'Zona Eliminada correctamente'
+        : tipoNegocio === 'servicios-profesionales'
+          ? 'Servicio Profesional Eliminado correctamente'
+          : 'Mesa Eliminada correctamente'
+
+    const deleteAction =
+      tipoNegocio === 'Localizacion'
+        ? DeleteLocalidad(requestParams)
+        : tipoNegocio === 'servicios-profesionales'
+          ? DeleteReservationService(requestParams)
+          : DeleteMesas(requestParams)
 
     Swal.fire({
       title: 'Confirmacion',
-      text: 'Estas seguro de eliminar este Servicio?',
+      text: confirmationText,
       icon: 'question',
       showCancelButton: true,
       preConfirm: async () => {
         try {
-          const result = tipoNegocio === 'servicios-profesionales'
-            ? await DeleteReservationService(requestParams)
-            : await DeleteMesas(requestParams)
+          const result = await deleteAction
 
           if (result) {
             Swal.fire({
-              text: 'Servicio Eliminado correctamente',
+              text: successText,
               icon: 'success'
             }).then(() => {
               handleClose()
@@ -86,7 +113,11 @@ const EditDeleteDropdown = ({ tipoNegocio, data, title, finish }: { tipoNegocio:
           }
         } catch (error) {
           Swal.fire({
-            text: 'No se ha Podido Eliminar este Servicio',
+            text: tipoNegocio === 'Localizacion'
+              ? 'No se ha Podido Eliminar esta Zona'
+              : tipoNegocio === 'servicios-profesionales'
+                ? 'No se ha Podido Eliminar este Servicio Profesional'
+                : 'No se ha Podido Eliminar esta Mesa',
             icon: 'error'
           })
         }
