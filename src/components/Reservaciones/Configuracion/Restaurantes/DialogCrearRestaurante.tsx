@@ -482,13 +482,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               value={formData.Nombre}
               onChange={e => setFormData({ ...formData, Nombre: e.target.value })}
             />
-            <CustomTextField
+            {/* <CustomTextField
               label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
               variant='outlined'
               fullWidth
               value={formData.Descripcion}
               onChange={e => setFormData({ ...formData, Descripcion: e.target.value })}
-            />
+            /> */}
             {/*<CustomTextField
               label={'Cantidad de Sillas'}
               variant='outlined'
@@ -607,7 +607,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
               </Box>
             )}
 
-            <div className='flex items-center gap-4'>
+            <div className='flex items-center justify-center gap-4'>
               <Button
                 variant='tonal'
                 color='error'
