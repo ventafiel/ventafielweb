@@ -20,6 +20,7 @@ function Operadores() {
   useEffect(() => {
     if (Array.isArray(DataRequest.data)) {
       SetData(DataRequest.data)
+
       return
     }
 

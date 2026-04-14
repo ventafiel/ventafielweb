@@ -17,6 +17,7 @@ const Servicios = () => {
  useEffect(()=> {
   if(Array.isArray(DataRequest.data?.result)){
     SetData(DataRequest.data.result)
+
     return
   }
 
