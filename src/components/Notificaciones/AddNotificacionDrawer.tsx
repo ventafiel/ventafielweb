@@ -23,12 +23,18 @@ import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
+/**
+ * Control del drawer y callback posterior al guardado.
+ */
 type Props = {
     open: boolean
     setOpen: (open: boolean) => void
     onSuccess?: () => void
 }
 
+/**
+ * Estado local del formulario de notificacion en drawer.
+ */
 type NotificacionForm = {
     titulo: string
     mensaje: string
@@ -41,6 +47,9 @@ type NotificacionForm = {
     hora: string
 }
 
+/**
+ * Version en drawer lateral para crear notificaciones.
+ */
 const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
     const params = useParams()
     const dictionary = TraduccionPages(params)?.Notificaciones
@@ -71,6 +80,9 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
         { value: 'todas', label: dictionary?.AllBranches ?? 'Todas las sucursales' }
     ]
 
+    /**
+     * Envia los datos del formulario y cierra el drawer al completar.
+     */
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
@@ -101,6 +113,9 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
         })
     }
 
+    /**
+     * Cierra el drawer y reinicia el estado local del formulario.
+     */
     const handleReset = () => {
         setOpen(false)
         setFormData({

@@ -55,6 +55,7 @@ const TabServicios = () => {
                         <DisponibilidadComponent
                             disponibilidad={Data.disponibilidad != null ? Data.disponibilidad[0] : {} as Disponibilidad}
                             Horarios={Data.horario != null ? Data.horario[0] : {} as Horarios}
+                            onSaved={DataRequest.refresh}
                         />
                     </TabPanel>
                 </Box>

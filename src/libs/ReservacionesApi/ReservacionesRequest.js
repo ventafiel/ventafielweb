@@ -2,8 +2,13 @@ import { ReservacionesApi } from '../ApiConfi'
 
 export const GetReservaciones = async params => {
   try {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawTipoNegocio = Number(isObjectParams ? params.TipoNegocio : 0)
+    const tipoNegocio = Number.isFinite(rawTipoNegocio) ? rawTipoNegocio : 0
+
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${params.empresaId}&tipoNegocio=${params.TipoNegocio}`,
+      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${empresaId}&tipoNegocio=${tipoNegocio}`,
       {
         method: 'GET'
       }
@@ -220,10 +225,10 @@ export const DeleteReservasRequest = async (empresaid, reservationid, usuarioid)
 /*
 export const DeleteReservas = async params => {
   const url = `${ReservacionesApi}/Reservas/DeleteReservas?empresaid=${params.empresaid}&reservationid=${params.reservationid}`
-  
+
   console.log('DELETE URL:', url)
   console.log('Parámetros:', params)
-  
+
   try {
     const response = await fetch(url, {
       method: 'DELETE',

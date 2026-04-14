@@ -18,11 +18,17 @@ import CustomTextField from '@core/components/mui/TextField'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Types
+/**
+ * Punto individual usado por la grafica SVG embebida.
+ */
 type ChartDataPoint = {
     date: string
     views: number
 }
 
+/**
+ * Datos base de la notificacion mostrados en el encabezado del drawer.
+ */
 type NotificationData = {
     titulo: string
     audiencia: string
@@ -30,6 +36,9 @@ type NotificationData = {
     imagen: string
 }
 
+/**
+ * Metricas agregadas devueltas por el endpoint de notificaciones.
+ */
 type NotificationMetrics = {
     alcance: number
     interacciones: number
@@ -40,6 +49,9 @@ type NotificationMetrics = {
     }>
 }
 
+/**
+ * Props del drawer para visibilidad, notificacion seleccionada y metricas.
+ */
 type Props = {
     open: boolean
     onClose: () => void
@@ -48,6 +60,9 @@ type Props = {
     loading?: boolean
 }
 
+/**
+ * Normaliza la serie por fecha para renderizarla en la grafica.
+ */
 const buildChartData = (
     values: Array<{ fecha: string; visualizaciones: number }>,
     labels: { noData: string; noDate: string }
@@ -62,6 +77,9 @@ const buildChartData = (
     }))
 }
 
+/**
+ * Drawer que visualiza las metricas de engagement de una notificacion.
+ */
 const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false }: Props) => {
     const params = useParams()
     const locale = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
@@ -77,7 +95,9 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
     const interacciones = metrics?.interacciones ?? 0
     const visualizaciones = metrics?.visualizaciones ?? 0
 
-    // Simple SVG Line Chart component
+    /**
+     * Grafica SVG liviana para evitar dependencias adicionales.
+     */
     const SimpleLineChart = ({ data }: { data: ChartDataPoint[] }) => {
         const width = 600
         const height = 300

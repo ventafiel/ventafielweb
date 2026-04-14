@@ -98,7 +98,7 @@ export const CreateOperador = async (params, horario, disponibilidad) => {
 export const DeleteOperador = async params => {
   try {
     await fetch(
-      `${ReservacionesApi}/Reservas/DeleteOperador?EmpresaId=${params.empresaid}&OperadorId=${params.OperadorID}&usuarioid=${params.usuarioid}`,
+      `${ReservacionesApi}/Reservas/DeleteOperador?OperadorId=${params.OperadorId}&EmpresaId=${params.EmpresaId}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE',
         headers: {

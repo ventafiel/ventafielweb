@@ -47,11 +47,17 @@ type SucursalApi = Sucursal & {
     empresaid?: number
 }
 
+/**
+ * Props del formulario de creacion de notificaciones.
+ */
 type Props = {
     onCancel: () => void
     onSuccess?: () => void
 }
 
+/**
+ * Estado local del formulario para construir notificaciones inmediatas o programadas.
+ */
 type NotificacionForm = {
     titulo: string
     mensaje: string
@@ -66,6 +72,10 @@ type NotificacionForm = {
     redirectLink: string
 }
 
+/**
+ * Formulario para crear notificaciones push con segmentacion por audiencia,
+ * sucursal, medios opcionales y envio programado.
+ */
 const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const params = useParams()
     const dictionary = TraduccionPages(params)?.Notificaciones
@@ -81,7 +91,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const [imagePreview, setImagePreview] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-    // Handle image file selection
+    /**
+     * Valida y almacena la imagen seleccionada desde el explorador local.
+     */
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
 
@@ -103,7 +115,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
-    // Handle drag-and-drop
+    /**
+     * Valida y almacena la imagen soltada en el area de carga.
+     */
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault()
         e.stopPropagation()
@@ -127,7 +141,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
-    // Remove selected image
+    /**
+     * Limpia la imagen seleccionada y reinicia el input oculto de archivos.
+     */
     const handleRemoveImage = () => {
         setImageFile(null)
         setImagePreview(null)
@@ -152,7 +168,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
 
 
-    // Validación de URL para redirectLink
+    /**
+     * Permite valores vacios y valida URLs absolutas para la accion de redireccion.
+     */
     function isValidUrl(url: string): boolean {
         if (!url) return true;
 
@@ -235,6 +253,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
+    /**
+     * Construye una fecha ISO UTC a partir de una fecha local y hora HH:mm.
+     */
     const buildScheduledAtUtc = (date: Date, time: string): string | null => {
         const [hh, mm] = time.split(':').map(Number)
 
@@ -253,6 +274,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
 
 
+    /**
+     * Crea el payload y envia la notificacion de forma inmediata o programada,
+     * segun la configuracion de segmentacion y horario.
+     */
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
@@ -390,6 +415,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         if (fileInputRef.current) fileInputRef.current.value = ''
     }
 
+    /**
+     * Cancela la creacion y restaura el estado inicial del formulario.
+     */
     const handleReset = () => {
         onCancel()
         setFormData({
