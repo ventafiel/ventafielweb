@@ -42,7 +42,7 @@ import type { Locale } from '@/configs/i18n'
 import OptionMenu from '@/@core/components/option-menu'
 import { getLocalizedUrl } from '@/utils/i18n'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { DeleteOperador, GetOperadores } from '@/libs/ReservacionesApi/OperadoresRequest'
+import { DeleteOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 import { UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '@/components/PermisosAcciones'
@@ -126,20 +126,26 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<any[]>(tableData ?? [])
   const [globalFilter, setGlobalFilter] = useState('')
-  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
-
-  const values = JSON.parse(localStorage.getItem('Values')!)
 
   /**
-   * Carga operadores desde API y actualiza estado local de tabla.
+   * Mantiene ids de operadores con actualizacion de estado en curso
+   * para bloquear doble click mientras se confirma la API.
    */
-  const fetchData = async () => {
-    const res = await GetOperadores(values.empresaId);
+  const [pendingStatusIds, setPendingStatusIds] = useState<Set<number>>(new Set())
+  const InfoUser = JSON.parse(localStorage.getItem("Values")!)
 
-    setData(...[res])
+  /**
+   * Aplica un cambio optimista local del switch de disponibilidad.
+   *
+   * @param operadorId Id del operador a actualizar.
+   * @param nextStatus Nuevo estado de disponibilidad.
+   */
+  const patchOperadorStatus = (operadorId: number, nextStatus: boolean) => {
+    setData((prevData: any[]) =>
+      prevData.map((item: any) => item.Id === operadorId ? { ...item, isEnable: nextStatus } : item)
+    )
   }
 
   /**
@@ -178,22 +184,42 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
 
 
   /**
-   * Cambia la disponibilidad del operador y refresca los datos.
+    * Cambia disponibilidad con estrategia optimista:
+    * 1) actualiza UI al instante,
+    * 2) persiste en backend,
+    * 3) revierte si la API falla.
    */
   const UpdateStatus = async (row: any) => {
+    const operadorId = Number(row.Id)
+
+    if (pendingStatusIds.has(operadorId)) return
+
+    const previousStatus = Boolean(row.isEnable)
+    const nextStatus = !previousStatus
+
+    patchOperadorStatus(operadorId, nextStatus)
+    setPendingStatusIds(prev => new Set(prev).add(operadorId))
 
     const params = {
       empresaid: InfoUser.empresaId,
-      status: (row.isEnable == true ? false : true),
+      status: nextStatus,
       Reservacion: row.Id,
       usuarioid: InfoUser.usuarioid
     }
 
-    await UpdateReservacionDisponibleStatus(params).then((res) => {
-      if (res) {
-        fetchData()
-      }
-    })
+    try {
+      await UpdateReservacionDisponibleStatus(params)
+    } catch {
+      patchOperadorStatus(operadorId, previousStatus)
+    } finally {
+      setPendingStatusIds(prev => {
+        const next = new Set(prev)
+
+        next.delete(operadorId)
+
+        return next
+      })
+    }
 
     // const dataRequest = await GetReservaciones_Disponible(params.empresaid)
 
@@ -201,7 +227,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
   }
 
   useEffect(() => {
-    setData(tableData)
+    setData(tableData ?? [])
   }, [tableData, setData])
 
   // Hooks
@@ -322,7 +348,12 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
-              <Switch color='primary' onClick={() => UpdateStatus(row.original)} checked={row.original.isEnable}></Switch>
+              <Switch
+                color='primary'
+                onChange={() => UpdateStatus(row.original)}
+                checked={row.original.isEnable}
+                disabled={pendingStatusIds.has(Number(row.original.Id))}
+              ></Switch>
             </div>
           </div>
         )

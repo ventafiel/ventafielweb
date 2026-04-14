@@ -111,21 +111,60 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
+  /**
+   * Controla las filas con actualizacion de estado en curso para evitar doble click.
+   */
+  const [pendingStatusIds, setPendingStatusIds] = useState<Set<number>>(new Set())
+
   const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>(tableData)
+
+  /**
+   * Aplica el cambio optimista de disponibilidad en la data renderizada
+   * y en la data base usada por el filtro.
+   */
+  const patchMesaEnable = (mesaId: number, nextEnable: boolean) => {
+    setData((prev: any[]) => prev.map(item => item.id === mesaId ? { ...item, enable: nextEnable } : item))
+    setInitialData((prev: ReservacionesTypeWithAction[]) =>
+      prev.map(item => item.id === mesaId ? { ...item, enable: nextEnable } : item)
+    )
+  }
 
 
   /**
-   * Cambia disponibilidad de una mesa y persiste el nuevo estado.
+    * Cambia disponibilidad con estrategia optimista:
+    * 1) actualiza UI inmediatamente,
+    * 2) persiste en backend,
+    * 3) revierte si falla la API.
    */
   const UpdateStatus = async (row: any) => {
+    if (pendingStatusIds.has(row.id)) return
+
+    const previousEnable = Boolean(row.enable)
+    const nextEnable = !previousEnable
+
+    patchMesaEnable(row.id, nextEnable)
+    setPendingStatusIds(prev => new Set(prev).add(row.id))
+
     const params = {
       empresaid: InfoUser.empresaId,
-      status: row.enable == true ? false : true,
+      status: nextEnable,
       Reservacion: row.id,
       usuarioid: InfoUser.usuarioid
     }
 
-    await UpdateReservacionDisponibleStatus(params)
+    try {
+      await UpdateReservacionDisponibleStatus(params)
+    } catch {
+      patchMesaEnable(row.id, previousEnable)
+    } finally {
+      setPendingStatusIds(prev => {
+        const next = new Set(prev)
+
+        next.delete(row.id)
+
+        return next
+      })
+    }
   }
 
   useEffect(() => {
@@ -191,7 +230,8 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
         cell: ({ row }) => (
           <Switch
             checked={row.original.enable}
-            onClick={() => UpdateStatus(row.original)}
+            onChange={() => UpdateStatus(row.original)}
+            disabled={pendingStatusIds.has(row.original.id)}
             color='primary'
             className='step-12'
           ></Switch>

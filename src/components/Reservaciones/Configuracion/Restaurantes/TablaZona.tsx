@@ -51,7 +51,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { GetLocalidades, Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -140,12 +140,15 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   const [globalFilter, setGlobalFilter] = useState('')
 
   /**
-   * Refresca zonas desde API para sincronizar cambios locales.
+   * Llaves de switches en curso (por fila y tipo) para prevenir dobles envios.
    */
-  const RefreshData = async () => {
-    const data = await GetLocalidades(InfoUser.empresaId)
+  const [pendingToggleKeys, setPendingToggleKeys] = useState<Set<string>>(new Set())
 
-    setData(data)
+  /**
+   * Aplica cambios optimistas por campo sobre una zona especifica.
+   */
+  const patchZonaField = (zonaId: number, field: 'isEnable' | 'Enable_Precio', value: boolean) => {
+    setData((prev: any[]) => prev.map(item => item.ID === zonaId ? { ...item, [field]: value } : item))
   }
 
   /**
@@ -163,19 +166,63 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   }
 
   /**
-   * Alterna flag de disponibilidad de zona.
+    * Alterna disponibilidad con update optimista y rollback en error.
    */
   const HandlerIsEanble = async (row: any) => {
-    await Update_isEnable(parameters(row as ZonaType))
-    await RefreshData()
+    const zonaId = Number(row.ID)
+    const key = `${zonaId}-isEnable`
+
+    if (pendingToggleKeys.has(key)) return
+
+    const previousValue = Boolean(row.isEnable)
+    const nextValue = !previousValue
+
+    patchZonaField(zonaId, 'isEnable', nextValue)
+    setPendingToggleKeys(prev => new Set(prev).add(key))
+
+    try {
+      await Update_isEnable(parameters({ ...row, isEnable: previousValue } as ZonaType))
+    } catch {
+      patchZonaField(zonaId, 'isEnable', previousValue)
+    } finally {
+      setPendingToggleKeys(prev => {
+        const next = new Set(prev)
+
+        next.delete(key)
+
+        return next
+      })
+    }
   }
 
   /**
-   * Alterna flag de aplica precio en la zona.
+    * Alterna aplica precio con update optimista y rollback en error.
    */
   const HandlerAplica_Price = async (row: any) => {
-    await Update_Enable_Precio(parameters(row as ZonaType))
-    await RefreshData()
+    const zonaId = Number(row.ID)
+    const key = `${zonaId}-price`
+
+    if (pendingToggleKeys.has(key)) return
+
+    const previousValue = Boolean(row.Enable_Precio)
+    const nextValue = !previousValue
+
+    patchZonaField(zonaId, 'Enable_Precio', nextValue)
+    setPendingToggleKeys(prev => new Set(prev).add(key))
+
+    try {
+      await Update_Enable_Precio(parameters({ ...row, Enable_Precio: previousValue } as ZonaType))
+    } catch {
+      patchZonaField(zonaId, 'Enable_Precio', previousValue)
+    } finally {
+      setPendingToggleKeys(prev => {
+        const next = new Set(prev)
+
+        next.delete(key)
+
+        return next
+      })
+    }
   }
 
   useEffect(() => {
@@ -220,8 +267,9 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
         cell: ({ row }) => (
           <Switch
             color='primary'
-            onClick={() => HandlerIsEanble(row.original)}
+            onChange={() => HandlerIsEanble(row.original)}
             checked={row.original.isEnable}
+            disabled={pendingToggleKeys.has(`${Number(row.original.ID)}-isEnable`)}
             className='step-19'
           />
         )
@@ -231,8 +279,9 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
         cell: ({ row }) => (
           <Switch
             color='primary'
-            onClick={() => HandlerAplica_Price(row.original)}
+            onChange={() => HandlerAplica_Price(row.original)}
             checked={row.original.Enable_Precio}
+            disabled={pendingToggleKeys.has(`${Number(row.original.ID)}-price`)}
           />
         )
       }),
