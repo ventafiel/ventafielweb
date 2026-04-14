@@ -48,7 +48,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { CardContent, Switch } from '@mui/material'
+import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { GetLocalidades, Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
@@ -66,6 +66,9 @@ type ReservacionesTypeWithAction = ZonaType & {
   action?: string
 }
 
+/**
+ * Filtro difuso global para busqueda en tabla con tanstack.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -113,7 +116,19 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?: () => Promise<void> | void }) => {
+/**
+ * Props de la tabla de zonas.
+ */
+type TablaZonaProps = {
+  tableData: any
+  onRefresh?: () => Promise<void> | void
+  isLoading?: boolean
+}
+
+/**
+ * Tabla de Zonas para configuracion de disponibilidad y precio.
+ */
+const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZonaProps) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
@@ -124,12 +139,18 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
+  /**
+   * Refresca zonas desde API para sincronizar cambios locales.
+   */
   const RefreshData = async () => {
     const data = await GetLocalidades(InfoUser.empresaId)
 
     setData(data)
   }
 
+  /**
+   * Construye el payload de actualizacion para flags de zona.
+   */
   const parameters = (value: ZonaType) => {
     return {
       id: value.ID,
@@ -141,11 +162,17 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
     }
   }
 
+  /**
+   * Alterna flag de disponibilidad de zona.
+   */
   const HandlerIsEanble = async (row: any) => {
     await Update_isEnable(parameters(row as ZonaType))
     await RefreshData()
   }
 
+  /**
+   * Alterna flag de aplica precio en la zona.
+   */
   const HandlerAplica_Price = async (row: any) => {
     await Update_Enable_Precio(parameters(row as ZonaType))
     await RefreshData()
@@ -343,7 +370,18 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-2 py-3'>
+                      <CircularProgress size={18} />
+                      <span>Cargando datos...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

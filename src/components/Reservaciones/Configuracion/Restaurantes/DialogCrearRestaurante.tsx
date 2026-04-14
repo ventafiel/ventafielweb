@@ -71,6 +71,7 @@ type RoleDialogProps = {
   setOpen: (open: boolean) => void
   data?: RestauranteType
   title: string
+  onRefresh?: () => Promise<void> | void
 }
 
 /**
@@ -107,7 +108,7 @@ type RestauranteType = {
 /**
  * Dialogo para crear o editar mesas, horarios y disponibilidad.
  */
-const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
+const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
@@ -449,7 +450,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
       }
 
-      setCurrentStep(title.includes('Editar') ? 15 : 11)
+      await onRefresh?.()
+      handleClose()
+
+      return
     } catch (error) {
       setErrorMessage('Error al procesar la operación de reservación')
       console.error('Error en handleCreate:', error)

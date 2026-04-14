@@ -33,7 +33,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import tableStyles from '@core/styles/table.module.css'
 
-import { CardContent, Switch } from '@mui/material'
+import { CardContent, CircularProgress, Switch } from '@mui/material'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -62,6 +62,9 @@ type UsersTypeWithAction = OperadoresType & {
   action?: string
 }
 
+/**
+ * Filtro difuso global para busqueda en tabla con tanstack.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -105,7 +108,18 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
+/**
+ * Props de la tabla de operadores.
+ */
+type TablaOperadoresProps = {
+  tableData?: any[]
+  isLoading?: boolean
+}
+
+/**
+ * Tabla de operadores con acciones de edicion, eliminacion y estado.
+ */
+const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps) => {
   const { lang: locale } = useParams()
   const params = useParams()
 
@@ -119,12 +133,18 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
 
   const values = JSON.parse(localStorage.getItem('Values')!)
 
+  /**
+   * Carga operadores desde API y actualiza estado local de tabla.
+   */
   const fetchData = async () => {
     const res = await GetOperadores(values.empresaId);
 
     setData(...[res])
   }
 
+  /**
+   * Elimina un operador confirmado por el usuario y sincroniza la tabla.
+   */
   const EliminarOperador = async (row: any) => {
     const params = {
       EmpresaId: InfoUser.empresaId,
@@ -157,6 +177,9 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   }
 
 
+  /**
+   * Cambia la disponibilidad del operador y refresca los datos.
+   */
   const UpdateStatus = async (row: any) => {
 
     const params = {
@@ -338,6 +361,9 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  /**
+   * Renderiza el avatar del operador.
+   */
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
 
@@ -424,7 +450,18 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                 </tr>
               ))}
             </thead>
-            {table?.getFilteredRowModel().rows.length === 0 ? (
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-2 py-3'>
+                      <CircularProgress size={18} />
+                      <span>Cargando datos...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table?.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

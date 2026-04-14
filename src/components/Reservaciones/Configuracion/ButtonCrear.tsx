@@ -15,7 +15,19 @@ import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion
 import OpenDialogOnElementClick from '@/components/Reservaciones/Configuracion/OpenDialogOnElementClick'
 import DialogLocalidades from './Localidades/DialogLocalidades'
 
-const ButtonCrearSalon = ({ buttonTitle, tipoNegocio, onRefresh }: { buttonTitle: string; tipoNegocio: string; onRefresh?: () => Promise<void> | void }) => {
+/**
+ * Props del boton generico para abrir dialogos de creacion por tipo de negocio.
+ */
+type ButtonCrearSalonProps = {
+  buttonTitle: string
+  tipoNegocio: string
+  onRefresh?: () => Promise<void> | void
+}
+
+/**
+ * Boton/fabrica que selecciona el dialogo correcto segun el modulo de Reservaciones.
+ */
+const ButtonCrearSalon = ({ buttonTitle, tipoNegocio, onRefresh }: ButtonCrearSalonProps) => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
@@ -24,10 +36,13 @@ const ButtonCrearSalon = ({ buttonTitle, tipoNegocio, onRefresh }: { buttonTitle
     )
   }
 
+  /**
+   * Retorna el dialogo correspondiente para el tipo de negocio actual.
+   */
   const openDialog = () => {
     switch (tipoNegocio) {
       case 'restaurante':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante} />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante} onRefresh={onRefresh} />
       case 'servicios-profesionales':
         return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio} />
       case 'empresa-servicios':

@@ -8,23 +8,27 @@ import {GetOperadores} from '@/libs/ReservacionesApi/OperadoresRequest'
 import { useEffect, useState } from 'react'
 
 
+/**
+ * Pagina de Operadores que prepara datos y estado de carga para la tabla.
+ */
 function Operadores() {
 
   const values = JSON.parse(localStorage.getItem('Values')!)
-  const DataRequest = UseFidelizacionHook(GetOperadores,values.empresaId)
-  const [Data, SetData] = useState([DataRequest.data])
+  const DataRequest = UseFidelizacionHook(GetOperadores, values.empresaId)
+  const [Data, SetData] = useState<any[]>([])
 
-  useEffect(()=> {
-    if(DataRequest.data != null && typeof DataRequest.data === 'object'){
-      SetData(...[DataRequest.data])
+  useEffect(() => {
+    if (Array.isArray(DataRequest.data)) {
+      SetData(DataRequest.data)
+      return
     }
-  }, [DataRequest.data])
 
-  console.log(Data)
+    SetData([])
+  }, [DataRequest.data])
 
   return (
     <>
-      <TablaOperadores tableData={Data != null ? Data : []} />
+      <TablaOperadores tableData={Data != null ? Data : []} isLoading={DataRequest.loading} />
     </>
   )
 }
