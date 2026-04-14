@@ -47,6 +47,7 @@ import { UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/Reser
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import Swal from 'sweetalert2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -126,12 +127,31 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
 
   const EliminarOperador = async (row: any) => {
     const params = {
-      empresaid: InfoUser.empresaId,
-      OperadorID: row.Id,
+      EmpresaId: InfoUser.empresaId,
+      OperadorId: row.Id,
       usuarioid: InfoUser.usuarioid
     }
 
+    const result = await Swal.fire({
+      title: 'Confirmacion',
+      text: 'Estas seguro de eliminar este operador?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Si, eliminar',
+      cancelButtonText: 'Cancelar'
+    })
+
+    if (!result.isConfirmed) {
+      return
+    }
+
     await DeleteOperador(params)
+
+    await Swal.fire({
+      text: 'Operador Eliminado correctamente',
+      icon: 'success',
+      confirmButtonText: 'Aceptar'
+    })
 
     setData((prevData: any) => prevData.filter((item: any) => item.Id !== row.Id))
   }
@@ -191,7 +211,6 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                   {
                     text: 'Eliminar',
                     icon: 'tabler-trash text-[22px]',
-                    accionId: ACTION_IDS.ELIMINAR_OPERARIO,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },

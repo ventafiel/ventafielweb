@@ -52,13 +52,15 @@ type OperariosData = {
 const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: OperariosData) => {
   const UserInfo: any = JSON.parse(localStorage.getItem('Values')!)
   const [timeRangeByDay, setTimeRangeByDay] = useState<{ [key: string]: { min: Date; max: Date } }>({})
+  const [companyDaysEnabled, setCompanyDaysEnabled] = useState<{ [key: string]: boolean }>({})
 
 
   useEffect(() => {
     const fetchDisponibilidad = async () => {
       try {
-        const disponibilidad = await GetDisponibilidad(UserInfo.empresaId)
-        const horario = disponibilidad?.horario?.[0]
+        const response = await GetDisponibilidad(UserInfo.empresaId)
+        const horario = response?.horario?.[0]
+        const disponibilidadEmpresa = response?.disponibilidad?.[0]
 
         if (!horario) return
 
@@ -73,12 +75,16 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
         ]
 
         const ranges: { [key: string]: { min: Date; max: Date } } = {}
+        const enabledDays: { [key: string]: boolean } = {}
 
         dias.forEach(dia => {
           const horaInicio = horario[`HoraInicio_${dia}`]
           const horaFin = horario[`HoraFin_${dia}`]
+          const dayEnabled = Boolean(disponibilidadEmpresa?.[dia])
 
-          if (horaInicio && horaFin) {
+          enabledDays[dia] = dayEnabled
+
+          if (dayEnabled && horaInicio && horaFin) {
             ranges[dia] = {
               min: moment(horaInicio).toDate(),
               max: moment(horaFin).toDate()
@@ -87,6 +93,18 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
         })
 
         setTimeRangeByDay(ranges)
+        setCompanyDaysEnabled(enabledDays)
+
+        SetDataDisponibilidad(prev => ({
+          ...prev,
+          Lunes: enabledDays.Lunes ? prev.Lunes : false,
+          Martes: enabledDays.Martes ? prev.Martes : false,
+          Miercoles: enabledDays.Miercoles ? prev.Miercoles : false,
+          Jueves: enabledDays.Jueves ? prev.Jueves : false,
+          Viernes: enabledDays.Viernes ? prev.Viernes : false,
+          Sabado: enabledDays.Sabado ? prev.Sabado : false,
+          Domingo: enabledDays.Domingo ? prev.Domingo : false
+        }))
       } catch (error) {
         console.error('Error obteniendo disponibilidad:', error)
       }
@@ -216,14 +234,35 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   const [files, setFiles] = useState<File[]>([])
   const [time] = useState<Date | null | undefined>(new Date())
 
+  const readFileAsDataUrl = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(new Error('No se pudo procesar la imagen seleccionada'))
+      reader.readAsDataURL(file)
+    })
+
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
     accept: {
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
-    onDrop: (acceptedFiles: File[]) => {
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+    onDrop: async (acceptedFiles: File[]) => {
+      const uploadedFiles = acceptedFiles.map((file: File) => Object.assign(file))
+
+      setFiles(uploadedFiles)
+
+      if (uploadedFiles.length > 0) {
+        const file = uploadedFiles[0]
+        const dataUrl = await readFileAsDataUrl(file)
+
+        SetDataForm(prev => ({
+          ...prev,
+          Image_Url: dataUrl
+        }))
+      }
     },
     onDropRejected: () => {
       toast.error(TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.fotoError, {
@@ -247,6 +286,13 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
     setFiles([...filtered])
+
+    if (filtered.length === 0) {
+      SetDataForm(prev => ({
+        ...prev,
+        Image_Url: ''
+      }))
+    }
   }
 
   // Función para formatear las horas a "2025-06-18 HH:MM:SS"
@@ -473,12 +519,27 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
             </Grid>
             <Grid item xs={12} container justifyContent={'center'} marginLeft={7}>
               {['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'].map(dia => {
+                const empresaTieneDisponibilidad = companyDaysEnabled[dia] ?? false
+
                 return (
-                  <Grid key={dia} xs={1.6}>
+                  <Grid
+                    key={dia}
+                    xs={1.6}
+                    sx={{
+                      opacity: empresaTieneDisponibilidad ? 1 : 0.42,
+                      pointerEvents: empresaTieneDisponibilidad ? 'auto' : 'none'
+                    }}
+                  >
                     <Checkbox
-                      checked={DataDisponibilidad[dia as keyof Disponibilidad] ?? false}
-                      onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, [dia as keyof Disponibilidad]: value })} />
-                    <label>{getDayTranslation(dia)}</label>
+                      checked={empresaTieneDisponibilidad && (DataDisponibilidad[dia as keyof Disponibilidad] ?? false)}
+                      disabled={!empresaTieneDisponibilidad}
+                      onChange={(e, value) => {
+                        if (!empresaTieneDisponibilidad) return
+
+                        SetDataDisponibilidad({ ...DataDisponibilidad, [dia as keyof Disponibilidad]: value })
+                      }}
+                    />
+                    <label style={{ opacity: empresaTieneDisponibilidad ? 1 : 0.6 }}>{getDayTranslation(dia)}</label>
                     <br />
                     <AppReactDatepicker
                       className='is-[100px]'
@@ -492,10 +553,16 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       id={`time-only-picker-desde-${dia.toLowerCase()}`}
                       maxTime={timeRangeByDay[dia]?.max}
                       minTime={timeRangeByDay[dia]?.min}
-                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}`]: moment(date).format('h:mm a') })}
+                      disabled={!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]}
+                      onChange={(date: Date) => {
+                        if (!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]) return
+
+                        SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}`]: moment(date).format('h:mm a') })
+                      }}
                       customInput={<CustomTextField
                         label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth />} />
+                        fullWidth />}
+                    />
                     <br />
                     <AppReactDatepicker
                       className='is-[100px]'
@@ -508,10 +575,16 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       id={`time-only-picker-hasta-${dia.toLowerCase()}`}
                       maxTime={timeRangeByDay[dia]?.max}
                       minTime={timeRangeByDay[dia]?.min}
-                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraFin_${dia}`]: moment(date).format('h:mm a') })}
+                      disabled={!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]}
+                      onChange={(date: Date) => {
+                        if (!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]) return
+
+                        SetDataHorario({ ...DataHorario, [`HoraFin_${dia}`]: moment(date).format('h:mm a') })
+                      }}
                       customInput={<CustomTextField
                         label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth />} />
+                        fullWidth />}
+                    />
                   </Grid>
                 )
               })}
