@@ -40,6 +40,9 @@ import { useTour } from '@reactour/tour'
 
 
 // Types
+/**
+ * Estado del formulario para crear o editar una mesa/zona de reservaciones.
+ */
 type ArticulosType = {
   Nombre: string
   Descripcion: string
@@ -53,10 +56,16 @@ type ArticulosType = {
   TipoTiempo?: 'hora' | 'minuto'
 }
 
+/**
+ * Localidades disponibles para asignar una mesa/zona.
+ */
 type Localidades = {
   localidad?: { ID: number; Nombre: string }[]
 }
 
+/**
+ * Props del dialogo de creacion/edicion de mesa o zona.
+ */
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
@@ -64,6 +73,9 @@ type RoleDialogProps = {
   title: string
 }
 
+/**
+ * Estructura base de la entidad que se edita en este dialogo.
+ */
 export interface IGetMesaDisponible {
   horarioDisponible: HorarioDisponible[]
 }
@@ -76,6 +88,9 @@ export interface HorarioDisponible {
   StatusMesa: string
 }
 
+/**
+ * Modelo de mesa o zona que llega desde el backend.
+ */
 type RestauranteType = {
   id?: number;
   nombre?: string;
@@ -89,6 +104,9 @@ type RestauranteType = {
   tipoTiempo?: 'hora' | 'minuto';
 }
 
+/**
+ * Dialogo para crear o editar mesas, horarios y disponibilidad.
+ */
 const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
   const params = useParams()
@@ -112,6 +130,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   // Inicialización del formulario
+  /**
+   * Resuelve una localidad valida a partir del dato cargado o de la primera disponible.
+   */
   const getValidLocalidad = useCallback((localidadFromData: number | undefined) => {
     if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
     const isValid = Localidad.localidad.some(loc => loc.ID === localidadFromData)
@@ -228,10 +249,16 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   }, [open, data?.id, InfoUser.empresaId])
 
   // Funciones
+  /**
+   * Convierte el tiempo promedio a minutos para calcular la disponibilidad.
+   */
   const convertirTiempo = (tiempo: number, tipo: 'hora' | 'minuto'): number => {
     return tipo === 'hora' ? tiempo * 60 : tiempo
   }
 
+  /**
+   * Calcula los horarios disponibles segun la duracion seleccionada.
+   */
   const calcularTiempoConvertido = async () => {
     setErrorMessage(null)
 
@@ -277,6 +304,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
   }
 
+  /**
+   * Alterna la seleccion de horarios para marcar disponibilidad o no disponibilidad.
+   */
   const handleHorarioClick = (hora: string) => {
     if (data?.id && !isNewTimeCalculated) {
       setTempSelectedHorario(prev =>
@@ -294,6 +324,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
   }
 
+  /**
+   * Persiste la mesa/zona y sincroniza el calendario de horarios relacionados.
+   */
   const handleCreate = async () => {
     // Validar que se hayan calculado los horarios antes de crear/editar
     if (horariosDisponibles.length === 0) {
@@ -425,6 +458,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     }
   }
 
+  /**
+   * Cierra el dialogo y restablece el estado local del formulario.
+   */
   const handleClose = () => {
     setOpen(false)
     setFormData(initialData)
@@ -438,6 +474,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
     setCurrentStep(data == undefined ? 11 : 15)
   }
 
+  /**
+   * Evita el submit nativo y ejecuta el flujo de guardado controlado.
+   */
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     handleCreate()

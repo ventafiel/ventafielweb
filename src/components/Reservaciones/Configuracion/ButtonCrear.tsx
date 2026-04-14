@@ -15,7 +15,7 @@ import DialogCrearEmpresaServicio from '@/components/Reservaciones/Configuracion
 import OpenDialogOnElementClick from '@/components/Reservaciones/Configuracion/OpenDialogOnElementClick'
 import DialogLocalidades from './Localidades/DialogLocalidades'
 
-const ButtonCrearSalon = ({ buttonTitle, tipoNegocio }: { buttonTitle: string; tipoNegocio: string }) => {
+const ButtonCrearSalon = ({ buttonTitle, tipoNegocio, onRefresh }: { buttonTitle: string; tipoNegocio: string; onRefresh?: () => Promise<void> | void }) => {
   const CardProps: CardProps = {
     children: (
       <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto'>
@@ -27,13 +27,13 @@ const ButtonCrearSalon = ({ buttonTitle, tipoNegocio }: { buttonTitle: string; t
   const openDialog = () => {
     switch (tipoNegocio) {
       case 'restaurante':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante}  />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearRestaurante} />
       case 'servicios-profesionales':
-        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio}  />
+        return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearServicio} />
       case 'empresa-servicios':
         return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogCrearEmpresaServicio} />
         case 'Localidades':
-          return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogLocalidades} />
+          return <OpenDialogOnElementClick element={Card} elementProps={CardProps} dialog={DialogLocalidades} onRefresh={onRefresh} />
     }
   }
 

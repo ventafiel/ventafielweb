@@ -308,6 +308,7 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
                 <ButtonCrear
                   buttonTitle={'Crear Zona'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
                   tipoNegocio={'Localidades'}
+                  onRefresh={() => { void onRefresh?.() }}
                 />
               </AccionPermisoWrapper>
             </div>
