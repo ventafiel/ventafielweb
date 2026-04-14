@@ -45,22 +45,24 @@ function Calendario() {
 
 
   useEffect(() => {
-    params.TipoNegocio = Number(TipoNegocio.data[0]?.NegocioId) ?? 0
+    const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
+
+    params.TipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
     GetReservaciones(params).then(resp => {
       SetData(...[resp])
     })
   }, [TipoNegocio.data])
 
   const Datos: any = []
-  
-//TODO:Calendario: este forEach trae lo datos del calendario de reservaciones 
+
+//TODO:Calendario: este forEach trae lo datos del calendario de reservaciones
 
   Data?.forEach(x => {
     Datos.push({
       id: x.id,
       url: '',
       title: x.title,
-      description:x.description, 
+      description:x.description,
       start: new Date(x.startDate),
       end: new Date(x.endDate),
       allDay: x.allDay,
@@ -73,8 +75,11 @@ function Calendario() {
     })
   })
 
+  const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
+  const safeTipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
+
   localStorage.setItem('Calendario', JSON.stringify(Datos))
-  localStorage.setItem('TipoNegocio', JSON.stringify(Number(TipoNegocio.data[0]?.NegocioId)))
+  localStorage.setItem('TipoNegocio', JSON.stringify(safeTipoNegocio))
 
 
   const Validate = () => {
