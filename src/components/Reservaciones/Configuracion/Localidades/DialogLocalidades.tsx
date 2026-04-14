@@ -36,6 +36,7 @@ type RoleDialogProps = {
 const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     if (open && data == undefined) {
@@ -94,6 +95,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   };
 
   const handleCreate = async () => {
+    if (isSubmitting) return
+
+    setIsSubmitting(true)
+
     let imgUrl = formData.Img_url;
 
     // Si hay imagen seleccionada, súbela antes de crear/actualizar
@@ -110,20 +115,24 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     }
 
 
-    if (title != null) {
-      await UpdateLocalidad({ ...params, usuarioid: InfoUser.usuarioid })
-    } else {
-      await CreateLocalidad(params)
-    }
+    try {
+      if (title != null) {
+        await UpdateLocalidad({ ...params, usuarioid: InfoUser.usuarioid })
+      } else {
+        await CreateLocalidad(params)
+      }
 
-    await onRefresh?.()
+      await onRefresh?.()
 
-    setOpen(false)
+      setOpen(false)
 
-    if (data == undefined || data == null) {
-      setCurrentStep(18)
-    } else {
-      setCurrentStep(15)
+      if (data == undefined || data == null) {
+        setCurrentStep(18)
+      } else {
+        setCurrentStep(15)
+      }
+    } finally {
+      setIsSubmitting(false)
     }
 
     //location.reload()
@@ -270,7 +279,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
             <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
             </Button>
-            <Button variant='contained' type='submit' onClick={handleCreate}>
+            <Button variant='contained' type='submit' disabled={isSubmitting}>
               {TraduccionPages(params).Compras.CategoriaDrawer.add}
             </Button>
           </div>
