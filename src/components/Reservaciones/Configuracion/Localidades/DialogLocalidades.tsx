@@ -13,7 +13,7 @@ import { Box, Divider, Drawer, IconButton, Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CreateLocalidad, UpdateLocalidad } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
 import { useDropzone } from 'react-dropzone'
@@ -30,9 +30,10 @@ type RoleDialogProps = {
   setOpen: (open: boolean) => void
   data?: ZonaType
   title: string
+  onRefresh?: () => Promise<void> | void
 }
 
-const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps) => {
+const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
 
@@ -47,12 +48,12 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
-  const initialData: ArticulosType = {
+  const initialData = useMemo<ArticulosType>(() => ({
     Nombre: data?.Nombre || '',
     Img_url: data?.IMG_url || '',
     Price: data?.Precio || 0,
     Enable_Precio: data?.Enable_Precio || false
-  }
+  }), [data])
 
   const [formData, setFormData] = useState<ArticulosType>(initialData)
   const [imagePreview, setImagePreview] = useState<string | null>(initialData.Img_url || null)
@@ -60,7 +61,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
   useEffect(() => {
     setFormData(initialData)
     setImagePreview(initialData.Img_url || null)
-  }, [open, data])
+  }, [open, data, initialData])
 
   // Nueva función para subir archivo
   const uploadFile = async (file: File): Promise<string> => {
@@ -115,7 +116,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       await CreateLocalidad(params)
     }
 
-    if (data == undefined || null) {
+    await onRefresh?.()
+
+    setOpen(false)
+
+    if (data == undefined || data == null) {
       setCurrentStep(18)
     } else {
       setCurrentStep(15)
@@ -129,16 +134,16 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
 
     //location.reload()
 
-    if (data == undefined || null) {
+    if (data == undefined || data == null) {
       setCurrentStep(18)
     } else {
       setCurrentStep(0)
     }
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setOpen(false)
+    await handleCreate()
     setFormData(initialData)
   }
 
@@ -176,13 +181,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
-        <Typography variant='h5'>{title || 'Crear Mesa'}</Typography>
+        <Typography variant='h5'>{title || 'Crear Zona'}</Typography>
         <IconButton onClick={handleClose}>
           <i className='tabler-x text-textPrimary' />
         </IconButton>
       </div>
       <Divider />
-      <div className={data == undefined || null ? 'step-18' : 'step-15'}>
+      <div className={data == undefined || data == null ? 'step-18' : 'step-15'}>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <CustomTextField
             label={'Nombre'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
@@ -261,7 +266,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title }: RoleDialogProps)
             </Box>
           </Box>
 
-          <div className='flex items-center gap-4'>
+          <div className='flex items-center justify-center gap-4'>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
             </Button>

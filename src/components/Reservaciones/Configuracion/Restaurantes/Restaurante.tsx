@@ -20,7 +20,7 @@ const Restaurante = () => {
   return (
     <>
       <Grid item xs={12}>
-        <TablaRestaurante tableData={data != null ? data : []} />
+        <TablaRestaurante tableData={data != null ? data : []} onRefresh={DataRequest} />
       </Grid>
     </>
   )

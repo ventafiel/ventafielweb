@@ -113,7 +113,7 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const TablaRestaurante = ({ tableData }: { tableData: any }) => {
+const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?: () => Promise<void> | void }) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
@@ -163,7 +163,12 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         header: '',
         cell: ({ row }) => (
           <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_ZONA}>
-            <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion' />
+            <EditDeleteDropdown
+              tipoNegocio={'Localizacion'}
+              data={row.original}
+              title='Editar Zona'
+              finish={() => { void onRefresh?.() }}
+            />
           </AccionPermisoWrapper>
         )
       }),
