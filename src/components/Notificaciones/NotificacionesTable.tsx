@@ -57,6 +57,9 @@ declare module '@tanstack/table-core' {
 }
 
 // Types
+/**
+ * Estructura cruda de notificacion con variantes de llaves del backend.
+ */
 type NotificacionAPI = {
     id?: number
     NotificacionId?: number
@@ -71,6 +74,9 @@ type NotificacionAPI = {
     imagen?: string
 }
 
+/**
+ * Fila de notificacion adaptada para render en la tabla.
+ */
 type Notificacion = {
     id: number
     notificacionId: number | null
@@ -82,6 +88,9 @@ type Notificacion = {
     imagen: string
 }
 
+/**
+ * Payload de metricas asociado a una notificacion.
+ */
 type NotificationMetrics = {
     alcance: number
     interacciones: number
@@ -92,6 +101,9 @@ type NotificationMetrics = {
     }>
 }
 
+/**
+ * Filtro difuso global usado por tanstack table.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -100,6 +112,9 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
+/**
+ * Input de texto con onChange diferido para reducir recalculos de filtro.
+ */
 const DebouncedInput = ({
     value: initialValue,
     onChange,
@@ -129,6 +144,9 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<Notificacion>()
 
+/**
+ * Resuelve el identificador de notificacion entre variantes de llaves.
+ */
 const getNotificationApiId = (item: NotificacionAPI): number | null => {
     if (typeof item.NotificacionId === 'number') return item.NotificacionId
     if (typeof item.notificacionId === 'number') return item.notificacionId
@@ -138,10 +156,16 @@ const getNotificationApiId = (item: NotificacionAPI): number | null => {
     return null
 }
 
+/**
+ * Usa el id del backend si existe; en caso contrario usa un fallback local.
+ */
 const getNotificationId = (item: NotificacionAPI, fallback: number) => {
     return getNotificationApiId(item) ?? fallback
 }
 
+/**
+ * Mapea codigo de estado numerico a etiqueta localizada.
+ */
 const getEstadoLabel = (estado: number, labels: { active: string; scheduled: string; inactive: string }): string => {
     switch (estado) {
         case 0:
@@ -155,6 +179,9 @@ const getEstadoLabel = (estado: number, labels: { active: string; scheduled: str
     }
 }
 
+/**
+ * Mapea valor de audiencia (numerico o string) a etiqueta localizada.
+ */
 const getAudienciaLabel = (
     audiencia: number | string,
     labels: {
@@ -203,11 +230,17 @@ const getAudienciaLabel = (
     }
 }
 
+/**
+ * Callbacks de tabla para crear y refrescar desde el exterior.
+ */
 type NotificacionesTableProps = {
     onCreateClick?: () => void
     refreshTable?: number
 }
 
+/**
+ * Tabla de gestion de notificaciones con filtros, cambio de estado y metricas.
+ */
 const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTableProps) => {
     const params = useParams()
     const locale = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
