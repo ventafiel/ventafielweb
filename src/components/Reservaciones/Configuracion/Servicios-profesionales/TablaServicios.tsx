@@ -46,7 +46,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { CardContent } from '@mui/material'
+import { CardContent, CircularProgress } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
@@ -66,6 +66,9 @@ type ReservacionesTypeWithAction = ServiciosTypes & {
   action?: string
 }
 
+/**
+ * Filtro difuso global para busqueda en tabla con tanstack.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -114,7 +117,7 @@ const DebouncedInput = ({
 const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, nombre?: string, productImages?: string[] }) => {
   // Ensure nombre has a default value
   const safeName = nombre || 'Servicio';
-  
+
   // Try to get image from imagenUrl first
   if (imagenUrl) {
     return (
@@ -141,7 +144,7 @@ const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, n
       />
     );
   }
-  
+
   // Try to get image from productImages array
   if (productImages && productImages.length > 0 && productImages[0]) {
     return (
@@ -167,7 +170,7 @@ const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, n
       />
     );
   }
-  
+
   // Fallback to initials
   const initials = safeName
     .split(' ')
@@ -175,7 +178,7 @@ const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, n
     .join('')
     .toUpperCase()
     .slice(0, 2);
-    
+
   return (
     <div
       style={{
@@ -199,7 +202,18 @@ const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, n
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const UserListTable = ({ tableData }: { tableData: any }) => {
+/**
+ * Props de la tabla de servicios profesionales.
+ */
+type TablaServiciosProps = {
+  tableData: any
+  isLoading?: boolean
+}
+
+/**
+ * Tabla de servicios con acciones de editar/eliminar y filtro de busqueda.
+ */
+const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) => {
   const params = useParams()
 
   // States
@@ -213,6 +227,9 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
+  /**
+   * Refresca servicios desde API para mantener sincronia tras cambios.
+   */
   const getData = async () => {
     const res = await GetServices(InfoUser.empresaId);
 
@@ -408,7 +425,18 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-2 py-3'>
+                      <CircularProgress size={18} />
+                      <span>Cargando datos...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
