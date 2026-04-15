@@ -47,7 +47,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { CardContent, Switch } from '@mui/material'
+import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import {
@@ -67,6 +67,9 @@ type ReservacionesTypeWithAction = RestauranteType & {
   action?: string
 }
 
+/**
+ * Filtro difuso global para busqueda en tabla con tanstack.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -85,7 +88,19 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?: () => Promise<void> | void }) => {
+/**
+ * Props de la tabla de mesas.
+ */
+type TablaRestauranteProps = {
+  tableData: any
+  onRefresh?: () => Promise<void> | void
+  isLoading?: boolean
+}
+
+/**
+ * Tabla de configuracion de mesas con acciones de estado, edicion y creacion.
+ */
+const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRestauranteProps) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
@@ -96,18 +111,60 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
+  /**
+   * Controla las filas con actualizacion de estado en curso para evitar doble click.
+   */
+  const [pendingStatusIds, setPendingStatusIds] = useState<Set<number>>(new Set())
+
   const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>(tableData)
 
+  /**
+   * Aplica el cambio optimista de disponibilidad en la data renderizada
+   * y en la data base usada por el filtro.
+   */
+  const patchMesaEnable = (mesaId: number, nextEnable: boolean) => {
+    setData((prev: any[]) => prev.map(item => item.id === mesaId ? { ...item, enable: nextEnable } : item))
+    setInitialData((prev: ReservacionesTypeWithAction[]) =>
+      prev.map(item => item.id === mesaId ? { ...item, enable: nextEnable } : item)
+    )
+  }
 
+
+  /**
+    * Cambia disponibilidad con estrategia optimista:
+    * 1) actualiza UI inmediatamente,
+    * 2) persiste en backend,
+    * 3) revierte si falla la API.
+   */
   const UpdateStatus = async (row: any) => {
+    if (pendingStatusIds.has(row.id)) return
+
+    const previousEnable = Boolean(row.enable)
+    const nextEnable = !previousEnable
+
+    patchMesaEnable(row.id, nextEnable)
+    setPendingStatusIds(prev => new Set(prev).add(row.id))
+
     const params = {
       empresaid: InfoUser.empresaId,
-      status: row.enable == true ? false : true,
+      status: nextEnable,
       Reservacion: row.id,
       usuarioid: InfoUser.usuarioid
     }
 
-    await UpdateReservacionDisponibleStatus(params)
+    try {
+      await UpdateReservacionDisponibleStatus(params)
+    } catch {
+      patchMesaEnable(row.id, previousEnable)
+    } finally {
+      setPendingStatusIds(prev => {
+        const next = new Set(prev)
+
+        next.delete(row.id)
+
+        return next
+      })
+    }
   }
 
   useEffect(() => {
@@ -173,7 +230,8 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
         cell: ({ row }) => (
           <Switch
             checked={row.original.enable}
-            onClick={() => UpdateStatus(row.original)}
+            onChange={() => UpdateStatus(row.original)}
+            disabled={pendingStatusIds.has(row.original.id)}
             color='primary'
             className='step-12'
           ></Switch>
@@ -306,6 +364,7 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
                 <ButtonCrear
                   buttonTitle={'Agregar Mesa'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
                   tipoNegocio={'restaurante'}
+                  onRefresh={() => { void onRefresh?.() }}
                 />
               </AccionPermisoWrapper>
             </div>
@@ -341,7 +400,18 @@ const TablaRestaurante = ({ tableData, onRefresh }: { tableData: any; onRefresh?
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-2 py-3'>
+                      <CircularProgress size={18} />
+                      <span>Cargando datos...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

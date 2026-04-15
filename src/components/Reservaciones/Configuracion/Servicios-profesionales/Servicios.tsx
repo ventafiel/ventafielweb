@@ -4,17 +4,24 @@ import { Grid } from '@mui/material'
 import {GetServices} from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useEffect, useState } from 'react'
 
+/**
+ * Contenedor de Servicios profesionales. Carga datos y los pasa a la tabla.
+ */
 const Servicios = () => {
 
  const InfoUser = JSON.parse(localStorage.getItem('Values')!)
  const DataRequest: any = UseFidelizacionHook(GetServices, InfoUser.empresaId)
 
- const [Data, SetData] = useState([DataRequest.data])
+ const [Data, SetData] = useState<any[]>([])
 
  useEffect(()=> {
-  if(DataRequest.data != null && typeof DataRequest.data === 'object'){
-    SetData(...[DataRequest.data.result])
+  if(Array.isArray(DataRequest.data?.result)){
+    SetData(DataRequest.data.result)
+
+    return
   }
+
+  SetData([])
  }, [DataRequest.data])
 
 
@@ -23,7 +30,7 @@ const Servicios = () => {
   return (
     <>
       <Grid item xs={12}>
-        <TablaServicios tableData={Data != null ? Data : []} />
+        <TablaServicios tableData={Data != null ? Data : []} isLoading={DataRequest.loading} />
       </Grid>
     </>
   )
