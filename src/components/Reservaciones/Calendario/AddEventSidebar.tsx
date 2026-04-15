@@ -35,6 +35,7 @@ import {
   CreateReservaciones_Espacio,
   GetMesaDisponible,
   GetReservaciones_Disponibles,
+  DeleteReservasRequest,
   ValidReservacion
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -339,15 +340,21 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Elimina la reservación actual y refresca el calendario.
+   * Elimina una reservación de restaurante usando el endpoint DeleteReservas.
+   *
+   * Envía empresaid, reservationid y usuarioid al backend, remueve el evento del
+   * calendario en memoria y luego ejecuta el refresco global para sincronizar la UI.
    */
-  const handleDeleteButtonClick = () => {
+  const handleDeleteButtonClick = async () => {
     if (calendars.selectedEvent) {
-      handleDeleteEvent(parseInt(calendars.selectedEvent.id))
+      const reservationId = parseInt(calendars.selectedEvent.id)
+
+      await DeleteReservasRequest(InfoUser.empresaId, reservationId, InfoUser.usuarioid)
+      handleDeleteEvent(reservationId)
     }
 
     calendarApi.getEventById(calendars.selectedEvent.id).remove()
-    onRefreshEvents?.()
+    await onRefreshEvents?.()
     handleSidebarClose()
   }
 

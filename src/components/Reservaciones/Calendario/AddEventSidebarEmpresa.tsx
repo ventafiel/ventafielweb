@@ -30,12 +30,12 @@ import { formatNumberInput } from '@/utils/formatNumberInput'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservacion_Personal, DeleteReservasRequest, UpdateReservacion_Personal, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservacion_Personal, UpdateReservacion_Personal, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 import { Alert } from '@mui/material'
-import { GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { DeleteReservationService, GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
 import { useTour } from '@reactour/tour'
 
@@ -325,14 +325,21 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Elimina la reservación actual y refresca el calendario.
+   * Elimina una reservación de servicios con operador usando DeleteReservationService.
+   *
+   * El flujo usa EmpresaId, reservationid y usuarioid, elimina el evento activo en la
+   * vista y ejecuta un refresh para reflejar el estado real del backend.
    */
   const handleDeleteButtonClick = async () => {
     if (calendars.selectedEvent) {
       const reservationId = parseInt(calendars.selectedEvent.id)
       const empresaId = InfoUser.empresaId
 
-      await DeleteReservasRequest(empresaId, reservationId, InfoUser.usuarioid)
+      await DeleteReservationService({
+        EmpresaId: empresaId,
+        ServicioId: reservationId,
+        usuarioid: InfoUser.usuarioid
+      })
       calendarApi.getEventById(calendars.selectedEvent.id).remove()
       await onRefreshEvents?.()
       handleDeleteEvent(reservationId)

@@ -35,7 +35,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 import { Alert } from '@mui/material'
-import { GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { DeleteReservationService, GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useTour } from '@reactour/tour'
 
 interface PickerProps {
@@ -295,15 +295,25 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Elimina la reservación actual y refresca el calendario.
+   * Elimina una reservación de servicios usando el endpoint DeleteReservationService.
+   *
+   * Envía EmpresaId, reservationid y usuarioid al backend; después limpia el evento
+   * local y dispara el refresco general del calendario para mantener consistencia.
    */
-  const handleDeleteButtonClick = () => {
+  const handleDeleteButtonClick = async () => {
     if (calendars.selectedEvent) {
-      handleDeleteEvent(parseInt(calendars.selectedEvent.id))
+      const reservationId = parseInt(calendars.selectedEvent.id)
+
+      await DeleteReservationService({
+        EmpresaId: InfoUser.empresaId,
+        ServicioId: reservationId,
+        usuarioid: InfoUser.usuarioid
+      })
+      handleDeleteEvent(reservationId)
     }
 
     calendarApi.getEventById(calendars.selectedEvent.id).remove()
-    onRefreshEvents?.()
+    await onRefreshEvents?.()
     handleSidebarClose()
   }
 
