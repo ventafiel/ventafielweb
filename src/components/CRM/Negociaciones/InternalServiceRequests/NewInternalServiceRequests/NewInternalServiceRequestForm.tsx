@@ -273,6 +273,7 @@ const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, 
                         select
                         label='Tipo de Solicitud'
                         placeholder='Tipo de Solicitud'
+                        disabled={getValues('Department') === 0 || serviceRequestTypes.length === 0}
                         onChange={e => {
                           field.onChange(Number(e.target.value))
                         }}

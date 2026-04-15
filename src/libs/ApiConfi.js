@@ -24,7 +24,7 @@
 
 //export const AzulMethodPayAPi = 'https://localhost:7003/api'
 
- //export const CrmApi = 'https://localhost:7161/api'
+//  export const CrmApi = 'https://localhost:7161/api'
 
 //export const CrmApi = 'https://localhost:44339/api'
 
