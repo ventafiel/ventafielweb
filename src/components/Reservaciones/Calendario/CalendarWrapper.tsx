@@ -89,6 +89,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
 
       const reservaciones = Array.isArray(response) ? response : []
 
+      // Normaliza la respuesta del backend al formato que consume FullCalendar y el drawer.
       const mappedEvents: EventType[] = reservaciones.map((x: any) => ({
         id: x.id,
         url: '',
@@ -98,7 +99,11 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
         end: new Date(x.endDate),
         allDay: x.allDay,
         extendedProps: {
-          calendar: x.eventType
+          calendar: x.eventType,
+          description: x.description,
+          articulo: x.articulo,
+          eventId: x.eventId,
+          isEnable: x.isEnable
         },
         articulo: x.articulo,
         eventId: x.eventId,
@@ -172,13 +177,52 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
    * Normaliza el evento seleccionado antes de enviarlo al sidebar activo.
    */
   const handleSelectEvent = useCallback((event: EventType | null) => {
-    const Events: Array<any> = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Calendario')!) : []
-    const Id: number = event?.id || 0
+    if (!event) {
+      dispatch({ type: 'selected_event', event: null as unknown as EventType })
 
-    event = event?.articulo == 0 ? event : Events.find(x => Number(x.id) == Number(Id))
+      return
+    }
 
-    dispatch({ type: 'selected_event', event: event as EventType })
-  }, [])
+    const fullCalendarEvent = event as any
+    const eventId = Number(fullCalendarEvent?.id ?? fullCalendarEvent?._def?.publicId ?? 0)
+
+    // Prioriza el evento en memoria para evitar abrir datos antiguos desde localStorage.
+    const currentEvent = calendars.events.find(item => Number(item.id) === eventId)
+
+    // Reconstruye el evento con los campos que esperan los drawers de edición.
+    const normalizedEvent: EventType = {
+      id: Number(currentEvent?.id ?? eventId),
+      url: currentEvent?.url ?? fullCalendarEvent?.url ?? '',
+      title: currentEvent?.title ?? fullCalendarEvent?.title ?? fullCalendarEvent?._def?.title ?? '',
+      description:
+        currentEvent?.description ??
+        fullCalendarEvent?.extendedProps?.description ??
+        fullCalendarEvent?.description ??
+        '',
+      start: currentEvent?.start ?? fullCalendarEvent?.start ?? '',
+      end: currentEvent?.end ?? fullCalendarEvent?.end ?? fullCalendarEvent?.start ?? '',
+      allDay: Boolean(currentEvent?.allDay ?? fullCalendarEvent?.allDay),
+      articulo: Number(currentEvent?.articulo ?? fullCalendarEvent?.extendedProps?.articulo ?? fullCalendarEvent?.articulo ?? 0),
+      eventId: Number(currentEvent?.eventId ?? fullCalendarEvent?.extendedProps?.eventId ?? fullCalendarEvent?.eventId ?? 0),
+      isEnable: currentEvent?.isEnable ?? fullCalendarEvent?.extendedProps?.isEnable ?? fullCalendarEvent?.isEnable ?? true,
+      extendedProps: {
+        calendar: currentEvent?.extendedProps?.calendar ?? fullCalendarEvent?.extendedProps?.calendar ?? '',
+        guests: currentEvent?.extendedProps?.guests ?? fullCalendarEvent?.extendedProps?.guests ?? [],
+        description:
+          currentEvent?.extendedProps?.description ??
+          fullCalendarEvent?.extendedProps?.description ??
+          ''
+      }
+    }
+
+    const eventsFromStorage: Array<any> =
+      typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Calendario') ?? '[]') : []
+
+    const selectedById =
+      normalizedEvent.id > 0 ? eventsFromStorage.find(x => Number(x.id) === Number(normalizedEvent.id)) : null
+
+    dispatch({ type: 'selected_event', event: (currentEvent ?? selectedById ?? normalizedEvent) as EventType })
+  }, [calendars.events])
 
   /**
    * Filtra el calendario por operador cuando el modo de reservación lo requiere.

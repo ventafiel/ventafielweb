@@ -36,6 +36,7 @@ import {
   GetMesaDisponible,
   GetReservaciones_Disponibles,
   DeleteReservasRequest,
+  UpdateReservacion_Personal,
   ValidReservacion
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
@@ -135,6 +136,23 @@ const formatDateKey = (value: Date) => {
   return `${year}-${month}-${day}`
 }
 
+  const getAllDayRangeForMesa = (date: Date, availableTimes: Date[]) => {
+    if (availableTimes.length > 0) {
+      // Cuando existen horarios disponibles, usa el primer y el último slot del día.
+      return {
+        startDate: new Date(availableTimes[0]),
+        endDate: new Date(availableTimes[availableTimes.length - 1])
+      }
+    }
+
+    // Si no hay slots precargados, reserva el día completo como respaldo.
+    const startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0)
+
+    const endDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 0, 0)
+
+    return { startDate, endDate }
+  }
+
 // Vars
 
 const defaultState: DefaultStateType = {
@@ -201,6 +219,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+  const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
   const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
   const [MesaAvailableTimes, setMesaAvailableTimes] = useState<Date[]>([])
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
@@ -296,26 +315,28 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       const event = calendars.selectedEvent
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : startDate
+      const articuloSeleccionado = Articulo.articulos?.find(x => x.id == Number(event?.articulo))
 
       setValue('title', event?.title || '')
 
+      // Rellena el drawer con los datos reales del evento para edición.
       setFormData({
         title: event?.title || '',
         StartDate: startDate,
         EndDate: endDate,
-        description: '',
+        description: event?.description ?? event?.extendedProps?.description ?? '',
         articulo: event?.articulo ?? 0,
         EventType: event?.eventId || 0,
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
-        allDay: false,
+        allDay: Boolean(event?.allDay),
         QTY: 1,
-        price: 0,
+        price: Number(articuloSeleccionado?.precio ?? 0),
         Total: 0
       })
 
       SetDisableBotton(false)
     }
-  }, [calendars.selectedEvent, setValue])
+  }, [Articulo.articulos, calendars.selectedEvent, setValue])
 
   /**
    * Limpia el estado del formulario para una nueva reservación de restaurante.
@@ -336,6 +357,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     handleAddEventSidebarToggle()
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
+    setValidationErrorMessage('')
     setCurrentStep(5)
   }
 
@@ -371,14 +393,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    * Envía una nueva reservación de restaurante después de validar correctamente.
    */
   const handleCreate = async () => {
-    const hasMesaSelected = Number(formData.articulo) > 0
-    const selectedDate = new Date(formData.StartDate)
-
-    const isAllowedTime = !hasMesaSelected
-      || MesaAvailableTimes.length === 0
-      || MesaAvailableTimes.some(slot => isSameHourMinute(slot, selectedDate))
-
-    if (!isAllowedTime) {
+    if (!VisibleTrueAlert) {
+      setValidationErrorMessage('Debe validar la reservacion antes de guardar.')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -408,6 +424,57 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     calendarApi.refetchEvents()
     await onRefreshEvents?.()
     handleSidebarClose()
+  }
+
+  /**
+   * Actualiza una reservación existente sin crear un duplicado.
+   */
+  const handleUpdate = async () => {
+    if (!calendars.selectedEvent) return
+
+    if (!VisibleTrueAlert) {
+      setValidationErrorMessage('Debe validar la reservacion antes de guardar.')
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
+
+    const params = {
+      reservacionId: parseInt(calendars.selectedEvent.id),
+      empresaId: InfoUser.empresaId,
+      tipoNegocio: TipoNegocios,
+      title: formData.title,
+      Articulo: formData.articulo,
+      startDate: FormateDate(formData.StartDate),
+      endDate: FormateDate(formData.EndDate),
+      description: formData.description,
+      EventType: formData.EventType.toString(),
+      allDay: formData.allDay,
+      QTY: formData.QTY,
+      price: parseFloat(formData.price.toString() + '.00'),
+      executed: false,
+      isEnable: true,
+      total: parseFloat(formData.price.toString() + '.00'),
+      usuarioId: InfoUser.usuarioid
+    }
+
+    await UpdateReservacion_Personal(params)
+
+    calendarApi.refetchEvents()
+    await onRefreshEvents?.()
+    handleSidebarClose()
+  }
+
+  /**
+   * Dirige el submit a crear o actualizar según el modo del drawer.
+   */
+  const handleFormSubmit = async () => {
+    if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
+      await handleUpdate()
+    } else {
+      await handleCreate()
+    }
   }
 
   /**
@@ -442,6 +509,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const handleChangeLocalidad = (event: number) => {
     setFormData({ ...formData, EventType: Number(event), QTY: 0 })
+    SetVisibleTrueAlert(false)
+    SetVisibleFalseAlert(false)
+    setValidationErrorMessage('')
     const Data = ArticulosRequest.data as Articulos
     const Values = { articulos: Data.articulos?.filter(x => x.localizacion == Number(event)) }
 
@@ -455,6 +525,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const Articulovalues = Articulo.articulos?.find(x => x.id == Number(event))
 
     setFormData({ ...formData, articulo: event, QTY: 0, price: Number(Articulovalues?.precio) })
+    SetVisibleTrueAlert(false)
+    SetVisibleFalseAlert(false)
+    setValidationErrorMessage('')
   }
 
   /**
@@ -462,7 +535,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const alert = () => {
     if (VisibleFalseAlert) {
-      return <Alert severity='error'>Reservacion no Disponible</Alert>
+      return <Alert severity='error'>{ValidationErrorMessage || 'Reservacion no Disponible'}</Alert>
     } else if (VisibleTrueAlert) {
       return <Alert severity='success'>Reservacion Disponible</Alert>
     }
@@ -474,7 +547,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const availability = () => {
 
     if (VisibleFalseAlert) {
-      return <Typography ><p style={{ color: 'red' }}>Horario disponible de: {AvailableTime.TimeStart.getHours()}:{AvailableTime.TimeStart.getMinutes()} a {AvailableTime.TimeEnd.getHours()}:{AvailableTime.TimeEnd.getMinutes()}</p></Typography>
+      return (
+        <Typography>
+          <p style={{ color: 'red' }}>
+            Horario Disponible de: {formatHourAmPm(AvailableTime.TimeStart)} a {formatHourAmPm(AvailableTime.TimeEnd)}
+          </p>
+        </Typography>
+      )
     }
   }
 
@@ -494,28 +573,80 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   }
 
   /**
+   * Formatea horas a 12h con minutos de dos dígitos y sufijo am/pm.
+   */
+  const formatHourAmPm = (date: Date) => {
+    const hours = date.getHours()
+    const minutes = date.getMinutes().toString().padStart(2, '0')
+    const suffix = hours >= 12 ? 'pm' : 'am'
+    const normalizedHour = hours % 12 || 12
+
+    return `${normalizedHour}:${minutes} ${suffix}`
+  }
+
+  /**
    * Valida si la mesa y el rango horario seleccionados están disponibles.
+   *
+   * En modo edición envía el Id real para que backend excluya su propio registro.
+   * En modo creación envía Id en 0 según contrato backend.
    */
   const handlerValidacion = async () => {
+    // En edición, el Id real se conserva para que el backend excluya el mismo registro.
+    const isEditMode = Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)
+    const selectedEventId = calendars.selectedEvent?.id
+    const parsedSelectedId = Number(selectedEventId)
+
+    if (isEditMode && (!Number.isFinite(parsedSelectedId) || parsedSelectedId <= 0)) {
+      setValidationErrorMessage('Error de integracion: Id faltante o invalido en modo edicion.')
+      SetVisibleTrueAlert(false)
+      SetVisibleFalseAlert(true)
+
+      return
+    }
+
+    const reservationId = isEditMode ? parsedSelectedId : 0
+
     const params = {
-      empresaid: InfoUser.empresaId,
+      Id: reservationId,
+      Empresaid: InfoUser.empresaId,
       Articulo: formData.articulo,
-      startDate: FormateDate(formData.StartDate),
-      endDate: FormateDate(formData.EndDate)
+      StartDate: FormateDate(formData.StartDate),
+      EndDate: FormateDate(formData.EndDate)
     }
 
     const resp: any = await ValidReservacion(params)
 
-    if (resp.disponible) {
+    const selectedEventStart = calendars.selectedEvent?.start ? new Date(calendars.selectedEvent.start) : null
+    const selectedEventEnd = calendars.selectedEvent?.end ? new Date(calendars.selectedEvent.end) : selectedEventStart
+
+    // Si el usuario no cambió el slot original, se permite continuar aunque el backend marque ocupado.
+    const matchesOriginalEditSlot =
+      isEditMode &&
+      selectedEventStart !== null &&
+      selectedEventEnd !== null &&
+      selectedEventStart.getTime() === new Date(formData.StartDate).getTime() &&
+      selectedEventEnd.getTime() === new Date(formData.EndDate).getTime() &&
+      Number(calendars.selectedEvent?.articulo ?? 0) === Number(formData.articulo)
+
+    if (resp.disponible || matchesOriginalEditSlot) {
+      setValidationErrorMessage('')
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
-    } else {
-      setAvailableTime({
-        ...AvailableTime,
-        TimeStart: new Date(resp.timeAvailable.timeStart),
-        TimeEnd: new Date(resp.timeAvailable.timeEnd),
-        IsDayAvaileable: resp.timeAvailable.isDayAvaileable
-      })
+
+      return
+    }
+
+    if (!resp.disponible) {
+      setValidationErrorMessage(resp?.message || 'Reservacion no Disponible')
+
+      if (resp?.timeAvailable?.timeStart && resp?.timeAvailable?.timeEnd) {
+        setAvailableTime({
+          ...AvailableTime,
+          TimeStart: new Date(resp.timeAvailable.timeStart),
+          TimeEnd: new Date(resp.timeAvailable.timeEnd),
+          IsDayAvaileable: resp.timeAvailable.isDayAvaileable
+        })
+      }
 
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
@@ -556,7 +687,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
           : { options: { wheelPropagation: false, suppressScrollX: true } })}
       >
         <Box className='sidebar-body plb-5 pli-6 step-5'>
-          <form onSubmit={handleSubmit(handleCreate)} autoComplete='off' className='flex flex-col gap-6'>
+          <form onSubmit={handleSubmit(handleFormSubmit)} autoComplete='off' className='flex flex-col gap-6'>
             <CustomTextField
               fullWidth
               id='country'
@@ -619,6 +750,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               onChange={(date: Date) => {
                 setFormData({ ...formData, StartDate: new Date(date), EndDate: new Date(date) })
                 SetDisableBotton(false)
+                SetVisibleTrueAlert(false)
+                SetVisibleFalseAlert(false)
+                setValidationErrorMessage('')
               }}
               onSelect={handleStartDate}
             />
@@ -638,11 +772,32 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             </Button>
             <FormControl>
               <FormControlLabel
-                label='Todo el dia'
+                label='Reservar todo el dia disponible'
                 control={
                   <Switch
                     checked={formData.allDay}
-                    onChange={e => setFormData({ ...formData, allDay: e.target.checked })}
+                    onChange={e => {
+                      const allDay = e.target.checked
+
+                      if (allDay) {
+                        // El switch de día completo se traduce al rango completo disponible de la mesa.
+                        const range = getAllDayRangeForMesa(new Date(formData.StartDate), MesaAvailableTimes)
+
+                        setFormData({
+                          ...formData,
+                          allDay,
+                          StartDate: range.startDate,
+                          EndDate: range.endDate
+                        })
+                      } else {
+                        setFormData({ ...formData, allDay })
+                      }
+
+                      SetDisableBotton(false)
+                      SetVisibleTrueAlert(false)
+                      SetVisibleFalseAlert(false)
+                      setValidationErrorMessage('')
+                    }}
                   />
                 }
               />

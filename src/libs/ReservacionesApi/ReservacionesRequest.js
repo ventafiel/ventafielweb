@@ -312,16 +312,32 @@ export const UpdateReservacionDisponibleStatus = async params => {
 
 export const ValidReservacion = async params => {
   try {
+    const rawId =
+      params.Id ?? params.id ?? params.reservationid ?? params.reservationId ?? params.reservacionId ?? 0
+
+    const parsedId = Number(rawId)
+    const Id = Number.isFinite(parsedId) ? parsedId : 0
+
+    const Empresaid = params.Empresaid ?? params.empresaid
+    const Articulo = params.Articulo
+    const StartDate = params.StartDate ?? params.startDate
+    const EndDate = params.EndDate ?? params.endDate
+
+    if (Empresaid == null || Articulo == null || StartDate == null || EndDate == null) {
+      throw new Error('ValidReservacion requiere Id, Empresaid, Articulo, StartDate y EndDate')
+    }
+
     const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        empresaid: params.empresaid,
-        Articulo: params.Articulo,
-        startDate: params.startDate,
-        endDate: params.endDate
+        Id,
+        Empresaid,
+        Articulo,
+        StartDate,
+        EndDate
       })
     })
 
