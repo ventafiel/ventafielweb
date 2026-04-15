@@ -27,8 +27,6 @@ import { useTour } from '@reactour/tour'
 import { MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
-import { ACTION_IDS } from '@/const/actionIds'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 type ServicesFilresTypes = {
   result?: {
@@ -37,11 +35,17 @@ type ServicesFilresTypes = {
   }[]
 }
 
+/**
+ * Datos de operadores usados para construir el filtro de operadores del sidebar.
+ */
 type Operadores = {
   operadores?: { OperadorId: number; Operador: string, ServicioId: number }[]
   operadoresFiltro?: { OperadorId: number; Operador: string, ServicioId: number }[]
 }
 
+/**
+ * Panel lateral para filtros y acciones rápidas del calendario de reservaciones.
+ */
 const SidebarLeft = (props: SidebarLeftProps) => {
   const { setCurrentStep } = useTour()
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
@@ -77,10 +81,13 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     SetDataServicios(...[RequestServicios.data])
     SetOperador(OperadoresData.data as Operadores)
     handleAllCalendars(true)
-  }, [DataLocalidades.data, RequestServicios.data])
+  }, [DataLocalidades.data, RequestServicios.data, OperadoresData.data, handleAllCalendars])
 
   const params = useParams()
 
+  /**
+   * Aplica el filtro de servicio seleccionado y ajusta la lista de operadores.
+   */
   const HandlerClickEvent = (Nombre: string, Id: number) => {
     handleCalendarsUpdate(Nombre)
     const Operadoress = Operador.operadores?.filter(x => x.ServicioId == Id)
@@ -126,17 +133,26 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         )
       })
 
+  /**
+   * Abre el drawer de reservaciones para crear una nueva reserva.
+   */
   const handleSidebarToggleSidebar = () => {
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
     setCurrentStep(4)
   }
 
+  /**
+   * Abre el drawer de días feriados usado por el módulo de calendario de reservaciones.
+   */
   const handleSidebarToggleSidebarHoliday = () => {
     handleSelectEvent(null)
     handleLeftSidebarHoliday()
   }
 
+  /**
+   * Renderiza el selector de operadores cuando el modo de negocio actual lo permite.
+   */
   const handlerOperarios = () => {
     return (
       <div>
@@ -178,7 +194,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         }}
         className={classnames('block step-3', { static: mdAbove, absolute: !mdAbove })}
         PaperProps={{
-          className: classnames('items-start is-[280px] shadow-none rounded-s-[6px]', {
+          className: classnames('items-start is-[220px] shadow-none rounded-s-[6px] bg-background', {
             static: mdAbove,
             absolute: !mdAbove
           })
@@ -196,30 +212,29 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           }
         }}
       >
-        <div className='is-full p-2'>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_EVENTO_RESERVACIONES}>
+        <div className='is-full p-3 pb-2'>
+          <div className='flex flex-col gap-2'>
             <Button
               fullWidth
               variant='contained'
+              size='small'
               onClick={handleSidebarToggleSidebar}
-              startIcon={<i className='tabler-plus' />}
-              className='step-4'
+              startIcon={<i className='tabler-plus text-sm' />}
+              className='step-4 justify-start text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
             </Button>
-          </AccionPermisoWrapper>
-        </div>
-        <div className='is-full p-2'>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AÑADIR_DIA_FERIADO_RESERVACIONES}>
             <Button
               fullWidth
               variant='tonal'
+              size='small'
               onClick={handleSidebarToggleSidebarHoliday}
-              startIcon={<i className='tabler-plus' />}
+              startIcon={<i className='tabler-calendar-event text-sm' />}
+              className='justify-start text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
             </Button>
-          </AccionPermisoWrapper>
+          </div>
         </div>
         <Divider className='is-full' />
         {/*  <AppReactDatepicker
@@ -232,8 +247,8 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         />*/}
         <Divider className='is-full' />
 
-        <div className='flex flex-col p-6 is-full'>
-          <Typography variant='h5' className='mbe-4'>
+        <div className='flex flex-col p-4 pt-3 is-full'>
+          <Typography variant='h5' className='mbe-3 font-medium'>
             {TipoNegocio == 0 ? 'Filtro de Zonas' : 'Filtro de Servicios'}
           </Typography>
           <FormControlLabel

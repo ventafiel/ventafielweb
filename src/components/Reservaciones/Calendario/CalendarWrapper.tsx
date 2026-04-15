@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useReducer, useState } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 
 // MUI Imports
 import { useMediaQuery } from '@mui/material'
@@ -20,6 +20,7 @@ import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSideb
 import AddEventSidebarServicios from './AddEventSidebarServicios'
 import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
 import AddHoliday from './AddHoliday'
+import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 // CalendarColors Object
 const calendarsColor: any = {
@@ -30,6 +31,10 @@ const calendarsColor: any = {
   ETC: 'info'
 }
 
+/**
+ * Contenedor del calendario de reservaciones.
+ * Administra el estado del calendario, los handlers de selección, los filtros y el refresco de eventos.
+ */
 const AppCalendar = ({ events }: { events: EventType[] }) => {
   // States
   const [calendarApi, setCalendarApi] = useState<null | any>(null)
@@ -49,32 +54,90 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
   const [calendars, dispatch] = useReducer(calendarReducer, initialState)
   const mdAbove = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'))
 
-  const handleLeftSidebarToggle = () => setLeftSidebarOpen(!leftSidebarOpen)
+  const handleLeftSidebarToggle = useCallback(() => {
+    setLeftSidebarOpen(prev => !prev)
+  }, [])
 
-  const handleLeftSidebarHoliday = () => setaddEventHolidayOpen(!addEventHolidayOpen)
+  const handleLeftSidebarHoliday = useCallback(() => {
+    setaddEventHolidayOpen(prev => !prev)
+  }, [])
 
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
-  const handleAddEventSidebarToggle = () => setAddEventSidebarOpen(!addEventSidebarOpen)
+  const handleAddEventSidebarToggle = useCallback(() => {
+    setAddEventSidebarOpen(prev => !prev)
+  }, [])
 
-  // Add event handler
+  /**
+   * Vuelve a consultar las reservaciones en el backend y actualiza el estado local del calendario.
+   * Se usa después de crear, editar o eliminar para evitar recargar toda la página.
+   */
+  const refreshCalendarEvents = useCallback(async () => {
+    try {
+      const storedUser = localStorage.getItem('Values')
+
+      if (!storedUser) return
+
+      const userInfo = JSON.parse(storedUser)
+      const tipoNegocio = Number(JSON.parse(localStorage.getItem('TipoNegocio') ?? '0'))
+
+      const response = await GetReservaciones({
+        empresaId: userInfo.empresaId,
+        TipoNegocio: Number.isFinite(tipoNegocio) ? tipoNegocio : 0
+      })
+
+      const reservaciones = Array.isArray(response) ? response : []
+
+      const mappedEvents: EventType[] = reservaciones.map((x: any) => ({
+        id: x.id,
+        url: '',
+        title: x.title,
+        description: x.description,
+        start: new Date(x.startDate),
+        end: new Date(x.endDate),
+        allDay: x.allDay,
+        extendedProps: {
+          calendar: x.eventType
+        },
+        articulo: x.articulo,
+        eventId: x.eventId,
+        isEnable: x.isEnable
+      }))
+
+      localStorage.setItem('Calendario', JSON.stringify(mappedEvents))
+      dispatch({ type: 'replace_events', events: mappedEvents })
+    } catch (error) {
+      console.error('No se pudo refrescar el calendario', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    // Solo se hidrata desde props externas en la primera carga o cuando el estado local está vacío,
+    // de lo contrario un rerender del padre puede sobrescribir eventos recién refrescados.
+    if (calendars.events.length === 0 && events.length > 0) {
+      dispatch({ type: 'replace_events', events })
+    }
+  }, [events, calendars.events.length])
+
+  /**
+   * Handler heredado para agregar eventos usado por la ruta de demo de FullCalendar.
+   */
   const handleAddEvent = async (event: AddEventType) => {
-    // Add event API
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'POST',
       body: JSON.stringify(event)
     })
       .then(res => res.json())
       .then(data => {
-        // Dispatch Add Event Action
         dispatch({ type: 'added', event: data.event })
       })
   }
 
-  // Update event handler
+  /**
+   * Handler heredado para actualizar eventos usado por la ruta de demo de FullCalendar.
+   */
   const handleUpdateEvent = async (event: EventType) => {
-    // Update event API
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'PUT',
       body: JSON.stringify(event),
@@ -84,14 +147,14 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
     })
       .then(res => res.json())
       .then(() => {
-        // Dispatch Update Event Action
         dispatch({ type: 'updated', event })
       })
   }
 
-  // Delete event handler
+  /**
+   * Handler heredado para eliminar eventos usado por la ruta de demo de FullCalendar.
+   */
   const handleDeleteEvent = async (eventId: EventType['id']) => {
-    // Delete event API
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'DELETE',
       body: JSON.stringify({ id: eventId }),
@@ -101,32 +164,43 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
     })
       .then(res => res.json())
       .then(() => {
-        // Dispatch Delete Event Action
         dispatch({ type: 'deleted', eventId })
       })
   }
 
-  const handleSelectEvent = (event: EventType | null) => {
+  /**
+   * Normaliza el evento seleccionado antes de enviarlo al sidebar activo.
+   */
+  const handleSelectEvent = useCallback((event: EventType | null) => {
     const Events: Array<any> = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Calendario')!) : []
     const Id: number = event?.id || 0
 
     event = event?.articulo == 0 ? event : Events.find(x => Number(x.id) == Number(Id))
 
     dispatch({ type: 'selected_event', event: event as EventType })
-  }
+  }, [])
 
-  const handlerFilterOperador = (Operador: number) => {
+  /**
+   * Filtra el calendario por operador cuando el modo de reservación lo requiere.
+   */
+  const handlerFilterOperador = useCallback((Operador: number) => {
     dispatch({ type: 'selected_Operador', Operador })
-  }
+  }, [])
 
-  const handleCalendarsUpdate = (calendar: String) => {
+  /**
+   * Alterna la visibilidad de una categoría de calendario en los filtros del sidebar.
+   */
+  const handleCalendarsUpdate = useCallback((calendar: String) => {
     dispatch({ type: 'selected_calendars', calendar })
-  }
+  }, [])
 
 
-  const handleAllCalendars = (view_all: boolean) => {
+  /**
+   * Selecciona o limpia todos los filtros del calendario de una sola vez.
+   */
+  const handleAllCalendars = useCallback((view_all: boolean) => {
     dispatch({ type: 'selected_all_calendars', view_all })
-  }
+  }, [])
 
   const handlerAddEvent = () => {
     if (TipoNegocio == 0) {
@@ -140,6 +214,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
           addEventSidebarOpen={addEventSidebarOpen}
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
+          onRefreshEvents={refreshCalendarEvents}
         />
       )
     }
@@ -155,6 +230,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
           addEventSidebarOpen={addEventSidebarOpen}
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
+          onRefreshEvents={refreshCalendarEvents}
         />
       )
     } else {
@@ -168,6 +244,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
           addEventSidebarOpen={addEventSidebarOpen}
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
+          onRefreshEvents={refreshCalendarEvents}
         />
       )
     }
@@ -210,7 +287,7 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
 
       {handlerAddEvent()}
 
-      <AddHoliday 
+      <AddHoliday
          calendars={calendars}
          calendarApi={calendarApi}
          handleAddEvent={handleAddEvent}
@@ -218,7 +295,8 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
          handleDeleteEvent={handleDeleteEvent}
          addEventSidebarOpen={addEventHolidayOpen}
          handleAddEventSidebarToggle={handleLeftSidebarHoliday}
-         handleSelectEvent={handleSelectEvent} />
+         handleSelectEvent={handleSelectEvent}
+         onRefreshEvents={refreshCalendarEvents} />
     </>
   )
 }
