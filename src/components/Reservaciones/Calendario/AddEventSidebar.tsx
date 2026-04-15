@@ -96,6 +96,12 @@ type FormDataType = {
   articulo: number
 }
 
+/**
+ * Evalúa si dos fechas pertenecen al mismo día calendario.
+ * @param a Fecha A.
+ * @param b Fecha B.
+ * @returns `true` cuando año/mes/día coinciden.
+ */
 const isSameDay = (a: Date, b: Date) => {
   return (
     a.getFullYear() === b.getFullYear() &&
@@ -104,6 +110,12 @@ const isSameDay = (a: Date, b: Date) => {
   )
 }
 
+/**
+ * Convierte un slot de backend a Date utilizable en el datepicker.
+ * @param rawValue Valor crudo de slot (ISO o HH:mm).
+ * @param baseDate Día base para completar hora cuando el slot viene sin fecha.
+ * @returns Fecha parseada o `null` si no es válida.
+ */
 const parseSlotDate = (rawValue: string, baseDate: Date) => {
   if (!rawValue) return null
 
@@ -124,10 +136,21 @@ const parseSlotDate = (rawValue: string, baseDate: Date) => {
   return parsed
 }
 
+/**
+ * Compara dos fechas por hora y minuto.
+ * @param a Fecha A.
+ * @param b Fecha B.
+ * @returns `true` cuando ambas comparten la misma hora:minuto.
+ */
 const isSameHourMinute = (a: Date, b: Date) => {
   return a.getHours() === b.getHours() && a.getMinutes() === b.getMinutes()
 }
 
+/**
+ * Genera clave de fecha `yyyy-MM-dd` para indexar slots por día.
+ * @param value Fecha a formatear.
+ * @returns Clave de fecha normalizada.
+ */
 const formatDateKey = (value: Date) => {
   const year = value.getFullYear()
   const month = String(value.getMonth() + 1).padStart(2, '0')
@@ -136,6 +159,12 @@ const formatDateKey = (value: Date) => {
   return `${year}-${month}-${day}`
 }
 
+/**
+ * Obtiene el rango completo del día para reservas `allDay` según slots de mesa.
+ * @param date Día base de la reservación.
+ * @param availableTimes Slots disponibles para esa mesa y día.
+ * @returns Rango `startDate/endDate` para reservar todo el día disponible.
+ */
   const getAllDayRangeForMesa = (date: Date, availableTimes: Date[]) => {
     if (availableTimes.length > 0) {
       // Cuando existen horarios disponibles, usa el primer y el último slot del día.
@@ -210,7 +239,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
+  /**
+   * Hook de consulta para localidades del negocio restaurante.
+   */
   const DataRequest: any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
+
+  /**
+   * Hook de consulta para mesas disponibles por negocio.
+   */
   const ArticulosRequest: any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
   const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
@@ -744,7 +780,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               }}
               minTime={MesaAvailableTimes[0]}
               maxTime={MesaAvailableTimes[MesaAvailableTimes.length - 1]}
-              showTimeSelect={!formData.allDay}
+              showTimeSelect={!formData.allDay || Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm'}
               customInput={<PickersComponent label='Seleccionar Fecha' registername='startDate' />}
               onChange={(date: Date) => {

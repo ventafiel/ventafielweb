@@ -106,11 +106,13 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
 
       const AllServicios = JSON?.parse(localStorage.getItem(TipoNegocio == 0 ? "Localidades" : "Servicios")!)
 
-      let selected_calendars: CalendarFiltersType[] =  AllServicios
+      const selected_calendars: CalendarFiltersType[] = Array.isArray(AllServicios)
+        ? AllServicios.map((item: any) => item?.Nombre).filter(Boolean)
+        : []
+
       let calendar_events = allEvents
 
       if (!action.view_all) {
-        selected_calendars = []
         calendar_events = []
       }
 

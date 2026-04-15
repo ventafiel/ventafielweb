@@ -66,10 +66,19 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
-  // handleAllCalendars(true)
-
+  /**
+   * Hook de consulta para zonas/localidades visibles en filtros de restaurante.
+   */
   const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
+
+  /**
+   * Hook de consulta para servicios visibles en filtros de calendarios de servicios.
+   */
   const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
+
+  /**
+   * Hook de consulta para operadores asociados a servicios.
+   */
   const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ZonaType[])
@@ -79,14 +88,25 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   useEffect(() => {
     SetData(...[DataLocalidades.data])
     SetDataServicios(...[RequestServicios.data])
-    SetOperador(OperadoresData.data as Operadores)
-    handleAllCalendars(true)
   }, [DataLocalidades.data, RequestServicios.data, OperadoresData.data, handleAllCalendars])
+
+  useEffect(() => {
+    const operadoresData = (OperadoresData.data as Operadores) ?? {}
+
+    // Mantiene el dropdown con todos los operadores disponibles hasta que se aplique un filtro por servicio.
+    SetOperador({
+      ...operadoresData,
+      operadoresFiltro: operadoresData.operadores ?? []
+    })
+  }, [OperadoresData.data])
 
   const params = useParams()
 
   /**
    * Aplica el filtro de servicio seleccionado y ajusta la lista de operadores.
+    * @param Nombre Nombre del servicio seleccionado.
+    * @param Id Id del servicio seleccionado.
+    * @returns `void`.
    */
   const HandlerClickEvent = (Nombre: string, Id: number) => {
     handleCalendarsUpdate(Nombre)
@@ -135,6 +155,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   /**
    * Abre el drawer de reservaciones para crear una nueva reserva.
+    * @returns `void`.
    */
   const handleSidebarToggleSidebar = () => {
     handleSelectEvent(null)
@@ -144,6 +165,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   /**
    * Abre el drawer de días feriados usado por el módulo de calendario de reservaciones.
+    * @returns `void`.
    */
   const handleSidebarToggleSidebarHoliday = () => {
     handleSelectEvent(null)
@@ -152,6 +174,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   /**
    * Renderiza el selector de operadores cuando el modo de negocio actual lo permite.
+    * @returns Elemento JSX con selector de operadores.
    */
   const handlerOperarios = () => {
     return (
@@ -166,7 +189,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           defaultValue={0}
         >
           <MenuItem value={0}>
-            All Operadores
+            Todos los Operadores
           </MenuItem>
           {Operador?.operadoresFiltro?.map(x =>
           (
@@ -260,8 +283,18 @@ const SidebarLeft = (props: SidebarLeftProps) => {
                 checked={
                   calendars.selectedCalendars.length === (TipoNegocio == 0 ? Data.length : DataServicios.result?.length)
                 }
-                onChange={e => handleAllCalendars(e.target.checked)}
-                defaultChecked
+                onChange={e => {
+                  handleAllCalendars(e.target.checked)
+
+                  if (e.target.checked) {
+                    const operadoresData = (OperadoresData.data as Operadores) ?? {}
+
+                    SetOperador({
+                      ...operadoresData,
+                      operadoresFiltro: operadoresData.operadores ?? []
+                    })
+                  }
+                }}
               />
             }
           />

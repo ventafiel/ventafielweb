@@ -22,6 +22,10 @@ import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
 import AddHoliday from './AddHoliday'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
+interface AppCalendarProps {
+  events: EventType[]
+}
+
 // CalendarColors Object
 const calendarsColor: any = {
   Privado: 'error',
@@ -32,10 +36,100 @@ const calendarsColor: any = {
 }
 
 /**
+ * Convierte fechas backend (ISO o "yyyy-MM-dd HH:mm") a Date válido para FullCalendar.
+ */
+const parseCalendarDate = (value: any) => {
+  if (!value) return new Date()
+
+  const direct = new Date(value)
+
+  if (!Number.isNaN(direct.getTime())) return direct
+
+  const normalized = String(value).replace(' ', 'T')
+  const fallback = new Date(normalized)
+
+  if (!Number.isNaN(fallback.getTime())) return fallback
+
+  return new Date()
+}
+
+/**
+ * Lee y parsea un arreglo almacenado en localStorage.
+ * @param key Clave de almacenamiento.
+ * @returns Arreglo parseado o arreglo vacío cuando no existe/no es válido.
+ */
+const getStoredArray = (key: string) => {
+  try {
+    const raw = localStorage.getItem(key)
+
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Resuelve la etiqueta usada por los filtros del calendario.
+ * @param item Evento crudo devuelto por backend.
+ * @param tipoNegocio Tipo de negocio activo.
+ * @returns Nombre de calendario/servicio compatible con los checkboxes de filtro.
+ */
+const resolveCalendarLabel = (item: any, tipoNegocio: number) => {
+  if (tipoNegocio === 0) {
+    return item?.eventType ?? ''
+  }
+
+  const servicios = getStoredArray('Servicios')
+  const candidateIds = [item?.eventId, item?.EventTypeBool, item?.eventType, item?.Articulo, item?.articulo]
+
+  const normalizedIds = candidateIds
+    .map((value: any) => Number(value))
+    .filter((value: number) => Number.isFinite(value) && value > 0)
+
+  const match = servicios.find((servicio: any) => normalizedIds.includes(Number(servicio?.Id)))
+
+  if (match?.Nombre) return match.Nombre
+
+  return item?.eventType ?? item?.eventId ?? ''
+}
+
+/**
+ * Normaliza la bandera de habilitación de backend para renderizar eventos.
+ * @param item Evento crudo del backend.
+ * @returns `true` cuando el evento debe mostrarse en calendario.
+ */
+const resolveIsEnabled = (item: any) => {
+  const raw = item?.isEnable ?? item?.IsEnable
+
+  if (typeof raw === 'boolean') return raw
+  if (typeof raw === 'number') return raw === 1
+  if (typeof raw === 'string') return raw.toLowerCase() === 'true' || raw === '1'
+
+  return true
+}
+
+/**
+ * Obtiene el id funcional del recurso asociado a la reservación.
+ * @param item Evento crudo del backend.
+ * @returns Id numérico válido de servicio/mesa/operador, o 0 si no hay dato usable.
+ */
+const resolveEventId = (item: any) => {
+  const candidates = [item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo, item?.eventType]
+
+  for (const value of candidates) {
+    const parsed = Number(value)
+
+    if (Number.isFinite(parsed) && parsed > 0) return parsed
+  }
+
+  return 0
+}
+
+/**
  * Contenedor del calendario de reservaciones.
  * Administra el estado del calendario, los handlers de selección, los filtros y el refresco de eventos.
  */
-const AppCalendar = ({ events }: { events: EventType[] }) => {
+const AppCalendar = ({ events }: AppCalendarProps) => {
   // States
   const [calendarApi, setCalendarApi] = useState<null | any>(null)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
@@ -91,23 +185,31 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
 
       // Normaliza la respuesta del backend al formato que consume FullCalendar y el drawer.
       const mappedEvents: EventType[] = reservaciones.map((x: any) => ({
+        // Resolve service/operator identifier once to keep event fields consistent across drawers.
+
+        ...(() => {
+          const resolvedEventId = resolveEventId(x)
+
+          return {
         id: x.id,
         url: '',
         title: x.title,
         description: x.description,
-        start: new Date(x.startDate),
-        end: new Date(x.endDate),
+        start: parseCalendarDate(x.startDate),
+        end: parseCalendarDate(x.endDate),
         allDay: x.allDay,
         extendedProps: {
-          calendar: x.eventType,
+          calendar: resolveCalendarLabel(x, tipoNegocio),
           description: x.description,
-          articulo: x.articulo,
-          eventId: x.eventId,
-          isEnable: x.isEnable
+          articulo: Number(x.articulo ?? resolvedEventId ?? 0),
+          eventId: resolvedEventId,
+          isEnable: resolveIsEnabled(x)
         },
-        articulo: x.articulo,
-        eventId: x.eventId,
-        isEnable: x.isEnable
+        articulo: Number(x.articulo ?? resolvedEventId ?? 0),
+        eventId: resolvedEventId,
+        isEnable: resolveIsEnabled(x)
+          }
+        })()
       }))
 
       localStorage.setItem('Calendario', JSON.stringify(mappedEvents))
@@ -203,7 +305,13 @@ const AppCalendar = ({ events }: { events: EventType[] }) => {
       end: currentEvent?.end ?? fullCalendarEvent?.end ?? fullCalendarEvent?.start ?? '',
       allDay: Boolean(currentEvent?.allDay ?? fullCalendarEvent?.allDay),
       articulo: Number(currentEvent?.articulo ?? fullCalendarEvent?.extendedProps?.articulo ?? fullCalendarEvent?.articulo ?? 0),
-      eventId: Number(currentEvent?.eventId ?? fullCalendarEvent?.extendedProps?.eventId ?? fullCalendarEvent?.eventId ?? 0),
+      eventId: resolveEventId({
+        eventId: currentEvent?.eventId,
+        EventTypeBool: fullCalendarEvent?.extendedProps?.eventId,
+        Articulo: currentEvent?.articulo,
+        articulo: fullCalendarEvent?.extendedProps?.articulo ?? fullCalendarEvent?.articulo,
+        eventType: fullCalendarEvent?.extendedProps?.calendar
+      }),
       isEnable: currentEvent?.isEnable ?? fullCalendarEvent?.extendedProps?.isEnable ?? fullCalendarEvent?.isEnable ?? true,
       extendedProps: {
         calendar: currentEvent?.extendedProps?.calendar ?? fullCalendarEvent?.extendedProps?.calendar ?? '',

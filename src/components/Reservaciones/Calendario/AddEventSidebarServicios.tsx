@@ -30,12 +30,17 @@ import { formatNumberInput } from '@/utils/formatNumberInput'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { CreateReservaciones_Espacio, UpdateReservacion_Personal, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import {
+  CreateReservaciones_Espacio,
+  DeleteReservasRequest,
+  UpdateReservacion_Personal,
+  ValidReservacion
+} from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 import { Alert } from '@mui/material'
-import { DeleteReservationService, GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useTour } from '@reactour/tour'
 
 interface PickerProps {
@@ -101,6 +106,12 @@ const dayMapping = [
   { enabledKey: 'Sabado', startKey: 'HoraInicio_Sabado', endKey: 'HoraFin_Sabado' }
 ]
 
+/**
+ * Convierte una hora (HH:mm) en un Date sobre la fecha base recibida.
+ * @param baseDate Fecha base que aporta año/mes/día.
+ * @param rawTime Hora a parsear en formato HH:mm.
+ * @returns Fecha completa con hora aplicada o `null` si no se puede parsear.
+ */
 const parseTimeOnDate = (baseDate: Date, rawTime?: string) => {
   if (!rawTime) return null
 
@@ -115,6 +126,12 @@ const parseTimeOnDate = (baseDate: Date, rawTime?: string) => {
   return parsed
 }
 
+/**
+ * Obtiene la ventana horaria válida del servicio para un día específico.
+ * @param config Configuración de disponibilidad/horario del backend.
+ * @param date Día a evaluar.
+ * @returns Rango `{ start, end }` o `null` cuando no hay disponibilidad para ese día.
+ */
 const getServiceWindow = (config: DisponibilidadConfig | null, date: Date) => {
   if (!config) return null
 
@@ -131,6 +148,23 @@ const getServiceWindow = (config: DisponibilidadConfig | null, date: Date) => {
   if (!start || !end) return null
 
   return { start, end }
+}
+
+/**
+ * Resuelve un id de servicio utilizable para validar/guardar.
+ * @param formData Estado actual del formulario.
+ * @returns Id de servicio válido o 0 cuando no hay selección.
+ */
+const getEffectiveServiceId = (formData: FormDataType) => {
+  const fromArticulo = Number(formData.articulo)
+
+  if (Number.isFinite(fromArticulo) && fromArticulo > 0) return fromArticulo
+
+  const fromEventType = Number(formData.EventType)
+
+  if (Number.isFinite(fromEventType) && fromEventType > 0) return fromEventType
+
+  return 0
 }
 
 // Vars
@@ -192,9 +226,17 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
+  /**
+   * Hook de consulta para catálogo de servicios.
+   */
   const DataRequest: any = UseFidelizacionHook(GetService, InfoUser.empresaId)
+
+  /**
+   * Hook de consulta para ventana horaria de disponibilidad por día.
+   */
   const DisponibilidadRequest: any = UseFidelizacionHook(GetDisponibilidad, InfoUser.empresaId)
-  const TipoNegocios = JSON.parse(localStorage.getItem('Tipo_negocio_Reservas')!)
+  const rawTipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio') ?? '0')
+  const TipoNegocios = Number.isFinite(Number(rawTipoNegocio)) ? Number(rawTipoNegocio) : 1
 
   const [Servicio, SetServicio] = useState(...[DataRequest.data as Servicios])
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
@@ -264,13 +306,26 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Carga el drawer con la reservación seleccionada cuando se edita.
+    * @returns `void`.
    */
   const resetToStoredValues = useCallback(() => {
     if (calendars.selectedEvent !== null) {
       const event = calendars.selectedEvent
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : startDate
-      const servicioSeleccionado = Servicio.servicios?.find(x => x.Id == Number(event?.eventId))
+      const selectedServiceIdFromEvent = Number(event?.eventId ?? event?.articulo ?? 0)
+
+      const selectedServiceByName = Servicio.servicios?.find(
+        x => x.Nombre === String(event?.extendedProps?.calendar ?? '')
+      )
+
+      const selectedServiceId =
+        Number.isFinite(selectedServiceIdFromEvent) && selectedServiceIdFromEvent > 0
+          ? selectedServiceIdFromEvent
+          : Number(selectedServiceByName?.Id ?? 0)
+
+      const servicioSeleccionado =
+        Servicio.servicios?.find(x => x.Id == selectedServiceId) ?? selectedServiceByName
 
       setValue('title', event?.title || '')
 
@@ -280,8 +335,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
         StartDate: startDate,
         EndDate: endDate,
         description: event?.description ?? event?.extendedProps?.description ?? '',
-        articulo: event?.articulo ?? 0,
-        EventType: event?.eventId || 0,
+        articulo: Number(event?.articulo ?? selectedServiceId ?? 0),
+        EventType: selectedServiceId,
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
         allDay: Boolean(event?.allDay),
         QTY: 1,
@@ -295,6 +350,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Limpia el estado del drawer para una nueva reservación de servicio.
+    * @returns `void`.
    */
   const resetToEmptyValues = useCallback(() => {
     setFormData(initialData)
@@ -303,6 +359,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Cierra el drawer y reinicia los mensajes de validación.
+    * @returns `Promise<void>`.
    */
   const handleSidebarClose = async () => {
     setFormData(initialData)
@@ -317,20 +374,14 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Elimina una reservación de servicios usando el endpoint DeleteReservationService.
-   *
-   * Envía EmpresaId, reservationid y usuarioid al backend; después limpia el evento
-   * local y dispara el refresco general del calendario para mantener consistencia.
+   * Elimina una reservación de servicios usando DeleteReservas por id de reservación.
+    * @returns `Promise<void>`.
    */
   const handleDeleteButtonClick = async () => {
     if (calendars.selectedEvent) {
       const reservationId = parseInt(calendars.selectedEvent.id)
 
-      await DeleteReservationService({
-        EmpresaId: InfoUser.empresaId,
-        ServicioId: reservationId,
-        usuarioid: InfoUser.usuarioid
-      })
+      await DeleteReservasRequest(InfoUser.empresaId, reservationId, InfoUser.usuarioid)
       handleDeleteEvent(reservationId)
     }
 
@@ -341,6 +392,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Mantiene coherente el rango de fechas cuando se mueve la fecha inicial.
+    * @param date Fecha seleccionada como inicio.
+    * @returns `void`.
    */
   const handleStartDate = (date: Date) => {
     if (date > values.endDate) {
@@ -368,11 +421,21 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       return
     }
 
+    const articuloId = getEffectiveServiceId(formData)
+
+    if (articuloId <= 0) {
+      setValidationErrorMessage('Debe seleccionar un servicio valido antes de guardar.')
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
+
     const params = {
       empresaid: InfoUser.empresaId,
       tipoNegocio: TipoNegocios,
       title: formData.title,
-      Articulo: formData.articulo,
+      Articulo: articuloId,
       startDate: FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate),
       description: formData.description,
@@ -414,12 +477,22 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       return
     }
 
+    const articuloId = getEffectiveServiceId(formData)
+
+    if (articuloId <= 0) {
+      setValidationErrorMessage('Debe seleccionar un servicio valido antes de guardar.')
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
+
     const params = {
       reservacionId: parseInt(calendars.selectedEvent.id),
       empresaId: InfoUser.empresaId,
       tipoNegocio: TipoNegocios,
       title: formData.title,
-      Articulo: formData.articulo,
+      Articulo: articuloId,
       startDate: FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate),
       description: formData.description,
@@ -442,6 +515,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Dirige el submit a crear o actualizar según el modo del drawer.
+    * @returns `Promise<void>`.
    */
   const handleFormSubmit = async () => {
     if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
@@ -484,7 +558,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   const handlerChangeServicio = (event: number) => {
     const Articulovalues = Servicio.servicios?.find(x => x.Id == event)
 
-    setFormData({ ...formData, EventType: event, QTY: 0, price: Number(Articulovalues?.Precio) })
+    setFormData({ ...formData, EventType: event, articulo: event, QTY: 1, price: Number(Articulovalues?.Precio) })
     SetVisibleTrueAlert(false)
     SetVisibleFalseAlert(false)
     setValidationErrorMessage('')
@@ -492,6 +566,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Renderiza el mensaje de validación de disponibilidad.
+    * @returns Alerta de validación o `undefined`.
    */
   const alert = () => {
     if (VisibleFalseAlert) {
@@ -504,6 +579,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Muestra la ventana horaria disponible cuando el horario seleccionado no es válido.
+    * @returns Bloque de ayuda de horario disponible o `undefined`.
    */
   const availability = () => {
 
@@ -520,6 +596,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Normaliza una fecha al formato que esperan los endpoints de reservación.
+    * @param fecha Fecha a formatear.
+    * @returns Fecha en formato `yyyy-MM-dd HH:mm`.
    */
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha)
@@ -535,6 +613,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Formatea horas a 12h con minutos de dos dígitos y sufijo am/pm.
+    * @param date Fecha/hora a formatear.
+    * @returns Hora en formato `h:mm am|pm`.
    */
   const formatHourAmPm = (date: Date) => {
     const hours = date.getHours()
@@ -547,6 +627,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Valida el horario seleccionado del servicio antes de habilitar el guardado.
+    * @returns `Promise<void>`.
    */
   const handlerValidacion = async () => {
     // En edición se conserva el Id original; en creación se envía 0 según el contrato backend.
@@ -563,11 +644,20 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
 
     const reservationId = isEditMode ? parsedSelectedId : 0
+    const articuloId = getEffectiveServiceId(formData)
+
+    if (articuloId <= 0) {
+      setValidationErrorMessage('Debe seleccionar un servicio valido antes de validar.')
+      SetVisibleTrueAlert(false)
+      SetVisibleFalseAlert(true)
+
+      return
+    }
 
     const params = {
       Id: reservationId,
       Empresaid: InfoUser.empresaId,
-      Articulo: formData.articulo,
+      Articulo: articuloId,
       StartDate: FormateDate(formData.StartDate),
       EndDate: FormateDate(formData.EndDate)
     }
@@ -584,7 +674,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       selectedEventEnd !== null &&
       selectedEventStart.getTime() === new Date(formData.StartDate).getTime() &&
       selectedEventEnd.getTime() === new Date(formData.EndDate).getTime() &&
-      Number(calendars.selectedEvent?.articulo ?? 0) === Number(formData.articulo)
+      Number(calendars.selectedEvent?.articulo ?? calendars.selectedEvent?.eventId ?? 0) === articuloId
 
     if (resp.disponible || matchesOriginalEditSlot) {
       setValidationErrorMessage('')
@@ -682,7 +772,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
               }}
               minTime={selectedWindow?.start}
               maxTime={selectedWindow?.end}
-              showTimeSelect={!formData.allDay}
+              showTimeSelect={!formData.allDay || Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm'}
               customInput={<PickersComponent label='Seleccionar Fecha' registername='startDate' />}
               onChange={(date: Date) => {
