@@ -270,9 +270,16 @@ const TableProducts = ({ tableData, params }: Props) => {
   }
 
   const EditHabilitar = async (row: ProductosTypes2) => {
-    try {
-      const nuevoEstado = !Boolean(row.isEnable)
+    const nuevoEstado = !Boolean(row.isEnable)
 
+    // Actualiza la UI primero para que el switch anime el cambio de estado.
+    setData(prevData =>
+      (prevData as ProductosTypes2[]).map(item =>
+        item.id === row.id ? { ...item, isEnable: nuevoEstado } : item
+      )
+    )
+
+    try {
       if (isPalaPizza) {
         const params = {
           ...row,
@@ -280,12 +287,6 @@ const TableProducts = ({ tableData, params }: Props) => {
         }
 
         await UpdateProducto(params)
-
-        setData(prevData =>
-          (prevData as ProductosTypes2[]).map(item =>
-            item.id === row.id ? { ...item, isEnable: nuevoEstado } : item
-          )
-        )
       } else {
         await EditIsEnable({
           id: row.id,
@@ -302,12 +303,15 @@ const TableProducts = ({ tableData, params }: Props) => {
           estadoId: row.estadoId,
           IsEnable: nuevoEstado
         })
-
-        location.reload()
       }
-
-      // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
     } catch (error) {
+      // Revierte el estado local si falla la actualización remota.
+      setData(prevData =>
+        (prevData as ProductosTypes2[]).map(item =>
+          item.id === row.id ? { ...item, isEnable: row.isEnable } : item
+        )
+      )
+
       console.error('Error al actualizar el estado habilitado:', error)
     }
   }
@@ -496,6 +500,17 @@ const TableProducts = ({ tableData, params }: Props) => {
               <Switch
                 checked={Boolean(row.original.isEnable)}
                 onChange={() => EditHabilitar(row.original)}
+                sx={{
+                  '& .MuiSwitch-switchBase': {
+                    transitionDuration: '300ms'
+                  },
+                  '& .MuiSwitch-thumb': {
+                    transition: 'all 300ms ease'
+                  },
+                  '& .MuiSwitch-track': {
+                    transition: 'opacity 300ms ease, background-color 300ms ease'
+                  }
+                }}
               />
             </AccionPermisoWrapper>
           </div>
