@@ -69,6 +69,7 @@ const resolveCalendarLabel = (item: any, tipoNegocio: number) => {
 
     const localidades = getStoredArray('Localidades')
     const candidateIds = [item?.eventType, item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo]
+
     const normalizedIds = candidateIds
       .map((value: any) => Number(value))
       .filter((value: number) => Number.isFinite(value) && value > 0)
