@@ -61,7 +61,23 @@ const getStoredArray = (key: string) => {
  */
 const resolveCalendarLabel = (item: any, tipoNegocio: number) => {
   if (tipoNegocio === 0) {
-    return item?.eventType ?? ''
+    const rawEventType = item?.eventType
+
+    if (typeof rawEventType === 'string' && Number.isNaN(Number(rawEventType))) {
+      return rawEventType
+    }
+
+    const localidades = getStoredArray('Localidades')
+    const candidateIds = [item?.eventType, item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo]
+    const normalizedIds = candidateIds
+      .map((value: any) => Number(value))
+      .filter((value: number) => Number.isFinite(value) && value > 0)
+
+    const match = localidades.find((localidad: any) => normalizedIds.includes(Number(localidad?.ID)))
+
+    if (match?.Nombre) return match.Nombre
+
+    return String(rawEventType ?? '')
   }
 
   const servicios = getStoredArray('Servicios')

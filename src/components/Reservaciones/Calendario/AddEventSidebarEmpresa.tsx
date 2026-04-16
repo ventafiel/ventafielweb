@@ -43,6 +43,9 @@ import { Alert } from '@mui/material'
 import { GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
 import { useTour } from '@reactour/tour'
+import Swal from 'sweetalert2'
+
+const getSwalTarget = () => document.getElementById('reservaciones-calendar-drawer') as HTMLElement | null
 
 interface PickerProps {
   label?: string
@@ -194,7 +197,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     StartDate: new Date(),
     EndDate: new Date(),
     description: '',
-    EventType: 1,
+    EventType: 0,
     Operador: 0,
     EventTypes: [{ id: 1, nombre: 'Terraza' }],
     allDay: false,
@@ -244,7 +247,6 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
-  const [VisibleUpdateSuccessAlert, SetVisibleUpdateSuccessAlert] = useState(false)
   const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
 
   const params = useParams()
@@ -371,17 +373,29 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
-    SetVisibleUpdateSuccessAlert(false)
     setCurrentStep(5)
   }
 
   /**
    * Elimina una reservación de servicios con operador usando DeleteReservas.
    *
-   * Este flujo elimina por id de reservación (no por id de servicio), luego limpia
-   * el evento activo en la vista y dispara el refresh global del calendario.
+    * Flujo UX de popouts:
+    * 1) Muestra confirmación "¿Estas seguro?" dentro del drawer.
+    * 2) Si confirma, elimina por id de reservación (no por id de servicio) y refresca.
+    * 3) Muestra popout de éxito y luego cierra el drawer.
    */
   const handleDeleteButtonClick = async () => {
+    const confirmDelete = await Swal.fire({
+      target: getSwalTarget() ?? undefined,
+      heightAuto: false,
+      title: 'Confirmacion',
+      text: 'Estas seguro de eliminar esta reservacion?',
+      icon: 'question',
+      showCancelButton: true
+    })
+
+    if (!confirmDelete.isConfirmed) return
+
     if (calendars.selectedEvent) {
       const reservationId = parseInt(calendars.selectedEvent.id)
 
@@ -389,6 +403,14 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       calendarApi.getEventById(calendars.selectedEvent.id).remove()
       await onRefreshEvents?.()
       handleDeleteEvent(reservationId)
+
+      await Swal.fire({
+        target: getSwalTarget() ?? undefined,
+        heightAuto: false,
+        text: 'Reservacion eliminada correctamente',
+        icon: 'success'
+      })
+
       handleSidebarClose()
     }
   }
@@ -406,6 +428,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   /**
    * Envía una nueva reservación de servicio después de validar correctamente.
+    *
+    * Flujo UX de popout:
+    * muestra éxito dentro del drawer antes de cerrarlo para que el feedback sea visible.
    */
   const handleCreate = async () => {
     if (!VisibleTrueAlert) {
@@ -446,12 +471,23 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
     calendarApi.refetchEvents()
     await onRefreshEvents?.()
+
+    await Swal.fire({
+      target: getSwalTarget() ?? undefined,
+      heightAuto: false,
+      text: 'Reservacion creada correctamente',
+      icon: 'success'
+    })
+
     handleSidebarClose()
   }
 
   // Agregar esta función después de handleCreate
   /**
    * Actualiza la reservación seleccionada y conserva el estado refrescado del calendario.
+    *
+    * Flujo UX de popout:
+    * muestra éxito dentro del drawer antes de cerrarlo para mantener consistencia con crear/eliminar.
    */
   const handleUpdate = async () => {
     if (!calendars.selectedEvent) return
@@ -491,26 +527,19 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       usuarioId: InfoUser.usuarioid
     }
 
-    try {
-      const result = await UpdateReservacion_Personal(params)
+    await UpdateReservacion_Personal(params)
 
+    calendarApi.refetchEvents()
+    await onRefreshEvents?.()
 
-      if (result.success) {
-        // Mostrar mensaje de éxito
-        SetVisibleUpdateSuccessAlert(true)
+    await Swal.fire({
+      target: getSwalTarget() ?? undefined,
+      heightAuto: false,
+      text: 'Reservacion actualizada correctamente',
+      icon: 'success'
+    })
 
-        // Ocultar después de 3 segundos y recargar
-        setTimeout(() => {
-          SetVisibleUpdateSuccessAlert(false)
-          calendarApi.refetchEvents()
-          onRefreshEvents?.()
-          handleSidebarClose()
-        }, 3000)
-      }
-    } catch (error) {
-      throw Error("no pudo actualizar")
-
-    }
+    handleSidebarClose()
   }
 
   // Modificar la función que maneja el submit
@@ -552,6 +581,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
 
+  /**
+   * Hidrata el formulario al abrir el drawer según modo creación/edición.
+   */
   useEffect(() => {
     if (calendars.selectedEvent !== null) {
       resetToStoredValues()
@@ -581,9 +613,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     * @returns Alerta de éxito/error o `undefined`.
    */
   const alert = () => {
-    if (VisibleUpdateSuccessAlert) {
-      return <Alert severity='success'>Se actualizó correctamente</Alert>
-    } else if (VisibleFalseAlert) {
+    if (VisibleFalseAlert) {
       return <Alert severity='error'>{ValidationErrorMessage || 'Reservacion no Disponible'}</Alert>
     } else if (VisibleTrueAlert) {
       return <Alert severity='success'>Reservacion Disponible</Alert>
@@ -707,6 +737,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       open={addEventSidebarOpen}
       onClose={handleSidebarClose}
       ModalProps={{ keepMounted: true }}
+      PaperProps={{ id: 'reservaciones-calendar-drawer' }}
       sx={{ '& .MuiDrawer-paper': { width: ['100%', 400] } }}
     >
       <Box className='flex justify-between items-center sidebar-header plb-5 pli-6 border-be'>
@@ -754,6 +785,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               label={'Servicio'}
               inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
+              <MenuItem value={0}>
+                Selecciona un servicio
+              </MenuItem>
               {Servicio.servicios?.map(x => (
                 <MenuItem key={x.Id} value={x.Id}>
                   {x.Nombre}
@@ -772,6 +806,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               label={'Operador'}
               inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
+              <MenuItem value={0}>
+                Selecciona un operador
+              </MenuItem>
               {Operador.operadoresFiltro?.map(x => (
                 <MenuItem key={x.OperadorId} value={x.OperadorId}>
                   {x.Operador}

@@ -20,7 +20,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useTour } from '@reactour/tour'
@@ -84,6 +84,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const [Data, SetData] = useState([] as ZonaType[])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
+  const initializedViewAllRef = useRef(false)
 
   useEffect(() => {
     SetData(...[DataLocalidades.data])
@@ -100,6 +101,18 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     })
   }, [OperadoresData.data])
 
+  useEffect(() => {
+    if (initializedViewAllRef.current) return
+
+    const hasRestaurantOptions = TipoNegocio == 0 && Data.length > 0
+    const hasServicesOptions = TipoNegocio != 0 && (DataServicios.result?.length ?? 0) > 0
+
+    if (hasRestaurantOptions || hasServicesOptions) {
+      handleAllCalendars(true)
+      initializedViewAllRef.current = true
+    }
+  }, [TipoNegocio, Data.length, DataServicios.result?.length, handleAllCalendars])
+
   const params = useParams()
 
   /**
@@ -110,9 +123,13 @@ const SidebarLeft = (props: SidebarLeftProps) => {
    */
   const HandlerClickEvent = (Nombre: string, Id: number) => {
     handleCalendarsUpdate(Nombre)
-    const Operadoress = Operador.operadores?.filter(x => x.ServicioId == Id)
 
-    if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
+    SetOperador(prev => {
+      const operadoresBase = prev?.operadores ?? []
+      const operadoresFiltro = operadoresBase.filter(x => x.ServicioId == Id)
+
+      return { ...prev, operadoresFiltro }
+    })
   }
 
   localStorage.setItem('Localidades', JSON.stringify(DataLocalidades.data ?? []))

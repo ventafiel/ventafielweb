@@ -28,23 +28,33 @@ function Calendario() {
 
   const Datos:any = []
 
+  // Normaliza la respuesta inicial al formato esperado por CalendarWrapper.
   Data.forEach((x)=> {
     Datos.push({
       id: x.id,
       url: '',
       title: x.title,
-      start: new Date(x.startDate),
-      end: new Date(x.endDate),
+      description: x.description,
+      start: x.startDate ? new Date(x.startDate) : new Date(),
+      end: x.endDate ? new Date(x.endDate) : new Date(),
       allDay: x.allDay,
       extendedProps: {
-        calendar: x.eventType
+        calendar: x.eventType,
+        description: x.description,
+        articulo: x.articulo,
+        eventId: x.eventId,
+        isEnable: x.isEnable
       },
       articulo: x.articulo,
-      eventId:x.eventId
+      eventId: x.eventId,
+      isEnable: x.isEnable
     })
   })
 
-  localStorage.setItem("Calendario", JSON.stringify(Datos))
+  useEffect(() => {
+    // Mantiene la copia local sincronizada solo cuando cambia la data remota.
+    localStorage.setItem('Calendario', JSON.stringify(Datos))
+  }, [Data])
 
   return (
     <Card className='overflow-visible'>

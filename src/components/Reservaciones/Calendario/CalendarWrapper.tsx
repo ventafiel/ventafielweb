@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useCallback, useEffect, useReducer, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 
 // MUI Imports
 import { useMediaQuery } from '@mui/material'
@@ -76,7 +76,24 @@ const getStoredArray = (key: string) => {
  */
 const resolveCalendarLabel = (item: any, tipoNegocio: number) => {
   if (tipoNegocio === 0) {
-    return item?.eventType ?? ''
+    const rawEventType = item?.eventType
+
+    if (typeof rawEventType === 'string' && Number.isNaN(Number(rawEventType))) {
+      return rawEventType
+    }
+
+    const localidades = getStoredArray('Localidades')
+    const candidateIds = [item?.eventType, item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo]
+
+    const normalizedIds = candidateIds
+      .map((value: any) => Number(value))
+      .filter((value: number) => Number.isFinite(value) && value > 0)
+
+    const match = localidades.find((localidad: any) => normalizedIds.includes(Number(localidad?.ID)))
+
+    if (match?.Nombre) return match.Nombre
+
+    return String(rawEventType ?? '')
   }
 
   const servicios = getStoredArray('Servicios')
@@ -135,13 +152,16 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
   const [addEventSidebarOpen, setAddEventSidebarOpen] = useState<boolean>(false)
   const [addEventHolidayOpen, setaddEventHolidayOpen] = useState<boolean>(false)
+  const hasHydratedInitialEventsRef = useRef(false)
 
 
   // Vars
   const initialState: CalendarType = {
+    // allEvents conserva el dataset completo y evita depender de localStorage al filtrar.
+    allEvents: events,
     events: events,
     selectedEvent: null,
-    selectedCalendars: ['Privado', 'Business', 'Family', 'Holiday', 'ETC']
+    selectedCalendars: []
   }
 
   // Hooks
@@ -213,6 +233,8 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
       }))
 
       localStorage.setItem('Calendario', JSON.stringify(mappedEvents))
+
+      // El reducer sincroniza allEvents + events visibles según filtros actuales.
       dispatch({ type: 'replace_events', events: mappedEvents })
     } catch (error) {
       console.error('No se pudo refrescar el calendario', error)
@@ -220,12 +242,12 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
   }, [])
 
   useEffect(() => {
-    // Solo se hidrata desde props externas en la primera carga o cuando el estado local está vacío,
-    // de lo contrario un rerender del padre puede sobrescribir eventos recién refrescados.
-    if (calendars.events.length === 0 && events.length > 0) {
+    // Solo se hidrata desde props externas una vez para no pisar cambios de filtros/refresh local.
+    if (!hasHydratedInitialEventsRef.current && events.length > 0) {
       dispatch({ type: 'replace_events', events })
+      hasHydratedInitialEventsRef.current = true
     }
-  }, [events, calendars.events.length])
+  }, [events])
 
   /**
    * Handler heredado para agregar eventos usado por la ruta de demo de FullCalendar.

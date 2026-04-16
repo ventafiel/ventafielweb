@@ -14,6 +14,9 @@ export type CalendarColors = {
 }
 
 export type CalendarType = {
+
+  // Fuente canónica de eventos para refrescos y cambios de filtros sin depender de localStorage.
+  allEvents: EventType[]
   events: EventType[]
   selectedEvent: null | any
   selectedCalendars: string[]
