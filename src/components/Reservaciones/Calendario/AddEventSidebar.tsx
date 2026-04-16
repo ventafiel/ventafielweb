@@ -264,6 +264,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
 
   const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones
 
   useEffect(() => {
     SetLocalidades(DataRequest.data as Localidades)
@@ -416,8 +417,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const confirmDelete = await Swal.fire({
       target: getSwalTarget() ?? undefined,
       heightAuto: false,
-      title: 'Confirmacion',
-      text: 'Estas seguro de eliminar esta reservacion?',
+      title: t?.Swal?.confirmacion ?? 'Confirmacion',
+      text: t?.Swal?.estasSeguroEliminar ?? 'Estas seguro de eliminar esta reservacion?',
       icon: 'question',
       showCancelButton: true
     })
@@ -437,7 +438,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     await Swal.fire({
       target: getSwalTarget() ?? undefined,
       heightAuto: false,
-      text: 'Reservacion eliminada correctamente',
+      text: t?.Swal?.reservacionEliminada ?? 'Reservacion eliminada correctamente',
       icon: 'success'
     })
 
@@ -461,7 +462,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const handleCreate = async () => {
     if (!VisibleTrueAlert) {
-      setValidationErrorMessage('Debe validar la reservacion antes de guardar.')
+      setValidationErrorMessage(t?.Mensajes?.debeValidarAntesGuardar ?? 'Debe validar la reservacion antes de guardar.')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -494,7 +495,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     await Swal.fire({
       target: getSwalTarget() ?? undefined,
       heightAuto: false,
-      text: 'Reservacion creada correctamente',
+      text: t?.Swal?.reservacionCreada ?? 'Reservacion creada correctamente',
       icon: 'success'
     })
 
@@ -511,7 +512,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     if (!calendars.selectedEvent) return
 
     if (!VisibleTrueAlert) {
-      setValidationErrorMessage('Debe validar la reservacion antes de guardar.')
+      setValidationErrorMessage(t?.Mensajes?.debeValidarAntesGuardar ?? 'Debe validar la reservacion antes de guardar.')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -545,7 +546,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     await Swal.fire({
       target: getSwalTarget() ?? undefined,
       heightAuto: false,
-      text: 'Reservacion actualizada correctamente',
+      text: t?.Swal?.reservacionActualizada ?? 'Reservacion actualizada correctamente',
       icon: 'success'
     })
 
@@ -564,17 +565,20 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Renderiza el pie de acciones usado por el formulario de reservación.
+    * Renderiza el pie de acciones usado por el formulario de reservación.
+    *
+    * Este footer se reutiliza en crear y editar, por eso usa etiquetas
+    * traducidas desde diccionario para mantener consistencia de idioma.
    */
   const RenderSidebarFooter = () => {
     return (
       <div className='flex gap-4'>
         <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
-          Limpiar
+          {t?.DrawerAddReservaciones?.limpiar ?? 'Limpiar'}
         </Button>
 
         <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
-          Guardar
+          {t?.DrawerAddReservaciones?.guardar ?? 'Guardar'}
         </Button>
       </div>
     )
@@ -635,9 +639,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const alert = () => {
     if (VisibleFalseAlert) {
-      return <Alert severity='error'>{ValidationErrorMessage || 'Reservacion no Disponible'}</Alert>
+      return <Alert severity='error'>{ValidationErrorMessage || t?.Mensajes?.reservacionNoDisponible || 'Reservacion no Disponible'}</Alert>
     } else if (VisibleTrueAlert) {
-      return <Alert severity='success'>Reservacion Disponible</Alert>
+      return <Alert severity='success'>{t?.Mensajes?.reservacionDisponible || 'Reservacion Disponible'}</Alert>
     }
   }
 
@@ -650,7 +654,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       return (
         <Typography>
           <p style={{ color: 'red' }}>
-            Horario Disponible de: {formatHourAmPm(AvailableTime.TimeStart)} a {formatHourAmPm(AvailableTime.TimeEnd)}
+            {(t?.Mensajes?.horarioDisponibleDe || 'Horario Disponible de:')} {formatHourAmPm(AvailableTime.TimeStart)} {(t?.Mensajes?.hasta || 'a')} {formatHourAmPm(AvailableTime.TimeEnd)}
           </p>
         </Typography>
       )
@@ -697,7 +701,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const parsedSelectedId = Number(selectedEventId)
 
     if (isEditMode && (!Number.isFinite(parsedSelectedId) || parsedSelectedId <= 0)) {
-      setValidationErrorMessage('Error de integracion: Id faltante o invalido en modo edicion.')
+      setValidationErrorMessage(t?.Mensajes?.errorIntegracionIdInvalido || 'Error de integracion: Id faltante o invalido en modo edicion.')
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
@@ -737,7 +741,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }
 
     if (!resp.disponible) {
-      setValidationErrorMessage(resp?.message || 'Reservacion no Disponible')
+      setValidationErrorMessage(resp?.message || t?.Mensajes?.reservacionNoDisponible || 'Reservacion no Disponible')
 
       if (resp?.timeAvailable?.timeStart && resp?.timeAvailable?.timeEnd) {
         setAvailableTime({
@@ -765,7 +769,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     >
       <Box className='flex justify-between items-center sidebar-header plb-5 pli-6 border-be'>
         <Typography variant='h5'>
-          {calendars.selectedEvent && calendars.selectedEvent.title.length ? 'Editar Reservacion' : 'Agregar Reservacion'}
+          {calendars.selectedEvent && calendars.selectedEvent.title.length ? (t?.DrawerAddReservaciones?.editarReservacion ?? 'Editar Reservacion') : (t?.DrawerAddReservaciones?.agregarReservacion ?? 'Agregar Reservacion')}
         </Typography>
         {calendars.selectedEvent && calendars.selectedEvent.title.length ? (
           <Box className='flex items-center' sx={{ gap: calendars.selectedEvent !== null ? 1 : 0 }}>
@@ -794,7 +798,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               id='country'
               value={formData.title}
               onChange={e => setFormData({ ...formData, title: e.target.value })}
-              label={'Titulo'}
+              label={t?.DrawerAddReservaciones?.titulo ?? 'Titulo'}
               inputProps={{ placeholder: 'Reserva..' }}
             />
             <CustomTextField
@@ -803,11 +807,11 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               id='country'
               value={formData.EventType}
               onChange={e => handleChangeLocalidad(Number(e.target.value))}
-              label={'Zona'}
+              label={t?.DrawerAddReservaciones?.zona ?? 'Zona'}
               inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
               <MenuItem value={0}>
-                Selecciona una zona
+                {t?.DrawerAddReservaciones?.seleccionaZona ?? 'Selecciona una zona'}
               </MenuItem>
               {Localidad.localidad?.map(x => (
                 <MenuItem key={x.ID} value={Number(x.ID)}>
@@ -816,7 +820,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               ))}
             </CustomTextField>
             <CustomTextField
-              label={'Mesas Asignadas (Obligatorio)'}
+              label={t?.DrawerAddReservaciones?.mesa ?? 'Mesas Asignadas (Obligatorio)'}
               fullWidth
               required={true}
               select
@@ -828,7 +832,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               }}
             >
               <MenuItem value={0}>
-                Selecciona una mesa
+                {t?.DrawerAddReservaciones?.seleccionaMesa ?? 'Selecciona una mesa'}
               </MenuItem>
               {Articulo.articulos?.map(x => (
                 <MenuItem key={x.id} value={x.id}>
@@ -853,7 +857,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               maxTime={MesaAvailableTimes[MesaAvailableTimes.length - 1]}
               showTimeSelect={!formData.allDay || Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm'}
-              customInput={<PickersComponent label='Seleccionar Fecha' registername='startDate' />}
+              customInput={<PickersComponent label={t?.DrawerAddReservaciones?.seleccionarFecha ?? 'Seleccionar Fecha'} registername='startDate' />}
               onChange={(date: Date) => {
                 setFormData({ ...formData, StartDate: new Date(date), EndDate: new Date(date) })
                 SetDisableBotton(false)
@@ -875,11 +879,11 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               startIcon={<i className='tabler-success' />}
               className='is-full sm:is-auto'
             >
-              Validar Reservacion
+              {t?.DrawerAddReservaciones?.validarReservacion ?? 'Validar Reservacion'}
             </Button>
             <FormControl>
               <FormControlLabel
-                label='Reservar todo el dia disponible'
+                label={t?.DrawerAddReservaciones?.reservarTodoElDiaDisponible ?? 'Reservar todo el dia disponible'}
                 control={
                   <Switch
                     checked={formData.allDay}

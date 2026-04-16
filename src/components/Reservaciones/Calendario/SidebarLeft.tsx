@@ -114,6 +114,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   }, [TipoNegocio, Data.length, DataServicios.result?.length, handleAllCalendars])
 
   const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones
 
   /**
    * Aplica el filtro de servicio seleccionado y ajusta la lista de operadores.
@@ -197,7 +198,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     return (
       <div>
         <Typography variant='h5'>
-          Filtro de Operadores
+          {t?.CalendarioSideBar?.filtroOperadores}
         </Typography>
         <CustomTextField
           fullWidth
@@ -206,7 +207,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           defaultValue={0}
         >
           <MenuItem value={0}>
-            Todos los Operadores
+            {t?.CalendarioSideBar?.todosOperadores}
           </MenuItem>
           {Operador?.operadoresFiltro?.map(x =>
           (
@@ -254,13 +255,14 @@ const SidebarLeft = (props: SidebarLeftProps) => {
       >
         <div className='is-full p-3 pb-2'>
           <div className='flex flex-col gap-2'>
+            {/* Botones principales del sidebar: texto centrado y etiquetas traducidas por diccionario. */}
             <Button
               fullWidth
               variant='contained'
               size='small'
               onClick={handleSidebarToggleSidebar}
               startIcon={<i className='tabler-plus text-sm' />}
-              className='step-4 justify-start text-sm px-3 py-1.5'
+              className='step-4 justify-center text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
             </Button>
@@ -270,7 +272,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
               size='small'
               onClick={handleSidebarToggleSidebarHoliday}
               startIcon={<i className='tabler-calendar-event text-sm' />}
-              className='justify-start text-sm px-3 py-1.5'
+              className='justify-center text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
             </Button>
@@ -289,7 +291,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
         <div className='flex flex-col p-4 pt-3 is-full'>
           <Typography variant='h5' className='mbe-3 font-medium'>
-            {TipoNegocio == 0 ? 'Filtro de Zonas' : 'Filtro de Servicios'}
+            {TipoNegocio == 0 ? t?.CalendarioSideBar?.filtroZonas : t?.CalendarioSideBar?.filtroServicios}
           </Typography>
           <FormControlLabel
             className='mbe-1'

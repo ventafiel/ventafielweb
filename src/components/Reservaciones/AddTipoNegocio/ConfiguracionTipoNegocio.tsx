@@ -3,6 +3,8 @@ import { InsertTipoNegocio } from "@/libs/ReservacionesApi/ReservacionesRequest"
 import {  Button, Card, CardContent, CardHeader, Grid, MenuItem, Typography } from "@mui/material"
 import { useState } from "react"
 import swal from 'sweetalert2'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 
 type Style = {
@@ -16,6 +18,10 @@ type TipoNegocio = {
 }
 
 const ConfiguracionTipoNegocio = () => {
+
+    const params = useParams()
+    const t = TraduccionPages(params)?.Reseervaciones?.ConfiguracionTipoNegocio
+    const swalText = TraduccionPages(params)?.Reseervaciones?.Swal
 
     const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
@@ -48,7 +54,7 @@ const ConfiguracionTipoNegocio = () => {
 
     const alertComponent = () => {
         swal.fire({
-            title: "Confirmacion",
+            title: swalText?.confirmacion ?? "Confirmacion",
             text: "Estas seguro de elegir este Tipo de Negocio?",
             showCancelButton: true,
             showConfirmButton: true,
@@ -58,24 +64,24 @@ const ConfiguracionTipoNegocio = () => {
                 InsertTipoNegocio(TypeBusiness).then(() => {
                         swal.fire({
                             icon: "success",
-                            text: "Tipo de Negocio Seleccionado con éxito",
+                            text: swalText?.tipoNegocioSeleccionado ?? "Tipo de Negocio Seleccionado con éxito",
                             preConfirm: () => {
                                 location.reload()
                             }
                         })
                     }
                 )
-           
+
             }
         })
     }
-    
+
     const initalData: Style = {
         color : "tonal",
         border: "",
     }
 
-        
+
     const initalDataBusiness: TipoNegocio = {
         negocio : 0,
         empresaid: userInfo.empresaId,
@@ -106,34 +112,36 @@ const ConfiguracionTipoNegocio = () => {
                 setbtn2({...btn1, color: "tonal", border: ""})
                 setbtn3({...btn1, color: "contained", border: "solid 0.8px #436CFF"})
                 break
-                        
-                        
+
+
             }
 
          alertComponent()
 
     }
 
-    
+
     return (
         <div>
             <Grid container spacing={{xs: 2, md:3}} alignItems={'center'}>
                 <Grid item xs={2} sm={4} md={4} >
                 <Card style={{border: btn1.border}}>
-                    <CardHeader title='Restaurante' conten={"contained"} color="background: var(--Main-Color-myPrimaryColor, #436CFF);" />
+                    <CardHeader title={t?.restaurante?.titulo ?? 'Restaurante'} conten={"contained"} color="background: var(--Main-Color-myPrimaryColor, #436CFF);" />
                     <CardContent>
                         <Typography variant="inherit">
-                        <p>Facilita la gestión eficiente de reservaciones de  </p>
-                        <p>mesas y horarios, optimizando la experiencia del</p> 
-                        cliente y la operación del negocio.
+                        {(t?.restaurante?.descripcion ?? [
+                          "Facilita la gestión eficiente de reservaciones de  ",
+                          "mesas y horarios, optimizando la experiencia del",
+                          "cliente y la operación del negocio."
+                        ]).map(line => <p key={line}>{line}</p>)}
                         </Typography>
                         <br/>
                         <Typography>
-                            Ideal para:
+                            {t?.restaurante?.idealPara ?? 'Ideal para:'}
                         </Typography>
                         <br/>
                        {
-                        listado.Negocio1?.map(x=> 
+                        (t?.restaurante?.lista ?? listado.Negocio1)?.map(x=>
                              <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
@@ -147,10 +155,10 @@ const ConfiguracionTipoNegocio = () => {
                        }
                        <br/>
                        <div>
-                        <Button 
-                        variant={btn1.color} 
+                        <Button
+                        variant={btn1.color}
                         onClick={ () =>  handlerOnclick(0)} fullWidth>
-                        Seleccionar
+                        {t?.seleccionar ?? 'Seleccionar'}
                         </Button>
                        </div>
                     </CardContent>
@@ -158,20 +166,22 @@ const ConfiguracionTipoNegocio = () => {
                 </Grid>
                 <Grid item xs={2} sm={4} md={4}>
                 <Card style={{border: btn2.border}}>
-                    <CardHeader title='Servicios Profesionales' conten color="background: var(--Main-Color-myPrimaryColor, #436CFF);" />
+                    <CardHeader title={t?.serviciosProfesionales?.titulo ?? 'Servicios Profesionales'} conten color="background: var(--Main-Color-myPrimaryColor, #436CFF);" />
                     <CardContent>
                         <Typography variant="inherit">
-                        <p>Facilita la agenda de profesionales individuales,</p>
-                        <p>permitiendo la reserva eficiente de citas y </p>
-                        servicios personalizados.
+                        {(t?.serviciosProfesionales?.descripcion ?? [
+                          "Facilita la agenda de profesionales individuales,",
+                          "permitiendo la reserva eficiente de citas y ",
+                          "servicios personalizados."
+                        ]).map(line => <p key={line}>{line}</p>)}
                         </Typography>
                         <br/>
                         <Typography>
-                            Ideal para:
+                            {t?.serviciosProfesionales?.idealPara ?? 'Ideal para:'}
                         </Typography>
                         <br/>
                        {
-                        listado.Negocio2.map(x=> 
+                        (t?.serviciosProfesionales?.lista ?? listado.Negocio2).map(x=>
                              <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
@@ -186,7 +196,7 @@ const ConfiguracionTipoNegocio = () => {
                        <br/>
                        <div>
                         <Button variant={btn2.color} onClick={()=> handlerOnclick(1)} fullWidth>
-                        Seleccionar
+                        {t?.seleccionar ?? 'Seleccionar'}
                         </Button>
                        </div>
                     </CardContent>
@@ -194,28 +204,30 @@ const ConfiguracionTipoNegocio = () => {
                 </Grid>
                 <Grid item xs={2} sm={4} md={4}>
                 <Card style={{border: btn3.border}}>
-                    <CardHeader 
-                    title='Empresa de Servicios'
+                    <CardHeader
+                    title={t?.empresaServicios?.titulo ?? 'Empresa de Servicios'}
                     />
                     <CardContent>
                         <Typography variant="inherit">
-                       <p>Optimiza la programación de citas y servicios </p>
-                       <p>profesionales, facilitando la gestión eficiente del </p> 
-                        tiempo y mejorando la experiencia del cliente.
+                       {(t?.empresaServicios?.descripcion ?? [
+                         "Optimiza la programación de citas y servicios ",
+                         "profesionales, facilitando la gestión eficiente del ",
+                         "tiempo y mejorando la experiencia del cliente."
+                       ]).map(line => <p key={line}>{line}</p>)}
 
                         </Typography>
                         <br/>
                         <Typography>
-                            Ideal para:
+                            {t?.empresaServicios?.idealPara ?? 'Ideal para:'}
                         </Typography>
                         <br/>
                        {
-                        listado.Negocio3.map(x=> 
+                        (t?.empresaServicios?.lista ?? listado.Negocio3).map(x=>
                             <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
                             style={{borderRadius: '30px', backgroundColor: 'black', width: '16px', height:'16px'}}/>
-                            
+
                             <Typography>
                                 {x}
                             </Typography>
@@ -226,7 +238,7 @@ const ConfiguracionTipoNegocio = () => {
                        <br/>
                        <div>
                         <Button variant={btn3.color ?? "tonal"} onClick={()=> handlerOnclick(2)} fullWidth>
-                        Seleccionar
+                                {t?.seleccionar ?? 'Seleccionar'}
                         </Button>
                        </div>
                     </CardContent>

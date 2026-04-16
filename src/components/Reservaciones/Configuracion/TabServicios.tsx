@@ -10,6 +10,8 @@ import DisponibilidadComponent from "./Restaurantes/Disponibilidad";
 import type { Disponibilidad, Horarios } from "@/types/apps/Reservaciones/OperadoresTypes";
 import { GetDisponibilidad } from "@/libs/ReservacionesApi/Empresa_Servicio";
 import UseFidelizacionHook from "@/hooks/UseFidelizacionRequestApi";
+import { useParams } from "next/navigation";
+import { TraduccionPages } from "@/utils/TraduccionPages";
 
 
 type Resultados = {
@@ -20,6 +22,8 @@ type Resultados = {
 const TabServicios = () => {
 
     const UserInfo = JSON.parse(localStorage.getItem('Values')!)
+    const params = useParams()
+    const t = TraduccionPages(params)?.Reseervaciones?.ConfiguracionTabs
     const DataRequest: any = UseFidelizacionHook(GetDisponibilidad, UserInfo.empresaId)
     const [value, setValue] = useState('one');
     const [Data, SetData] = useState(DataRequest as Resultados)
@@ -45,8 +49,8 @@ const TabServicios = () => {
                         indicatorColor="primary"
                         aria-label="primary tabs example"
                     >
-                        <Tab value="one" label="Servicios Profesionales" />
-                        <Tab value="two" label="Disponibilidad" />
+                        <Tab value="one" label={t?.serviciosProfesionales ?? "Servicios Profesionales"} />
+                        <Tab value="two" label={t?.disponibilidad ?? "Disponibilidad"} />
                     </Tabs>
                     <TabPanel value="one">
                         <Servicios />
