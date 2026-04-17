@@ -83,12 +83,6 @@ return {
 
 
 export const GetEmpresaLinkID = async ({ empresaid }) => {
-  const token = localStorage.getItem('Token');
-
-  if (!token) {
-    throw new Error('Token no encontrado en el almacenamiento local.');
-  }
-
   try {
     const url = `${CrmApi}/CRM/Vendedores/GetEmpresaLinkID?EmpresaID=${encodeURIComponent(empresaid)}`;
     
