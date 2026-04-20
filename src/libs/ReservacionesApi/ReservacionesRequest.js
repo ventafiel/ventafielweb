@@ -268,7 +268,7 @@ export const DeleteReservas = async params => {
 
 export const UpdateReservacionDisponible = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
+    const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -280,13 +280,19 @@ export const UpdateReservacionDisponible = async params => {
         cantidad: params.Cantidad,
         precio: params.Price,
         descripcion: params.Descripcion,
-        enable: true,
+        enable: params.enable,
         cantidad_Persona: params.CantidadPersona,
         imgUrl: params.imgUrl || null,
         localizacion: params.Localidad,
         usuarioid: params.usuarioid
       })
     })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    return true
   } catch (error) {
     throw new Error(error)
   }
@@ -294,8 +300,10 @@ export const UpdateReservacionDisponible = async params => {
 
 export const UpdateReservacionDisponibleStatus = async params => {
   try {
-    await fetch(
-      `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}&usuarioid=${params.usuarioid}`,
+    const empresaId = params.empresaId ?? params.empresaid
+
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${empresaId}&status=${params.status}&Reservacion=${params.Reservacion}&usuarioid=${params.usuarioid}`,
       {
         method: 'PUT',
         headers: {
@@ -303,6 +311,19 @@ export const UpdateReservacionDisponibleStatus = async params => {
         }
       }
     )
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    // El backend retorna bool en el body. Si retorna false, no se aplico el cambio.
+    const rawResult = await response.text()
+    const normalizedResult = rawResult.trim().toLowerCase()
+    const isSuccess = normalizedResult === 'true' || normalizedResult === '1'
+
+    if (!isSuccess) {
+      throw new Error('El backend no pudo actualizar el estado de la mesa')
+    }
 
     return true
   } catch (error) {
