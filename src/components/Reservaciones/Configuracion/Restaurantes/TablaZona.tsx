@@ -51,7 +51,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -145,28 +145,48 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   const [pendingToggleKeys, setPendingToggleKeys] = useState<Set<string>>(new Set())
 
   /**
-   * Aplica cambios optimistas por campo sobre una zona especifica.
+   * Aplica un cambio optimista en una propiedad booleana de la zona dentro de la tabla.
+   *
+   * @param zonaId Id de la zona a actualizar en UI.
+   * @param field Campo booleano que se desea actualizar.
+   * @param value Nuevo valor del campo.
+   * @returns void
    */
   const patchZonaField = (zonaId: number, field: 'isEnable' | 'Enable_Precio', value: boolean) => {
     setData((prev: any[]) => prev.map(item => item.ID === zonaId ? { ...item, [field]: value } : item))
   }
 
   /**
-   * Construye el payload de actualizacion para flags de zona.
+   * Construye el payload de actualizacion segun el contrato requerido por Swagger.
+   * Se envia el objeto completo para evitar rechazos del backend por campos faltantes.
+   *
+   * @param value Fila de zona origen.
+   * @param overrides Valores opcionales para forzar el estado final de los toggles.
+   * @returns Payload compatible con `Update_isEnable`.
    */
-  const parameters = (value: ZonaType) => {
+  const parameters = (value: ZonaType, overrides?: { isEnable?: boolean; enable_Precio?: boolean }) => {
     return {
       id: value.ID,
       empresaId: InfoUser.empresaId,
-      isEnable: value.isEnable == true ? false : true,
-      Enable_Precio: value.Enable_Precio == true ? false : true,
+      nombre: value.Nombre,
+      price: value.Precio,
+      isEnable: overrides?.isEnable ?? Boolean(value.isEnable),
+      enable_Precio: overrides?.enable_Precio ?? Boolean(value.Enable_Precio),
+      imG_url: value.IMG_url || '',
       usuarioid: InfoUser.usuarioid,
-      IMG_url: value.IMG_url
     }
   }
 
   /**
-    * Alterna disponibilidad con update optimista y rollback en error.
+   * Alterna el estado de disponibilidad de una zona.
+   *
+   * Flujo:
+   * 1) Actualiza UI de forma optimista.
+   * 2) Persiste en backend con `Update_isEnable`.
+   * 3) Revierte el cambio si la solicitud falla.
+   *
+   * @param row Fila de la zona sobre la que se ejecuta el toggle.
+   * @returns Promise<void>
    */
   const HandlerIsEanble = async (row: any) => {
     const zonaId = Number(row.ID)
@@ -181,7 +201,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
     setPendingToggleKeys(prev => new Set(prev).add(key))
 
     try {
-      await Update_isEnable(parameters({ ...row, isEnable: previousValue } as ZonaType))
+      await Update_isEnable(parameters(row as ZonaType, { isEnable: nextValue }))
     } catch {
       patchZonaField(zonaId, 'isEnable', previousValue)
     } finally {
@@ -196,7 +216,13 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   }
 
   /**
-    * Alterna aplica precio con update optimista y rollback en error.
+   * Alterna el flag "aplica precio" de una zona.
+   *
+   * Se reutiliza `Update_isEnable` porque el endpoint acepta
+   * ambos flags (`isEnable` y `enable_Precio`) en el mismo payload.
+   *
+   * @param row Fila de la zona sobre la que se ejecuta el toggle.
+   * @returns Promise<void>
    */
   const HandlerAplica_Price = async (row: any) => {
     const zonaId = Number(row.ID)
@@ -211,7 +237,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
     setPendingToggleKeys(prev => new Set(prev).add(key))
 
     try {
-      await Update_Enable_Precio(parameters({ ...row, Enable_Precio: previousValue } as ZonaType))
+      await Update_isEnable(parameters(row as ZonaType, { enable_Precio: nextValue }))
     } catch {
       patchZonaField(zonaId, 'Enable_Precio', previousValue)
     } finally {
