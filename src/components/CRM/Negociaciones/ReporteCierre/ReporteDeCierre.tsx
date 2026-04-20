@@ -379,7 +379,7 @@ const ReporteDeCierre = () => {
                             <DebouncedInput
                                 value={globalFilter ?? ''}
                                 onChange={value => setGlobalFilter(String(value))}
-                                placeholder="Buscarrrrrrrrrrrrr"
+                                placeholder="Buscar"
                                 className='is-[180px]'
                                 disabled={loading}
                             />
