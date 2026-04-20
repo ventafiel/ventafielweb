@@ -51,7 +51,7 @@ import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import {
-  UpdateReservacionDisponibleStatus
+  UpdateReservacionDisponible
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 
 declare module '@tanstack/table-core' {
@@ -89,7 +89,11 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
 /**
- * Props de la tabla de mesas.
+ * Props de la tabla de mesas de restaurante.
+ *
+ * @property tableData Datos de mesas obtenidos desde backend.
+ * @property onRefresh Callback opcional para recargar la lista luego de una mutacion.
+ * @property isLoading Indica si la tabla esta cargando datos.
  */
 type TablaRestauranteProps = {
   tableData: any
@@ -99,6 +103,14 @@ type TablaRestauranteProps = {
 
 /**
  * Tabla de configuracion de mesas con acciones de estado, edicion y creacion.
+ *
+ * Este modulo usa el endpoint de restaurante `UpdateReservacionDisponible`
+ * para persistir el campo `enable` real de cada mesa.
+ *
+ * @param tableData Dataset de mesas.
+ * @param onRefresh Callback para volver a consultar los datos.
+ * @param isLoading Estado de carga del contenedor.
+ * @returns Componente de tabla.
  */
 const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRestauranteProps) => {
   const params = useParams()
@@ -121,6 +133,10 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
   /**
    * Aplica el cambio optimista de disponibilidad en la data renderizada
    * y en la data base usada por el filtro.
+   *
+   * @param mesaId Id de la mesa a modificar.
+   * @param nextEnable Nuevo valor de disponibilidad.
+   * @returns void
    */
   const patchMesaEnable = (mesaId: number, nextEnable: boolean) => {
     setData((prev: any[]) => prev.map(item => item.id === mesaId ? { ...item, enable: nextEnable } : item))
@@ -131,10 +147,15 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
 
 
   /**
-    * Cambia disponibilidad con estrategia optimista:
-    * 1) actualiza UI inmediatamente,
-    * 2) persiste en backend,
-    * 3) revierte si falla la API.
+   * Cambia la disponibilidad de una mesa con estrategia optimista.
+   *
+   * Flujo:
+   * 1) actualiza la UI inmediatamente,
+   * 2) persiste en backend con `UpdateReservacionDisponible`,
+   * 3) revierte el estado si la API falla.
+   *
+   * @param row Fila seleccionada de la tabla.
+   * @returns Promise<void>
    */
   const UpdateStatus = async (row: any) => {
     if (pendingStatusIds.has(row.id)) return
@@ -146,14 +167,22 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
     setPendingStatusIds(prev => new Set(prev).add(row.id))
 
     const params = {
+      Id: row.id,
       empresaid: InfoUser.empresaId,
-      status: nextEnable,
-      Reservacion: row.id,
+      Nombre: row.nombre,
+      Cantidad: row.cantidad,
+      Price: row.precio,
+      Descripcion: row.descripcion,
+      enable: nextEnable,
+      CantidadPersona: row.cantidad_Persona,
+      imgUrl: row.imgUrl ?? row.IMG_url ?? null,
+      Localidad: row.localizacion ?? row.localizacionName ?? '',
       usuarioid: InfoUser.usuarioid
     }
 
     try {
-      await UpdateReservacionDisponibleStatus(params)
+      await UpdateReservacionDisponible(params)
+      await onRefresh?.()
     } catch {
       patchMesaEnable(row.id, previousEnable)
     } finally {
