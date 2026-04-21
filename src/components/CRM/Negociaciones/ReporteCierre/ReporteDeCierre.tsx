@@ -148,6 +148,7 @@ const ReporteDeCierre = () => {
     const [UserID, setUserID] = useState<number>(0)
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
     const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
+
     /// Estado para el filtro de año, inicializado con el año actual
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
 
@@ -179,7 +180,8 @@ const ReporteDeCierre = () => {
         const token = await getToken()
 
         const response = await fetch(
-            /// Se usa selectedYear para filtrar los datos del reporte por año
+
+          /// Se usa selectedYear para filtrar los datos del reporte por año
             `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
             {
                 headers: {
