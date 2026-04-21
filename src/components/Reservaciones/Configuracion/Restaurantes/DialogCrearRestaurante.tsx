@@ -99,10 +99,18 @@ type RestauranteType = {
   cantidad?: number;
   cantidad_Persona?: number;
   localidad?: number;
+  localizacion?: number | string;
+  localizacionName?: string;
+  zonaId?: number;
+  zonaNombre?: string;
   precio?: number;
   horarios?: string[];
+  duracion?: number;
+  Duracion?: number;
   tiempoPromedio?: number;
+  TiempoPromedio?: number;
   tipoTiempo?: 'hora' | 'minuto';
+  TipoTiempo?: 'hora' | 'minuto';
 }
 
 /**
@@ -130,24 +138,88 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  // Inicialización del formulario
-  /**
-   * Resuelve una localidad valida a partir del dato cargado o de la primera disponible.
-   */
-  const getValidLocalidad = useCallback((localidadFromData: number | undefined) => {
-    if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
-    const isValid = Localidad.localidad.some(loc => loc.ID === localidadFromData)
+  const normalizeText = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase()
 
-    return isValid ? localidadFromData || Localidad.localidad[0].ID : Localidad.localidad[0].ID
+  /**
+   * Resuelve el ID de localidad aunque backend entregue ID o nombre en distintas claves.
+   */
+  const resolveLocalidadId = useCallback((mesa?: RestauranteType) => {
+    if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
+
+    const availableIds = new Set(Localidad.localidad.map(loc => Number(loc.ID)))
+    const numericCandidates = [
+      mesa?.localidad,
+      Number(mesa?.localizacion),
+      mesa?.zonaId
+    ]
+
+    for (const candidate of numericCandidates) {
+      const parsed = Number(candidate)
+
+      if (Number.isFinite(parsed) && parsed > 0 && availableIds.has(parsed)) return parsed
+    }
+
+    const nameCandidates = [mesa?.localizacionName, String(mesa?.localizacion ?? ''), mesa?.zonaNombre]
+      .map(value => String(value ?? '').trim())
+      .filter(Boolean)
+
+    for (const nameCandidate of nameCandidates) {
+      const normalizedCandidate = normalizeText(nameCandidate)
+      const match = Localidad.localidad.find(loc => normalizeText(loc.Nombre) === normalizedCandidate)
+
+      if (match) return Number(match.ID)
+    }
+
+    return Localidad.localidad[0].ID
   }, [Localidad.localidad])
 
+  /**
+   * Deriva unidad/valor de tiempo promedio desde duracion backend o desde slots existentes.
+   */
+  const resolveTiempoPromedio = useCallback((mesa?: RestauranteType, horarios: string[] = []) => {
+    const explicitType = mesa?.tipoTiempo ?? mesa?.TipoTiempo
+    const durationCandidates = [mesa?.tiempoPromedio, mesa?.TiempoPromedio, mesa?.duracion, mesa?.Duracion]
+
+    for (const candidate of durationCandidates) {
+      const parsed = Number(candidate)
+
+      if (Number.isFinite(parsed) && parsed > 0) {
+        if (explicitType === 'hora') return { option: 'hora' as const, value: Math.max(1, Math.round(parsed / 60)) }
+        if (explicitType === 'minuto') return { option: 'minuto' as const, value: parsed }
+        if (parsed % 60 === 0) return { option: 'hora' as const, value: parsed / 60 }
+
+        return { option: 'minuto' as const, value: parsed }
+      }
+    }
+
+    if (horarios.length >= 2) {
+      const [firstHour, firstMinute] = horarios[0].split(':').map(Number)
+      const [secondHour, secondMinute] = horarios[1].split(':').map(Number)
+      const diffMinutes = (secondHour * 60 + secondMinute) - (firstHour * 60 + firstMinute)
+
+      if (Number.isFinite(diffMinutes) && diffMinutes > 0) {
+        if (diffMinutes % 60 === 0) return { option: 'hora' as const, value: diffMinutes / 60 }
+
+        return { option: 'minuto' as const, value: diffMinutes }
+      }
+    }
+
+    return { option: 'minuto' as const, value: 0 }
+  }, [])
+
+  // Inicialización del formulario
   const initialData: ArticulosType = {
     Nombre: data?.nombre || '',
     Descripcion: data?.descripcion || '',
     Img_url: '',
     Cantidad: data?.cantidad || 0,
     CantidadPersonas: data?.cantidad_Persona || 0,
-    Localidad: getValidLocalidad(data?.localidad),
+    Localidad: '',
     Price: data?.precio || 0,
     Horarios: data?.horarios || [],
     TiempoPromedio: data?.tiempoPromedio || 0,
@@ -167,13 +239,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   }, [DataRequest.data])
 
   useEffect(() => {
-    if (Localidad.localidad && Localidad.localidad.length > 0) {
+    if (open && Localidad.localidad && Localidad.localidad.length > 0) {
       setFormData(prev => ({
         ...prev,
-        Localidad: getValidLocalidad(data?.localidad)
+        Localidad: resolveLocalidadId(data)
       }))
     }
-  }, [Localidad.localidad, data?.localidad, getValidLocalidad])
+  }, [open, Localidad.localidad, data, resolveLocalidadId])
 
   useEffect(() => {
     const determinarHorasDiaActual = async () => {
@@ -222,6 +294,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
             setHorariosDisponibles(horariosFormateados)
 
+            const resolvedDuration = resolveTiempoPromedio(data, horariosFormateados)
+
+            setSelectedOption(resolvedDuration.option)
+            setTiempoPromedio(resolvedDuration.value)
+
             const horariosNoDisponibles = horariosFormateados.filter(h =>
               mesaDisponible.horarioDisponible.find(hs => hs.Hora.substring(0, 5) === h)?.StatusMesa === 'ND'
             )
@@ -236,6 +313,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
           setHorariosStatus([])
           setHorariosDisponibles([])
           setTempSelectedHorario([])
+          setSelectedOption('minuto')
+          setTiempoPromedio(0)
         }
       } catch (error) {
         console.error('Error al cargar horarios en modo edición:', error)
@@ -247,7 +326,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       cargarHorariosEdicion()
       setIsNewTimeCalculated(false)
     }
-  }, [open, data?.id, InfoUser.empresaId])
+  }, [open, data, InfoUser.empresaId, resolveTiempoPromedio])
 
   // Funciones
   /**
@@ -475,6 +554,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     setHorariosStatus([])
     setErrorMessage(null)
     setIsNewTimeCalculated(false)
+    setSelectedOption('minuto')
     setCurrentStep(data == undefined ? 11 : 15)
   }
 
@@ -662,7 +742,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                 type='submit'
                 disabled={isLoading}
               >
-                {TraduccionPages(params).Compras.CategoriaDrawer.add}
+                {data?.id
+                  ? (TraduccionPages(params)?.Reseervaciones?.ConfiguracionDropDown?.modificar ?? 'Editar')
+                  : TraduccionPages(params).Compras.CategoriaDrawer.add}
               </Button>
             </div>
           </form>

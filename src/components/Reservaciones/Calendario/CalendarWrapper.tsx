@@ -143,6 +143,23 @@ const resolveEventId = (item: any) => {
 }
 
 /**
+ * Resuelve el usuario asociado a la reservación devuelta por backend.
+ * @param item Evento crudo del backend.
+ * @returns Id numérico del usuario de la app o 0 si no viene en la respuesta.
+ */
+const resolveUsuarioId = (item: any) => {
+  const candidates = [item?.usuarioid, item?.usuarioId, item?.UsuarioId]
+
+  for (const value of candidates) {
+    const parsed = Number(value)
+
+    if (Number.isFinite(parsed) && parsed > 0) return parsed
+  }
+
+  return 0
+}
+
+/**
  * Contenedor del calendario de reservaciones.
  * Administra el estado del calendario, los handlers de selección, los filtros y el refresco de eventos.
  */
@@ -209,12 +226,15 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
 
         ...(() => {
           const resolvedEventId = resolveEventId(x)
+          const resolvedUsuarioId = resolveUsuarioId(x)
 
           return {
         id: x.id,
         url: '',
         title: x.title,
         description: x.description,
+        usuarioId: resolvedUsuarioId,
+        zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
         start: parseCalendarDate(x.startDate),
         end: parseCalendarDate(x.endDate),
         allDay: x.allDay,
@@ -223,6 +243,8 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           description: x.description,
           articulo: Number(x.articulo ?? resolvedEventId ?? 0),
           eventId: resolvedEventId,
+          zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
+          usuarioId: resolvedUsuarioId,
           isEnable: resolveIsEnabled(x)
         },
         articulo: Number(x.articulo ?? resolvedEventId ?? 0),

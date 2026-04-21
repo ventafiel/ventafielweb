@@ -136,14 +136,14 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         EventType: formData.EventType,
         allDay: formData.allDay,
         QTY: formData.QTY,
-        price: parseFloat(formData.price.toString()+'.00'),                     
+        price: parseFloat(formData.price.toString()+'.00'),
         executed : false,
         isEnable : true,
         total: parseFloat((formData.QTY * formData.price).toString()+'.00')
     }
 
     console.log(params)
-    
+
      await CreateReservaciones_Espacio(params)
 
      location.reload()
@@ -155,31 +155,36 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       empresaid: InfoUser.empresaId,
       Articulo: formData.Articulo,
       startDate:FormateDate(formData.StartDate),
-      endDate: FormateDate(formData.EndDate)
+      endDate: FormateDate(formData.EndDate),
+      EventTypeBool: Number(formData.EventType),
+      ZonaId: Number(formData.EventType)
   }
 
-  
+
 
   const resp:any = await ValidReservacion(params)
+    const isDisponible =
+      resp?.disponible === true ||
+      resp?.disponible === 1 ||
+      resp?.disponible === '1' ||
+      String(resp?.disponible).toLowerCase() === 'true'
 
-  console.log(resp.disponible)
+    console.log(resp.disponible)
 
-  SetMaxValue(MaxValue - Number(resp.disponible))
-  
-    if (MaxValue == 0) {
+      if (!isDisponible) {
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
     } else {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
     }
-    
+
   }
 
   const alert = () => {
     if (VisibleFalseAlert) {
       return <Alert severity='error'>Reservacion no Disponible</Alert>
-    } 
+    }
     else if(VisibleTrueAlert){
       return <Alert severity='success'>Reservacion Disponible</Alert>
     }
@@ -188,14 +193,14 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha);
 
-    const year = dateObj.getUTCFullYear();
-    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2); // Months are zero-based
-    const day = ('0' + dateObj.getUTCDate()).slice(-2);
-    const hour = dateObj.getHours()
-    const Minutes = (dateObj.getMinutes())
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    const hour = String(dateObj.getHours()).padStart(2, '0');
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
 
 
-    return `${year}-${month}-${day} ${hour}:${Minutes}`;
+    return `${year}-${month}-${day} ${hour}:${minutes}`;
   }
 
   const handleStartDate = (date: Date) => {
@@ -281,7 +286,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label={'Localidad'}
             inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              {Localidad.localidad?.map(x=> (              
+              {Localidad.localidad?.map(x=> (
                 <MenuItem key={x.ID} value={x.ID}>
                   {x.Nombre}
                 </MenuItem>
@@ -346,7 +351,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
               <Typography>Cantidad de Articulos Disponibles: {MaxValue}</Typography>
-                  <CustomNumberInput           
+                  <CustomNumberInput
                   id='country'
                   required={true}
                   max={MaxValue}
@@ -423,7 +428,7 @@ const StyledInputRoot = styled('div')(
   color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
   background: ${theme.palette.mode === 'dark' ? grey[900] : '#fff'};
   border: 1px solid ${theme.palette.mode === 'dark' ? grey[700] : grey[200]};
- 
+
 
   padding: 4px;
 

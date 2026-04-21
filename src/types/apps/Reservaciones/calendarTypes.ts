@@ -27,6 +27,8 @@ export type EventType = {
   url: string
   title: string
   description:string,
+  usuarioId?: number
+  zonaId?: number
   allDay: boolean
   end: Date | string
   start: Date | string
