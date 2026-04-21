@@ -163,7 +163,8 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
 
   const resp:any = await ValidReservacion(params)
-    const isDisponible =
+
+  const isDisponible =
       resp?.disponible === true ||
       resp?.disponible === 1 ||
       resp?.disponible === '1' ||

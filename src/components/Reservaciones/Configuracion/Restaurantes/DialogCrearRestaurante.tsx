@@ -152,6 +152,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
 
     const availableIds = new Set(Localidad.localidad.map(loc => Number(loc.ID)))
+
     const numericCandidates = [
       mesa?.localidad,
       Number(mesa?.localizacion),

@@ -400,6 +400,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
     if (calendars.selectedEvent) {
       const reservationId = parseInt(calendars.selectedEvent.id)
+
       const appUserId = Number(
         calendars.selectedEvent?.usuarioId ??
         calendars.selectedEvent?.extendedProps?.usuarioId ??
@@ -721,6 +722,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
 
     const resp: any = await ValidReservacion(params)
+
     const isDisponible =
       resp?.disponible === true ||
       resp?.disponible === 1 ||
