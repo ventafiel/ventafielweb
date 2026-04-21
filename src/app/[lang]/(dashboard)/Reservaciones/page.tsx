@@ -155,16 +155,22 @@ function Calendario() {
 //TODO:Calendario: este forEach trae lo datos del calendario de reservaciones
 
   Data?.forEach(x => {
+    const usuarioId = Number(x.usuarioId ?? 0)
+
     Datos.push({
       id: x.id,
       url: '',
       title: x.title,
       description:x.description,
+      usuarioId,
+      zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0),
       start: parseCalendarDate(x.startDate),
       end: parseCalendarDate(x.endDate),
       allDay: x.allDay,
       extendedProps: {
-        calendar: resolveCalendarLabel(x, safeTipoNegocio)
+        calendar: resolveCalendarLabel(x, safeTipoNegocio),
+        usuarioId,
+        zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0)
       },
       articulo: x.articulo,
       eventId: x.eventId,

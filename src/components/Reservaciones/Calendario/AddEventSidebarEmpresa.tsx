@@ -400,7 +400,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     if (calendars.selectedEvent) {
       const reservationId = parseInt(calendars.selectedEvent.id)
 
-      await DeleteReservasRequest(InfoUser.empresaId, reservationId, InfoUser.usuarioid)
+      const appUserId = Number(
+        calendars.selectedEvent?.usuarioId ??
+        calendars.selectedEvent?.extendedProps?.usuarioId ??
+        InfoUser.usuarioid
+      )
+
+      await DeleteReservasRequest(InfoUser.empresaId, reservationId, appUserId)
       calendarApi.getEventById(calendars.selectedEvent.id).remove()
       await onRefreshEvents?.()
       handleDeleteEvent(reservationId)
@@ -646,13 +652,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha)
 
-    const year = dateObj.getUTCFullYear()
-    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2) // Months are zero-based
-    const day = ('0' + dateObj.getUTCDate()).slice(-2)
-    const hour = dateObj.getHours()
-    const Minutes = dateObj.getMinutes()
+    const year = dateObj.getFullYear()
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+    const day = String(dateObj.getDate()).padStart(2, '0')
+    const hour = String(dateObj.getHours()).padStart(2, '0')
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0')
 
-    return `${year}-${month}-${day} ${hour}:${Minutes}`
+    return `${year}-${month}-${day} ${hour}:${minutes}`
   }
 
   /**
@@ -699,6 +705,12 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
     const resp: any = await ValidReservacion(params)
 
+    const isDisponible =
+      resp?.disponible === true ||
+      resp?.disponible === 1 ||
+      resp?.disponible === '1' ||
+      String(resp?.disponible).toLowerCase() === 'true'
+
     const selectedEventStart = calendars.selectedEvent?.start ? new Date(calendars.selectedEvent.start) : null
     const selectedEventEnd = calendars.selectedEvent?.end ? new Date(calendars.selectedEvent.end) : selectedEventStart
 
@@ -711,7 +723,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       selectedEventEnd.getTime() === new Date(formData.EndDate).getTime() &&
       Number(calendars.selectedEvent?.articulo ?? 0) === Number(formData.articulo)
 
-    if (resp.disponible || matchesOriginalEditSlot) {
+    if (isDisponible || matchesOriginalEditSlot) {
       setValidationErrorMessage('')
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)

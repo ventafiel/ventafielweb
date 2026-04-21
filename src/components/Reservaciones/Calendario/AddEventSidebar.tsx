@@ -76,10 +76,19 @@ type TimeAvailable = {
 }
 
 type Localidades = {
-  localidad?: { ID: number; Nombre: string }[]
+  localidad?: { ID: number; Nombre: string; isEnable?: boolean | number | string; IsEnable?: boolean | number | string }[]
 }
 type Articulos = {
-  articulos?: { id: number; nombre: string; localizacion: number; cantidad: number; precio: number }[]
+  articulos?: {
+    id: number
+    nombre: string
+    localizacion?: number | string
+    Localizacion?: number | string
+    localizacionId?: number | string
+    zonaId?: number | string
+    cantidad: number
+    precio: number
+  }[]
 }
 
 /**
@@ -147,6 +156,13 @@ const parseSlotDate = (rawValue: string, baseDate: Date) => {
  */
 const isSameHourMinute = (a: Date, b: Date) => {
   return a.getHours() === b.getHours() && a.getMinutes() === b.getMinutes()
+}
+
+/**
+ * Evalúa si dos rangos de tiempo se traslapan.
+ */
+const hasTimeOverlap = (startA: Date, endA: Date, startB: Date, endB: Date) => {
+  return startA.getTime() <= endB.getTime() && startB.getTime() <= endA.getTime()
 }
 
 /**
@@ -254,8 +270,29 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
-  const [Articulo, SetArticulo] = useState(...[ArticulosRequest.data as Articulos])
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
+    const allArticulos = useMemo(() => ((ArticulosRequest.data as Articulos)?.articulos ?? []), [ArticulosRequest.data])
+
+    const resolveArticuloZonaId = useCallback((articulo: any) => {
+      const candidates = [articulo?.localizacion, articulo?.Localizacion, articulo?.localizacionId, articulo?.zonaId]
+
+      for (const candidate of candidates) {
+        const parsed = Number(candidate)
+
+        if (Number.isFinite(parsed) && parsed > 0) return parsed
+      }
+
+      return 0
+    }, [])
+
+    const filteredArticulos = useMemo(() => {
+      const selectedZonaId = Number(formData.EventType)
+
+      if (selectedZonaId <= 0) return []
+
+      return allArticulos.filter(articulo => resolveArticuloZonaId(articulo) === selectedZonaId)
+    }, [allArticulos, formData.EventType, resolveArticuloZonaId])
+
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
@@ -263,13 +300,59 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const [MesaAvailableTimes, setMesaAvailableTimes] = useState<Date[]>([])
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
 
+  /**
+   * Colección de zonas habilitadas para reservar.
+   *
+   * Se normaliza `isEnable` por compatibilidad con respuestas legacy
+   * (`boolean`, `number` y `string`) para que el selector de zona
+   * solo muestre localidades disponibles.
+   */
+  const availableLocalidades = useMemo(() => {
+    const localidades = Localidad.localidad ?? []
+
+    return localidades.filter(localidad => {
+      const rawStatus = localidad?.isEnable ?? localidad?.IsEnable
+
+      if (typeof rawStatus === 'boolean') return rawStatus
+      if (typeof rawStatus === 'number') return rawStatus === 1
+      if (typeof rawStatus === 'string') return rawStatus.toLowerCase() === 'true' || rawStatus === '1'
+
+      return true
+    })
+  }, [Localidad.localidad])
+
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
 
   useEffect(() => {
     SetLocalidades(DataRequest.data as Localidades)
-    SetArticulo(ArticulosRequest.data as Articulos)
-  }, [DataRequest.data, SetLocalidades, ArticulosRequest.data, SetArticulo])
+  }, [DataRequest.data, SetLocalidades])
+
+  /**
+   * Mantiene consistente el estado del formulario cuando cambian las zonas activas.
+   *
+   * Si la zona seleccionada deja de estar disponible mientras el drawer está abierto,
+   * se reinicia la selección de zona/mesa y se limpian estados de validación para
+   * evitar guardar una reservación con una zona inactiva.
+   */
+  useEffect(() => {
+    if (!addEventSidebarOpen) return
+
+    const hasSelectedLocalidad = availableLocalidades.some(localidad => Number(localidad.ID) === Number(formData.EventType))
+
+    if (formData.EventType !== 0 && !hasSelectedLocalidad) {
+      setFormData(prev => ({
+        ...prev,
+        EventType: 0,
+        articulo: 0,
+        QTY: 1,
+        price: 0
+      }))
+      SetVisibleTrueAlert(false)
+      SetVisibleFalseAlert(false)
+      setValidationErrorMessage('')
+    }
+  }, [addEventSidebarOpen, availableLocalidades, formData.EventType])
 
   const selectedStartDate = useMemo(() => new Date(formData.StartDate), [formData.StartDate])
   const selectedDayKey = useMemo(() => formatDateKey(selectedStartDate), [selectedStartDate])
@@ -355,7 +438,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       const event = calendars.selectedEvent
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : startDate
-      const articulosCatalogo = ((ArticulosRequest.data as Articulos)?.articulos ?? [])
+      const articulosCatalogo = allArticulos
       const articuloSeleccionado = articulosCatalogo.find(x => x.id == Number(event?.articulo))
 
       setValue('title', event?.title || '')
@@ -377,15 +460,25 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
       SetDisableBotton(false)
     }
-  }, [ArticulosRequest.data, calendars.selectedEvent, setValue])
+  }, [allArticulos, calendars.selectedEvent, setValue])
 
   /**
    * Limpia el estado del formulario para una nueva reservación de restaurante.
    */
   const resetToEmptyValues = useCallback(() => {
-    setFormData(initialData)
+    const selectedStartDate = calendars.selectedEvent?.start ? new Date(calendars.selectedEvent.start) : new Date(initialData.StartDate)
+    const selectedEndDate = calendars.selectedEvent?.end ? new Date(calendars.selectedEvent.end) : selectedStartDate
+
+    setFormData({
+      ...initialData,
+      StartDate: selectedStartDate,
+      EndDate: selectedEndDate
+    })
+    SetVisibleFalseAlert(false)
+    SetVisibleTrueAlert(false)
+    setValidationErrorMessage('')
     SetDisableBotton(false)
-  }, [initialData])
+  }, [calendars.selectedEvent, initialData])
 
   /**
    * Cierra el drawer y reinicia el estado temporal de la interfaz.
@@ -428,7 +521,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     if (calendars.selectedEvent) {
       const reservationId = parseInt(calendars.selectedEvent.id)
 
-      await DeleteReservasRequest(InfoUser.empresaId, reservationId, InfoUser.usuarioid)
+      const appUserId = Number(
+        calendars.selectedEvent?.usuarioId ??
+        calendars.selectedEvent?.extendedProps?.usuarioId ??
+        InfoUser.usuarioid
+      )
+
+      await DeleteReservasRequest(InfoUser.empresaId, reservationId, appUserId)
       handleDeleteEvent(reservationId)
     }
 
@@ -616,17 +715,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleTrueAlert(false)
     SetVisibleFalseAlert(false)
     setValidationErrorMessage('')
-    const Data = ArticulosRequest.data as Articulos
-    const Values = { articulos: Data.articulos?.filter(x => x.localizacion == Number(event)) }
-
-    if (Values != null) SetArticulo(Values as Articulos)
   }
 
   /**
    * Actualiza la mesa seleccionada y su precio derivado.
    */
   const handlerChangeArticulo = (event: any) => {
-    const Articulovalues = Articulo.articulos?.find(x => x.id == Number(event))
+    const Articulovalues = filteredArticulos.find(x => x.id == Number(event))
 
     setFormData(prev => ({ ...prev, articulo: Number(event), QTY: 1, price: Number(Articulovalues?.precio) }))
     SetVisibleTrueAlert(false)
@@ -667,13 +762,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha)
 
-    const year = dateObj.getUTCFullYear()
-    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2) // Months are zero-based
-    const day = ('0' + dateObj.getUTCDate()).slice(-2)
-    const hour = dateObj.getHours()
-    const Minutes = dateObj.getMinutes()
+    const year = dateObj.getFullYear()
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+    const day = String(dateObj.getDate()).padStart(2, '0')
+    const hour = String(dateObj.getHours()).padStart(2, '0')
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0')
 
-    return `${year}-${month}-${day} ${hour}:${Minutes}`
+    return `${year}-${month}-${day} ${hour}:${minutes}`
   }
 
   /**
@@ -715,10 +810,50 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       Empresaid: InfoUser.empresaId,
       Articulo: formData.articulo,
       StartDate: FormateDate(formData.StartDate),
-      EndDate: FormateDate(formData.EndDate)
+      EndDate: FormateDate(formData.EndDate),
+      EventTypeBool: Number(formData.EventType),
+      ZonaId: Number(formData.EventType)
     }
 
     const resp: any = await ValidReservacion(params)
+
+    const isDisponible =
+      resp?.disponible === true ||
+      resp?.disponible === 1 ||
+      resp?.disponible === '1' ||
+      String(resp?.disponible).toLowerCase() === 'true'
+
+    const currentStart = new Date(formData.StartDate)
+    const currentEnd = new Date(formData.EndDate)
+    const currentMesaId = Number(formData.articulo)
+    const currentZonaId = Number(formData.EventType)
+
+    const localConflict = (calendars.allEvents ?? []).some((event: any) => {
+      const eventReservationId = Number(event?.id)
+
+      // En edición se excluye la misma reservación para evitar autocolisión.
+      if (eventReservationId === reservationId) return false
+
+      const eventMesaId = Number(event?.articulo ?? event?.extendedProps?.articulo ?? 0)
+
+      const eventZonaId = Number(
+        event?.zonaId ??
+        event?.extendedProps?.zonaId ??
+        event?.eventId ??
+        event?.extendedProps?.eventId ??
+        0
+      )
+
+      if (eventMesaId <= 0 || eventZonaId <= 0) return false
+      if (eventMesaId !== currentMesaId || eventZonaId !== currentZonaId) return false
+
+      const eventStart = event?.start ? new Date(event.start) : null
+      const eventEnd = event?.end ? new Date(event.end) : eventStart
+
+      if (eventStart === null || eventEnd === null) return false
+
+      return hasTimeOverlap(currentStart, currentEnd, eventStart, eventEnd)
+    })
 
     const selectedEventStart = calendars.selectedEvent?.start ? new Date(calendars.selectedEvent.start) : null
     const selectedEventEnd = calendars.selectedEvent?.end ? new Date(calendars.selectedEvent.end) : selectedEventStart
@@ -732,7 +867,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       selectedEventEnd.getTime() === new Date(formData.EndDate).getTime() &&
       Number(calendars.selectedEvent?.articulo ?? 0) === Number(formData.articulo)
 
-    if (resp.disponible || matchesOriginalEditSlot) {
+    if ((isDisponible && !localConflict) || matchesOriginalEditSlot) {
       setValidationErrorMessage('')
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
@@ -740,8 +875,12 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       return
     }
 
-    if (!resp.disponible) {
-      setValidationErrorMessage(resp?.message || t?.Mensajes?.reservacionNoDisponible || 'Reservacion no Disponible')
+    if (!isDisponible || localConflict) {
+      setValidationErrorMessage(
+        localConflict
+          ? 'Ya existe una reservacion para esa zona, mesa y horario.'
+          : (resp?.message || t?.Mensajes?.reservacionNoDisponible || 'Reservacion no Disponible')
+      )
 
       if (resp?.timeAvailable?.timeStart && resp?.timeAvailable?.timeEnd) {
         setAvailableTime({
@@ -813,7 +952,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               <MenuItem value={0}>
                 {t?.DrawerAddReservaciones?.seleccionaZona ?? 'Selecciona una zona'}
               </MenuItem>
-              {Localidad.localidad?.map(x => (
+              {availableLocalidades.map(x => (
                 <MenuItem key={x.ID} value={Number(x.ID)}>
                   {x.Nombre}
                 </MenuItem>
@@ -834,7 +973,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               <MenuItem value={0}>
                 {t?.DrawerAddReservaciones?.seleccionaMesa ?? 'Selecciona una mesa'}
               </MenuItem>
-              {Articulo.articulos?.map(x => (
+              {filteredArticulos.map(x => (
                 <MenuItem key={x.id} value={x.id}>
                   {x.nombre}
                 </MenuItem>

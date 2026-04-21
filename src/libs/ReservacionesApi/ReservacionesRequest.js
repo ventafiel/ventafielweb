@@ -343,6 +343,15 @@ export const ValidReservacion = async params => {
     const Articulo = params.Articulo
     const StartDate = params.StartDate ?? params.startDate
     const EndDate = params.EndDate ?? params.endDate
+    const rawEventTypeBool = params.EventTypeBool ?? params.eventTypeBool
+    const parsedEventTypeBool = Number(rawEventTypeBool)
+    const EventTypeBool = Number.isFinite(parsedEventTypeBool) ? parsedEventTypeBool : undefined
+
+    const rawZonaId = params.ZonaId ?? params.zonaId
+    const parsedZonaId = Number(rawZonaId)
+    const ZonaId = Number.isFinite(parsedZonaId) ? parsedZonaId : undefined
+
+    const eventType = params.eventType ?? params.EventType
 
     if (Empresaid == null || Articulo == null || StartDate == null || EndDate == null) {
       throw new Error('ValidReservacion requiere Id, Empresaid, Articulo, StartDate y EndDate')
@@ -358,7 +367,10 @@ export const ValidReservacion = async params => {
         Empresaid,
         Articulo,
         StartDate,
-        EndDate
+        EndDate,
+        EventTypeBool,
+        eventType,
+        ZonaId
       })
     })
 
