@@ -76,7 +76,7 @@ type TimeAvailable = {
 }
 
 type Localidades = {
-  localidad?: { ID: number; Nombre: string }[]
+  localidad?: { ID: number; Nombre: string; isEnable?: boolean | number | string; IsEnable?: boolean | number | string }[]
 }
 type Articulos = {
   articulos?: { id: number; nombre: string; localizacion: number; cantidad: number; precio: number }[]
@@ -263,6 +263,27 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const [MesaAvailableTimes, setMesaAvailableTimes] = useState<Date[]>([])
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
 
+  /**
+   * Colección de zonas habilitadas para reservar.
+   *
+   * Se normaliza `isEnable` por compatibilidad con respuestas legacy
+   * (`boolean`, `number` y `string`) para que el selector de zona
+   * solo muestre localidades disponibles.
+   */
+  const availableLocalidades = useMemo(() => {
+    const localidades = Localidad.localidad ?? []
+
+    return localidades.filter(localidad => {
+      const rawStatus = localidad?.isEnable ?? localidad?.IsEnable
+
+      if (typeof rawStatus === 'boolean') return rawStatus
+      if (typeof rawStatus === 'number') return rawStatus === 1
+      if (typeof rawStatus === 'string') return rawStatus.toLowerCase() === 'true' || rawStatus === '1'
+
+      return true
+    })
+  }, [Localidad.localidad])
+
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
 
@@ -270,6 +291,33 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetLocalidades(DataRequest.data as Localidades)
     SetArticulo(ArticulosRequest.data as Articulos)
   }, [DataRequest.data, SetLocalidades, ArticulosRequest.data, SetArticulo])
+
+  /**
+   * Mantiene consistente el estado del formulario cuando cambian las zonas activas.
+   *
+   * Si la zona seleccionada deja de estar disponible mientras el drawer está abierto,
+   * se reinicia la selección de zona/mesa y se limpian estados de validación para
+   * evitar guardar una reservación con una zona inactiva.
+   */
+  useEffect(() => {
+    if (!addEventSidebarOpen) return
+
+    const hasSelectedLocalidad = availableLocalidades.some(localidad => Number(localidad.ID) === Number(formData.EventType))
+
+    if (formData.EventType !== 0 && !hasSelectedLocalidad) {
+      setFormData(prev => ({
+        ...prev,
+        EventType: 0,
+        articulo: 0,
+        QTY: 1,
+        price: 0
+      }))
+      SetArticulo({ articulos: [] })
+      SetVisibleTrueAlert(false)
+      SetVisibleFalseAlert(false)
+      setValidationErrorMessage('')
+    }
+  }, [addEventSidebarOpen, availableLocalidades, formData.EventType])
 
   const selectedStartDate = useMemo(() => new Date(formData.StartDate), [formData.StartDate])
   const selectedDayKey = useMemo(() => formatDateKey(selectedStartDate), [selectedStartDate])
@@ -813,7 +861,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               <MenuItem value={0}>
                 {t?.DrawerAddReservaciones?.seleccionaZona ?? 'Selecciona una zona'}
               </MenuItem>
-              {Localidad.localidad?.map(x => (
+              {availableLocalidades.map(x => (
                 <MenuItem key={x.ID} value={Number(x.ID)}>
                   {x.Nombre}
                 </MenuItem>
