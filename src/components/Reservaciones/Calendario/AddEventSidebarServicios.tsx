@@ -185,6 +185,7 @@ const defaultState: DefaultStateType = {
 
 /**
  * Drawer usado para crear y editar reservaciones de servicios.
+ * @param props Props del sidebar tipadas con `AddEventSidebarType`.
  */
 const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   const { setCurrentStep } = useTour()
@@ -243,7 +244,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   const [Servicio, SetServicio] = useState(...[DataRequest.data as Servicios])
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
-  const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
   const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
@@ -259,7 +259,13 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     return getServiceWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, new Date(formData.StartDate))
   }, [DisponibilidadRequest.data, formData.StartDate])
 
-  // Construye el rango completo del día usando la ventana del servicio o el día entero como respaldo.
+  /**
+   * Construye el rango completo del día a partir de la ventana del servicio.
+   *
+   * Si la ventana no está disponible, usa como fallback el día completo
+   * para mantener el selector funcional.
+   * @returns Rango horario inicial/final para el día seleccionado.
+   */
   const getAllDayRangeForService = () => {
     if (selectedWindow) {
       // Usa la ventana configurada del servicio cuando el backend ya la define.
@@ -277,6 +283,9 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     return { startDate, endDate }
   }
 
+  /**
+   * Ajusta la fecha seleccionada cuando queda fuera de la ventana válida del servicio.
+   */
   useEffect(() => {
     if (!selectedWindow) return
 
@@ -347,8 +356,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
         price: Number(servicioSeleccionado?.Precio ?? 0),
         Total: 0
       })
-
-      SetDisableBotton(false)
     }
   }, [Servicio.servicios, calendars.selectedEvent, setValue])
 
@@ -358,7 +365,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
    */
   const resetToEmptyValues = useCallback(() => {
     setFormData(initialData)
-    SetDisableBotton(false)
   }, [initialData])
 
   /**
@@ -367,7 +373,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
    */
   const handleSidebarClose = async () => {
     setFormData(initialData)
-    SetDisableBotton(true)
     clearErrors()
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
@@ -442,14 +447,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     * muestra éxito dentro del drawer antes de cerrarlo para evitar que se pierda visualmente.
    */
   const handleCreate = async () => {
-    if (!VisibleTrueAlert) {
-      setValidationErrorMessage(t?.Mensajes?.debeValidarAntesGuardar ?? 'Debe validar la reservacion antes de guardar.')
-      SetVisibleFalseAlert(true)
-      SetVisibleTrueAlert(false)
-
-      return
-    }
-
     if (!selectedWindow) {
       setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'Horario fuera de la ventana disponible del servicio.')
       SetVisibleFalseAlert(true)
@@ -509,14 +506,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   const handleUpdate = async () => {
     if (!calendars.selectedEvent) return
 
-    if (!VisibleTrueAlert) {
-      setValidationErrorMessage(t?.Mensajes?.debeValidarAntesGuardar ?? 'Debe validar la reservacion antes de guardar.')
-      SetVisibleFalseAlert(true)
-      SetVisibleTrueAlert(false)
-
-      return
-    }
-
     if (!selectedWindow) {
       setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'Horario fuera de la ventana disponible del servicio.')
       SetVisibleFalseAlert(true)
@@ -570,15 +559,27 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Dirige el submit a crear o actualizar según el modo del drawer.
-    * @returns `Promise<void>`.
+   * Ejecuta la validación de disponibilidad y luego crea/actualiza automáticamente si es válida.
+   *
+   * Flujo:
+   * 1) Valida la disponibilidad de la reservación
+   * 2) Si es válida, procede automáticamente a crear/actualizar
+   * 3) Si no es válida, muestra el error y se queda en el form
    */
   const handleFormSubmit = async () => {
-    if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
-      await handleUpdate()
-    } else {
-      await handleCreate()
+    // Ejecutar validación y obtener resultado
+    const isValid = await performValidation()
+
+    // Si es válido, proceder automáticamente
+    if (isValid) {
+      if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
+        await handleUpdate()
+      } else {
+        await handleCreate()
+      }
     }
+
+    // Si no es válido, se queda en el form mostrando el error
   }
 
   /**
@@ -591,7 +592,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
           {t?.DrawerAddReservaciones?.limpiar ?? 'Limpiar'}
         </Button>
 
-        <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
+        <Button type='submit' variant='contained'>
           {t?.DrawerAddReservaciones?.guardar ?? 'Guardar'}
         </Button>
       </div>
@@ -685,10 +686,11 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Valida el horario seleccionado del servicio antes de habilitar el guardado.
-    * @returns `Promise<void>`.
+   * Valida si el servicio y el rango horario seleccionados están disponibles.
+   *
+   * Retorna true si la validación fue exitosa, false si hay conflicto.
    */
-  const handlerValidacion = async () => {
+  const performValidation = async (): Promise<boolean> => {
     // En edición se conserva el Id original; en creación se envía 0 según el contrato backend.
     const isEditMode = Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)
     const selectedEventId = calendars.selectedEvent?.id
@@ -699,7 +701,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
-      return
+      return false
     }
 
     const reservationId = isEditMode ? parsedSelectedId : 0
@@ -710,7 +712,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
-      return
+      return false
     }
 
     const params = {
@@ -745,6 +747,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       setValidationErrorMessage('')
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
+
+      return true
     } else {
       setValidationErrorMessage(resp?.message || t?.Mensajes?.reservacionNoDisponible || 'Reservacion no Disponible')
 
@@ -759,6 +763,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
+
+      return false
     }
   }
 
@@ -811,7 +817,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
               id='country'
               value={formData.EventType}
               onChange={e => {
-                handlerChangeServicio(Number(e.target.value)), SetDisableBotton(false)
+                handlerChangeServicio(Number(e.target.value))
               }}
               label={t?.DrawerAddReservaciones?.servicio ?? 'Servicio'}
               inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
@@ -846,7 +852,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
               customInput={<PickersComponent label={t?.DrawerAddReservaciones?.seleccionarFecha ?? 'Seleccionar Fecha'} registername='startDate' />}
               onChange={(date: Date) => {
                 setFormData({ ...formData, StartDate: new Date(date), EndDate: new Date(date) })
-                SetDisableBotton(false)
                 SetVisibleTrueAlert(false)
                 SetVisibleFalseAlert(false)
                 setValidationErrorMessage('')
@@ -857,16 +862,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
             {availability()}
 
             {alert()}
-            <Button
-              id='button'
-              variant='contained'
-              disabled={DisableBotton}
-              onClick={() => handlerValidacion()}
-              startIcon={<i className='tabler-success' />}
-              className='is-full sm:is-auto'
-            >
-              {t?.DrawerAddReservaciones?.validarReservacion ?? 'Validar Reservacion'}
-            </Button>
             <FormControl>
               <FormControlLabel
                 label={t?.DrawerAddReservaciones?.reservarTodoElDiaDisponible ?? 'Reservar todo el dia disponible'}
@@ -890,7 +885,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
                         setFormData({ ...formData, allDay })
                       }
 
-                      SetDisableBotton(false)
                       SetVisibleTrueAlert(false)
                       SetVisibleFalseAlert(false)
                       setValidationErrorMessage('')

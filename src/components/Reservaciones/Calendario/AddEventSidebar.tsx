@@ -216,6 +216,7 @@ const defaultState: DefaultStateType = {
 
 /**
  * Drawer usado para crear y editar reservaciones de restaurante.
+ * @param props Props del sidebar tipadas con `AddEventSidebarType`.
  */
 const AddEventSidebar = (props: AddEventSidebarType) => {
   const { setCurrentStep } = useTour()
@@ -271,29 +272,36 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
-    const allArticulos = useMemo(() => ((ArticulosRequest.data as Articulos)?.articulos ?? []), [ArticulosRequest.data])
+  const allArticulos = useMemo(() => ((ArticulosRequest.data as Articulos)?.articulos ?? []), [ArticulosRequest.data])
 
-    const resolveArticuloZonaId = useCallback((articulo: any) => {
-      const candidates = [articulo?.localizacion, articulo?.Localizacion, articulo?.localizacionId, articulo?.zonaId]
+  /**
+   * Resuelve el id de zona de una mesa soportando variantes legacy del backend.
+   * @param articulo Registro de mesa/artículo.
+   * @returns Id de zona positivo o `0` si no se pudo resolver.
+   */
+  const resolveArticuloZonaId = useCallback((articulo: any) => {
+    const candidates = [articulo?.localizacion, articulo?.Localizacion, articulo?.localizacionId, articulo?.zonaId]
 
-      for (const candidate of candidates) {
-        const parsed = Number(candidate)
+    for (const candidate of candidates) {
+      const parsed = Number(candidate)
 
-        if (Number.isFinite(parsed) && parsed > 0) return parsed
-      }
+      if (Number.isFinite(parsed) && parsed > 0) return parsed
+    }
 
-      return 0
-    }, [])
+    return 0
+  }, [])
 
-    const filteredArticulos = useMemo(() => {
-      const selectedZonaId = Number(formData.EventType)
+  /**
+   * Hook derivado de mesas filtradas por la zona seleccionada en el formulario.
+   */
+  const filteredArticulos = useMemo(() => {
+    const selectedZonaId = Number(formData.EventType)
 
-      if (selectedZonaId <= 0) return []
+    if (selectedZonaId <= 0) return []
 
-      return allArticulos.filter(articulo => resolveArticuloZonaId(articulo) === selectedZonaId)
-    }, [allArticulos, formData.EventType, resolveArticuloZonaId])
+    return allArticulos.filter(articulo => resolveArticuloZonaId(articulo) === selectedZonaId)
+  }, [allArticulos, formData.EventType, resolveArticuloZonaId])
 
-  const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
   const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
@@ -354,15 +362,24 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }
   }, [addEventSidebarOpen, availableLocalidades, formData.EventType])
 
+  /**
+   * Fecha seleccionada normalizada y llave de día usada para caché de disponibilidad.
+   */
   const selectedStartDate = useMemo(() => new Date(formData.StartDate), [formData.StartDate])
   const selectedDayKey = useMemo(() => formatDateKey(selectedStartDate), [selectedStartDate])
 
+  /**
+   * Inicio del día de la fecha seleccionada para parsear slots horarios.
+   */
   const selectedDayDate = useMemo(() => {
     const [year, month, day] = selectedDayKey.split('-').map(Number)
 
     return new Date(year, month - 1, day, 0, 0, 0, 0)
   }, [selectedDayKey])
 
+  /**
+   * Carga y cachea horarios de mesa disponibles para el día/mesa seleccionados.
+   */
   useEffect(() => {
     const loadMesaAvailability = async () => {
       if (!addEventSidebarOpen || Number(formData.articulo) <= 0) {
@@ -457,8 +474,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         price: Number(articuloSeleccionado?.precio ?? 0),
         Total: 0
       })
-
-      SetDisableBotton(false)
     }
   }, [allArticulos, calendars.selectedEvent, setValue])
 
@@ -477,7 +492,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
-    SetDisableBotton(false)
   }, [calendars.selectedEvent, initialData])
 
   /**
@@ -485,7 +499,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const handleSidebarClose = async () => {
     setFormData(initialData)
-    SetDisableBotton(true)
     clearErrors()
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
@@ -560,14 +573,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     * muestra éxito dentro del drawer antes de cerrarlo para que el usuario sí lo vea.
    */
   const handleCreate = async () => {
-    if (!VisibleTrueAlert) {
-      setValidationErrorMessage(t?.Mensajes?.debeValidarAntesGuardar ?? 'Debe validar la reservacion antes de guardar.')
-      SetVisibleFalseAlert(true)
-      SetVisibleTrueAlert(false)
-
-      return
-    }
-
     const params = {
       empresaid: InfoUser.empresaId,
       tipoNegocio: TipoNegocios,
@@ -610,14 +615,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const handleUpdate = async () => {
     if (!calendars.selectedEvent) return
 
-    if (!VisibleTrueAlert) {
-      setValidationErrorMessage(t?.Mensajes?.debeValidarAntesGuardar ?? 'Debe validar la reservacion antes de guardar.')
-      SetVisibleFalseAlert(true)
-      SetVisibleTrueAlert(false)
-
-      return
-    }
-
     const params = {
       reservacionId: parseInt(calendars.selectedEvent.id),
       empresaId: InfoUser.empresaId,
@@ -653,14 +650,27 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   }
 
   /**
-   * Dirige el submit a crear o actualizar según el modo del drawer.
+   * Ejecuta la validación de disponibilidad y luego crea/actualiza automáticamente si es válida.
+   *
+   * Flujo:
+   * 1) Valida la disponibilidad de la reservación
+   * 2) Si es válida, procede automáticamente a crear/actualizar
+   * 3) Si no es válida, muestra el error y se queda en el form
    */
   const handleFormSubmit = async () => {
-    if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
-      await handleUpdate()
-    } else {
-      await handleCreate()
+    // Ejecutar validación y obtener resultado
+    const isValid = await performValidation()
+
+    // Si es válido, proceder automáticamente
+    if (isValid) {
+      if (calendars.selectedEvent && calendars.selectedEvent.title.length) {
+        await handleUpdate()
+      } else {
+        await handleCreate()
+      }
     }
+
+    // Si no es válido, se queda en el form mostrando el error
   }
 
   /**
@@ -676,7 +686,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
           {t?.DrawerAddReservaciones?.limpiar ?? 'Limpiar'}
         </Button>
 
-        <Button type='submit' variant='contained' disabled={VisibleTrueAlert == false}>
+        <Button type='submit' variant='contained'>
           {t?.DrawerAddReservaciones?.guardar ?? 'Guardar'}
         </Button>
       </div>
@@ -786,10 +796,12 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   /**
    * Valida si la mesa y el rango horario seleccionados están disponibles.
    *
+   * Retorna true si la validación fue exitosa, false si hay conflicto.
+   *
    * En modo edición envía el Id real para que backend excluya su propio registro.
    * En modo creación envía Id en 0 según contrato backend.
    */
-  const handlerValidacion = async () => {
+  const performValidation = async (): Promise<boolean> => {
     // En edición, el Id real se conserva para que el backend excluya el mismo registro.
     const isEditMode = Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)
     const selectedEventId = calendars.selectedEvent?.id
@@ -800,7 +812,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
-      return
+      return false
     }
 
     const reservationId = isEditMode ? parsedSelectedId : 0
@@ -872,7 +884,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
 
-      return
+      return true
     }
 
     if (!isDisponible || localConflict) {
@@ -894,7 +906,10 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
+      return false
     }
+
+    return false
   }
 
   return (
@@ -967,7 +982,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
               value={formData.articulo}
               onChange={e => {
-                handlerChangeArticulo(e.target.value), SetDisableBotton(false)
+                handlerChangeArticulo(e.target.value)
               }}
             >
               <MenuItem value={0}>
@@ -999,7 +1014,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               customInput={<PickersComponent label={t?.DrawerAddReservaciones?.seleccionarFecha ?? 'Seleccionar Fecha'} registername='startDate' />}
               onChange={(date: Date) => {
                 setFormData({ ...formData, StartDate: new Date(date), EndDate: new Date(date) })
-                SetDisableBotton(false)
                 SetVisibleTrueAlert(false)
                 SetVisibleFalseAlert(false)
                 setValidationErrorMessage('')
@@ -1010,16 +1024,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             {availability()}
 
             {alert()}
-            <Button
-              id='button'
-              variant='contained'
-              disabled={DisableBotton}
-              onClick={() => handlerValidacion()}
-              startIcon={<i className='tabler-success' />}
-              className='is-full sm:is-auto'
-            >
-              {t?.DrawerAddReservaciones?.validarReservacion ?? 'Validar Reservacion'}
-            </Button>
             <FormControl>
               <FormControlLabel
                 label={t?.DrawerAddReservaciones?.reservarTodoElDiaDisponible ?? 'Reservar todo el dia disponible'}
@@ -1043,7 +1047,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
                         setFormData({ ...formData, allDay })
                       }
 
-                      SetDisableBotton(false)
                       SetVisibleTrueAlert(false)
                       SetVisibleFalseAlert(false)
                       setValidationErrorMessage('')

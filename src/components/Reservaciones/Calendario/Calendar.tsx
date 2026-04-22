@@ -143,6 +143,30 @@ const Calendar = (props: CalenderProps) => {
     */
     navLinks: true,
 
+    eventContent(arg: any) {
+      // Formatea la hora del evento en formato 12 horas con AM/PM
+      const formatTime = (date: Date) => {
+        let hours = date.getHours()
+        const minutes = String(date.getMinutes()).padStart(2, '0')
+        const ampm = hours >= 12 ? 'PM' : 'AM'
+
+        hours = hours % 12
+        hours = hours ? hours : 12
+
+        return `${hours}:${minutes}${ampm}`
+      }
+
+      const timeStr = arg.event.start ? formatTime(arg.event.start) : ''
+      const title = arg.event.title || ''
+
+      return {
+        html: `<div style="display: flex; align-items: center; gap: 4px; width: 100%;">
+          <strong>${timeStr}</strong>
+          <span>${title}</span>
+        </div>`
+      }
+    },
+
      eventDidMount(info:any) {
       info.el.style.whiteSpace = 'normal';
       info.el.style.overflow = 'visible';
