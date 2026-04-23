@@ -54,8 +54,8 @@ const EditDeleteDropdown = ({ data, deleteTable }: { data?: RequestType; deleteT
     return 'tabler-dots-vertical'
   }
 
-  const handleCancelarSolicitud = () => {
-    CancelSolicitud(data?.serviceRequestId)
+  const handleCancelarSolicitud = async () => {
+    await CancelSolicitud(data?.serviceRequestId)
     setOpen(false)
     deleteTable()
   }

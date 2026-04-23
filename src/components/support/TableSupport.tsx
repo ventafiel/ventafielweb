@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 
 // Next Imports
 
@@ -166,7 +166,7 @@ const TableSupport = ({
     setAlert(null)
   }, 5000)
 
-  const getData = async () => {
+  const getData = useCallback(async () => {
     await GetRequest(valor.clientcode).then(response => {
       if (Array.isArray(response)) {
         const now = new Date()
@@ -201,7 +201,7 @@ const TableSupport = ({
         setData(responseFiltradoFecha)
       }
     })
-  }
+  }, [valor.clientcode, mes, estado, params])
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
@@ -210,12 +210,14 @@ const TableSupport = ({
     await getData()
     setUpdateTable(updated => !updated)
     handleUpdateCards()
+    window.location.reload()
   }
 
-  const deleteTable = () => {
+  const deleteTable = useCallback(() => {
     setDeleteTable(deleted => !deleted)
     handleDeleteCards()
-  }
+    window.location.reload()
+  }, [handleDeleteCards])
 
   const [data, setData] = useState([])
 
@@ -223,7 +225,7 @@ const TableSupport = ({
 
   useEffect(() => {
     getData()
-  }, [updated, deleted, estado, mes])
+  }, [updated, deleted, getData])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -456,7 +458,7 @@ const TableSupport = ({
         )
       })
     ],
-    [data, mes, estado]
+    [deleteTable, params]
   )
 
   const table = useReactTable({
