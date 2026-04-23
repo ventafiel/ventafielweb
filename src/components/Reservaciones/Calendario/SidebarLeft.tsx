@@ -65,7 +65,8 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleLeftSidebarToggle,
     handleAddEventSidebarToggle,
     handlerFilterOperador,
-    handleLeftSidebarHoliday
+
+    //handleLeftSidebarHoliday
   } = props
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
@@ -215,10 +216,10 @@ const SidebarLeft = (props: SidebarLeftProps) => {
    * Abre el drawer de días feriados usado por el módulo de calendario de reservaciones.
     * @returns `void`.
    */
-  const handleSidebarToggleSidebarHoliday = () => {
+  {/*const handleSidebarToggleSidebarHoliday = () => {
     handleSelectEvent(null)
     handleLeftSidebarHoliday()
-  }
+  }*/}
 
   /**
    * Renderiza el selector de operadores cuando el modo de negocio actual lo permite.
@@ -296,7 +297,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
             </Button>
-            <Button
+            {/*<Button
               fullWidth
               variant='tonal'
               size='small'
@@ -305,7 +306,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
               className='justify-center text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
-            </Button>
+            </Button>*/}
           </div>
         </div>
         <Divider className='is-full' />

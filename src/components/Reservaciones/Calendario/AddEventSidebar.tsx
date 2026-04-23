@@ -30,6 +30,7 @@ import { formatNumberInput } from '@/utils/formatNumberInput'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { GetDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import {
   CreateReservaciones_Espacio,
@@ -76,6 +77,21 @@ type Articulos = {
     precio: number
   }[]
 }
+
+type DisponibilidadConfig = {
+  horario?: any[]
+  disponibilidad?: any[]
+}
+
+const dayMapping = [
+  { enabledKey: 'Domingo', startKey: 'HoraInicio_Domingo', endKey: 'HoraFin_Domingo' },
+  { enabledKey: 'Lunes', startKey: 'HoraInicio_Lunes', endKey: 'HoraFin_Lunes' },
+  { enabledKey: 'Martes', startKey: 'HoraInicio_Martes', endKey: 'HoraFin_Martes' },
+  { enabledKey: 'Miercoles', startKey: 'HoraInicio_Miercoles', endKey: 'HoraFin_Miercoles' },
+  { enabledKey: 'Jueves', startKey: 'HoraInicio_Jueves', endKey: 'HoraFin_Jueves' },
+  { enabledKey: 'Viernes', startKey: 'HoraInicio_Viernes', endKey: 'HoraFin_Viernes' },
+  { enabledKey: 'Sabado', startKey: 'HoraInicio_Sabado', endKey: 'HoraFin_Sabado' }
+]
 
 /**
  * Valores del formulario para el drawer de reservaciones de restaurante.
@@ -132,6 +148,44 @@ const parseSlotDate = (rawValue: string, baseDate: Date) => {
   parsed.setHours(Number(timeMatch[1]), Number(timeMatch[2]), 0, 0)
 
   return parsed
+}
+
+/**
+ * Convierte una hora (HH:mm) en un Date sobre la fecha base recibida.
+ */
+const parseTimeOnDate = (baseDate: Date, rawTime?: string) => {
+  if (!rawTime) return null
+
+  const match = String(rawTime).match(/(\d{1,2}):(\d{2})/)
+
+  if (!match) return null
+
+  const parsed = new Date(baseDate)
+
+  parsed.setHours(Number(match[1]), Number(match[2]), 0, 0)
+
+  return parsed
+}
+
+/**
+ * Obtiene la ventana horaria válida de la empresa para un día específico.
+ */
+const getBusinessWindow = (config: DisponibilidadConfig | null, date: Date) => {
+  if (!config) return null
+
+  const dayConfig = dayMapping[date.getDay()]
+  const disponibilidad = config.disponibilidad?.[0]
+  const horario = config.horario?.[0]
+
+  if (!dayConfig || !disponibilidad || !horario) return null
+  if (!disponibilidad[dayConfig.enabledKey]) return null
+
+  const start = parseTimeOnDate(date, horario[dayConfig.startKey])
+  const end = parseTimeOnDate(date, horario[dayConfig.endKey])
+
+  if (!start || !end) return null
+
+  return { start, end }
 }
 
 /**
@@ -281,6 +335,11 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    * Hook de consulta para mesas disponibles por negocio.
    */
   const ArticulosRequest: any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
+
+  /**
+   * Hook de consulta para ventana horaria y días habilitados de la empresa.
+   */
+  const DisponibilidadRequest: any = UseFidelizacionHook(GetDisponibilidad, InfoUser.empresaId)
   const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
@@ -390,6 +449,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
     return new Date(year, month - 1, day, 0, 0, 0, 0)
   }, [selectedDayKey])
+
+  /**
+   * Hook derivado con la ventana horaria habilitada de la empresa para el día seleccionado.
+   */
+  const selectedBusinessWindow = useMemo(() => {
+    return getBusinessWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, selectedDayDate)
+  }, [DisponibilidadRequest.data, selectedDayDate])
 
   /**
    * Carga y cachea horarios de mesa disponibles para el día/mesa seleccionados.
@@ -618,6 +684,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     * muestra éxito dentro del drawer antes de cerrarlo para que el usuario sí lo vea.
    */
   const handleCreate = async () => {
+    if (!selectedBusinessWindow) {
+      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'La empresa no tiene disponibilidad en ese dia.')
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
+
     const params = {
       empresaid: InfoUser.empresaId,
       tipoNegocio: TipoNegocios,
@@ -659,6 +733,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const handleUpdate = async () => {
     if (!calendars.selectedEvent) return
+
+    if (!selectedBusinessWindow) {
+      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'La empresa no tiene disponibilidad en ese dia.')
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
 
     const params = {
       reservacionId: parseInt(calendars.selectedEvent.id),
@@ -1045,6 +1127,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               endDate={formData.EndDate as EventDateType}
               selected={formData.StartDate as EventDateType}
               startDate={formData.StartDate as EventDateType}
+              filterDate={(date: Date) => Boolean(getBusinessWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, date))}
               includeTimes={MesaAvailableTimes}
               filterTime={(time: Date) => {
                 if (Number(formData.articulo) <= 0) return true
