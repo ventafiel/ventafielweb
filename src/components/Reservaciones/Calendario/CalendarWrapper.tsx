@@ -41,6 +41,27 @@ const calendarsColor: any = {
 const parseCalendarDate = (value: any) => {
   if (!value) return new Date()
 
+  const raw = String(value).trim()
+
+  const dateTimeMatch = raw.match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/
+  )
+
+  // Preserva la hora "de pared" que maneja el negocio y evita desfases por zona horaria del navegador.
+  if (dateTimeMatch) {
+    const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
+
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+      0
+    )
+  }
+
   const direct = new Date(value)
 
   if (!Number.isNaN(direct.getTime())) return direct
@@ -51,6 +72,32 @@ const parseCalendarDate = (value: any) => {
   if (!Number.isNaN(fallback.getTime())) return fallback
 
   return new Date()
+}
+
+/**
+ * Normaliza la bandera `allDay` para evitar eventos con hora exacta renderizados como 12:00 AM.
+ */
+const resolveAllDay = (rawAllDay: any, start: Date, end: Date) => {
+  const normalizedAllDay =
+    rawAllDay === true ||
+    rawAllDay === 1 ||
+    rawAllDay === '1' ||
+    String(rawAllDay).toLowerCase() === 'true'
+
+  if (!normalizedAllDay) return false
+
+  const hasSpecificTime =
+    start.getHours() !== 0 ||
+    start.getMinutes() !== 0 ||
+    start.getSeconds() !== 0 ||
+    end.getHours() !== 0 ||
+    end.getMinutes() !== 0 ||
+    end.getSeconds() !== 0
+
+  // Si viene con hora específica, no debe comportarse como allDay en FullCalendar.
+  if (hasSpecificTime) return false
+
+  return true
 }
 
 /**
@@ -221,7 +268,11 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
       const reservaciones = Array.isArray(response) ? response : []
 
       // Normaliza la respuesta del backend al formato que consume FullCalendar y el drawer.
-      const mappedEvents: EventType[] = reservaciones.map((x: any) => ({
+      const mappedEvents: EventType[] = reservaciones.map((x: any) => {
+        const startDate = parseCalendarDate(x.startDate)
+        const endDate = parseCalendarDate(x.endDate)
+
+        return ({
         // Resolve service/operator identifier once to keep event fields consistent across drawers.
 
         ...(() => {
@@ -235,9 +286,9 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
         description: x.description,
         usuarioId: resolvedUsuarioId,
         zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
-        start: parseCalendarDate(x.startDate),
-        end: parseCalendarDate(x.endDate),
-        allDay: x.allDay,
+        start: startDate,
+        end: endDate,
+        allDay: resolveAllDay(x.allDay, startDate, endDate),
         extendedProps: {
           calendar: resolveCalendarLabel(x, tipoNegocio),
           description: x.description,
@@ -252,7 +303,8 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
         isEnable: resolveIsEnabled(x)
           }
         })()
-      }))
+      })
+      })
 
       localStorage.setItem('Calendario', JSON.stringify(mappedEvents))
 

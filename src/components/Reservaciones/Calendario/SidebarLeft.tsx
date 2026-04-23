@@ -20,7 +20,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useTour } from '@reactour/tour'
@@ -28,6 +28,9 @@ import { MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
 
+/**
+ * Estructura de servicios usados como fuente de filtros del sidebar.
+ */
 type ServicesFilresTypes = {
   result?: {
     Id: number
@@ -45,6 +48,7 @@ type Operadores = {
 
 /**
  * Panel lateral para filtros y acciones rápidas del calendario de reservaciones.
+ * @param props Props del componente tipadas con `SidebarLeftProps`.
  */
 const SidebarLeft = (props: SidebarLeftProps) => {
   const { setCurrentStep } = useTour()
@@ -61,7 +65,8 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleLeftSidebarToggle,
     handleAddEventSidebarToggle,
     handlerFilterOperador,
-    handleLeftSidebarHoliday
+
+    //handleLeftSidebarHoliday
   } = props
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
@@ -86,6 +91,27 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
   const initializedViewAllRef = useRef(false)
 
+  /**
+   * Normaliza el estado de habilitación de una zona para soportar respuestas heterogéneas.
+   *
+   * Compatibilidad: `boolean`, `number` y `string` en variantes camel/pascal case.
+   * @param zone Zona cruda retornada por la API.
+   * @returns `true` cuando la zona está habilitada para mostrarse en filtros.
+   */
+  const isZoneEnabled = (zone: any) => {
+    const value = zone?.isEnable ?? zone?.IsEnable ?? zone?.enable ?? zone?.Enable
+
+    return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
+  }
+
+  /**
+   * Hook derivado que conserva únicamente zonas habilitadas para el modo restaurante.
+   *
+   * Se usa como fuente única de checkboxes para evitar que se filtren
+   * eventos por zonas inactivas desde el sidebar.
+   */
+  const enabledRestaurantZones = useMemo(() => Data.filter(isZoneEnabled), [Data])
+
   useEffect(() => {
     SetData(...[DataLocalidades.data])
     SetDataServicios(...[RequestServicios.data])
@@ -104,14 +130,14 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   useEffect(() => {
     if (initializedViewAllRef.current) return
 
-    const hasRestaurantOptions = TipoNegocio == 0 && Data.length > 0
+    const hasRestaurantOptions = TipoNegocio == 0 && enabledRestaurantZones.length > 0
     const hasServicesOptions = TipoNegocio != 0 && (DataServicios.result?.length ?? 0) > 0
 
     if (hasRestaurantOptions || hasServicesOptions) {
       handleAllCalendars(true)
       initializedViewAllRef.current = true
     }
-  }, [TipoNegocio, Data.length, DataServicios.result?.length, handleAllCalendars])
+  }, [TipoNegocio, enabledRestaurantZones.length, DataServicios.result?.length, handleAllCalendars])
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
@@ -136,9 +162,14 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   localStorage.setItem('Localidades', JSON.stringify(DataLocalidades.data ?? []))
   localStorage.setItem('Servicios', JSON.stringify(DataServicios.result ?? []))
 
+  /**
+   * Renderiza dinámicamente los filtros por tipo de negocio.
+   * - Restaurante: solo zonas habilitadas.
+   * - Servicios: catálogo completo de servicios.
+   */
   const renderFilters =
     TipoNegocio == 0
-      ? Data?.map(x => {
+      ? enabledRestaurantZones?.map(x => {
         return (
           <FormControlLabel
             className='mbe-1'
@@ -185,10 +216,10 @@ const SidebarLeft = (props: SidebarLeftProps) => {
    * Abre el drawer de días feriados usado por el módulo de calendario de reservaciones.
     * @returns `void`.
    */
-  const handleSidebarToggleSidebarHoliday = () => {
+  {/*const handleSidebarToggleSidebarHoliday = () => {
     handleSelectEvent(null)
     handleLeftSidebarHoliday()
-  }
+  }*/}
 
   /**
    * Renderiza el selector de operadores cuando el modo de negocio actual lo permite.
@@ -266,7 +297,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
             </Button>
-            <Button
+            {/*<Button
               fullWidth
               variant='tonal'
               size='small'
@@ -275,7 +306,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
               className='justify-center text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
-            </Button>
+            </Button>*/}
           </div>
         </div>
         <Divider className='is-full' />
@@ -300,7 +331,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
               <Checkbox
                 color='secondary'
                 checked={
-                  calendars.selectedCalendars.length === (TipoNegocio == 0 ? Data.length : DataServicios.result?.length)
+                  calendars.selectedCalendars.length === (TipoNegocio == 0 ? enabledRestaurantZones.length : DataServicios.result?.length)
                 }
                 onChange={e => {
                   handleAllCalendars(e.target.checked)

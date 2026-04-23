@@ -7,6 +7,27 @@ import type {
 } from '@/types/apps/Reservaciones/calendarTypes'
 
 /**
+ * Determina si un ítem de catálogo debe considerarse visible en filtros.
+ *
+ * Regla aplicada:
+ * - Restaurante (`TipoNegocio == 0`): solo zonas habilitadas.
+ * - Servicios/Empresa: se mantiene el catálogo completo.
+ *
+ * @param item Ítem del catálogo de `Localidades` o `Servicios`.
+ * @returns `true` cuando el ítem puede participar en filtros del calendario.
+ */
+const isEnabledCatalogItem = (item: any) => {
+  const tipoNegocio = JSON?.parse(localStorage.getItem('TipoNegocio')!)
+
+  // Solo se filtra por habilitado para zonas (restaurante).
+  if (tipoNegocio != 0) return true
+
+  const value = item?.isEnable ?? item?.IsEnable ?? item?.enable ?? item?.Enable
+
+  return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
+}
+
+/**
  * Obtiene los nombres válidos de filtros (zonas/servicios) según el tipo de negocio activo.
  * @returns Lista de nombres que pueden usarse en los checkboxes del sidebar.
  */
@@ -18,7 +39,7 @@ const getValidCalendarNames = (): CalendarFiltersType[] => {
     const allServicios = JSON?.parse(localStorage.getItem(tipoNegocio == 0 ? 'Localidades' : 'Servicios')!)
 
     return Array.isArray(allServicios)
-      ? allServicios.map((item: any) => item?.Nombre).filter(Boolean)
+      ? allServicios.filter((item: any) => isEnabledCatalogItem(item)).map((item: any) => item?.Nombre).filter(Boolean)
       : []
   } catch {
     return []
@@ -36,7 +57,7 @@ const getCalendarCatalogItems = () => {
     const tipoNegocio = JSON?.parse(localStorage.getItem('TipoNegocio')!)
     const allServicios = JSON?.parse(localStorage.getItem(tipoNegocio == 0 ? 'Localidades' : 'Servicios')!)
 
-    return Array.isArray(allServicios) ? allServicios : []
+    return Array.isArray(allServicios) ? allServicios.filter((item: any) => isEnabledCatalogItem(item)) : []
   } catch {
     return []
   }

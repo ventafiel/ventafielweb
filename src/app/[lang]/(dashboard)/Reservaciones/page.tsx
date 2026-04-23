@@ -26,6 +26,27 @@ import ConfiguracionTipoNegocio from '@/components/Reservaciones/AddTipoNegocio/
 const parseCalendarDate = (value: any) => {
   if (!value) return new Date()
 
+  const raw = String(value).trim()
+
+  const dateTimeMatch = raw.match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/
+  )
+
+  // Preserva la hora local de negocio y evita desfases por timezone al parsear fechas del backend.
+  if (dateTimeMatch) {
+    const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
+
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+      0
+    )
+  }
+
   const direct = new Date(value)
 
   if (!Number.isNaN(direct.getTime())) return direct
@@ -36,6 +57,29 @@ const parseCalendarDate = (value: any) => {
   if (!Number.isNaN(fallback.getTime())) return fallback
 
   return new Date()
+}
+
+/**
+ * Normaliza la bandera `allDay` para que eventos con hora concreta no se muestren a medianoche.
+ */
+const resolveAllDay = (rawAllDay: any, start: Date, end: Date) => {
+  const normalizedAllDay =
+    rawAllDay === true ||
+    rawAllDay === 1 ||
+    rawAllDay === '1' ||
+    String(rawAllDay).toLowerCase() === 'true'
+
+  if (!normalizedAllDay) return false
+
+  const hasSpecificTime =
+    start.getHours() !== 0 ||
+    start.getMinutes() !== 0 ||
+    start.getSeconds() !== 0 ||
+    end.getHours() !== 0 ||
+    end.getMinutes() !== 0 ||
+    end.getSeconds() !== 0
+
+  return !hasSpecificTime
 }
 
 /**
@@ -155,6 +199,8 @@ function Calendario() {
 //TODO:Calendario: este forEach trae lo datos del calendario de reservaciones
 
   Data?.forEach(x => {
+    const startDate = parseCalendarDate(x.startDate)
+    const endDate = parseCalendarDate(x.endDate)
     const usuarioId = Number(x.usuarioId ?? 0)
 
     Datos.push({
@@ -164,9 +210,9 @@ function Calendario() {
       description:x.description,
       usuarioId,
       zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0),
-      start: parseCalendarDate(x.startDate),
-      end: parseCalendarDate(x.endDate),
-      allDay: x.allDay,
+      start: startDate,
+      end: endDate,
+      allDay: resolveAllDay(x.allDay, startDate, endDate),
       extendedProps: {
         calendar: resolveCalendarLabel(x, safeTipoNegocio),
         usuarioId,
