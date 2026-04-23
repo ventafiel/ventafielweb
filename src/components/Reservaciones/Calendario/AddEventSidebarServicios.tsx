@@ -55,17 +55,6 @@ interface PickerProps {
 /**
  * Estado local del formulario usado por el drawer de reservaciones de servicios.
  */
-interface DefaultStateType {
-  url: string
-  title: string
-  allDay: boolean
-  calendar: string
-  description: string
-  endDate: Date | string
-  startDate: Date | string
-  guests: string[] | undefined
-}
-
 type TimeAvailable = {
   IsDayAvaileable: boolean
   TimeStart: Date
@@ -170,17 +159,42 @@ const getEffectiveServiceId = (formData: FormDataType) => {
   return 0
 }
 
-// Vars
+/**
+ * Suma minutos a una fecha sin mutar la instancia original.
+ * @param base Fecha base.
+ * @param minutes Minutos a sumar.
+ * @returns Nueva fecha desplazada.
+ */
+const addMinutes = (base: Date, minutes: number) => new Date(base.getTime() + minutes * 60000)
 
-const defaultState: DefaultStateType = {
-  url: '',
-  title: '',
-  guests: [],
-  allDay: true,
-  description: '',
-  endDate: new Date(),
-  calendar: '',
-  startDate: new Date()
+/**
+ * Retorna una duración utilizable para reservar por slot de servicio.
+ * @param rawDuration Duración cruda proveniente del catálogo de servicios.
+ * @returns Duración en minutos (fallback: 120).
+ */
+const getReservationDurationMinutes = (rawDuration: any) => {
+  const duration = Number(rawDuration)
+
+  if (Number.isFinite(duration) && duration > 0) return duration
+
+  return 120
+}
+
+/**
+ * Calcula el fin de reservación en función del inicio, duración y ventana activa.
+ * @param start Hora de inicio seleccionada.
+ * @param durationMinutes Duración efectiva del servicio en minutos.
+ * @param window Ventana horaria permitida para el día (opcional).
+ * @returns Hora fin ajustada al intervalo y a la ventana disponible.
+ */
+const resolveEndDateFromStart = (start: Date, durationMinutes: number, window?: { start: Date; end: Date } | null) => {
+  const tentativeEnd = addMinutes(start, durationMinutes)
+
+  if (!window) return tentativeEnd
+
+  if (tentativeEnd > window.end) return new Date(window.end)
+
+  return tentativeEnd
 }
 
 /**
@@ -224,8 +238,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   }
 
   // States
-  const [values, setValues] = useState<DefaultStateType>(defaultState)
-
   const [formData, setFormData] = useState<FormDataType>(initialData)
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
@@ -260,6 +272,15 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   }, [DisponibilidadRequest.data, formData.StartDate])
 
   /**
+   * Hook derivado que resuelve la duración efectiva de la reservación según el servicio seleccionado.
+   */
+  const reservationDurationMinutes = useMemo(() => {
+    const selectedService = Servicio.servicios?.find(x => Number(x.Id) === Number(formData.EventType))
+
+    return getReservationDurationMinutes(selectedService?.Duracion)
+  }, [Servicio.servicios, formData.EventType])
+
+  /**
    * Construye el rango completo del día a partir de la ventana del servicio.
    *
    * Si la ventana no está disponible, usa como fallback el día completo
@@ -292,9 +313,29 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     const selected = new Date(formData.StartDate)
 
     if (selected < selectedWindow.start || selected > selectedWindow.end) {
-      setFormData(prev => ({ ...prev, StartDate: selectedWindow.start, EndDate: selectedWindow.start }))
+      const nextStart = new Date(selectedWindow.start)
+      const nextEnd = resolveEndDateFromStart(nextStart, reservationDurationMinutes, selectedWindow)
+
+      setFormData(prev => ({ ...prev, StartDate: nextStart, EndDate: nextEnd }))
     }
-  }, [selectedWindow, formData.StartDate])
+  }, [selectedWindow, formData.StartDate, reservationDurationMinutes])
+
+  /**
+   * Mantiene el fin alineado con la duración del servicio cuando cambia inicio/servicio.
+   */
+  useEffect(() => {
+    if (formData.allDay) return
+
+    const start = new Date(formData.StartDate)
+    const expectedEnd = resolveEndDateFromStart(start, reservationDurationMinutes, selectedWindow)
+    const currentEnd = new Date(formData.EndDate)
+
+    if (Number.isNaN(start.getTime()) || Number.isNaN(expectedEnd.getTime()) || Number.isNaN(currentEnd.getTime())) return
+
+    if (expectedEnd.getTime() !== currentEnd.getTime()) {
+      setFormData(prev => ({ ...prev, EndDate: expectedEnd }))
+    }
+  }, [formData.StartDate, formData.EndDate, formData.allDay, reservationDurationMinutes, selectedWindow])
 
   console.log(Servicio)
 
@@ -435,9 +476,12 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     * @returns `void`.
    */
   const handleStartDate = (date: Date) => {
-    if (date > values.endDate) {
-      setValues({ ...values, startDate: new Date(date), endDate: new Date(date) })
-    }
+    if (formData.allDay) return
+
+    const nextStart = new Date(date)
+    const nextEnd = resolveEndDateFromStart(nextStart, reservationDurationMinutes, selectedWindow)
+
+    setFormData(prev => ({ ...prev, StartDate: nextStart, EndDate: nextEnd }))
   }
 
   /**
@@ -851,7 +895,13 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm'}
               customInput={<PickersComponent label={t?.DrawerAddReservaciones?.seleccionarFecha ?? 'Seleccionar Fecha'} registername='startDate' />}
               onChange={(date: Date) => {
-                setFormData({ ...formData, StartDate: new Date(date), EndDate: new Date(date) })
+                const nextStart = new Date(date)
+
+                const nextEnd = formData.allDay
+                  ? new Date(nextStart)
+                  : resolveEndDateFromStart(nextStart, reservationDurationMinutes, selectedWindow)
+
+                setFormData({ ...formData, StartDate: nextStart, EndDate: nextEnd })
                 SetVisibleTrueAlert(false)
                 SetVisibleFalseAlert(false)
                 setValidationErrorMessage('')
@@ -882,7 +932,10 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
                           EndDate: range.endDate
                         })
                       } else {
-                        setFormData({ ...formData, allDay })
+                        const nextStart = new Date(formData.StartDate)
+                        const nextEnd = resolveEndDateFromStart(nextStart, reservationDurationMinutes, selectedWindow)
+
+                        setFormData({ ...formData, allDay, EndDate: nextEnd })
                       }
 
                       SetVisibleTrueAlert(false)

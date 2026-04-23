@@ -54,20 +54,6 @@ interface PickerProps {
   registername?: string
 }
 
-/**
- * Estado local del formulario usado por el drawer de reservaciones de restaurante.
- */
-interface DefaultStateType {
-  url: string
-  title: string
-  allDay: boolean
-  calendar: string
-  description: string
-  endDate: Date | string
-  startDate: Date | string
-  guests: string[] | undefined
-}
-
 type TimeAvailable = {
   IsDayAvaileable: boolean
   TimeStart: Date
@@ -149,6 +135,31 @@ const parseSlotDate = (rawValue: string, baseDate: Date) => {
 }
 
 /**
+ * Suma minutos a una fecha sin mutar la instancia original.
+ */
+const addMinutes = (base: Date, minutes: number) => {
+  return new Date(base.getTime() + minutes * 60000)
+}
+
+/**
+ * Infiere la duración estándar de un slot a partir de la grilla horaria de la mesa.
+ */
+const inferSlotDurationMinutes = (slots: Date[]) => {
+  if (slots.length < 2) return 120
+
+  const sorted = [...slots].sort((a, b) => a.getTime() - b.getTime())
+
+  const diffs = sorted
+    .slice(1)
+    .map((slot, index) => Math.floor((slot.getTime() - sorted[index].getTime()) / 60000))
+    .filter(diff => diff > 0)
+
+  if (diffs.length === 0) return 120
+
+  return Math.min(...diffs)
+}
+
+/**
  * Compara dos fechas por hora y minuto.
  * @param a Fecha A.
  * @param b Fecha B.
@@ -201,17 +212,21 @@ const formatDateKey = (value: Date) => {
     return { startDate, endDate }
   }
 
-// Vars
+/**
+ * Evita enviar `allDay=true` cuando la reservación tiene hora puntual.
+ */
+const resolvePayloadAllDay = (requestedAllDay: boolean, start: Date | string, end: Date | string) => {
+  if (!requestedAllDay) return false
 
-const defaultState: DefaultStateType = {
-  url: '',
-  title: '',
-  guests: [],
-  allDay: true,
-  description: '',
-  endDate: new Date(),
-  calendar: '',
-  startDate: new Date()
+  const startDate = new Date(start)
+  const endDate = new Date(end)
+
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return false
+
+  const isStartOfDay = startDate.getHours() === 0 && startDate.getMinutes() === 0 && startDate.getSeconds() === 0
+  const isEndOfDay = endDate.getHours() === 23 && endDate.getMinutes() >= 59
+
+  return isStartOfDay && isEndOfDay
 }
 
 /**
@@ -253,8 +268,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   }
 
   // States
-  const [values, setValues] = useState<DefaultStateType>(defaultState)
-
   const [formData, setFormData] = useState<FormDataType>(initialData)
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
@@ -306,6 +319,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
   const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
   const [MesaAvailableTimes, setMesaAvailableTimes] = useState<Date[]>([])
+  const [mesaSlotDurationMinutes, setMesaSlotDurationMinutes] = useState(120)
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
 
   /**
@@ -401,6 +415,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         const response: any = await GetMesaDisponible(InfoUser.empresaId, Number(formData.articulo))
         const horarios = response?.horarioDisponible ?? []
 
+        const allSlots = horarios
+          .map((item: any) => parseSlotDate(String(item?.Hora ?? ''), selectedDayDate))
+          .filter((item: Date | null): item is Date => item !== null)
+          .filter((item: Date) => isSameDay(item, selectedDayDate))
+
+        setMesaSlotDurationMinutes(inferSlotDurationMinutes(allSlots))
+
         const availableSlots = horarios
           .filter((item: any) => String(item?.StatusMesa ?? '').toUpperCase() === 'D')
           .map((item: any) => parseSlotDate(String(item?.Hora ?? ''), selectedDayDate))
@@ -422,11 +443,29 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         setMesaAvailableTimes(deduped)
       } catch {
         setMesaAvailableTimes([])
+        setMesaSlotDurationMinutes(120)
       }
     }
 
     loadMesaAvailability()
   }, [addEventSidebarOpen, formData.articulo, selectedDayKey, selectedDayDate, formData.StartDate, InfoUser.empresaId])
+
+  /**
+   * Recalcula hora fin cuando cambia el intervalo de la mesa o la hora de inicio.
+   */
+  useEffect(() => {
+    if (formData.allDay) return
+
+    const start = new Date(formData.StartDate)
+    const expectedEnd = addMinutes(start, mesaSlotDurationMinutes)
+    const currentEnd = new Date(formData.EndDate)
+
+    if (Number.isNaN(start.getTime()) || Number.isNaN(expectedEnd.getTime()) || Number.isNaN(currentEnd.getTime())) return
+
+    if (expectedEnd.getTime() !== currentEnd.getTime()) {
+      setFormData(prev => ({ ...prev, EndDate: expectedEnd }))
+    }
+  }, [formData.StartDate, formData.EndDate, formData.allDay, mesaSlotDurationMinutes])
 
   // Refs
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
@@ -469,7 +508,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         articulo: event?.articulo ?? 0,
         EventType: event?.eventId || 0,
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
-        allDay: Boolean(event?.allDay),
+        allDay: resolvePayloadAllDay(Boolean(event?.allDay), startDate, endDate),
         QTY: 1,
         price: Number(articuloSeleccionado?.precio ?? 0),
         Total: 0
@@ -561,9 +600,15 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    * Mantiene alineada la fecha final cuando la fecha inicial se mueve hacia adelante.
    */
   const handleStartDate = (date: Date) => {
-    if (date > values.endDate) {
-      setValues({ ...values, startDate: new Date(date), endDate: new Date(date) })
-    }
+    if (formData.allDay) return
+
+    const nextStart = new Date(date)
+
+    setFormData(prev => ({
+      ...prev,
+      StartDate: nextStart,
+      EndDate: addMinutes(nextStart, mesaSlotDurationMinutes)
+    }))
   }
 
   /**
@@ -582,7 +627,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       endDate: FormateDate(formData.EndDate),
       description: formData.description,
       EventType: formData.EventType,
-      allDay: formData.allDay,
+      allDay: resolvePayloadAllDay(formData.allDay, formData.StartDate, formData.EndDate),
       QTY: formData.QTY,
       price: parseFloat(formData.price.toString() + '.00'),
       executed: false,
@@ -625,7 +670,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       endDate: FormateDate(formData.EndDate),
       description: formData.description,
       EventType: formData.EventType.toString(),
-      allDay: formData.allDay,
+      allDay: resolvePayloadAllDay(formData.allDay, formData.StartDate, formData.EndDate),
       QTY: formData.QTY,
       price: parseFloat(formData.price.toString() + '.00'),
       executed: false,
@@ -1013,7 +1058,10 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd HH:mm'}
               customInput={<PickersComponent label={t?.DrawerAddReservaciones?.seleccionarFecha ?? 'Seleccionar Fecha'} registername='startDate' />}
               onChange={(date: Date) => {
-                setFormData({ ...formData, StartDate: new Date(date), EndDate: new Date(date) })
+                const nextStart = new Date(date)
+                const nextEnd = formData.allDay ? new Date(nextStart) : addMinutes(nextStart, mesaSlotDurationMinutes)
+
+                setFormData({ ...formData, StartDate: nextStart, EndDate: nextEnd })
                 SetVisibleTrueAlert(false)
                 SetVisibleFalseAlert(false)
                 setValidationErrorMessage('')
