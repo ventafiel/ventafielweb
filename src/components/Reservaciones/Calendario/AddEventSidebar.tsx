@@ -380,6 +380,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const [MesaAvailableTimes, setMesaAvailableTimes] = useState<Date[]>([])
   const [mesaSlotDurationMinutes, setMesaSlotDurationMinutes] = useState(120)
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
+  const outsideScheduleAlertOpenRef = useRef(false)
 
   /**
    * Colección de zonas habilitadas para reservar.
@@ -602,7 +603,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   /**
    * Cierra el drawer y reinicia el estado temporal de la interfaz.
    */
-  const handleSidebarClose = async () => {
+  const handleSidebarClose = useCallback(async () => {
     setFormData(initialData)
     clearErrors()
     handleSelectEvent(null)
@@ -611,7 +612,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
     setCurrentStep(5)
-  }
+  }, [clearErrors, handleAddEventSidebarToggle, handleSelectEvent, initialData, setCurrentStep])
 
   /**
    * Elimina una reservación de restaurante usando el endpoint DeleteReservas.
@@ -685,7 +686,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const handleCreate = async () => {
     if (!selectedBusinessWindow) {
-      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'La empresa no tiene disponibilidad en ese dia.')
+      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -735,7 +736,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     if (!calendars.selectedEvent) return
 
     if (!selectedBusinessWindow) {
-      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'La empresa no tiene disponibilidad en ese dia.')
+      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -837,6 +838,52 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       resetToEmptyValues()
     }
   }, [addEventSidebarOpen, calendars.selectedEvent, resetToStoredValues, resetToEmptyValues])
+
+  /**
+   * Restablece el lock del popout para evitar duplicados al reabrir el drawer.
+   */
+  useEffect(() => {
+    if (!addEventSidebarOpen) {
+      outsideScheduleAlertOpenRef.current = false
+    }
+  }, [addEventSidebarOpen])
+
+  /**
+   * En modo crear, bloquea el formulario cuando el día no tiene disponibilidad de empresa.
+   */
+  useEffect(() => {
+    if (!addEventSidebarOpen) return
+    if (DisponibilidadRequest.loading) return
+
+    const isEditMode = Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)
+
+    if (isEditMode) return
+    if (selectedBusinessWindow) return
+    if (outsideScheduleAlertOpenRef.current) return
+
+    outsideScheduleAlertOpenRef.current = true
+
+    const showOutsideScheduleAlert = async () => {
+      await Swal.fire({
+        target: getSwalTarget() ?? undefined,
+        heightAuto: false,
+        title: t?.Swal?.confirmacion ?? 'Fuera de horario',
+        text: 'El restaurante no cuenta con servicio este dia',
+        icon: 'warning'
+      })
+
+      await handleSidebarClose()
+    }
+
+    void showOutsideScheduleAlert()
+  }, [
+    addEventSidebarOpen,
+    DisponibilidadRequest.loading,
+    calendars.selectedEvent,
+    handleSidebarClose,
+    selectedBusinessWindow,
+    t?.Swal?.confirmacion
+  ])
 
   /**
    * Actualiza la zona seleccionada y refresca las mesas disponibles.
