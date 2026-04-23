@@ -166,6 +166,7 @@ const TableSupport = ({
     setAlert(null)
   }, 5000)
 
+  /// Carga y filtra las solicitudes según cliente, estado y rango de fechas.
   const getData = useCallback(async () => {
     await GetRequest(valor.clientcode).then(response => {
       if (Array.isArray(response)) {
@@ -205,6 +206,7 @@ const TableSupport = ({
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
+  /// Refresca la tabla después de crear una solicitud.
   const updateTable = async () => {
     setAlert({ message: 'Solicitud creada', severity: 'success' })
     await getData()
@@ -213,6 +215,7 @@ const TableSupport = ({
     window.location.reload()
   }
 
+  /// Refresca la tabla después de eliminar o cancelar una solicitud.
   const deleteTable = useCallback(() => {
     setDeleteTable(deleted => !deleted)
     handleDeleteCards()
@@ -223,6 +226,7 @@ const TableSupport = ({
 
 
 
+  /// Vuelve a cargar la información cuando cambian los filtros o la tabla se actualiza.
   useEffect(() => {
     getData()
   }, [updated, deleted, getData])
