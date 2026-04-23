@@ -212,14 +212,12 @@ const TableSupport = ({
     await getData()
     setUpdateTable(updated => !updated)
     handleUpdateCards()
-    window.location.reload()
   }
 
   /// Refresca la tabla después de eliminar o cancelar una solicitud.
   const deleteTable = useCallback(() => {
     setDeleteTable(deleted => !deleted)
     handleDeleteCards()
-    window.location.reload()
   }, [handleDeleteCards])
 
   const [data, setData] = useState([])
