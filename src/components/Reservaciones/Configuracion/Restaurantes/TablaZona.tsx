@@ -51,7 +51,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -218,8 +218,8 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   /**
    * Alterna el flag "aplica precio" de una zona.
    *
-   * Se reutiliza `Update_isEnable` porque el endpoint acepta
-   * ambos flags (`isEnable` y `enable_Precio`) en el mismo payload.
+   * Usa el endpoint dedicado `Update_Enable_Precio` para asegurar
+   * persistencia correcta en backend y evitar desalineacion al recargar.
    *
    * @param row Fila de la zona sobre la que se ejecuta el toggle.
    * @returns Promise<void>
@@ -237,7 +237,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
     setPendingToggleKeys(prev => new Set(prev).add(key))
 
     try {
-      await Update_isEnable(parameters(row as ZonaType, { enable_Precio: nextValue }))
+      await Update_Enable_Precio(parameters(row as ZonaType, { enable_Precio: nextValue }))
     } catch {
       patchZonaField(zonaId, 'Enable_Precio', previousValue)
     } finally {
