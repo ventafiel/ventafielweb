@@ -4,6 +4,8 @@ export type ReservacionesType = {
   articulo: number
   eventId:number
   usuarioId?: number
+  sucursalId?: number
+  SucursalId?: number
   zonaId?: number
   ZonaId?: number
   startDate: Date

@@ -285,6 +285,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
         title: x.title,
         description: x.description,
         usuarioId: resolvedUsuarioId,
+        sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
         zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
         start: startDate,
         end: endDate,
@@ -294,6 +295,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           description: x.description,
           articulo: Number(x.articulo ?? resolvedEventId ?? 0),
           eventId: resolvedEventId,
+          sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
           zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
           usuarioId: resolvedUsuarioId,
           isEnable: resolveIsEnabled(x)
@@ -400,6 +402,12 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
       start: currentEvent?.start ?? fullCalendarEvent?.start ?? '',
       end: currentEvent?.end ?? fullCalendarEvent?.end ?? fullCalendarEvent?.start ?? '',
       allDay: Boolean(currentEvent?.allDay ?? fullCalendarEvent?.allDay),
+      sucursalId: Number(
+        currentEvent?.sucursalId ??
+        fullCalendarEvent?.extendedProps?.sucursalId ??
+        fullCalendarEvent?.sucursalId ??
+        0
+      ),
       articulo: Number(currentEvent?.articulo ?? fullCalendarEvent?.extendedProps?.articulo ?? fullCalendarEvent?.articulo ?? 0),
       eventId: resolveEventId({
         eventId: currentEvent?.eventId,
@@ -415,7 +423,14 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
         description:
           currentEvent?.extendedProps?.description ??
           fullCalendarEvent?.extendedProps?.description ??
-          ''
+          '',
+        sucursalId: Number(
+          currentEvent?.extendedProps?.sucursalId ??
+          currentEvent?.sucursalId ??
+          fullCalendarEvent?.extendedProps?.sucursalId ??
+          fullCalendarEvent?.sucursalId ??
+          0
+        )
       }
     }
 

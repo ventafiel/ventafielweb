@@ -32,6 +32,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { GetDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import {
   CreateReservaciones_Espacio,
   GetMesaDisponible,
@@ -81,6 +82,11 @@ type Articulos = {
 type DisponibilidadConfig = {
   horario?: any[]
   disponibilidad?: any[]
+}
+
+type SucursalOption = {
+  id: string
+  nombre: string
 }
 
 const dayMapping = [
@@ -193,6 +199,69 @@ const getBusinessWindow = (config: DisponibilidadConfig | null, date: Date) => {
  */
 const addMinutes = (base: Date, minutes: number) => {
   return new Date(base.getTime() + minutes * 60000)
+}
+
+/**
+ * Obtiene el identificador de sucursal desde múltiples llaves posibles.
+ * @param item Registro crudo proveniente de backend.
+ * @returns Id de sucursal normalizado o cadena vacía cuando no existe.
+ */
+const getSucursalId = (item: any) => {
+  const candidates = [item?.empresaid, item?.empresaId, item?.sucursalid, item?.SucursalId, item?.id, item?.ID, item?.rnc]
+
+  for (const candidate of candidates) {
+    if (candidate === undefined || candidate === null) continue
+
+    const normalized = String(candidate).trim()
+
+    if (normalized.length > 0) return normalized
+  }
+
+  return ''
+}
+
+/**
+ * Obtiene el nombre visible de sucursal desde múltiples llaves posibles.
+ * @param item Registro crudo proveniente de backend.
+ * @returns Nombre visible de sucursal o valor genérico de respaldo.
+ */
+const getSucursalNombre = (item: any) => {
+  const candidates = [item?.nombre, item?.Nombre, item?.descripcion, item?.Description, item?.rnc]
+
+  for (const candidate of candidates) {
+    if (candidate === undefined || candidate === null) continue
+
+    const normalized = String(candidate).trim()
+
+    if (normalized.length > 0) return normalized
+  }
+
+  return 'Sucursal'
+}
+
+/**
+ * Normaliza una lista de sucursales para alimentar el selector del formulario.
+ * @param raw Respuesta cruda del endpoint de sucursales.
+ * @param infoUser Información del usuario usada como respaldo de contexto.
+ * @returns Lista deduplicada y lista para pintar en el dropdown.
+ */
+const normalizeSucursales = (raw: any, infoUser: any): SucursalOption[] => {
+  const source = Array.isArray(raw) ? raw : []
+
+  const normalized = source
+    .map(item => ({ id: getSucursalId(item), nombre: getSucursalNombre(item) }))
+    .filter(item => item.id.length > 0)
+
+  if (normalized.length > 0) {
+    return Array.from(new Map(normalized.map(item => [item.id, item])).values())
+  }
+
+  const fallbackId = String(infoUser?.empresaId ?? '').trim()
+  const fallbackNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
+
+  if (!fallbackId) return []
+
+  return [{ id: fallbackId, nombre: fallbackNombre || 'Sucursal principal' }]
 }
 
 /**
@@ -383,17 +452,30 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const outsideScheduleAlertOpenRef = useRef(false)
 
   /**
+   * Catálogo visible de sucursales y sucursal activa seleccionada por el usuario.
+   */
+  const [sucursales, setSucursales] = useState<SucursalOption[]>([])
+  const [selectedSucursalId, setSelectedSucursalId] = useState('0')
+
+  /**
    * Colección de zonas habilitadas para reservar.
    *
    * Se normaliza `isEnable` por compatibilidad con respuestas legacy
    * (`boolean`, `number` y `string`) para que el selector de zona
-   * solo muestre localidades disponibles.
+   * solo muestre localidades disponibles para la sucursal elegida.
    */
   const availableLocalidades = useMemo(() => {
     const localidades = Localidad.localidad ?? []
 
     return localidades.filter(localidad => {
+      if (selectedSucursalId === '0') return false
+
       const rawStatus = localidad?.isEnable ?? localidad?.IsEnable
+      const localidadAny = localidad as any
+      const rawSucursalId = localidadAny?.sucursalid ?? localidadAny?.SucursalId ?? localidadAny?.empresaid ?? localidadAny?.empresaId
+      const hasSucursalScope = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+
+      if (hasSucursalScope && String(rawSucursalId) !== String(selectedSucursalId)) return false
 
       if (typeof rawStatus === 'boolean') return rawStatus
       if (typeof rawStatus === 'number') return rawStatus === 1
@@ -401,14 +483,48 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
       return true
     })
-  }, [Localidad.localidad])
+  }, [Localidad.localidad, selectedSucursalId])
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
+  const infoUserRnc = InfoUser?.rnc
+  const infoUserEmpresaId = InfoUser?.empresaId
+  const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
+  const selectedSucursalNumericId = Number(selectedSucursalId)
 
   useEffect(() => {
     SetLocalidades(DataRequest.data as Localidades)
   }, [DataRequest.data, SetLocalidades])
+
+  /**
+   * Carga sucursales activas para forzar selección previa antes de zona.
+   *
+   * El formulario no habilita zona ni mesa hasta que exista una sucursal
+   * válida seleccionada, de acuerdo con el contrato backend actualizado.
+   */
+  useEffect(() => {
+    let isMounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ rnc: infoUserRnc, status: 'ACT' })
+
+        if (!isMounted) return
+
+        setSucursales(normalizeSucursales(response, { empresaId: infoUserEmpresaId, empresaName: infoUserEmpresaName }))
+      } catch {
+        if (!isMounted) return
+
+        setSucursales(normalizeSucursales([], { empresaId: infoUserEmpresaId, empresaName: infoUserEmpresaName }))
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      isMounted = false
+    }
+  }, [infoUserRnc, infoUserEmpresaId, infoUserEmpresaName])
 
   /**
    * Mantiene consistente el estado del formulario cuando cambian las zonas activas.
@@ -564,6 +680,17 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       const articulosCatalogo = allArticulos
       const articuloSeleccionado = articulosCatalogo.find(x => x.id == Number(event?.articulo))
 
+      const selectedEventSucursal = String(
+        event?.sucursalId ??
+        event?.SucursalId ??
+        event?.extendedProps?.sucursalId ??
+        event?.empresaId ??
+        event?.empresaid ??
+        '0'
+      )
+
+      setSelectedSucursalId(selectedEventSucursal)
+
       setValue('title', event?.title || '')
 
       // Rellena el drawer con los datos reales del evento para edición.
@@ -598,6 +725,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
+    setSelectedSucursalId('0')
   }, [calendars.selectedEvent, initialData])
 
   /**
@@ -611,6 +739,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
+    setSelectedSucursalId('0')
     setCurrentStep(5)
   }, [clearErrors, handleAddEventSidebarToggle, handleSelectEvent, initialData, setCurrentStep])
 
@@ -685,6 +814,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     * muestra éxito dentro del drawer antes de cerrarlo para que el usuario sí lo vea.
    */
   const handleCreate = async () => {
+    if (selectedSucursalId === '0') {
+      setValidationErrorMessage('Debes seleccionar una sucursal antes de elegir la zona.')
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
+
     if (!selectedBusinessWindow) {
       setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
       SetVisibleFalseAlert(true)
@@ -695,6 +832,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
     const params = {
       empresaid: InfoUser.empresaId,
+      SucursalId: selectedSucursalNumericId,
+      ZonaId: Number(formData.EventType),
       tipoNegocio: TipoNegocios,
       title: formData.title,
       Articulo: formData.articulo,
@@ -708,7 +847,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       executed: false,
       isEnable: true,
       total: parseFloat(formData.price.toString() + '.00'),
-      usuarioId: InfoUser.usuarioid
+      usuarioId: InfoUser.usuarioid,
+      usuarioid: InfoUser.usuarioid
     }
 
     await CreateReservaciones_Espacio(params)
@@ -735,6 +875,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const handleUpdate = async () => {
     if (!calendars.selectedEvent) return
 
+    if (selectedSucursalId === '0') {
+      setValidationErrorMessage('Debes seleccionar una sucursal antes de elegir la zona.')
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
+
     if (!selectedBusinessWindow) {
       setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
       SetVisibleFalseAlert(true)
@@ -746,6 +894,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const params = {
       reservacionId: parseInt(calendars.selectedEvent.id),
       empresaId: InfoUser.empresaId,
+      SucursalId: selectedSucursalNumericId,
+      ZonaId: Number(formData.EventType),
       tipoNegocio: TipoNegocios,
       title: formData.title,
       Articulo: formData.articulo,
@@ -759,7 +909,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       executed: false,
       isEnable: true,
       total: parseFloat(formData.price.toString() + '.00'),
-      usuarioId: InfoUser.usuarioid
+      usuarioId: InfoUser.usuarioid,
+      usuarioid: InfoUser.usuarioid
     }
 
     await UpdateReservacion_Personal(params)
@@ -902,6 +1053,24 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   }
 
   /**
+   * Actualiza sucursal y reinicia dependencias de zona/mesa.
+   */
+  const handleChangeSucursal = (event: string) => {
+    setSelectedSucursalId(event)
+    setFormData(prev => ({
+      ...prev,
+      EventType: 0,
+      articulo: 0,
+      QTY: 1,
+      price: 0
+    }))
+    setMesaAvailableTimes([])
+    SetVisibleTrueAlert(false)
+    SetVisibleFalseAlert(false)
+    setValidationErrorMessage('')
+  }
+
+  /**
    * Actualiza la mesa seleccionada y su precio derivado.
    */
   const handlerChangeArticulo = (event: any) => {
@@ -976,6 +1145,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    * En modo creación envía Id en 0 según contrato backend.
    */
   const performValidation = async (): Promise<boolean> => {
+    if (selectedSucursalId === '0') {
+      setValidationErrorMessage('Debes seleccionar una sucursal antes de validar la reservacion.')
+      SetVisibleTrueAlert(false)
+      SetVisibleFalseAlert(true)
+
+      return false
+    }
+
     // En edición, el Id real se conserva para que el backend excluya el mismo registro.
     const isEditMode = Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)
     const selectedEventId = calendars.selectedEvent?.id
@@ -994,11 +1171,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const params = {
       Id: reservationId,
       Empresaid: InfoUser.empresaId,
+      SucursalId: selectedSucursalNumericId,
       Articulo: formData.articulo,
       StartDate: FormateDate(formData.StartDate),
       EndDate: FormateDate(formData.EndDate),
       EventTypeBool: Number(formData.EventType),
-      ZonaId: Number(formData.EventType)
+      ZonaId: Number(formData.EventType),
+      usuarioid: InfoUser.usuarioid
     }
 
     const resp: any = await ValidReservacion(params)
@@ -1132,9 +1311,26 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             <CustomTextField
               select
               fullWidth
+              id='sucursal'
+              value={selectedSucursalId}
+              onChange={e => handleChangeSucursal(String(e.target.value))}
+              label='Sucursal'
+              inputProps={{ placeholder: 'Selecciona una sucursal' }}
+            >
+              <MenuItem value='0'>Selecciona una sucursal</MenuItem>
+              {sucursales.map(sucursal => (
+                <MenuItem key={sucursal.id} value={sucursal.id}>
+                  {sucursal.nombre}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+            <CustomTextField
+              select
+              fullWidth
               id='country'
               value={formData.EventType}
               onChange={e => handleChangeLocalidad(Number(e.target.value))}
+              disabled={selectedSucursalId === '0'}
               label={t?.DrawerAddReservaciones?.zona ?? 'Zona'}
               inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
@@ -1152,7 +1348,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               fullWidth
               required={true}
               select
-              disabled={formData.EventType == 0}
+              disabled={selectedSucursalId === '0' || formData.EventType == 0}
               placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
               value={formData.articulo}
               onChange={e => {
@@ -1162,11 +1358,17 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               <MenuItem value={0}>
                 {t?.DrawerAddReservaciones?.seleccionaMesa ?? 'Selecciona una mesa'}
               </MenuItem>
-              {filteredArticulos.map(x => (
-                <MenuItem key={x.id} value={x.id}>
-                  {x.nombre}
+              {filteredArticulos.length === 0 ? (
+                <MenuItem value={0} disabled>
+                  No hay mesas disponibles
                 </MenuItem>
-              ))}
+              ) : (
+                filteredArticulos.map(x => (
+                  <MenuItem key={x.id} value={x.id}>
+                    {x.nombre}
+                  </MenuItem>
+                ))
+              )}
             </CustomTextField>
             <AppReactDatepicker
               selectsStart
