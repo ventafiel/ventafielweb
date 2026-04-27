@@ -15,13 +15,39 @@ import {
 } from '../Localidades/sucursalContext'
 
 /**
- * Contenedor de la tabla de mesas. Gestiona carga inicial y refresco de datos.
+ * Componente contenedor de la pantalla de configuración de mesas/restaurantes.
+ *
+ * Gestiona el contexto de sucursal seleccionado, carga las zonas disponibles,
+ * obtiene las mesas asociadas a la sucursal actual y aplica el filtrado por zona
+ * antes de enviar la información al componente `TablaRestaurante`.
+ *
+ * @returns Elemento JSX con la tabla de restaurantes/mesas configurada.
  */
 const Restaurante = () => {
+  /**
+   * Valores persistidos del usuario o empresa activa almacenados en `localStorage`.
+   *
+   * Se utilizan como base para construir el contexto por defecto de la sucursal
+   * cuando no existe un contexto previo de reservaciones guardado.
+   */
   const Values = JSON.parse(localStorage.getItem('Values') ?? '{}')
 
+  /**
+   * Contexto de sucursal previamente seleccionado para el módulo de reservaciones.
+   *
+   * Permite mantener sincronizada la sucursal activa entre componentes relacionados
+   * del módulo, como diálogos, tablas y formularios hijos.
+   */
   const storedContext = readReservacionesSucursalContext()
 
+  /**
+   * Contexto de sucursal por defecto construido a partir de los datos persistidos
+   * de la empresa activa.
+   *
+   * @remarks
+   * Se memoriza para evitar reconstrucciones innecesarias y para usarlo como
+   * respaldo cuando no hay una sucursal seleccionada previamente.
+   */
   const fallbackContext = useMemo(
     () => ({
       empresaId: Number(Values.empresaId),
@@ -31,22 +57,60 @@ const Restaurante = () => {
     [Values?.empresa, Values?.empresaId, Values?.empresaName, Values?.nombreEmpresa, Values?.rnc]
   )
 
+  /**
+   * Lista de sucursales disponibles normalizadas para el módulo de reservaciones.
+   */
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
 
+  /**
+   * Identificador de la empresa/sucursal actualmente seleccionada.
+   */
   const [selectedEmpresaId, setSelectedEmpresaId] = useState<number>(
     storedContext?.empresaId ?? fallbackContext.empresaId
   )
 
+  /**
+   * Identificador de la zona seleccionada para filtrar las mesas mostradas.
+   */
   const [selectedZonaId, setSelectedZonaId] = useState<number>(0)
+
+  /**
+   * Data original de mesas recibida desde la API antes de aplicar filtros locales.
+   */
   const [data, setData] = useState<any[]>([])
 
+  /**
+   * Hook encargado de obtener las zonas/localidades de la sucursal seleccionada.
+   */
   const zonasRequest = UseFidelizacionHook(GetLocalidades, selectedEmpresaId)
+
+  /**
+   * Hook encargado de obtener las mesas disponibles de la sucursal seleccionada.
+   */
   const mesasRequest = UseFidelizacionHook(GetReservaciones_Disponible, selectedEmpresaId)
 
+  /**
+   * Lista normalizada de zonas disponibles a partir de la respuesta del hook.
+   *
+   * @returns Arreglo de zonas/localidades disponibles para la sucursal actual.
+   */
   const zonasDisponibles = useMemo(() => {
-    return Array.isArray(zonasRequest.data) ? zonasRequest.data : []
+    const response = zonasRequest.data as any
+
+    if (Array.isArray(response)) return response
+    if (Array.isArray(response?.localidad)) return response.localidad
+    if (Array.isArray(response?.Localidad)) return response.Localidad
+
+    return []
   }, [zonasRequest.data])
 
+  /**
+   * Lista de mesas filtradas por la zona seleccionada.
+   *
+   * Si no existe una zona seleccionada, retorna la data completa de mesas.
+   *
+   * @returns Arreglo de mesas visibles según el filtro actual de zona.
+   */
   const mesasFiltradas = useMemo(() => {
     if (selectedZonaId <= 0) return data
 
@@ -67,11 +131,17 @@ const Restaurante = () => {
   }, [data, selectedZonaId])
 
   /**
-   * Carga sucursales activas para usarlas como contexto de empresa al listar mesas.
+   * Carga las sucursales activas y las normaliza para usarlas como contexto
+   * de empresa al listar y administrar mesas.
    */
   useEffect(() => {
     let isMounted = true
 
+    /**
+     * Obtiene las sucursales activas asociadas al RNC del contexto base.
+     *
+     * @returns Promesa que finaliza al sincronizar el estado de sucursales.
+     */
     const loadSucursales = async () => {
       try {
         const response = await GetSucursales({
@@ -97,7 +167,8 @@ const Restaurante = () => {
   }, [fallbackContext])
 
   /**
-   * Mantiene el contexto de sucursal activo sincronizado para que dialogs hijas reutilicen el mismo EmpresaId.
+   * Mantiene sincronizado el contexto activo de sucursal para que los componentes
+   * hijos reutilicen el mismo `EmpresaId` seleccionado.
    */
   useEffect(() => {
     const selectedSucursal = sucursales.find(sucursal => sucursal.empresaId === selectedEmpresaId)
@@ -108,7 +179,10 @@ const Restaurante = () => {
   }, [selectedEmpresaId, sucursales])
 
   /**
-   * Si la sucursal seleccionada deja de existir en la lista, usa la primera disponible.
+   * Verifica que la sucursal seleccionada siga existiendo en la lista cargada.
+   *
+   * Si la sucursal actual ya no está disponible, selecciona automáticamente
+   * la primera sucursal visible.
    */
   useEffect(() => {
     if (sucursales.length === 0) return
@@ -121,14 +195,17 @@ const Restaurante = () => {
   }, [selectedEmpresaId, sucursales])
 
   /**
-   * Si cambia la sucursal, limpia la zona seleccionada.
+   * Limpia la zona seleccionada cada vez que cambia la sucursal activa.
    */
   useEffect(() => {
     setSelectedZonaId(0)
   }, [selectedEmpresaId])
 
   /**
-   * Si la zona seleccionada ya no existe en la sucursal actual, se limpia.
+   * Valida que la zona seleccionada siga existiendo dentro de la sucursal actual.
+   *
+   * Si la zona ya no está disponible, limpia el filtro para evitar mostrar datos
+   * inconsistentes o de una sucursal anterior.
    */
   useEffect(() => {
     if (selectedZonaId <= 0) return
@@ -145,12 +222,15 @@ const Restaurante = () => {
   }, [selectedZonaId, zonasDisponibles])
 
   /**
-   * Sincroniza la data de mesas cuando cambia la respuesta del hook.
+   * Sincroniza la data local de mesas cuando cambia la respuesta del hook.
    */
   useEffect(() => {
     setData(Array.isArray(mesasRequest.data) ? mesasRequest.data : [])
   }, [mesasRequest.data])
 
+  /**
+   * Indica si la tabla debe mostrar estado de carga por consultas de mesas o zonas.
+   */
   const isLoading = mesasRequest.loading || zonasRequest.loading
 
   return (

@@ -4,9 +4,9 @@
 
 // MUI Imports
 import CustomTextField from '@core/components/mui/TextField'
-import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 
-// Style Imports
+
+import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import { Button, Divider, Drawer, IconButton, MenuItem, Typography } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -23,6 +23,9 @@ import {
   type SucursalOption
 } from './sucursalContext'
 
+/**
+ * Define la estructura de datos utilizada por el formulario para crear o editar una zona/localidad.
+ */
 type ArticulosType = {
   Nombre: string
   Img_url: string
@@ -30,6 +33,15 @@ type ArticulosType = {
   Enable_Precio: boolean
 }
 
+/**
+ * Props del componente DialogCrearRestaurante.
+ *
+ * @property open - Indica si el drawer debe mostrarse o permanecer cerrado.
+ * @property setOpen - Función para actualizar el estado de apertura del drawer.
+ * @property data - Información de la zona/localidad cuando se está editando un registro existente.
+ * @property title - Título que se muestra en el encabezado del drawer. Si no se envía, se muestra "Crear Zona".
+ * @property onRefresh - Callback opcional que permite refrescar la información luego de crear o actualizar una zona.
+ */
 type RoleDialogProps = {
   open: boolean
   setOpen: (open: boolean) => void
@@ -38,12 +50,32 @@ type RoleDialogProps = {
   onRefresh?: () => Promise<void> | void
 }
 
+/**
+ * Renderiza el drawer usado para crear o editar zonas/localidades de reservaciones.
+ *
+ * El componente carga las sucursales disponibles, mantiene sincronizado el contexto de sucursal
+ * seleccionado y evita envíos duplicados mientras se ejecuta la petición de creación o actualización.
+ *
+ * @param props - Propiedades necesarias para controlar el drawer y los datos del formulario.
+ * @returns Componente de formulario dentro de un Drawer de MUI.
+ */
 const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleDialogProps) => {
   const { setCurrentStep } = useTour()
+  const params = useParams()
+
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const values = JSON.parse(localStorage.getItem('Values')!)
+
+  const values = JSON.parse(localStorage.getItem('Values') ?? '{}')
+  const InfoUser = values
+
   const storedSucursalContext = readReservacionesSucursalContext()
 
+  /**
+   * Construye una sucursal base desde la información del usuario guardada en localStorage.
+   *
+   * Esta sucursal se usa como respaldo cuando no existen sucursales disponibles desde la API
+   * o cuando no hay un contexto de sucursal previamente seleccionado.
+   */
   const fallbackSucursal = useMemo(
     () => ({
       empresaId: Number(values.empresaId),
@@ -54,8 +86,15 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   )
 
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
-  const [selectedEmpresaId, setSelectedEmpresaId] = useState<number>(storedSucursalContext?.empresaId ?? fallbackSucursal.empresaId)
 
+  const [selectedEmpresaId, setSelectedEmpresaId] = useState<number>(
+    data?.EmpresaId ?? storedSucursalContext?.empresaId ?? fallbackSucursal.empresaId
+  )
+
+  /**
+   * Sincroniza el paso actual del tour dependiendo de si el drawer está creando
+   * una nueva zona o editando una existente.
+   */
   useEffect(() => {
     if (open && data == undefined) {
       setCurrentStep(17)
@@ -64,15 +103,25 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     }
   }, [data, open, setCurrentStep])
 
-  const params = useParams()
-  const InfoUser = values
-
+  /**
+   * Carga las sucursales activas asociadas al RNC del usuario.
+   *
+   * Si la petición falla, normaliza la lista con la sucursal de respaldo para que
+   * el formulario siempre tenga una opción válida disponible.
+   */
   useEffect(() => {
     let isMounted = true
 
+    /**
+     * Obtiene las sucursales desde la API y actualiza el estado del componente
+     * únicamente si el componente continúa montado.
+     */
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({ rnc: fallbackSucursal.rnc, status: 'ACT' })
+        const response = await GetSucursales({
+          rnc: fallbackSucursal.rnc,
+          status: 'ACT'
+        })
 
         if (!isMounted) return
 
@@ -91,6 +140,22 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     }
   }, [fallbackSucursal])
 
+  /**
+   * Inicializa la sucursal seleccionada cada vez que se abre el drawer.
+   *
+   * Prioriza la empresa de la zona en edición, luego el contexto guardado y, por último,
+   * la sucursal de respaldo construida desde los datos del usuario.
+   */
+  useEffect(() => {
+    if (open) {
+      setSelectedEmpresaId(data?.EmpresaId ?? storedSucursalContext?.empresaId ?? fallbackSucursal.empresaId)
+    }
+  }, [open, data?.EmpresaId, storedSucursalContext?.empresaId, fallbackSucursal.empresaId])
+
+  /**
+   * Guarda en el contexto local la sucursal seleccionada cuando existe dentro
+   * de la lista de sucursales visibles.
+   */
   useEffect(() => {
     if (sucursales.length === 0) return
 
@@ -101,6 +166,12 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     }
   }, [selectedEmpresaId, sucursales])
 
+  /**
+   * Valida que la sucursal seleccionada siga estando disponible en la lista.
+   *
+   * Si la sucursal actual no está visible, selecciona automáticamente la primera
+   * opción para evitar enviar una empresa inválida en el formulario.
+   */
   useEffect(() => {
     if (sucursales.length === 0) return
 
@@ -111,25 +182,44 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     }
   }, [selectedEmpresaId, sucursales])
 
-  const initialData = useMemo<ArticulosType>(() => ({
-    Nombre: data?.Nombre || '',
-    Img_url: data?.IMG_url || '',
-    Price: data?.Precio || 0,
-    Enable_Precio: data?.Enable_Precio || false
-  }), [data])
+  /**
+   * Calcula los valores iniciales del formulario a partir de la zona en edición.
+   *
+   * Cuando no existe data, retorna valores vacíos para crear una nueva zona.
+   */
+  const initialData = useMemo<ArticulosType>(
+    () => ({
+      Nombre: data?.Nombre || '',
+      Img_url: data?.IMG_url || '',
+      Price: data?.Precio || 0,
+      Enable_Precio: data?.Enable_Precio || false
+    }),
+    [data]
+  )
 
   const [formData, setFormData] = useState<ArticulosType>(initialData)
 
+  /**
+   * Reinicia el formulario con los datos iniciales cuando cambia el registro en edición
+   * o cuando se abre/cierra el drawer.
+   */
   useEffect(() => {
     setFormData(initialData)
   }, [open, data, initialData])
 
+  /**
+   * Crea o actualiza una zona/localidad según el modo actual del drawer.
+   *
+   * También evita múltiples envíos simultáneos mediante el estado isSubmitting,
+   * refresca la información del padre cuando existe onRefresh y actualiza el paso
+   * correspondiente del tour al finalizar correctamente.
+   */
   const handleCreate = async () => {
     if (isSubmitting) return
 
     setIsSubmitting(true)
 
-    const params = {
+    const requestPayload = {
       id: data?.ID,
       empresaId: selectedEmpresaId,
       nombre: formData.Nombre,
@@ -138,12 +228,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       usuarioid: InfoUser.usuarioid
     }
 
-
     try {
       if (title != null) {
-        await UpdateLocalidad({ ...params, usuarioid: InfoUser.usuarioid })
+        await UpdateLocalidad({
+          ...requestPayload,
+          usuarioid: InfoUser.usuarioid
+        })
       } else {
-        await CreateLocalidad(params)
+        await CreateLocalidad(requestPayload)
       }
 
       await onRefresh?.()
@@ -158,14 +250,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     } finally {
       setIsSubmitting(false)
     }
-
-    //location.reload()
   }
 
+  /**
+   * Cierra el drawer y actualiza el paso del tour según si el usuario estaba creando
+   * una nueva zona o editando una existente.
+   */
   const handleClose = () => {
     setOpen(false)
-
-    //location.reload()
 
     if (data == undefined || data == null) {
       setCurrentStep(18)
@@ -174,8 +266,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     }
   }
 
+  /**
+   * Maneja el envío del formulario.
+   *
+   * @param e - Evento de envío del formulario HTML.
+   */
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
     await handleCreate()
     setFormData(initialData)
   }
@@ -191,15 +289,18 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
         <Typography variant='h5'>{title || 'Crear Zona'}</Typography>
+
         <IconButton onClick={handleClose}>
           <i className='tabler-x text-textPrimary' />
         </IconButton>
       </div>
+
       <Divider />
+
       <div className={data == undefined || data == null ? 'step-18' : 'step-15'}>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <CustomTextField
-            label={'Nombre'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre}
+            label='Nombre'
             variant='outlined'
             fullWidth
             placeholder='Localizacion'
@@ -225,7 +326,6 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               ))
             )}
           </CustomTextField>
-
           {/* <CustomTextField
                   label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
                   variant='outlined'
@@ -235,7 +335,6 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                   value={formData.Img_url}
                   onChange={e => setFormData({...formData, Img_url: e.target.value})}
                 /> */}
-
           <CustomTextField
             label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio}
             variant='outlined'
@@ -247,9 +346,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
           />
 
           <div className='flex items-center justify-center gap-4'>
-            <Button variant='tonal' color='error' type='reset' onClick={() => handleClose()}>
+            <Button variant='tonal' color='error' type='reset' onClick={handleClose}>
               {TraduccionPages(params).Compras.CategoriaDrawer.descartar}
             </Button>
+
             <Button variant='contained' type='submit' disabled={isSubmitting}>
               {TraduccionPages(params).Compras.CategoriaDrawer.add}
             </Button>
