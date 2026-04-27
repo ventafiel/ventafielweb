@@ -12,6 +12,8 @@ import {
 import CalendarWrapperAutorizaciones from './Calendario/CalendarWrapperAutorizaciones'
 import AppFullCalendar from '@/libs/styles/AppFullCalendar'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
 
 type Doctor = { doctorID: number; nombreDoctor: string }
 type CategoriaServicio = { id: number; nombre: string }
@@ -120,62 +122,68 @@ const CalendarioAutorizaciones = () => {
                         Filtros de calendario
                     </Typography>
                     <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.doctorId}
-                                fullWidth
-                                label='Doctores'
-                                onChange={(e) =>
-                                    setFiltros((prev) => ({ ...prev, doctorId: e.target.value }))
-                                }
-                            >
-                                <MenuItem value={TODOS}>Todos</MenuItem>
-                                {doctores.map((d) => (
-                                    <MenuItem key={d.doctorID} value={String(d.doctorID)}>
-                                        {d.nombreDoctor}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.FILTRO_DOCTORES}>
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    select
+                                    value={filtros.doctorId}
+                                    fullWidth
+                                    label='Doctores'
+                                    onChange={(e) =>
+                                        setFiltros((prev) => ({ ...prev, doctorId: e.target.value }))
+                                    }
+                                >
+                                    <MenuItem value={TODOS}>Todos</MenuItem>
+                                    {doctores.map((d) => (
+                                        <MenuItem key={d.doctorID} value={String(d.doctorID)}>
+                                            {d.nombreDoctor}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+                        </AccionPermisoWrapper>
 
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.categoriaServicioId}
-                                fullWidth
-                                label='Categoría de servicio'
-                                onChange={(e) =>
-                                    setFiltros((prev) => ({ ...prev, categoriaServicioId: e.target.value }))
-                                }
-                            >
-                                <MenuItem value={TODOS}>Todas</MenuItem>
-                                {categoriasServicio.map((c) => (
-                                    <MenuItem key={c.id} value={String(c.id)}>
-                                        {c.nombre}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.FILTRO_CATEGORIA_SERVICIO}>
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    select
+                                    value={filtros.categoriaServicioId}
+                                    fullWidth
+                                    label='Categoría de servicio'
+                                    onChange={(e) =>
+                                        setFiltros((prev) => ({ ...prev, categoriaServicioId: e.target.value }))
+                                    }
+                                >
+                                    <MenuItem value={TODOS}>Todas</MenuItem>
+                                    {categoriasServicio.map((c) => (
+                                        <MenuItem key={c.id} value={String(c.id)}>
+                                            {c.nombre}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+                        </AccionPermisoWrapper>
 
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.categoriaDoctorId}
-                                fullWidth
-                                label='Categoría de Doctores'
-                                onChange={(e) =>
-                                    setFiltros((prev) => ({ ...prev, categoriaDoctorId: e.target.value }))
-                                }
-                            >
-                                <MenuItem value={TODOS}>Todas</MenuItem>
-                                {categoriasDoctores.map((c) => (
-                                    <MenuItem key={c.id} value={String(c.id)}>
-                                        {c.nombre}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </Grid>
+                        <AccionPermisoWrapper accionId={ACTION_IDS.FILTRO_CATEGORIA_DOCTORES}>
+                            <Grid item xs={12} sm={6} md={3}>
+                                <CustomTextField
+                                    select
+                                    value={filtros.categoriaDoctorId}
+                                    fullWidth
+                                    label='Categoría de Doctores'
+                                    onChange={(e) =>
+                                        setFiltros((prev) => ({ ...prev, categoriaDoctorId: e.target.value }))
+                                    }
+                                >
+                                    <MenuItem value={TODOS}>Todas</MenuItem>
+                                    {categoriasDoctores.map((c) => (
+                                        <MenuItem key={c.id} value={String(c.id)}>
+                                            {c.nombre}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            </Grid>
+                        </AccionPermisoWrapper>
 
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
