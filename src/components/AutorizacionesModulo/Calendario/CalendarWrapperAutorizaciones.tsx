@@ -31,6 +31,7 @@ const CalendarWrapperAutorizaciones = ({ events }: CalendarWrapperAutorizaciones
   const [addEventSidebarOpen, setAddEventSidebarOpen] = useState<boolean>(false)
 
   const initialState: CalendarType = {
+    allEvents: [],
     events: [],
     selectedEvent: null,
     selectedCalendars: []
