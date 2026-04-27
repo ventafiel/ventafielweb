@@ -52,6 +52,7 @@ import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { readReservacionesSucursalContext, resolveReservacionesEmpresaId } from '../Localidades/sucursalContext'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -119,19 +120,26 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 /**
  * Props de la tabla de zonas.
  */
+import type { SucursalOption } from '../Localidades/sucursalContext'
+
 type TablaZonaProps = {
   tableData: any
   onRefresh?: () => Promise<void> | void
   isLoading?: boolean
+  sucursales: SucursalOption[]
+  selectedEmpresaId: number
+  setSelectedEmpresaId: (id: number) => void
 }
 
 /**
  * Tabla de Zonas para configuracion de disponibilidad y precio.
  */
-const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZonaProps) => {
+const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales, selectedEmpresaId, setSelectedEmpresaId }: TablaZonaProps) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
+  const activeSucursalContext = readReservacionesSucursalContext()
+  const activeEmpresaId = resolveReservacionesEmpresaId(activeSucursalContext?.empresaId, Number(InfoUser.empresaId))
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -167,7 +175,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   const parameters = (value: ZonaType, overrides?: { isEnable?: boolean; enable_Precio?: boolean }) => {
     return {
       id: value.ID,
-      empresaId: InfoUser.empresaId,
+      empresaId: activeEmpresaId,
       nombre: value.Nombre,
       price: value.Precio,
       isEnable: overrides?.isEnable ?? Boolean(value.isEnable),
@@ -383,12 +391,27 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
-            className='is-full sm:is-auto'
-          />
+          <div className='flex flex-row gap-2 items-center w-full sm:w-auto'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
+              className='is-[250px]'
+            />
+            <CustomTextField
+              select
+              value={selectedEmpresaId}
+              onChange={e => setSelectedEmpresaId(Number(e.target.value))}
+              className='is-[250px]'
+              sx={{ minWidth: 200 }}
+            >
+              {sucursales.map(sucursal => (
+                <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
+                  {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField

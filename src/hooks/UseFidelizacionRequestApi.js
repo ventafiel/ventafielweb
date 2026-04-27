@@ -1,10 +1,22 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 const UseFidelizacionHook = (fn, params) => {
   const [data, setData] = useState([])
 
   const [loading, setLoading] = useState(false)
+
+  const paramsKey = useMemo(() => {
+    if (params == null) return 'null'
+
+    if (typeof params !== 'object') return String(params)
+
+    try {
+      return JSON.stringify(params)
+    } catch {
+      return String(params)
+    }
+  }, [params])
 
   const fetchData = async () => {
     setLoading(true)
@@ -21,7 +33,7 @@ const UseFidelizacionHook = (fn, params) => {
 
   useEffect(() => {
     fetchData()
-  }, [])
+  }, [fn, paramsKey])
 
   const refresh = async () => fetchData()
 

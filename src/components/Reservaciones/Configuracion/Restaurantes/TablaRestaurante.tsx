@@ -53,6 +53,7 @@ import { useParams } from 'next/navigation'
 import {
   UpdateReservacionDisponible
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { readReservacionesSucursalContext, resolveReservacionesEmpresaId } from '../Localidades/sucursalContext'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -95,10 +96,25 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
  * @property onRefresh Callback opcional para recargar la lista luego de una mutacion.
  * @property isLoading Indica si la tabla esta cargando datos.
  */
+import type { SucursalOption } from '../Localidades/sucursalContext'
+
+type ZonaOption = {
+  ID?: number
+  id?: number
+  Nombre?: string
+  nombre?: string
+}
+
 type TablaRestauranteProps = {
-  tableData: any
+  tableData: any[]
   onRefresh?: () => Promise<void> | void
   isLoading?: boolean
+  sucursales: SucursalOption[]
+  selectedEmpresaId: number
+  setSelectedEmpresaId: (id: number) => void
+  zonasDisponibles?: ZonaOption[]
+  selectedZonaId?: number
+  setSelectedZonaId?: (id: number) => void
 }
 
 /**
@@ -112,15 +128,27 @@ type TablaRestauranteProps = {
  * @param isLoading Estado de carga del contenedor.
  * @returns Componente de tabla.
  */
-const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRestauranteProps) => {
+const TablaRestaurante = ({
+  tableData,
+  onRefresh,
+  isLoading = false,
+  sucursales,
+  selectedEmpresaId,
+  setSelectedEmpresaId,
+  zonasDisponibles = [],
+  selectedZonaId = 0,
+  setSelectedZonaId = () => {}
+}: TablaRestauranteProps) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
+  const activeSucursalContext = readReservacionesSucursalContext()
+  const activeEmpresaId = resolveReservacionesEmpresaId(activeSucursalContext?.empresaId, Number(InfoUser.empresaId))
   const [search, setSearch] = useState<string>('')
 
   // States
   const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<ReservacionesTypeWithAction[]>(tableData ?? [])
   const [globalFilter, setGlobalFilter] = useState('')
 
   /**
@@ -128,7 +156,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
    */
   const [pendingStatusIds, setPendingStatusIds] = useState<Set<number>>(new Set())
 
-  const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>(tableData)
+  const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>(tableData ?? [])
 
   /**
    * Aplica el cambio optimista de disponibilidad en la data renderizada
@@ -168,7 +196,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
 
     const params = {
       Id: row.id,
-      empresaid: InfoUser.empresaId,
+      empresaid: activeEmpresaId,
       Nombre: row.nombre,
       Cantidad: row.cantidad,
       Price: row.precio,
@@ -197,8 +225,8 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
   }
 
   useEffect(() => {
-    setData(tableData)
-    setInitialData(tableData)
+    setData(tableData ?? [])
+    setInitialData(tableData ?? [])
   }, [tableData])
 
 
@@ -258,7 +286,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
         header: 'Disponible', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio,
         cell: ({ row }) => (
           <Switch
-            checked={row.original.enable}
+            checked={Boolean(row.original.enable)}
             onChange={() => UpdateStatus(row.original)}
             disabled={pendingStatusIds.has(row.original.id)}
             color='primary'
@@ -292,24 +320,22 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [onRefresh, pendingStatusIds, params]
   )
 
   const filtrar = useCallback((): ReservacionesTypeWithAction[] => {
-    if (search == '') {
+    if (search === '') {
       return initialData
     }
 
-    if (!data || data.length == 0) {
-      return initialData
+    if (!initialData || initialData.length === 0) {
+      return []
     }
 
-    const filteredData = data.filter((restaurante: ReservacionesTypeWithAction) =>
+    return initialData.filter((restaurante: ReservacionesTypeWithAction) =>
       restaurante.nombre?.toLowerCase().includes(search.toLowerCase())
     )
-
-    return filteredData
-  }, [search, data, initialData])
+  }, [search, initialData])
 
   useEffect(() => {
     const filteredData = filtrar()
@@ -352,24 +378,70 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaRest
       <Card className='step-7'>
         <CardContent>
           <Typography
-            variant='h4' // Cambia el tamaño de la letra a un tamaño grande (h4)
-            fontWeight='bold' // Aplica negritas al texto
+            variant='h4'
+            fontWeight='bold'
             className='font-medium'
             color='text.primary'
           >
-            {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
             Lista de Mesas
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <CustomTextField
-            value={search}
-            onChange={e => {
-              setSearch(String(e.target.value))
-            }}
-            placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
-            className='is-[250px]'
-          />
+          <div className='flex flex-row gap-4 items-end w-full sm:w-auto'>
+            <div className='flex flex-col'>
+              <CustomTextField
+                value={search}
+                onChange={e => {
+                  setSearch(String(e.target.value))
+                }}
+                placeholder={TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.Funciones.Buscar}
+                className='is-[250px]'
+              />
+            </div>
+            <div className='flex flex-col'>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>Sucursal</Typography>
+              <CustomTextField
+                select
+                value={selectedEmpresaId}
+                onChange={e => setSelectedEmpresaId(Number(e.target.value))}
+                className='is-[250px]'
+                sx={{ minWidth: 200 }}
+              >
+                {sucursales.map(sucursal => (
+                  <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
+                    {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </div>
+            <div className='flex flex-col'>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>Zona</Typography>
+              <CustomTextField
+                select
+                value={selectedZonaId}
+                onChange={e => setSelectedZonaId(Number(e.target.value))}
+                className='is-[250px]'
+                sx={{ minWidth: 200 }}
+                placeholder='Selecciona una zona'
+                disabled={zonasDisponibles.length === 0}
+              >
+                <MenuItem value={0}>
+                  {zonasDisponibles.length === 0 ? 'No hay zonas disponibles' : 'Todas las zonas'}
+                </MenuItem>
+                {zonasDisponibles.map(zona => {
+                  const zonaId = Number(zona.ID ?? zona.id)
+                  const zonaNombre = zona.Nombre ?? zona.nombre ?? `Zona ${zonaId}`
+
+                  return (
+                    <MenuItem key={zonaId} value={zonaId}>
+                      {zonaNombre}
+                    </MenuItem>
+                  )
+                })}
+              </CustomTextField>
+            </div>
+
+          </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField

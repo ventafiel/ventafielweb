@@ -34,6 +34,11 @@ import {
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
+import {
+  readReservacionesSucursalContext,
+  resolveReservacionesEmpresaId,
+  writeReservacionesSucursalContext
+} from '../Localidades/sucursalContext'
 
 
 
@@ -120,7 +125,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const { setCurrentStep } = useTour()
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
-  const DataRequest: any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
+  const storedSucursalContext = readReservacionesSucursalContext()
+  const activeEmpresaId = resolveReservacionesEmpresaId(storedSucursalContext?.empresaId, Number(InfoUser.empresaId))
+  const DataRequest: any = UseFidelizacionHook(GetLocalida, activeEmpresaId)
   const theme = useTheme()
 
   // Estados
@@ -240,6 +247,16 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   }, [DataRequest.data])
 
   useEffect(() => {
+    if (Number.isFinite(activeEmpresaId) && activeEmpresaId > 0) {
+      writeReservacionesSucursalContext({
+        empresaId: activeEmpresaId,
+        rnc: storedSucursalContext?.rnc ?? InfoUser?.rnc,
+        nombre: storedSucursalContext?.nombre ?? InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
+      })
+    }
+  }, [InfoUser?.empresa, InfoUser?.empresaName, InfoUser?.nombreEmpresa, InfoUser?.rnc, activeEmpresaId, storedSucursalContext?.nombre, storedSucursalContext?.rnc])
+
+  useEffect(() => {
     if (open && Localidad.localidad && Localidad.localidad.length > 0) {
       setFormData(prev => ({
         ...prev,
@@ -259,7 +276,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         const hoy = new Date()
         const diaActual = diasSemana[hoy.getDay()]
 
-        const empresaId = InfoUser.empresaId
+        const empresaId = activeEmpresaId
         const datosDisponibilidad = await GetDisponibilidad(empresaId)
 
         if (datosDisponibilidad?.horario?.length > 0) {
@@ -287,7 +304,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
         if (data?.id) {
           const mesaId = data.id
-          const mesaDisponible: IGetMesaDisponible = await GetMesaDisponible(InfoUser.empresaId, mesaId)
+          const mesaDisponible: IGetMesaDisponible = await GetMesaDisponible(activeEmpresaId, mesaId)
 
           if (mesaDisponible?.horarioDisponible?.length > 0) {
             setHorariosStatus(mesaDisponible.horarioDisponible)
@@ -327,7 +344,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       cargarHorariosEdicion()
       setIsNewTimeCalculated(false)
     }
-  }, [open, data, InfoUser.empresaId, resolveTiempoPromedio])
+  }, [open, data, activeEmpresaId, resolveTiempoPromedio])
 
   // Funciones
   /**
@@ -420,7 +437,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
     const mesaParams = {
       Id: data?.id,
-      empresaid: InfoUser.empresaId,
+      empresaid: activeEmpresaId,
+      empresaId: activeEmpresaId,
       Nombre: formData.Nombre,
       Descripcion: formData.Descripcion,
       imgUrl: formData.Img_url,
@@ -450,14 +468,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               await UpdateDisponibilidadDeHorario({
                 Id: horario.Id,
                 horaStatus: nuevoStatus,
-                empresaId: InfoUser.empresaId
+                empresaId: activeEmpresaId
               })
             }
           }
         } else {
           // Eliminar horarios anteriores
           const deleteSuccess = await DeleteReseatearHora({
-            empresaid: InfoUser.empresaId,
+            empresaid: activeEmpresaId,
             mesasId: data.id,
             usuarioid: InfoUser.usuarioid
           })
@@ -478,7 +496,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
             await PostCreateHorarioDisponibilidad({
               mesaId: data.id,
-              empresaId: InfoUser.empresaId,
+              empresaId: activeEmpresaId,
               disponibilidadIntervalo: disponibilidadD,
               status: 'D'
             })
@@ -487,7 +505,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         }
       } else {
         await CreateReservaciones_Disponibles(mesaParams)
-        const ultimaMesa = await GetUltimaMesa(InfoUser.empresaId)
+        const ultimaMesa = await GetUltimaMesa(activeEmpresaId)
         const mesaId = ultimaMesa.MesaID
         const hoy = new Date()
 
@@ -499,7 +517,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
         await PostCreateHorarioDisponibilidad({
           mesaId: mesaId,
-          empresaId: InfoUser.empresaId,
+          empresaId: activeEmpresaId,
           disponibilidadIntervalo: disponibilidadD,
           status: 'D'
         })
@@ -507,7 +525,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         // Luego actualizar los horarios seleccionados como no disponibles
         // Primero necesitamos obtener los horarios creados para tener sus IDs
         if (tempSelectedHorario.length > 0) {
-          const mesaDisponible = await GetMesaDisponible(InfoUser.empresaId, mesaId)
+          const mesaDisponible = await GetMesaDisponible(activeEmpresaId, mesaId)
 
           if (mesaDisponible?.horarioDisponible?.length > 0) {
             for (const horarioSeleccionado of tempSelectedHorario) {
@@ -521,7 +539,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                 await UpdateDisponibilidadDeHorario({
                   Id: horarioEncontrado.Id,
                   horaStatus: 'ND',
-                  empresaId: InfoUser.empresaId
+                  empresaId: activeEmpresaId
                 })
               }
             }

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, usePathname } from 'next/navigation'
 
 // import { useTheme } from '@mui/material/styles'
@@ -307,11 +307,14 @@ const NavbarContent: React.FC = () => {
     </MenuItem>
   ))
 
-  const param = {
-    empresaId: Values.empresaId,
-    rolReceiverId: Values.rolId,
-    usuarioReceiverId: Values.usuarioId
-  }
+  const param = useMemo(
+    () => ({
+      empresaId: Values.empresaId,
+      rolReceiverId: Values.rolId,
+      usuarioReceiverId: Values.usuarioId
+    }),
+    [Values.empresaId, Values.rolId, Values.usuarioId]
+  )
 
   const datarequest = UseFidelizacionHook(NotificationList, param).data
 
