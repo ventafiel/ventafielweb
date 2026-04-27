@@ -516,7 +516,7 @@ const TablaRestaurante = ({
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    No hay mesas creadas en esta zona
                   </td>
                 </tr>
               </tbody>
