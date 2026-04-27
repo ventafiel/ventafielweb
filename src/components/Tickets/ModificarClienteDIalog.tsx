@@ -443,6 +443,7 @@ const ModificarClienteDIalog = ({ open, onClose, dataDialog }: Prop) => {
                   onChange={e => handleInputChange('limite_credito', e.target.value)}
                 />
               </Grid>
+              
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Tickets.CreateClientTickets.tolerancia}
