@@ -46,7 +46,7 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [series, setSeries] = useState<SeriesData[] | undefined>(undefined)
+  const [series, setSeries] = useState<SeriesData[]>([{ data: [0, 0, 0] }])
   const [cxc, setCxc] = useState(0)
   const [percentageCxC, setPercentageCxC] = useState('');
 
@@ -99,8 +99,8 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
 
 
   useEffect(() => {
-    console.log(ticketsCardsRequest.ticketsActivosPorMes.map(items => items.count))
-    const series: { data: number[] }[] = [{ data: ticketsCardsRequest.ticketsActivosPorMes.map(items => items.count) }]
+    const chartData = (ticketsCardsRequest?.ticketsActivosPorMes ?? []).map(items => items.count)
+    const series: { data: number[] }[] = [{ data: chartData.length > 0 ? chartData : [0, 0, 0] }]
 
     setSeries(series)
   }, [ticketsCardsRequest])
@@ -249,7 +249,7 @@ export default function ChartPagesListClient({ isTickets, data }: props) {
 
       <Grid item xs={12} sm={6} md={4}>
         <LineAreaDailySalesChartv2
-          series={series!}
+          series={series}
           avatarIcon='tabler-users'
           title={
             (isTickets) ?
