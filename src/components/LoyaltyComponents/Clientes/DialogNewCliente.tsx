@@ -264,12 +264,20 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
       getAllStates(clienteData.countryID).then(resp => {
         setStatesItems(resp)
       })
-
-      getAllCities(clienteData.countryID).then(resp => {
-        setCitiesItems(resp)
-      })
+    } else {
+      setStatesItems([])
     }
   }, [clienteData.countryID])
+
+  useEffect(() => {
+    if (clienteData.regionID !== 0) {
+      getAllCities(clienteData.regionID).then(resp => {
+        setCitiesItems(resp)
+      })
+    } else {
+      setCitiesItems([])
+    }
+  }, [clienteData.regionID])
 
   const handleClientChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -458,7 +466,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         onChange={(e) => {
                           setClienteData((prev) => ({
                             ...prev,
-                            countryID: Number(e.target.value)
+                            countryID: Number(e.target.value),
+                            regionID: 0,
+                            cityId: 0
                           }))
                         }}
                         SelectProps={{ displayEmpty: true }}
@@ -520,7 +530,13 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         name='RegionID'
                         value={clienteData.regionID}
                         placeholder='Seleccionar Estado / Provincia'
-                        onChange={handleClientChange}
+                        onChange={(e) => {
+                          setClienteData((prev) => ({
+                            ...prev,
+                            regionID: Number(e.target.value),
+                            cityId: 0
+                          }))
+                        }}
                         SelectProps={{ displayEmpty: true }}
                       >
                         {statesItems.map(item => (
@@ -540,7 +556,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, type, data }: Pr
                         name='CityId'
                         value={clienteData.cityId}
                         placeholder='Seleccionar Ciudad / Municipio'
-                        onChange={handleClientChange}
+                        onChange={(e) => {
+                          setClienteData((prev) => ({
+                            ...prev,
+                            cityId: Number(e.target.value)
+                          }))
+                        }}
                         SelectProps={{ displayEmpty: true }}
                       >
                         {citiesItems.map(item => (

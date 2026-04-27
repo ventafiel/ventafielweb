@@ -389,7 +389,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
       setTimeout(() => setAlert(null), 5000)
     }
   }
-
+  
   // Dialog title
   const titulo =
     (dataFiltro.User?.length ?? 0) > 0
@@ -398,7 +398,6 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
 
   return (
     <>
-      {/* Alert displayed at the top of the screen */}
       {alert && (
         <div
           style={{
@@ -468,7 +467,6 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                 </div>
               </Grid>
               <Grid item xs={12} md={10} className='step-24'>
-                {/* Fila 1: Nombre y Correo */}
                 <Grid container spacing={2} sx={{ mb: 5 }}>
                   <Grid item xs={12} sm={6} sx={{ maxWidth: 370, pr: 4 }}>
                     <TextField
@@ -491,8 +489,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                       helperText={errors.correo}
                     />
                   </Grid>
-                </Grid>
-                
+                </Grid>                
                 {(dataFiltro.User && dataFiltro.User.length > 0) ? null : (
                   <Grid container spacing={2} sx={{ mb: 5 }}>
                     <Grid item xs={12} sm={6} sx={{ maxWidth: 370, pr: 4 }}>
@@ -506,7 +503,6 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                         helperText={errors.clave}
                       />
                     </Grid>
-
                     <Grid item xs={12} sm={6} sx={{ maxWidth: 370 }}>
                       <TextField
                         label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.RepetirContraseña}
@@ -520,7 +516,6 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                     </Grid>
                   </Grid>
                 )}
-
                 <Grid container spacing={2} sx={{ mb: 5 }}>
                   <Grid item xs={12} sm={6} sx={{ maxWidth: 370, pr: 4 }}>
                     <TextField
@@ -554,8 +549,6 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                     </TextField>
                   </Grid>
                 </Grid>
-
-                {/* Botones */}
                 <Grid container justifyContent='center' spacing={2} sx={{ mt: 2, mr: 10 }}>
                   <Grid item>
                     <Button size='large' variant='contained' color='inherit' onClick={handleClose}>

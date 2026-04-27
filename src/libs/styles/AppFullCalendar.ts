@@ -145,7 +145,10 @@ const AppFullCalendar = styled('div')(({ theme }: { theme: Theme }) => ({
     // Event Colors
     '& .fc-event': {
       '& .fc-event-title-container, .fc-event-main-frame': {
-        lineHeight: 1
+        lineHeight: 1,
+        display: 'flex',
+        alignItems: 'center',
+        width: '100%'
       },
       '&:not(.fc-list-event)': {
         '&.event-bg-primary': {

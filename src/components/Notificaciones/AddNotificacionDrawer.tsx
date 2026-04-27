@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState } from 'react'
+import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -20,13 +21,20 @@ import InputAdornment from '@mui/material/InputAdornment'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
+/**
+ * Control del drawer y callback posterior al guardado.
+ */
 type Props = {
     open: boolean
     setOpen: (open: boolean) => void
     onSuccess?: () => void
 }
 
+/**
+ * Estado local del formulario de notificacion en drawer.
+ */
 type NotificacionForm = {
     titulo: string
     mensaje: string
@@ -39,7 +47,13 @@ type NotificacionForm = {
     hora: string
 }
 
+/**
+ * Version en drawer lateral para crear notificaciones.
+ */
 const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
+    const params = useParams()
+    const dictionary = TraduccionPages(params)?.Notificaciones
+
     const [formData, setFormData] = useState<NotificacionForm>({
         titulo: '',
         mensaje: '',
@@ -53,19 +67,22 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
     })
 
     const audienciaOptions = [
-        { value: 'todos', label: 'Todos los usuarios' },
-        { value: 'inactivos_30', label: 'Usuarios Inactivos (30 días)' },
-        { value: 'inactivos_21', label: 'Usuarios Inactivos (21 días)' },
-        { value: 'inactivos_14', label: 'Usuarios Inactivos (14 días)' }
+        { value: 'todos', label: dictionary?.AudienceAllUsers ?? 'Todos los usuarios' },
+        { value: 'inactivos_30', label: dictionary?.AudienceInactive30 ?? 'Usuarios inactivos (30 dias)' },
+        { value: 'inactivos_21', label: dictionary?.AudienceInactive21 ?? 'Usuarios inactivos (21 dias)' },
+        { value: 'inactivos_14', label: dictionary?.AudienceInactive14 ?? 'Usuarios inactivos (14 dias)' }
     ]
 
     const sucursalOptions = [
         { value: 'naco', label: 'Naco' },
         { value: 'plaza_lama', label: 'Plaza Lama' },
         { value: 'bella_vista', label: 'Bella Vista' },
-        { value: 'todas', label: 'Todas las sucursales' }
+        { value: 'todas', label: dictionary?.AllBranches ?? 'Todas las sucursales' }
     ]
 
+    /**
+     * Envia los datos del formulario y cierra el drawer al completar.
+     */
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
@@ -96,6 +113,9 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
         })
     }
 
+    /**
+     * Cierra el drawer y reinicia el estado local del formulario.
+     */
     const handleReset = () => {
         setOpen(false)
         setFormData({
@@ -122,9 +142,9 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
         >
             <div className='flex items-center justify-between plb-5 pli-6'>
                 <div>
-                    <Typography variant='h5'>Crear Nueva Notificación</Typography>
+                    <Typography variant='h5'>{dictionary?.CreateNewTitle ?? 'Crear nueva notificacion'}</Typography>
                     <Typography variant='body2' color='text.secondary'>
-                        Configura tus notificaciones
+                        {dictionary?.ConfigureNotifications ?? 'Configura tus notificaciones'}
                     </Typography>
                 </div>
                 <IconButton onClick={handleReset}>
@@ -142,15 +162,15 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                         onClick={handleReset}
                         size='large'
                     >
-                        Cancelar
+                        {dictionary?.CancelButton ?? 'Cancelar'}
                     </Button>
                     <Button
                         variant='contained'
-                        color='error'
+                        color='primary'
                         type='submit'
                         size='large'
                     >
-                        Guardar
+                        {dictionary?.SaveButton ?? 'Guardar'}
                     </Button>
                 </div>
 
@@ -159,25 +179,25 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                     <Grid item xs={12} md={6}>
                         <div className='border rounded p-6'>
                             <Typography variant='h6' className='mbe-4'>
-                                Datos Generales
+                                {dictionary?.GeneralData ?? 'Datos generales'}
                             </Typography>
 
                             <div className='flex flex-col gap-4'>
                                 <CustomTextField
-                                    label='Titulo'
+                                    label={dictionary?.TitleLabel ?? 'Titulo'}
                                     fullWidth
-                                    placeholder='Titulo'
+                                    placeholder={dictionary?.TitlePlaceholder ?? 'Titulo'}
                                     value={formData.titulo}
                                     onChange={e => setFormData({ ...formData, titulo: e.target.value })}
                                     required
                                 />
 
                                 <CustomTextField
-                                    label='Mensaje (Body)'
+                                    label={dictionary?.MessageLabel ?? 'Mensaje'}
                                     fullWidth
                                     multiline
                                     rows={4}
-                                    placeholder='Descripción'
+                                    placeholder={dictionary?.MessagePlaceholder ?? 'Descripcion'}
                                     value={formData.mensaje}
                                     onChange={e => setFormData({ ...formData, mensaje: e.target.value })}
                                     required
@@ -186,7 +206,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                                 <Grid container spacing={2}>
                                     <Grid item xs={12} sm={6}>
                                         <CustomTextField
-                                            label='Imagen (Opcional)'
+                                            label={dictionary?.ImageOptional ?? 'Imagen (opcional)'}
                                             fullWidth
                                             placeholder='https://...'
                                             value={formData.imagen}
@@ -203,7 +223,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
 
                                     <Grid item xs={12} sm={6}>
                                         <CustomTextField
-                                            label='Deeplink / Acción'
+                                            label={dictionary?.RedirectLinkOptional ?? 'Link de redireccion (opcional)'}
                                             fullWidth
                                             placeholder='app://products/123'
                                             value={formData.deeplink}
@@ -226,7 +246,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                     <Grid item xs={12} md={6}>
                         <div className='border rounded p-6'>
                             <Typography variant='h6' className='mbe-4'>
-                                Segmentación y Envío
+                                {dictionary?.SegmentationAndDelivery ?? 'Segmentacion y envio'}
                             </Typography>
 
                             <div className='flex flex-col gap-4'>
@@ -234,7 +254,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                                     <Grid item xs={12} sm={6}>
                                         <CustomTextField
                                             select
-                                            label='Audiencia'
+                                            label={dictionary?.AudienceLabel ?? 'Audiencia'}
                                             fullWidth
                                             value={formData.audiencia}
                                             onChange={e => setFormData({ ...formData, audiencia: e.target.value })}
@@ -251,7 +271,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                                     <Grid item xs={12} sm={6}>
                                         <CustomTextField
                                             select
-                                            label='Sucursal'
+                                            label={dictionary?.BranchLabel ?? 'Sucursal'}
                                             fullWidth
                                             value={formData.sucursal}
                                             onChange={e => setFormData({ ...formData, sucursal: e.target.value })}
@@ -268,7 +288,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
 
                                 <div className='mbs-2'>
                                     <Typography variant='body2' color='text.primary' className='mbe-2'>
-                                        Programacion
+                                        {dictionary?.SchedulingLabel ?? 'Programacion'}
                                     </Typography>
                                     <FormControl>
                                         <RadioGroup
@@ -278,12 +298,12 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                                             <FormControlLabel
                                                 value='inmediata'
                                                 control={<Radio />}
-                                                label='Enviar inmediatamente'
+                                                label={dictionary?.SendImmediately ?? 'Enviar inmediatamente'}
                                             />
                                             <FormControlLabel
                                                 value='programada'
                                                 control={<Radio />}
-                                                label='Programar para después'
+                                                label={dictionary?.ScheduleLater ?? 'Programar para despues'}
                                             />
                                         </RadioGroup>
                                     </FormControl>
@@ -293,7 +313,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
                                     <Grid container spacing={2}>
                                         <Grid item xs={12} sm={6}>
                                             <Typography variant='body2' color='text.primary' className='mbe-2'>
-                                                Desde
+                                                {dictionary?.FromLabel ?? 'Desde'}
                                             </Typography>
                                             <AppReactDatepicker
                                                 selected={formData.fecha}
@@ -317,7 +337,7 @@ const AddNotificacionDrawer = ({ open, setOpen, onSuccess }: Props) => {
 
                                         <Grid item xs={12} sm={6}>
                                             <CustomTextField
-                                                label='Hora'
+                                                label={dictionary?.HourLabel ?? 'Hora'}
                                                 type='time'
                                                 fullWidth
                                                 value={formData.hora}

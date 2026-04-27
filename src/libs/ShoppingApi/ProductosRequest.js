@@ -7,7 +7,7 @@ export const GetProducts = async params => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}`,
+      `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}&sucursalId=${params.sucursalID ?? 0}`,
       {
         method: 'GET',
         headers: {
@@ -125,6 +125,24 @@ export const InsertImageProductPalaPizza = async params => {
     console.error('Error en InsertImageProductPalaPizza:', error);
     throw error;
   }
+}
+
+export const DeleteImageProductPalaPizza = async params => {
+  try {
+    const response = await fetch(`${Ecommerce}/Images/DeleteImage?productId=${params.productId}&imageId=${params.imageId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    return response.json();
+    
+  } catch (error) {
+    console.error('Error en DeleteImageProductPalaPizza:', error);
+    throw error;
+  }
+    
 }
 
 

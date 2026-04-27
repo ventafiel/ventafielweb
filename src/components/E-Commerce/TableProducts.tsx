@@ -12,6 +12,7 @@ import Card from '@mui/material/Card'
 import CardHeader from '@mui/material/CardHeader'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
+import CircularProgress from '@mui/material/CircularProgress'
 
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
@@ -43,6 +44,7 @@ import {
   DeleteProducts,
   EditIsEnable,
   GetProducts,
+  UpdateProductos,
   EditIsSugerido,
   InsertRegaloAutomaticoProducto,
   DeleteRegaloAutomaticoProducto
@@ -72,6 +74,9 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import ConfigurarRegaloAutomaticoDialog from './ConfigurarRegaloAutomaticoDialog'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
+import { IsPalaPizza } from '@/utils/palapizza'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -152,12 +157,15 @@ const TableProducts = ({ tableData, params }: Props) => {
   const router = useRouter()
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const isPalaPizza = IsPalaPizza(valor.empresaId);
 
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<ProductosTypes2[]>(tableData ?? [])
+  const [reload, setReload] = useState(0)
+  const [isTableLoading, setIsTableLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
   const [DrawerData,] = useState({} as ProductosTypes2)
 
@@ -169,6 +177,17 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [, setProductsData] = useAtom(ProductsDataAtom)
   const [giftDialogOpen, setGiftDialogOpen] = useState(false)
   const [giftProduct, setGiftProduct] = useState<ProductosTypes2 | null>(null)
+
+  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([]);
+  const [statusSucursal, setStatusSucursal] = useState<string>('0')
+
+  useEffect(() => {
+    if (!valor?.rnc) return
+
+    GetSucursales({ rnc: valor.rnc, status: 'ACT' }).then((sucursalesData) => {
+      setSucursales(sucursalesData)
+    })
+  }, [valor?.rnc])
 
   useEffect(() => {
     GetAllCategories(valor.empresaId).then((result: any) => {
@@ -184,22 +203,40 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [open, setOpen] = useState<boolean>(false)
 
   useEffect(() => {
+    let isActive = true
+
+    setReload(prev => prev + 1)
+    setIsTableLoading(true)
+
     const params = {
       empresaid: valor.empresaId,
 
       // status: String(ecommerceStatus),
-      statusCategoria: String(statusCategoria)
+      statusCategoria: String(statusCategoria),
+      sucursalID: Number(statusSucursal)
     }
 
     GetProducts(params)
       .then(result => {
+        if (!isActive) return
 
-        setData(result)
+        setData(Array.isArray(result) ? result : [])
       })
-      .catch(error => {
-        console.error('Error fetching states:', error)
+      .catch(() => {
+        if (!isActive) return
+
+        setData([])
       })
-  }, [statusCategoria, valor.empresaId])
+      .finally(() => {
+        if (!isActive) return
+
+        setIsTableLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [statusCategoria, statusSucursal, valor.empresaId])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
   // const EditHabilitar = async (params: any) => {
@@ -209,31 +246,72 @@ const TableProducts = ({ tableData, params }: Props) => {
   // location.reload()
   // }
 
+  const UpdateProducto = async (params: ProductosTypes2) => {
+    params.empresaid = valor.empresaId
+
+    params.empresaid = valor.empresaId
+    params.nombre = params.nombre || ''
+    params.categoryId = Number(params.categoryId) || 0
+    params.descripcion = params.descripcion || ''
+    params.stock = params.stock || ''
+    params.sku = params.sku
+    params.precio = params.precio
+    params.quantity = Number(params.quantity) || 0
+    params.estadoId = params.estadoId
+    params.code = params.code
+    params.itbis = params.itbis
+    params.imagenUrl = params.productImages?.[0]?.imageUrl || params.imagenUrl || ''
+    params.purchasePrice = params.purchasePrice
+    params.productConfg = params.productConfg
+    params.isEnable = params.isEnable
+    params.usuarioid = valor.usuarioid
+
+    await UpdateProductos(params)
+  }
+
   const EditHabilitar = async (row: ProductosTypes2) => {
+    const nuevoEstado = !Boolean(row.isEnable)
+
+    // Actualiza la UI primero para que el switch anime el cambio de estado.
+    setData(prevData =>
+      (prevData as ProductosTypes2[]).map(item =>
+        item.id === row.id ? { ...item, isEnable: nuevoEstado } : item
+      )
+    )
+
     try {
+      if (isPalaPizza) {
+        const params = {
+          ...row,
+          isEnable: nuevoEstado
+        }
 
-      const nuevoEstado = !row.isEnable
-
-      await EditIsEnable({
-        id: row.id,
-        categoryId: row.categoryId,
-        code: isNaN(Number(row.code)) ? 0 : Number(row.code),
-        empresaid: row.empresaid,
-        usuarioid: valor.usuarioid,
-        nombre: row.nombre,
-        descripcion: row.descripcion,
-        precio: row.precio,
-        quantity: row.quantity,
-        sku: row.sku,
-        imagenUrl: row.imagenUrl,
-        estadoId: row.estadoId,
-        IsEnable: nuevoEstado
-      })
-
-      location.reload()
-
-      // setData(prevData => prevData.map(item => (item.id === row.id ? { ...item, isEnable: nuevoEstado } : item)))
+        await UpdateProducto(params)
+      } else {
+        await EditIsEnable({
+          id: row.id,
+          categoryId: row.categoryId,
+          code: isNaN(Number(row.code)) ? 0 : Number(row.code),
+          empresaid: row.empresaid,
+          usuarioid: valor.usuarioid,
+          nombre: row.nombre,
+          descripcion: row.descripcion,
+          precio: row.precio,
+          quantity: row.quantity,
+          sku: row.sku,
+          imagenUrl: row.imagenUrl,
+          estadoId: row.estadoId,
+          IsEnable: nuevoEstado
+        })
+      }
     } catch (error) {
+      // Revierte el estado local si falla la actualización remota.
+      setData(prevData =>
+        (prevData as ProductosTypes2[]).map(item =>
+          item.id === row.id ? { ...item, isEnable: row.isEnable } : item
+        )
+      )
+
       console.error('Error al actualizar el estado habilitado:', error)
     }
   }
@@ -414,6 +492,30 @@ const TableProducts = ({ tableData, params }: Props) => {
           </div>
         )
       }),
+      columnHelper.accessor('isEnable', {
+        header: 'Habilitado',
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <AccionPermisoWrapper accionId={ACTION_IDS.DESHABILITAR_PRODUCTO}>
+              <Switch
+                checked={Boolean(row.original.isEnable)}
+                onChange={() => EditHabilitar(row.original)}
+                sx={{
+                  '& .MuiSwitch-switchBase': {
+                    transitionDuration: '300ms'
+                  },
+                  '& .MuiSwitch-thumb': {
+                    transition: 'all 300ms ease'
+                  },
+                  '& .MuiSwitch-track': {
+                    transition: 'opacity 300ms ease, background-color 300ms ease'
+                  }
+                }}
+              />
+            </AccionPermisoWrapper>
+          </div>
+        )
+      }),
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Producto,
         cell: ({ row }) => (
@@ -543,27 +645,6 @@ const TableProducts = ({ tableData, params }: Props) => {
           )
         }
       }),
-
-      columnHelper.accessor('isEnable', {
-        header: 'Habilitado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.isEnable === true ? (
-                  <Chip label='Si' color='success' size='small' variant='tonal' />
-                ) : row.original.isEnable === false ? (
-                  <Chip label='No' color='secondary' size='small' variant='tonal' />
-                ) : (
-                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
-                )}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -620,9 +701,9 @@ const TableProducts = ({ tableData, params }: Props) => {
       <Card className='step-25'>
         <CardHeader title={TraduccionPages(params).Compras.ComprasSubMenu.Labels.Filtro} className='pbe-4' />
 
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <Grid container spacing={8}>
-            <Grid item xs={15} sm={8} md={5} lg={3}>
+        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-[2px]'>
+          <Grid container spacing={0} sx={{ width: 'auto', gap: '10px' }}>
+            <Grid item xs='auto'>
               <CustomTextField
                 select
                 id='select-category'
@@ -639,6 +720,28 @@ const TableProducts = ({ tableData, params }: Props) => {
                 ))}
               </CustomTextField>
             </Grid>
+
+            {
+              isPalaPizza && (
+                <Grid item xs='auto'>
+                  <CustomTextField
+                    select
+                    id='select-sucursal'
+                    className='is-[250px]'
+                    SelectProps={{ displayEmpty: true }}
+                    value={statusSucursal}
+                    onChange={e => setStatusSucursal(e.target.value)}
+                  >
+                    <MenuItem value='0'>Select Sucursal</MenuItem>
+                    {sucursales?.map(x => (
+                      <MenuItem key={x.empresaid} value={String(x.empresaid)}>
+                        {x.nombre}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                </Grid>
+              )
+            }
           </Grid>
         </CardContent>
 
@@ -676,7 +779,7 @@ const TableProducts = ({ tableData, params }: Props) => {
             </AccionPermisoWrapper>
           </div>
         </div>
-        <div className='overflow-x-auto'>
+        <div key={reload} className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>
               {table.getHeaderGroups().map(headerGroup => (
@@ -705,7 +808,18 @@ const TableProducts = ({ tableData, params }: Props) => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isTableLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-3 py-8'>
+                      <CircularProgress size={24} />
+                      <Typography color='text.secondary'>Cargando productos...</Typography>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

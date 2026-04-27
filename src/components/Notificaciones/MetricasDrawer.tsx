@@ -1,6 +1,7 @@
 'use client'
 
 // MUI Imports
+import { useParams } from 'next/navigation'
 import Drawer from '@mui/material/Drawer'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
@@ -14,13 +15,20 @@ import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Types
+/**
+ * Punto individual usado por la grafica SVG embebida.
+ */
 type ChartDataPoint = {
     date: string
     views: number
 }
 
+/**
+ * Datos base de la notificacion mostrados en el encabezado del drawer.
+ */
 type NotificationData = {
     titulo: string
     audiencia: string
@@ -28,6 +36,9 @@ type NotificationData = {
     imagen: string
 }
 
+/**
+ * Metricas agregadas devueltas por el endpoint de notificaciones.
+ */
 type NotificationMetrics = {
     alcance: number
     interacciones: number
@@ -38,6 +49,9 @@ type NotificationMetrics = {
     }>
 }
 
+/**
+ * Props del drawer para visibilidad, notificacion seleccionada y metricas.
+ */
 type Props = {
     open: boolean
     onClose: () => void
@@ -46,26 +60,44 @@ type Props = {
     loading?: boolean
 }
 
+/**
+ * Normaliza la serie por fecha para renderizarla en la grafica.
+ */
 const buildChartData = (
-    values: Array<{ fecha: string; visualizaciones: number }>
+    values: Array<{ fecha: string; visualizaciones: number }>,
+    labels: { noData: string; noDate: string }
 ): ChartDataPoint[] => {
     if (!Array.isArray(values) || values.length === 0) {
-        return [{ date: 'Sin datos', views: 0 }]
+        return [{ date: labels.noData, views: 0 }]
     }
 
     return values.map(item => ({
-        date: String(item.fecha ?? '').split('T')[0] || 'Sin fecha',
+        date: String(item.fecha ?? '').split('T')[0] || labels.noDate,
         views: Number(item.visualizaciones ?? 0)
     }))
 }
 
+/**
+ * Drawer que visualiza las metricas de engagement de una notificacion.
+ */
 const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false }: Props) => {
-    const chartData = buildChartData(metrics?.visualizacionesPorFecha ?? [])
+    const params = useParams()
+    const locale = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
+    const localeCode = locale === 'es' ? 'es-ES' : locale === 'fr' ? 'fr-FR' : locale === 'ar' ? 'ar-SA' : 'en-US'
+    const dictionary = TraduccionPages(params)?.Notificaciones
+
+    const chartData = buildChartData(metrics?.visualizacionesPorFecha ?? [], {
+        noData: dictionary?.NoData ?? 'Sin datos',
+        noDate: dictionary?.NoDate ?? 'Sin fecha'
+    })
+
     const alcance = metrics?.alcance ?? 0
     const interacciones = metrics?.interacciones ?? 0
     const visualizaciones = metrics?.visualizaciones ?? 0
 
-    // Simple SVG Line Chart component
+    /**
+     * Grafica SVG liviana para evitar dependencias adicionales.
+     */
     const SimpleLineChart = ({ data }: { data: ChartDataPoint[] }) => {
         const width = 600
         const height = 300
@@ -120,12 +152,12 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                     })}
 
                     {/* Line path */}
-                    <path d={pathData} fill='none' stroke='#ff6b35' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round' />
+                    <path d={pathData} fill='none' stroke='var(--primary-color)' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round' />
 
                     {/* Data points */}
                     {points.map((point, index) => (
-                        <circle key={index} cx={point.x} cy={point.y} r='4' fill='#ff6b35'>
-                            <title>{`${point.date}: ${point.views} views`}</title>
+                        <circle key={index} cx={point.x} cy={point.y} r='4' fill='var(--primary-color)'>
+                            <title>{`${point.date}: ${point.views} ${dictionary?.ViewsLabel ?? 'views'}`}</title>
                         </circle>
                     ))}
                 </svg>
@@ -143,7 +175,7 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
             sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 500, md: 600, lg: 700 } } }}
         >
             <div className='flex items-center justify-between p-6 pbe-0'>
-                <Typography variant='h5'>Métricas de Notificación Única</Typography>
+                <Typography variant='h5'>{dictionary?.MetricsTitle ?? 'Metricas de notificacion unica'}</Typography>
                 <IconButton size='small' onClick={onClose}>
                     <i className='tabler-x text-2xl' />
                 </IconButton>
@@ -157,7 +189,7 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                         <Grid container spacing={4}>
                             <Grid item xs={12} sm={6}>
                                 <CustomTextField
-                                    label='Titulo'
+                                    label={dictionary?.TitleLabel ?? 'Titulo'}
                                     fullWidth
                                     value={notificacion?.titulo ?? ''}
                                     disabled
@@ -165,7 +197,7 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <CustomTextField
-                                    label='Audiencia'
+                                    label={dictionary?.AudienceLabel ?? 'Audiencia'}
                                     fullWidth
                                     value={notificacion?.audiencia ?? ''}
                                     disabled
@@ -173,7 +205,7 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <CustomTextField
-                                    label='Sucursal'
+                                    label={dictionary?.BranchLabel ?? 'Sucursal'}
                                     fullWidth
                                     value={notificacion?.sucursal ?? ''}
                                     disabled
@@ -181,7 +213,7 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                             </Grid>
                             <Grid item xs={12} sm={6}>
                                 <CustomTextField
-                                    label='Imagen'
+                                    label={dictionary?.ImageLabel ?? 'Imagen'}
                                     fullWidth
                                     value={notificacion?.imagen ?? ''}
                                     disabled
@@ -195,7 +227,7 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                             <Box className='flex items-center gap-3'>
                                 <CircularProgress size={20} />
                                 <Typography variant='body2' color='text.secondary'>
-                                    Cargando métricas...
+                                    {dictionary?.LoadingMetrics ?? 'Cargando metricas...'}
                                 </Typography>
                             </Box>
                         </Grid>
@@ -210,11 +242,11 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                                         <Box className='flex items-start justify-between'>
                                             <div>
                                                 <Typography variant='body2' color='text.secondary'>
-                                                    Alcance Total
+                                                    {dictionary?.TotalReach ?? 'Alcance total'}
                                                 </Typography>
                                                 <Box className='flex items-baseline gap-2 mt-2'>
                                                     <Typography variant='h4' color='text.primary'>
-                                                        {alcance.toLocaleString('es-ES')}
+                                                        {alcance.toLocaleString(localeCode)}
                                                     </Typography>
                                                 </Box>
                                             </div>
@@ -240,11 +272,11 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                                         <Box className='flex items-start justify-between'>
                                             <div>
                                                 <Typography variant='body2' color='text.secondary'>
-                                                    Interacciones
+                                                    {dictionary?.Interactions ?? 'Interacciones'}
                                                 </Typography>
                                                 <Box className='flex items-baseline gap-2 mt-2'>
                                                     <Typography variant='h4' color='text.primary'>
-                                                        {interacciones.toLocaleString('es-ES')}
+                                                        {interacciones.toLocaleString(localeCode)}
                                                     </Typography>
                                                 </Box>
                                             </div>
@@ -270,11 +302,11 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                                         <Box className='flex items-start justify-between'>
                                             <div>
                                                 <Typography variant='body2' color='text.secondary'>
-                                                    Visualizaciones
+                                                    {dictionary?.Views ?? 'Visualizaciones'}
                                                 </Typography>
                                                 <Box className='flex items-baseline gap-2 mt-2'>
                                                     <Typography variant='h4' color='text.primary'>
-                                                        {visualizaciones.toLocaleString('es-ES')}
+                                                        {visualizaciones.toLocaleString(localeCode)}
                                                     </Typography>
                                                 </Box>
                                             </div>
@@ -301,13 +333,13 @@ const MetricasDrawer = ({ open, onClose, notificacion, metrics, loading = false 
                         <Card>
                             <CardContent>
                                 <Box className='flex items-center justify-between mb-6'>
-                                    <Typography variant='h6'>Vista a lo Largo del Tiempo</Typography>
+                                    <Typography variant='h6'>{dictionary?.ViewsOverTime ?? 'Vista a lo largo del tiempo'}</Typography>
                                     <Typography variant='body2' color='text.secondary'>
-                                        {chartData.length > 0 ? `${chartData[0].date} - ${chartData[chartData.length - 1].date}` : 'Sin datos'}
+                                        {chartData.length > 0 ? `${chartData[0].date} - ${chartData[chartData.length - 1].date}` : (dictionary?.NoData ?? 'Sin datos')}
                                     </Typography>
                                 </Box>
                                 <Typography variant='body2' color='text.secondary' className='mb-4'>
-                                    Gráfica de visualizaciones
+                                    {dictionary?.ViewsChart ?? 'Grafica de visualizaciones'}
                                 </Typography>
                                 <SimpleLineChart data={chartData} />
                             </CardContent>

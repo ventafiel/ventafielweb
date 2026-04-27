@@ -1,26 +1,15 @@
 'use client'
 
-// React Imports
 import { useState, useEffect, useMemo } from 'react'
-
-// Next Imports
-
-// MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
-
 import TablePagination from '@mui/material/TablePagination'
-
-
-// Third-party Imports
 import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
-    createColumnHelper,
     flexRender,
     getCoreRowModel,
     useReactTable,
@@ -29,39 +18,21 @@ import {
     getFacetedUniqueValues,
     getFacetedMinMaxValues,
     getPaginationRowModel,
-    getSortedRowModel
+    getSortedRowModel,
+    createColumnHelper
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-
 import Buttonexport from '@/components/utils/Buttonexport'
-
-// Type Imports
-// import TablePaginationComponent from '@components/TablePaginationComponent'
-
 import CustomTextField from '@core/components/mui/TextField'
-
-
-
-// Style Imports
-
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid } from '@mui/material'
-
-// import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
-
-
-// import { useAtom } from 'jotai'
-
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { ReporteConsumosTarjetasCards } from '@/libs/CreditcLine/Clientes'
-import type { ThemeColor } from '@/@core/types'
-import CustomAvatar from '@/@core/components/mui/Avatar'
-import { GetClientesRenta } from '@/libs/Renta/ordenes'
-import type { Clientes } from '@/types/apps/Renta/Clientes'
-import DialogCreateActivo from '@/components/Renta/NuevoActivo/DialogCreateActivo'
+import { CardHeader, CircularProgress } from '@mui/material'
+import type { OrdersByClientsType } from '@/types/apps/Shopping/ClientesTypes'
+import { GetOrdersByClients } from '@/libs/Ecommerce/UsersPurchasesApi'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
+import OrdenCliente from '@/components/E-Commerce/Clientes/OrdenCliente'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -72,154 +43,116 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = Clientes & {
+type TerminalsTypeWithAction = OrdersByClientsType & {
     action?: string
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-    // Rank the item
     const itemRank = rankItem(row.getValue(columnId), value)
-
-    // Store the itemRank info
 
     addMeta({
         itemRank
     })
 
-    // Return if the item should be filtered in/out
     return itemRank.passed
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
-const TableSupport = () => {
+const TableClients = () => {
     const [rowSelection, setRowSelection] = useState({})
+    const [openOrden, setOpenOrden] = useState(false)
     const valor = JSON.parse(localStorage.getItem('Values')!)
-    const clienteId = valor.clienteId
-    const empresaId = valor.empresaId
-    const [data, setData] = useState<Clientes[]>([])
 
-    // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
-    // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-    const [rows, setRows] = useState(10)
+    const [data, setData] = useState<OrdersByClientsType[]>([])
     const [page, setPage] = useState(1)
+    const [rows, setRows] = useState(10)
+    const [isLoading, setIsLoading] = useState(false)
+    const [search, setSearch] = useState('')
     const [total, setTotal] = useState(0)
     const [globalFilter, setGlobalFilter] = useState('')
-    const [create, setCreate] = useState<boolean>(false)
 
+    const getData = async () => {
+        try {
+            setIsLoading(true)
 
-    const [filtros, setFiltros] = useState({
-        busqueda: '',
-        rnc_sucursal: '0',
-        clienteid: clienteId,
-        rnc_empresa: valor.rnc,
-        fecha_desde: new Date().toISOString().split('T')[0],
-        fecha_hasta: new Date().toISOString().split('T')[0],
-        tarjetaid: '0',
-        offSet: page,
-        pageSize: rows
-    });
+            const res = await GetOrdersByClients({
+                empresaid: valor.empresaId,
+                search,
+                rows,
+                page
+            })
 
-    const paramsCard = {
-        clienteid: clienteId,
-        empresaid: valor.empresaId
+            setData(res.clientes as OrdersByClientsType[])
+            setTotal(res.total || 0)
+        } catch (error) {
+            console.error(error)
+            setData([])
+        } finally {
+            setIsLoading(false)
+        }
     }
 
-    const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
-        totalConsumosPorMeses: 0,
-        creditoCard: 0,
-        prepagoCard: 0,
-        ticketCard: 0,
-
-    })
-
-    useEffect(() => { }, [])
-
+    useEffect(() => {
+        getData()
+    }, [page, rows])
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
-            {
-                id: 'select',
-                header: ({ table }) => (
-                    <Checkbox
-                        {...{
-                            checked: table.getIsAllRowsSelected(),
-                            indeterminate: table.getIsSomeRowsSelected(),
-                            onChange: table.getToggleAllRowsSelectedHandler()
-                        }}
-                    />
-                ),
+            columnHelper.accessor('nombreCliente', {
+                header: 'NOMBRE',
                 cell: ({ row }) => (
-                    <Checkbox
-                        {...{
-                            checked: row.getIsSelected(),
-                            disabled: !row.getCanSelect(),
-                            indeterminate: row.getIsSomeSelected(),
-                            onChange: row.getToggleSelectedHandler()
-                        }}
-                    />
+                    <div className='flex items-center gap-3'>
+                        <div className='flex flex-col'>
+                            <Typography className='font-medium' color='text.primary'>
+                                {row.original.nombreCliente}
+                            </Typography>
+                        </div>
+                    </div>
                 )
-            },
-
+            }),
             columnHelper.accessor('cantidadCompras', {
-                header: 'Cantidad',
+                header: 'CANTIDAD DE COMPRAS',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.cantidadCompras}
                             </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-                        </div>
-                    </div>
-                )
-            }),
-            columnHelper.accessor('nombre', {
-                header: 'Nombre',
-                cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombre}
-                            </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
             }),
             columnHelper.accessor('montoComprado', {
-                header: 'Monto Comprado',
+                header: 'MONTO COMPRADO',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.montoComprado}
+                                ${row.original.montoComprado}
                             </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
             }),
-            columnHelper.accessor('ultimaFecha', {
-                header: 'Fecha',
+            columnHelper.accessor('ultimaCompra', {
+                header: 'ULTIMA COMPRA',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.ultimaFecha}
+                                {row.original.ultimaCompra}
                             </Typography>
-                            {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
                         </div>
                     </div>
                 )
-            }),
-
+            })
         ],
         []
     )
 
     const table = useReactTable({
-        data: data as Clientes[],
+        data: data as OrdersByClientsType[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -246,299 +179,127 @@ const TableSupport = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-
-
-    interface TotalCardsResponse {
-        totalConsumosPorMeses: number
-        creditoCard: number
-        prepagoCard: number
-        ticketCard: number
-    }
-
-
-    const fetchData = async () => {
-        try {
-
-            const response = await GetClientesRenta(empresaId);
-
-            setData(response as Clientes[]);
-            setTotal(Number(response.numberOfPages));
-        } catch (err) {
-            console.error("Error fetching data:", err);
-            setData([]);
-            setTotal(0);
-        }
-    };
-
-    const refreshData = async () => {
-        await fetchData();
-        setCreate(false);
-    }
-
-    const handleCreateClient = () => {
-        setCreate(true)
-    };
-
-    const handleClose = () => {
-        setCreate(false)
-    }
-
-    const fetchdatacard = async () => {
-
-        try {
-            const response = await ReporteConsumosTarjetasCards(paramsCard);
-
-            setTotalCards({
-                totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
-                creditoCard: response.creditoCard?.[0]?.creditoCard ?? 0,
-                prepagoCard: response.prepagoCard?.[0]?.prepagoCard ?? 0,
-                ticketCard: response.ticketCard?.[0]?.ticketCard ?? 0,
-            });
-        } catch (err) {
-            console.error("Error fetching data:", err);
-        }
-    }
-
-
-
-    useEffect(() => {
-        fetchData();
-    }, [rows, page]);
-
-    useEffect(() => {
-        fetchdatacard();
-    }, [])
-
-    type DataType = {
-        stats: string
-        title: string
-        progress: number
-        avatarIcon: string
-        avatarColor?: ThemeColor
-        progressColor?: ThemeColor
-    }
-
-    const data2: DataType[] = [
-        {
-            title: 'Pago pendiente',
-            progress: 64,
-            stats: '$0',
-            progressColor: 'primary',
-            avatarColor: 'primary',
-            avatarIcon: 'tabler-calendar-stats'
-        },
-        {
-            title: 'Completo',
-            progress: 59,
-            stats: '$0',
-            progressColor: 'info',
-            avatarColor: 'info',
-            avatarIcon: 'tabler-checks'
-        },
-        {
-            title: 'Reintegrado',
-            progress: 22,
-            stats: '$0',
-            progressColor: 'warning',
-            avatarColor: 'warning',
-            avatarIcon: 'tabler-wallet'
-        },
-        {
-            title: 'Fallida',
-            progress: 22,
-            stats: `${totalCards.totalConsumosPorMeses}`,
-            progressColor: 'error',
-            avatarColor: 'error',
-            avatarIcon: 'tabler-alert-octagon'
-        }
-    ]
-
     return (
-        <div>
-            <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
-
-            <Card>
-                <div className='flex flex-col sm:flex-row gap-6 p-5 border rounded'>
-                    {data2.map((item, index) => (
-                        <div key={index} className='flex flex-col gap-2 is-full'>
+        <>
+            {openOrden ? (
+                <OrdenCliente onClose={() => { setOpenOrden(false) }} />
+            ) : (
+                <Card className='mt-5'>
+                    <CardHeader title={'Listado de Clientes'} />
+                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+                        <div className='flex items-center justify-between gap-4'>
                             <div className='flex items-center gap-2'>
-                                <CustomAvatar skin='light' variant='rounded' color={item.progressColor} size={26}>
-                                    <i className={classnames(item.avatarIcon, 'text-lg')} />
-                                </CustomAvatar>
-                                <Typography variant='h6' className='leading-6 font-normal'>
-                                    {item.title}
-                                </Typography>
+                                <Typography className='hidden sm:block'>Show</Typography>
+                                <CustomTextField
+                                    select
+                                    value={table.getState().pagination.pageSize}
+                                    onChange={e => {
+                                        table.setPageSize(Number(e.target.value))
+                                        setPage(1)
+                                        setRows(Number(e.target.value))
+                                    }}
+                                    className='is-[70px]'
+                                >
+                                    <MenuItem value='10'>10</MenuItem>
+                                    <MenuItem value='25'>25</MenuItem>
+                                    <MenuItem value='50'>50</MenuItem>
+                                </CustomTextField>
                             </div>
-                            <Typography variant='h4'>{item.stats}</Typography>
                         </div>
-                    ))}
-                </div>
-            </Card>
-
-            <Card className='mt-5'>
-                <CardContent>
-                    {/* <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-                    <Grid item xs={12} sm={6} md={3}>
-                        <AppReactDatepicker
-                            placeholderText='Ingrese la fecha de Inicio'
-                            selected={fecha_desde}
-                            boxProps={{ className: 'is-full' }}
-                            id='payment-date'
-                            onChange={(e) => setfecha_desde(e as Date)}
-                            customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={3}>
-                        <AppReactDatepicker
-                            placeholderText='Ingrese la fecha de Termino'
-                            selected={fecha_hasta}
-                            boxProps={{ className: 'is-full' }}
-                            id='payment-date'
-                            onChange={(e) => setFecha_hasta(e as Date)}
-                            customInput={<CustomTextField fullWidth label='Fecha de Termino' />}
-                        />
-                    </Grid> */}
-
-                    <Grid item xs={12} sm={6} md={3}>
-                        <CustomTextField
-                            value={filtros.busqueda}
-                            placeholder='Ingrese su busqueda'
-                            fullWidth
-                            label='Busqueda'
-                            onChange={(e) => setFiltros((prevValue) => ({
-                                ...prevValue,
-                                busqueda: e.target.value
-                            }))}
-                        />
-                    </Grid>
-                </CardContent>
-
-                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
+                        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
                             <CustomTextField
-                                select
-                                value={table.getState().pagination.pageSize}
-                                onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
-                                    setPage(1)
-                                    setRows(Number(e.target.value))
-                                }
-                                }
-                                className='is-[70px]'
-                            >
-                                <MenuItem value='10'>10</MenuItem>
-                                <MenuItem value='25'>25</MenuItem>
-                                <MenuItem value='50'>50</MenuItem>
-                            </CustomTextField>
-                        </div>
-                    </div>
-                    <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CLIENTE_RENTA}>
-                            <Button
-                                variant='contained'
-                                onClick={handleCreateClient}
-                            >
-                                Crear Cliente
-                            </Button>
-                        </AccionPermisoWrapper>
-                        <Button
-                            variant='contained'
-                            onClick={fetchData}
-                        >
-                            Buscar
-                        </Button>
-                        <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_RENTA}>
-                            <Buttonexport data={data} />
-                        </AccionPermisoWrapper>
-                    </div>
-                </CardContent>
-                <div className='overflow-x-auto'>
-                    <table className={tableStyles.table}>
-                        <thead>
-                            {table.getHeaderGroups().map(headerGroup => (
-                                <tr key={headerGroup.id}>
-                                    {headerGroup.headers.map(header => (
-                                        <th key={header.id}>
-                                            {header.isPlaceholder ? null : (
-                                                <>
-                                                    <div
-                                                        className={classnames({
-                                                            'flex items-center': header.column.getIsSorted(),
-                                                            'cursor-pointer select-none': header.column.getCanSort()
-                                                        })}
-                                                        onClick={header.column.getToggleSortingHandler()}
-                                                    >
-                                                        {flexRender(header.column.columnDef.header, header.getContext())}
-                                                        {{
-                                                            asc: <i className='tabler-chevron-up text-xl' />,
-                                                            desc: <i className='tabler-chevron-down text-xl' />
-                                                        }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                                                    </div>
-                                                </>
-                                            )}
-                                        </th>
-                                    ))}
-                                </tr>
-                            ))}
-                        </thead>
-                        {table.getFilteredRowModel().rows.length === 0 ? (
-                            <tbody>
-                                <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {data.length === 0 ? (
-                                            <Typography variant='h6' color='textSecondary'>
-                                                NO DATA FOUND
-                                            </Typography>
-                                        ) : (
-                                            <CircularProgress disableShrink />
-                                        )}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        ) : (
-                            <tbody>
-                                {table
-                                    .getRowModel()
-                                    .rows.slice(0, table.getState().pagination.pageSize)
-                                    .map(row => {
-                                        return (
-                                            <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                                                {row.getVisibleCells().map(cell => (
-                                                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                                                ))}
-                                            </tr>
-                                        )
-                                    })}
-                            </tbody>
-                        )}
-                    </table>
-                </div>
-                <TablePagination
-                    component={() =>
+                                variant='outlined'
+                                placeholder='Buscar'
+                                className='is-[250px]'
+                                onChange={e => {
+                                    setSearch(e.target.value)
+                                }}
+                            />
 
-                        <TablePaginationComponentv2
-                            table={table}
-                            total={total}
-                            onChange={(e) => {
-                                setPage(Number(e))
-                            }}
-                            selectedPage={page}
-                        />}
-                    count={table.getFilteredRowModel().rows.length}
-                    rowsPerPage={table.getState().pagination.pageSize}
-                    page={table.getState().pagination.pageIndex}
-                    onPageChange={(_, page) => {
-                        table.setPageIndex(page)
-                        setPage(page)
-                    }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
-                />
-            </Card>
-        </div>
+                            <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
+                            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_ECOMMERCE}>
+                                <Buttonexport data={{ ...data }} />
+                            </AccionPermisoWrapper>
+                        </div>
+                    </CardContent>
+                    <div className='overflow-x-auto'>
+                        <table className={tableStyles.table}>
+                            <thead>
+                                {table.getHeaderGroups().map(headerGroup => (
+                                    <tr key={headerGroup.id}>
+                                        {headerGroup.headers.map(header => (
+                                            <th key={header.id}>
+                                                {header.isPlaceholder ? null : (
+                                                    <>
+                                                        <div
+                                                            className={classnames({
+                                                                'flex items-center': header.column.getIsSorted(),
+                                                                'cursor-pointer select-none': header.column.getCanSort()
+                                                            })}
+                                                            onClick={header.column.getToggleSortingHandler()}
+                                                        >
+                                                            {flexRender(header.column.columnDef.header, header.getContext())}
+                                                            {{
+                                                                asc: <i className='tabler-chevron-up text-xl' />,
+                                                                desc: <i className='tabler-chevron-down text-xl' />
+                                                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </thead>
+                            {table.getFilteredRowModel().rows.length === 0 ? (
+                                <tbody>
+                                    <tr>
+                                        <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                            {isLoading ? <CircularProgress disableShrink /> : 'No data'}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            ) : (
+                                <tbody>
+                                    {table
+                                        .getRowModel()
+                                        .rows.slice(0, table.getState().pagination.pageSize)
+                                        .map(row => {
+                                            return (
+                                                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                                                    {row.getVisibleCells().map(cell => (
+                                                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                                                    ))}
+                                                </tr>
+                                            )
+                                        })}
+                                </tbody>
+                            )}
+                        </table>
+                    </div>
+                    <TablePagination
+                        component={() =>
+                            <TablePaginationComponentv2
+                                table={table}
+                                total={total}
+                                onChange={e => {
+                                    setPage(Number(e))
+                                }}
+                                selectedPage={page}
+                            />}
+                        count={table.getFilteredRowModel().rows.length}
+                        rowsPerPage={table.getState().pagination.pageSize}
+                        page={table.getState().pagination.pageIndex}
+                        onPageChange={(_, page) => {
+                            table.setPageIndex(page)
+                            setPage(page)
+                        }}
+                        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                    />
+                </Card>
+            )}
+        </>
     )
 }
 
-export default TableSupport
+export default TableClients

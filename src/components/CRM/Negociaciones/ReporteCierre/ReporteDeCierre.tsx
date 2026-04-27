@@ -149,6 +149,9 @@ const ReporteDeCierre = () => {
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
     const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
 
+    /// Estado para el filtro de año, inicializado con el año actual
+    const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
+
     const [selectedSellerDetail, setSelectedSellerDetail] = useState<number>(0)
 
     const [open, setOpen] = useState(false)
@@ -177,7 +180,9 @@ const ReporteDeCierre = () => {
         const token = await getToken()
 
         const response = await fetch(
-            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=2025&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
+
+          /// Se usa selectedYear para filtrar los datos del reporte por año
+            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -193,9 +198,10 @@ const ReporteDeCierre = () => {
     }
 
 
+    /// Refetch de datos cuando cambia el vendedor, fase o año seleccionado
     useEffect(() => {
         fetchSupervisionData()
-    }, [selectedSellerId, selectedPhaseId])
+    }, [selectedSellerId, selectedPhaseId, selectedYear])
 
     const getAvatar = (params: Pick<any, 'avatar'>) => {
         const { avatar } = params
@@ -394,7 +400,7 @@ const ReporteDeCierre = () => {
                                 <MenuItem value='5'>En el cliente</MenuItem>
                                 <MenuItem value='6'>Ganadas</MenuItem>
                                 <MenuItem value='8'>Perdida</MenuItem>
-                                
+
                             </CustomTextField>
                             <CustomTextField
                                 select
@@ -410,6 +416,18 @@ const ReporteDeCierre = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+                        {/* /// Selector de año: genera opciones desde 2020 hasta el año actual en orden descendente */}
+                        <CustomTextField
+                            select
+                            value={selectedYear}
+                            onChange={e => setSelectedYear(Number(e.target.value))}
+                            className='is-[100px]'
+                            disabled={loading}
+                        >
+                            {Array.from({ length: new Date().getFullYear() - 2020 + 1 }, (_, i) => 2020 + i).reverse().map(year => (
+                                <MenuItem key={year} value={year}>{year}</MenuItem>
+                            ))}
+                        </CustomTextField>
                         <Buttonexport data={data} />
                     </div>
                 </CardContent>

@@ -2,6 +2,7 @@
 
 // React Imports
 import { useCallback, useEffect, useState, useMemo } from 'react'
+import { useParams } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -38,6 +39,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import OptionMenu from '@/@core/components/option-menu'
 import MetricasDrawer from './MetricasDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // API Imports
 import { GetNotificacionesTable, GetNotificationMetrics, UpdateNotificationStatus, NotificationDelete } from '@/libs/Notifications/NotificationMain'
@@ -55,6 +57,9 @@ declare module '@tanstack/table-core' {
 }
 
 // Types
+/**
+ * Estructura cruda de notificacion con variantes de llaves del backend.
+ */
 type NotificacionAPI = {
     id?: number
     NotificacionId?: number
@@ -69,17 +74,23 @@ type NotificacionAPI = {
     imagen?: string
 }
 
+/**
+ * Fila de notificacion adaptada para render en la tabla.
+ */
 type Notificacion = {
     id: number
     notificacionId: number | null
     titulo: string
-    estado: 'Activo' | 'Programado' | 'Inactivo'
+    estado: string
     audiencia: string
     fecha: string
     sucursal: string
     imagen: string
 }
 
+/**
+ * Payload de metricas asociado a una notificacion.
+ */
 type NotificationMetrics = {
     alcance: number
     interacciones: number
@@ -90,6 +101,9 @@ type NotificationMetrics = {
     }>
 }
 
+/**
+ * Filtro difuso global usado por tanstack table.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -98,6 +112,9 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
+/**
+ * Input de texto con onChange diferido para reducir recalculos de filtro.
+ */
 const DebouncedInput = ({
     value: initialValue,
     onChange,
@@ -127,6 +144,9 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<Notificacion>()
 
+/**
+ * Resuelve el identificador de notificacion entre variantes de llaves.
+ */
 const getNotificationApiId = (item: NotificacionAPI): number | null => {
     if (typeof item.NotificacionId === 'number') return item.NotificacionId
     if (typeof item.notificacionId === 'number') return item.notificacionId
@@ -136,39 +156,59 @@ const getNotificationApiId = (item: NotificacionAPI): number | null => {
     return null
 }
 
+/**
+ * Usa el id del backend si existe; en caso contrario usa un fallback local.
+ */
 const getNotificationId = (item: NotificacionAPI, fallback: number) => {
     return getNotificationApiId(item) ?? fallback
 }
 
-const getEstadoLabel = (estado: number): 'Activo' | 'Programado' | 'Inactivo' => {
+/**
+ * Mapea codigo de estado numerico a etiqueta localizada.
+ */
+const getEstadoLabel = (estado: number, labels: { active: string; scheduled: string; inactive: string }): string => {
     switch (estado) {
         case 0:
-            return 'Activo'
+            return labels.active
         case 1:
-            return 'Programado'
+            return labels.scheduled
         case 2:
-            return 'Inactivo'
+            return labels.inactive
         default:
-            return 'Activo'
+            return labels.active
     }
 }
 
-const getAudienciaLabel = (audiencia: number | string): string => {
+/**
+ * Mapea valor de audiencia (numerico o string) a etiqueta localizada.
+ */
+const getAudienciaLabel = (
+    audiencia: number | string,
+    labels: {
+        inactiveDays: string
+        withoutBuyingDays: string
+        all: string
+        inactive30: string
+        inactive21: string
+        inactive14: string
+        newUsers: string
+    }
+): string => {
     if (typeof audiencia === 'string') {
         const inactivosMatch = audiencia.match(/^inactivos_(\d+)$/i)
 
         if (inactivosMatch) {
-            return `Inactivos ${inactivosMatch[1]} días`
+            return `${labels.inactiveDays} ${inactivosMatch[1]} dias`
         }
 
         const sinComprarMatch = audiencia.match(/^comprar_(\d+)$/i)
 
         if (sinComprarMatch) {
-            return `Sin comprar ${sinComprarMatch[1]} días`
+            return `${labels.withoutBuyingDays} ${sinComprarMatch[1]} dias`
         }
 
         if (audiencia.toLowerCase() === 'todos') {
-            return 'Todos'
+            return labels.all
         }
 
         return audiencia
@@ -176,25 +216,61 @@ const getAudienciaLabel = (audiencia: number | string): string => {
 
     switch (audiencia) {
         case 0:
-            return 'Todos'
+            return labels.all
         case 1:
-            return 'Inactivos 30 días'
+            return labels.inactive30
         case 2:
-            return 'Inactivos 21 días'
+            return labels.inactive21
         case 3:
-            return 'Inactivos 14 días'
+            return labels.inactive14
         case 4:
-            return 'Nuevos usuarios'
+            return labels.newUsers
         default:
-            return 'Todos'
+            return labels.all
     }
 }
 
+/**
+ * Callbacks de tabla para crear y refrescar desde el exterior.
+ */
 type NotificacionesTableProps = {
     onCreateClick?: () => void
+    refreshTable?: number
 }
 
-const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
+/**
+ * Tabla de gestion de notificaciones con filtros, cambio de estado y metricas.
+ */
+const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTableProps) => {
+    const params = useParams()
+    const locale = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
+    const dictionary = TraduccionPages(params)?.Notificaciones
+    const localeCode = locale === 'es' ? 'es-ES' : locale === 'fr' ? 'fr-FR' : locale === 'ar' ? 'ar-SA' : 'en-US'
+
+    const statusLabels = useMemo(() => ({
+        active: dictionary?.StatusActive ?? 'Activo',
+        scheduled: dictionary?.StatusScheduled ?? 'Programado',
+        inactive: dictionary?.StatusInactive ?? 'Inactivo'
+    }), [dictionary?.StatusActive, dictionary?.StatusScheduled, dictionary?.StatusInactive])
+
+    const audienceLabels = useMemo(() => ({
+        inactiveDays: dictionary?.AudienceInactiveDays ?? 'Inactivos',
+        withoutBuyingDays: dictionary?.AudienceWithoutBuyingDays ?? 'Sin comprar',
+        all: dictionary?.AudienceAll ?? 'Todos',
+        inactive30: dictionary?.AudienceInactive30 ?? 'Inactivos 30 dias',
+        inactive21: dictionary?.AudienceInactive21 ?? 'Inactivos 21 dias',
+        inactive14: dictionary?.AudienceInactive14 ?? 'Inactivos 14 dias',
+        newUsers: dictionary?.AudienceNewUsers ?? 'Nuevos usuarios'
+    }), [
+        dictionary?.AudienceInactiveDays,
+        dictionary?.AudienceWithoutBuyingDays,
+        dictionary?.AudienceAll,
+        dictionary?.AudienceInactive30,
+        dictionary?.AudienceInactive21,
+        dictionary?.AudienceInactive14,
+        dictionary?.AudienceNewUsers
+    ])
+
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     const [statusFilter, setStatusFilter] = useState<string>('')
@@ -230,9 +306,9 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 id: getNotificationId(item, index + 1),
                 notificacionId: getNotificationApiId(item),
                 titulo: item.titulo,
-                estado: getEstadoLabel(item.estado),
-                audiencia: getAudienciaLabel(item.audiencia),
-                fecha: new Date(item.fecha).toLocaleDateString('es-ES'),
+                estado: getEstadoLabel(item.estado, statusLabels),
+                audiencia: getAudienciaLabel(item.audiencia, audienceLabels),
+                fecha: new Date(item.fecha).toLocaleDateString(localeCode),
                 sucursal: item.sucursal ?? 'todas',
                 imagen: item.imageUrl ?? item.imagen ?? ''
             }))
@@ -241,36 +317,36 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         } catch (error) {
             console.error('Error al obtener notificaciones:', error)
             setAlert({
-                message: 'Error al cargar las notificaciones',
+                message: dictionary?.ErrorLoadingNotifications ?? 'Error al cargar las notificaciones',
                 severity: 'error'
             })
         } finally {
             setLoading(false)
         }
-    }, [])
+    }, [audienceLabels, dictionary?.ErrorLoadingNotifications, localeCode, statusLabels])
 
     // Fetch notifications from API
     useEffect(() => {
         fetchNotificaciones()
-    }, [fetchNotificaciones])
+    }, [fetchNotificaciones, refreshTable])
 
-    const getStatusColor = (status: string): 'success' | 'info' | 'warning' | 'error' | 'primary' | 'secondary' => {
+    const getStatusColor = useCallback((status: string): 'success' | 'info' | 'warning' | 'error' | 'primary' | 'secondary' => {
         switch (status) {
-            case 'Activo':
+            case statusLabels.active:
                 return 'success'
-            case 'Programado':
+            case statusLabels.scheduled:
                 return 'info'
-            case 'Inactivo':
+            case statusLabels.inactive:
                 return 'secondary'
             default:
                 return 'secondary'
         }
-    }
+    }, [statusLabels.active, statusLabels.inactive, statusLabels.scheduled])
 
     const handleExport = () => {
         console.log('Exportar datos')
         setAlert({
-            message: 'Exportación en progreso...',
+            message: dictionary?.ExportInProgress ?? 'Exportacion en progreso...',
             severity: 'info'
         })
     }
@@ -281,10 +357,10 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         }
     }
 
-    const handleDelete = async (notificacionId: number | null) => {
+    const handleDelete = useCallback(async (notificacionId: number | null) => {
         if (!notificacionId) {
             setAlert({
-                message: 'No se encontró NotificacionId para inactivar',
+                message: dictionary?.ErrorNoNotificationIdDeactivate ?? 'No se encontro NotificacionId para inactivar',
                 severity: 'error'
             })
 
@@ -296,22 +372,27 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
             await fetchNotificaciones()
 
             setAlert({
-                message: 'Notificación inactivada correctamente',
+                message: dictionary?.NotificationDeactivatedSuccess ?? 'Notificacion inactivada correctamente',
                 severity: 'success'
             })
         } catch (error) {
             console.error('Error al inactivar notificación:', error)
             setAlert({
-                message: 'No se pudo inactivar la notificación',
+                message: dictionary?.ErrorDeactivateNotification ?? 'No se pudo inactivar la notificacion',
                 severity: 'error'
             })
         }
-    }
+    }, [
+        dictionary?.ErrorDeactivateNotification,
+        dictionary?.ErrorNoNotificationIdDeactivate,
+        dictionary?.NotificationDeactivatedSuccess,
+        fetchNotificaciones
+    ])
 
-    const handleOpenStatusMenu = (event: React.MouseEvent<HTMLElement>, notificacionId: number | null) => {
+    const handleOpenStatusMenu = useCallback((event: React.MouseEvent<HTMLElement>, notificacionId: number | null) => {
         if (!notificacionId) {
             setAlert({
-                message: 'No se encontró NotificacionId para cambiar estado',
+                message: dictionary?.ErrorNoNotificationIdStatus ?? 'No se encontro NotificacionId para cambiar estado',
                 severity: 'error'
             })
 
@@ -320,7 +401,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
 
         setStatusAnchorEl(event.currentTarget)
         setStatusMenuNotificationId(notificacionId)
-    }
+    }, [dictionary?.ErrorNoNotificationIdStatus])
 
     const handleCloseStatusMenu = () => {
         setStatusAnchorEl(null)
@@ -336,13 +417,13 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
             await fetchNotificaciones()
 
             setAlert({
-                message: 'Estado actualizado correctamente',
+                message: dictionary?.StatusUpdatedSuccess ?? 'Estado actualizado correctamente',
                 severity: 'success'
             })
         } catch (error) {
             console.error('Error al actualizar estado:', error)
             setAlert({
-                message: 'No se pudo actualizar el estado de la notificación',
+                message: dictionary?.ErrorUpdateStatus ?? 'No se pudo actualizar el estado de la notificacion',
                 severity: 'error'
             })
         } finally {
@@ -351,10 +432,10 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         }
     }
 
-    const handleViewMetrics = async (notificacion: Notificacion) => {
+    const handleViewMetrics = useCallback(async (notificacion: Notificacion) => {
         if (!notificacion.notificacionId) {
             setAlert({
-                message: 'No se encontró NotificacionId para métricas',
+                message: dictionary?.ErrorNoNotificationIdMetrics ?? 'No se encontro NotificacionId para metricas',
                 severity: 'error'
             })
 
@@ -396,13 +477,13 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
         } catch (error) {
             setSelectedMetrics(null)
             setAlert({
-                message: 'No se pudieron cargar las métricas de la notificación',
+                message: dictionary?.ErrorLoadingMetrics ?? 'No se pudieron cargar las metricas de la notificacion',
                 severity: 'error'
             })
         } finally {
             setLoadingMetrics(false)
         }
-    }
+    }, [dictionary?.ErrorLoadingMetrics, dictionary?.ErrorNoNotificationIdMetrics])
 
     useEffect(() => {
         if (alert) {
@@ -424,7 +505,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                         iconClassName='text-[22px] text-textSecondary'
                         options={[
                             {
-                                text: 'Ver Métricas',
+                                text: dictionary?.ActionViewMetrics ?? 'Ver Metricas',
                                 icon: 'tabler-chart-bar text-[22px]',
                                 linkProps: {
                                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -434,7 +515,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                                 }
                             },
                             {
-                                text: 'Cambiar Estado',
+                                text: dictionary?.ActionChangeStatus ?? 'Cambiar estado',
                                 icon: 'tabler-circle-check text-[22px]',
                                 linkProps: {
                                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -444,7 +525,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                                 }
                             },
                             {
-                                text: 'Eliminar',
+                                text: dictionary?.ActionDelete ?? 'Eliminar',
                                 icon: 'tabler-trash text-[22px]',
                                 linkProps: {
                                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -459,7 +540,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 enableSorting: false
             },
             columnHelper.accessor('titulo', {
-                header: 'NOTIFICACIÓN',
+                header: dictionary?.TableHeaderNotification ?? 'NOTIFICACION',
                 cell: ({ row }) => (
                     <div className='flex flex-col'>
                         <Typography color='text.primary' className='font-medium'>
@@ -469,7 +550,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 )
             }),
             columnHelper.accessor('estado', {
-                header: 'ESTADO',
+                header: dictionary?.TableHeaderStatus ?? 'ESTADO',
                 cell: ({ row }) => (
                     <Chip
                         variant='tonal'
@@ -481,7 +562,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 )
             }),
             columnHelper.accessor('audiencia', {
-                header: 'AUDIENCIA',
+                header: dictionary?.TableHeaderAudience ?? 'AUDIENCIA',
                 cell: ({ row }) => (
                     <Typography color='text.primary'>
                         {row.original.audiencia}
@@ -489,7 +570,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 )
             }),
             columnHelper.accessor('fecha', {
-                header: 'FECHA',
+                header: dictionary?.TableHeaderDate ?? 'FECHA',
                 cell: ({ row }) => (
                     <Typography color='text.primary'>
                         {row.original.fecha}
@@ -497,7 +578,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 )
             })
         ],
-        []
+        [dictionary, getStatusColor, handleDelete, handleOpenStatusMenu, handleViewMetrics]
     )
 
     const filteredData = useMemo(() => {
@@ -556,7 +637,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                 </div>
             )}
             <Card>
-                <CardHeader title='Tabla de notificaciones activas' className='pbe-4' />
+                <CardHeader title={dictionary?.TableTitle ?? 'Tabla de Notificaciones Activas'} className='pbe-4' />
 
                 <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
                     <div className='flex flex-col sm:flex-row gap-4 is-full sm:is-auto items-start sm:items-center'>
@@ -565,21 +646,21 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                             className='is-[200px]'
-                            placeholder='Select Status'
+                            placeholder={dictionary?.SelectStatus ?? 'Seleccionar estado'}
                             SelectProps={{
                                 displayEmpty: true
                             }}
                         >
-                            <MenuItem value=''>Todos los estados</MenuItem>
-                            <MenuItem value='Activo'>Activo</MenuItem>
-                            <MenuItem value='Programado'>Programado</MenuItem>
-                            <MenuItem value='Inactivo'>Inactivo</MenuItem>
+                            <MenuItem value=''>{dictionary?.AllStatuses ?? 'Todos los estados'}</MenuItem>
+                            <MenuItem value={statusLabels.active}>{statusLabels.active}</MenuItem>
+                            <MenuItem value={statusLabels.scheduled}>{statusLabels.scheduled}</MenuItem>
+                            <MenuItem value={statusLabels.inactive}>{statusLabels.inactive}</MenuItem>
                         </CustomTextField>
 
                         <DebouncedInput
                             value={globalFilter ?? ''}
                             onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Search Product'
+                            placeholder={dictionary?.SearchNotifications ?? 'Buscar notificaciones...'}
                             className='is-full sm:is-[250px]'
                         />
                     </div>
@@ -603,17 +684,17 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                             startIcon={<i className='tabler-upload' />}
                             onClick={handleExport}
                         >
-                            Export
+                            {dictionary?.ExportButton ?? 'Exportar'}
                         </Button>
 
                         <Button
-                            color='error'
+                            color='primary'
                             variant='contained'
                             startIcon={<i className='tabler-plus' />}
                             onClick={handleCreateNotification}
                             className='is-full sm:is-auto'
                         >
-                            Crear Nueva Notificación
+                            {dictionary?.CreateNewNotification ?? 'Crear nueva notificacion'}
                         </Button>
                     </div>
                 </div>
@@ -655,7 +736,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                                     <tbody>
                                         <tr>
                                             <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                                No hay datos disponibles
+                                                {dictionary?.NoDataAvailable ?? 'No hay datos disponibles'}
                                             </td>
                                         </tr>
                                     </tbody>
@@ -717,7 +798,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                         applyStatusChange(0)
                     }}
                 >
-                    <Chip label='Activo' color='success' size='small' variant='tonal' />
+                    <Chip label={statusLabels.active} color='success' size='small' variant='tonal' />
                 </MenuItem>
 
                 <MenuItem
@@ -725,7 +806,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                         applyStatusChange(1)
                     }}
                 >
-                    <Chip label='Programado' color='info' size='small' variant='tonal' />
+                    <Chip label={statusLabels.scheduled} color='info' size='small' variant='tonal' />
                 </MenuItem>
 
                 <MenuItem
@@ -733,7 +814,7 @@ const NotificacionesTable = ({ onCreateClick }: NotificacionesTableProps) => {
                         applyStatusChange(2)
                     }}
                 >
-                    <Chip label='Inactivo' color='secondary' size='small' variant='tonal' />
+                    <Chip label={statusLabels.inactive} color='secondary' size='small' variant='tonal' />
                 </MenuItem>
             </Menu>
         </>

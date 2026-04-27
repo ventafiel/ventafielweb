@@ -88,7 +88,7 @@ export const UpdateServices = async params => {
 
 export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/CreateDisponibilidad`, {
+    const response = await fetch(`${ReservacionesApi}/Reservas/CreateDisponibilidad`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -124,6 +124,10 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
         }
       })
     })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
   } catch (error) {
     throw new Error(error)
   }
@@ -131,7 +135,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
 
 export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, usuarioid) => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/UpdateDisponibilidad`, {
+    const response = await fetch(`${ReservacionesApi}/Reservas/UpdateDisponibilidad`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -167,6 +171,10 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, u
         }
       })
     })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
   } catch (error) {
     throw new Error(error)
   }

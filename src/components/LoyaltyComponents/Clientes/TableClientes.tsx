@@ -6,7 +6,7 @@ import { useState, useEffect, useMemo } from 'react'
 // Next Imports
 
 // MUI Imports
-import Card from '@mui/material/Card' 
+import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 
 // import Button from '@mui/material/Button'
@@ -40,8 +40,7 @@ import {
   getAllCustomers,
   getAllCountries,
   getAllStates,
-  getAllCities,
-  getCustomer
+  getAllCities
 } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 
@@ -68,12 +67,14 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import OptionMenu from '@/@core/components/option-menu'
+
+// import OptionMenu from '@/@core/components/option-menu'
 import type { CustomerType } from '@/types/apps/Fidelizacion/Customer'
 import { useTour } from '@reactour/tour'
-import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
-import PermisosAcciones from '@/components/PermisosAcciones'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
+// import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
+// import PermisosAcciones from '@/components/PermisosAcciones'
+// import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 
 declare module '@tanstack/table-core' {
@@ -148,7 +149,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [ciudad, setCiudad] = useState<string>('')
 
   //const [tipo, setTipo] = useState<string>('')
-  const [dialogType, setDialogType] = useState<number>(0)
+  const [dialogType] = useState<number>(0)
 
   const parmas = { pais: pais, empresaid: valor.empresaId, ciudad: ciudad, estado: estado/*, tipo: tipo */ }
   const datacustomers = UseFidelizacionRequestApi(getAllCustomers, parmas)
@@ -163,7 +164,7 @@ const ClientesListTable = ({ params }: Props) => {
   const [openCreate, setOpenCreate] = useState<boolean>(false)
   const [updateTrigger, setUpdateTrigger] = useState(false)
 
-  const [dataCustomer, setDataCustomer] = useState<CustomerType>()
+  const [dataCustomer] = useState<CustomerType>()
   const [search, setSearch] = useState<string>('')
 
   // useEffect(() => {
@@ -198,6 +199,7 @@ const ClientesListTable = ({ params }: Props) => {
     }
   }, [updateTrigger, estado, pais, ciudad, /*tipo,*/ valor.empresaId])
 
+  /*
   const handleClickOpen = (rowdata: any, type: number) => {
     setDialogType(type)
 
@@ -211,6 +213,7 @@ const ClientesListTable = ({ params }: Props) => {
 
     setOpenCreate(true)
   }
+  */
 
   const handleClose = () => {
     setOpenCreate(false)
@@ -276,40 +279,40 @@ const ClientesListTable = ({ params }: Props) => {
       //   )
       // },
 
-      columnHelper.accessor('action', {
-        header: 'Action',
-        cell: ({ row }) => (
-          <div className='flex items-center'>
-            <PermisosAcciones
-              submoduloId={SUBMODULE_IDS.LOYALTY_CLIENTES}
-              options={[
-                {
-                  text: 'Editar Cliente',
-                  icon: 'tabler-edit text-[22px]',
-                  accionId: ACTION_IDS.EDITAR_CLIENTE_LOYALTY,
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: async () => {
-                      handleClickOpen(row.original, 0)
-                    }
-                  }
-                }
-              ]}
-            >
-              {(filteredOptions) => (
-                <OptionMenu
-                  iconClassName='text-[22px] text-textSecondary'
-                  options={filteredOptions}
-                />
-              )}
-            </PermisosAcciones>
-          </div>
-        ),
-        enableSorting: false
-      }),
+      // columnHelper.accessor('action', {
+      //   header: 'Action',
+      //   cell: ({ row }) => (
+      //     <div className='flex items-center'>
+      //       <PermisosAcciones
+      //         submoduloId={SUBMODULE_IDS.LOYALTY_CLIENTES}
+      //         options={[
+      //           {
+      //             text: 'Editar Cliente',
+      //             icon: 'tabler-edit text-[22px]',
+      //             accionId: ACTION_IDS.EDITAR_CLIENTE_LOYALTY,
+      //             linkProps: {
+      //               className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+      //             },
+      //             menuItemProps: {
+      //               className: 'flex items-center gap-2 text-textSecondary',
+      //               onClick: async () => {
+      //                 handleClickOpen(row.original, 0)
+      //               }
+      //             }
+      //           }
+      //         ]}
+      //       >
+      //         {(filteredOptions) => (
+      //           <OptionMenu
+      //             iconClassName='text-[22px] text-textSecondary'
+      //             options={filteredOptions}
+      //           />
+      //         )}
+      //       </PermisosAcciones>
+      //     </div>
+      //   ),
+      //   enableSorting: false
+      // }),
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params)!.FidelizacionSubmenu.ClientesMenu.TablasFidelizacion.Nombre,
         cell: ({ row }) => (
@@ -427,7 +430,7 @@ const ClientesListTable = ({ params }: Props) => {
         )
       })
     ],
-    []
+    [params]
   )
 
   const table = useReactTable({
@@ -473,14 +476,6 @@ const ClientesListTable = ({ params }: Props) => {
   // const EstadoOptions = []
 
   useEffect(() => {
-    getAllCities(parmas.pais)
-      .then(result => {
-        setCiudadOptions(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
-
     getAllStates(parmas.pais)
       .then(result => {
         setEstadoOptions(result)
@@ -488,6 +483,19 @@ const ClientesListTable = ({ params }: Props) => {
       .catch(error => {
         console.error('Error fetching states:', error)
       })
+
+    if (estado) {
+      getAllCities(estado)
+        .then(result => {
+          setCiudadOptions(result)
+        })
+        .catch(error => {
+          console.error('Error fetching cities:', error)
+          setCiudadOptions([])
+        })
+    } else {
+      setCiudadOptions([])
+    }
 
     const filteredData = CustomersData?.filter(cliente => {
       if (
@@ -513,34 +521,26 @@ const ClientesListTable = ({ params }: Props) => {
     { id: 2, name: 'Premium' }
   ]
 */
-  const filtrar = (): CustomersType[] => {
+  useEffect(() => {
     if (search === '') {
-      return initialData
+      setData(initialData)
+
+      return
     }
 
     const filteredData = data.filter(cliente =>
       cliente.nombre?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.correo?.toLowerCase().includes(search.toLowerCase()) ||
-
-      //cliente.tipo?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.city?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.country?.toLowerCase().includes(search.toLowerCase()) ||
       cliente.tarjetaid?.toString().includes(search.toLowerCase()) ||
-      ((ciudad != '' && ciudad != null) && cliente.city?.toLowerCase().includes(ciudad.toLowerCase())) ||
-      ((estado != '' && estado != null) && cliente.estado?.toLowerCase().includes(estado.toLowerCase())) ||
+      ((ciudad !== '' && ciudad != null) && cliente.city?.toLowerCase().includes(ciudad.toLowerCase())) ||
+      ((estado !== '' && estado != null) && cliente.estado?.toLowerCase().includes(estado.toLowerCase())) ||
+      ((paisName !== '' && paisName != null) && cliente.country?.toLowerCase().includes(paisName.toLowerCase()))
+    )
 
-      // ((tipo != '' && tipo != null) && cliente.tipo?.toLowerCase().includes(tipo.toLowerCase())) ||
-      ((paisName != '' && paisName != null) && cliente.country?.toLowerCase().includes(paisName.toLowerCase()))
-    );
-
-    return filteredData;
-  };
-
-  useEffect(() => {
-    const filteredData = filtrar();
-
-    setData(filteredData);
-  }, [search, estado, ciudad,/* tipo, */initialData])
+    setData(filteredData)
+  }, [search, estado, ciudad, paisName, initialData, data])
 
   return (
     <>
@@ -578,6 +578,8 @@ const ClientesListTable = ({ params }: Props) => {
                 onChange={(e) => {
                   setPaisName(countryOptions?.find(o => o.countryId == Number(e.target.value))?.country || '')
                   setPais(Number(e.target.value))
+                  setEstado('')
+                  setCiudad('')
                 }}
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
@@ -601,7 +603,10 @@ const ClientesListTable = ({ params }: Props) => {
                 sx={{ mx:-20}}
                 id='select-country'
                 value={estado}
-                onChange={e => setEstado(e.target.value)}
+                onChange={e => {
+                  setEstado(e.target.value)
+                  setCiudad('')
+                }}
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
               >
@@ -688,9 +693,9 @@ const ClientesListTable = ({ params }: Props) => {
 
             {/* <Button onClick={() => setIsOpen(true)}>Tour</Button> */}
             <div className='step-4'>
-              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_LOYALTY}>
+              {/* <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_LOYALTY}> */}
                 <Buttonexport data={data} />
-              </AccionPermisoWrapper>
+              {/* </AccionPermisoWrapper> */}
             </div>
             {/*
             <AccionPermisoWrapper accionId={ACTION_IDS.NUEVO_CLIENTE_LOYALTY}>

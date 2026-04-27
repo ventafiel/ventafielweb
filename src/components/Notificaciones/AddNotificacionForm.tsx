@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState, useEffect, useRef } from 'react'
+import { useParams } from 'next/navigation'
 import IconButton from '@mui/material/IconButton'
 import { styled } from '@mui/material/styles'
 
@@ -39,17 +40,24 @@ import { NotificationFirebaseApps, NotificationScheduleMassive } from '@/libs/No
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import type { Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 type SucursalApi = Sucursal & {
     empresaId?: number
     empresaid?: number
 }
 
+/**
+ * Props del formulario de creacion de notificaciones.
+ */
 type Props = {
     onCancel: () => void
     onSuccess?: () => void
 }
 
+/**
+ * Estado local del formulario para construir notificaciones inmediatas o programadas.
+ */
 type NotificacionForm = {
     titulo: string
     mensaje: string
@@ -64,7 +72,13 @@ type NotificacionForm = {
     redirectLink: string
 }
 
+/**
+ * Formulario para crear notificaciones push con segmentacion por audiencia,
+ * sucursal, medios opcionales y envio programado.
+ */
 const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
+    const params = useParams()
+    const dictionary = TraduccionPages(params)?.Notificaciones
     const valor = JSON.parse(localStorage.getItem('Values')!)
     const [products, setProducts] = useState<ProductosTypes2[]>([])
     const [loadingProducts, setLoadingProducts] = useState(false)
@@ -77,19 +91,21 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const [imagePreview, setImagePreview] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-    // Handle image file selection
+    /**
+     * Valida y almacena la imagen seleccionada desde el explorador local.
+     */
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
 
         if (file) {
             if (!file.type.startsWith('image/')) {
-                alert('Solo se permiten archivos de imagen.')
+                alert(dictionary?.OnlyImageFiles ?? 'Solo se permiten archivos de imagen.')
 
                 return
             }
 
             if (file.size > 5 * 1024 * 1024) {
-                alert('La imagen no debe superar los 5MB.')
+                alert(dictionary?.ImageMaxSize ?? 'La imagen no debe superar los 5MB.')
 
                 return
             }
@@ -99,7 +115,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
-    // Handle drag-and-drop
+    /**
+     * Valida y almacena la imagen soltada en el area de carga.
+     */
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault()
         e.stopPropagation()
@@ -107,13 +125,13 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
         if (file) {
             if (!file.type.startsWith('image/')) {
-                alert('Solo se permiten archivos de imagen.')
+                alert(dictionary?.OnlyImageFiles ?? 'Solo se permiten archivos de imagen.')
 
                 return
             }
 
             if (file.size > 5 * 1024 * 1024) {
-                alert('La imagen no debe superar los 5MB.')
+                alert(dictionary?.ImageMaxSize ?? 'La imagen no debe superar los 5MB.')
 
                 return
             }
@@ -123,7 +141,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
-    // Remove selected image
+    /**
+     * Limpia la imagen seleccionada y reinicia el input oculto de archivos.
+     */
     const handleRemoveImage = () => {
         setImageFile(null)
         setImagePreview(null)
@@ -147,7 +167,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
     const [selectedProduct, setSelectedProduct] = useState<ProductosTypes2 | null>(null)
 
-    // Validación de URL para redirectLink
+
+    /**
+     * Permite valores vacios y valida URLs absolutas para la accion de redireccion.
+     */
     function isValidUrl(url: string): boolean {
         if (!url) return true;
 
@@ -156,23 +179,28 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
             return true;
         } catch {
-
             return false;
         }
     }
 
     const redirectLinkError = !!formData.redirectLink && !isValidUrl(formData.redirectLink);
 
+
+    // Estado para radio de tipo de acción (producto o link)
+    const [actionField, setActionField] = useState<'product' | 'link'>('product');
+
+
+
     const audienciaOptions = [
-        { value: 'todos', label: 'Todos los usuarios', num: 0 },
-        { value: 'inactivos_30', label: 'Usuarios Inactivos (30 días)', num: 1 },
-        { value: 'inactivos_21', label: 'Usuarios Inactivos (21 días)', num: 2 },
-        { value: 'inactivos_14', label: 'Usuarios Inactivos (14 días)', num: 3 },
-        { value: 'sin_compra_dias', label: 'Usuarios sin comprar en x cantidad de dias', num: 5 }
+        { value: 'todos', label: dictionary?.AudienceAllUsers ?? 'Todos los usuarios', num: 0 },
+        { value: 'inactivos_30', label: dictionary?.AudienceInactive30 ?? 'Usuarios inactivos (30 dias)', num: 1 },
+        { value: 'inactivos_21', label: dictionary?.AudienceInactive21 ?? 'Usuarios inactivos (21 dias)', num: 2 },
+        { value: 'inactivos_14', label: dictionary?.AudienceInactive14 ?? 'Usuarios inactivos (14 dias)', num: 3 },
+        { value: 'sin_compra_dias', label: dictionary?.AudienceNoPurchaseXDays ?? 'Usuarios sin comprar en X cantidad de dias', num: 5 }
     ]
 
     const sucursalOptions = [
-        { value: 'todas', label: 'Todas las sucursales', id: 0 },
+        { value: 'todas', label: dictionary?.AllBranches ?? 'Todas las sucursales', id: 0 },
         ...sucursales.map(s => ({
             value: s.rnc,
             label: s.nombre,
@@ -225,6 +253,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         }
     }
 
+    /**
+     * Construye una fecha ISO UTC a partir de una fecha local y hora HH:mm.
+     */
     const buildScheduledAtUtc = (date: Date, time: string): string | null => {
         const [hh, mm] = time.split(':').map(Number)
 
@@ -242,8 +273,15 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
 
 
+
+    /**
+     * Crea el payload y envia la notificacion de forma inmediata o programada,
+     * segun la configuracion de segmentacion y horario.
+     */
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+
+
 
         if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
             return
@@ -303,7 +341,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
                 imageUrl = data.url || ''
             } catch (err) {
-                alert('Error subiendo la imagen. Intenta de nuevo.')
+                alert(dictionary?.ImageUploadError ?? 'Error subiendo la imagen. Intenta de nuevo.')
 
                 return
             }
@@ -377,6 +415,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
         if (fileInputRef.current) fileInputRef.current.value = ''
     }
 
+    /**
+     * Cancela la creacion y restaura el estado inicial del formulario.
+     */
     const handleReset = () => {
         onCancel()
         setFormData({
@@ -403,9 +444,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             <form id='notification-form' onSubmit={handleSubmit}>
                 <div className='flex items-center justify-between mb-6'>
                     <div>
-                        <Typography variant='h4'>Crear Nueva Notificación</Typography>
+                        <Typography variant='h4'>{dictionary?.CreateNewTitle ?? 'Crear nueva notificacion'}</Typography>
                         <Typography variant='body2' color='text.secondary'>
-                            Configura tus notificaciones
+                            {dictionary?.ConfigureNotifications ?? 'Configura tus notificaciones'}
                         </Typography>
                     </div>
                     <div className='flex gap-4'>
@@ -416,15 +457,15 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                             size='large'
                             type='button'
                         >
-                            Cancelar
+                            {dictionary?.CancelButton ?? 'Cancelar'}
                         </Button>
                         <Button
                             variant='contained'
-                            color='error'
+                            color='primary'
                             type='submit'
                             size='large'
                         >
-                            Guardar
+                            {dictionary?.SaveButton ?? 'Guardar'}
                         </Button>
                     </div>
                 </div>
@@ -435,25 +476,25 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                         <Card>
                             <CardContent>
                                 <Typography variant='h6' className='mb-6'>
-                                    Datos Generales
+                                    {dictionary?.GeneralData ?? 'Datos generales'}
                                 </Typography>
 
                                 <div className='flex flex-col gap-6'>
                                     <CustomTextField
-                                        label='Titulo'
+                                        label={dictionary?.TitleLabel ?? 'Titulo'}
                                         fullWidth
-                                        placeholder='Titulo'
+                                        placeholder={dictionary?.TitlePlaceholder ?? 'Titulo'}
                                         value={formData.titulo}
                                         onChange={e => setFormData({ ...formData, titulo: e.target.value })}
                                         required
                                     />
 
                                     <CustomTextField
-                                        label='Mensaje (Body)'
+                                        label={dictionary?.MessageLabel ?? 'Mensaje'}
                                         fullWidth
                                         multiline
                                         rows={4}
-                                        placeholder='Descripción'
+                                        placeholder={dictionary?.MessagePlaceholder ?? 'Descripcion'}
                                         value={formData.mensaje}
                                         onChange={e => setFormData({ ...formData, mensaje: e.target.value })}
                                         required
@@ -461,68 +502,119 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
 
                                     <Grid container spacing={2}>
-                                        {/* Producto y Link en la misma fila */}
-                                        <Grid item xs={12} sm={6}>
+                                        <Grid item xs={12}>
                                             <Box mb={1}>
-                                                <Typography variant='subtitle2' color='text.primary'>Producto (opcional)</Typography>
                                             </Box>
-                                            <Autocomplete
-                                                options={products}
-                                                value={selectedProduct}
-                                                onChange={(event, newValue) => {
+                                            <FormControl component='fieldset' fullWidth sx={{ width: '100%' }}>
+                                            <RadioGroup
+                                              row={false}
+                                              name='actionField'
+                                              value={actionField}
+                                              onChange={(e, value) => {
+                                                setActionField(value as 'product' | 'link')
+
+                                                if (value === 'product') {
+                                                  setFormData(prev => ({ ...prev, redirectLink: '' }))
+                                                } else {
+                                                  setFormData(prev => ({ ...prev, productId: '' }))
+                                                  setSelectedProduct(null)
+                                                }
+                                              }}
+                                              sx={{ width: '100%' }}
+                                            >
+                                              <FormControlLabel
+                                                value='product'
+                                                control={<Radio color='primary' />}
+                                                label={
+                                                  <Typography variant='body2' color='text.primary' sx={{ fontWeight: 400 }}>
+                                                                                                        {dictionary?.ProductOptional ?? 'Producto (opcional)'}
+                                                  </Typography>
+                                                }
+                                              />
+
+                                              <Box mt={1} mb={2} sx={{ width: '100%' }}>
+                                                <Autocomplete
+                                                  options={products}
+                                                  value={selectedProduct}
+                                                  onChange={(event, newValue) => {
                                                     setSelectedProduct(newValue)
                                                     setFormData({ ...formData, productId: String(newValue?.id ?? '') })
-                                                }}
-                                                getOptionLabel={(option) => option.nombre}
-                                                disabled={loadingProducts}
-                                                renderInput={(params) => (
+                                                  }}
+                                                  getOptionLabel={option => option.nombre}
+                                                  disabled={actionField === 'link'}
+                                                  loading={loadingProducts}
+                                                  loadingText={dictionary?.LoadingProducts ?? 'Cargando productos...'}
+                                                  noOptionsText={loadingProducts ? (dictionary?.LoadingProducts ?? 'Cargando productos...') : (dictionary?.NoProductsFound ?? 'No se encontraron productos')}
+                                                  fullWidth
+                                                  disablePortal
+                                                  sx={{ width: '100%' }}
+                                                  renderInput={params => (
                                                     <CustomTextField
-                                                        {...params}
-                                                        placeholder='Buscar...'
-                                                        inputProps={{
-                                                            ...params.inputProps
-                                                        }}
-                                                        InputProps={{
-                                                            ...params.InputProps,
-                                                            startAdornment: (
-                                                                <>
-                                                                    <InputAdornment position='start'>
-                                                                        <i className='tabler-search' />
-                                                                    </InputAdornment>
-                                                                    {params.InputProps.startAdornment}
-                                                                </>
-                                                            )
-                                                        }}
+                                                      {...params}
+                                                      fullWidth
+                                                      placeholder={loadingProducts ? (dictionary?.LoadingProducts ?? 'Cargando productos...') : (dictionary?.SearchPlaceholder ?? 'Buscar...')}
+                                                      InputProps={{
+                                                        ...params.InputProps,
+                                                        startAdornment: (
+                                                          <>
+                                                            <InputAdornment position='start'>
+                                                              <i className='tabler-search' />
+                                                            </InputAdornment>
+                                                            {params.InputProps.startAdornment}
+                                                          </>
+                                                        )
+                                                      }}
+                                                      disabled={actionField === 'link'}
                                                     />
-                                                )}
-                                                renderOption={(props, option) => (
+                                                  )}
+                                                  renderOption={(props, option) => (
                                                     <Box component='li' {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                                        {getProductAvatar(option)}
-                                                        <Typography>{option.nombre}</Typography>
+                                                      {getProductAvatar(option)}
+                                                      <Typography variant='body2' color='text.primary'>
+                                                        {option.nombre}
+                                                      </Typography>
                                                     </Box>
-                                                )}
-                                                noOptionsText='No se encontraron productos'
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} sm={6}>
-                                            <Box mb={1}>
-                                                <Typography variant='subtitle2' color='text.primary'>Link de redirección (opcional)</Typography>
-                                            </Box>
-                                            <CustomTextField
-                                                placeholder='https://tudominio.com/pagina'
-                                                fullWidth
-                                                value={formData.redirectLink}
-                                                onChange={e => setFormData({ ...formData, redirectLink: e.target.value })}
-                                                type='url'
-                                                error={!!redirectLinkError}
-                                                helperText={redirectLinkError ? 'Ingresa un link válido (ej: https://tudominio.com/pagina)' : ''}
-                                            />
+                                                  )}
+                                                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                />
+                                              </Box>
+
+                                              <FormControlLabel
+                                                value='link'
+                                                control={<Radio color='primary' />}
+                                                label={
+                                                  <Typography variant='body2' color='text.primary' sx={{ fontWeight: 400 }}>
+                                                                                                        {dictionary?.RedirectLinkOptional ?? 'Link de redireccion (opcional)'}
+                                                  </Typography>
+                                                }
+                                              />
+
+                                              <Box mt={1} mb={2} sx={{ width: '100%' }}>
+                                                <CustomTextField
+                                                  fullWidth
+                                                  placeholder={dictionary?.RedirectPlaceholder ?? 'https://tudominio.com/pagina'}
+                                                  value={formData.redirectLink}
+                                                  onChange={e => setFormData({ ...formData, redirectLink: e.target.value })}
+                                                  type='url'
+                                                  error={!!redirectLinkError}
+                                                  helperText={redirectLinkError ? (dictionary?.InvalidLinkHelper ?? 'Ingresa un link valido (ej: https://tudominio.com/pagina)') : ''}
+                                                  InputProps={{
+                                                    startAdornment: (
+                                                      <InputAdornment position='start'>
+                                                        <i className='tabler-link' />
+                                                      </InputAdornment>
+                                                    )
+                                                  }}
+                                                  disabled={actionField === 'product'}
+                                                />
+                                              </Box>
+                                            </RadioGroup>
+                                          </FormControl>
                                         </Grid>
                                         {/* Imagen debajo de ambos */}
                                         <Grid item xs={12}>
                                             <Box mb={1}>
-                                                <Typography variant='subtitle2' color='text.primary'>Imagen (opcional)</Typography>
+                                                <Typography variant='subtitle2' color='text.primary'>{dictionary?.ImageOptional ?? 'Imagen (opcional)'}</Typography>
                                             </Box>
                                             <Card
                                                 variant='outlined'
@@ -534,7 +626,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     minHeight: 180,
                                                     background: imagePreview ? '#f8fafc' : '#fcfcfc',
                                                     transition: 'border-color 0.2s, background 0.2s',
-                                                    boxShadow: imagePreview ? 2 : 0
+                                                    boxShadow: imagePreview ? 2 : 0,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center'
                                                 }}
                                                 onDrop={handleDrop}
                                                 onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
@@ -547,23 +642,25 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     style={{ display: 'none' }}
                                                     onChange={handleImageChange}
                                                 />
-                                                <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' height='100%'>
+                                                <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' width='100%'>
                                                     {imagePreview ? (
                                                         <>
-                                                            <ImagePreview src={imagePreview} alt='Preview' />
-                                                            <IconButton aria-label='Eliminar imagen' color='error' onClick={e => { e.stopPropagation(); handleRemoveImage(); }}>
+                                                            <ImagePreview src={imagePreview} alt={dictionary?.ImagePreviewAlt ?? 'Vista previa'} />
+                                                            <IconButton aria-label={dictionary?.RemoveImage ?? 'Eliminar imagen'} color='primary' onClick={e => { e.stopPropagation(); handleRemoveImage(); }}>
                                                                 <i className='tabler-trash' />
                                                             </IconButton>
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
-                                                            <Typography variant='body2' color='text.secondary' align='center'>
-                                                                Arrastra una imagen aquí o haz clic para seleccionar
-                                                            </Typography>
-                                                            <Typography variant='caption' color='text.disabled' align='center'>
-                                                                Tamaño máximo: 5MB
-                                                            </Typography>
+                                                            <Box display='flex' flexDirection='column' alignItems='center' justifyContent='center' width='100%'>
+                                                                <i className='tabler-photo' style={{ fontSize: 48, color: '#aaa', marginBottom: 8 }} />
+                                                                <Typography variant='body2' color='text.secondary' align='center'>
+                                                                    {dictionary?.DragOrClickImage ?? 'Arrastra una imagen aqui o haz clic para seleccionar'}
+                                                                </Typography>
+                                                                <Typography variant='caption' color='text.disabled' align='center'>
+                                                                    {dictionary?.ImageMaxSizeLabel ?? 'Tamano maximo: 5MB'}
+                                                                </Typography>
+                                                            </Box>
                                                         </>
                                                     )}
                                                 </Box>
@@ -580,7 +677,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                         <Card>
                             <CardContent>
                                 <Typography variant='h6' className='mb-6'>
-                                    Segmentación y Envío
+                                    {dictionary?.SegmentationAndDelivery ?? 'Segmentacion y envio'}
                                 </Typography>
 
                                 <div className='flex flex-col gap-6'>
@@ -588,7 +685,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                         <Grid item xs={12} sm={6}>
                                             <CustomTextField
                                                 select
-                                                label='Audiencia'
+                                                label={dictionary?.AudienceLabel ?? 'Audiencia'}
                                                 fullWidth
                                                 value={formData.audiencia}
                                                 onChange={e =>
@@ -602,8 +699,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                     renderValue: (selected) => {
                                                         if (selected === 'sin_compra_dias') {
                                                             return formData.diasSinComprar
-                                                                ? `Usuarios sin comprar en ${formData.diasSinComprar} días`
-                                                                : 'Usuarios sin comprar en x cantidad de dias'
+                                                                ? `${dictionary?.AudienceWithoutBuyingIn ?? 'Usuarios sin comprar en'} ${formData.diasSinComprar} ${dictionary?.DaysLabel ?? 'dias'}`
+                                                                : (dictionary?.AudienceNoPurchaseXDays ?? 'Usuarios sin comprar en X cantidad de dias')
                                                         }
 
                                                         return audienciaOptions.find(o => o.value === selected)?.label ?? ''
@@ -622,7 +719,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                         {formData.audiencia === 'sin_compra_dias' && (
                                             <Grid item xs={12} sm={6}>
                                                 <CustomTextField
-                                                    label='Cantidad de dias'
+                                                    label={dictionary?.DaysAmountLabel ?? 'Cantidad de dias'}
                                                     type='number'
                                                     fullWidth
                                                     value={formData.diasSinComprar}
@@ -636,7 +733,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                         <Grid item xs={12} sm={6}>
                                             <CustomTextField
                                                 select
-                                                label='Sucursal'
+                                                label={dictionary?.BranchLabel ?? 'Sucursal'}
                                                 fullWidth
                                                 value={formData.sucursal}
                                                 onChange={e => setFormData({ ...formData, sucursal: e.target.value })}
@@ -654,7 +751,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
                                     <div>
                                         <Typography variant='body2' color='text.primary' className='mb-4'>
-                                            Programacion
+                                            {dictionary?.SchedulingLabel ?? 'Programacion'}
                                         </Typography>
                                         <FormControl>
                                             <RadioGroup
@@ -664,63 +761,59 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                                                 <FormControlLabel
                                                     value='inmediata'
                                                     control={<Radio />}
-                                                    label='Enviar inmediatamente'
+                                                    label={dictionary?.SendImmediately ?? 'Enviar inmediatamente'}
                                                 />
                                                 <FormControlLabel
                                                     value='programada'
                                                     control={<Radio />}
-                                                    label='Programar para después'
+                                                    label={dictionary?.ScheduleLater ?? 'Programar para despues'}
                                                 />
                                             </RadioGroup>
                                         </FormControl>
                                     </div>
 
                                     {formData.programacion === 'programada' && (
-                                        <Grid container spacing={2}>
+                                        <Grid container spacing={2} alignItems='flex-end'>
                                             <Grid item xs={12} sm={6}>
-                                                <Typography variant='body2' color='text.primary' className='mb-2'>
-                                                    Desde
-                                                </Typography>
-                                                <AppReactDatepicker
-                                                    selected={formData.fecha}
-                                                    onChange={(date: Date | null) => setFormData({ ...formData, fecha: date })}
-                                                    placeholderText='17/06/2024'
-                                                    dateFormat='dd/MM/yyyy'
-                                                    customInput={
-                                                        <CustomTextField
-                                                            fullWidth
-                                                            required={formData.programacion === 'programada'}
-                                                            InputProps={{
-                                                                startAdornment: (
-                                                                    <InputAdornment position='start'>
-                                                                        <i className='tabler-calendar' />
-                                                                    </InputAdornment>
-                                                                )
-                                                            }}
-                                                        />
-                                                    }
-                                                />
+                                                <Box>
+                                                    <Typography variant='body2' color='text.primary' sx={{ mb: 1, ml: 0.5 }}>
+                                                        {dictionary?.FromLabel ?? 'Desde'}
+                                                    </Typography>
+                                                    <AppReactDatepicker
+                                                        selected={formData.fecha}
+                                                        onChange={(date: Date | null) => setFormData({ ...formData, fecha: date })}
+                                                        placeholderText={dictionary?.DatePlaceholder ?? '17/01/2026'}
+                                                        dateFormat='dd/MM/yyyy'
+                                                        customInput={
+                                                            <CustomTextField
+                                                                fullWidth
+                                                                required={formData.programacion === 'programada'}
+                                                                InputProps={{
+                                                                    startAdornment: (
+                                                                        <InputAdornment position='start'>
+                                                                            <i className='tabler-calendar' />
+                                                                        </InputAdornment>
+                                                                    )
+                                                                }}
+                                                            />
+                                                        }
+                                                    />
+                                                </Box>
                                             </Grid>
-
                                             <Grid item xs={12} sm={6}>
-                                                <CustomTextField
-                                                    label='Hora'
-                                                    type='time'
-                                                    fullWidth
-                                                    value={formData.hora}
-                                                    onChange={e => setFormData({ ...formData, hora: e.target.value })}
-                                                    required={formData.programacion === 'programada'}
-                                                    InputProps={{
-                                                        startAdornment: (
-                                                            <InputAdornment position='start'>
-                                                                <i className='tabler-clock' />
-                                                            </InputAdornment>
-                                                        )
-                                                    }}
-                                                    InputLabelProps={{
-                                                        shrink: true
-                                                    }}
-                                                />
+                                                <Box>
+                                                    <CustomTextField
+                                                        label={dictionary?.HourLabel ?? 'Hora'}
+                                                        type='time'
+                                                        fullWidth
+                                                        value={formData.hora}
+                                                        onChange={e => setFormData({ ...formData, hora: e.target.value })}
+                                                        required={formData.programacion === 'programada'}
+                                                        InputLabelProps={{
+                                                            shrink: true
+                                                        }}
+                                                    />
+                                                </Box>
                                             </Grid>
                                         </Grid>
                                     )}

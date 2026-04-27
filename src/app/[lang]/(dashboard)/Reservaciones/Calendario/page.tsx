@@ -13,6 +13,57 @@ import { useEffect, useState } from 'react'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
+/**
+ * Convierte fechas backend al formato local esperado por el calendario sin aplicar desplazamientos por timezone.
+ */
+const parseCalendarDate = (value: any) => {
+  if (!value) return new Date()
+
+  const raw = String(value).trim()
+
+  const dateTimeMatch = raw.match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/
+  )
+
+  if (dateTimeMatch) {
+    const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
+
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+      0
+    )
+  }
+
+  const parsed = new Date(value)
+
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed
+}
+
+const resolveAllDay = (rawAllDay: any, start: Date, end: Date) => {
+  const normalizedAllDay =
+    rawAllDay === true ||
+    rawAllDay === 1 ||
+    rawAllDay === '1' ||
+    String(rawAllDay).toLowerCase() === 'true'
+
+  if (!normalizedAllDay) return false
+
+  const hasSpecificTime =
+    start.getHours() !== 0 ||
+    start.getMinutes() !== 0 ||
+    start.getSeconds() !== 0 ||
+    end.getHours() !== 0 ||
+    end.getMinutes() !== 0 ||
+    end.getSeconds() !== 0
+
+  return !hasSpecificTime
+}
+
 
 function Calendario() {
 
@@ -28,23 +79,36 @@ function Calendario() {
 
   const Datos:any = []
 
+  // Normaliza la respuesta inicial al formato esperado por CalendarWrapper.
   Data.forEach((x)=> {
+    const startDate = parseCalendarDate(x.startDate)
+    const endDate = parseCalendarDate(x.endDate)
+
     Datos.push({
       id: x.id,
       url: '',
       title: x.title,
-      start: new Date(x.startDate),
-      end: new Date(x.endDate),
-      allDay: x.allDay,
+      description: x.description,
+      start: startDate,
+      end: endDate,
+      allDay: resolveAllDay(x.allDay, startDate, endDate),
       extendedProps: {
-        calendar: x.eventType
+        calendar: x.eventType,
+        description: x.description,
+        articulo: x.articulo,
+        eventId: x.eventId,
+        isEnable: x.isEnable
       },
       articulo: x.articulo,
-      eventId:x.eventId
+      eventId: x.eventId,
+      isEnable: x.isEnable
     })
   })
 
-  localStorage.setItem("Calendario", JSON.stringify(Datos))
+  useEffect(() => {
+    // Mantiene la copia local sincronizada solo cuando cambia la data remota.
+    localStorage.setItem('Calendario', JSON.stringify(Datos))
+  }, [Data])
 
   return (
     <Card className='overflow-visible'>

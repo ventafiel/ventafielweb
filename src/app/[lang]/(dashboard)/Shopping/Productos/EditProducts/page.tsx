@@ -37,7 +37,15 @@ import type {
 
 // import type { status } from '@/types/apps/Shopping/ProductosTypes'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import { GetProductsSizes, GetProductsColors, UpdateProductos, DeleteVariants, InsertVariants, InsertImageProductPalaPizza } from '@/libs/ShoppingApi/ProductosRequest'
+import {
+  GetProductsSizes,
+  GetProductsColors,
+  UpdateProductos,
+  DeleteVariants,
+  InsertVariants,
+  InsertImageProductPalaPizza,
+  DeleteImageProductPalaPizza
+} from '@/libs/ShoppingApi/ProductosRequest'
 
 // import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
 import { useParams, useRouter } from 'next/navigation'
@@ -105,6 +113,7 @@ function EditProductos() {
         ID: data.ID || 0,
         empresaid: valor.empresaId,
         nombre: data.nombre || '',
+        productOdooName: data.productOdooName || '',
         descripcion: data.descripcion || '',
         categoryId: data.categoryId || 0,
         imageUrl: data?.imageUrl || '',
@@ -223,15 +232,39 @@ function EditProductos() {
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
 
 
-  const removeImageAt = (idx: number) => {
-    setImageFiles(prev => prev.filter((_, i) => i !== idx))
+  const removeImageAt = async (idx: number) => {
+    const previewToRemove = imagePreviews[idx]
+    const imageToRemove = value.productImages?.find(img => img.imageUrl === previewToRemove)
 
+    if (IsPalaPizza(valor.empresaId) && value.id && imageToRemove?.id) {
+      try {
+        await DeleteImageProductPalaPizza({
+          productId: value.id,
+          imageId: imageToRemove.id
+        })
+      } catch (error) {
+        setAlert({ severity: 'error', message: 'No se pudo eliminar la imagen en el servidor.' })
+        setTimeout(() => setAlert(null), 4000)
+
+        return
+      }
+    }
+
+    setImageFiles(prev => prev.filter((_, i) => i !== idx))
     setImagePreviews(prev => prev.filter((_, i) => i !== idx))
 
     setValue(prev => {
-      const updatedImages = prev.productImages?.filter(img =>
-        imagePreviews.filter((_, i) => i !== idx).includes(img.imageUrl)
-      )
+      const updatedImages = [...(prev.productImages || [])]
+
+      if (imageToRemove?.id) {
+        const indexById = updatedImages.findIndex(img => img.id === imageToRemove.id)
+
+        if (indexById !== -1) updatedImages.splice(indexById, 1)
+      } else if (previewToRemove) {
+        const indexByUrl = updatedImages.findIndex(img => img.imageUrl === previewToRemove)
+
+        if (indexByUrl !== -1) updatedImages.splice(indexByUrl, 1)
+      }
 
       return { ...prev, productImages: updatedImages }
     })
@@ -299,7 +332,8 @@ function EditProductos() {
     purchasePrice: data.purchasePrice,
     variantCategory: data.variantCategory,
     productConfg: data.productConfg,
-    productConfgFood: data.productConfgFood
+    productConfgFood: data.productConfgFood,
+    productOdooName: data.productOdooName
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
@@ -543,13 +577,16 @@ function EditProductos() {
   const UpdateProducto = async (params: ProductosTypes2) => {
     params.empresaid = valor.empresaId;
 
+    // #region Flujo palapizza 
     if (IsPalaPizza(valor.empresaId)) {
       const productId = data?.id;
 
-      if (imageFiles.length > 0) {
-        // Subir todas las imágenes
-        for (const file of imageFiles) {
+      // Subir todas las imágenes
 
+      const uploadedInfos: ProductImageInfo[] = [];
+
+      if (imageFiles.length > 0) {
+        for (const file of imageFiles) {
           const resp = await UploadSingleFile(file);
           const imageUrl = resp.url;
 
@@ -560,13 +597,49 @@ function EditProductos() {
           };
 
           await InsertImageProductPalaPizza(palaPizzaParams);
+
+          const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
+
+          uploadedInfos.push({
+            id,
+            date: new Date().toISOString(),
+            productId: '',
+            imageUrl: String(imageUrl || ''),
+            empresaid: valor.empresaId
+          });
         }
       }
 
-      router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+      // Preparar la descripción desde el editor
+      const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent());
+      let descripcionFinal = '';
+
+      descripcionBlock.blocks.map(item => {
+        descripcionFinal += `${item.text}`;
+      });
+
+      // Parametros similares al flujo normal, solo campos requeridos para PalaPizza
+      params.productImages = [...(value.productImages || []), ...uploadedInfos];
+      params.descripcion = descripcionFinal;
+      params.empresaid = valor.empresaId;
+      params.nombre = value.nombre;
+      params.categoryId = value.categoryId;
+      params.precio = value.precio;
+      params.itbis = value.itbis;
+      params.imagenUrl = value.productImages?.[0]?.imageUrl || "";
+      params.imageUrl = value.imageUrl || "";
+
+      // En PalaPizza no necesitamos enviar code ni otros campos adicionales
+      // (mantener estructura equivalente a branch no-PalaPizza)
+      await UpdateProductos(params);
+
+      router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
 
       return;
+
     }
+    
+    // #endregion
 
     if (!value?.nombre) {
       setAlert({ severity: 'error', message: 'Por favor escriba el nombre del producto' })
@@ -748,7 +821,16 @@ function EditProductos() {
             <CardHeader title='Product Information' />
             <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
               <Grid container spacing={6}>
-                <Grid item xs={12}>
+                {
+                  IsPalaPizza(valor.empresaId) && (
+                    <Grid item xs={12} style={{ paddingBottom: 0 }}>
+                      <InputLabel htmlFor='invoice-note' className='inline-flex mbe-0 text-xl font-bold text-textPrimary'>
+                        Producto en Odoo: {value?.productOdooName || value?.nombre}
+                      </InputLabel>
+                    </Grid>
+                  )
+                }
+                  <Grid item xs={12}>
                   <InputLabel htmlFor='invoice-note' className='inline-flex mbe-1 text-textPrimary'>
                     {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Nombre}
                   </InputLabel>

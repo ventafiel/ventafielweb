@@ -26,11 +26,37 @@ export default function OrderIDPage({ params }: Props) {
   const [isAppleDevice, setIsAppleDevice] = useState<boolean | null>(null);
   const [isAndroidDevice, setIsAndroidDevice] = useState<boolean | null>(null);
 
+  const normalizeStoreUrl = (url?: string) => {
+    if (!url) return '';
+
+    const cleanUrl = url.trim();
+
+    if (!cleanUrl) return '';
+
+    if (/^(https?:\/\/|market:\/\/|intent:\/\/|itms-apps:\/\/)/i.test(cleanUrl)) {
+      return cleanUrl;
+    }
+
+    return `https://${cleanUrl}`;
+  };
+
+  const getLinkTarget = (url: string) => (/^https?:\/\//i.test(url) ? '_blank' : '_self');
+
   useEffect(() => {
-    // Detectar el tipo de dispositivo
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isApple = /iphone|ipad|ipod|macintosh/.test(userAgent);
-    const isAndroid = /android/.test(userAgent);
+    // Detectar el tipo de dispositivo de forma robusta para navegadores moviles y webviews.
+    const userAgent = window.navigator.userAgent;
+    const platform = window.navigator.platform || '';
+    const maxTouchPoints = window.navigator.maxTouchPoints || 0;
+
+    const userAgentDataPlatform =
+      (window.navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform || '';
+
+    const isAndroid = /android/i.test(userAgent) || /android/i.test(platform) || /android/i.test(userAgentDataPlatform);
+
+    const isApple =
+      /iphone|ipad|ipod/i.test(userAgent) ||
+      /ios/i.test(userAgentDataPlatform) ||
+      (/mac/i.test(platform) && maxTouchPoints > 1);
 
     setIsAppleDevice(isApple);
     setIsAndroidDevice(isAndroid);
@@ -58,6 +84,10 @@ export default function OrderIDPage({ params }: Props) {
 
     fetchLinks();
   }, [id]);
+
+  const appleHref = normalizeStoreUrl(links?.AppleLink);
+  const androidHref = normalizeStoreUrl(links?.AndroidLink);
+  const showUnknownDeviceLinks = isAppleDevice === false && isAndroidDevice === false;
 
   return (
     <>
@@ -103,11 +133,11 @@ export default function OrderIDPage({ params }: Props) {
 
             {links && !loading && (
               <div className="flex flex-col space-y-8 mt-6 items-center">
-                {links.AppleLink && isAppleDevice && (
+                {appleHref && isAppleDevice && (
                   <a
-                    href={links.AppleLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={appleHref}
+                    target={getLinkTarget(appleHref)}
+                    rel={getLinkTarget(appleHref) === '_blank' ? 'noopener noreferrer' : undefined}
                     className="block w-full max-w-xs hover:opacity-90 transition-opacity"
                   >
                     <Image
@@ -122,11 +152,11 @@ export default function OrderIDPage({ params }: Props) {
                   </a>
                 )}
 
-                {links.AndroidLink && isAndroidDevice && (
+                {androidHref && isAndroidDevice && (
                   <a
-                    href={links.AndroidLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={androidHref}
+                    target={getLinkTarget(androidHref)}
+                    rel={getLinkTarget(androidHref) === '_blank' ? 'noopener noreferrer' : undefined}
                     className="block w-full max-w-xs hover:opacity-90 transition-opacity"
                   >
                     <Image
@@ -142,13 +172,13 @@ export default function OrderIDPage({ params }: Props) {
                 )}
 
                 {/* Mostrar ambos si no se detecta un dispositivo específico */}
-                {links && isAppleDevice === false && isAndroidDevice === false && (
+                {links && showUnknownDeviceLinks && (
                   <>
-                    {links.AppleLink && (
+                    {appleHref && (
                       <a
-                        href={links.AppleLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={appleHref}
+                        target={getLinkTarget(appleHref)}
+                        rel={getLinkTarget(appleHref) === '_blank' ? 'noopener noreferrer' : undefined}
                         className="block w-full max-w-xs hover:opacity-90 transition-opacity"
                       >
                         <Image
@@ -162,11 +192,11 @@ export default function OrderIDPage({ params }: Props) {
                         />
                       </a>
                     )}
-                    {links.AndroidLink && (
+                    {androidHref && (
                       <a
-                        href={links.AndroidLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={androidHref}
+                        target={getLinkTarget(androidHref)}
+                        rel={getLinkTarget(androidHref) === '_blank' ? 'noopener noreferrer' : undefined}
                         className="block w-full max-w-xs hover:opacity-90 transition-opacity"
                       >
                         <Image

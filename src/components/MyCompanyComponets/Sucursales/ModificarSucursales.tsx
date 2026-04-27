@@ -49,6 +49,30 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   const [data, setData] = useState<SucursalesTypes>(...[dataTable])
 
   const handleInputChange = (field: keyof SucursalesTypes, value: string | number) => {
+    if (field === 'paisid') {
+      setData(prevData => ({
+        ...prevData,
+        paisid: String(value),
+        estadoid: '',
+        ciudadid: ''
+      }))
+      setEstadoOptions([])
+      setCiudadOptions([])
+
+      return
+    }
+
+    if (field === 'estadoid') {
+      setData(prevData => ({
+        ...prevData,
+        estadoid: String(value),
+        ciudadid: ''
+      }))
+      setCiudadOptions([])
+
+      return
+    }
+
     setData(prevData => ({
       ...prevData,
       [field]: value
@@ -69,22 +93,38 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   )
 
   useEffect(() => {
-    getAllCities(data?.paisid)
-      .then(result => {
-        setCiudadOptions(result)
-      })
-      .catch(error => {
-        console.error('Error fetching cities:', error)
-      })
+    if (!data?.paisid) {
+      setEstadoOptions([])
 
-    getAllStates(data?.paisid)
+      return
+    }
+
+    getAllStates(data.paisid)
       .then(result => {
         setEstadoOptions(result)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
+        setEstadoOptions([])
       })
   }, [data?.paisid])
+
+  useEffect(() => {
+    if (!data?.estadoid) {
+      setCiudadOptions([])
+
+      return
+    }
+
+    getAllCities(data.estadoid)
+      .then(result => {
+        setCiudadOptions(result)
+      })
+      .catch(error => {
+        console.error('Error fetching cities:', error)
+        setCiudadOptions([])
+      })
+  }, [data?.estadoid])
 
   const handlesModifeSucursales = (data: any) => {
     UpdateSucursal(data)
@@ -159,7 +199,8 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
                   fullWidth
                   disabled
-                  placeholder='Enter your email'
+
+                  //placeholder='Enter your email'
                   value={data?.rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
                 />
@@ -168,7 +209,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.nombre}
                   fullWidth
-                  placeholder='Enter your email'
+                  placeholder='Ej: Sucursal Centro'
                   value={data?.nombre}
                   onChange={e => handleInputChange('nombre', e.target.value)}
                 />
@@ -177,6 +218,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto1}
                   fullWidth
+                  placeholder='Ej: Calle Independencia No. 123'
                   value={data?.direccion1}
                   onChange={e => handleInputChange('direccion1', e.target.value)}
                 />
@@ -185,6 +227,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto2}
                   fullWidth
+                  placeholder='Ej: Edif. 5, Piso 2'
                   value={data?.direccion2}
                   onChange={e => handleInputChange('direccion2', e.target.value)}
                 />
@@ -193,7 +236,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto3}
                   fullWidth
-                  placeholder='Enter your email'
+                  placeholder='Ej: 809-000-0000'
                   value={data?.direccion3}
                   onChange={e => handleInputChange('direccion3', e.target.value)}
                 />
@@ -241,7 +284,8 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   fullWidth
                   name='City'
                   variant='outlined'
-                  placeholder='City'
+
+                  //placeholder='City'
                   value={Number(data?.ciudadid)}
                   onChange={e => handleInputChange('ciudadid', String(e.target.value))}
                 >
@@ -252,7 +296,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   ))}
                 </CustomTextField>
               </Grid>
-              
+
                 <Grid item xs={6}>
                   <CustomTextField
                     label="Latitud"

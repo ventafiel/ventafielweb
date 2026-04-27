@@ -87,14 +87,23 @@ function Configuracion() {
     GetAllMontos(userInfo.empresaId).then(res => {
       // Si hay vigencia temporal, asociarla al nuevo monto
       if (tempVigencia && res && res.length > 0) {
-        const newMonto = res[res.length - 1]
+        // Filtrar por los que no están mapeados para evitar conflictos
+        const unmappedMontos = res.filter((m: any) => !vigenciaMap[m.id]);
 
-        if (newMonto && !vigenciaMap[newMonto.id]) {
-          const updatedMap = { ...vigenciaMap }
+        if (unmappedMontos.length > 0) {
+          // Parsear a Number para evitar el infame bug
+          const newMonto = unmappedMontos.reduce((max: any, current: any) => (Number(max.id) > Number(current.id) ? max : current), unmappedMontos[0]);
 
-          updatedMap[newMonto.id] = tempVigencia
-          setVigenciaMap(updatedMap)
-          setTempVigencia(null)
+          const updatedMap = { ...vigenciaMap };
+
+          updatedMap[newMonto.id] = tempVigencia;
+
+          setVigenciaMap(updatedMap);
+
+          setTempVigencia(null);
+        } else {
+          // Limpiar si ya todos tienen configuración para evitar que se quede atorado
+          setTempVigencia(null);
         }
       }
 
@@ -179,6 +188,28 @@ function Configuracion() {
       return
     }
 
+    if (vigenciaTipo === 'fecha' && !fechaVencimiento) {
+      setAlert({
+        message: 'Por favor, selecciona una fecha de vencimiento fija válida.',
+        severity: 'warning'
+      })
+      setOpenSnackbar(true)
+
+      return
+
+    }
+
+    if (vigenciaTipo === 'dias' && (!diasValidez || diasValidez <= 0)) {
+      setAlert({
+        message: 'Por favor, ingresa una cantidad de días de validez mayor a 0.',
+        severity: 'warning'
+      })
+      setOpenSnackbar(true)
+
+      return
+
+    }
+
     try {
       if (isEditMode && editingMonto) {
         await updateMontoHelper()
@@ -216,7 +247,7 @@ function Configuracion() {
     setMonto(montoGiftcard.monto)
 
     const vigenciaData = vigenciaMap[montoGiftcard.id]
-    
+
     if (vigenciaData) {
       setVigenciaTipo(vigenciaData.tipo)
 
@@ -229,7 +260,7 @@ function Configuracion() {
         setDiasValidez(180)
         setVigencia(new Date(String(vigenciaData.valor)))
       }
-      
+
     } else {
       setVigenciaTipo('dias')
       setVigencia(new Date())
@@ -244,13 +275,35 @@ function Configuracion() {
   const getVigenciaDisplay = (montoId: number) => {
     const vigenciaData = vigenciaMap[montoId]
 
-    if (!vigenciaData) return 'Vence en  días'
-
-    if (vigenciaData.tipo === 'dias') {
-      return `Vence en ${vigenciaData.valor} días`
-    } else {
-      return `Vence el ${vigenciaData.valor}`
+    if (vigenciaData && vigenciaData.valor) {
+      if (vigenciaData.tipo === 'dias') {
+        return `Vence en ${vigenciaData.valor} días`;
+      } else {
+        return `Vence el ${vigenciaData.valor}`;
+      }
     }
+
+    const currentMonto = montoGiftcard.find(m => m.id === montoId) as any;
+
+    if (currentMonto) {
+      if (currentMonto.fechaVencimientoFija && String(currentMonto.fechaVencimientoFija).trim() !== '') {
+        return `Vence el ${currentMonto.fechaVencimientoFija}`;
+      }
+
+      const diasV = currentMonto.diasValidz || currentMonto.diasValidez;
+      
+      if (diasV && Number(diasV) > 0) {
+        return `Vence en ${diasV} días`
+      }
+
+      if (currentMonto.tipoVigencia === 'fecha' && currentMonto.valorVigencia) {
+        return `Vence el ${currentMonto.valorVigencia}`
+      } else if (currentMonto.tipoVigencia === 'dias' && currentMonto.valorVigencia) {
+        return `Vence en ${currentMonto.valorVigencia} días`
+      }
+    }
+
+    return 'Vence en  días'
   }
 
   const handleClose = () => {
@@ -307,7 +360,7 @@ function Configuracion() {
 
         <DialogContent sx={{ minWidth: '600px' }}>
           <Grid container spacing={3}>
-          
+
             <Grid item xs={6}>
               <Typography sx={{ mb: 1, fontSize: '14px' }}>Monto</Typography>
               <CustomTextField
@@ -336,7 +389,7 @@ function Configuracion() {
                 Configuraciones de Vigencia
               </Typography>
             </Grid>
-            
+
             <Grid item xs={6} display='flex' alignItems='center'>
               <FormControlLabel
                 value="dias"

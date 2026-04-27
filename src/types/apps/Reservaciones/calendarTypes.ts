@@ -14,6 +14,9 @@ export type CalendarColors = {
 }
 
 export type CalendarType = {
+
+  // Fuente canónica de eventos para refrescos y cambios de filtros sin depender de localStorage.
+  allEvents: EventType[]
   events: EventType[]
   selectedEvent: null | any
   selectedCalendars: string[]
@@ -24,13 +27,15 @@ export type EventType = {
   url: string
   title: string
   description:string,
+  usuarioId?: number
+  zonaId?: number
   allDay: boolean
   end: Date | string
   start: Date | string
   articulo: number,
   eventId: number,
   isEnable:boolean
-  
+
   extendedProps: {
     calendar?: string
     description?: string
@@ -55,6 +60,11 @@ export type SidebarLeftProps = {
   handlerFilterOperador: (Operador: number ) => void
 }
 
+/**
+ * Contrato de props para el drawer de eventos del calendario de reservaciones.
+ * Este drawer se reutiliza en distintos modos de reservación (restaurante,
+ * servicios y servicios con operadores), por eso los callbacks son genéricos.
+ */
 export type AddEventSidebarType = {
   calendars: CalendarType
   calendarApi: any
@@ -64,11 +74,25 @@ export type AddEventSidebarType = {
   handleDeleteEvent: (eventId: EventType['id']) => void
   handleAddEventSidebarToggle: () => void
   handleSelectEvent: (event: EventType | null) => void
+  onRefreshEvents?: () => Promise<void> | void
 }
 
+/**
+ * Acciones del reducer usadas para mantener sincronizado el estado del calendario de reservaciones.
+ * El calendario puede filtrarse, actualizarse, limpiarse y reemplazarse con datos de la API.
+ */
 export type CalendarActionType = {
-  type: 'added' | 'updated' | 'deleted' | 'selected_event' | 'selected_calendars' | 'selected_all_calendars' | 'selected_Operador'
+  type:
+    | 'added'
+    | 'updated'
+    | 'deleted'
+    | 'selected_event'
+    | 'selected_calendars'
+    | 'selected_all_calendars'
+    | 'selected_Operador'
+    | 'replace_events'
   event?: EventType
+  events?: EventType[]
   calendar?: CalendarFiltersType
   eventId?: number
   view_all?: boolean
