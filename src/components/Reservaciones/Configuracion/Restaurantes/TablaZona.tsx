@@ -48,10 +48,10 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { CardContent, Switch } from '@mui/material'
+import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { GetLocalidades, Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -66,6 +66,9 @@ type ReservacionesTypeWithAction = ZonaType & {
   action?: string
 }
 
+/**
+ * Filtro difuso global para busqueda en tabla con tanstack.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -113,7 +116,19 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-const TablaRestaurante = ({ tableData }: { tableData: any }) => {
+/**
+ * Props de la tabla de zonas.
+ */
+type TablaZonaProps = {
+  tableData: any
+  onRefresh?: () => Promise<void> | void
+  isLoading?: boolean
+}
+
+/**
+ * Tabla de Zonas para configuracion de disponibilidad y precio.
+ */
+const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZonaProps) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
@@ -124,31 +139,116 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const RefreshData = async () => {
-    const data = await GetLocalidades(InfoUser.empresaId)
+  /**
+   * Llaves de switches en curso (por fila y tipo) para prevenir dobles envios.
+   */
+  const [pendingToggleKeys, setPendingToggleKeys] = useState<Set<string>>(new Set())
 
-    setData(data)
+  /**
+   * Aplica un cambio optimista en una propiedad booleana de la zona dentro de la tabla.
+   *
+   * @param zonaId Id de la zona a actualizar en UI.
+   * @param field Campo booleano que se desea actualizar.
+   * @param value Nuevo valor del campo.
+   * @returns void
+   */
+  const patchZonaField = (zonaId: number, field: 'isEnable' | 'Enable_Precio', value: boolean) => {
+    setData((prev: any[]) => prev.map(item => item.ID === zonaId ? { ...item, [field]: value } : item))
   }
 
-  const parameters = (value: ZonaType) => {
+  /**
+   * Construye el payload de actualizacion segun el contrato requerido por Swagger.
+   * Se envia el objeto completo para evitar rechazos del backend por campos faltantes.
+   *
+   * @param value Fila de zona origen.
+   * @param overrides Valores opcionales para forzar el estado final de los toggles.
+   * @returns Payload compatible con `Update_isEnable`.
+   */
+  const parameters = (value: ZonaType, overrides?: { isEnable?: boolean; enable_Precio?: boolean }) => {
     return {
       id: value.ID,
       empresaId: InfoUser.empresaId,
-      isEnable: value.isEnable == true ? false : true,
-      Enable_Precio: value.Enable_Precio == true ? false : true,
+      nombre: value.Nombre,
+      price: value.Precio,
+      isEnable: overrides?.isEnable ?? Boolean(value.isEnable),
+      enable_Precio: overrides?.enable_Precio ?? Boolean(value.Enable_Precio),
+      imG_url: value.IMG_url || '',
       usuarioid: InfoUser.usuarioid,
-      IMG_url: value.IMG_url
     }
   }
 
+  /**
+   * Alterna el estado de disponibilidad de una zona.
+   *
+   * Flujo:
+   * 1) Actualiza UI de forma optimista.
+   * 2) Persiste en backend con `Update_isEnable`.
+   * 3) Revierte el cambio si la solicitud falla.
+   *
+   * @param row Fila de la zona sobre la que se ejecuta el toggle.
+   * @returns Promise<void>
+   */
   const HandlerIsEanble = async (row: any) => {
-    await Update_isEnable(parameters(row as ZonaType))
-    await RefreshData()
+    const zonaId = Number(row.ID)
+    const key = `${zonaId}-isEnable`
+
+    if (pendingToggleKeys.has(key)) return
+
+    const previousValue = Boolean(row.isEnable)
+    const nextValue = !previousValue
+
+    patchZonaField(zonaId, 'isEnable', nextValue)
+    setPendingToggleKeys(prev => new Set(prev).add(key))
+
+    try {
+      await Update_isEnable(parameters(row as ZonaType, { isEnable: nextValue }))
+    } catch {
+      patchZonaField(zonaId, 'isEnable', previousValue)
+    } finally {
+      setPendingToggleKeys(prev => {
+        const next = new Set(prev)
+
+        next.delete(key)
+
+        return next
+      })
+    }
   }
 
+  /**
+   * Alterna el flag "aplica precio" de una zona.
+   *
+   * Se reutiliza `Update_isEnable` porque el endpoint acepta
+   * ambos flags (`isEnable` y `enable_Precio`) en el mismo payload.
+   *
+   * @param row Fila de la zona sobre la que se ejecuta el toggle.
+   * @returns Promise<void>
+   */
   const HandlerAplica_Price = async (row: any) => {
-    await Update_Enable_Precio(parameters(row as ZonaType))
-    await RefreshData()
+    const zonaId = Number(row.ID)
+    const key = `${zonaId}-price`
+
+    if (pendingToggleKeys.has(key)) return
+
+    const previousValue = Boolean(row.Enable_Precio)
+    const nextValue = !previousValue
+
+    patchZonaField(zonaId, 'Enable_Precio', nextValue)
+    setPendingToggleKeys(prev => new Set(prev).add(key))
+
+    try {
+      await Update_isEnable(parameters(row as ZonaType, { enable_Precio: nextValue }))
+    } catch {
+      patchZonaField(zonaId, 'Enable_Precio', previousValue)
+    } finally {
+      setPendingToggleKeys(prev => {
+        const next = new Set(prev)
+
+        next.delete(key)
+
+        return next
+      })
+    }
   }
 
   useEffect(() => {
@@ -163,7 +263,12 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         header: '',
         cell: ({ row }) => (
           <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_ZONA}>
-            <EditDeleteDropdown tipoNegocio={'Localizacion'} data={row.original} title='Editar Localizacion' />
+            <EditDeleteDropdown
+              tipoNegocio={'Localizacion'}
+              data={row.original}
+              title='Editar Zona'
+              finish={() => { void onRefresh?.() }}
+            />
           </AccionPermisoWrapper>
         )
       }),
@@ -188,8 +293,9 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         cell: ({ row }) => (
           <Switch
             color='primary'
-            onClick={() => HandlerIsEanble(row.original)}
+            onChange={() => HandlerIsEanble(row.original)}
             checked={row.original.isEnable}
+            disabled={pendingToggleKeys.has(`${Number(row.original.ID)}-isEnable`)}
             className='step-19'
           />
         )
@@ -199,8 +305,9 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
         cell: ({ row }) => (
           <Switch
             color='primary'
-            onClick={() => HandlerAplica_Price(row.original)}
+            onChange={() => HandlerAplica_Price(row.original)}
             checked={row.original.Enable_Precio}
+            disabled={pendingToggleKeys.has(`${Number(row.original.ID)}-price`)}
           />
         )
       }),
@@ -303,6 +410,7 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
                 <ButtonCrear
                   buttonTitle={'Crear Zona'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
                   tipoNegocio={'Localidades'}
+                  onRefresh={() => { void onRefresh?.() }}
                 />
               </AccionPermisoWrapper>
             </div>
@@ -337,7 +445,18 @@ const TablaRestaurante = ({ tableData }: { tableData: any }) => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-2 py-3'>
+                      <CircularProgress size={18} />
+                      <span>Cargando datos...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

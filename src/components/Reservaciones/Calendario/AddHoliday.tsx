@@ -33,7 +33,6 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 
-import { locale } from 'moment'
 
 
 interface PickerProps {
@@ -42,6 +41,9 @@ interface PickerProps {
   registername?: string
 }
 
+/**
+ * Estado local del formulario usado por el drawer de días feriados.
+ */
 interface DefaultStateType {
   url: string
   title: string
@@ -70,6 +72,9 @@ type FormDataType = {
 
 
 // Vars
+/**
+ * Drawer usado para crear días feriados en el calendario.
+ */
 
 const defaultState: DefaultStateType = {
   url: '',
@@ -90,7 +95,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     handleDeleteEvent,
     handleSelectEvent,
     addEventSidebarOpen,
-    handleAddEventSidebarToggle
+    handleAddEventSidebarToggle,
+    onRefreshEvents
   } = props
 
   const initialData: FormDataType = {
@@ -144,6 +150,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     handleSubmit
   } = useForm({ defaultValues: { title: '' } })
 
+  /**
+   * Carga el drawer con el feriado seleccionado cuando se edita.
+   */
   const resetToStoredValues = useCallback(() => {
     if (calendars.selectedEvent !== null || calendars.selectedCalendars !== null) {
       const event = calendars.selectedEvent
@@ -168,10 +177,16 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   }, [setFormData, calendars.selectedEvent])
 
+  /**
+   * Limpia el estado del drawer para un nuevo feriado.
+   */
   const resetToEmptyValues = useCallback(() => {
     setFormData(initialData)
   }, [setFormData])
 
+  /**
+   * Cierra el drawer y reinicia los mensajes de validación.
+   */
   const handleSidebarClose = async () => {
     setFormData(initialData)
     clearErrors()
@@ -179,21 +194,31 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     handleAddEventSidebarToggle()
   }
 
+  /**
+   * Elimina el feriado actual y refresca el calendario.
+   */
   const handleDeleteButtonClick = () => {
     if (calendars.selectedEvent) {
       handleDeleteEvent(parseInt(calendars.selectedEvent.id))
     }
 
     calendarApi.getEventById(calendars.selectedEvent.id).remove()
+    onRefreshEvents?.()
     handleSidebarClose()
   }
 
+  /**
+   * Mantiene coherente el rango de fechas cuando se mueve la fecha inicial.
+   */
   const handleStartDate = (date: Date) => {
     if (date > values.endDate) {
       setValues({ ...values, startDate: new Date(date), endDate: new Date(date) })
     }
   }
 
+  /**
+   * Envía un nuevo feriado.
+   */
   const handleCreate = async () => {
     const params = {
         empresaid: InfoUser.empresaId,
@@ -206,20 +231,23 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         EventType: formData.EventType,
         allDay: formData.allDay,
         QTY: formData.QTY,
-        price: parseFloat(formData.price.toString()+'.00'),                     
+        price: parseFloat(formData.price.toString()+'.00'),
         executed : false,
         isEnable : true,
         total: parseFloat(formData.price.toString()+'.00'),
         usuarioId: InfoUser.usuarioid
     }
-    
+
      await CreateReservacion_Personal(params)
 
      calendarApi.refetchEvents()
+    await onRefreshEvents?.()
     handleSidebarClose()
-    location.reload()
   }
 
+  /**
+   * Renderiza el pie de acciones usado por el formulario de feriado.
+   */
   const RenderSidebarFooter = () => {
     return (
       <div className='flex gap-4'>
@@ -246,7 +274,10 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }
   }, [addEventSidebarOpen, resetToStoredValues, resetToEmptyValues, calendars.selectedEvent])
 
-  
+
+  /**
+   * Normaliza una fecha al formato que esperan los endpoints de reservación.
+   */
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha);
 
@@ -260,7 +291,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     return `${year}-${month}-${day} ${hour}:${Minutes}`;
   }
 
-  
+
 
   return (
     <Drawer
@@ -307,7 +338,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             <AppReactDatepicker
               selectsStart
               id='event-start-date'
-              locale={locale.name}
               endDate={formData.EndDate as EventDateType}
               selected={formData.StartDate as EventDateType}
               startDate={formData.StartDate as EventDateType}

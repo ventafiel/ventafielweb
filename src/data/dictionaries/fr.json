@@ -1097,6 +1097,21 @@
       "QTY": "Quantité",
       "price": "Prix",
       "Fecha": "Date",
+      "seleccionarFecha": "Sélectionner la date",
+      "editarReservacion": "Modifier la réservation",
+      "agregarReservacion": "Ajouter une réservation",
+      "servicio": "Service",
+      "operador": "Opérateur",
+      "zona": "Zone",
+      "mesa": "Table",
+      "validarReservacion": "Valider la réservation",
+      "reservarTodoElDiaDisponible": "Réserver toute la journée disponible",
+      "limpiar": "Effacer",
+      "guardar": "Enregistrer",
+      "seleccionaServicio": "Sélectionnez un service",
+      "seleccionaOperador": "Sélectionnez un opérateur",
+      "seleccionaZona": "Sélectionnez une zone",
+      "seleccionaMesa": "Sélectionnez une table",
       "Total": "Total"
     },
     "ListadoTabla": {
@@ -1114,13 +1129,74 @@
     "CalendarioSideBar": {
       "botonAgregarEvento": "Ajouter un événement",
       "tituloFiltro": "Filtres d'événements",
+      "filtroZonas": "Filtre de zones",
+      "filtroServicios": "Filtre de services",
+      "filtroOperadores": "Filtre d'opérateurs",
       "verTodos": "Voir tout",
+      "todosOperadores": "Tous les opérateurs",
       "personal": "Personnel",
       "negocio": "Affaires",
       "familia": "Famille",
       "feriado": "Férié",
       "etc": "ETC",
       "addHoliday": "anadir un jour férié"
+    },
+    "Swal": {
+      "confirmacion": "Confirmation",
+      "estasSeguroEliminar": "Êtes-vous sûr de vouloir supprimer cette réservation ?",
+      "reservacionCreada": "Réservation créée avec succès",
+      "reservacionActualizada": "Réservation mise à jour avec succès",
+      "reservacionEliminada": "Réservation supprimée avec succès",
+      "tipoNegocioSeleccionado": "Type d'entreprise sélectionné avec succès"
+    },
+    "Mensajes": {
+      "debeValidarAntesGuardar": "Vous devez valider la réservation avant d'enregistrer.",
+      "reservacionNoDisponible": "Réservation non disponible",
+      "reservacionDisponible": "Réservation disponible",
+      "horarioDisponibleDe": "Horaire disponible de :",
+      "hasta": "à",
+      "debeSeleccionarServicioValido": "Vous devez sélectionner un service valide avant d'enregistrer.",
+      "debeSeleccionarServicioValidoAntesValidar": "Vous devez sélectionner un service valide avant de valider.",
+      "horarioFueraDeVentanaDisponible": "L'horaire est en dehors de la plage disponible du service.",
+      "errorIntegracionIdInvalido": "Erreur d'intégration : identifiant manquant ou invalide en mode édition."
+    },
+    "ConfiguracionTabs": {
+      "serviciosProfesionales": "Services professionnels",
+      "disponibilidad": "Disponibilité",
+      "operadores": "Opérateurs"
+    },
+    "ConfiguracionTipoNegocio": {
+      "seleccionar": "Sélectionner",
+      "restaurante": {
+        "titulo": "Restaurant",
+        "descripcion": [
+          "Il facilite la gestion efficace des réservations de",
+          "tables et d'horaires, optimisant l'expérience client",
+          "et l'exploitation de l'entreprise."
+        ],
+        "idealPara": "Idéal pour :",
+        "lista": ["Restaurants", "Bars", "Discothèques", "Cafétérias", "Entrepôts", "Clubs"]
+      },
+      "serviciosProfesionales": {
+        "titulo": "Services professionnels",
+        "descripcion": [
+          "Il facilite l'organisation des professionnels individuels,",
+          "permettant la réservation efficace de rendez-vous et",
+          "de services personnalisés."
+        ],
+        "idealPara": "Idéal pour :",
+        "lista": ["Entraîneurs professionnels", "Nutritionnistes", "Psychologues privés", "Conseillers financiers", "Tutorat académique", "Cosmétologues"]
+      },
+      "empresaServicios": {
+        "titulo": "Entreprise de services",
+        "descripcion": [
+          "Optimise la planification des rendez-vous et des",
+          "services professionnels, en améliorant la gestion du",
+          "temps et l'expérience client."
+        ],
+        "idealPara": "Idéal pour :",
+        "lista": ["Cabinets médicaux", "Salons de beauté", "Barbiers", "Services de conseil", "Cabinets d'avocats", "Cliniques dentaires"]
+      }
     },
     "Configuracion": "Paramètre",
     "ConfiguracionTags": {

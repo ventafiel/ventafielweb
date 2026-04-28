@@ -16,7 +16,7 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { Alert, FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
-import { CreateReservaciones_Espacio, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import {
@@ -42,6 +42,15 @@ type Props = {
   data?: CategoriaTypes
 }
 
+/**
+ * Props del drawer de creación de reservaciones desde la vista de lista.
+ *
+ * @property open Estado de visibilidad del drawer.
+ * @property setOpen Callback para alternar visibilidad.
+ * @property titulo Texto mostrado como título del drawer.
+ * @property data Datos opcionales pre-cargados para edición rápida.
+ */
+
 type FormDataType = {
   title: string
   StartDate: Date,
@@ -56,15 +65,80 @@ type FormDataType = {
   Total: number
 }
 
+/**
+ * Estado del formulario de reservación usado en el drawer de lista.
+ */
+
 type Localidades = {
   localidad?: {ID: number, Nombre: string} []
 }
+
+/**
+ * Catálogo de localidades disponibles para clasificar mesas.
+ */
+
 type Articulos = {
   articulos?: {id: number, nombre: string, localizacion: number,  cantidad: number, precio: number} []
 }
 
-// Vars
+/**
+ * Catálogo de mesas/artículos disponibles por localidad.
+ */
 
+/**
+ * Suma minutos a una fecha sin mutar la instancia original.
+ * @param base Fecha base.
+ * @param minutes Minutos a sumar.
+ * @returns Nueva fecha desplazada.
+ */
+const addMinutes = (base: Date, minutes: number) => new Date(base.getTime() + minutes * 60000)
+
+/**
+ * Infiere la duración del slot a partir de los horarios de una mesa.
+ * @param slots Horas disponibles de la mesa.
+ * @returns Duración del slot en minutos (fallback: 120).
+ */
+const inferSlotDurationMinutes = (slots: Date[]) => {
+  if (slots.length < 2) return 120
+
+  const sorted = [...slots].sort((a, b) => a.getTime() - b.getTime())
+
+  const diffs = sorted
+    .slice(1)
+    .map((slot, index) => Math.floor((slot.getTime() - sorted[index].getTime()) / 60000))
+    .filter(diff => diff > 0)
+
+  if (diffs.length === 0) return 120
+
+  return Math.min(...diffs)
+}
+
+/**
+ * Convierte una hora cruda de backend (HH:mm[:ss]) a Date del día actual.
+ * @param rawTime Hora en formato string.
+ * @returns Fecha parseada o `null` cuando el formato es inválido.
+ */
+const parseSlotDate = (rawTime: string) => {
+  const match = String(rawTime).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/)
+
+  if (!match) return null
+
+  const now = new Date()
+  const parsed = new Date(now)
+
+  parsed.setHours(Number(match[1]), Number(match[2]), Number(match[3] ?? '0'), 0)
+
+  return parsed
+}
+
+/**
+ * Drawer para crear reservaciones desde la vista de lista.
+ * @param open Estado de visibilidad.
+ * @param setOpen Callback para abrir/cerrar.
+ * @param titulo Título mostrado en el encabezado.
+ * @param data Datos iniciales opcionales.
+ * @returns Componente de formulario en panel lateral.
+ */
 const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
@@ -79,6 +153,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
+  const [mesaSlotDurationMinutes, setMesaSlotDurationMinutes] = useState(120)
 
   const [MaxValue, SetMaxValue] = useState(0)
 
@@ -136,14 +211,14 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         EventType: formData.EventType,
         allDay: formData.allDay,
         QTY: formData.QTY,
-        price: parseFloat(formData.price.toString()+'.00'),                     
+        price: parseFloat(formData.price.toString()+'.00'),
         executed : false,
         isEnable : true,
         total: parseFloat((formData.QTY * formData.price).toString()+'.00')
     }
 
     console.log(params)
-    
+
      await CreateReservaciones_Espacio(params)
 
      location.reload()
@@ -155,31 +230,37 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       empresaid: InfoUser.empresaId,
       Articulo: formData.Articulo,
       startDate:FormateDate(formData.StartDate),
-      endDate: FormateDate(formData.EndDate)
+      endDate: FormateDate(formData.EndDate),
+      EventTypeBool: Number(formData.EventType),
+      ZonaId: Number(formData.EventType)
   }
 
-  
+
 
   const resp:any = await ValidReservacion(params)
 
-  console.log(resp.disponible)
+  const isDisponible =
+      resp?.disponible === true ||
+      resp?.disponible === 1 ||
+      resp?.disponible === '1' ||
+      String(resp?.disponible).toLowerCase() === 'true'
 
-  SetMaxValue(MaxValue - Number(resp.disponible))
-  
-    if (MaxValue == 0) {
+    console.log(resp.disponible)
+
+      if (!isDisponible) {
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
     } else {
       SetVisibleTrueAlert(true)
       SetVisibleFalseAlert(false)
     }
-    
+
   }
 
   const alert = () => {
     if (VisibleFalseAlert) {
       return <Alert severity='error'>Reservacion no Disponible</Alert>
-    } 
+    }
     else if(VisibleTrueAlert){
       return <Alert severity='success'>Reservacion Disponible</Alert>
     }
@@ -188,20 +269,20 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha);
 
-    const year = dateObj.getUTCFullYear();
-    const month = ('0' + (dateObj.getUTCMonth() + 1)).slice(-2); // Months are zero-based
-    const day = ('0' + dateObj.getUTCDate()).slice(-2);
-    const hour = dateObj.getHours()
-    const Minutes = (dateObj.getMinutes())
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    const hour = String(dateObj.getHours()).padStart(2, '0');
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
 
 
-    return `${year}-${month}-${day} ${hour}:${Minutes}`;
+    return `${year}-${month}-${day} ${hour}:${minutes}`;
   }
 
   const handleStartDate = (date: Date) => {
-    if (date > formData.EndDate) {
-        setFormData({ ...formData, StartDate: new Date(date), EndDate: new Date(date) })
-    }
+    const nextStart = new Date(date)
+
+    setFormData(prev => ({ ...prev, StartDate: nextStart, EndDate: addMinutes(nextStart, mesaSlotDurationMinutes) }))
   }
 
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
@@ -226,11 +307,28 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
      SetArticulo(Values as Articulos)
   }
 
-  const handlerChangeArticulo = (event: any) => {
+  const handlerChangeArticulo = async (event: any) => {
     setFormData({ ...formData, Articulo: event, QTY: 0 })
     const Articulovalues = Articulo.articulos?.find(x=> x.id == Number(event))
 
     SetMaxValue(Number(Articulovalues?.cantidad))
+
+    try {
+      const response: any = await GetMesaDisponible(InfoUser.empresaId, Number(event))
+      const horarios = response?.horarioDisponible ?? []
+
+      const slots = horarios
+        .map((item: any) => parseSlotDate(String(item?.Hora ?? '')))
+        .filter((slot: Date | null): slot is Date => slot !== null)
+
+      const duration = inferSlotDurationMinutes(slots)
+
+      setMesaSlotDurationMinutes(duration)
+      setFormData(prev => ({ ...prev, EndDate: addMinutes(new Date(prev.StartDate), duration) }))
+    } catch {
+      setMesaSlotDurationMinutes(120)
+      setFormData(prev => ({ ...prev, EndDate: addMinutes(new Date(prev.StartDate), 120) }))
+    }
   }
 
   const CustomNumberInput = forwardRef(function CustomNumberInput(
@@ -253,6 +351,23 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     SetLocalidades(DataRequest.data as Localidades)
     SetArticulo(ArticulosRequest.data as Articulos)
   }, [DataRequest.data, SetLocalidades, ArticulosRequest.data, SetArticulo])
+
+  /**
+   * Mantiene `EndDate` alineado al intervalo de disponibilidad inferido de la mesa.
+   */
+  useEffect(() => {
+    if (formData.allDay) return
+
+    const start = new Date(formData.StartDate)
+    const expectedEnd = addMinutes(start, mesaSlotDurationMinutes)
+    const end = new Date(formData.EndDate)
+
+    if (Number.isNaN(start.getTime()) || Number.isNaN(expectedEnd.getTime()) || Number.isNaN(end.getTime())) return
+
+    if (expectedEnd.getTime() !== end.getTime()) {
+      setFormData(prev => ({ ...prev, EndDate: expectedEnd }))
+    }
+  }, [formData.StartDate, formData.EndDate, formData.allDay, mesaSlotDurationMinutes])
 
   return (
     <Drawer
@@ -281,7 +396,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             label={'Localidad'}
             inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              {Localidad.localidad?.map(x=> (              
+              {Localidad.localidad?.map(x=> (
                 <MenuItem key={x.ID} value={x.ID}>
                   {x.Nombre}
                 </MenuItem>
@@ -315,7 +430,11 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
               customInput={<PickersComponent label='Start Date' registername='startDate' />}
-              onChange={(date: Date) => setFormData({ ...formData, StartDate: new Date(date) })}
+              onChange={(date: Date) => {
+                const nextStart = new Date(date)
+
+                setFormData({ ...formData, StartDate: nextStart, EndDate: addMinutes(nextStart, mesaSlotDurationMinutes) })
+              }}
               onSelect={handleStartDate}
             />
             <AppReactDatepicker
@@ -346,7 +465,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
               <Typography>Cantidad de Articulos Disponibles: {MaxValue}</Typography>
-                  <CustomNumberInput           
+                  <CustomNumberInput
                   id='country'
                   required={true}
                   max={MaxValue}
@@ -423,7 +542,7 @@ const StyledInputRoot = styled('div')(
   color: ${theme.palette.mode === 'dark' ? grey[300] : grey[900]};
   background: ${theme.palette.mode === 'dark' ? grey[900] : '#fff'};
   border: 1px solid ${theme.palette.mode === 'dark' ? grey[700] : grey[200]};
- 
+
 
   padding: 4px;
 

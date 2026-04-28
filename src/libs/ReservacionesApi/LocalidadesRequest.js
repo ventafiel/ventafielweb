@@ -70,9 +70,23 @@ export const UpdateLocalidad = async params => {
   }
 }
 
+/**
+ * Actualiza los flags de una zona usando el contrato completo esperado por backend.
+ *
+ * @param {Object} params Payload de actualizacion.
+ * @param {number} params.id Id de la zona.
+ * @param {number} params.empresaId Id de empresa.
+ * @param {string} params.nombre Nombre de la zona.
+ * @param {number} params.price Precio de la zona.
+ * @param {boolean} params.isEnable Estado de disponibilidad.
+ * @param {boolean} params.enable_Precio Estado de aplica precio.
+ * @param {string} params.imG_url Url de imagen.
+ * @param {number} params.usuarioid Id del usuario que ejecuta la accion.
+ * @returns {Promise<boolean>} `true` cuando la API responde correctamente.
+ */
 export const Update_isEnable = async params => {
   try {
-await fetch(`${ReservacionesApi}/Localidades/Update_isEnable`, {
+    const response = await fetch(`${ReservacionesApi}/Localidades/Update_isEnable`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -80,18 +94,44 @@ await fetch(`${ReservacionesApi}/Localidades/Update_isEnable`, {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
-        isEnable: params.isEnable
+        nombre: params.nombre,
+        price: params.price,
+        isEnable: params.isEnable,
+        enable_Precio: params.enable_Precio,
+        imG_url: params.imG_url,
+        usuarioid: params.usuarioid
       })
     })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    return true
   } catch (error) {
     console.log('Error: ', error)
     throw new Error(error)
   }
 }
 
+/**
+ * Actualiza el flag de aplica precio en zonas.
+ * Se mantiene el payload completo por compatibilidad con validaciones de backend.
+ *
+ * @param {Object} params Payload de actualizacion.
+ * @param {number} params.id Id de la zona.
+ * @param {number} params.empresaId Id de empresa.
+ * @param {string} params.nombre Nombre de la zona.
+ * @param {number} params.price Precio de la zona.
+ * @param {boolean} params.isEnable Estado de disponibilidad.
+ * @param {boolean} params.enable_Precio Estado de aplica precio.
+ * @param {string} params.imG_url Url de imagen.
+ * @param {number} params.usuarioid Id del usuario que ejecuta la accion.
+ * @returns {Promise<boolean>} `true` cuando la API responde correctamente.
+ */
 export const Update_Enable_Precio = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Localidades/Update_Enable_Precio`, {
+    const response = await fetch(`${ReservacionesApi}/Localidades/Update_Enable_Precio`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -99,9 +139,40 @@ export const Update_Enable_Precio = async params => {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
-        enable_Precio: params.Enable_Precio
+        nombre: params.nombre,
+        price: params.price,
+        isEnable: params.isEnable,
+        enable_Precio: params.enable_Precio,
+        imG_url: params.imG_url,
+        usuarioid: params.usuarioid
       })
     })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    return true
+  } catch (error) {
+    console.log('Error: ', error)
+    throw new Error(error)
+  }
+}
+
+export const DeleteLocalidad = async params => {
+  try {
+    const response = await fetch(
+      `${ReservacionesApi}/Localidades/DeleteLocalidad?ID=${params.ID}&EmpresaId=${params.EmpresaId}&usuarioid=${params.usuarioid}`,
+      {
+        method: 'DELETE'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    return true
   } catch (error) {
     console.log('Error: ', error)
     throw new Error(error)

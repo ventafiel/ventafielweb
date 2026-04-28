@@ -20,16 +20,17 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useTour } from '@reactour/tour'
 import { MenuItem } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
-import { ACTION_IDS } from '@/const/actionIds'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
+/**
+ * Estructura de servicios usados como fuente de filtros del sidebar.
+ */
 type ServicesFilresTypes = {
   result?: {
     Id: number
@@ -37,11 +38,18 @@ type ServicesFilresTypes = {
   }[]
 }
 
+/**
+ * Datos de operadores usados para construir el filtro de operadores del sidebar.
+ */
 type Operadores = {
   operadores?: { OperadorId: number; Operador: string, ServicioId: number }[]
   operadoresFiltro?: { OperadorId: number; Operador: string, ServicioId: number }[]
 }
 
+/**
+ * Panel lateral para filtros y acciones rápidas del calendario de reservaciones.
+ * @param props Props del componente tipadas con `SidebarLeftProps`.
+ */
 const SidebarLeft = (props: SidebarLeftProps) => {
   const { setCurrentStep } = useTour()
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
@@ -57,43 +65,111 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleLeftSidebarToggle,
     handleAddEventSidebarToggle,
     handlerFilterOperador,
-    handleLeftSidebarHoliday
+
+    //handleLeftSidebarHoliday
   } = props
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
-  // handleAllCalendars(true)
-
+  /**
+   * Hook de consulta para zonas/localidades visibles en filtros de restaurante.
+   */
   const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
+
+  /**
+   * Hook de consulta para servicios visibles en filtros de calendarios de servicios.
+   */
   const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
+
+  /**
+   * Hook de consulta para operadores asociados a servicios.
+   */
   const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ZonaType[])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
+  const initializedViewAllRef = useRef(false)
+
+  /**
+   * Normaliza el estado de habilitación de una zona para soportar respuestas heterogéneas.
+   *
+   * Compatibilidad: `boolean`, `number` y `string` en variantes camel/pascal case.
+   * @param zone Zona cruda retornada por la API.
+   * @returns `true` cuando la zona está habilitada para mostrarse en filtros.
+   */
+  const isZoneEnabled = (zone: any) => {
+    const value = zone?.isEnable ?? zone?.IsEnable ?? zone?.enable ?? zone?.Enable
+
+    return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
+  }
+
+  /**
+   * Hook derivado que conserva únicamente zonas habilitadas para el modo restaurante.
+   *
+   * Se usa como fuente única de checkboxes para evitar que se filtren
+   * eventos por zonas inactivas desde el sidebar.
+   */
+  const enabledRestaurantZones = useMemo(() => Data.filter(isZoneEnabled), [Data])
 
   useEffect(() => {
     SetData(...[DataLocalidades.data])
     SetDataServicios(...[RequestServicios.data])
-    SetOperador(OperadoresData.data as Operadores)
-    handleAllCalendars(true)
-  }, [DataLocalidades.data, RequestServicios.data])
+  }, [DataLocalidades.data, RequestServicios.data, OperadoresData.data, handleAllCalendars])
+
+  useEffect(() => {
+    const operadoresData = (OperadoresData.data as Operadores) ?? {}
+
+    // Mantiene el dropdown con todos los operadores disponibles hasta que se aplique un filtro por servicio.
+    SetOperador({
+      ...operadoresData,
+      operadoresFiltro: operadoresData.operadores ?? []
+    })
+  }, [OperadoresData.data])
+
+  useEffect(() => {
+    if (initializedViewAllRef.current) return
+
+    const hasRestaurantOptions = TipoNegocio == 0 && enabledRestaurantZones.length > 0
+    const hasServicesOptions = TipoNegocio != 0 && (DataServicios.result?.length ?? 0) > 0
+
+    if (hasRestaurantOptions || hasServicesOptions) {
+      handleAllCalendars(true)
+      initializedViewAllRef.current = true
+    }
+  }, [TipoNegocio, enabledRestaurantZones.length, DataServicios.result?.length, handleAllCalendars])
 
   const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones
 
+  /**
+   * Aplica el filtro de servicio seleccionado y ajusta la lista de operadores.
+    * @param Nombre Nombre del servicio seleccionado.
+    * @param Id Id del servicio seleccionado.
+    * @returns `void`.
+   */
   const HandlerClickEvent = (Nombre: string, Id: number) => {
     handleCalendarsUpdate(Nombre)
-    const Operadoress = Operador.operadores?.filter(x => x.ServicioId == Id)
 
-    if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
+    SetOperador(prev => {
+      const operadoresBase = prev?.operadores ?? []
+      const operadoresFiltro = operadoresBase.filter(x => x.ServicioId == Id)
+
+      return { ...prev, operadoresFiltro }
+    })
   }
 
   localStorage.setItem('Localidades', JSON.stringify(DataLocalidades.data ?? []))
   localStorage.setItem('Servicios', JSON.stringify(DataServicios.result ?? []))
 
+  /**
+   * Renderiza dinámicamente los filtros por tipo de negocio.
+   * - Restaurante: solo zonas habilitadas.
+   * - Servicios: catálogo completo de servicios.
+   */
   const renderFilters =
     TipoNegocio == 0
-      ? Data?.map(x => {
+      ? enabledRestaurantZones?.map(x => {
         return (
           <FormControlLabel
             className='mbe-1'
@@ -126,22 +202,34 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         )
       })
 
+  /**
+   * Abre el drawer de reservaciones para crear una nueva reserva.
+    * @returns `void`.
+   */
   const handleSidebarToggleSidebar = () => {
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
     setCurrentStep(4)
   }
 
-  const handleSidebarToggleSidebarHoliday = () => {
+  /**
+   * Abre el drawer de días feriados usado por el módulo de calendario de reservaciones.
+    * @returns `void`.
+   */
+  {/*const handleSidebarToggleSidebarHoliday = () => {
     handleSelectEvent(null)
     handleLeftSidebarHoliday()
-  }
+  }*/}
 
+  /**
+   * Renderiza el selector de operadores cuando el modo de negocio actual lo permite.
+    * @returns Elemento JSX con selector de operadores.
+   */
   const handlerOperarios = () => {
     return (
       <div>
         <Typography variant='h5'>
-          Filtro de Operadores
+          {t?.CalendarioSideBar?.filtroOperadores}
         </Typography>
         <CustomTextField
           fullWidth
@@ -150,7 +238,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           defaultValue={0}
         >
           <MenuItem value={0}>
-            All Operadores
+            {t?.CalendarioSideBar?.todosOperadores}
           </MenuItem>
           {Operador?.operadoresFiltro?.map(x =>
           (
@@ -178,7 +266,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         }}
         className={classnames('block step-3', { static: mdAbove, absolute: !mdAbove })}
         PaperProps={{
-          className: classnames('items-start is-[280px] shadow-none rounded-s-[6px]', {
+          className: classnames('items-start is-[220px] shadow-none rounded-s-[6px] bg-background', {
             static: mdAbove,
             absolute: !mdAbove
           })
@@ -196,30 +284,30 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           }
         }}
       >
-        <div className='is-full p-2'>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_EVENTO_RESERVACIONES}>
+        <div className='is-full p-3 pb-2'>
+          <div className='flex flex-col gap-2'>
+            {/* Botones principales del sidebar: texto centrado y etiquetas traducidas por diccionario. */}
             <Button
               fullWidth
               variant='contained'
+              size='small'
               onClick={handleSidebarToggleSidebar}
-              startIcon={<i className='tabler-plus' />}
-              className='step-4'
+              startIcon={<i className='tabler-plus text-sm' />}
+              className='step-4 justify-center text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.botonAgregarEvento}
             </Button>
-          </AccionPermisoWrapper>
-        </div>
-        <div className='is-full p-2'>
-          <AccionPermisoWrapper accionId={ACTION_IDS.AÑADIR_DIA_FERIADO_RESERVACIONES}>
-            <Button
+            {/*<Button
               fullWidth
               variant='tonal'
+              size='small'
               onClick={handleSidebarToggleSidebarHoliday}
-              startIcon={<i className='tabler-plus' />}
+              startIcon={<i className='tabler-calendar-event text-sm' />}
+              className='justify-center text-sm px-3 py-1.5'
             >
               {TraduccionPages(params)?.Reseervaciones.CalendarioSideBar.addHoliday}
-            </Button>
-          </AccionPermisoWrapper>
+            </Button>*/}
+          </div>
         </div>
         <Divider className='is-full' />
         {/*  <AppReactDatepicker
@@ -232,9 +320,9 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         />*/}
         <Divider className='is-full' />
 
-        <div className='flex flex-col p-6 is-full'>
-          <Typography variant='h5' className='mbe-4'>
-            {TipoNegocio == 0 ? 'Filtro de Zonas' : 'Filtro de Servicios'}
+        <div className='flex flex-col p-4 pt-3 is-full'>
+          <Typography variant='h5' className='mbe-3 font-medium'>
+            {TipoNegocio == 0 ? t?.CalendarioSideBar?.filtroZonas : t?.CalendarioSideBar?.filtroServicios}
           </Typography>
           <FormControlLabel
             className='mbe-1'
@@ -243,10 +331,20 @@ const SidebarLeft = (props: SidebarLeftProps) => {
               <Checkbox
                 color='secondary'
                 checked={
-                  calendars.selectedCalendars.length === (TipoNegocio == 0 ? Data.length : DataServicios.result?.length)
+                  calendars.selectedCalendars.length === (TipoNegocio == 0 ? enabledRestaurantZones.length : DataServicios.result?.length)
                 }
-                onChange={e => handleAllCalendars(e.target.checked)}
-                defaultChecked
+                onChange={e => {
+                  handleAllCalendars(e.target.checked)
+
+                  if (e.target.checked) {
+                    const operadoresData = (OperadoresData.data as Operadores) ?? {}
+
+                    SetOperador({
+                      ...operadoresData,
+                      operadoresFiltro: operadoresData.operadores ?? []
+                    })
+                  }
+                }}
               />
             }
           />

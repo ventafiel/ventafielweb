@@ -2,8 +2,13 @@ import { ReservacionesApi } from '../ApiConfi'
 
 export const GetReservaciones = async params => {
   try {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawTipoNegocio = Number(isObjectParams ? params.TipoNegocio : 0)
+    const tipoNegocio = Number.isFinite(rawTipoNegocio) ? rawTipoNegocio : 0
+
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${params.empresaId}&tipoNegocio=${params.TipoNegocio}`,
+      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${empresaId}&tipoNegocio=${tipoNegocio}`,
       {
         method: 'GET'
       }
@@ -220,10 +225,10 @@ export const DeleteReservasRequest = async (empresaid, reservationid, usuarioid)
 /*
 export const DeleteReservas = async params => {
   const url = `${ReservacionesApi}/Reservas/DeleteReservas?empresaid=${params.empresaid}&reservationid=${params.reservationid}`
-  
+
   console.log('DELETE URL:', url)
   console.log('Parámetros:', params)
-  
+
   try {
     const response = await fetch(url, {
       method: 'DELETE',
@@ -263,7 +268,7 @@ export const DeleteReservas = async params => {
 
 export const UpdateReservacionDisponible = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
+    const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -275,13 +280,19 @@ export const UpdateReservacionDisponible = async params => {
         cantidad: params.Cantidad,
         precio: params.Price,
         descripcion: params.Descripcion,
-        enable: true,
+        enable: params.enable,
         cantidad_Persona: params.CantidadPersona,
         imgUrl: params.imgUrl || null,
         localizacion: params.Localidad,
         usuarioid: params.usuarioid
       })
     })
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    return true
   } catch (error) {
     throw new Error(error)
   }
@@ -289,8 +300,10 @@ export const UpdateReservacionDisponible = async params => {
 
 export const UpdateReservacionDisponibleStatus = async params => {
   try {
-    await fetch(
-      `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${params.empresaid}&status=${params.status}&Reservacion=${params.Reservacion}&usuarioid=${params.usuarioid}`,
+    const empresaId = params.empresaId ?? params.empresaid
+
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/UpdateReservacionDisponibleStatus?empresaId=${empresaId}&status=${params.status}&Reservacion=${params.Reservacion}&usuarioid=${params.usuarioid}`,
       {
         method: 'PUT',
         headers: {
@@ -298,6 +311,19 @@ export const UpdateReservacionDisponibleStatus = async params => {
         }
       }
     )
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
+
+    // El backend retorna bool en el body. Si retorna false, no se aplico el cambio.
+    const rawResult = await response.text()
+    const normalizedResult = rawResult.trim().toLowerCase()
+    const isSuccess = normalizedResult === 'true' || normalizedResult === '1'
+
+    if (!isSuccess) {
+      throw new Error('El backend no pudo actualizar el estado de la mesa')
+    }
 
     return true
   } catch (error) {
@@ -307,16 +333,44 @@ export const UpdateReservacionDisponibleStatus = async params => {
 
 export const ValidReservacion = async params => {
   try {
+    const rawId =
+      params.Id ?? params.id ?? params.reservationid ?? params.reservationId ?? params.reservacionId ?? 0
+
+    const parsedId = Number(rawId)
+    const Id = Number.isFinite(parsedId) ? parsedId : 0
+
+    const Empresaid = params.Empresaid ?? params.empresaid
+    const Articulo = params.Articulo
+    const StartDate = params.StartDate ?? params.startDate
+    const EndDate = params.EndDate ?? params.endDate
+    const rawEventTypeBool = params.EventTypeBool ?? params.eventTypeBool
+    const parsedEventTypeBool = Number(rawEventTypeBool)
+    const EventTypeBool = Number.isFinite(parsedEventTypeBool) ? parsedEventTypeBool : undefined
+
+    const rawZonaId = params.ZonaId ?? params.zonaId
+    const parsedZonaId = Number(rawZonaId)
+    const ZonaId = Number.isFinite(parsedZonaId) ? parsedZonaId : undefined
+
+    const eventType = params.eventType ?? params.EventType
+
+    if (Empresaid == null || Articulo == null || StartDate == null || EndDate == null) {
+      throw new Error('ValidReservacion requiere Id, Empresaid, Articulo, StartDate y EndDate')
+    }
+
     const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        empresaid: params.empresaid,
-        Articulo: params.Articulo,
-        startDate: params.startDate,
-        endDate: params.endDate
+        Id,
+        Empresaid,
+        Articulo,
+        StartDate,
+        EndDate,
+        EventTypeBool,
+        eventType,
+        ZonaId
       })
     })
 

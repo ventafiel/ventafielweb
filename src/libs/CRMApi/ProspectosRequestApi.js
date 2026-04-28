@@ -159,7 +159,7 @@ export const EditProspecto = async params => {
 
   try {
     await fetch(
-      `${CrmApi}/CRM/EditProspecto?Id=${params.id}&SalesPersonCode=${params.salesPersonCode}&ContactCode=${params.contactCode}`,
+      `${CrmApi}/CRM/EditProspecto?Id=${params.id}&SalesPersonCode=${params.salesPersonCode}&ContactCode=${params.contactCode}&FromIn=VF`,
       {
         method: 'POST',
         headers: {

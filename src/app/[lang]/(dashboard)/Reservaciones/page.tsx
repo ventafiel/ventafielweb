@@ -18,6 +18,142 @@ import type { ReservacionesType } from '@/types/apps/Reservaciones/reservaciones
 import { useTour } from '@reactour/tour'
 import ConfiguracionTipoNegocio from '@/components/Reservaciones/AddTipoNegocio/ConfiguracionTipoNegocio'
 
+/**
+ * Convierte fechas backend (ISO o "yyyy-MM-dd HH:mm") a Date válido para FullCalendar.
+ * @param value Fecha cruda desde API.
+ * @returns Instancia `Date` válida.
+ */
+const parseCalendarDate = (value: any) => {
+  if (!value) return new Date()
+
+  const raw = String(value).trim()
+
+  const dateTimeMatch = raw.match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/
+  )
+
+  // Preserva la hora local de negocio y evita desfases por timezone al parsear fechas del backend.
+  if (dateTimeMatch) {
+    const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
+
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+      0
+    )
+  }
+
+  const direct = new Date(value)
+
+  if (!Number.isNaN(direct.getTime())) return direct
+
+  const normalized = String(value).replace(' ', 'T')
+  const fallback = new Date(normalized)
+
+  if (!Number.isNaN(fallback.getTime())) return fallback
+
+  return new Date()
+}
+
+/**
+ * Normaliza la bandera `allDay` para que eventos con hora concreta no se muestren a medianoche.
+ */
+const resolveAllDay = (rawAllDay: any, start: Date, end: Date) => {
+  const normalizedAllDay =
+    rawAllDay === true ||
+    rawAllDay === 1 ||
+    rawAllDay === '1' ||
+    String(rawAllDay).toLowerCase() === 'true'
+
+  if (!normalizedAllDay) return false
+
+  const hasSpecificTime =
+    start.getHours() !== 0 ||
+    start.getMinutes() !== 0 ||
+    start.getSeconds() !== 0 ||
+    end.getHours() !== 0 ||
+    end.getMinutes() !== 0 ||
+    end.getSeconds() !== 0
+
+  return !hasSpecificTime
+}
+
+/**
+ * Lee y parsea un arreglo almacenado en localStorage.
+ * @param key Clave de almacenamiento.
+ * @returns Arreglo parseado o arreglo vacío cuando no existe/no es válido.
+ */
+const getStoredArray = (key: string) => {
+  try {
+    const raw = localStorage.getItem(key)
+
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Resuelve la etiqueta usada por los filtros del calendario.
+ * @param item Evento crudo devuelto por backend.
+ * @param tipoNegocio Tipo de negocio activo.
+ * @returns Nombre de calendario/servicio compatible con los checkboxes de filtro.
+ */
+const resolveCalendarLabel = (item: any, tipoNegocio: number) => {
+  if (tipoNegocio === 0) {
+    const rawEventType = item?.eventType
+
+    if (typeof rawEventType === 'string' && Number.isNaN(Number(rawEventType))) {
+      return rawEventType
+    }
+
+    const localidades = getStoredArray('Localidades')
+    const candidateIds = [item?.eventType, item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo]
+
+    const normalizedIds = candidateIds
+      .map((value: any) => Number(value))
+      .filter((value: number) => Number.isFinite(value) && value > 0)
+
+    const match = localidades.find((localidad: any) => normalizedIds.includes(Number(localidad?.ID)))
+
+    if (match?.Nombre) return match.Nombre
+
+    return String(rawEventType ?? '')
+  }
+
+  const servicios = getStoredArray('Servicios')
+  const candidateIds = [item?.eventId, item?.EventTypeBool, item?.eventType, item?.Articulo, item?.articulo]
+
+  const normalizedIds = candidateIds
+    .map((value: any) => Number(value))
+    .filter((value: number) => Number.isFinite(value) && value > 0)
+
+  const match = servicios.find((servicio: any) => normalizedIds.includes(Number(servicio?.Id)))
+
+  if (match?.Nombre) return match.Nombre
+
+  return item?.eventType ?? item?.eventId ?? ''
+}
+
+/**
+ * Normaliza la bandera de habilitación de backend para renderizar eventos.
+ * @param item Evento crudo del backend.
+ * @returns `true` cuando el evento debe mostrarse en calendario.
+ */
+const resolveIsEnabled = (item: any) => {
+  const raw = item?.isEnable ?? item?.IsEnable
+
+  if (typeof raw === 'boolean') return raw
+  if (typeof raw === 'number') return raw === 1
+  if (typeof raw === 'string') return raw.toLowerCase() === 'true' || raw === '1'
+
+  return true
+}
+
 function Calendario() {
   const { setIsOpen, setCurrentStep } = useTour()
 
@@ -39,42 +175,57 @@ function Calendario() {
     TipoNegocio: 0
   }
 
+  /**
+   * Hook de consulta para obtener el tipo de negocio habilitado para la empresa.
+   */
   const TipoNegocio: any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
 
   const [Data, SetData] = useState([] as ReservacionesType[])
 
 
   useEffect(() => {
-    params.TipoNegocio = Number(TipoNegocio.data[0]?.NegocioId) ?? 0
+    const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
+
+    params.TipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
     GetReservaciones(params).then(resp => {
       SetData(...[resp])
     })
   }, [TipoNegocio.data])
 
   const Datos: any = []
-  
-//TODO:Calendario: este forEach trae lo datos del calendario de reservaciones 
+  const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
+  const safeTipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
+
+//TODO:Calendario: este forEach trae lo datos del calendario de reservaciones
 
   Data?.forEach(x => {
+    const startDate = parseCalendarDate(x.startDate)
+    const endDate = parseCalendarDate(x.endDate)
+    const usuarioId = Number(x.usuarioId ?? 0)
+
     Datos.push({
       id: x.id,
       url: '',
       title: x.title,
-      description:x.description, 
-      start: new Date(x.startDate),
-      end: new Date(x.endDate),
-      allDay: x.allDay,
+      description:x.description,
+      usuarioId,
+      zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0),
+      start: startDate,
+      end: endDate,
+      allDay: resolveAllDay(x.allDay, startDate, endDate),
       extendedProps: {
-        calendar: x.eventType
+        calendar: resolveCalendarLabel(x, safeTipoNegocio),
+        usuarioId,
+        zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0)
       },
       articulo: x.articulo,
       eventId: x.eventId,
-      isEnable: x.isEnable
+      isEnable: resolveIsEnabled(x)
     })
   })
 
   localStorage.setItem('Calendario', JSON.stringify(Datos))
-  localStorage.setItem('TipoNegocio', JSON.stringify(Number(TipoNegocio.data[0]?.NegocioId)))
+  localStorage.setItem('TipoNegocio', JSON.stringify(safeTipoNegocio))
 
 
   const Validate = () => {

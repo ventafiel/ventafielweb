@@ -169,13 +169,17 @@ const SupervisionTable = () => {
         (() => {
             try {
                 const v = JSON.parse(localStorage.getItem('Values')!)
-                
+
                 return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
             } catch (e) {
                 return ''
             }
         })()
     )
+
+    // Estado para el año seleccionado
+    const currentYear = new Date().getFullYear();
+    const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
 
     useEffect(() => {
@@ -196,7 +200,7 @@ const SupervisionTable = () => {
             const token = await getToken()
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisor?CompanyId=TB&year=2025&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisor?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -230,8 +234,6 @@ const SupervisionTable = () => {
 
             setData(transformedData)
         } catch (error) {
-          
-            throw error
             setData([])
         } finally {
             setLoading(false)
@@ -242,7 +244,7 @@ const SupervisionTable = () => {
         if (UserID !== 0) {
             fetchSupervisionData()
         }
-    }, [selectedSellerId, UserID])
+    }, [selectedSellerId, UserID, selectedYear])
 
     const handleSupervisionDetail = (month: number, detail: string) => {
         setSelectedMonth(month)
@@ -419,6 +421,18 @@ const SupervisionTable = () => {
                                 className='is-[180px]'
                                 disabled={loading}
                             />
+                            {/* Filtro de año */}
+                            <CustomTextField
+                                select
+                                value={selectedYear}
+                                onChange={e => setSelectedYear(Number(e.target.value))}
+                                className='is-[100px]'
+                                disabled={loading}                                
+                            >
+                                {Array.from({ length: 6 }, (_, i) => currentYear - i).map(year => (
+                                    <MenuItem key={year} value={year}>{year}</MenuItem>
+                                ))}
+                            </CustomTextField>
                             <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
