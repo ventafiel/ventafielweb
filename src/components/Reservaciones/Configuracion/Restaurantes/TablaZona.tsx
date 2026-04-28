@@ -328,7 +328,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
         )
       }),
       columnHelper.accessor(
-        row => (row as any).SucursalNombre ?? (row as any).sucursalNombre ?? 'Sin sucursal',
+        row => row.SucursalNombre || 'Sin sucursal',
         {
           id: 'sucursalNombre',
           header: 'Sucursal',
