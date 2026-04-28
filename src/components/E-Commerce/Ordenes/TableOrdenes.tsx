@@ -139,9 +139,11 @@ type Props = {
   tableData: any
 }
 
+// Se agrega ClienteID al tipo para poder usarlo en notificaciones masivas
 type OrdersStatusType = {
   ID: number,
-  StatusID: number
+  StatusID: number,
+  ClienteID: number
 }
 
 
@@ -174,7 +176,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     'Cancelar Orden'
   ])
 
-  const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string) => {
+  //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
+  const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number) => {
     const params = {
       Empresaid: valor.empresaId,
       StatusId: StatusId,
@@ -197,7 +200,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             try {
               const notificationData = {
                 empresaId: valor.empresaId,
-                usuarioId: 1323,
+                usuarioId: clienteId ?? 0,
                 title: `Orden #${values[0]} - ${Descripcion}`,
                 body: `El estado de la orden #${values[0]} ha cambiado a: ${Descripcion}`,
                 imageUrl: ''
@@ -205,8 +208,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
               await NotificationSendUser(notificationData);
             } catch (notificationError) {
-
-
               // No bloqueamos el flujo principal si falla la notificación
               sweealert.fire({
                 text: 'Error al enviar notificación',
@@ -285,7 +286,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setdatosparams(params)
   }
 
-  /*const handleClick = (status: number, description: string) => {
+   /*const handleClick = (status: number, description: string) => {
     handlerClickEvent(orders.map(x => x.ID), status, description)
   };*/
 
@@ -341,7 +342,14 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               disabled: !row.getCanSelect(),
               indeterminate: row.getIsSomeSelected(),
               onChange: row.getToggleSelectedHandler(),
-              onClick: () => handlerClickCheck({ ID: row.original.ID, StatusID: row.original.StatusID }, row.getIsSelected())
+              onClick: () => handlerClickCheck(
+                {
+                  ID: row.original.ID,
+                  StatusID: row.original.StatusID,
+                  ClienteID: row.original.ClienteID
+                },
+                row.getIsSelected()
+              )
             }}
           />
         )
@@ -421,7 +429,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 17 || row.original.StatusID == 15) {
-                          handlerClickEvent([row.original.ID], 16, 'Preparando')
+
+                          handlerClickEvent([row.original.ID], 16, 'Preparando', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -439,6 +448,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' },
                       onClick: () => {
+
                         // VALIDACIONES PARA CARIBBEAN
                         // if (valor.empresaId === 1267 && row.original.StatusID == 16) {
                         //   handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
@@ -449,8 +459,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         //     preConfirm: () => location.reload()
                         //   })
                         // }
+
                         if (row.original.StatusID == 16) {
-                          handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
+
+                          handlerClickEvent([row.original.ID], 17, 'Listo para Entregar', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -469,7 +481,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 17) {
-                          handlerClickEvent([row.original.ID], 18, 'Despachado');
+
+                          handlerClickEvent([row.original.ID], 18, 'Despachado', row.original.ClienteID);
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -507,7 +520,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 19) {
-                          handlerClickEvent([row.original.ID], 20, 'En ruta')
+
+                          handlerClickEvent([row.original.ID], 20, 'En ruta', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -526,7 +540,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 20) {
-                          handlerClickEvent([row.original.ID], 21, 'Entregado')
+
+                          handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -788,9 +803,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Listo para Recoger`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Listo para Recoger`,
                                     imageUrl: ''
@@ -831,9 +847,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En salida para Entrega`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En salida para Entrega`,
                                     imageUrl: ''
@@ -874,9 +891,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Despachado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Despachado`,
                                     imageUrl: ''
@@ -933,9 +951,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En ruta`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En ruta`,
                                     imageUrl: ''
@@ -976,16 +995,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Entregado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Entregado`,
                                     imageUrl: ''
                                   };
 
                                   await NotificationSendUser(notificationData);
-
                                 }
                               } catch (notificationError) {
                                 console.error('Error al enviar notificaciones:', notificationError);
