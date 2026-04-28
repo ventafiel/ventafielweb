@@ -129,6 +129,13 @@ type RestauranteType = {
   TiempoPromedio?: number;
   tipoTiempo?: 'hora' | 'minuto';
   TipoTiempo?: 'hora' | 'minuto';
+  empresaId?: number;
+  empresaid?: number;
+  EmpresaId?: number;
+  EmpresaID?: number;
+  sucursalId?: number;
+  SucursalId?: number;
+  SucursalID?: number;
 }
 
 /**
@@ -139,9 +146,20 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const params = useParams()
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
   const storedSucursalContext = readReservacionesSucursalContext()
-  const activeEmpresaId = resolveReservacionesEmpresaId(storedSucursalContext?.empresaId, Number(InfoUser.empresaId))
+  const empresaPrincipalId = resolveReservacionesEmpresaId(Number(InfoUser.empresaId), Number(InfoUser.empresaId))
+  const initialEmpresaId = resolveReservacionesEmpresaId(storedSucursalContext?.empresaId, empresaPrincipalId)
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
-  const [selectedEmpresaId, setSelectedEmpresaId] = useState<number>(storedSucursalContext?.empresaId ?? activeEmpresaId)
+  const [selectedEmpresaId, setSelectedEmpresaId] = useState<number>(initialEmpresaId)
+
+  const sucursalPrincipal: SucursalOption = {
+    empresaId: empresaPrincipalId,
+    rnc: InfoUser?.rnc,
+    nombre:
+      InfoUser?.empresaName ??
+      InfoUser?.empresa ??
+      InfoUser?.nombreEmpresa ??
+      'Sucursal principal'
+  }
 
   const DataRequest: any = UseFidelizacionHook(GetLocalida, selectedEmpresaId)
   const theme = useTheme()
@@ -173,6 +191,32 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       .replace(/[\u0300-\u036f]/g, '')
       .trim()
       .toLowerCase()
+
+  /**
+   * Resuelve la empresa/sucursal real de la mesa en modo edición.
+   *
+   * @param mesa Mesa seleccionada desde la tabla.
+   * @returns ID de empresa/sucursal válido o null cuando la mesa no lo trae.
+   */
+  const resolveMesaEmpresaId = useCallback((mesa?: RestauranteType) => {
+    const candidates = [
+      mesa?.empresaId,
+      mesa?.empresaid,
+      mesa?.EmpresaId,
+      mesa?.EmpresaID,
+      mesa?.sucursalId,
+      mesa?.SucursalId,
+      mesa?.SucursalID
+    ]
+
+    for (const candidate of candidates) {
+      const parsed = Number(candidate)
+
+      if (Number.isFinite(parsed) && parsed > 0) return parsed
+    }
+
+    return null
+  }, [])
 
   /**
    * Resuelve el ID de localidad aunque el backend entregue ID o nombre en distintas claves.
@@ -284,17 +328,55 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   }, [DataRequest.data])
 
   /**
-   * Persiste el contexto de sucursal activa para mantener consistencia entre pantallas de reservaciones.
+   * Sincroniza la data de la mesa cada vez que se abre el drawer.
+   *
+   * Esto evita que el formulario conserve datos viejos o vacíos cuando el componente
+   * ya estaba montado y luego se intenta editar una mesa diferente.
    */
   useEffect(() => {
-    if (Number.isFinite(activeEmpresaId) && activeEmpresaId > 0) {
+    if (!open) return
+
+    // Si hay localidades cargadas, asegura que el valor de Localidad sea válido (number o '')
+    let localidadValida: number | '' = ''
+
+    if (Localidad.localidad && Localidad.localidad.length > 0) {
+      const resolved = resolveLocalidadId(data)
+
+      localidadValida = typeof resolved === 'number' && !isNaN(resolved) ? resolved : ''
+    }
+
+    setFormData({
+      Nombre: data?.nombre || '',
+      Descripcion: data?.descripcion || '',
+      Img_url: '',
+      Cantidad: data?.cantidad || 0,
+      CantidadPersonas: data?.cantidad_Persona || 0,
+      Localidad: localidadValida,
+      Price: data?.precio || 0,
+      Horarios: data?.horarios || [],
+      TiempoPromedio: data?.tiempoPromedio || data?.TiempoPromedio || data?.duracion || data?.Duracion || 0,
+      TipoTiempo: data?.tipoTiempo || data?.TipoTiempo || 'minuto'
+    })
+
+    const mesaEmpresaId = resolveMesaEmpresaId(data)
+
+    if (mesaEmpresaId && Number(selectedEmpresaId) !== Number(mesaEmpresaId)) {
+      setSelectedEmpresaId(mesaEmpresaId)
+    }
+  }, [open, data, resolveMesaEmpresaId, selectedEmpresaId, Localidad.localidad, resolveLocalidadId])
+
+  /**
+   * Asegura un contexto inicial válido sin pisar la sucursal seleccionada previamente.
+   */
+  useEffect(() => {
+    if (!storedSucursalContext?.empresaId && Number.isFinite(empresaPrincipalId) && empresaPrincipalId > 0) {
       writeReservacionesSucursalContext({
-        empresaId: activeEmpresaId,
-        rnc: storedSucursalContext?.rnc ?? InfoUser?.rnc,
-        nombre: storedSucursalContext?.nombre ?? InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
+        empresaId: empresaPrincipalId,
+        rnc: InfoUser?.rnc,
+        nombre: InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa ?? 'Sucursal principal'
       })
     }
-  }, [InfoUser?.empresa, InfoUser?.empresaName, InfoUser?.nombreEmpresa, InfoUser?.rnc, activeEmpresaId, storedSucursalContext?.nombre, storedSucursalContext?.rnc])
+  }, [InfoUser?.empresa, InfoUser?.empresaName, InfoUser?.nombreEmpresa, InfoUser?.rnc, empresaPrincipalId, storedSucursalContext?.empresaId])
 
   /**
    * Carga las sucursales activas y evita actualizar estado cuando el componente ya fue desmontado.
@@ -308,39 +390,70 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
         if (!isMounted) return
 
-        setSucursales(normalizeReservacionesSucursalOptions(response, { empresaId: activeEmpresaId, rnc: InfoUser?.rnc, nombre: InfoUser?.empresaName }))
+        setSucursales(
+          normalizeReservacionesSucursalOptions(response, {
+            empresaId: empresaPrincipalId,
+            rnc: InfoUser?.rnc,
+            nombre:
+              InfoUser?.empresaName ??
+              InfoUser?.empresa ??
+              InfoUser?.nombreEmpresa ??
+              'Sucursal principal'
+          })
+        )
       } catch {
         if (!isMounted) return
 
-        setSucursales(normalizeReservacionesSucursalOptions([], { empresaId: activeEmpresaId, rnc: InfoUser?.rnc, nombre: InfoUser?.empresaName }))
+        setSucursales(
+          normalizeReservacionesSucursalOptions([], {
+            empresaId: empresaPrincipalId,
+            rnc: InfoUser?.rnc,
+            nombre:
+              InfoUser?.empresaName ??
+              InfoUser?.empresa ??
+              InfoUser?.nombreEmpresa ??
+              'Sucursal principal'
+          })
+        )
       }
     }
 
     void loadSucursales()
 
     return () => { isMounted = false }
-  }, [InfoUser?.rnc, InfoUser?.empresaName, activeEmpresaId])
+  }, [InfoUser?.rnc, InfoUser?.empresaName, InfoUser?.empresa, InfoUser?.nombreEmpresa, empresaPrincipalId])
 
   /**
    * Guarda en contexto la sucursal seleccionada por el usuario.
    */
   useEffect(() => {
-    const selected = sucursales.find(s => s.empresaId === selectedEmpresaId)
+    const sucursalesConPrincipal = [
+      sucursalPrincipal,
+      ...sucursales.filter(s => Number(s.empresaId) !== Number(empresaPrincipalId))
+    ]
+
+    const selected = sucursalesConPrincipal.find(s => Number(s.empresaId) === Number(selectedEmpresaId))
 
     if (selected) writeReservacionesSucursalContext(selected)
-  }, [selectedEmpresaId, sucursales])
+  }, [selectedEmpresaId, sucursales, empresaPrincipalId, sucursalPrincipal])
 
   /**
    * Asigna la localidad correcta al formulario cuando el drawer abre y ya existen localidades cargadas.
    */
   useEffect(() => {
-    if (open && Localidad.localidad && Localidad.localidad.length > 0) {
+    const localidades = Localidad.localidad ?? []
+
+    if (open && data) {
+      const localidadId = resolveLocalidadId(data)
+
       setFormData(prev => ({
         ...prev,
-        Localidad: resolveLocalidadId(data)
+        Localidad: localidades.some(x => Number(x.ID) === Number(localidadId))
+          ? Number(localidadId)
+          : 0
       }))
     }
-  }, [open, Localidad.localidad, data, resolveLocalidadId])
+  }, [open, data, Localidad.localidad, resolveLocalidadId])
 
   /**
    * Carga los horarios del día actual y, en modo edición, sincroniza la disponibilidad existente.
@@ -662,7 +775,18 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
    */
   const handleClose = () => {
     setOpen(false)
-    setFormData(initialData)
+    setFormData({
+      Nombre: '',
+      Descripcion: '',
+      Img_url: '',
+      Cantidad: 0,
+      CantidadPersonas: 0,
+      Localidad: '',
+      Price: 0,
+      Horarios: [],
+      TiempoPromedio: 0,
+      TipoTiempo: 'minuto'
+    })
     setTempSelectedHorario([])
     setTiempoPromedio(0)
     setTiempoConvertido(null)
@@ -683,6 +807,21 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     e.preventDefault()
     handleCreate()
   }
+
+  const sucursalesConPrincipal = [
+    sucursalPrincipal,
+    ...sucursales.filter(s => Number(s.empresaId) !== Number(empresaPrincipalId))
+  ]
+
+
+  // Fix: asegurar que el valor de sucursal y localidad siempre esté en la lista
+  const sucursalIds = sucursalesConPrincipal.map(s => Number(s.empresaId))
+  const sucursalValue = sucursalIds.includes(Number(selectedEmpresaId)) ? Number(selectedEmpresaId) : 0
+
+  const localidades = Localidad.localidad ?? []
+  const localidadIds = localidades.map(x => Number(x.ID))
+  const localidadValue = localidadIds.includes(Number(formData.Localidad)) ? Number(formData.Localidad) : 0
+
 
   // Renderizado
   return (
@@ -708,16 +847,16 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>Sucursal</Typography>
               <CustomTextField
                 select
-                value={selectedEmpresaId}
+                value={sucursalValue}
                 onChange={e => setSelectedEmpresaId(Number(e.target.value))}
                 sx={{ minWidth: 200 }}
-                disabled={sucursales.length === 0}
+                disabled={sucursalesConPrincipal.length === 0}
               >
-                {sucursales.length === 0 ? (
+                {sucursalesConPrincipal.length === 0 ? (
                   <MenuItem value={0}>No hay sucursales</MenuItem>
                 ) : (
-                  sucursales.map(s => (
-                    <MenuItem key={s.empresaId} value={s.empresaId}>{s.nombre || `Sucursal ${s.empresaId}`}</MenuItem>
+                  sucursalesConPrincipal.map(s => (
+                    <MenuItem key={s.empresaId} value={Number(s.empresaId)}>{s.nombre || `Sucursal ${s.empresaId}`}</MenuItem>
                   ))
                 )}
               </CustomTextField>
@@ -727,11 +866,24 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               label={TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.localizacion}
               variant='outlined'
               select
-              value={formData.Localidad}
-              onChange={e => setFormData({ ...formData, Localidad: Number(e.target.value) })}
+              fullWidth
+              value={localidadValue}
+              disabled={localidades.length === 0}
+              onChange={e =>
+                setFormData({
+                  ...formData,
+                  Localidad: Number(e.target.value)
+                })
+              }
             >
-              {Localidad.localidad?.map(x => (
-                <MenuItem key={x.ID} value={x.ID}>{x.Nombre}</MenuItem>
+              <MenuItem value={0}>
+                {localidades.length > 0 ? 'Seleccione una zona' : 'No hay zonas disponibles'}
+              </MenuItem>
+
+              {localidades.map(x => (
+                <MenuItem key={x.ID} value={Number(x.ID)}>
+                  {x.Nombre}
+                </MenuItem>
               ))}
             </CustomTextField>
             <CustomTextField
