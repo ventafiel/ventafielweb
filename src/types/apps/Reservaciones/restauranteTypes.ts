@@ -16,6 +16,7 @@ export type RestauranteType = {
 export type ZonaType = {
   editar: string,
   ID: number,
+  EmpresaId: number,
   Nombre: string
   IMG_url: string
   Precio: number,

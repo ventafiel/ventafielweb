@@ -327,21 +327,18 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
           </Typography>
         )
       }),
-      columnHelper.accessor('IMG_url', {
-        header: 'Imagen',
-        cell: ({ row }) => (
-          row.original.IMG_url ? (
-            <img
-              src={row.original.IMG_url}
-              alt={row.original.Nombre}
-              style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8 }}
-              onError={e => { (e.target as HTMLImageElement).src = '/images/placeholder.png' }}
-            />
-          ) : (
-            <span>-</span>
+      columnHelper.accessor(
+        row => (row as any).SucursalNombre ?? (row as any).sucursalNombre ?? 'Sin sucursal',
+        {
+          id: 'sucursalNombre',
+          header: 'Sucursal',
+          cell: info => (
+            <Typography className='capitalize' color='text.primary'>
+              {info.getValue()}
+            </Typography>
           )
-        )
-      })
+        }
+      )
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -391,13 +388,19 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <div className='flex flex-row gap-2 items-center w-full sm:w-auto'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
-              className='is-[250px]'
-            />
+          <div className='flex flex-row gap-4 items-end w-full sm:w-auto'>
+          <DebouncedInput
+            value={globalFilter ?? ''}
+            onChange={value => setGlobalFilter(String(value))}
+            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
+            className='is-[250px]'
+          />
+
+          <div className='flex flex-col'>
+            <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
+              Sucursal
+            </Typography>
+
             <CustomTextField
               select
               value={selectedEmpresaId}
@@ -412,6 +415,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
               ))}
             </CustomTextField>
           </div>
+        </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField
@@ -483,7 +487,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    No hay zonas creadas en esta sucursal
                   </td>
                 </tr>
               </tbody>
