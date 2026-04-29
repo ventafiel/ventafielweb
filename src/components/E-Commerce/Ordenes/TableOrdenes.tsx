@@ -203,7 +203,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 usuarioId: clienteId ?? 0,
                 title: `Orden #${values[0]} - ${Descripcion}`,
                 body: `El estado de la orden #${values[0]} ha cambiado a: ${Descripcion}`,
-                imageUrl: ''
+                imageUrl: '',
+                actionType: 'OrderStatus',
+                orderId: values[0]
               };
 
               await NotificationSendUser(notificationData);
@@ -809,7 +811,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Listo para Recoger`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Listo para Recoger`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -853,7 +857,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En salida para Entrega`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En salida para Entrega`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -897,7 +903,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Despachado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Despachado`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -957,7 +965,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En ruta`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En ruta`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -1001,7 +1011,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Entregado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Entregado`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);

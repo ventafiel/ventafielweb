@@ -95,6 +95,8 @@ export const NotificationSendUser = async params => {
         body: params.body || '',
         imageUrl: params.imageUrl || '',
         productId: params.productId || 0,
+        actionType: params.actionType || '',
+        orderId: params.orderId || 0
       })
     });
 
