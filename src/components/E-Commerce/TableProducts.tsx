@@ -166,11 +166,14 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [data, setData] = useState<ProductosTypes2[]>(tableData ?? [])
   const [reload, setReload] = useState(0)
   const [isTableLoading, setIsTableLoading] = useState(false)
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true)
+  const [isSucursalesLoading, setIsSucursalesLoading] = useState(false)
   const [globalFilter, setGlobalFilter] = useState('')
   const [DrawerData,] = useState({} as ProductosTypes2)
 
   // const [ecommerceStatus, setEcommerceStatus] = useState<string>('0')
-  const [statusCategoria, setCategoria] = useState<string>('0')
+  const [statusCategoria, setCategoria] = useState<string>('')
+  const isFiltersLoading = isCategoriesLoading || isSucursalesLoading
 
   // const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
   const [CategoriaSelected, setCategoriaSelected] = useState<CategorySeleted[]>([])
@@ -184,25 +187,63 @@ const TableProducts = ({ tableData, params }: Props) => {
   useEffect(() => {
     if (!valor?.rnc) return
 
-    GetSucursales({ rnc: valor.rnc, status: 'ACT' }).then((sucursalesData) => {
-      setSucursales(sucursalesData)
-    })
+    let isActive = true
+
+    setIsSucursalesLoading(true)
+
+    GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+      .then((sucursalesData) => {
+        if (!isActive) return
+
+        setSucursales(sucursalesData)
+      })
+      .finally(() => {
+        if (!isActive) return
+
+        setIsSucursalesLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
   }, [valor?.rnc])
 
   useEffect(() => {
-    GetAllCategories(valor.empresaId).then((result: any) => {
-      setCategoriaSelected(result)
-    })
+    let isActive = true
+
+    setIsCategoriesLoading(true)
+
+    GetAllCategories(valor.empresaId)
+      .then((result: any) => {
+        if (!isActive) return
+
+        setCategoriaSelected(result)
+        
+        // Establece la primera categoría por defecto
+        if (result && result.length > 0) {
+          setCategoria(result[1].id)
+        }
+      })
+      .finally(() => {
+        if (!isActive) return
+
+        setIsCategoriesLoading(false)
+      })
 
     // GetStatusOrder().then((result: any) => {
     //   setEcommerceStatusSelected(result)
     // })
-  }, [])
+    return () => {
+      isActive = false
+    }
+  }, [valor.empresaId])
 
   // const [Stock, setStock] = useState<DropStock['stock']>('')
   const [open, setOpen] = useState<boolean>(false)
 
   useEffect(() => {
+    if (!statusCategoria) return
+
     let isActive = true
 
     setReload(prev => prev + 1)
@@ -710,9 +751,12 @@ const TableProducts = ({ tableData, params }: Props) => {
                 className='is-[250px]'
                 SelectProps={{ displayEmpty: true }}
                 value={statusCategoria}
+                disabled={isFiltersLoading}
                 onChange={e => setCategoria(e.target.value)}
               >
-                <MenuItem value='0'>Select Categoria</MenuItem>
+                <MenuItem value='' disabled>
+                  {isFiltersLoading ? 'Cargando categorias...' : 'Select Categoria'}
+                </MenuItem>
                 {CategoriaSelected.map(x => (
                   <MenuItem key={x.id} value={x.id}>
                     {x.nombre}
@@ -730,6 +774,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                     className='is-[250px]'
                     SelectProps={{ displayEmpty: true }}
                     value={statusSucursal}
+                    disabled={isFiltersLoading}
                     onChange={e => setStatusSucursal(e.target.value)}
                   >
                     <MenuItem value='0'>Select Sucursal</MenuItem>
@@ -763,6 +808,7 @@ const TableProducts = ({ tableData, params }: Props) => {
               onChange={value => setGlobalFilter(String(value))}
               placeholder={TraduccionPages(params).Compras.ComprasSubMenu.Funciones.Buscar}
               className='is-full sm:is-auto'
+              disabled={isFiltersLoading || isTableLoading}
             />
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_PRODUCTOS}>
               <Buttonexport data={data != null ? data : []} />
@@ -808,13 +854,15 @@ const TableProducts = ({ tableData, params }: Props) => {
                 </tr>
               ))}
             </thead>
-            {isTableLoading ? (
+            {isTableLoading || isFiltersLoading ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
                     <div className='flex items-center justify-center gap-3 py-8'>
                       <CircularProgress size={24} />
-                      <Typography color='text.secondary'>Cargando productos...</Typography>
+                      <Typography color='text.secondary'>
+                        {isFiltersLoading ? 'Cargando filtros...' : 'Cargando productos...'}
+                      </Typography>
                     </div>
                   </td>
                 </tr>
