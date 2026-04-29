@@ -919,7 +919,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       }}
                       placeholderText='Click to select a date'
                       dateFormat={'d MMMM, yyyy'}
-                      customInput={<CustomTextField label='Due Date' fullWidth />}
+                      customInput={<CustomTextField label='Fecha de cierre' fullWidth />}
                       disabled={readOnly}
                     />
                   </Grid>

@@ -6,6 +6,10 @@ import { useEffect, useState } from 'react'
 
 // Next Imports
 import { useRouter } from 'next/navigation'
+
+import Backdrop from '@mui/material/Backdrop'
+import CircularProgress from '@mui/material/CircularProgress'
+
 // MUI Imports
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled, useTheme } from '@mui/material/styles'
@@ -308,6 +312,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
               <Typography>Please sign-in to your account and start the adventure</Typography>
             </div>
+            
 
             <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
 
@@ -393,6 +398,19 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           </div>
         </div>
       </div>
+      
+      /// Backdrop para mostrar el estado de carga durante el proceso de inicio de sesión
+      <Backdrop
+        sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 999 }}
+        open={loading}
+      >
+        <div className='flex flex-col items-center gap-4'>
+          <CircularProgress color="inherit" size={60} />
+          <Typography variant='h6' color='inherit'>
+            Iniciando sesión...
+          </Typography>
+        </div>
+      </Backdrop>
     </>
   )
 }
