@@ -55,7 +55,7 @@ export const NotificationFirebaseApps = async params => {
 
     return response.json();
   } catch (error) {
-   
+
     throw new Error(error);
   }
 };
@@ -82,7 +82,7 @@ export const NotificationSendUser = async params => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${notificacionesApi}/send-user`, {
+    const response = await fetch(`${notificacionesApi}/notifications/send-user`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -93,7 +93,10 @@ export const NotificationSendUser = async params => {
         usuarioId: params.usuarioId || 0,
         title: params.title || '',
         body: params.body || '',
-        imageUrl: params.imageUrl || ''
+        imageUrl: params.imageUrl || '',
+        productId: params.productId || 0,
+        actionType: params.actionType || '',
+        orderId: params.orderId || 0
       })
     });
 
