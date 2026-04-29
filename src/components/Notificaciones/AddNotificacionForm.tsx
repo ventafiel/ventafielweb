@@ -84,6 +84,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const [loadingProducts, setLoadingProducts] = useState(false)
     const [sucursales, setSucursales] = useState<SucursalApi[]>([])
     const [loadingSucursales, setLoadingSucursales] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
+    const isSubmittingRef = useRef(false)
 
 
     // Image upload state
@@ -281,138 +283,149 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
+        if (isSubmittingRef.current) return
 
-
-        if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
-            return
-        }
-
-        if (formData.programacion === 'programada' && (!formData.fecha || !formData.hora)) {
-            return
-        }
-
-        const isSinCompraAudience = formData.audiencia === 'sin_compra_dias'
-
-        // Extract days from predefined audience options like "inactivos_30"
-        let extractedDays = ''
-        let audienciaV = formData.audiencia
-
-        if (!isSinCompraAudience && formData.audiencia !== 'todos') {
-            const match = formData.audiencia.match(/_(\d+)$/)
-
-            if (match) {
-                extractedDays = match[1]
-                audienciaV = formData.audiencia.replace(/_\d+$/, '')
-            }
-        }
-
-        if (isSinCompraAudience) {
-            audienciaV = `comprar_${formData.diasSinComprar}`
-        }
-
-        const audienciaPayload = !audienciaV || audienciaV === 'todos' ? null : audienciaV
-
-        const sucursalId = !formData.sucursal || formData.sucursal === 'todas'
-            ? null
-            : (sucursalOptions.find(o => o.value === formData.sucursal)?.id ?? null)
-
-        const bodyText = formData.mensaje
-
-        const audienciaDaysValue = isSinCompraAudience
-            ? Number(formData.diasSinComprar)
-            : (extractedDays ? Number(extractedDays) : 0)
-
-        let imageUrl = ''
-
-        if (imageFile) {
-            try {
-                const form = new FormData()
-
-                form.append('file', imageFile)
-
-                const res = await fetch('/api/Empresa', {
-                    method: 'POST',
-                    body: form
-                })
-
-                if (!res.ok) throw new Error('Error subiendo la imagen')
-
-                const data = await res.json()
-
-                imageUrl = data.url || ''
-            } catch (err) {
-                alert(dictionary?.ImageUploadError ?? 'Error subiendo la imagen. Intenta de nuevo.')
-
-                return
-            }
-        }
-
-        // Lógica para determinar actionType
-        let actionType: string | null = null;
-
-        if (formData.productId) {
-            actionType = 'product';
-        } else if (formData.redirectLink) {
-            actionType = 'link';
-        }
-
-        const payload = {
-            empresaId: valor.empresaId,
-            title: formData.titulo,
-            body: bodyText,
-            productId: formData.productId ? Number(formData.productId) : undefined,
-            imageUrl: imageFile ? imageUrl : '',
-            redirectLink: formData.redirectLink,
-            actionType,
-            audiencia: audienciaPayload,
-            audienciaDays: audienciaDaysValue,
-            sucursalId
-        }
-
-        const scheduledAt =
-            formData.programacion === 'programada' && formData.fecha
-                ? buildScheduledAtUtc(formData.fecha, formData.hora)
-                : null
-
-        if (formData.programacion === 'programada' && !scheduledAt) {
-            return
-        }
+        isSubmittingRef.current = true
+        setIsSaving(true)
 
         try {
-            if (formData.programacion === 'inmediata' && !isSinCompraAudience) {
-                await NotificationFirebaseApps(payload)
-            } else {
-                await NotificationScheduleMassive({
-                    ...payload,
-                    ...(scheduledAt ? { scheduledAt } : {})
-                })
+
+
+
+            if (formData.audiencia === 'sin_compra_dias' && !formData.diasSinComprar) {
+                return
             }
 
-            if (onSuccess) {
-                onSuccess()
+            if (formData.programacion === 'programada' && (!formData.fecha || !formData.hora)) {
+                return
             }
-        } catch (error) {
-            console.error('Error al enviar la notificación:', error)
+
+            const isSinCompraAudience = formData.audiencia === 'sin_compra_dias'
+
+            // Extract days from predefined audience options like "inactivos_30"
+            let extractedDays = ''
+            let audienciaV = formData.audiencia
+
+            if (!isSinCompraAudience && formData.audiencia !== 'todos') {
+                const match = formData.audiencia.match(/_(\d+)$/)
+
+                if (match) {
+                    extractedDays = match[1]
+                    audienciaV = formData.audiencia.replace(/_\d+$/, '')
+                }
+            }
+
+            if (isSinCompraAudience) {
+                audienciaV = `comprar_${formData.diasSinComprar}`
+            }
+
+            const audienciaPayload = !audienciaV || audienciaV === 'todos' ? null : audienciaV
+
+            const sucursalId = !formData.sucursal || formData.sucursal === 'todas'
+                ? null
+                : (sucursalOptions.find(o => o.value === formData.sucursal)?.id ?? null)
+
+            const bodyText = formData.mensaje
+
+            const audienciaDaysValue = isSinCompraAudience
+                ? Number(formData.diasSinComprar)
+                : (extractedDays ? Number(extractedDays) : 0)
+
+            let imageUrl = ''
+
+            if (imageFile) {
+                try {
+                    const form = new FormData()
+
+                    form.append('file', imageFile)
+
+                    const res = await fetch('/api/Empresa', {
+                        method: 'POST',
+                        body: form
+                    })
+
+                    if (!res.ok) throw new Error('Error subiendo la imagen')
+
+                    const data = await res.json()
+
+                    imageUrl = data.url || ''
+                } catch (err) {
+                    alert(dictionary?.ImageUploadError ?? 'Error subiendo la imagen. Intenta de nuevo.')
+
+                    return
+                }
+            }
+
+            // Lógica para determinar actionType
+            let actionType: string | null = null;
+
+            if (formData.productId) {
+                actionType = 'product';
+            } else if (formData.redirectLink) {
+                actionType = 'link';
+            }
+
+            const payload = {
+                empresaId: valor.empresaId,
+                title: formData.titulo,
+                body: bodyText,
+                productId: formData.productId ? Number(formData.productId) : undefined,
+                imageUrl: imageFile ? imageUrl : '',
+                redirectLink: formData.redirectLink,
+                actionType,
+                audiencia: audienciaPayload,
+                audienciaDays: audienciaDaysValue,
+                sucursalId
+            }
+
+            const scheduledAt =
+                formData.programacion === 'programada' && formData.fecha
+                    ? buildScheduledAtUtc(formData.fecha, formData.hora)
+                    : null
+
+            if (formData.programacion === 'programada' && !scheduledAt) {
+                return
+            }
+
+            try {
+                if (formData.programacion === 'inmediata' && !isSinCompraAudience) {
+                    await NotificationFirebaseApps(payload)
+                } else {
+                    await NotificationScheduleMassive({
+                        ...payload,
+                        ...(scheduledAt ? { scheduledAt } : {})
+                    })
+                }
+
+                if (onSuccess) {
+                    onSuccess()
+                }
+            } catch (error) {
+                console.error('Error al enviar la notificación:', error)
+            }
+
+            // Reset form and image state
+            setFormData({
+                titulo: '',
+                mensaje: '',
+                imagen: '',
+                audiencia: 'todos',
+                diasSinComprar: '',
+                sucursal: 'todas',
+                programacion: 'inmediata',
+                fecha: null,
+                hora: '',
+                productId: '',
+                redirectLink: ''
+            })
+            setSelectedProduct(null)
+            setImageFile(null)
+            setImagePreview(null)
+            if (fileInputRef.current) fileInputRef.current.value = ''
+        } finally {
+            isSubmittingRef.current = false
+            setIsSaving(false)
         }
-
-        // Reset form and image state
-        setFormData({
-            titulo: '',
-            mensaje: '',
-            imagen: '',
-            audiencia: 'todos',
-            diasSinComprar: '',
-            sucursal: 'todas',
-            programacion: 'inmediata',
-            fecha: null,
-            hora: '',
-            productId: '',
-            redirectLink: ''
-        })
-        setSelectedProduct(null)
-        setImageFile(null)
-        setImagePreview(null)
-        if (fileInputRef.current) fileInputRef.current.value = ''
     }
 
     /**
@@ -456,6 +469,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                             onClick={handleReset}
                             size='large'
                             type='button'
+                            disabled={isSaving}
                         >
                             {dictionary?.CancelButton ?? 'Cancelar'}
                         </Button>
@@ -464,8 +478,9 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                             color='primary'
                             type='submit'
                             size='large'
+                            disabled={isSaving}
                         >
-                            {dictionary?.SaveButton ?? 'Guardar'}
+                            {isSaving ? 'Guardando...' : (dictionary?.SaveButton ?? 'Guardar')}
                         </Button>
                     </div>
                 </div>
