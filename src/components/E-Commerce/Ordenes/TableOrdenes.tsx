@@ -38,6 +38,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import type { OrdenType } from '@/types/apps/Shopping/Ordenes'
 import { Button, Checkbox, Menu } from '@mui/material'
+import CircularProgress from '@mui/material/CircularProgress'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
@@ -139,9 +140,11 @@ type Props = {
   tableData: any
 }
 
+// Se agrega ClienteID al tipo para poder usarlo en notificaciones masivas
 type OrdersStatusType = {
   ID: number,
-  StatusID: number
+  StatusID: number,
+  ClienteID: number
 }
 
 
@@ -165,6 +168,40 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [verboton, setverboton] = useState(false)
   const [datosparams, setdatosparams] = useState({})
 
+  // STATES
+  const [rowSelection, setRowSelection] = useState({})
+  const [data, setData] = useState<any[]>([...(tableData || [])])
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const today = new Date()
+  const [filterDay, setFilterDay] = useState<string>(String(today.getDate()))
+  const [filterMonth, setFilterMonth] = useState<string>(String(today.getMonth() + 1))
+  const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
+
+  // Función para obtener los días del mes
+  const getDaysInMonth = (month: number, year: number) => {
+    return new Date(year, month, 0).getDate()
+  }
+
+  // Función para obtener un día válido al cambiar mes o año
+  const getValidDay = (month: number, year: number, currentDay: number) => {
+
+    const daysInMonth = getDaysInMonth(month, year)
+
+    return Math.min(currentDay, daysInMonth)
+
+  }
+
+  // Función para generar array de días válidos
+  const getValidDays = () => {
+
+    if (!filterMonth || !filterYear) return []
+
+    const daysInMonth = getDaysInMonth(parseInt(filterMonth), parseInt(filterYear))
+
+    return Array.from({ length: daysInMonth }, (_, i) => String(i + 1))
+  }
+
   // Opciones para Caribbean (empresaid = 1267)
   const optionsCaribbean = new Set([
     'Detalle del cliente',
@@ -174,7 +211,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     'Cancelar Orden'
   ])
 
-  const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string) => {
+  //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
+  const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number) => {
     const params = {
       Empresaid: valor.empresaId,
       StatusId: StatusId,
@@ -197,16 +235,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             try {
               const notificationData = {
                 empresaId: valor.empresaId,
-                usuarioId: 1323,
+                usuarioId: clienteId ?? 0,
                 title: `Orden #${values[0]} - ${Descripcion}`,
                 body: `El estado de la orden #${values[0]} ha cambiado a: ${Descripcion}`,
-                imageUrl: ''
+                imageUrl: '',
+                actionType: 'OrderStatus',
+                orderId: values[0]
               };
 
               await NotificationSendUser(notificationData);
             } catch (notificationError) {
-
-
               // No bloqueamos el flujo principal si falla la notificación
               sweealert.fire({
                 text: 'Error al enviar notificación',
@@ -285,7 +323,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setdatosparams(params)
   }
 
-  /*const handleClick = (status: number, description: string) => {
+   /*const handleClick = (status: number, description: string) => {
     handlerClickEvent(orders.map(x => x.ID), status, description)
   };*/
 
@@ -297,10 +335,29 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setAnchorEl(null);
   };
 
+  
+
   useEffect(() => {
-    const params = {
+    const params: any = {
+
       empresaid: valor.empresaId
+
     }
+
+    // Siempre agregar los filtros (0 representa 'Todos')
+    if (filterMonth) {
+      params.month = filterMonth === '0' ? 0 : parseInt(filterMonth)
+    }
+
+    if (filterYear) {
+      params.year = filterYear === '0' ? 0 : parseInt(filterYear)
+    }
+
+    if (filterDay) {
+      params.day = filterDay === '0' ? 0 : parseInt(filterDay)
+    }
+
+    setIsLoading(true)
 
     GetOrders(params)
       .then(result => {
@@ -314,12 +371,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       .catch(error => {
         console.error('Error fetching orders:', error)
       })
-  }, [valor.empresaId])
-
-  // States
-  const [rowSelection, setRowSelection] = useState({})
-  const [data, setData] = useState<any[]>([...(tableData || [])])
-  const [globalFilter, setGlobalFilter] = useState('')
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }, [valor.empresaId, filterDay, filterMonth, filterYear])
 
   useEffect(() => {
     if (orders.length == 0) {
@@ -341,7 +396,14 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               disabled: !row.getCanSelect(),
               indeterminate: row.getIsSomeSelected(),
               onChange: row.getToggleSelectedHandler(),
-              onClick: () => handlerClickCheck({ ID: row.original.ID, StatusID: row.original.StatusID }, row.getIsSelected())
+              onClick: () => handlerClickCheck(
+                {
+                  ID: row.original.ID,
+                  StatusID: row.original.StatusID,
+                  ClienteID: row.original.ClienteID
+                },
+                row.getIsSelected()
+              )
             }}
           />
         )
@@ -421,7 +483,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 17 || row.original.StatusID == 15) {
-                          handlerClickEvent([row.original.ID], 16, 'Preparando')
+
+                          handlerClickEvent([row.original.ID], 16, 'Preparando', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -439,6 +502,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' },
                       onClick: () => {
+
                         // VALIDACIONES PARA CARIBBEAN
                         // if (valor.empresaId === 1267 && row.original.StatusID == 16) {
                         //   handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
@@ -449,8 +513,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         //     preConfirm: () => location.reload()
                         //   })
                         // }
+
                         if (row.original.StatusID == 16) {
-                          handlerClickEvent([row.original.ID], 17, 'Listo para Entregar')
+
+                          handlerClickEvent([row.original.ID], 17, 'Listo para Entregar', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -469,7 +535,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 17) {
-                          handlerClickEvent([row.original.ID], 18, 'Despachado');
+
+                          handlerClickEvent([row.original.ID], 18, 'Despachado', row.original.ClienteID);
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -507,7 +574,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 19) {
-                          handlerClickEvent([row.original.ID], 20, 'En ruta')
+
+                          handlerClickEvent([row.original.ID], 20, 'En ruta', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -526,7 +594,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                       onClick: () => {
                         if (row.original.StatusID == 20) {
-                          handlerClickEvent([row.original.ID], 21, 'Entregado')
+
+                          handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -738,9 +807,91 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 onChange={e => table.setPageSize(Number(e.target.value))}
                 className='is-[70px]'
               >
+
                 <MenuItem value='10'>10</MenuItem>
                 <MenuItem value='25'>25</MenuItem>
                 <MenuItem value='50'>50</MenuItem>
+
+              </CustomTextField>
+
+              {/* Filtro para obtener el anio */}
+              <CustomTextField
+                select
+                value={filterYear}
+                onChange={e => {
+                  const newYear = parseInt(e.target.value)
+
+                  setFilterYear(e.target.value)
+
+                  if (e.target.value !== '0' && filterMonth && filterMonth !== '0') {
+                    const newDay = getValidDay(parseInt(filterMonth), newYear, parseInt(filterDay))
+
+                    setFilterDay(String(newDay))
+                  }
+                }}
+                className='is-[100px]'
+              >
+                <MenuItem value='0'>Todos los años</MenuItem>
+                {Array.from({ length: 10 }, (_, i) => {
+                  const year = new Date().getFullYear() - i
+
+                  return (
+                    <MenuItem key={year} value={String(year)}>
+                      {year}
+                    </MenuItem>
+
+                  )
+                })}
+
+              </CustomTextField>
+
+              {/* Filtro para obtener el mes */}
+              <CustomTextField
+                select
+                value={filterMonth}
+                onChange={e => {
+                  const newMonth = parseInt(e.target.value)
+
+                  setFilterMonth(e.target.value)
+
+                  if (e.target.value !== '0' && filterYear && filterYear !== '0') {
+
+                    const newDay = getValidDay(newMonth, parseInt(filterYear), parseInt(filterDay))
+
+                    setFilterDay(String(newDay))
+                  }
+                }}
+                className='is-[100px]'
+              >
+                <MenuItem value='0'>Todos los meses</MenuItem>
+                <MenuItem value='1'>Enero</MenuItem>
+                <MenuItem value='2'>Febrero</MenuItem>
+                <MenuItem value='3'>Marzo</MenuItem>
+                <MenuItem value='4'>Abril</MenuItem>
+                <MenuItem value='5'>Mayo</MenuItem>
+                <MenuItem value='6'>Junio</MenuItem>
+                <MenuItem value='7'>Julio</MenuItem>
+                <MenuItem value='8'>Agosto</MenuItem>
+                <MenuItem value='9'>Septiembre</MenuItem>
+                <MenuItem value='10'>Octubre</MenuItem>
+                <MenuItem value='11'>Noviembre</MenuItem>
+                <MenuItem value='12'>Diciembre</MenuItem>
+              </CustomTextField>
+
+              {/* Filtro para obtener los dias del mes */}
+              <CustomTextField
+                select
+                value={filterDay}
+                onChange={e => setFilterDay(e.target.value)}
+                className='is-[100px]'
+                disabled={!filterMonth || !filterYear}
+              >
+                <MenuItem value='0'>Todos los días</MenuItem>
+                {getValidDays().map(day => (
+                  <MenuItem key={day} value={day}>
+                    {day}
+                  </MenuItem>
+                ))}
               </CustomTextField>
 
               <div className='step-4'>
@@ -788,12 +939,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Listo para Recoger`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Listo para Recoger`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -831,12 +985,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En salida para Entrega`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En salida para Entrega`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -874,12 +1031,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Despachado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Despachado`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -933,12 +1093,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En ruta`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En ruta`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
@@ -976,16 +1139,18 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               // Enviar notificación para cada orden
                               try {
                                 for (const order of orders) {
+
                                   const notificationData = {
                                     empresaId: valor.empresaId,
-                                    usuarioId: 1323,
+                                    usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Entregado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Entregado`,
-                                    imageUrl: ''
+                                    imageUrl: '',
+                                    actionType: 'OrderStatus',
+                                    orderId: order.ID
                                   };
 
                                   await NotificationSendUser(notificationData);
-
                                 }
                               } catch (notificationError) {
                                 console.error('Error al enviar notificaciones:', notificationError);
@@ -1053,7 +1218,17 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-1 py-4'>
+                      <CircularProgress size={40} />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

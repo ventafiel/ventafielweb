@@ -32,7 +32,7 @@ export const GetOrders = async params => {
 
     //const token = localStorage.getItem('token');
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrders?empresaid=${params.empresaid}`, {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrders?empresaid=${params.empresaid}&year=${params.year}&month=${params.month}&day=${params.day}`, {
       method: 'GET',
 
      /* headers: {
