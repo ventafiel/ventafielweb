@@ -28,6 +28,7 @@ export type EventType = {
   title: string
   description:string,
   usuarioId?: number
+  sucursalId?: number
   zonaId?: number
   allDay: boolean
   end: Date | string
@@ -40,6 +41,7 @@ export type EventType = {
     calendar?: string
     description?: string
     guests?: string[] | string | undefined
+    sucursalId?: number
   },
 }
 
