@@ -78,6 +78,14 @@ type Localidades = {
 
 /**
  * Props requeridas por el drawer de creación/edición de mesas.
+ *
+ * @property open Controla la visibilidad del drawer.
+ * @property setOpen Setter externo para abrir/cerrar el drawer.
+ *
+ * Nota:
+ * Este setter ahora es controlado desde el componente padre (TablaRestaurante)
+ * cuando se edita una mesa, evitando que el modal dependa del ciclo de vida
+ * de componentes hijos como el dropdown.
  */
 type RoleDialogProps = {
   open: boolean
@@ -195,8 +203,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   /**
    * Resuelve la empresa/sucursal real de la mesa en modo edición.
    *
-   * @param mesa Mesa seleccionada desde la tabla.
-   * @returns ID de empresa/sucursal válido o null cuando la mesa no lo trae.
+   * Se implementa para soportar múltiples formatos de propiedades
+   * (empresaId, empresaid, EmpresaId, etc.) provenientes del backend.
+   *
+   * Esto garantiza que el formulario cargue correctamente la sucursal
+   * cuando se abre desde el flujo de edición.
    */
   const resolveMesaEmpresaId = useCallback((mesa?: RestauranteType) => {
     const candidates = [
@@ -771,7 +782,16 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   }
 
   /**
-   * Cierra el diálogo y restablece el estado local del formulario.
+   * Cierra el drawer y reinicia el estado del formulario.
+   *
+   * Nota importante:
+   * Este método es llamado desde el botón de cerrar o acciones explícitas del usuario.
+   *
+   * En el flujo anterior (cuando el modal vivía dentro del dropdown),
+   * este cierre podía ejecutarse inmediatamente por eventos de desmontaje.
+   *
+   * Ahora, al ser controlado desde el componente padre, el cierre es estable
+   * y no interfiere con la apertura del modal.
    */
   const handleClose = () => {
     setOpen(false)
@@ -826,11 +846,23 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   // Renderizado
   return (
     <>
+    {/**
+    * Drawer principal que contiene el formulario.
+    *
+    * Nota:
+    * Este componente ahora depende de un estado controlado desde el padre
+    * (TablaRestaurante) en el flujo de edición, evitando cierres inesperados
+    * provocados por componentes intermedios como dropdowns o poppers.
+    */}
       <Drawer
         open={open}
         anchor='right'
         variant='temporary'
-        onClose={handleClose}
+        onClose={(_, reason) => {
+          if (reason === 'backdropClick') return
+
+          handleClose()
+        }}
         ModalProps={{ keepMounted: true }}
         sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
       >

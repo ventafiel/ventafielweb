@@ -335,7 +335,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setAnchorEl(null);
   };
 
-  
+
 
   useEffect(() => {
     const params: any = {

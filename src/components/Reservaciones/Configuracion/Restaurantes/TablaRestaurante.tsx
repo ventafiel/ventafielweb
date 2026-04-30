@@ -32,6 +32,7 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Type Imports
 import type { RestauranteType } from '@/types/apps/Reservaciones/restauranteTypes'
+import type { SucursalOption } from '../Localidades/sucursalContext'
 
 // Component Imports
 //import AddUserDrawer from './AddUserDrawer'
@@ -39,6 +40,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
+import DialogCrearRestaurante from '@/components/Reservaciones/Configuracion/Restaurantes/DialogCrearRestaurante'
 import { ACTION_IDS } from '@/const/actionIds'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
@@ -50,9 +52,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import {
-  UpdateReservacionDisponible
-} from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { UpdateReservacionDisponible } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { readReservacionesSucursalContext, resolveReservacionesEmpresaId } from '../Localidades/sucursalContext'
 
 declare module '@tanstack/table-core' {
@@ -96,7 +96,6 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
  * @property onRefresh Callback opcional para recargar la lista luego de una mutacion.
  * @property isLoading Indica si la tabla esta cargando datos.
  */
-import type { SucursalOption } from '../Localidades/sucursalContext'
 
 type ZonaOption = {
   ID?: number
@@ -146,19 +145,34 @@ const TablaRestaurante = ({
   const activeEmpresaId = resolveReservacionesEmpresaId(activeSucursalContext?.empresaId, Number(InfoUser.empresaId))
   const [search, setSearch] = useState<string>('')
 
-  // States
+    // States
   const [rowSelection, setRowSelection] = useState({})
   const [data, setData] = useState<ReservacionesTypeWithAction[]>(tableData ?? [])
   const [globalFilter, setGlobalFilter] = useState('')
 
-  /**
+    /**
    * Controla las filas con actualizacion de estado en curso para evitar doble click.
    */
   const [pendingStatusIds, setPendingStatusIds] = useState<Set<number>>(new Set())
-
   const [initialData, setInitialData] = useState<ReservacionesTypeWithAction[]>(tableData ?? [])
 
   /**
+ * Controla la apertura del formulario de edición de mesa.
+ *
+ * El estado vive en la tabla para evitar que el formulario dependa
+ * del ciclo de vida del dropdown de acciones.
+ */
+  const [openEditMesa, setOpenEditMesa] = useState(false)
+
+  /**
+ * Almacena la mesa seleccionada para editar.
+ *
+ * Esta data se pasa directamente al formulario de edición cuando el usuario
+ * selecciona la opción "Modificar" desde el dropdown.
+ */
+  const [mesaEditar, setMesaEditar] = useState<any>(null)
+
+    /**
    * Aplica el cambio optimista de disponibilidad en la data renderizada
    * y en la data base usada por el filtro.
    *
@@ -167,14 +181,14 @@ const TablaRestaurante = ({
    * @returns void
    */
   const patchMesaEnable = (mesaId: number, nextEnable: boolean) => {
-    setData((prev: any[]) => prev.map(item => item.id === mesaId ? { ...item, enable: nextEnable } : item))
+    setData((prev: any[]) => prev.map(item => (item.id === mesaId ? { ...item, enable: nextEnable } : item)))
+
     setInitialData((prev: ReservacionesTypeWithAction[]) =>
-      prev.map(item => item.id === mesaId ? { ...item, enable: nextEnable } : item)
+      prev.map(item => (item.id === mesaId ? { ...item, enable: nextEnable } : item))
     )
   }
 
-
-  /**
+    /**
    * Cambia la disponibilidad de una mesa con estrategia optimista.
    *
    * Flujo:
@@ -229,8 +243,7 @@ const TablaRestaurante = ({
     setInitialData(tableData ?? [])
   }, [tableData])
 
-
-  // Hooks
+    // Hooks
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
@@ -238,16 +251,29 @@ const TablaRestaurante = ({
         cell: ({ row }) => (
           <AccionPermisoWrapper accionId={ACTION_IDS.MODIFICAR_MESA}>
             <EditDeleteDropdown
-              tipoNegocio={'restaurante'}
+              tipoNegocio='restaurante'
               data={row.original}
               title='Editar Mesa'
-              finish={() => { void onRefresh?.() }}
+              finish={() => {
+                void onRefresh?.()
+              }}
+
+              /**
+               * Delega la edición de la mesa al componente padre.
+               *
+               * Esto permite abrir el formulario desde `TablaRestaurante` usando un estado estable,
+               * evitando que el modal se desmonte al cerrar el dropdown.
+               */
+              onEdit={mesa => {
+                setMesaEditar(mesa)
+                setOpenEditMesa(true)
+              }}
             />
           </AccionPermisoWrapper>
         )
       }),
       columnHelper.accessor('nombre', {
-        header: 'Nombre', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
+        header: 'Nombre',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.nombre}
@@ -255,7 +281,7 @@ const TablaRestaurante = ({
         )
       }),
 
-      // columnHelper.accessor('descripcion', {
+            // columnHelper.accessor('descripcion', {
       //   header: TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo,
       //   cell: ({ row }) => (
       //     <Typography
@@ -275,7 +301,7 @@ const TablaRestaurante = ({
       //   )
       // }),
       columnHelper.accessor('cantidad_Persona', {
-        header: 'Capacidad de Personas', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.mesa,
+        header: 'Capacidad de Personas',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.cantidad_Persona}
@@ -283,7 +309,7 @@ const TablaRestaurante = ({
         )
       }),
       columnHelper.accessor('enable', {
-        header: 'Disponible', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.precio,
+        header: 'Disponible',
         cell: ({ row }) => (
           <Switch
             checked={Boolean(row.original.enable)}
@@ -343,7 +369,6 @@ const TablaRestaurante = ({
     setData(filteredData)
   }, [filtrar])
 
-
   const table = useReactTable({
     data: data as any,
     columns,
@@ -377,15 +402,11 @@ const TablaRestaurante = ({
     <>
       <Card className='step-7'>
         <CardContent>
-          <Typography
-            variant='h4'
-            fontWeight='bold'
-            className='font-medium'
-            color='text.primary'
-          >
+          <Typography variant='h4' fontWeight='bold' className='font-medium' color='text.primary'>
             Lista de Mesas
           </Typography>
         </CardContent>
+
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
           <div className='flex flex-row gap-4 items-end w-full sm:w-auto'>
             <div className='flex flex-col'>
@@ -398,8 +419,11 @@ const TablaRestaurante = ({
                 className='is-[250px]'
               />
             </div>
+
             <div className='flex flex-col'>
-              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>Sucursal</Typography>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
+                Sucursal
+              </Typography>
               <CustomTextField
                 select
                 value={selectedEmpresaId}
@@ -407,6 +431,10 @@ const TablaRestaurante = ({
                 className='is-[250px]'
                 sx={{ minWidth: 200 }}
               >
+                {!sucursales.some(sucursal => Number(sucursal.empresaId) === Number(selectedEmpresaId)) && (
+                  <MenuItem value={selectedEmpresaId}>{`Sucursal ${selectedEmpresaId}`}</MenuItem>
+                )}
+
                 {sucursales.map(sucursal => (
                   <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
                     {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
@@ -414,8 +442,11 @@ const TablaRestaurante = ({
                 ))}
               </CustomTextField>
             </div>
+
             <div className='flex flex-col'>
-              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>Zona</Typography>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
+                Zona
+              </Typography>
               <CustomTextField
                 select
                 value={selectedZonaId}
@@ -428,6 +459,7 @@ const TablaRestaurante = ({
                 <MenuItem value={0}>
                   {zonasDisponibles.length === 0 ? 'No hay zonas disponibles' : 'Todas las zonas'}
                 </MenuItem>
+
                 {zonasDisponibles.map(zona => {
                   const zonaId = Number(zona.ID ?? zona.id)
                   const zonaNombre = zona.Nombre ?? zona.nombre ?? `Zona ${zonaId}`
@@ -440,7 +472,6 @@ const TablaRestaurante = ({
                 })}
               </CustomTextField>
             </div>
-
           </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
@@ -460,17 +491,21 @@ const TablaRestaurante = ({
                 <Buttonexport data={data} />
               </AccionPermisoWrapper>
             </div>
+
             <div className='step-10'>
               <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_MESA}>
                 <ButtonCrear
-                  buttonTitle={'Agregar Mesa'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
-                  tipoNegocio={'restaurante'}
-                  onRefresh={() => { void onRefresh?.() }}
+                  buttonTitle='Agregar Mesa'
+                  tipoNegocio='restaurante'
+                  onRefresh={() => {
+                    void onRefresh?.()
+                  }}
                 />
               </AccionPermisoWrapper>
             </div>
           </div>
         </div>
+
         <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>
@@ -479,28 +514,26 @@ const TablaRestaurante = ({
                   {headerGroup.headers.map(header => (
                     <th key={header.id}>
                       {header.isPlaceholder ? null : (
-                        <>
-                          <div
-                            className={classnames({
-                              'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort()
-                            })}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {{
-                              asc: <i className='tabler-chevron-up text-xl' />,
-                              desc: <i className='tabler-chevron-down text-xl' />
-                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                          </div>
-                        </>
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='tabler-chevron-up text-xl' />,
+                            desc: <i className='tabler-chevron-down text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
                       )}
                     </th>
                   ))}
-
                 </tr>
               ))}
             </thead>
+
             {isLoading ? (
               <tbody>
                 <tr>
@@ -525,20 +558,18 @@ const TablaRestaurante = ({
                 {table
                   .getRowModel()
                   .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => {
-                    return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-
-                      </tr>
-                    )
-                  })}
+                  .map(row => (
+                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      ))}
+                    </tr>
+                  ))}
               </tbody>
             )}
           </table>
         </div>
+
         <TablePagination
           component={() => <TablePaginationComponent table={table} />}
           count={table.getFilteredRowModel().rows.length}
@@ -550,6 +581,24 @@ const TablaRestaurante = ({
         />
       </Card>
       {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
+
+      {/**
+      * Formulario de edición de mesa.
+      *
+      * Se renderiza fuera del dropdown para mantener estable el estado del drawer
+      * y evitar cierres inmediatos al seleccionar "Modificar".
+      */}
+      {mesaEditar && (
+        <DialogCrearRestaurante
+          open={openEditMesa}
+          setOpen={setOpenEditMesa}
+          data={mesaEditar}
+          title='Editar Mesa'
+          onRefresh={() => {
+            void onRefresh?.()
+          }}
+        />
+      )}
     </>
   )
 }
