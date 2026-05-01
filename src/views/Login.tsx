@@ -391,26 +391,21 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                   </Typography>
                 </a>
               </div>
-              <LoadingButton loading={loading} disabled={loading} fullWidth type='submit' variant='contained'>
-                Login
+              <LoadingButton
+                loading={loading}
+                disabled={loading}
+                loadingPosition={loading ? 'start' : undefined}
+                startIcon={loading ? <CircularProgress size={20} color='inherit' /> : null}
+                fullWidth
+                type='submit'
+                variant='contained'
+              >
+                {loading ? 'Cargando...' : 'Login'}
               </LoadingButton>
             </form>
           </div>
         </div>
       </div>
-      
-      /// Backdrop para mostrar el estado de carga durante el proceso de inicio de sesión
-      <Backdrop
-        sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 999 }}
-        open={loading}
-      >
-        <div className='flex flex-col items-center gap-4'>
-          <CircularProgress color="inherit" size={60} />
-          <Typography variant='h6' color='inherit'>
-            Iniciando sesión...
-          </Typography>
-        </div>
-      </Backdrop>
     </>
   )
 }
