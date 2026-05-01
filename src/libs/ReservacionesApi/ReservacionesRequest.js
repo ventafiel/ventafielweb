@@ -60,7 +60,10 @@ export const GetReservaciones_Disponible = async params => {
 
 export const CreateReservaciones_Espacio = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
+    /**
+     * El backend exige SucursalId, ZonaId y usuarioid para crear la reservación.
+     */
+    const response = await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -73,6 +76,8 @@ export const CreateReservaciones_Espacio = async params => {
         description: params.description,
         startDate: params.startDate,
         endDate: params.endDate,
+        SucursalId: params.SucursalId ?? params.sucursalId,
+        ZonaId: params.ZonaId ?? params.EventType,
         allDay: params.allDay,
         EventTypeBool: params.EventType,
         executed: params.executed,
@@ -84,9 +89,18 @@ export const CreateReservaciones_Espacio = async params => {
           price: params.price,
           total: params.total
         },
+        usuarioid: params.usuarioId ?? params.usuarioid,
         UsuarioId: params.usuarioId
       })
     })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+
+      throw new Error(errorText || `Error HTTP: ${response.status}`)
+    }
+
+    return response.json().catch(() => true)
   } catch (error) {
     throw new Error(error)
   }
@@ -134,7 +148,10 @@ export const InsertTipoNegocio = async params => {
 
 export const CreateReservacion_Personal = async params => {
   try {
-    await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
+    /**
+     * El backend exige SucursalId, ZonaId y usuarioid para crear la reservación personal.
+     */
+    const response = await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -148,6 +165,8 @@ export const CreateReservacion_Personal = async params => {
         description: params.description,
         startDate: params.startDate,
         endDate: params.endDate,
+        SucursalId: params.SucursalId ?? params.sucursalId,
+        ZonaId: params.ZonaId ?? params.EventType,
         allDay: params.allDay,
         EventTypeBool: params.EventType,
         executed: params.executed,
@@ -160,9 +179,18 @@ export const CreateReservacion_Personal = async params => {
             id: params.Articulo
           }
         },
+        usuarioid: params.usuarioId ?? params.usuarioid,
         UsuarioId: params.usuarioId
       })
     })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+
+      throw new Error(errorText || `Error HTTP: ${response.status}`)
+    }
+
+    return response.json().catch(() => true)
   } catch (error) {
     throw new Error(error)
   }
@@ -171,6 +199,9 @@ export const CreateReservacion_Personal = async params => {
 export const UpdateReservacion_Personal = async params => {
   try {
     // Primero hacer el fetch y guardar la respuesta
+    /**
+     * La actualización también debe enviar SucursalId y ZonaId para respetar el nuevo contrato.
+     */
     const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservas`, {
       method: 'PUT',
       headers: {
@@ -180,11 +211,15 @@ export const UpdateReservacion_Personal = async params => {
         title: params.title,
         StartDate: params.startDate,
         EndDate: params.endDate,
+        SucursalId: params.SucursalId ?? params.sucursalId,
+        ZonaId: params.ZonaId ?? params.EventType,
+        Articulo: params.Articulo,
         AllDay: params.allDay,
         Description: params.description,
         eventType: params.EventType,
         Id: params.reservacionId,
-        Empresaid: params.empresaId
+        Empresaid: params.empresaId,
+        usuarioid: params.usuarioId ?? params.usuarioid
       })
     })
 
@@ -351,10 +386,16 @@ export const ValidReservacion = async params => {
     const parsedZonaId = Number(rawZonaId)
     const ZonaId = Number.isFinite(parsedZonaId) ? parsedZonaId : undefined
 
+    const rawSucursalId = params.SucursalId ?? params.sucursalId
+    const parsedSucursalId = Number(rawSucursalId)
+    const SucursalId = Number.isFinite(parsedSucursalId) ? parsedSucursalId : undefined
+
+    const usuarioid = params.usuarioid ?? params.usuarioId
+
     const eventType = params.eventType ?? params.EventType
 
-    if (Empresaid == null || Articulo == null || StartDate == null || EndDate == null) {
-      throw new Error('ValidReservacion requiere Id, Empresaid, Articulo, StartDate y EndDate')
+    if (Empresaid == null || SucursalId == null || ZonaId == null || Articulo == null || StartDate == null || EndDate == null || usuarioid == null) {
+      throw new Error('ValidReservacion requiere Id, Empresaid, SucursalId, ZonaId, Articulo, StartDate, EndDate y usuarioid')
     }
 
     const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, {
@@ -370,9 +411,17 @@ export const ValidReservacion = async params => {
         EndDate,
         EventTypeBool,
         eventType,
-        ZonaId
+        ZonaId,
+        SucursalId,
+        usuarioid
       })
     })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+
+      throw new Error(errorText || `Error HTTP: ${response.status}`)
+    }
 
     return response.json()
   } catch (error) {

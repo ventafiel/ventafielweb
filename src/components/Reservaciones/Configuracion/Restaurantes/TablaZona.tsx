@@ -51,7 +51,8 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { readReservacionesSucursalContext, resolveReservacionesEmpresaId } from '../Localidades/sucursalContext'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -119,19 +120,26 @@ const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 /**
  * Props de la tabla de zonas.
  */
+import type { SucursalOption } from '../Localidades/sucursalContext'
+
 type TablaZonaProps = {
   tableData: any
   onRefresh?: () => Promise<void> | void
   isLoading?: boolean
+  sucursales: SucursalOption[]
+  selectedEmpresaId: number
+  setSelectedEmpresaId: (id: number) => void
 }
 
 /**
  * Tabla de Zonas para configuracion de disponibilidad y precio.
  */
-const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZonaProps) => {
+const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales, selectedEmpresaId, setSelectedEmpresaId }: TablaZonaProps) => {
   const params = useParams()
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
+  const activeSucursalContext = readReservacionesSucursalContext()
+  const activeEmpresaId = resolveReservacionesEmpresaId(activeSucursalContext?.empresaId, Number(InfoUser.empresaId))
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -167,7 +175,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   const parameters = (value: ZonaType, overrides?: { isEnable?: boolean; enable_Precio?: boolean }) => {
     return {
       id: value.ID,
-      empresaId: InfoUser.empresaId,
+      empresaId: activeEmpresaId,
       nombre: value.Nombre,
       price: value.Precio,
       isEnable: overrides?.isEnable ?? Boolean(value.isEnable),
@@ -218,8 +226,8 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
   /**
    * Alterna el flag "aplica precio" de una zona.
    *
-   * Se reutiliza `Update_isEnable` porque el endpoint acepta
-   * ambos flags (`isEnable` y `enable_Precio`) en el mismo payload.
+   * Usa el endpoint dedicado `Update_Enable_Precio` para asegurar
+   * persistencia correcta en backend y evitar desalineacion al recargar.
    *
    * @param row Fila de la zona sobre la que se ejecuta el toggle.
    * @returns Promise<void>
@@ -237,7 +245,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
     setPendingToggleKeys(prev => new Set(prev).add(key))
 
     try {
-      await Update_isEnable(parameters(row as ZonaType, { enable_Precio: nextValue }))
+      await Update_Enable_Precio(parameters(row as ZonaType, { enable_Precio: nextValue }))
     } catch {
       patchZonaField(zonaId, 'Enable_Precio', previousValue)
     } finally {
@@ -319,21 +327,18 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
           </Typography>
         )
       }),
-      columnHelper.accessor('IMG_url', {
-        header: 'Imagen',
-        cell: ({ row }) => (
-          row.original.IMG_url ? (
-            <img
-              src={row.original.IMG_url}
-              alt={row.original.Nombre}
-              style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8 }}
-              onError={e => { (e.target as HTMLImageElement).src = '/images/placeholder.png' }}
-            />
-          ) : (
-            <span>-</span>
+      columnHelper.accessor(
+        row => row.SucursalNombre || 'Sin sucursal',
+        {
+          id: 'sucursalNombre',
+          header: 'Sucursal',
+          cell: info => (
+            <Typography className='capitalize' color='text.primary'>
+              {info.getValue()}
+            </Typography>
           )
-        )
-      })
+        }
+      )
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -383,12 +388,34 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
+          <div className='flex flex-row gap-4 items-end w-full sm:w-auto'>
           <DebouncedInput
             value={globalFilter ?? ''}
             onChange={value => setGlobalFilter(String(value))}
             placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
-            className='is-full sm:is-auto'
+            className='is-[250px]'
           />
+
+          <div className='flex flex-col'>
+            <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
+              Sucursal
+            </Typography>
+
+            <CustomTextField
+              select
+              value={selectedEmpresaId}
+              onChange={e => setSelectedEmpresaId(Number(e.target.value))}
+              className='is-[250px]'
+              sx={{ minWidth: 200 }}
+            >
+              {sucursales.map(sucursal => (
+                <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
+                  {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          </div>
+        </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField
@@ -460,7 +487,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false }: TablaZona
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
+                    No hay zonas creadas en esta sucursal
                   </td>
                 </tr>
               </tbody>

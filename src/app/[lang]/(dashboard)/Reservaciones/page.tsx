@@ -170,11 +170,6 @@ function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
-  const params = {
-    empresaId: UserInfo.empresaId,
-    TipoNegocio: 0
-  }
-
   /**
    * Hook de consulta para obtener el tipo de negocio habilitado para la empresa.
    */
@@ -186,11 +181,15 @@ function Calendario() {
   useEffect(() => {
     const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
 
-    params.TipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
-    GetReservaciones(params).then(resp => {
+    const requestParams = {
+      empresaId: UserInfo.empresaId,
+      TipoNegocio: Number.isFinite(negocioId) ? negocioId : 0
+    }
+
+    GetReservaciones(requestParams).then(resp => {
       SetData(...[resp])
     })
-  }, [TipoNegocio.data])
+  }, [TipoNegocio.data, UserInfo.empresaId])
 
   const Datos: any = []
   const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
@@ -209,6 +208,7 @@ function Calendario() {
       title: x.title,
       description:x.description,
       usuarioId,
+      sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
       zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0),
       start: startDate,
       end: endDate,
@@ -216,6 +216,7 @@ function Calendario() {
       extendedProps: {
         calendar: resolveCalendarLabel(x, safeTipoNegocio),
         usuarioId,
+        sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
         zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0)
       },
       articulo: x.articulo,
