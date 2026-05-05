@@ -6,13 +6,15 @@ type PagosSectionProps = {
   infoEmpresa: AddGeneralsData
   onConfig: (integration: string) => void
   onTogglePayment?: (methodName: string, isActivating: boolean) => void
+  dictionary?: any
 }
 
 import { paymentIntegrations as integrations } from '@/data/integrationsData'
 
 /// Componente que renderiza las integraciones de pago activas.
-const PagosSection = ({ infoEmpresa, onConfig }: PagosSectionProps) => {
+const PagosSection = ({ infoEmpresa, onConfig, dictionary }: PagosSectionProps) => {
   const theme = useTheme()
+  const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
 
   /// Filtra las integraciones que tienen llaves válidas o Merchant ID en el servidor.
   const activeIntegrations = integrations.filter(int => {
@@ -28,8 +30,8 @@ const PagosSection = ({ infoEmpresa, onConfig }: PagosSectionProps) => {
   if (activeIntegrations.length === 0) {
     return (
       <Box sx={{ p: 10, textAlign: 'center', backgroundColor: theme.palette.action.hover, borderRadius: '16px', border: `2px dashed ${theme.palette.divider}` }}>
-        <Typography variant="h6" color="textSecondary">No hay integraciones de pago activas</Typography>
-        <Typography variant="body2" color="textSecondary">Haz clic en &quot;Agregar&quot; para configurar una nueva.</Typography>
+        <Typography variant="h6" color="textSecondary">{keysDict.noIntegrationsPayment || 'No hay integraciones de pago activas'}</Typography>
+        <Typography variant="body2" color="textSecondary">{keysDict.clickToAdd || 'Haz clic en "Agregar" para configurar una nueva.'}</Typography>
       </Box>
     )
   }
@@ -55,7 +57,7 @@ const PagosSection = ({ infoEmpresa, onConfig }: PagosSectionProps) => {
                   <Typography variant="h5" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>{int.name}</Typography>
                 )}
                 <Chip 
-                  label="Activo" 
+                  label={keysDict.active || 'Activo'} 
                   size="small" 
                   sx={{ 
                     backgroundColor: theme.palette.success.lightOpacity, 
@@ -90,7 +92,7 @@ const PagosSection = ({ infoEmpresa, onConfig }: PagosSectionProps) => {
                   '&:hover': { backgroundColor: theme.palette.primary.mainOpacity, boxShadow: 'none' }
                 }}
               >
-                Configurar
+                {keysDict.configure || 'Configurar'}
               </Button>
             </CardContent>
           </Card>

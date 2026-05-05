@@ -5,13 +5,15 @@ import type { AddGeneralsData } from '@/types/apps/MiEmpresa/KeysType'
 type EntregaSectionProps = {
   infoEmpresa: AddGeneralsData
   onConfig: (integration: string) => void
+  dictionary?: any
 }
 
 import { deliveryIntegrations as integrations } from '@/data/integrationsData'
 
 /// Componente que renderiza las integraciones de envío activas.
-const EntregaSection = ({ infoEmpresa, onConfig }: EntregaSectionProps) => {
+const EntregaSection = ({ infoEmpresa, onConfig, dictionary }: EntregaSectionProps) => {
   const theme = useTheme()
+  const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
 
   /// Filtra las integraciones que tienen llaves válidas en el servidor.
   const activeIntegrations = integrations.filter(int => {
@@ -25,8 +27,8 @@ const EntregaSection = ({ infoEmpresa, onConfig }: EntregaSectionProps) => {
   if (activeIntegrations.length === 0) {
     return (
       <Box sx={{ p: 10, textAlign: 'center', backgroundColor: theme.palette.action.hover, borderRadius: '16px', border: `2px dashed ${theme.palette.divider}` }}>
-        <Typography variant="h6" color="textSecondary">No hay integraciones de envío activas</Typography>
-        <Typography variant="body2" color="textSecondary">Haz clic en &quot;Agregar&quot; para configurar una nueva.</Typography>
+        <Typography variant="h6" color="textSecondary">{keysDict.noIntegrationsShipping || 'No hay integraciones de envío activas'}</Typography>
+        <Typography variant="body2" color="textSecondary">{keysDict.clickToAdd || 'Haz clic en "Agregar" para configurar una nueva.'}</Typography>
       </Box>
     )
   }
@@ -47,7 +49,7 @@ const EntregaSection = ({ infoEmpresa, onConfig }: EntregaSectionProps) => {
             <CardContent sx={{ p: 6, display: 'flex', flexDirection: 'column', height: '100%' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
                 <img src={int.logo} alt={int.name} style={{ height: 40, maxWidth: 120, objectFit: 'contain' }} />
-                <Chip label="Activo" size="small" sx={{ backgroundColor: theme.palette.success.lightOpacity, color: theme.palette.success.main, fontWeight: 600, fontSize: '0.75rem' }} />
+                <Chip label={keysDict.active || 'Activo'} size="small" sx={{ backgroundColor: theme.palette.success.lightOpacity, color: theme.palette.success.main, fontWeight: 600, fontSize: '0.75rem' }} />
               </Box>
               
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color: theme.palette.text.primary }}>
@@ -74,7 +76,7 @@ const EntregaSection = ({ infoEmpresa, onConfig }: EntregaSectionProps) => {
                   '&:hover': { backgroundColor: theme.palette.primary.mainOpacity, boxShadow: 'none' }
                 }}
               >
-                Configurar
+                {keysDict.configure || 'Configurar'}
               </Button>
             </CardContent>
           </Card>

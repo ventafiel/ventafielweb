@@ -13,10 +13,13 @@ import EntregaSection from './EntregaSection'
 import PagosSection from './PagosSection'
 import CustomTextField from '@core/components/mui/TextField'
 import { deliveryIntegrations, paymentIntegrations } from '@/data/integrationsData'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 
 const KeysCompany = ({ params }: { params?: any }) => {
   const theme = useTheme()
+  const dictionary = TraduccionPages(params) as any
+  const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
 
   /// El parámetro 'params' se recibe desde el componente padre, aunque la lógica principal 
   /// consume los datos desde localStorage y hooks específicos.
@@ -217,7 +220,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
               }}
               startIcon={<i className='tabler-truck' />}
             >
-              Envíos
+              {keysDict.shipping || 'Envíos'}
             </Button>
             <Button
               onClick={() => setActiveTab(1)}
@@ -233,7 +236,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
               }}
               startIcon={<i className='tabler-credit-card' />}
             >
-              Pagos
+              {keysDict.payments || 'Pagos'}
             </Button>
           </Box>
 
@@ -253,23 +256,23 @@ const KeysCompany = ({ params }: { params?: any }) => {
               boxShadow: `0 4px 6px -1px rgb(var(--mui-palette-primary-mainChannel) / 0.3)`
             }}
           >
-            Agregar
+            {keysDict.add || 'Agregar'}
           </Button>
         </Box>
 
         <Box sx={{ mb: 6, display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: theme.palette.success.main, boxShadow: `0 0 0 4px ${theme.palette.success.lightOpacity}` }} />
           <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
-            Integraciones Activas
+            {keysDict.activeIntegrations || 'Integraciones Activas'}
           </Typography>
           <Box sx={{ flexGrow: 1, height: '1px', backgroundColor: theme.palette.divider, ml: 2 }} />
         </Box>
 
         <Box>
           {activeTab === 0 ? (
-            <EntregaSection infoEmpresa={infoEmpresa} onConfig={handleOpenDialog} />
+            <EntregaSection infoEmpresa={infoEmpresa} onConfig={handleOpenDialog} dictionary={dictionary} />
           ) : (
-            <PagosSection infoEmpresa={infoEmpresa} onConfig={handleOpenDialog} />
+            <PagosSection infoEmpresa={infoEmpresa} onConfig={handleOpenDialog} dictionary={dictionary} />
           )}
         </Box>
       </Box>
@@ -285,7 +288,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
       >
         <Box sx={{ p: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.palette.divider}` }}>
           <Typography variant="h6" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
-            {selectedIntegration ? 'Configuración de Integración' : 'Añadir Integración'}
+            {selectedIntegration ? (keysDict.configTitle || 'Configuración de Integración') : (keysDict.addTitle || 'Añadir Integración')}
           </Typography>
           <IconButton onClick={handleCloseDialog} size="small" sx={{ color: theme.palette.text.secondary }}>
             <i className="tabler-x" />
@@ -336,7 +339,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                           }}
                           endIcon={<i className="tabler-plus" style={{ fontSize: '1rem' }} />}
                         >
-                          Añadir
+                          {keysDict.add || 'Añadir'}
                         </Button>
                       </Box>
                     </CardContent>
@@ -361,14 +364,14 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 </Box>
                 {/* Badge Activo SOLO si ya está guardado en infoEmpresa */}
                 {isIntegrationSaved(selectedIntegration) && (
-                  <Chip label="Activo" size="small" sx={{ backgroundColor: theme.palette.success.lightOpacity, color: theme.palette.success.main, fontWeight: 600 }} />
+                  <Chip label={keysDict.active || 'Activo'} size="small" sx={{ backgroundColor: theme.palette.success.lightOpacity, color: theme.palette.success.main, fontWeight: 600 }} />
                 )}
               </Box>
 
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <i className="tabler-key" style={{ color: theme.palette.text.secondary }} />
-                  <Typography sx={{ fontWeight: 600, color: theme.palette.text.primary }}>Credenciales API</Typography>
+                  <Typography sx={{ fontWeight: 600, color: theme.palette.text.primary }}>{keysDict.credentials || 'Credenciales API'}</Typography>
                 </Box>
 
                 {/* CHECKBOX SOLO PARA AZUL Y CARDNET */}
@@ -387,7 +390,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                         sx={{ color: theme.palette.primary.main, '&.Mui-checked': { color: theme.palette.primary.main } }}
                       />
                     }
-                    label={<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: theme.palette.text.primary }}>Metodo De Pago Principal</Typography>}
+                    label={<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: theme.palette.text.primary }}>{keysDict.mainPaymentMethod || 'Metodo De Pago Principal'}</Typography>}
                   />
                 )}
               </Box>
@@ -438,7 +441,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                       '&:hover': { backgroundColor: theme.palette.primary.dark }
                     }}
                   >
-                    Guardar Configuración
+                    {keysDict.save || 'Guardar Configuración'}
                   </Button>
                 </Box>
 
@@ -456,7 +459,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                       '&:hover': { backgroundColor: theme.palette.action.selected }
                     }}
                   >
-                    Volver
+                    {keysDict.back || 'Volver'}
                   </Button>
                   <Button
                     fullWidth
@@ -474,7 +477,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                       '&:hover': { backgroundColor: theme.palette.error.mainOpacity, boxShadow: 'none' }
                     }}
                   >
-                    Eliminar
+                    {keysDict.delete || 'Eliminar'}
                   </Button>
                 </Box>
               </Box>
