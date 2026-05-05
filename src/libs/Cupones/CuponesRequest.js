@@ -37,7 +37,7 @@ export const CreateCuponPlantilla = async params => {
         Authorization: `Bearer ${token.slice(1, -1)}`
       },
       body: JSON.stringify(params)
-    }) 
+    })
 
 
     if (!response.ok) {
@@ -50,6 +50,32 @@ export const CreateCuponPlantilla = async params => {
     return response.json()
   }
   catch (error) {
+    throw error
+  }
+}
+
+export const ReclamarCupon = async ({ empresaId, clienteId, codigoCupon }) => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const response = await fetch(`${Ecommerce}/cupones/reclamar`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify({ empresaId, clienteId, codigoCupon })
+    })
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      const message = errorData.message || errorData.error || errorData.title || 'Error al reclamar cupón'
+
+      throw new Error(message)
+    }
+
+    return response.json()
+  } catch (error) {
     throw error
   }
 }
