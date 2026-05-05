@@ -305,7 +305,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         usuarioid: InfoUser.usuarioid
     }
 
-    console.log(params)
+    //console.log(params)
 
      await CreateReservaciones_Espacio(params)
 
