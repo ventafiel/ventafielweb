@@ -5,7 +5,7 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import {
   Button, Box, Alert, Drawer, Typography, IconButton,
   Card, CardContent, Chip, Checkbox, FormControlLabel,
-  Grid
+  Grid, useTheme
 } from '@mui/material'
 import type { AddGeneralsData } from '@/types/apps/MiEmpresa/KeysType'
 import { initialData } from '@/types/apps/MiEmpresa/KeysType'
@@ -16,6 +16,8 @@ import { deliveryIntegrations, paymentIntegrations } from '@/data/integrationsDa
 
 
 const KeysCompany = ({ params }: { params?: any }) => {
+  const theme = useTheme()
+
   /// El parámetro 'params' se recibe desde el componente padre, aunque la lógica principal 
   /// consume los datos desde localStorage y hooks específicos.
   console.log('KeysCompany params:', params)
@@ -200,7 +202,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
       <Box sx={{ width: '100%', p: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-          <Box sx={{ display: 'flex', backgroundColor: '#f3f4f6', borderRadius: '12px', p: '4px', gap: 0 }}>
+          <Box sx={{ display: 'flex', backgroundColor: theme.palette.action.hover, borderRadius: '12px', p: '4px', gap: 0 }}>
             <Button
               onClick={() => setActiveTab(0)}
               sx={{
@@ -208,10 +210,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 borderRadius: '10px 0 0 10px',
                 px: 4,
                 py: 2,
-                backgroundColor: activeTab === 0 ? '#4c6ef5' : '#b6b6bf',
-                color: activeTab === 0 ? '#fff' : '#6b7280',
-                '&:hover': { backgroundColor: activeTab === 0 ? '#3b5bdb' : '#e5e7eb' },
-                boxShadow: activeTab === 0 ? '0 4px 6px -1px rgb(0 0 0 / 0.1)' : 'none'
+                backgroundColor: activeTab === 0 ? theme.palette.primary.main : 'transparent',
+                color: activeTab === 0 ? theme.palette.primary.contrastText : theme.palette.text.secondary,
+                '&:hover': { backgroundColor: activeTab === 0 ? theme.palette.primary.dark : theme.palette.action.selected },
+                boxShadow: activeTab === 0 ? theme.shadows[2] : 'none'
               }}
               startIcon={<i className='tabler-truck' />}
             >
@@ -224,10 +226,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 borderRadius: '0 10px 10px 0',
                 px: 4,
                 py: 2,
-                backgroundColor: activeTab === 1 ? '#4c6ef5' : '#b6b6bf',
-                color: activeTab === 1 ? '#fff' : '#6b7280',
-                '&:hover': { backgroundColor: activeTab === 1 ? '#3b5bdb' : '#e5e7eb' },
-                boxShadow: activeTab === 1 ? '0 4px 6px -1px rgb(0 0 0 / 0.1)' : 'none'
+                backgroundColor: activeTab === 1 ? theme.palette.primary.main : 'transparent',
+                color: activeTab === 1 ? theme.palette.primary.contrastText : theme.palette.text.secondary,
+                '&:hover': { backgroundColor: activeTab === 1 ? theme.palette.primary.dark : theme.palette.action.selected },
+                boxShadow: activeTab === 1 ? theme.shadows[2] : 'none'
               }}
               startIcon={<i className='tabler-credit-card' />}
             >
@@ -241,14 +243,14 @@ const KeysCompany = ({ params }: { params?: any }) => {
             startIcon={<i className='tabler-plus' />}
             onClick={() => handleOpenDialog()}
             sx={{
-              backgroundColor: '#4c6ef5',
-              color: '#fff',
+              backgroundColor: theme.palette.primary.main,
+              color: theme.palette.primary.contrastText,
               textTransform: 'none',
-              borderRadius: '5px',
+              borderRadius: '8px',
               px: 4,
               py: 2,
-              '&:hover': { backgroundColor: '#3b5bdb' },
-              boxShadow: '0 4px 6px -1px rgb(76 110 245 / 0.3)'
+              '&:hover': { backgroundColor: theme.palette.primary.dark },
+              boxShadow: `0 4px 6px -1px rgb(var(--mui-palette-primary-mainChannel) / 0.3)`
             }}
           >
             Agregar
@@ -256,11 +258,11 @@ const KeysCompany = ({ params }: { params?: any }) => {
         </Box>
 
         <Box sx={{ mb: 6, display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 0 4px rgba(34, 197, 94, 0.2)' }} />
-          <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: '#1f2937' }}>
+          <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: theme.palette.success.main, boxShadow: `0 0 0 4px ${theme.palette.success.lightOpacity}` }} />
+          <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
             Integraciones Activas
-          </h2>
-          <Box sx={{ flexGrow: 1, height: '1px', backgroundColor: '#e5e7eb', ml: 2 }} />
+          </Typography>
+          <Box sx={{ flexGrow: 1, height: '1px', backgroundColor: theme.palette.divider, ml: 2 }} />
         </Box>
 
         <Box>
@@ -278,14 +280,14 @@ const KeysCompany = ({ params }: { params?: any }) => {
         open={isDialogOpen}
         onClose={handleCloseDialog}
         PaperProps={{
-          sx: { width: { xs: '100%', sm: 480 }, p: 0, borderRadius: '6px 0 0 16px' }
+          sx: { width: { xs: '100%', sm: 480 }, p: 0, borderRadius: '6px 0 0 16px', backgroundColor: theme.palette.background.paper }
         }}
       >
-        <Box sx={{ p: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #f3f4f6' }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: '#1f2937' }}>
+        <Box sx={{ p: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.palette.divider}` }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
             {selectedIntegration ? 'Configuración de Integración' : 'Añadir Integración'}
           </Typography>
-          <IconButton onClick={handleCloseDialog} size="small">
+          <IconButton onClick={handleCloseDialog} size="small" sx={{ color: theme.palette.text.secondary }}>
             <i className="tabler-x" />
           </IconButton>
         </Box>
@@ -302,9 +304,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     key={item.name}
                     sx={{
                       borderRadius: '16px',
-                      border: '1px solid #f3f4f6',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                      '&:hover': { borderColor: '#4c6ef5' }
+                      border: `1px solid ${theme.palette.divider}`,
+                      boxShadow: theme.shadows[1],
+                      backgroundColor: theme.palette.background.paper,
+                      '&:hover': { borderColor: theme.palette.primary.main }
                     }}
                   >
                     <CardContent sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -312,10 +315,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
                         {item.logo ? (
                           <img src={item.logo} alt={item.name} style={{ maxHeight: '100%', objectFit: 'contain' }} />
                         ) : (
-                          <Typography variant="h6" sx={{ fontWeight: 800, color: '#4c6ef5' }}>{item.name}</Typography>
+                          <Typography variant="h6" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>{item.name}</Typography>
                         )}
                       </Box>
-                      <Typography variant="body2" sx={{ color: '#6b7280', lineHeight: 1.4, mb: 2 }}>
+                      <Typography variant="body2" sx={{ color: theme.palette.text.secondary, lineHeight: 1.4, mb: 2 }}>
                         {item.description}
                       </Typography>
                       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -325,11 +328,11 @@ const KeysCompany = ({ params }: { params?: any }) => {
                           sx={{
                             textTransform: 'none',
                             borderRadius: '8px',
-                            backgroundColor: '#eef2ff',
-                            color: '#4c6ef5',
+                            backgroundColor: theme.palette.primary.lightOpacity,
+                            color: theme.palette.primary.main,
                             fontWeight: 600,
                             boxShadow: 'none',
-                            '&:hover': { backgroundColor: '#eff2ff', boxShadow: '4c6ef5' }
+                            '&:hover': { backgroundColor: theme.palette.primary.mainOpacity, boxShadow: 'none' }
                           }}
                           endIcon={<i className="tabler-plus" style={{ fontSize: '1rem' }} />}
                         >
@@ -350,22 +353,22 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     {selectedIntegration.logo ? (
                       <img src={selectedIntegration.logo} alt={selectedIntegration.name} style={{ height: 40, maxWidth: 150, objectFit: 'contain' }} />
                     ) : (
-                      <Typography variant="h4" sx={{ fontWeight: 800, color: '#4c6ef5' }}>{selectedIntegration.name}</Typography>
+                      <Typography variant="h4" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>{selectedIntegration.name}</Typography>
                     )}
                   </Box>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: '#1f2937' }}>{selectedIntegration.name}</Typography>
-                  <Typography variant="body2" sx={{ color: '#6b7280' }}>{selectedIntegration.description}</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>{selectedIntegration.name}</Typography>
+                  <Typography variant="body2" sx={{ color: theme.palette.text.secondary }}>{selectedIntegration.description}</Typography>
                 </Box>
                 {/* Badge Activo SOLO si ya está guardado en infoEmpresa */}
                 {isIntegrationSaved(selectedIntegration) && (
-                  <Chip label="Activo" size="small" sx={{ backgroundColor: '#dcfce7', color: '#166534', fontWeight: 600 }} />
+                  <Chip label="Activo" size="small" sx={{ backgroundColor: theme.palette.success.lightOpacity, color: theme.palette.success.main, fontWeight: 600 }} />
                 )}
               </Box>
 
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <i className="tabler-key" style={{ color: '#6b7280' }} />
-                  <Typography sx={{ fontWeight: 600, color: '#374151' }}>Credenciales API</Typography>
+                  <i className="tabler-key" style={{ color: theme.palette.text.secondary }} />
+                  <Typography sx={{ fontWeight: 600, color: theme.palette.text.primary }}>Credenciales API</Typography>
                 </Box>
 
                 {/* CHECKBOX SOLO PARA AZUL Y CARDNET */}
@@ -381,10 +384,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
                             setAlert({ message: 'Error al cambiar el método de pago', severity: 'error' })
                           }
                         }}
-                        sx={{ color: '#4c6ef5', '&.Mui-checked': { color: '#4c6ef5' } }}
+                        sx={{ color: theme.palette.primary.main, '&.Mui-checked': { color: theme.palette.primary.main } }}
                       />
                     }
-                    label={<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: '#374151' }}>Metodo De Pago Principal</Typography>}
+                    label={<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: theme.palette.text.primary }}>Metodo De Pago Principal</Typography>}
                   />
                 )}
               </Box>
@@ -426,13 +429,13 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     onClick={handleSaveKeys}
                     startIcon={<i className="tabler-device-floppy" />}
                     sx={{
-                      backgroundColor: '#4c6ef5',
-                      color: '#fff',
+                      backgroundColor: theme.palette.primary.main,
+                      color: theme.palette.primary.contrastText,
                       textTransform: 'none',
                       borderRadius: '10px',
                       fontWeight: 600,
                       py: 3,
-                      '&:hover': { backgroundColor: '#3b5bdb' }
+                      '&:hover': { backgroundColor: theme.palette.primary.dark }
                     }}
                   >
                     Guardar Configuración
@@ -444,13 +447,13 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     fullWidth
                     onClick={() => setSelectedIntegration(null)}
                     sx={{
-                      backgroundColor: '#f3f4f6',
-                      color: '#6b7280',
+                      backgroundColor: theme.palette.action.hover,
+                      color: theme.palette.text.secondary,
                       textTransform: 'none',
                       borderRadius: '10px',
                       fontWeight: 600,
                       py: 3,
-                      '&:hover': { backgroundColor: '#e5e7eb' }
+                      '&:hover': { backgroundColor: theme.palette.action.selected }
                     }}
                   >
                     Volver
@@ -461,14 +464,14 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     onClick={handleDeleteIntegration}
                     startIcon={<i className="tabler-trash" />}
                     sx={{
-                      backgroundColor: '#fee2e2',
-                      color: '#ef4444',
+                      backgroundColor: theme.palette.error.lightOpacity,
+                      color: theme.palette.error.main,
                       boxShadow: 'none',
                       textTransform: 'none',
                       borderRadius: '10px',
                       fontWeight: 600,
                       py: 3,
-                      '&:hover': { backgroundColor: '#fecaca', boxShadow: 'none' }
+                      '&:hover': { backgroundColor: theme.palette.error.mainOpacity, boxShadow: 'none' }
                     }}
                   >
                     Eliminar
