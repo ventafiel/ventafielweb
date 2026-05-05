@@ -1,4 +1,4 @@
-const valor = JSON.parse(localStorage.getItem('Values') !)
+const valor = JSON.parse(localStorage.getItem('Values')!)
 
 export type AddGeneralsData = {
   UberClientKey: string
