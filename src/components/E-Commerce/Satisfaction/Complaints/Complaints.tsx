@@ -86,6 +86,7 @@ import type { Complaint, TotalComplaints } from './ComplaintsTypes'
 import SucursalSelector from './Filters/SucursalSelector'
 import ComplaintMotiveSelector from './Filters/ComplaintMotiveSelector'
 import { FormatDates } from '@/components/DateFormatter/DateFormatter'
+import GenerateGiftCouponDrawer from './GenerateGiftCouponDrawer'
 
 
 declare module '@tanstack/table-core' {
@@ -172,6 +173,7 @@ const Complaints = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [open, setOpen] = useState(false);
   const [openStatusDialog, setOpenStatusDialog] = useState(false);
+  const [openGiftCouponDrawer, setOpenGiftCouponDrawer] = useState(false);
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint>({} as Complaint)
   const [ThisYear, setThisYear] = useState<number>(new Date().getFullYear())
@@ -337,6 +339,17 @@ const Complaints = () => {
                     onClick: (e: any) => {
                       setSelectedComplaint(row.original)
                       handleOpenStatusMenu(e)
+                    }
+                  }
+                },
+                {
+                  text: 'Generar Cupón de regalo',
+                  icon: 'tabler-gift',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      setSelectedComplaint(row.original)
+                      setOpenGiftCouponDrawer(true)
                     }
                   }
                 },
@@ -678,6 +691,11 @@ const Complaints = () => {
         onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
       />
 
+      <GenerateGiftCouponDrawer
+        open={openGiftCouponDrawer}
+        onClose={() => setOpenGiftCouponDrawer(false)}
+        complaint={selectedComplaint}
+      />
       <DetailsDialog openDialog={open} SetDialogClose={CloseDetailsDialog} DataToview={selectedComplaint} />
       <StatusDialog
         open={openStatusDialog}
