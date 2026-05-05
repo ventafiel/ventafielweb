@@ -1,4 +1,4 @@
-const valor = JSON.parse(localStorage.getItem('values') !)
+const valor = JSON.parse(localStorage.getItem('Values') !)
 
 export type AddGeneralsData = {
   UberClientKey: string
@@ -79,5 +79,5 @@ export const initialData: AddGeneralsData = {
     DHLClientKey: '',
     DHLSupplierKey: '',
     ActivePaymentMethod: '',
-    EmpresaId: valor.empresaid
+    EmpresaId: valor.empresaId
   }
