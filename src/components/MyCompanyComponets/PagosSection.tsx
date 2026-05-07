@@ -1,17 +1,21 @@
 "use client"
-import { Grid, Card, CardContent, Button, Box, Typography, Chip } from '@mui/material'
+import { Grid, Card, CardContent, Button, Box, Typography, Chip, useTheme } from '@mui/material'
 import type { AddGeneralsData } from '@/types/apps/MiEmpresa/KeysType'
 
 type PagosSectionProps = {
   infoEmpresa: AddGeneralsData
   onConfig: (integration: string) => void
   onTogglePayment?: (methodName: string, isActivating: boolean) => void
+  dictionary?: any
 }
 
 import { paymentIntegrations as integrations } from '@/data/integrationsData'
 
 /// Componente que renderiza las integraciones de pago activas.
-const PagosSection = ({ infoEmpresa, onConfig }: PagosSectionProps) => {
+const PagosSection = ({ infoEmpresa, onConfig, dictionary }: PagosSectionProps) => {
+  const theme = useTheme()
+  const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
+
   /// Filtra las integraciones que tienen llaves válidas o Merchant ID en el servidor.
   const activeIntegrations = integrations.filter(int => {
     const val1 = infoEmpresa[int.clientKey as keyof AddGeneralsData]
@@ -25,9 +29,9 @@ const PagosSection = ({ infoEmpresa, onConfig }: PagosSectionProps) => {
 
   if (activeIntegrations.length === 0) {
     return (
-      <Box sx={{ p: 10, textAlign: 'center', backgroundColor: '#f9fafb', borderRadius: '16px', border: '2px dashed #e5e7eb' }}>
-        <Typography variant="h6" color="textSecondary">No hay integraciones de pago activas</Typography>
-        <Typography variant="body2" color="textSecondary">Haz clic en &quot;Agregar&quot; para configurar una nueva.</Typography>
+      <Box sx={{ p: 10, textAlign: 'center', backgroundColor: theme.palette.action.hover, borderRadius: '16px', border: `2px dashed ${theme.palette.divider}` }}>
+        <Typography variant="h6" color="textSecondary">{keysDict.noIntegrationsPayment || 'No hay integraciones de pago activas'}</Typography>
+        <Typography variant="body2" color="textSecondary">{keysDict.clickToAdd || 'Haz clic en "Agregar" para configurar una nueva.'}</Typography>
       </Box>
     )
   }
@@ -38,54 +42,57 @@ const PagosSection = ({ infoEmpresa, onConfig }: PagosSectionProps) => {
         <Grid item xs={12} sm={6} md={4} key={int.name}>
           <Card sx={{ 
             height: '100%', 
-            borderRadius: '5px', 
-            boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
+            borderRadius: '12px', 
+            boxShadow: theme.shadows[1],
             transition: 'transform 0.2s',
-            '&:hover': { transform: 'translateY(-4px)' }
+            backgroundColor: theme.palette.background.paper,
+            border: `1px solid ${theme.palette.divider}`,
+            '&:hover': { transform: 'translateY(-4px)', borderColor: theme.palette.primary.main }
           }}>
             <CardContent sx={{ p: 6, display: 'flex', flexDirection: 'column', height: '100%' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
                 {int.logo ? (
                   <img src={int.logo} alt={int.name} style={{ height: 40, maxWidth: 120, objectFit: 'contain' }} />
                 ) : (
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#4c6ef5' }}>{int.name}</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>{int.name}</Typography>
                 )}
                 <Chip 
-                  label="Activo" 
+                  label={keysDict.active || 'Activo'} 
                   size="small" 
                   sx={{ 
-                    backgroundColor: infoEmpresa.ActivePaymentMethod === int.name ? '#dcfce7' : '#dcfce7', 
-                    color: infoEmpresa.ActivePaymentMethod === int.name ? '#166534' : '#28c76f', 
+                    backgroundColor: theme.palette.success.lightOpacity, 
+                    color: theme.palette.success.main, 
                     fontWeight: 600, 
                     fontSize: '0.75rem' 
                   }} 
                 />
               </Box>
               
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color: '#1f2937' }}>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color: theme.palette.text.primary }}>
                 {int.name}
               </Typography>
               
-              <Typography variant="body2" sx={{ color: '#6b7280', mb: 6, flexGrow: 1, lineHeight: 1.6 }}>
+              <Typography variant="body2" sx={{ color: theme.palette.text.secondary, mb: 6, flexGrow: 1, lineHeight: 1.6 }}>
                 {int.description}
               </Typography>
               
               <Button
-                variant="outlined"
+                variant="contained"
                 size="medium"
                 endIcon={<i className='tabler-settings' />}
                 onClick={() => onConfig(int.name)}
                 sx={{
                   alignSelf: 'flex-start',
-                  borderRadius: '5px',
+                  borderRadius: '8px',
                   textTransform: 'none',
-                  borderColor: '#e5e7eb',
-                  color: '#4c6ef5',
-                  backgroundColor: '#e0e7ff',
-                  '&:hover': { backgroundColor: '#eff2ff', borderColor: '#4c6ef5' }
+                  backgroundColor: theme.palette.primary.lightOpacity,
+                  color: theme.palette.primary.main,
+                  fontWeight: 600,
+                  boxShadow: 'none',
+                  '&:hover': { backgroundColor: theme.palette.primary.mainOpacity, boxShadow: 'none' }
                 }}
               >
-                Configurar
+                {keysDict.configure || 'Configurar'}
               </Button>
             </CardContent>
           </Card>
