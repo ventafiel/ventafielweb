@@ -225,6 +225,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
 
     /**
      * Consulta la disponibilidad y los horarios de la sucursal seleccionada.
+     * Siempre usa empresaId real del usuario y filtra por sucursalId cuando aplique.
      */
     const loadDisponibilidadSucursal = async () => {
       if (!selectedEmpresaId || Number.isNaN(Number(selectedEmpresaId))) return
@@ -232,7 +233,13 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
       setIsLoadingDisponibilidad(true)
 
       try {
-        const response = await GetDisponibilidad(selectedEmpresaId)
+        const empresaRealId = Number(UserInfo.empresaId)
+        const sucursalId = selectedEmpresaId !== empresaRealId ? Number(selectedEmpresaId) : undefined
+
+        const response = await GetDisponibilidad({
+          empresaId: empresaRealId,
+          sucursalId: sucursalId
+        })
         const result = response as any
 
         const horarioRaw =
@@ -396,10 +403,13 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
     }
 
     try {
+      const empresaRealId = Number(UserInfo.empresaId)
+      const sucursalId = selectedEmpresaId !== empresaRealId ? Number(selectedEmpresaId) : undefined
+
       if (hasDisponibilidadRecord) {
-        await UpdateDisponibilidad(selectedEmpresaId, formattedHorarios, DataDisponibilidad, UserInfo.usuarioid)
+        await UpdateDisponibilidad(empresaRealId, formattedHorarios, DataDisponibilidad, UserInfo.usuarioid, sucursalId)
       } else {
-        await CreateDisponibilidad(selectedEmpresaId, formattedHorarios, DataDisponibilidad)
+        await CreateDisponibilidad(empresaRealId, formattedHorarios, DataDisponibilidad, sucursalId)
         setHasDisponibilidadRecord(true)
       }
 

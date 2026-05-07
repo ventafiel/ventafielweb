@@ -210,7 +210,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     handleSelectEvent,
     addEventSidebarOpen,
     handleAddEventSidebarToggle,
-    onRefreshEvents
+    onRefreshEvents,
+    selectedSucursalId: selectedSucursalIdProp
   } = props
 
   const initialData: FormDataType = useMemo(() => ({
@@ -376,7 +377,6 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
     if (calendars.selectedEvent !== null) {
       const event = calendars.selectedEvent
-
       setValue('title', event?.title || '')
 
       const Articulovalues = serviciosData.servicios?.find(x => x.Id == event?.eventId)
@@ -400,7 +400,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         Operador: 0,
         allDay: Boolean(event?.allDay),
         QTY: 1,
-        price: Number(Articulovalues?.Precio ?? 0),
+        price: Number(event?.precio ?? event?.extendedProps?.precio ?? Articulovalues?.Precio ?? 0),
         Total: 0
       })
     }
@@ -1030,7 +1030,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
                   required={true}
                   max={MaxValue}
                   value={formData.QTY}
-                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  onChange={(event, value) => { setFormData({ ...formData, QTY: Number(value)}) } }
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>

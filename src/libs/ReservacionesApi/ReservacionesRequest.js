@@ -6,9 +6,12 @@ export const GetReservaciones = async params => {
     const empresaId = isObjectParams ? params.empresaId : params
     const rawTipoNegocio = Number(isObjectParams ? params.TipoNegocio : 0)
     const tipoNegocio = Number.isFinite(rawTipoNegocio) ? rawTipoNegocio : 0
+    const rawSucursalId = Number(isObjectParams ? (params.sucursalId ?? params.SucursalId) : 0)
+    const hasSucursalFilter = Number.isFinite(rawSucursalId) && rawSucursalId > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${rawSucursalId}` : ''
 
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${empresaId}&tipoNegocio=${tipoNegocio}`,
+      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${empresaId}&tipoNegocio=${tipoNegocio}${sucursalQuery}`,
       {
         method: 'GET'
       }
@@ -36,7 +39,13 @@ export const GetTipoNegocio = async params => {
 
 export const GetReservaciones_Disponibles = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -48,7 +57,13 @@ export const GetReservaciones_Disponibles = async params => {
 
 export const GetReservaciones_Disponible = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -84,6 +99,7 @@ export const CreateReservaciones_Espacio = async params => {
         isEnable: params.isEnable,
         reservacion_Espacio: {
           empresaID: params.empresaid,
+          SucursalId: params.SucursalId ?? params.sucursalId,
           title: params.title,
           qty: params.QTY,
           price: params.price,
@@ -114,6 +130,7 @@ export const CreateReservaciones_Disponibles = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        SucursalId: params.SucursalId ?? params.sucursalId,
         empresaId: params.empresaid,
         nombre: params.Nombre,
         cantidad: params.Cantidad,
@@ -482,7 +499,13 @@ export const PostCreateHorarioDisponibilidad = async params => {
 
 export const GetDisponibilidad = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const sucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${sucursalId}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 

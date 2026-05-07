@@ -271,27 +271,6 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
     }
   }, [fallbackContext])
 
-  /**
-   * Persiste el contexto de sucursal activo y refresca los eventos al cambiar sucursal.
-   */
-  const handleSucursalChange = useCallback(
-    async (id: number) => {
-      setSelectedSucursalId(id)
-
-      const selected = sucursales.find(s => s.empresaId === id)
-
-      if (selected) {
-        writeReservacionesSucursalContext(selected)
-      }
-
-      // Reinicia los filtros al cambiar de sucursal para evitar mostrar zonas de otra sucursal.
-      dispatch({ type: 'selected_all_calendars', view_all: false })
-
-      await refreshCalendarEvents(id)
-    },
-    [sucursales] // refreshCalendarEvents se agrega abajo con useCallback
-  )
-
   const initialState: CalendarType = {
     // allEvents conserva el dataset completo y evita depender de localStorage al filtrar.
     allEvents: events,
@@ -320,23 +299,29 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
 
   /**
    * Vuelve a consultar las reservaciones en el backend para la sucursal activa.
-   * Si no se pasa `empresaIdOverride`, usa la sucursal actualmente seleccionada.
+   * Siempre usa el empresaId real del usuario y filtra por sucursalId cuando aplique.
    */
   const refreshCalendarEvents = useCallback(
-    async (empresaIdOverride?: number) => {
+    async (sucursalIdOverride?: number) => {
       try {
         const storedUser = localStorage.getItem('Values')
 
         if (!storedUser) return
 
+        const parsedUser = JSON.parse(storedUser)
         const tipoNegocio = Number(JSON.parse(localStorage.getItem('TipoNegocio') ?? '0'))
 
+        const empresaId = Number(parsedUser?.empresaId ?? 0)
+
+        if (!Number.isFinite(empresaId) || empresaId <= 0) return
+
         // Usa el override al cambiar de sucursal; si no, usa la del estado actual.
-        const empresaId = empresaIdOverride ?? selectedSucursalId
+        const sucursalId = Number(sucursalIdOverride ?? selectedSucursalId ?? 0)
 
         const response = await GetReservaciones({
           empresaId,
-          TipoNegocio: Number.isFinite(tipoNegocio) ? tipoNegocio : 0
+          TipoNegocio: Number.isFinite(tipoNegocio) ? tipoNegocio : 0,
+          sucursalId: Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined
         })
 
         const reservaciones = Array.isArray(response) ? response : []
@@ -359,7 +344,23 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
                 description: x.description,
                 usuarioId: resolvedUsuarioId,
                 sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
-                zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
+                sucursalNombre: String(x.sucursalNombre ?? x.SucursalNombre ?? '').trim(),
+                cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
+                zonaId: Number(
+                  x.zonaId ?? x.ZonaId ?? x.localizacion ?? x.Localizacion ?? resolvedEventId ?? 0
+                ),
+                zonaNombre: String(
+                  x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
+                ).trim(),
+                mesaId: Number(x.mesaId ?? x.MesaId ?? x.articulo ?? x.Articulo ?? x.id ?? x.Id ?? 0),
+                mesaNombre: String(
+                  x.mesaNombre ?? x.MesaNombre ?? x.nombre ?? x.Nombre ?? x.articuloNombre ?? x.mesaNombre ?? ''
+                ).trim(),
+                precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? x.price ?? x.Price ?? 0),
+                disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
+                disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
+                servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? null,
+                operarioNombre: x.operarioNombre ?? x.OperarioNombre ?? null,
                 start: startDate,
                 end: endDate,
                 allDay: resolveAllDay(x.allDay, startDate, endDate),
@@ -369,7 +370,25 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
                   articulo: Number(x.articulo ?? resolvedEventId ?? 0),
                   eventId: resolvedEventId,
                   sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
-                  zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
+                  sucursalNombre: String(x.sucursalNombre ?? x.SucursalNombre ?? '').trim(),
+                  cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
+                  zonaId: Number(
+                    x.zonaId ?? x.ZonaId ?? x.localizacion ?? x.Localizacion ?? resolvedEventId ?? 0
+                  ),
+                  zonaNombre: String(
+                    x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
+                  ).trim(),
+                  mesaId: Number(x.mesaId ?? x.MesaId ?? x.articulo ?? x.Articulo ?? x.id ?? x.Id ?? 0),
+                  mesaNombre: String(
+                    x.mesaNombre ?? x.MesaNombre ?? x.nombre ?? x.Nombre ?? x.articuloNombre ?? x.mesaNombre ?? ''
+                  ).trim(),
+                  precio: Number(
+                    x.precio ?? x.Precio ?? x.servicioPrecio ?? x.price ?? x.Price ?? 0
+                  ),
+                  disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
+                  disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
+                  servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? null,
+                  operarioNombre: x.operarioNombre ?? x.OperarioNombre ?? null,
                   usuarioId: resolvedUsuarioId,
                   isEnable: resolveIsEnabled(x)
                 },
@@ -390,6 +409,27 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
       }
     },
     [selectedSucursalId]
+  )
+
+  /**
+   * Persiste el contexto de sucursal activo y refresca los eventos al cambiar sucursal.
+   */
+  const handleSucursalChange = useCallback(
+    async (id: number) => {
+      setSelectedSucursalId(id)
+
+      const selected = sucursales.find(s => s.empresaId === id)
+
+      if (selected) {
+        writeReservacionesSucursalContext(selected)
+      }
+
+      // Reinicia los filtros al cambiar de sucursal para evitar mostrar zonas de otra sucursal.
+      dispatch({ type: 'selected_all_calendars', view_all: false })
+
+      await refreshCalendarEvents(id)
+    },
+    [refreshCalendarEvents, sucursales]
   )
 
   useEffect(() => {
@@ -481,6 +521,22 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           fullCalendarEvent?.sucursalId ??
           0
         ),
+        zonaId: Number(
+          currentEvent?.zonaId ??
+          fullCalendarEvent?.extendedProps?.zonaId ??
+          fullCalendarEvent?.zonaId ??
+          0
+        ),
+        zonaNombre:
+          currentEvent?.zonaNombre ?? fullCalendarEvent?.extendedProps?.zonaNombre ?? fullCalendarEvent?.zonaNombre ?? '',
+        mesaId: Number(
+          currentEvent?.mesaId ?? fullCalendarEvent?.extendedProps?.mesaId ?? fullCalendarEvent?.mesaId ?? 0
+        ),
+        mesaNombre:
+          currentEvent?.mesaNombre ?? fullCalendarEvent?.extendedProps?.mesaNombre ?? fullCalendarEvent?.mesaNombre ?? '',
+        precio: Number(
+          currentEvent?.precio ?? fullCalendarEvent?.extendedProps?.precio ?? fullCalendarEvent?.precio ?? 0
+        ),
         articulo: Number(
           currentEvent?.articulo ??
           fullCalendarEvent?.extendedProps?.articulo ??
@@ -514,6 +570,39 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
             fullCalendarEvent?.extendedProps?.sucursalId ??
             fullCalendarEvent?.sucursalId ??
             0
+          ),
+          zonaId: Number(
+            currentEvent?.extendedProps?.zonaId ??
+            currentEvent?.zonaId ??
+            fullCalendarEvent?.extendedProps?.zonaId ??
+            fullCalendarEvent?.zonaId ??
+            0
+          ),
+          zonaNombre:
+            currentEvent?.extendedProps?.zonaNombre ??
+            currentEvent?.zonaNombre ??
+            fullCalendarEvent?.extendedProps?.zonaNombre ??
+            fullCalendarEvent?.zonaNombre ??
+            '',
+          mesaId: Number(
+            currentEvent?.extendedProps?.mesaId ??
+            currentEvent?.mesaId ??
+            fullCalendarEvent?.extendedProps?.mesaId ??
+            fullCalendarEvent?.mesaId ??
+            0
+          ),
+          mesaNombre:
+            currentEvent?.extendedProps?.mesaNombre ??
+            currentEvent?.mesaNombre ??
+            fullCalendarEvent?.extendedProps?.mesaNombre ??
+            fullCalendarEvent?.mesaNombre ??
+            '',
+          precio: Number(
+            currentEvent?.extendedProps?.precio ??
+            currentEvent?.precio ??
+            fullCalendarEvent?.extendedProps?.precio ??
+            fullCalendarEvent?.precio ??
+            0
           )
         }
       }
@@ -526,9 +615,11 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           ? eventsFromStorage.find(x => Number(x.id) === Number(normalizedEvent.id))
           : null
 
+      // Prefer the freshly normalized event (from FullCalendar/current selection).
+      // Fall back to stored events in localStorage only when normalized data is absent.
       dispatch({
         type: 'selected_event',
-        event: (currentEvent ?? selectedById ?? normalizedEvent) as EventType
+        event: (currentEvent ?? normalizedEvent ?? selectedById) as EventType
       })
     },
     [calendars.events]
@@ -568,6 +659,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
           onRefreshEvents={refreshCalendarEvents}
+          selectedSucursalId={selectedSucursalId}
         />
       )
     }
@@ -584,6 +676,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
           onRefreshEvents={refreshCalendarEvents}
+          selectedSucursalId={selectedSucursalId}
         />
       )
     } else {
@@ -598,6 +691,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
           onRefreshEvents={refreshCalendarEvents}
+          selectedSucursalId={selectedSucursalId}
         />
       )
     }

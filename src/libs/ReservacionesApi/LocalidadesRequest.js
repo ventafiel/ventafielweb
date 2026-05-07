@@ -2,7 +2,13 @@ import { ReservacionesApi } from '../ApiConfi'
 
 export const GetLocalidades = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalidades?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalidades?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -15,7 +21,13 @@ export const GetLocalidades = async params => {
 
 export const GetLocalida = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalida?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalida?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 

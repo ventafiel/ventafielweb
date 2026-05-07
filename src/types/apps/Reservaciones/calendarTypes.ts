@@ -25,7 +25,17 @@ export type EventType = {
   description: string
   usuarioId?: number
   sucursalId?: number
+  sucursalNombre?: string
+  cantidadPersonas?: number
   zonaId?: number
+  zonaNombre?: string
+  mesaId?: number
+  mesaNombre?: string
+  precio?: number
+  disponibleNombre?: string | null
+  disponibleCantidad?: number
+  servicioNombre?: string | null
+  operarioNombre?: string | null
   allDay: boolean
   end: Date | string
   start: Date | string
@@ -37,6 +47,17 @@ export type EventType = {
     description?: string
     guests?: string[] | string | undefined
     sucursalId?: number
+    sucursalNombre?: string
+    cantidadPersonas?: number
+    zonaId?: number
+    zonaNombre?: string
+    mesaId?: number
+    mesaNombre?: string
+    precio?: number
+    disponibleNombre?: string | null
+    disponibleCantidad?: number
+    servicioNombre?: string | null
+    operarioNombre?: string | null
   }
 }
 export type AddEventType = Omit<EventType, 'id'>
@@ -82,6 +103,9 @@ export type AddEventSidebarType = {
   handleAddEventSidebarToggle: () => void
   handleSelectEvent: (event: EventType | null) => void
   onRefreshEvents?: () => Promise<void> | void
+
+  // Optional: id of the currently selected sucursal (branch) to scope zonas
+  selectedSucursalId?: number | string
 }
 
 /**

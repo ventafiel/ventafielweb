@@ -87,6 +87,7 @@ type DisponibilidadConfig = {
 type SucursalOption = {
   id: string
   nombre: string
+  isPrincipal?: boolean
 }
 
 const dayMapping = [
@@ -247,21 +248,22 @@ const getSucursalNombre = (item: any) => {
  */
 const normalizeSucursales = (raw: any, infoUser: any): SucursalOption[] => {
   const source = Array.isArray(raw) ? raw : []
+  const principalId = String(infoUser?.empresaId ?? '').trim()
+  const principalNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
+
+  const principalOption = principalId
+    ? { id: principalId, nombre: principalNombre || 'Sucursal principal', isPrincipal: true }
+    : null
 
   const normalized = source
     .map(item => ({ id: getSucursalId(item), nombre: getSucursalNombre(item) }))
     .filter(item => item.id.length > 0)
 
-  if (normalized.length > 0) {
-    return Array.from(new Map(normalized.map(item => [item.id, item])).values())
-  }
+  const withPrincipal = principalOption
+    ? [principalOption, ...normalized.filter(item => item.id !== principalId)]
+    : normalized
 
-  const fallbackId = String(infoUser?.empresaId ?? '').trim()
-  const fallbackNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
-
-  if (!fallbackId) return []
-
-  return [{ id: fallbackId, nombre: fallbackNombre || 'Sucursal principal' }]
+  return Array.from(new Map(withPrincipal.map(item => [item.id, item])).values())
 }
 
 /**
@@ -367,7 +369,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     handleSelectEvent,
     addEventSidebarOpen,
     handleAddEventSidebarToggle,
-    onRefreshEvents
+    onRefreshEvents,
+    selectedSucursalId: selectedSucursalIdProp
   } = props
 
   const initialData: FormDataType = useMemo(() => ({
@@ -396,24 +399,12 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
   /**
-   * Hook de consulta para localidades del negocio restaurante.
-   */
-  const DataRequest: any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
-
-  /**
-   * Hook de consulta para mesas disponibles por negocio.
-   */
-  const ArticulosRequest: any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
-
-  /**
    * Hook de consulta para ventana horaria y días habilitados de la empresa.
    */
-  const DisponibilidadRequest: any = UseFidelizacionHook(GetDisponibilidad, InfoUser.empresaId)
   const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
-  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
+  const [Localidad, SetLocalidades] = useState({} as Localidades)
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
-  const allArticulos = useMemo(() => ((ArticulosRequest.data as Articulos)?.articulos ?? []), [ArticulosRequest.data])
 
   /**
    * Resuelve el id de zona de una mesa soportando variantes legacy del backend.
@@ -432,17 +423,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     return 0
   }, [])
 
-  /**
-   * Hook derivado de mesas filtradas por la zona seleccionada en el formulario.
-   */
-  const filteredArticulos = useMemo(() => {
-    const selectedZonaId = Number(formData.EventType)
-
-    if (selectedZonaId <= 0) return []
-
-    return allArticulos.filter(articulo => resolveArticuloZonaId(articulo) === selectedZonaId)
-  }, [allArticulos, formData.EventType, resolveArticuloZonaId])
-
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
   const [AvailableTime, setAvailableTime] = useState<TimeAvailable>(TimeAvalableInitialData)
@@ -450,6 +430,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const [mesaSlotDurationMinutes, setMesaSlotDurationMinutes] = useState(120)
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
   const outsideScheduleAlertOpenRef = useRef(false)
+  const isHydratingFromEventRef = useRef(false)
 
   /**
    * Catálogo visible de sucursales y sucursal activa seleccionada por el usuario.
@@ -457,25 +438,82 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
   const [selectedSucursalId, setSelectedSucursalId] = useState('0')
 
+  // Keep local selectedSucursalId in sync with parent prop when provided
+  useEffect(() => {
+    if (selectedSucursalIdProp === undefined || selectedSucursalIdProp === null) return
+
+    const normalized = String(selectedSucursalIdProp)
+
+    if (normalized.length > 0) setSelectedSucursalId(normalized)
+  }, [selectedSucursalIdProp])
+
+  /**
+   * Respaldo del evento seleccionado para no perder zona/mesa aunque el catálogo tarde en cargar.
+   */
+  const selectedEventFallback = useMemo(() => {
+    const event = calendars.selectedEvent
+
+    const zonaId = Number(event?.zonaId ?? event?.ZonaId ?? event?.extendedProps?.zonaId ?? event?.extendedProps?.ZonaId ?? 0)
+
+    const zonaNombre = String(
+      event?.zonaNombre ?? event?.ZonaNombre ?? event?.extendedProps?.zonaNombre ?? event?.extendedProps?.ZonaNombre ?? ''
+    ).trim()
+
+    const articuloId = Number(
+      event?.articulo ?? event?.mesaId ?? event?.MesaId ?? event?.extendedProps?.articulo ?? event?.extendedProps?.mesaId ?? 0
+    )
+
+    const articuloNombre = String(
+      event?.mesaNombre ?? event?.MesaNombre ?? event?.extendedProps?.mesaNombre ?? event?.extendedProps?.MesaNombre ?? ''
+    ).trim()
+
+    const fallback = {
+      zona: zonaId > 0 ? { ID: zonaId, Nombre: zonaNombre || `Zona ${zonaId}`, isEnable: true } : null,
+      articulo:
+        articuloId > 0
+          ? {
+              id: articuloId,
+              nombre: articuloNombre || `Mesa ${articuloId}`,
+              localizacion: zonaId > 0 ? zonaId : undefined,
+              zonaId: zonaId > 0 ? zonaId : undefined,
+              cantidad: Number(event?.cantidadPersonas ?? event?.CantidadPersonas ?? event?.extendedProps?.cantidadPersonas ?? 1),
+              precio: Number(event?.precio ?? event?.extendedProps?.precio ?? 0)
+            }
+          : null
+    }
+
+    console.log('🔍 DEBUG selectedEventFallback:', {
+      event_id: event?.id,
+      zonaId,
+      zonaNombre,
+      articuloId,
+      articuloNombre,
+      fallback_zona: fallback.zona,
+      fallback_articulo: fallback.articulo
+    })
+
+    return fallback
+  }, [calendars.selectedEvent])
+
   /**
    * Colección de zonas habilitadas para reservar.
    *
-   * Se normaliza `isEnable` por compatibilidad con respuestas legacy
-   * (`boolean`, `number` y `string`) para que el selector de zona
-   * solo muestre localidades disponibles para la sucursal elegida.
+   * Se respeta el catálogo del backend cuando llega, pero se inyecta la zona del evento
+   * en edición si aún no existe en la respuesta para no perder la selección al hidratar.
    */
   const availableLocalidades = useMemo(() => {
     const localidades = Localidad.localidad ?? []
 
-    return localidades.filter(localidad => {
+    const normalized = localidades.filter(localidad => {
       if (selectedSucursalId === '0') return false
 
       const rawStatus = localidad?.isEnable ?? localidad?.IsEnable
       const localidadAny = localidad as any
-      const rawSucursalId = localidadAny?.sucursalid ?? localidadAny?.SucursalId ?? localidadAny?.empresaid ?? localidadAny?.empresaId
-      const hasSucursalScope = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+      const rawSucursalId = localidadAny?.sucursalid ?? localidadAny?.SucursalId
 
-      if (hasSucursalScope && String(rawSucursalId) !== String(selectedSucursalId)) return false
+      if (rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0) {
+        if (String(rawSucursalId) !== String(selectedSucursalId)) return false
+      }
 
       if (typeof rawStatus === 'boolean') return rawStatus
       if (typeof rawStatus === 'number') return rawStatus === 1
@@ -483,7 +521,13 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
       return true
     })
-  }, [Localidad.localidad, selectedSucursalId])
+
+    if (!selectedEventFallback.zona) return normalized
+
+    const exists = normalized.some(localidad => Number(localidad.ID) === Number(selectedEventFallback.zona?.ID))
+
+    return exists ? normalized : [selectedEventFallback.zona, ...normalized]
+  }, [Localidad.localidad, selectedSucursalId, selectedEventFallback.zona])
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
@@ -491,6 +535,89 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const infoUserEmpresaId = InfoUser?.empresaId
   const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
   const selectedSucursalNumericId = Number(selectedSucursalId)
+
+  const selectedSucursalIsPrincipal =
+    selectedSucursalId !== '0' && String(selectedSucursalId) === String(infoUserEmpresaId)
+
+  const selectedSucursalRequest = selectedSucursalIsPrincipal
+    ? InfoUser.empresaId
+    : selectedSucursalNumericId > 0
+      ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+      : InfoUser.empresaId
+
+  /**
+   * Hook de consulta para localidades, filtrando por sucursal cuando está disponible.
+   */
+  const DataRequest: any = UseFidelizacionHook(
+    GetLocalida,
+    selectedSucursalRequest
+  )
+
+  /**
+   * Hook de consulta para disponibilidad, reutilizando sucursal cuando existe.
+   */
+  const DisponibilidadRequest: any = UseFidelizacionHook(
+    GetDisponibilidad,
+    selectedSucursalRequest
+  )
+
+  /**
+   * Hook de consulta para mesas disponibles por negocio.
+   */
+  const ArticulosRequest: any = UseFidelizacionHook(
+    GetReservaciones_Disponibles,
+    selectedSucursalRequest
+  )
+
+  /**
+   * Hook derivado de mesas filtradas por la zona seleccionada en el formulario.
+   * Incluye siempre el artículo actual de la reserva (si está en edición) aunque no esté en disponibles.
+   */
+  const filteredArticulos = useMemo(() => {
+    const selectedZonaId = Number(formData.EventType)
+    const articulosCatalogo = (ArticulosRequest.data as Articulos)?.articulos ?? []
+    const currentArticuloId = Number(selectedEventFallback.articulo?.id ?? calendars.selectedEvent?.articulo ?? 0)
+
+    if (selectedZonaId <= 0) {
+      console.log('🔍 DEBUG filteredArticulos - zona no seleccionada, retorna vacío')
+
+      return []
+    }
+
+    const filtered = articulosCatalogo.filter(articulo => {
+      const articuloZonaId = resolveArticuloZonaId(articulo)
+
+      return articuloZonaId === selectedZonaId || Number(articulo.id) === currentArticuloId
+    })
+
+    console.log('🔍 DEBUG filteredArticulos:', {
+      selectedZonaId,
+      articulosCatalogo_count: articulosCatalogo.length,
+      currentArticuloId,
+      filtered_count: filtered.length,
+      fallback_articulo_id: selectedEventFallback.articulo?.id,
+      fallback_articulo_nombre: selectedEventFallback.articulo?.nombre,
+      hasCurrentInFiltered: filtered.some(x => Number(x.id) === currentArticuloId)
+    })
+
+    if (!selectedEventFallback.articulo) {
+      console.log('🔍 DEBUG filteredArticulos - sin respaldo, retorna:', filtered)
+
+      return filtered
+    }
+
+    const hasCurrentArticulo = filtered.some(articulo => Number(articulo.id) === currentArticuloId)
+
+    const result = hasCurrentArticulo ? filtered : [selectedEventFallback.articulo, ...filtered]
+
+    console.log('🔍 DEBUG filteredArticulos - con respaldo, retorna:', {
+      result_count: result.length,
+      incluye_respaldo: !hasCurrentArticulo,
+      articulos: result.map(x => ({ id: x.id, nombre: x.nombre }))
+    })
+
+    return result
+  }, [ArticulosRequest.data, formData.EventType, calendars.selectedEvent?.articulo, resolveArticuloZonaId, selectedEventFallback.articulo])
 
   useEffect(() => {
     SetLocalidades(DataRequest.data as Localidades)
@@ -529,16 +656,43 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   /**
    * Mantiene consistente el estado del formulario cuando cambian las zonas activas.
    *
-   * Si la zona seleccionada deja de estar disponible mientras el drawer está abierto,
-   * se reinicia la selección de zona/mesa y se limpian estados de validación para
-   * evitar guardar una reservación con una zona inactiva.
+   * FIX: el ref de hidratación ahora se consume DESPUÉS del guard de localidades vacías,
+   * evitando que el efecto resetee EventType cuando las localidades todavía no han cargado
+   * y luego no hay ref para proteger el valor recién hidratado.
+   *
+   * Flujo correcto:
+   * 1) Si localidades aún no cargaron → salir sin consumir el ref.
+   * 2) Si está en hidratación inicial → consumir ref y salir sin resetear.
+   * 3) Si la zona seleccionada ya no está disponible → resetear.
    */
   useEffect(() => {
-    if (!addEventSidebarOpen) return
+    if (!addEventSidebarOpen) {
+      isHydratingFromEventRef.current = false
+
+      return
+    }
+
+    // Espera a que carguen las localidades antes de validar o consumir el ref.
+    // Esto evita que el ref se consuma en falso cuando GetLocalida aún no respondió.
+    if (availableLocalidades.length === 0) {
+      return
+    }
+
+    // Con datos ya disponibles, protege la hidratación inicial desde un evento existente.
+    if (isHydratingFromEventRef.current) {
+      isHydratingFromEventRef.current = false
+
+      return
+    }
 
     const hasSelectedLocalidad = availableLocalidades.some(localidad => Number(localidad.ID) === Number(formData.EventType))
 
     if (formData.EventType !== 0 && !hasSelectedLocalidad) {
+      console.log('🔍 DEBUG validation - resetea EventType porque zona no encontrada', {
+        formData_EventType: formData.EventType,
+        availableLocalidades_ids: availableLocalidades.map(x => x.ID),
+        hasSelectedLocalidad
+      })
       setFormData(prev => ({
         ...prev,
         EventType: 0,
@@ -671,13 +825,18 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   /**
    * Carga el formulario con el evento seleccionado cuando el drawer se abre en modo edición.
+   *
+   * FIX: usa los campos canónicos `zonaId` y `mesaId` que CalendarWrapper normaliza
+   * en refreshCalendarEvents. Se elimina `eventId` como fallback de zona porque son
+   * conceptos distintos (eventId es el id del servicio/operador, no de la zona).
    */
   const resetToStoredValues = useCallback(() => {
     if (calendars.selectedEvent !== null) {
+      isHydratingFromEventRef.current = true
       const event = calendars.selectedEvent
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : startDate
-      const articulosCatalogo = allArticulos
+      const articulosCatalogo = (ArticulosRequest.data as Articulos)?.articulos ?? []
       const articuloSeleccionado = articulosCatalogo.find(x => x.id == Number(event?.articulo))
 
       const selectedEventSucursal = String(
@@ -693,22 +852,87 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
       setValue('title', event?.title || '')
 
-      // Rellena el drawer con los datos reales del evento para edición.
+      // DEBUG: Inspecciona shape del evento antes de mapear
+      console.log('🔍 DEBUG resetToStoredValues - event raw:', {
+        event_id: event?.id,
+        event_zonaId: event?.zonaId,
+        event_ZonaId: event?.ZonaId,
+        event_eventId: event?.eventId,
+        event_articulo: event?.articulo,
+        event_mesaId: event?.mesaId,
+        event_MesaId: event?.MesaId,
+        event_precio: event?.precio,
+        event_mesaNombre: event?.mesaNombre,
+        event_zonaNombre: event?.zonaNombre,
+        'event_extendedProps.zonaId': event?.extendedProps?.zonaId,
+        'event_extendedProps.articulo': event?.extendedProps?.articulo,
+        'event_extendedProps.precio': event?.extendedProps?.precio,
+        allKeys: Object.keys(event || {})
+      })
+
+      // FIX: prioriza mesaId (campo canónico de CalendarWrapper) sobre articulo.
+      // FIX: usa el primer valor > 0, no solo non-null/undefined, porque 0 es un valor falso pero válido.
+      const resolvedArticulo = (() => {
+        const candidates = [
+          event?.mesaId,
+          event?.MesaId,
+          event?.articulo,
+          event?.extendedProps?.mesaId,
+          event?.extendedProps?.articulo
+        ]
+
+        const found = candidates.find(val => Number(val) > 0)
+
+        return Number(found ?? 0)
+      })()
+
+      // FIX: zonaId es el campo canónico. Usa el primer valor > 0.
+      const resolvedZona = (() => {
+        const candidates = [
+          event?.zonaId,
+          event?.ZonaId,
+          event?.extendedProps?.zonaId,
+          event?.extendedProps?.ZonaId
+        ]
+
+        const found = candidates.find(val => Number(val) > 0)
+
+        return Number(found ?? 0)
+      })()
+
+      console.log('🔍 DEBUG resetToStoredValues - resolved:', {
+        resolvedArticulo,
+        resolvedZona,
+        articulosCatalogo_count: articulosCatalogo.length
+      })
+
       setFormData({
         title: event?.title || '',
         StartDate: startDate,
         EndDate: endDate,
         description: event?.description ?? event?.extendedProps?.description ?? '',
-        articulo: event?.articulo ?? 0,
-        EventType: event?.eventId || 0,
+
+        // Prefer explicit zona/mesa fields proporcionados por el backend.
+        articulo: resolvedArticulo,
+        EventType: resolvedZona,
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
         allDay: resolvePayloadAllDay(Boolean(event?.allDay), startDate, endDate),
-        QTY: 1,
-        price: Number(articuloSeleccionado?.precio ?? 0),
+
+        // Cantidad de personas: 1) cantidadPersonas directo 2) extendedProps.cantidadPersonas 3) fallback 1
+        QTY: Number(
+          event?.cantidadPersonas ??
+          event?.CantidadPersonas ??
+          event?.extendedProps?.cantidadPersonas ??
+          event?.extendedProps?.CantidadPersonas ??
+          1
+        ),
+
+        // Precio: 1) precio directo del evento 2) extendedProps.precio 3) precio del articulo
+        price: Number(event?.precio ?? event?.extendedProps?.precio ?? articuloSeleccionado?.precio ?? 0),
         Total: 0
       })
     }
-  }, [allArticulos, calendars.selectedEvent, setValue])
+  }, [ArticulosRequest.data, calendars.selectedEvent, setValue])
 
   /**
    * Limpia el estado del formulario para una nueva reservación de restaurante.
@@ -832,7 +1056,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
     const params = {
       empresaid: InfoUser.empresaId,
-      SucursalId: selectedSucursalNumericId,
+      ...(selectedSucursalIsPrincipal ? {} : { SucursalId: selectedSucursalNumericId }),
       ZonaId: Number(formData.EventType),
       tipoNegocio: TipoNegocios,
       title: formData.title,
@@ -894,7 +1118,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const params = {
       reservacionId: parseInt(calendars.selectedEvent.id),
       empresaId: InfoUser.empresaId,
-      SucursalId: selectedSucursalNumericId,
+      ...(selectedSucursalIsPrincipal ? {} : { SucursalId: selectedSucursalNumericId }),
       ZonaId: Number(formData.EventType),
       tipoNegocio: TipoNegocios,
       title: formData.title,
@@ -1068,6 +1292,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleTrueAlert(false)
     SetVisibleFalseAlert(false)
     setValidationErrorMessage('')
+
+    // User explicitly changed sucursal, so next availableLocalidades update should validate
+    isHydratingFromEventRef.current = false
   }
 
   /**
@@ -1171,7 +1398,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const params = {
       Id: reservationId,
       Empresaid: InfoUser.empresaId,
-      SucursalId: selectedSucursalNumericId,
+      ...(selectedSucursalIsPrincipal ? {} : { SucursalId: selectedSucursalNumericId }),
       Articulo: formData.articulo,
       StartDate: FormateDate(formData.StartDate),
       EndDate: FormateDate(formData.EndDate),
@@ -1444,7 +1671,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
                   required={true}
                   max={MaxValue}
                   value={formData.QTY}
-                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  onChange={(event, value) => { setFormData({ ...formData, QTY: Number(value)}) } }
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>

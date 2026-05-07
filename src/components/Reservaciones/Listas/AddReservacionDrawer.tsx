@@ -85,6 +85,7 @@ type Articulos = {
 type SucursalOption = {
   id: string
   nombre: string
+  isPrincipal?: boolean
 }
 
 /**
@@ -183,21 +184,22 @@ const getSucursalNombre = (item: any) => {
  */
 const normalizeSucursales = (raw: any, infoUser: any): SucursalOption[] => {
   const source = Array.isArray(raw) ? raw : []
+  const principalId = String(infoUser?.empresaId ?? '').trim()
+  const principalNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
+
+  const principalOption = principalId
+    ? { id: principalId, nombre: principalNombre || 'Sucursal principal', isPrincipal: true }
+    : null
 
   const normalized = source
     .map(item => ({ id: getSucursalId(item), nombre: getSucursalNombre(item) }))
     .filter(item => item.id.length > 0)
 
-  if (normalized.length > 0) {
-    return Array.from(new Map(normalized.map(item => [item.id, item])).values())
-  }
+  const withPrincipal = principalOption
+    ? [principalOption, ...normalized.filter(item => item.id !== principalId)]
+    : normalized
 
-  const fallbackId = String(infoUser?.empresaId ?? '').trim()
-  const fallbackNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
-
-  if (!fallbackId) return []
-
-  return [{ id: fallbackId, nombre: fallbackNombre || 'Sucursal principal' }]
+  return Array.from(new Map(withPrincipal.map(item => [item.id, item])).values())
 }
 
 /**
@@ -217,11 +219,10 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
 
   const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
-  const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
 
 
-  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
-  const [Articulo, SetArticulo] = useState(...[ArticulosRequest.data as Articulos])
+  const [Localidad, SetLocalidades] = useState({} as Localidades)
+  const [Articulo, SetArticulo] = useState({} as Articulos)
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
@@ -249,6 +250,13 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
+
+  const selectedSucursalNumericId = Number(selectedSucursalId)
+
+  const ArticulosRequest:any = UseFidelizacionHook(
+    GetReservaciones_Disponibles,
+    selectedSucursalNumericId > 0 ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId } : InfoUser.empresaId
+  )
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -382,6 +390,14 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
     setFormData(prev => ({ ...prev, StartDate: nextStart, EndDate: addMinutes(nextStart, mesaSlotDurationMinutes) }))
   }
+
+  useEffect(() => {
+    SetLocalidades(DataRequest.data as Localidades)
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    SetArticulo(ArticulosRequest.data as Articulos)
+  }, [ArticulosRequest.data])
 
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
     return (

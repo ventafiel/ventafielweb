@@ -219,7 +219,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     handleSelectEvent,
     addEventSidebarOpen,
     handleAddEventSidebarToggle,
-    onRefreshEvents
+    onRefreshEvents,
+    selectedSucursalId: selectedSucursalIdProp
   } = props
 
   const initialData: FormDataType = useMemo(() => ({
@@ -343,8 +344,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
   }, [formData.StartDate, formData.EndDate, formData.allDay, reservationDurationMinutes, selectedWindow])
 
-  console.log(Servicio)
-
   // Refs
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
     return (
@@ -400,7 +399,9 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
         allDay: Boolean(event?.allDay),
         QTY: 1,
-        price: Number(servicioSeleccionado?.Precio ?? 0),
+        price: Number(
+          event?.precio ?? event?.extendedProps?.precio ?? servicioSeleccionado?.Precio ?? 0
+        ),
         Total: 0
       })
     }
@@ -1022,7 +1023,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
                   required={true}
                   max={MaxValue}
                   value={formData.QTY}
-                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  onChange={(event, value) => { setFormData({ ...formData, QTY: Number(value)}) } }
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>
