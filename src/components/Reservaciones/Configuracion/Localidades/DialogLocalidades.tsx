@@ -288,7 +288,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <div className='flex items-center justify-between plb-5 pli-6'>
-        <Typography variant='h5'>{title || 'Crear Zona'}</Typography>
+        <Typography variant='h5'>{title || TraduccionPages(params).Reseervaciones.ConfiguracionLocalidades.crearZona}</Typography>
 
         <IconButton onClick={handleClose}>
           <i className='tabler-x text-textPrimary' />
@@ -300,17 +300,17 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       <div className={data == undefined || data == null ? 'step-18' : 'step-15'}>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <CustomTextField
-            label='Nombre'
+            label={TraduccionPages(params).Reseervaciones.ConfiguracionLocalidades.nombre}
             variant='outlined'
             fullWidth
-            placeholder='Localizacion'
+            placeholder={TraduccionPages(params).Reseervaciones.ConfiguracionLocalidades.localizacion}
             value={formData.Nombre}
             onChange={e => setFormData({ ...formData, Nombre: e.target.value })}
           />
 
           <CustomTextField
             select
-            label='Sucursal'
+            label={TraduccionPages(params).Reseervaciones.ConfiguracionLocalidades.sucursal}
             variant='outlined'
             fullWidth
             value={selectedEmpresaId}
@@ -327,7 +327,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
             )}
           </CustomTextField>
           {/* <CustomTextField
-                  label={'Imagen'}//TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.tipo}
+              label={TraduccionPages(params).Reseervaciones.ConfiguracionLocalidades.imagen}
                   variant='outlined'
                   type={'file'}
                   fullWidth

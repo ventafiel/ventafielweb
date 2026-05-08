@@ -1039,7 +1039,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const handleCreate = async () => {
     if (selectedSucursalId === '0') {
-      setValidationErrorMessage('Debes seleccionar una sucursal antes de elegir la zona.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalAntesElegirZona ?? 'Debes seleccionar una sucursal antes de elegir la zona.')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -1047,7 +1047,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }
 
     if (!selectedBusinessWindow) {
-      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
+      setValidationErrorMessage(t?.Mensajes?.restauranteNoCuentaConServicioEsteDia ?? t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -1100,7 +1100,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     if (!calendars.selectedEvent) return
 
     if (selectedSucursalId === '0') {
-      setValidationErrorMessage('Debes seleccionar una sucursal antes de elegir la zona.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalAntesElegirZona ?? 'Debes seleccionar una sucursal antes de elegir la zona.')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -1108,7 +1108,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }
 
     if (!selectedBusinessWindow) {
-      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
+      setValidationErrorMessage(t?.Mensajes?.restauranteNoCuentaConServicioEsteDia ?? t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'El restaurante no cuenta con servicio este dia')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -1243,7 +1243,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         target: getSwalTarget() ?? undefined,
         heightAuto: false,
         title: t?.Swal?.confirmacion ?? 'Fuera de horario',
-        text: 'El restaurante no cuenta con servicio este dia',
+        text: t?.Mensajes?.restauranteNoCuentaConServicioEsteDia ?? 'El restaurante no cuenta con servicio este dia',
         icon: 'warning'
       })
 
@@ -1257,7 +1257,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     calendars.selectedEvent,
     handleSidebarClose,
     selectedBusinessWindow,
-    t?.Swal?.confirmacion
+    t?.Swal?.confirmacion,
+    t?.Mensajes?.restauranteNoCuentaConServicioEsteDia
   ])
 
   /**
@@ -1373,7 +1374,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const performValidation = async (): Promise<boolean> => {
     if (selectedSucursalId === '0') {
-      setValidationErrorMessage('Debes seleccionar una sucursal antes de validar la reservacion.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debes seleccionar una sucursal antes de validar la reservacion.')
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
@@ -1541,10 +1542,10 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               id='sucursal'
               value={selectedSucursalId}
               onChange={e => handleChangeSucursal(String(e.target.value))}
-              label='Sucursal'
-              inputProps={{ placeholder: 'Selecciona una sucursal' }}
+              label={t?.DrawerAddReservaciones?.sucursal ?? 'Sucursal'}
+              inputProps={{ placeholder: t?.DrawerAddReservaciones?.seleccionaSucursal ?? 'Selecciona una sucursal' }}
             >
-              <MenuItem value='0'>Selecciona una sucursal</MenuItem>
+              <MenuItem value='0'>{t?.DrawerAddReservaciones?.seleccionaSucursal ?? 'Selecciona una sucursal'}</MenuItem>
               {sucursales.map(sucursal => (
                 <MenuItem key={sucursal.id} value={sucursal.id}>
                   {sucursal.nombre}
@@ -1571,7 +1572,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               ))}
             </CustomTextField>
             <CustomTextField
-              label={t?.DrawerAddReservaciones?.mesa ?? 'Mesas Asignadas (Obligatorio)'}
+              label={t?.DrawerAddReservaciones?.mesa ?? t?.DrawerAddReservaciones?.mesasAsignadasObligatorio ?? 'Mesas Asignadas (Obligatorio)'}
               fullWidth
               required={true}
               select
@@ -1587,7 +1588,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               </MenuItem>
               {filteredArticulos.length === 0 ? (
                 <MenuItem value={0} disabled>
-                  No hay mesas disponibles
+                  {t?.DrawerAddReservaciones?.noHayMesasDisponibles ?? 'No hay mesas disponibles'}
                 </MenuItem>
               ) : (
                 filteredArticulos.map(x => (
@@ -1690,7 +1691,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
             <CustomTextField
               type='text'
-              label='Precio'
+              label={t?.DrawerAddReservaciones?.price ?? 'Precio'}
               disabled={true}
               value={formatNumberInput(formData.price)}
               placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}

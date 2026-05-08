@@ -570,10 +570,10 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             id='sucursal'
             value={selectedSucursalId}
             onChange={e => handleChangeSucursal(String(e.target.value))}
-            label='Sucursal'
-            inputProps={{ placeholder: 'Selecciona una sucursal' }}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.sucursal}
+            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaSucursal }}
             >
-              <MenuItem value='0'>Selecciona una sucursal</MenuItem>
+              <MenuItem value='0'>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaSucursal}</MenuItem>
               {sucursales.map(x => (
                 <MenuItem key={x.id} value={x.id}>
                   {x.nombre}
@@ -587,10 +587,10 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             value={formData.EventType}
             onChange={e => handleChangeLocalidad(Number(e.target.value))}
             disabled={selectedSucursalId === '0'}
-            label={'Localidad'}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.localidad}
             inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              <MenuItem value={0}>Selecciona una zona</MenuItem>
+              <MenuItem value={0}>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaZona}</MenuItem>
               {availableLocalidades.map(x=> (
                 <MenuItem key={x.ID} value={x.ID}>
                   {x.Nombre}
@@ -598,7 +598,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 ))}
           </CustomTextField>
           <CustomTextField
-            label={'Articulo'}//TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.articulo}
             fullWidth
             required={true}
             select
@@ -617,7 +617,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               ))
             ) : (
               <MenuItem value={0} disabled>
-                No hay mesas disponibles
+                {TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.noHayMesasDisponibles}
               </MenuItem>
             )}
           </CustomTextField>
@@ -630,7 +630,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='Start Date' registername='startDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.fechaInicio} registername='startDate' />}
               onChange={(date: Date) => {
                 const nextStart = new Date(date)
 
@@ -647,16 +647,16 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='End Date' registername='endDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.fechaFin} registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
             />
             {alert()}
               <Button id='button' variant='contained' disabled={DisableBotton} onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
-                Validar Reservacion
+                {TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.validarReservacion}
               </Button>
             <FormControl>
               <FormControlLabel
-                label='All Day'
+                label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.allDay}
                 control={
                   <Switch checked={formData.allDay} onChange={e => setFormData({ ...formData, allDay: e.target.checked })} />
                 }
@@ -665,7 +665,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
             <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
-              <Typography>Cantidad de Articulos Disponibles: {MaxValue}</Typography>
+              <Typography>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.cantidadArticulosDisponibles} {MaxValue}</Typography>
                   <CustomNumberInput
                   id='country'
                   required={true}
@@ -676,7 +676,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
                   </CustomNumberInput>
                 </div>
                 <div className='flex flex-col gap-2'>
-                  <Typography>TOTAL</Typography>
+                  <Typography>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Total}</Typography>
                   <CustomNumberInput
                     id='country'
                     disabled={true}

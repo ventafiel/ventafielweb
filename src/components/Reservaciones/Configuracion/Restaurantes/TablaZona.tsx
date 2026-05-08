@@ -2,6 +2,7 @@
 
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
+import { useParams } from 'next/navigation'
 
 // Next Imports
 // import Link from 'next/link'
@@ -42,6 +43,7 @@ import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
 import EditDeleteDropdown from '@/components/Reservaciones/Configuracion/EditDeleteDropdown'
 import { ACTION_IDS } from '@/const/actionIds'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // Util Imports
 
@@ -49,8 +51,6 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress, Switch } from '@mui/material'
-import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
 import { Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { readReservacionesSucursalContext, resolveReservacionesEmpresaId } from '../Localidades/sucursalContext'
 
@@ -136,6 +136,7 @@ type TablaZonaProps = {
  */
 const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales, selectedEmpresaId, setSelectedEmpresaId }: TablaZonaProps) => {
   const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
   const activeSucursalContext = readReservacionesSucursalContext()
@@ -274,14 +275,14 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
             <EditDeleteDropdown
               tipoNegocio={'Localizacion'}
               data={row.original}
-              title='Editar Zona'
+              title={t?.ConfiguracionLocalidades?.editarZona ?? 'Editar Zona'}
               finish={() => { void onRefresh?.() }}
             />
           </AccionPermisoWrapper>
         )
       }),
       columnHelper.accessor('ID', {
-        header: 'ID', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
+        header: t?.ConfiguracionMesa?.id ?? 'ID',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.ID}
@@ -289,7 +290,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
         )
       }),
       columnHelper.accessor('Nombre', {
-        header: 'Zona', //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.nombre,
+        header: t?.ConfiguracionLocalidades?.localizacion ?? t?.ConfiguracionMesa?.zona ?? 'Zona',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.Nombre}
@@ -297,7 +298,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
         )
       }),
       columnHelper.accessor('isEnable', {
-        header: 'Disponible',
+        header: t?.ConfiguracionMesa?.disponible ?? 'Disponible',
         cell: ({ row }) => (
           <Switch
             color='primary'
@@ -309,7 +310,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
         )
       }),
       columnHelper.accessor('Enable_Precio', {
-        header: 'Aplica Precio',
+        header: t?.ConfiguracionMesa?.aplicaPrecio ?? 'Aplica Precio',
         cell: ({ row }) => (
           <Switch
             color='primary'
@@ -328,10 +329,10 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
         )
       }),
       columnHelper.accessor(
-        row => row.SucursalNombre || 'Sin sucursal',
+        row => row.SucursalNombre || (t?.ConfiguracionLocalidades?.sinSucursal ?? 'Sin sucursal'),
         {
           id: 'sucursalNombre',
-          header: 'Sucursal',
+          header: t?.ConfiguracionLocalidades?.sucursal ?? 'Sucursal',
           cell: info => (
             <Typography className='capitalize' color='text.primary'>
               {info.getValue()}
@@ -383,8 +384,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
             className='font-medium'
             color='text.primary'
           >
-            {/* {TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.titulo} */}
-            Lista de Zonas
+            {t?.ConfiguracionLocalidades?.titulo ?? 'Lista de Zonas'}
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
@@ -398,7 +398,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
 
           <div className='flex flex-col'>
             <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
-              Sucursal
+              {t?.ConfiguracionLocalidades?.sucursal ?? 'Sucursal'}
             </Typography>
 
             <CustomTextField
@@ -435,7 +435,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
             <div className='step-17'>
               <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_ZONA}>
                 <ButtonCrear
-                  buttonTitle={'Crear Zona'} //TraduccionPages(params)?.Reseervaciones.ConfiguracionMesa.botonCrear}
+                  buttonTitle={t?.ConfiguracionLocalidades?.crearZona ?? 'Crear Zona'}
                   tipoNegocio={'Localidades'}
                   onRefresh={() => { void onRefresh?.() }}
                 />
@@ -478,7 +478,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
                     <div className='flex items-center justify-center gap-2 py-3'>
                       <CircularProgress size={18} />
-                      <span>Cargando datos...</span>
+                      <span>{t?.ConfiguracionLocalidades?.cargandoDatos ?? 'Cargando datos...'}</span>
                     </div>
                   </td>
                 </tr>
@@ -487,7 +487,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No hay zonas creadas en esta sucursal
+                    {t?.ConfiguracionLocalidades?.noHayZonas ?? 'No hay zonas creadas en esta sucursal'}
                   </td>
                 </tr>
               </tbody>

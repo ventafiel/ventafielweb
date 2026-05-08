@@ -817,7 +817,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
-      setValidationErrorMessage('Debe seleccionar una sucursal valida antes de validar.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debe seleccionar una sucursal valida antes de validar.')
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 

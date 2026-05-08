@@ -509,7 +509,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     const sucursalId = Number(InfoUser?.sucursalid ?? InfoUser?.SucursalId ?? InfoUser?.empresaId)
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
-      setValidationErrorMessage('Debe seleccionar una sucursal valida antes de guardar.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debe seleccionar una sucursal valida antes de guardar.')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -581,7 +581,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     )
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
-      setValidationErrorMessage('Debe seleccionar una sucursal valida antes de guardar.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debe seleccionar una sucursal valida antes de guardar.')
       SetVisibleFalseAlert(true)
       SetVisibleTrueAlert(false)
 
@@ -803,7 +803,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     )
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
-      setValidationErrorMessage('Debe seleccionar una sucursal valida antes de validar.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debe seleccionar una sucursal valida antes de validar.')
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
@@ -1024,7 +1024,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
             {/* <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
-              <Typography> Cantidad de Articulos Disponibles: {MaxValue}</Typography>
+              <Typography>{t?.DrawerAddReservaciones?.cantidadArticulosDisponibles ?? 'Cantidad de Articulos Disponibles:'} {MaxValue}</Typography>
                   <CustomNumberInput
                   id='country'
                   required={true}
@@ -1035,7 +1035,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
                   </CustomNumberInput>
                 </div>
                 <div className='flex flex-col gap-2'>
-                  <Typography>TOTAL</Typography>
+                  <Typography>{t?.DrawerAddReservaciones?.Total ?? 'TOTAL'}</Typography>
                   <CustomNumberInput
                     id='country'
                     disabled={true}
@@ -1049,7 +1049,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
             <CustomTextField
               type='text'
-              label='Precio'
+              label={t?.DrawerAddReservaciones?.price ?? 'Precio'}
               disabled={true}
               value={formatNumberInput(formData.price)}
               placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}

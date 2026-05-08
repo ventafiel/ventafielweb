@@ -1112,7 +1112,18 @@
       "seleccionaOperador": "Sélectionnez un opérateur",
       "seleccionaZona": "Sélectionnez une zone",
       "seleccionaMesa": "Sélectionnez une table",
-      "Total": "Total"
+      "Total": "Total",
+      "sucursal": "Succursale",
+      "seleccionaSucursal": "Sélectionnez une succursale",
+      "localidad": "Localisation",
+      "articulo": "Article",
+      "reservaPlaceholder": "Réservation..",
+      "fechaInicio": "Date de début",
+      "fechaFin": "Date de fin",
+      "allDay": "Toute la journée",
+      "cantidadArticulosDisponibles": "Nombre d'articles disponibles :",
+      "mesasAsignadasObligatorio": "Tables attribuées (obligatoire)",
+      "noHayMesasDisponibles": "Aucune table disponible"
     },
     "ListadoTabla": {
       "Title": "Réservations",
@@ -1158,9 +1169,24 @@
       "debeSeleccionarServicioValido": "Vous devez sélectionner un service valide avant d'enregistrer.",
       "debeSeleccionarServicioValidoAntesValidar": "Vous devez sélectionner un service valide avant de valider.",
       "horarioFueraDeVentanaDisponible": "L'horaire est en dehors de la plage disponible du service.",
-      "errorIntegracionIdInvalido": "Erreur d'intégration : identifiant manquant ou invalide en mode édition."
+      "errorIntegracionIdInvalido": "Erreur d'intégration : identifiant manquant ou invalide en mode édition.",
+      "debeSeleccionarSucursalValida": "Vous devez sélectionner une succursale valide pour continuer.",
+      "debeSeleccionarSucursalAntesElegirZona": "Vous devez sélectionner une succursale avant de choisir la zone.",
+      "yaExisteReservacionZonaMesaHorario": "Une réservation existe déjà pour cette zone, cette table et cet horaire.",
+      "restauranteNoCuentaConServicioEsteDia": "Le restaurant n'a pas de service ce jour-là.",
+      "confirmarEliminarZona": "Êtes-vous sûr de vouloir supprimer cette zone ?",
+      "confirmarEliminarServicioProfesional": "Êtes-vous sûr de vouloir supprimer ce service professionnel ?",
+      "confirmarEliminarMesa": "Êtes-vous sûr de vouloir supprimer cette table ?",
+      "eliminadoZonaCorrectamente": "Zone supprimée avec succès",
+      "eliminadoServicioProfesionalCorrectamente": "Service professionnel supprimé avec succès",
+      "eliminadoMesaCorrectamente": "Table supprimée avec succès",
+      "noSeHaPodidoEliminarZona": "Impossible de supprimer cette zone",
+      "noSeHaPodidoEliminarServicioProfesional": "Impossible de supprimer ce service professionnel",
+      "noSeHaPodidoEliminarMesa": "Impossible de supprimer cette table"
     },
     "ConfiguracionTabs": {
+      "mesas": "Tables",
+      "zonas": "Zones",
       "serviciosProfesionales": "Services professionnels",
       "disponibilidad": "Disponibilité",
       "operadores": "Opérateurs"
@@ -1206,6 +1232,30 @@
       "empresaServicios": "Entreprise de services",
       "operadores": "Opérateurs"
     },
+    "ConfiguracionLocalidades": {
+      "crearZona": "Créer une zone",
+      "titulo": "Liste des Zones",
+      "nombre": "Nom",
+      "sucursal": "Succursale",
+      "localizacion": "Localisation",
+      "imagen": "Image",
+      "cargandoDatos": "Chargement des données...",
+      "noHayZonas": "Aucune zone n'a été créée pour cette succursale",
+      "noHayZonasDisponibles": "Aucune zone disponible",
+      "todasLasZonas": "Toutes les zones",
+      "seleccionaZona": "Sélectionnez une zone",
+      "sinSucursal": "Aucune succursale",
+      "editarZona": "Modifier la zone"
+    },
+    "ConfiguracionFeriados": {
+      "actualizarFeriado": "Mettre à jour le jour férié",
+      "agregarFeriado": "Ajouter un jour férié",
+      "titulo": "Titre",
+      "fechaInicio": "Date de début",
+      "fechaFin": "Date de fin",
+      "allDay": "Toute la journée",
+      "placeholder": "Jour férié.."
+    },
     "ConfiguracionCheckCards": {
       "tituloRestaurante": "Restaurant",
       "subtituloRestaurante": "Bars, Discothèques, Salles à manger.",
@@ -1215,6 +1265,8 @@
       "subtituloEmpresaServicio": "Cliniques, Centres automobiles, Salons de beauté, Barbiers, Agences de voyage, etc."
     },
     "ConfiguracionMesa": {
+      "acciones": "Actions",
+      "id": "ID",
       "botonCrear": "Créer Table",
       "botonModificar": "Modifier Table",
       "botonGuardar": "Enregistrer",
@@ -1224,9 +1276,23 @@
       "mesa": "Tables",
       "cantidadMesas": "Nombre de tables",
       "cantidadPersonas": "Nombre de personnes",
+      "capacidadPersonas": "Capacité",
       "localizacion": "Zone",
+      "disponible": "Disponible",
+      "aplicaPrecio": "Applique le prix",
       "tipo": "Type",
-      "precio": "Prix"
+      "precio": "Prix",
+      "editarMesa": "Modifier la table",
+      "noHayMesasEnEstaZona": "Aucune table n'a été créée dans cette zone"
+    },
+    "ConfiguracionDisponibilidad": {
+      "titulo": "Disponibilité de l'entreprise",
+      "noHaySucursales": "Aucune succursale disponible",
+      "guardadoExitosamente": "Enregistré avec succès",
+      "editadoExitosamente": "Mis à jour avec succès",
+      "noSePudoGuardar": "Impossible d'enregistrer la disponibilité",
+      "debesCompletarHoras": "Vous devez compléter les horaires avant d'enregistrer",
+      "debesSeleccionarHoraValida": "Vous devez sélectionner une heure valide pour"
     },
     "ConfiguracionServicios": {
       "Unidad": "Unite",

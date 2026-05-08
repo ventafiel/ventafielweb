@@ -1115,7 +1115,18 @@
       "seleccionaZona": "Selecciona una zona",
       "seleccionaMesa": "Selecciona una mesa",
       "price": "Precio",
-      "Total": "Total"
+      "Total": "Total",
+      "sucursal": "Sucursal",
+      "seleccionaSucursal": "Selecciona una sucursal",
+      "localidad": "Localidad",
+      "articulo": "Articulo",
+      "reservaPlaceholder": "Reserva..",
+      "fechaInicio": "Fecha inicio",
+      "fechaFin": "Fecha fin",
+      "allDay": "Todo el dia",
+      "cantidadArticulosDisponibles": "Cantidad de Articulos Disponibles:",
+      "mesasAsignadasObligatorio": "Mesas Asignadas (Obligatorio)",
+      "noHayMesasDisponibles": "No hay mesas disponibles"
     },
     "ListadoTabla": {
       "Title": "Reservas",
@@ -1161,9 +1172,24 @@
       "debeSeleccionarServicioValido": "Debe seleccionar un servicio valido antes de guardar.",
       "debeSeleccionarServicioValidoAntesValidar": "Debe seleccionar un servicio valido antes de validar.",
       "horarioFueraDeVentanaDisponible": "Horario fuera de la ventana disponible del servicio.",
-      "errorIntegracionIdInvalido": "Error de integracion: Id faltante o invalido en modo edicion."
+      "errorIntegracionIdInvalido": "Error de integracion: Id faltante o invalido en modo edicion.",
+      "debeSeleccionarSucursalValida": "Debe seleccionar una sucursal valida antes de continuar.",
+      "debeSeleccionarSucursalAntesElegirZona": "Debe seleccionar una sucursal antes de elegir la zona.",
+      "yaExisteReservacionZonaMesaHorario": "Ya existe una reservacion para esa zona, mesa y horario.",
+      "restauranteNoCuentaConServicioEsteDia": "El restaurante no cuenta con servicio este dia.",
+      "confirmarEliminarZona": "Estas seguro de eliminar esta zona?",
+      "confirmarEliminarServicioProfesional": "Estas seguro de eliminar este servicio profesional?",
+      "confirmarEliminarMesa": "Estas seguro de eliminar esta mesa?",
+      "eliminadoZonaCorrectamente": "Zona eliminada correctamente",
+      "eliminadoServicioProfesionalCorrectamente": "Servicio profesional eliminado correctamente",
+      "eliminadoMesaCorrectamente": "Mesa eliminada correctamente",
+      "noSeHaPodidoEliminarZona": "No se ha podido eliminar esta zona",
+      "noSeHaPodidoEliminarServicioProfesional": "No se ha podido eliminar este servicio profesional",
+      "noSeHaPodidoEliminarMesa": "No se ha podido eliminar esta mesa"
     },
     "ConfiguracionTabs": {
+      "mesas": "Mesas",
+      "zonas": "Zonas",
       "serviciosProfesionales": "Servicios Profesionales",
       "disponibilidad": "Disponibilidad",
       "operadores": "Operadores"
@@ -1209,6 +1235,30 @@
       "empresaServicios": "Empresa de Servicios",
       "operadores": "Operadores"
     },
+    "ConfiguracionLocalidades": {
+      "crearZona": "Crear Zona",
+      "titulo": "Lista de Zonas",
+      "nombre": "Nombre",
+      "sucursal": "Sucursal",
+      "localizacion": "Localizacion",
+      "imagen": "Imagen",
+      "cargandoDatos": "Cargando datos...",
+      "noHayZonas": "No hay zonas creadas en esta sucursal",
+      "noHayZonasDisponibles": "No hay zonas disponibles",
+      "todasLasZonas": "Todas las zonas",
+      "seleccionaZona": "Selecciona una zona",
+      "sinSucursal": "Sin sucursal",
+      "editarZona": "Editar Zona"
+    },
+    "ConfiguracionFeriados": {
+      "actualizarFeriado": "Actualizar Feriado",
+      "agregarFeriado": "Agregar Feriado",
+      "titulo": "Titulo",
+      "fechaInicio": "Fecha inicio",
+      "fechaFin": "Fecha fin",
+      "allDay": "Todo el dia",
+      "placeholder": "Feriado.."
+    },
     "ConfiguracionCheckCards": {
       "tituloRestaurante": "Reservaciones de Articulos",
       "subtituloRestaurante": "Bares, Discotecas, Comedores.",
@@ -1218,6 +1268,8 @@
       "subtituloEmpresaServicio": "Clinicas, Centro Automotriz, Salones de Belleza, Barberias, Agencias de viaje, etc."
     },
     "ConfiguracionMesa": {
+      "acciones": "Acciones",
+      "id": "ID",
       "botonCrear": "Crear Mesa",
       "botonModificar": "Modificar Mesa",
       "botonGuardar": "Guardar",
@@ -1227,9 +1279,23 @@
       "mesa": "Mesas",
       "cantidadMesas": "Cantidad de mesas",
       "cantidadPersonas": "Cantidad  de Personas",
+      "capacidadPersonas": "Capacidad de Personas",
       "localizacion": "Zona",
+      "disponible": "Disponible",
+      "aplicaPrecio": "Aplica Precio",
       "tipo": "Tipo",
-      "precio": "Precio"
+      "precio": "Precio",
+      "editarMesa": "Editar Mesa",
+      "noHayMesasEnEstaZona": "No hay mesas creadas en esta zona"
+    },
+    "ConfiguracionDisponibilidad": {
+      "titulo": "Disponibilidad de la Empresa",
+      "noHaySucursales": "No hay sucursales",
+      "guardadoExitosamente": "Guardado exitosamente",
+      "editadoExitosamente": "Editado exitosamente",
+      "noSePudoGuardar": "No se pudo guardar la disponibilidad",
+      "debesCompletarHoras": "Debes completar las horas antes de guardar",
+      "debesSeleccionarHoraValida": "Debes seleccionar una hora válida para"
     },
     "ConfiguracionServicios": {
       "Unidad": "Unidad",

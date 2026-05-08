@@ -1114,7 +1114,18 @@
       "seleccionaZona": "Select a zone",
       "seleccionaMesa": "Select a table",
       "price": "Price",
-      "Total": "Total"
+      "Total": "Total",
+      "sucursal": "Branch",
+      "seleccionaSucursal": "Select a branch",
+      "localidad": "Location",
+      "articulo": "Item",
+      "reservaPlaceholder": "Reservation..",
+      "fechaInicio": "Start date",
+      "fechaFin": "End date",
+      "allDay": "All day",
+      "cantidadArticulosDisponibles": "Available items count:",
+      "mesasAsignadasObligatorio": "Assigned tables (Required)",
+      "noHayMesasDisponibles": "No tables available"
     },
     "ListadoTabla": {
       "Title": "Reservations",
@@ -1160,9 +1171,24 @@
       "debeSeleccionarServicioValido": "You must select a valid service before saving.",
       "debeSeleccionarServicioValidoAntesValidar": "You must select a valid service before validating.",
       "horarioFueraDeVentanaDisponible": "Time is outside the available service window.",
-      "errorIntegracionIdInvalido": "Integration error: missing or invalid id in edit mode."
+      "errorIntegracionIdInvalido": "Integration error: missing or invalid id in edit mode.",
+      "debeSeleccionarSucursalValida": "You must select a valid branch to continue.",
+      "debeSeleccionarSucursalAntesElegirZona": "You must select a branch before choosing the zone.",
+      "yaExisteReservacionZonaMesaHorario": "A reservation already exists for that zone, table and time.",
+      "restauranteNoCuentaConServicioEsteDia": "The restaurant does not have service on this day.",
+      "confirmarEliminarZona": "Are you sure you want to delete this zone?",
+      "confirmarEliminarServicioProfesional": "Are you sure you want to delete this professional service?",
+      "confirmarEliminarMesa": "Are you sure you want to delete this table?",
+      "eliminadoZonaCorrectamente": "Zone deleted successfully",
+      "eliminadoServicioProfesionalCorrectamente": "Professional service deleted successfully",
+      "eliminadoMesaCorrectamente": "Table deleted successfully",
+      "noSeHaPodidoEliminarZona": "Could not delete this zone",
+      "noSeHaPodidoEliminarServicioProfesional": "Could not delete this professional service",
+      "noSeHaPodidoEliminarMesa": "Could not delete this table"
     },
     "ConfiguracionTabs": {
+      "mesas": "Tables",
+      "zonas": "Zones",
       "serviciosProfesionales": "Professional Services",
       "disponibilidad": "Availability",
       "operadores": "Operators"
@@ -1208,6 +1234,30 @@
       "empresaServicios": "Service Company",
       "operadores": "Operators"
     },
+    "ConfiguracionLocalidades": {
+      "crearZona": "Create Zone",
+      "titulo": "Zone List",
+      "nombre": "Name",
+      "sucursal": "Branch",
+      "localizacion": "Location",
+      "imagen": "Image",
+      "cargandoDatos": "Loading data...",
+      "noHayZonas": "No zones have been created for this branch",
+      "noHayZonasDisponibles": "No zones available",
+      "todasLasZonas": "All zones",
+      "seleccionaZona": "Select a zone",
+      "sinSucursal": "No branch",
+      "editarZona": "Edit Zone"
+    },
+    "ConfiguracionFeriados": {
+      "actualizarFeriado": "Update Holiday",
+      "agregarFeriado": "Add Holiday",
+      "titulo": "Title",
+      "fechaInicio": "Start date",
+      "fechaFin": "End date",
+      "allDay": "All day",
+      "placeholder": "Holiday.."
+    },
     "ConfiguracionCheckCards": {
       "tituloRestaurante": "Item Reservations",
       "DescripcionRestaurante": "Business Type for",
@@ -1222,6 +1272,8 @@
       "subtituloEmpresaServicio": "Clinics, Automotive Centers, Beauty Salons, Barbershops, Travel Agencies, etc."
     },
     "ConfiguracionMesa": {
+      "acciones": "Actions",
+      "id": "ID",
       "botonCrear": "Create Table",
       "botonModificar": "Modify Table",
       "botonGuardar": "Save",
@@ -1231,9 +1283,23 @@
       "mesa": "Tables",
       "cantidadMesas": "Number of Tables",
       "cantidadPersonas": "Number of People",
+      "capacidadPersonas": "Capacity",
       "localizacion": "Zone",
+      "disponible": "Available",
+      "aplicaPrecio": "Applies Price",
       "tipo": "Type",
-      "precio": "Price"
+      "precio": "Price",
+      "editarMesa": "Edit Table",
+      "noHayMesasEnEstaZona": "No tables have been created in this zone"
+    },
+    "ConfiguracionDisponibilidad": {
+      "titulo": "Company Availability",
+      "noHaySucursales": "No branches available",
+      "guardadoExitosamente": "Saved successfully",
+      "editadoExitosamente": "Updated successfully",
+      "noSePudoGuardar": "Could not save availability",
+      "debesCompletarHoras": "You must complete the hours before saving",
+      "debesSeleccionarHoraValida": "You must select a valid time for"
     },
     "ConfiguracionServicios": {
       "Unidad": "Unit",

@@ -51,6 +51,7 @@ const EditDeleteDropdown = ({
 }: EditDeleteDropdownProps) => {
   const { setCurrentStep } = useTour()
   const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones
   const infoUSer = JSON.parse(localStorage.getItem('Values')!)
 
   const [open, setOpen] = useState(false)
@@ -114,17 +115,17 @@ const EditDeleteDropdown = ({
 
     const confirmationText =
       tipoNegocio === 'Localizacion'
-        ? 'Estas seguro de eliminar esta zona?'
+        ? (t?.Mensajes?.confirmarEliminarZona ?? 'Estas seguro de eliminar esta zona?')
         : tipoNegocio === 'servicios-profesionales'
-          ? 'Estas seguro de eliminar este servicio profesional?'
-          : 'Estas seguro de eliminar esta mesa?'
+          ? (t?.Mensajes?.confirmarEliminarServicioProfesional ?? 'Estas seguro de eliminar este servicio profesional?')
+          : (t?.Mensajes?.confirmarEliminarMesa ?? 'Estas seguro de eliminar esta mesa?')
 
     const successText =
       tipoNegocio === 'Localizacion'
-        ? 'Zona Eliminada correctamente'
+        ? (t?.Mensajes?.eliminadoZonaCorrectamente ?? 'Zona Eliminada correctamente')
         : tipoNegocio === 'servicios-profesionales'
-          ? 'Servicio Profesional Eliminado correctamente'
-          : 'Mesa Eliminada correctamente'
+          ? (t?.Mensajes?.eliminadoServicioProfesionalCorrectamente ?? 'Servicio Profesional Eliminado correctamente')
+          : (t?.Mensajes?.eliminadoMesaCorrectamente ?? 'Mesa Eliminada correctamente')
 
     const deleteAction =
       tipoNegocio === 'Localizacion'
@@ -155,10 +156,10 @@ const EditDeleteDropdown = ({
           Swal.fire({
             text:
               tipoNegocio === 'Localizacion'
-                ? 'No se ha Podido Eliminar esta Zona'
+                ? (t?.Mensajes?.noSeHaPodidoEliminarZona ?? 'No se ha Podido Eliminar esta Zona')
                 : tipoNegocio === 'servicios-profesionales'
-                  ? 'No se ha Podido Eliminar este Servicio Profesional'
-                  : 'No se ha Podido Eliminar esta Mesa',
+                  ? (t?.Mensajes?.noSeHaPodidoEliminarServicioProfesional ?? 'No se ha Podido Eliminar este Servicio Profesional')
+                  : (t?.Mensajes?.noSeHaPodidoEliminarMesa ?? 'No se ha Podido Eliminar esta Mesa'),
             icon: 'error'
           })
         }
