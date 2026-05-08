@@ -230,6 +230,26 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   }, [])
 
   /**
+   * Resuelve la sucursal asociada a la mesa. Si la mesa viene de un registro antiguo
+   * sin sucursal persistida, devolvemos null para no forzar un filtro que rompa la actualización.
+   */
+  const resolveMesaSucursalId = useCallback((mesa?: RestauranteType) => {
+    const candidates = [
+      mesa?.sucursalId,
+      mesa?.SucursalId,
+      mesa?.SucursalID
+    ]
+
+    for (const candidate of candidates) {
+      const parsed = Number(candidate)
+
+      if (Number.isFinite(parsed) && parsed > 0) return parsed
+    }
+
+    return null
+  }, [])
+
+  /**
    * Resuelve el ID de localidad aunque el backend entregue ID o nombre en distintas claves.
    *
    * @param mesa Mesa recibida desde el backend, usada para comparar localidad/zona.
@@ -303,6 +323,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
     return { option: 'minuto' as const, value: 0 }
   }, [])
+
+  const mesaSucursalId = resolveMesaSucursalId(data)
+  const sucursalIdParaConsulta = mesaSucursalId ?? selectedEmpresaId
+  const sucursalIdParaPersistir = selectedEmpresaId
 
   /**
    * Valores iniciales del formulario, calculados a partir de la data recibida en modo edición.
@@ -483,8 +507,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         const hoy = new Date()
         const diaActual = diasSemana[hoy.getDay()]
 
-        const empresaId = selectedEmpresaId
-        const datosDisponibilidad = await GetDisponibilidad(empresaId)
+        const datosDisponibilidad = await GetDisponibilidad({ empresaId: selectedEmpresaId, sucursalId: sucursalIdParaConsulta })
 
         if (datosDisponibilidad?.horario?.length > 0) {
           const horarioHoy = datosDisponibilidad.horario[0]
@@ -514,7 +537,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
           if (data?.id) {
           const mesaId = data.id
-          const mesaDisponible: IGetMesaDisponible = await GetMesaDisponible(selectedEmpresaId, mesaId)
+
+          const mesaDisponible: IGetMesaDisponible = await GetMesaDisponible(
+            mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
+            mesaId
+          )
 
           if (mesaDisponible?.horarioDisponible?.length > 0) {
             setHorariosStatus(mesaDisponible.horarioDisponible)
@@ -660,9 +687,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       Id: data?.id,
       empresaid: selectedEmpresaId,
       empresaId: selectedEmpresaId,
+        ...(sucursalIdParaPersistir ? { SucursalId: sucursalIdParaPersistir } : {}),
       Nombre: formData.Nombre,
       Descripcion: formData.Descripcion,
-      imgUrl: formData.Img_url,
+      ImgUrl: formData.Img_url,
       Cantidad: formData.Cantidad,
       CantidadPersona: formData.CantidadPersonas,
       Localidad: formData.Localidad || Localidad.localidad?.[0].ID,
@@ -679,8 +707,18 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       if (data?.id) {
         await UpdateReservacionDisponible(mesaParams)
 
-        if (!isNewTimeCalculated) {
-          // Actualizar horarios existentes
+        const currentHorarios = horariosStatus
+          .map(horario => horario.Hora.substring(0, 5))
+          .sort()
+
+          const recalculatedHorarios = [...horariosDisponibles].sort()
+
+          const horariosNoCambiaron =
+          currentHorarios.length === recalculatedHorarios.length &&
+          currentHorarios.every((hora, index) => hora === recalculatedHorarios[index])
+
+        if (!isNewTimeCalculated || horariosNoCambiaron) {
+          // Actualizar horarios existentes sin recrear registros cuando el conjunto no cambió.
           for (const horario of horariosStatus) {
             const horaFormateada = horario.Hora.substring(0, 5)
             const nuevoStatus = tempSelectedHorario.includes(horaFormateada) ? 'ND' : 'D'
@@ -689,7 +727,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               await UpdateDisponibilidadDeHorario({
                   Id: horario.Id,
                   horaStatus: nuevoStatus,
-                  empresaId: selectedEmpresaId
+                  empresaId: selectedEmpresaId,
+                  ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
                 })
             }
           }
@@ -698,7 +737,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
           const deleteSuccess = await DeleteReseatearHora({
             empresaid: selectedEmpresaId,
             mesasId: data.id,
-            usuarioid: InfoUser.usuarioid
+            usuarioid: InfoUser.usuarioid,
+            ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
           })
 
           if (!deleteSuccess) {
@@ -718,6 +758,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
             await PostCreateHorarioDisponibilidad({
               mesaId: data.id,
               empresaId: selectedEmpresaId,
+              ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {}),
               disponibilidadIntervalo: disponibilidadD,
               status: 'D'
             })
@@ -739,6 +780,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         await PostCreateHorarioDisponibilidad({
           mesaId: mesaId,
           empresaId: selectedEmpresaId,
+          ...(sucursalIdParaPersistir ? { sucursalId: sucursalIdParaPersistir } : {}),
           disponibilidadIntervalo: disponibilidadD,
           status: 'D'
         })
@@ -746,7 +788,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         // Luego actualizar los horarios seleccionados como no disponibles
         // Primero necesitamos obtener los horarios creados para tener sus IDs
         if (tempSelectedHorario.length > 0) {
-          const mesaDisponible = await GetMesaDisponible(selectedEmpresaId, mesaId)
+          const mesaDisponible = await GetMesaDisponible(
+            mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
+            mesaId
+          )
 
           if (mesaDisponible?.horarioDisponible?.length > 0) {
             for (const horarioSeleccionado of tempSelectedHorario) {
@@ -760,7 +805,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                 await UpdateDisponibilidadDeHorario({
                       Id: horarioEncontrado.Id,
                       horaStatus: 'ND',
-                      empresaId: selectedEmpresaId
+                      empresaId: selectedEmpresaId,
+                      ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
                     })
               }
             }

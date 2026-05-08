@@ -208,12 +208,23 @@ export const DeleteService = async params => {
 
 export const DeleteMesas = async params => {
   try {
-    await fetch(
-      `${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}&usuarioid=${params.usuarioid}`,
+    const empresaId = params.EmpresaId ?? params.empresaid ?? params.empresaId
+    const reservationId = params.ServicioId ?? params.reservationid ?? params.reservationId
+    const usuarioId = params.usuarioid ?? params.usuarioId
+    const sucursalId = params.SucursalId ?? params.sucursalId
+    const hasSucursalFilter = sucursalId !== undefined && sucursalId !== null && String(sucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(sucursalId)}` : ''
+
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/DeleteMesas?empresaid=${empresaId}&reservationid=${reservationId}&usuarioid=${usuarioId}${sucursalQuery}`,
       {
         method: 'DELETE'
       }
     )
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
 
     return true
   } catch (error) {

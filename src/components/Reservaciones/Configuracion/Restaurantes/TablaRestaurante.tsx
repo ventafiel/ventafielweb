@@ -212,6 +212,7 @@ const TablaRestaurante = ({
     const params = {
       Id: row.id,
       empresaid: activeEmpresaId,
+      SucursalId: selectedEmpresaId,
       Nombre: row.nombre,
       Cantidad: row.cantidad,
       Price: row.precio,

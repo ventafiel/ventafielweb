@@ -749,7 +749,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       }
 
       try {
-        const response: any = await GetMesaDisponible(InfoUser.empresaId, Number(formData.articulo))
+        const response: any = await GetMesaDisponible(selectedSucursalRequest, Number(formData.articulo))
         const horarios = response?.horarioDisponible ?? []
 
         const allSlots = horarios

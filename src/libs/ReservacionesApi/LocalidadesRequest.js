@@ -47,6 +47,7 @@ export const CreateLocalidad = async params => {
       },
       body: JSON.stringify({
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         imG_url: params.image,
@@ -70,6 +71,7 @@ export const UpdateLocalidad = async params => {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         imG_url: params.image,
@@ -106,6 +108,7 @@ export const Update_isEnable = async params => {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         isEnable: params.isEnable,
@@ -151,6 +154,7 @@ export const Update_Enable_Precio = async params => {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         isEnable: params.isEnable,

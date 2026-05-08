@@ -222,6 +222,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     const requestPayload = {
       id: data?.ID,
       empresaId: selectedEmpresaId,
+      SucursalId: selectedEmpresaId,
       nombre: formData.Nombre,
       price: formData.Price,
       image: formData.Img_url,

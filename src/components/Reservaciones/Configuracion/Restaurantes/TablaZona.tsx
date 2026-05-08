@@ -181,6 +181,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
     return {
       id: value.ID,
       empresaId: activeEmpresaId,
+      SucursalId: selectedEmpresaId,
       nombre: value.Nombre,
       price: value.Precio,
       isEnable: overrides?.isEnable ?? Boolean(value.isEnable),

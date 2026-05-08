@@ -445,7 +445,13 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     SetMaxValue(Number(Articulovalues?.cantidad))
 
     try {
-      const response: any = await GetMesaDisponible(InfoUser.empresaId, Number(event))
+      const response: any = await GetMesaDisponible(
+        selectedSucursalNumericId > 0
+          ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+          : InfoUser.empresaId,
+        Number(event)
+      )
+
       const horarios = response?.horarioDisponible ?? []
 
       const slots = horarios
