@@ -18,6 +18,8 @@ export type OrdenType = {
   Tarjeta: number
   imagenCliente: string
   DeliveryName: string
+  NombreDelivery: string
+  FotoDelivery: string
 }
 
 export type productosType = {
