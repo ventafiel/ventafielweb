@@ -136,8 +136,8 @@ function EditProductos() {
         imagenUrl: data.imagenUrl || '',
         purchasePrice: data.purchasePrice,
         variantCategory: data.variantCategory || 0,
-        productConfg: data.productConfg,
-        productConfgFood: data.productConfgFood
+        productConfg: data.productConfg || [],
+        productConfgFood: data.productConfgFood || []
       })
 
       if (data.productImages != undefined) {
@@ -148,7 +148,7 @@ function EditProductos() {
 
       const validNumbers = productConfigFood.filter((num): num is number => num !== undefined)
 
-      const maxNumber = Math.max(...validNumbers)
+      const maxNumber = validNumbers.length > 0 ? Math.max(...validNumbers) : 0
 
       setVariantCounter(maxNumber + 1)
 
@@ -176,7 +176,9 @@ function EditProductos() {
   const [productColors, setProductColors] = useState<ProductColors[]>([])
 
   const [size, setsize] = React.useState('')
+  const [sizeid, setsizeid] = useState(0)
   const [color, setcolor] = useState('')
+  const [colorid, setcolorid] = useState(0)
   const [quantity, setquantity] = useState('')
   const [ProdOpt, setProdOpt] = useState('')
   const [AddedPrice, setAddedPrice] = useState('')
@@ -192,12 +194,17 @@ function EditProductos() {
   }
 
   const handleSizeChange = (event: SelectChangeEvent) => {
+    const selectedSize = productSizes.find(s => s.size === event.target.value);
 
     setsize(event.target.value)
+    setsizeid(selectedSize?.size_id || 0)
   }
 
   const handleColorChange = (event: SelectChangeEvent) => {
+    const selectedColor = productColors.find(c => c.color === event.target.value);
+
     setcolor(event.target.value)
+    setcolorid(selectedColor?.color_id || 0)
   }
 
   const handlequantityChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -331,8 +338,8 @@ function EditProductos() {
     imagenUrl: data.imagenUrl,
     purchasePrice: data.purchasePrice,
     variantCategory: data.variantCategory,
-    productConfg: data.productConfg,
-    productConfgFood: data.productConfgFood,
+    productConfg: data.productConfg || [],
+    productConfgFood: data.productConfgFood || [],
     productOdooName: data.productOdooName
   }
 
@@ -395,16 +402,10 @@ function EditProductos() {
     const paramsClothes = {
       variantCategory: value.variantCategory,
       produConfigClothes: {
-        ...newVariant
-
-        // config_id: params.config_id,
-        //   product_id: params.product_id,
-        //   eneable: params.eneable,
-        //   color: params.color,
-        //   size: params.size,
-        //   quantity: params.quantity
+        ...newVariant,
+        config_id: 0
       },
-      productConfigFood: {}
+      productConfigFood: null
     }
 
     InsertVariants(paramsClothes).then(resp => {
@@ -427,9 +428,10 @@ function EditProductos() {
 
     const paramsClothes = {
       variantCategory: value.variantCategory,
-      produConfigClothes: {},
+      produConfigClothes: null,
       productConfigFood: {
-        ...newVariant
+        ...newVariant,
+        config_id: 0
       }
     }
 
@@ -1174,7 +1176,9 @@ function EditProductos() {
                           AddVariantToList({
                             config_id: variantCounter,
                             size: size,
+                            sizeid: sizeid,
                             color: color,
+                            colorid: colorid,
                             quantity: Number(quantity),
                             eneable: true
                           })

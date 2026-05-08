@@ -77,6 +77,7 @@ function AddProductos() {
 
   useEffect(() => {
     GetDropDownsInfo()
+    loadSucursales()
   }, [])
 
   const params = useParams()
@@ -107,8 +108,10 @@ function AddProductos() {
   const [, setFoodVariantList] = useState<productConfgFood[]>([])
 
   const [size, setsize] = useState('')
+  const [sizeid, setsizeid] = useState(0)
   const [VariantCategory, setVariantCategory] = useState(3)
   const [color, setcolor] = useState('')
+  const [colorid, setcolorid] = useState(0)
   const [quantity, setquantity] = useState('')
   const [ProdOpt, setProdOpt] = useState('')
   const [AddedPrice, setAddedPrice] = useState('')
@@ -126,7 +129,10 @@ function AddProductos() {
   const theme = useTheme();
 
   const handleSizeChange = (event: SelectChangeEvent) => {
+    const selectedSize = productSizes.find(s => s.size === event.target.value);
+
     setsize(event.target.value)
+    setsizeid(selectedSize?.size_id || 0)
   }
 
   const handlesetVariantCategoryChange = (event: SelectChangeEvent) => {
@@ -134,7 +140,10 @@ function AddProductos() {
   }
 
   const handleColorChange = (event: SelectChangeEvent) => {
+    const selectedColor = productColors.find(c => c.color === event.target.value);
+
     setcolor(event.target.value)
+    setcolorid(selectedColor?.color_id || 0)
   }
 
   const handlequantityChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -285,33 +294,28 @@ function AddProductos() {
 
   }, [value.productConfg, value?.productConfgFood, VariantCategory])
 
-  useEffect(() => {
-    if (openStockDialog) {
-      const loadSucursales = async () => {
-        try {
-          const params = {
-            rnc: valor.rnc,
-            status: 'ACT'
-          };
-
-          const response = await GetSucursales(params);
-
-          if (Array.isArray(response) && response.length > 0) {
-            setSucursales(response);
-            setStockSucursal(new Array(response.length).fill(0));
-          } else {
-            setSucursales([]);
-            setStockSucursal([0]);
-          }
-        } catch (error) {
-          setSucursales([]);
-          setStockSucursal([0]);
-        }
+  const loadSucursales = async () => {
+    try {
+      const params = {
+        rnc: valor.rnc,
+        status: 'ACT'
       };
 
-      loadSucursales();
+      const response = await GetSucursales(params);
+      const principal = { empresaid: valor.empresaId, nombre: 'Principal' };
+
+      if (Array.isArray(response)) {
+        const hasPrincipal = response.some((s: any) => s.empresaid === valor.empresaId);
+        const allSucursales = hasPrincipal ? response : [principal, ...response];
+
+        setSucursales(allSucursales);
+      } else {
+        setSucursales([principal]);
+      }
+    } catch (error) {
+      setSucursales([{ empresaid: valor.empresaId, nombre: 'Principal' }]);
     }
-  }, [openStockDialog, valor.rnc]);
+  };
 
   // useEffect(() => {
 
@@ -358,7 +362,11 @@ function AddProductos() {
               setSelectedVariant(params.row)
 
               const initialStock = sucursales.length > 0
-                ? new Array(sucursales.length).fill(0)
+                ? sucursales.map(s => {
+                  const existing = params.row.sucursalesStock?.find((ss: any) => ss.empresaid === s.empresaid);
+
+                  return existing ? existing.cantidad : 0;
+                })
                 : [params.row.quantity || 0];
 
               setStockSucursal(initialStock);
@@ -403,7 +411,15 @@ function AddProductos() {
           onClick={() => {
             setSelectedVariant(params.row);
 
-            // loadSucursales();
+            const initialStock = sucursales.length > 0
+              ? sucursales.map(s => {
+                const existing = params.row.sucursalesStock?.find((ss: any) => ss.empresaid === s.empresaid);
+
+                return existing ? existing.cantidad : 0;
+              })
+              : [params.row.quantity || 0];
+
+            setStockSucursal(initialStock);
             setOpenStockDialog(true);
           }}
           sx={{ fontSize: '0.75rem', px: 1 }}
@@ -576,8 +592,8 @@ function AddProductos() {
             code: value.code || '1',
             itbis: value.itbis || 0,
             variantCategory: Number(VariantCategory),
-            productConfg: value.productConfg,
-            productConfgFood: value.productConfgFood,
+            productConfg: value.productConfg.map(v => ({ ...v, config_id: 0 })),
+            productConfgFood: value.productConfgFood.map(v => ({ ...v, config_id: 0 })),
             purchasePrice: value.purchasePrice,
             imagenUrl: uploadedInfos[0]?.imageUrl || '',
             productImages: uploadedInfos.map(img => ({
@@ -1024,9 +1040,9 @@ function AddProductos() {
                   <MenuItem value={2}>
                     Comida
                   </MenuItem>
-                  <MenuItem value={2}>
+                  {/* <MenuItem value={2}>
                     chaqueta
-                  </MenuItem>
+                  </MenuItem> */}
                   {/*productSizes.map(ps => (
                       <MenuItem key={ps.size_id} value={ps.size}>
                         {ps.size}
@@ -1129,7 +1145,9 @@ function AddProductos() {
                             AddVariantToList({
                               config_id: variantCounter,
                               size: size,
+                              sizeid: sizeid,
                               color: color,
+                              colorid: colorid,
                               quantity: 0,
                               eneable: true
                             })
