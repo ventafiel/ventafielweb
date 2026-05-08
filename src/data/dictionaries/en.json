@@ -1308,6 +1308,14 @@
       "tipo": "Type",
       "precio": "Price",
       "editarMesa": "Edit Table",
+      "hora": "Hour",
+      "minuto": "Minute",
+      "tiempoPromedio": "Average Time",
+      "calcularTiempo": "Calculate Time",
+      "horariosExistentes": "Existing Slots",
+      "horariosDisponibles": "Available Slots",
+      "horariosInstrucciones": "Click on slots to mark them as not available (red)",
+      "horariosInstruccionesDisponibles": "Click on slots to mark them as not available (red). Unselected slots will remain available.",
       "noHayMesasEnEstaZona": "No tables have been created in this zone"
     },
     "ConfiguracionDisponibilidad": {

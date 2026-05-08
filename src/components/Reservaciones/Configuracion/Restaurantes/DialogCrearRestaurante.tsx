@@ -867,7 +867,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
       >
         <div className='flex items-center justify-between plb-5 pli-6'>
-          <Typography variant='h5'>{title || 'Crear Mesa'}</Typography>
+          <Typography variant='h5'>
+            {title || (data?.id ? TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.editarMesa ?? TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.botonModificar ?? 'Editar Mesa' : TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.botonCrear ?? 'Crear Mesa')}
+          </Typography>
           <IconButton onClick={handleClose}>
             <i className='tabler-x text-textPrimary' />
           </IconButton>
@@ -876,7 +878,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         <div className={data == undefined ? 'step-11' : 'step-15'}>
           <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
             <div className='flex flex-col'>
-              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>Sucursal</Typography>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
+                {TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.sucursal ?? 'Sucursal'}
+              </Typography>
               <CustomTextField
                 select
                 value={sucursalValue}
@@ -909,7 +913,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               }
             >
               <MenuItem value={0}>
-                {localidades.length > 0 ? 'Seleccione una zona' : 'No hay zonas disponibles'}
+                {localidades.length > 0 ? (TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.seleccionaZona ?? 'Seleccione una zona') : (TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.noHayZonasDisponibles ?? 'No hay zonas disponibles')}
               </MenuItem>
 
               {localidades.map(x => (
@@ -941,7 +945,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               onChange={e => setFormData({ ...formData, Cantidad: Number(e.target.value) })}
             />*/}
             <CustomTextField
-              label={'Capacidad de personas'}
+              label={TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.capacidadPersonas ?? 'Capacidad de personas'}
               variant='outlined'
               fullWidth
               type='text'
@@ -968,12 +972,12 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                   }
                 }}
               >
-                <MenuItem value="hora">Hora</MenuItem>
-                <MenuItem value="minuto">Minuto</MenuItem>
+                  <MenuItem value="hora">{TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.hora ?? 'Hora'}</MenuItem>
+                  <MenuItem value="minuto">{TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.minuto ?? 'Minuto'}</MenuItem>
               </Select>
               <CustomTextField
                 fullWidth
-                label={'Tiempo Promedio'}
+                label={TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.tiempoPromedio ?? 'Tiempo Promedio'}
                 variant='outlined'
                 type='text'
                 value={formatNumberInput(tiempoPromedio)}
@@ -987,7 +991,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               disabled={isLoading}
               sx={{ mt: 2 }}
             >
-              {isLoading ? <CircularProgress size={24} /> : 'Calcular Tiempo'}
+              {isLoading ? <CircularProgress size={24} /> : (TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.calcularTiempo ?? 'Calcular Tiempo')}
             </Button>
 
             {tiempoConvertido !== null && (
@@ -999,12 +1003,12 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
             {horariosDisponibles.length > 0 && (
               <Box>
                 <Typography variant='subtitle1' sx={{ mb: 1 }}>
-                  {data?.id ? 'Horarios Existentes' : 'Horarios Disponibles'}
+                  {data?.id ? (TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.horariosExistentes ?? 'Horarios Existentes') : (TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.horariosDisponibles ?? 'Horarios Disponibles')}
                 </Typography>
                 <Typography variant='body2' sx={{ mb: 2, color: 'text.secondary' }}>
                   {data?.id && !isNewTimeCalculated
-                    ? 'Haga clic en los horarios para marcarlos como no disponibles (rojo)'
-                    : 'Haga clic en los horarios para marcarlos como no disponibles (rojo). Los horarios sin seleccionar estarán disponibles.'
+                    ? (TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.horariosInstrucciones ?? 'Haga clic en los horarios para marcarlos como no disponibles (rojo)')
+                    : (TraduccionPages(params)?.Reseervaciones?.ConfiguracionMesa?.horariosInstruccionesDisponibles ?? 'Haga clic en los horarios para marcarlos como no disponibles (rojo). Los horarios sin seleccionar estarán disponibles.')
                   }
                 </Typography>
                 <Box sx={{

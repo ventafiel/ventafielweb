@@ -24,7 +24,6 @@ import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import {
   normalizeReservacionesSucursalOptions,
-  readReservacionesSucursalContext,
   writeReservacionesSucursalContext
 } from '@/components/Reservaciones/Configuracion/Localidades/sucursalContext'
 
@@ -236,12 +235,10 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
     [UserInfo]
   )
 
-  const storedContext = readReservacionesSucursalContext()
-
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
 
   const [selectedSucursalId, setSelectedSucursalId] = useState<number>(
-    storedContext?.empresaId ?? fallbackContext.empresaId
+    fallbackContext.empresaId
   )
 
   /**

@@ -1304,6 +1304,14 @@
       "tipo": "Tipo",
       "precio": "Precio",
       "editarMesa": "Editar Mesa",
+      "hora": "Hora",
+      "minuto": "Minuto",
+      "tiempoPromedio": "Tiempo Promedio",
+      "calcularTiempo": "Calcular Tiempo",
+      "horariosExistentes": "Horarios Existentes",
+      "horariosDisponibles": "Horarios Disponibles",
+      "horariosInstrucciones": "Haga clic en los horarios para marcarlos como no disponibles (rojo)",
+      "horariosInstruccionesDisponibles": "Haga clic en los horarios para marcarlos como no disponibles (rojo). Los horarios sin seleccionar estarán disponibles.",
       "noHayMesasEnEstaZona": "No hay mesas creadas en esta zona"
     },
     "ConfiguracionDisponibilidad": {

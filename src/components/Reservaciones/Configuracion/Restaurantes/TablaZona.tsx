@@ -138,6 +138,10 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
 
+  // Some locales have slightly different shapes; use a flexible reference when
+  // accessing keys that may not exist on every union member.
+  const tAny = t as any
+
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
   const activeSucursalContext = readReservacionesSucursalContext()
   const activeEmpresaId = resolveReservacionesEmpresaId(activeSucursalContext?.empresaId, Number(InfoUser.empresaId))
@@ -290,7 +294,7 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
         )
       }),
       columnHelper.accessor('Nombre', {
-        header: t?.ConfiguracionLocalidades?.localizacion ?? t?.ConfiguracionMesa?.zona ?? 'Zona',
+        header: t?.ConfiguracionLocalidades?.localizacion ?? tAny?.ConfiguracionMesa?.zona ?? 'Zona',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary'>
             {row.original.Nombre}

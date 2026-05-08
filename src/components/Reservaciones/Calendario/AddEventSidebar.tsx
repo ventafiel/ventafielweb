@@ -1471,7 +1471,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     if (!isDisponible || localConflict) {
       setValidationErrorMessage(
         localConflict
-          ? 'Ya existe una reservacion para esa zona, mesa y horario.'
+          ? (t?.Mensajes?.yaExisteReservacionZonaMesaHorario ?? 'Ya existe una reservacion para esa zona, mesa y horario.')
           : (resp?.message || t?.Mensajes?.reservacionNoDisponible || 'Reservacion no Disponible')
       )
 
@@ -1528,14 +1528,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       >
         <Box className='sidebar-body plb-5 pli-6 step-5'>
           <form onSubmit={handleSubmit(handleFormSubmit)} autoComplete='off' className='flex flex-col gap-6'>
-            <CustomTextField
-              fullWidth
-              id='country'
-              value={formData.title}
-              onChange={e => setFormData({ ...formData, title: e.target.value })}
-              label={t?.DrawerAddReservaciones?.titulo ?? 'Titulo'}
-              inputProps={{ placeholder: 'Reserva..' }}
-            />
+                  <CustomTextField
+                    fullWidth
+                    id='country'
+                    value={formData.title}
+                    onChange={e => setFormData({ ...formData, title: e.target.value })}
+                    label={t?.DrawerAddReservaciones?.titulo ?? 'Titulo'}
+                    inputProps={{ placeholder: t?.DrawerAddReservaciones?.reservaPlaceholder ?? 'Reserva..' }}
+                  />
             <CustomTextField
               select
               fullWidth

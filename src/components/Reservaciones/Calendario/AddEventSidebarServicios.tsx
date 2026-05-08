@@ -269,6 +269,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
+  const selectedSucursalId = Number(selectedSucursalIdProp ?? 0)
 
   useEffect(() => {
     SetServicio(DataRequest.data as Servicios)
@@ -511,7 +512,14 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     /**
      * Resuelve la sucursal activa para validar y persistir la reservación.
      */
-    const sucursalId = Number(InfoUser?.sucursalid ?? InfoUser?.SucursalId ?? InfoUser?.empresaId)
+    const sucursalId = Number(
+      calendars.selectedEvent?.sucursalId ??
+      calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
+      InfoUser?.sucursalid ??
+      InfoUser?.SucursalId ??
+      InfoUser?.empresaId
+    )
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
       setValidationErrorMessage('Debe seleccionar una sucursal valida antes de guardar.')
@@ -590,6 +598,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     const sucursalId = Number(
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId
@@ -803,6 +812,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     const sucursalId = Number(
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId

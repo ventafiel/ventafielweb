@@ -270,6 +270,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
+  const selectedSucursalId = Number(selectedSucursalIdProp ?? 0)
 
   useEffect(() => {
     SetServicio(DataRequest.data as Servicios)
@@ -377,6 +378,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
     if (calendars.selectedEvent !== null) {
       const event = calendars.selectedEvent
+
       setValue('title', event?.title || '')
 
       const Articulovalues = serviciosData.servicios?.find(x => x.Id == event?.eventId)
@@ -506,7 +508,14 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     /**
      * Resuelve la sucursal activa para validar y persistir la reservación.
      */
-    const sucursalId = Number(InfoUser?.sucursalid ?? InfoUser?.SucursalId ?? InfoUser?.empresaId)
+    const sucursalId = Number(
+      calendars.selectedEvent?.sucursalId ??
+      calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
+      InfoUser?.sucursalid ??
+      InfoUser?.SucursalId ??
+      InfoUser?.empresaId
+    )
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
       setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debe seleccionar una sucursal valida antes de guardar.')
@@ -575,6 +584,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     const sucursalId = Number(
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId
@@ -797,6 +807,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     const sucursalId = Number(
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId

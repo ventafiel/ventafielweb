@@ -1283,6 +1283,14 @@
       "tipo": "Type",
       "precio": "Prix",
       "editarMesa": "Modifier la table",
+        "hora": "Heure",
+        "minuto": "Minute",
+        "tiempoPromedio": "Temps moyen",
+        "calcularTiempo": "Calculer le temps",
+        "horariosExistentes": "Plages existantes",
+        "horariosDisponibles": "Plages disponibles",
+        "horariosInstrucciones": "Cliquez sur les plages pour les marquer comme non disponibles (rouge)",
+        "horariosInstruccionesDisponibles": "Cliquez sur les plages pour les marquer comme non disponibles (rouge). Les plages non sélectionnées resteront disponibles.",
       "noHayMesasEnEstaZona": "Aucune table n'a été créée dans cette zone"
     },
     "ConfiguracionDisponibilidad": {

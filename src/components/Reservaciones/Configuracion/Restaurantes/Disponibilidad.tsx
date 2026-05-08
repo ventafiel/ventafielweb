@@ -241,6 +241,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
           empresaId: empresaRealId,
           sucursalId: sucursalId
         })
+
         const result = response as any
 
         const horarioRaw =

@@ -19,6 +19,30 @@ import { useTour } from '@reactour/tour'
 import ConfiguracionTipoNegocio from '@/components/Reservaciones/AddTipoNegocio/ConfiguracionTipoNegocio'
 import { readReservacionesSucursalContext } from '@/components/Reservaciones/Configuracion/Localidades/sucursalContext'
 
+type ReservacionesApiRow = ReservacionesType & {
+  zonaNombre?: string
+  ZonaNombre?: string
+  zona?: string
+  mesaId?: number
+  MesaId?: number
+  mesaNombre?: string
+  MesaNombre?: string
+  precio?: number
+  Precio?: number
+  servicioPrecio?: number
+  sucursalNombre?: string
+  SucursalNombre?: string
+  cantidadPersonas?: number
+  CantidadPersonas?: number
+  disponibleNombre?: string | null
+  DisponibleNombre?: string | null
+  startDate?: string | Date
+  endDate?: string | Date
+  title?: string
+  description?: string
+  allDay?: boolean | number | string
+}
+
 /**
  * Convierte fechas backend (ISO o "yyyy-MM-dd HH:mm") a Date válido para FullCalendar.
  * @param value Fecha cruda desde API.
@@ -176,7 +200,7 @@ function Calendario() {
    */
   const TipoNegocio: any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
 
-  const [Data, SetData] = useState([] as ReservacionesType[])
+  const [Data, SetData] = useState([] as ReservacionesApiRow[])
 
 
   useEffect(() => {
