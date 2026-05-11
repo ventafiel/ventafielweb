@@ -286,7 +286,9 @@ export const GetCiudad = async params => {
       method: 'GET'
     })
 
-    return response.json()
+    const text = await response.text()
+
+    return text ? JSON.parse(text) : []
   } catch (error) {
     throw new Error(error)
   }

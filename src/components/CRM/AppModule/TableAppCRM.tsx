@@ -166,6 +166,23 @@ const columnHelper = createColumnHelper<AppCRMTypesWithAction>();
 
 const initialDataToEditAtom = atomWithReset(initialDataToEdit)
 
+// Sentinela usado por MonthSelector/YearSelector para representar "Todos".
+const ALL_FILTER = -1
+
+const readSellerIdFromStorage = (): number => {
+  try {
+    const raw = localStorage.getItem('Values')
+
+    if (!raw) return 0
+
+    const parsed = JSON.parse(raw)
+
+    return Number(parsed?.sellerId) || 0
+  } catch {
+    return 0
+  }
+}
+
 
 const TableAppCRM = () => {
   const params = useParams();
@@ -203,9 +220,9 @@ const TableAppCRM = () => {
   const [AppStorefrom, setAppStorefrom] = useState<number>(0)
   const [OpenAppStoreDialog, setOpenAppStoreDialog] = useState<boolean>(false)
   const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
-  const [MonthFilter, setMonthFilter] = useState<number>(new Date().getMonth())
-  const [ResponsibleId, setResponsibleId] = useState<number>(0)
-  const [CreatorId, setCreatorId] = useState<number>(0)
+  const [MonthFilter, setMonthFilter] = useState<number>(ALL_FILTER)
+  const [ResponsibleId, setResponsibleId] = useState<number>(readSellerIdFromStorage)
+  const [CreatorId, setCreatorId] = useState<number>(readSellerIdFromStorage)
   const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
   const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
   const [openUploadPhotoDialog, setOpenUploadPhotoDialog] = useState<boolean>(false)
@@ -221,13 +238,11 @@ const TableAppCRM = () => {
   }, [appFromCRM])
 
   const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
-    let allMonth: boolean = false
-
     setData([])
     setIsLoading(true);
     const isoDate = date?.toISOString() || null;
 
-    if (MonthFilter === -1) { allMonth = true } else { allMonth = false }
+    const allMonth: boolean = isoDate === null
 
     await GetAppsList({ AppStatus: appStatus, MonthAndYear: isoDate, CreatorId: CreatorId, ResponsibleId: ResponsibleId, AllMonths: allMonth }).then((resp: AppCRMTypes[]) => {
 
@@ -253,7 +268,9 @@ const TableAppCRM = () => {
 
   useEffect(() => {
 
-    const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
+    const MonthAndYear: Date | null = MonthFilter === ALL_FILTER
+      ? null
+      : new Date(YearFilter === ALL_FILTER ? new Date().getFullYear() : YearFilter, MonthFilter)
 
     CallGetAppsList(AppStatus, MonthAndYear);
 
