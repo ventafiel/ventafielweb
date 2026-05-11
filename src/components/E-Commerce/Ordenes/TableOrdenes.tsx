@@ -831,6 +831,22 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           )
         },
         enableSorting: true
+      }),
+      columnHelper.accessor('NombreDelivery', {
+        header: 'Delivery',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            {row.original.FotoDelivery
+              ? <CustomAvatar src={row.original.FotoDelivery} skin='light' size={34} />
+              : <CustomAvatar skin='light' size={34} />}
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.NombreDelivery}
+              </Typography>
+            </div>
+          </div>
+        ),
+        enableSorting: true
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

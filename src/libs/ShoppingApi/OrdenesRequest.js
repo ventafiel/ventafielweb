@@ -46,6 +46,29 @@ export const GetOrders = async params => {
   }
 }
 
+export const GetDeliveryResumen = async params => {
+  try {
+    const query = new URLSearchParams({
+      empresaid: params.empresaid,
+      pageNumber: params.pageNumber ?? 1,
+      pageSize: params.pageSize ?? 10
+    })
+
+    if (params.fecha) query.append('fecha', params.fecha)
+    if (params.nombre) query.append('nombre', params.nombre)
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetResumen?${query.toString()}`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) throw new Error('Error al obtener el resumen de delivery')
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetSatisfaccion = async params => {
   try {
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetSatisfaccion?empresaid=${params.empresaid}`, {
