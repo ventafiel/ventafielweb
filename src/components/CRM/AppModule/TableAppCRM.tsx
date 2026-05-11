@@ -166,7 +166,7 @@ const columnHelper = createColumnHelper<AppCRMTypesWithAction>();
 
 const initialDataToEditAtom = atomWithReset(initialDataToEdit)
 
-// Sentinela usado por MonthSelector/YearSelector para representar "Todos".
+
 const ALL_FILTER = -1
 
 const readSellerIdFromStorage = (): number => {
