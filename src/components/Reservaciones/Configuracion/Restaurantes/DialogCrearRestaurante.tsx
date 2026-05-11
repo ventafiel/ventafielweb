@@ -541,14 +541,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
           let mesaDisponible: any = null
 
           try {
-            console.debug('Attempting GetAllHorarioDisponible for mesa edit', mesaId, 'sucursal', mesaSucursalId)
             mesaDisponible = await GetAllHorarioDisponibleMesa(
               mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
               mesaId
             )
-            console.debug('GetAllHorarioDisponible result (edit):', mesaDisponible)
           } catch (err) {
-            console.debug('GetAllHorarioDisponible failed (edit), falling back to GetMesaDisponible:', err)
             mesaDisponible = null
           }
 

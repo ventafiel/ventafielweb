@@ -36,7 +36,7 @@ const TabServicios = () => {
         SetData(DataRequest.data as Resultados)
     }, [DataRequest.data])
 
-    console.log(DataRequest)
+    // console.log(DataRequest)
 
     return (
         <div>

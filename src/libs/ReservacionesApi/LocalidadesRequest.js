@@ -14,7 +14,7 @@ export const GetLocalidades = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -33,7 +33,7 @@ export const GetLocalida = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -56,7 +56,7 @@ export const CreateLocalidad = async params => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -79,7 +79,7 @@ export const UpdateLocalidad = async params => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -124,7 +124,7 @@ export const Update_isEnable = async params => {
 
     return true
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -170,7 +170,7 @@ export const Update_Enable_Precio = async params => {
 
     return true
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -190,7 +190,7 @@ export const DeleteLocalidad = async params => {
 
     return true
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }

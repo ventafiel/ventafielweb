@@ -341,7 +341,7 @@ export const UpdateReservacionDisponible = async params => {
     }
 
     try {
-      console.debug('UpdateReservacionDisponible body:', body)
+      // console.debug('UpdateReservacionDisponible body:', body)
     } catch (e) {
       // ignore logging errors
     }
@@ -486,7 +486,7 @@ export const PostCreateHorarioDisponibilidad = async params => {
       status: params.status || 'D'
     }
 
-    console.log('PostCreateHorarioDisponibilidad - Enviando datos:', requestBody)
+    // console.log('PostCreateHorarioDisponibilidad - Enviando datos:', requestBody)
 
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
       method: 'POST',
@@ -503,7 +503,7 @@ export const PostCreateHorarioDisponibilidad = async params => {
       throw new Error(`HTTP ${response.status}: ${errorText}`)
     }
 
-    console.log('PostCreateHorarioDisponibilidad - Respuesta exitosa')
+    // console.log('PostCreateHorarioDisponibilidad - Respuesta exitosa')
 
     return response
   } catch (error) {

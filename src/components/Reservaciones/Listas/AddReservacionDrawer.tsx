@@ -351,7 +351,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       resp?.disponible === '1' ||
       String(resp?.disponible).toLowerCase() === 'true'
 
-    console.log(resp.disponible)
+    // console.log(resp.disponible)
 
       if (!isDisponible) {
       SetVisibleFalseAlert(true)
@@ -448,16 +448,13 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       let response: any = null
 
       try {
-        console.debug('Attempting GetAllHorarioDisponible for mesa (drawer)', Number(event), 'with', selectedSucursalNumericId > 0 ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId } : InfoUser.empresaId)
         response = await GetAllHorarioDisponibleMesa(
           selectedSucursalNumericId > 0
             ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
             : InfoUser.empresaId,
           Number(event)
         )
-        console.debug('GetAllHorarioDisponible (drawer) response raw:', response)
       } catch (err) {
-        console.debug('GetAllHorarioDisponible (drawer) failed:', err)
         response = null
       }
 
@@ -707,7 +704,8 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
                   required={true}
                   max={MaxValue}
                   value={formData.QTY}
-                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  onChange={(event, value) => { // console.log(value)
+                    setFormData({ ...formData, QTY: Number(value)}) } }
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>
