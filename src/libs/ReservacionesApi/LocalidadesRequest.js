@@ -2,26 +2,38 @@ import { ReservacionesApi } from '../ApiConfi'
 
 export const GetLocalidades = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalidades?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalidades?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
 
 export const GetLocalida = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalida?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Localidades/GetLocalida?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -35,6 +47,7 @@ export const CreateLocalidad = async params => {
       },
       body: JSON.stringify({
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         imG_url: params.image,
@@ -43,7 +56,7 @@ export const CreateLocalidad = async params => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -58,6 +71,7 @@ export const UpdateLocalidad = async params => {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         imG_url: params.image,
@@ -65,7 +79,7 @@ export const UpdateLocalidad = async params => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -94,6 +108,7 @@ export const Update_isEnable = async params => {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         isEnable: params.isEnable,
@@ -109,7 +124,7 @@ export const Update_isEnable = async params => {
 
     return true
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -139,6 +154,7 @@ export const Update_Enable_Precio = async params => {
       body: JSON.stringify({
         id: params.id,
         empresaId: params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId,
         nombre: params.nombre,
         price: params.price,
         isEnable: params.isEnable,
@@ -154,7 +170,7 @@ export const Update_Enable_Precio = async params => {
 
     return true
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -174,7 +190,7 @@ export const DeleteLocalidad = async params => {
 
     return true
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }

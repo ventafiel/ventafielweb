@@ -42,19 +42,19 @@ type ServicesFilresTypes = {
  * Datos de operadores usados para construir el filtro de operadores del sidebar.
  */
 type Operadores = {
-  operadores?: { OperadorId: number; Operador: string, ServicioId: number }[]
-  operadoresFiltro?: { OperadorId: number; Operador: string, ServicioId: number }[]
+  operadores?: { OperadorId: number; Operador: string; ServicioId: number }[]
+  operadoresFiltro?: { OperadorId: number; Operador: string; ServicioId: number }[]
 }
 
 /**
  * Panel lateral para filtros y acciones rápidas del calendario de reservaciones.
- * @param props Props del componente tipadas con `SidebarLeftProps`.
+ * Las zonas se filtran automáticamente según la sucursal activa (`selectedSucursalId`).
  */
 const SidebarLeft = (props: SidebarLeftProps) => {
   const { setCurrentStep } = useTour()
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
-  // Props
+    // Props
   const {
     mdAbove,
     leftSidebarOpen,
@@ -66,22 +66,25 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     handleAddEventSidebarToggle,
     handlerFilterOperador,
 
-    //handleLeftSidebarHoliday
+    // Props de sucursal
+    selectedSucursalId,
   } = props
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   /**
-   * Hook de consulta para zonas/localidades visibles en filtros de restaurante.
+   * Consulta las localidades de la sucursal activa.
+   * Cuando `selectedSucursalId` cambia, el hook vuelve a disparar la petición
+   * y las zonas del sidebar se actualizan automáticamente.
    */
-  const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, UserInfo.empresaId)
+  const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, selectedSucursalId)
 
-  /**
+    /**
    * Hook de consulta para servicios visibles en filtros de calendarios de servicios.
    */
   const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
 
-  /**
+    /**
    * Hook de consulta para operadores asociados a servicios.
    */
   const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, UserInfo.empresaId)
@@ -93,10 +96,6 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
   /**
    * Normaliza el estado de habilitación de una zona para soportar respuestas heterogéneas.
-   *
-   * Compatibilidad: `boolean`, `number` y `string` en variantes camel/pascal case.
-   * @param zone Zona cruda retornada por la API.
-   * @returns `true` cuando la zona está habilitada para mostrarse en filtros.
    */
   const isZoneEnabled = (zone: any) => {
     const value = zone?.isEnable ?? zone?.IsEnable ?? zone?.enable ?? zone?.Enable
@@ -104,7 +103,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
   }
 
-  /**
+    /**
    * Hook derivado que conserva únicamente zonas habilitadas para el modo restaurante.
    *
    * Se usa como fuente única de checkboxes para evitar que se filtren
@@ -112,21 +111,32 @@ const SidebarLeft = (props: SidebarLeftProps) => {
    */
   const enabledRestaurantZones = useMemo(() => Data.filter(isZoneEnabled), [Data])
 
+  /**
+   * Sincroniza zonas y servicios cuando cambian los datos del hook o la sucursal.
+   * Al cambiar de sucursal también reinicia los filtros seleccionados para evitar
+   * mostrar checkboxes activos de zonas que ya no pertenecen a la nueva sucursal.
+   */
   useEffect(() => {
     SetData(...[DataLocalidades.data])
     SetDataServicios(...[RequestServicios.data])
-  }, [DataLocalidades.data, RequestServicios.data, OperadoresData.data, handleAllCalendars])
+
+    // Reiniciar ref para que al cargar la nueva sucursal se active "Ver todos" de nuevo.
+    initializedViewAllRef.current = false
+  }, [DataLocalidades.data, RequestServicios.data, OperadoresData.data, selectedSucursalId])
 
   useEffect(() => {
     const operadoresData = (OperadoresData.data as Operadores) ?? {}
 
-    // Mantiene el dropdown con todos los operadores disponibles hasta que se aplique un filtro por servicio.
     SetOperador({
       ...operadoresData,
       operadoresFiltro: operadoresData.operadores ?? []
     })
   }, [OperadoresData.data])
 
+  /**
+   * Activa "Ver todos" automáticamente la primera vez que hay zonas/servicios disponibles
+   * para la sucursal activa, o tras un cambio de sucursal.
+   */
   useEffect(() => {
     if (initializedViewAllRef.current) return
 
@@ -142,7 +152,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
 
-  /**
+    /**
    * Aplica el filtro de servicio seleccionado y ajusta la lista de operadores.
     * @param Nombre Nombre del servicio seleccionado.
     * @param Id Id del servicio seleccionado.
@@ -162,7 +172,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   localStorage.setItem('Localidades', JSON.stringify(DataLocalidades.data ?? []))
   localStorage.setItem('Servicios', JSON.stringify(DataServicios.result ?? []))
 
-  /**
+    /**
    * Renderiza dinámicamente los filtros por tipo de negocio.
    * - Restaurante: solo zonas habilitadas.
    * - Servicios: catálogo completo de servicios.
@@ -170,39 +180,39 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const renderFilters =
     TipoNegocio == 0
       ? enabledRestaurantZones?.map(x => {
-        return (
-          <FormControlLabel
-            className='mbe-1'
-            key={x.ID}
-            label={x.Nombre}
-            control={
-              <Checkbox
-                color={'primary'}
-                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
-                onChange={() => handleCalendarsUpdate(x.Nombre)}
-              />
-            }
-          />
-        )
-      })
+          return (
+            <FormControlLabel
+              className='mbe-1'
+              key={x.ID}
+              label={x.Nombre}
+              control={
+                <Checkbox
+                  color={'primary'}
+                  checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                  onChange={() => handleCalendarsUpdate(x.Nombre)}
+                />
+              }
+            />
+          )
+        })
       : DataServicios.result?.map(x => {
-        return (
-          <FormControlLabel
-            className='mbe-1'
-            key={x.Id}
-            label={x.Nombre}
-            control={
-              <Checkbox
-                color={'primary'}
-                checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
-                onChange={() => HandlerClickEvent(x.Nombre, x.Id)}
-              />
-            }
-          />
-        )
-      })
+          return (
+            <FormControlLabel
+              className='mbe-1'
+              key={x.Id}
+              label={x.Nombre}
+              control={
+                <Checkbox
+                  color={'primary'}
+                  checked={calendars.selectedCalendars.indexOf(x.Nombre as CalendarFiltersType) > -1}
+                  onChange={() => HandlerClickEvent(x.Nombre, x.Id)}
+                />
+              }
+            />
+          )
+        })
 
-  /**
+          /**
    * Abre el drawer de reservaciones para crear una nueva reserva.
     * @returns `void`.
    */
@@ -212,7 +222,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     setCurrentStep(4)
   }
 
-  /**
+    /**
    * Abre el drawer de días feriados usado por el módulo de calendario de reservaciones.
     * @returns `void`.
    */
@@ -228,25 +238,19 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const handlerOperarios = () => {
     return (
       <div>
-        <Typography variant='h5'>
-          {t?.CalendarioSideBar?.filtroOperadores}
-        </Typography>
+        <Typography variant='h5'>{t?.CalendarioSideBar?.filtroOperadores}</Typography>
         <CustomTextField
           fullWidth
           select
-          onChange={(x) => handlerFilterOperador(Number(x.target.value))}
+          onChange={x => handlerFilterOperador(Number(x.target.value))}
           defaultValue={0}
         >
-          <MenuItem value={0}>
-            {t?.CalendarioSideBar?.todosOperadores}
-          </MenuItem>
-          {Operador?.operadoresFiltro?.map(x =>
-          (
+          <MenuItem value={0}>{t?.CalendarioSideBar?.todosOperadores}</MenuItem>
+          {Operador?.operadoresFiltro?.map(x => (
             <MenuItem key={x.OperadorId} value={x.OperadorId}>
               {x.Operador}
             </MenuItem>
-          )
-          )}
+          ))}
         </CustomTextField>
       </div>
     )
@@ -262,7 +266,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           disablePortal: true,
           disableAutoFocus: true,
           disableScrollLock: true,
-          keepMounted: true // Better open performance on mobile.
+          keepMounted: true
         }}
         className={classnames('block step-3', { static: mdAbove, absolute: !mdAbove })}
         PaperProps={{
@@ -286,7 +290,6 @@ const SidebarLeft = (props: SidebarLeftProps) => {
       >
         <div className='is-full p-3 pb-2'>
           <div className='flex flex-col gap-2'>
-            {/* Botones principales del sidebar: texto centrado y etiquetas traducidas por diccionario. */}
             <Button
               fullWidth
               variant='contained'
@@ -309,6 +312,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
             </Button>*/}
           </div>
         </div>
+
         <Divider className='is-full' />
         {/*  <AppReactDatepicker
           inline
@@ -331,7 +335,8 @@ const SidebarLeft = (props: SidebarLeftProps) => {
               <Checkbox
                 color='secondary'
                 checked={
-                  calendars.selectedCalendars.length === (TipoNegocio == 0 ? enabledRestaurantZones.length : DataServicios.result?.length)
+                  calendars.selectedCalendars.length ===
+                  (TipoNegocio == 0 ? enabledRestaurantZones.length : DataServicios.result?.length)
                 }
                 onChange={e => {
                   handleAllCalendars(e.target.checked)
@@ -350,18 +355,12 @@ const SidebarLeft = (props: SidebarLeftProps) => {
           />
           {renderFilters}
         </div>
+
         <Divider className='is-full' />
+
         <div className='flex flex-col p-6 is-full'>
-
-          {TipoNegocio == 2 ?
-            (
-
-              handlerOperarios()
-            )
-            : null
-          }
+          {TipoNegocio == 2 ? handlerOperarios() : null}
         </div>
-
       </Drawer>
     )
   } else {

@@ -2,9 +2,7 @@
 import type { ThemeColor } from '@core/types'
 
 export type CalendarFiltersType = any
-
 export type EventDateType = Date | null | undefined
-
 export type CalendarColors = {
   ETC: ThemeColor
   Family: ThemeColor
@@ -12,7 +10,6 @@ export type CalendarColors = {
   Privado: ThemeColor
   Business: ThemeColor
 }
-
 export type CalendarType = {
 
   // Fuente canónica de eventos para refrescos y cambios de filtros sin depender de localStorage.
@@ -21,31 +18,55 @@ export type CalendarType = {
   selectedEvent: null | any
   selectedCalendars: string[]
 }
-
 export type EventType = {
   id: number
   url: string
   title: string
-  description:string,
+  description: string
   usuarioId?: number
   sucursalId?: number
+  sucursalNombre?: string
+  cantidadPersonas?: number
   zonaId?: number
+  zonaNombre?: string
+  mesaId?: number
+  mesaNombre?: string
+  precio?: number
+  disponibleNombre?: string | null
+  disponibleCantidad?: number
+  servicioNombre?: string | null
+  operarioNombre?: string | null
   allDay: boolean
   end: Date | string
   start: Date | string
-  articulo: number,
-  eventId: number,
-  isEnable:boolean
-
+  articulo: number
+  eventId: number
+  isEnable: boolean
   extendedProps: {
     calendar?: string
     description?: string
     guests?: string[] | string | undefined
     sucursalId?: number
-  },
+    sucursalNombre?: string
+    cantidadPersonas?: number
+    zonaId?: number
+    zonaNombre?: string
+    mesaId?: number
+    mesaNombre?: string
+    precio?: number
+    disponibleNombre?: string | null
+    disponibleCantidad?: number
+    servicioNombre?: string | null
+    operarioNombre?: string | null
+  }
 }
-
 export type AddEventType = Omit<EventType, 'id'>
+
+export type SucursalOption = {
+  empresaId: number
+  nombre?: string
+  rnc?: string
+}
 
 export type SidebarLeftProps = {
   mdAbove: boolean
@@ -59,7 +80,12 @@ export type SidebarLeftProps = {
   handleSelectEvent: (event: EventType | null) => void
   handleCalendarsUpdate: (val: String) => void
   handleLeftSidebarHoliday: () => void
-  handlerFilterOperador: (Operador: number ) => void
+  handlerFilterOperador: (Operador: number) => void
+
+  // Nuevas props para filtro por sucursal
+  selectedSucursalId: number
+  sucursales: SucursalOption[]
+  handleSucursalChange: (id: number) => void
 }
 
 /**
@@ -77,6 +103,9 @@ export type AddEventSidebarType = {
   handleAddEventSidebarToggle: () => void
   handleSelectEvent: (event: EventType | null) => void
   onRefreshEvents?: () => Promise<void> | void
+
+  // Optional: id of the currently selected sucursal (branch) to scope zonas
+  selectedSucursalId?: number | string
 }
 
 /**
