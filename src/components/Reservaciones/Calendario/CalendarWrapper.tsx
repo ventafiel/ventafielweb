@@ -1,14 +1,14 @@
 'use client'
 
 // React Imports
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
 // MUI Imports
 import { useMediaQuery } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
 
 // Type Imports
-import type { AddEventType, CalendarType, EventType } from '@/types/apps/Reservaciones/calendarTypes'
+import type { AddEventType, CalendarType, EventType, SucursalOption } from '@/types/apps/Reservaciones/calendarTypes'
 
 // Reducer Imports
 import calendarReducer from '@reducers/calendarReducer'
@@ -21,6 +21,11 @@ import AddEventSidebarServicios from './AddEventSidebarServicios'
 import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
 import AddHoliday from './AddHoliday'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import {
+  normalizeReservacionesSucursalOptions,
+  writeReservacionesSucursalContext
+} from '@/components/Reservaciones/Configuracion/Localidades/sucursalContext'
 
 interface AppCalendarProps {
   events: EventType[]
@@ -47,7 +52,7 @@ const parseCalendarDate = (value: any) => {
     /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/
   )
 
-  // Preserva la hora "de pared" que maneja el negocio y evita desfases por zona horaria del navegador.
+    // Preserva la hora "de pared" que maneja el negocio y evita desfases por zona horaria del navegador.
   if (dateTimeMatch) {
     const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
 
@@ -94,7 +99,7 @@ const resolveAllDay = (rawAllDay: any, start: Date, end: Date) => {
     end.getMinutes() !== 0 ||
     end.getSeconds() !== 0
 
-  // Si viene con hora específica, no debe comportarse como allDay en FullCalendar.
+      // Si viene con hora específica, no debe comportarse como allDay en FullCalendar.
   if (hasSpecificTime) return false
 
   return true
@@ -208,10 +213,10 @@ const resolveUsuarioId = (item: any) => {
 
 /**
  * Contenedor del calendario de reservaciones.
- * Administra el estado del calendario, los handlers de selección, los filtros y el refresco de eventos.
+ * Administra el estado del calendario, los handlers de selección, los filtros,
+ * el refresco de eventos y el filtro por sucursal.
  */
 const AppCalendar = ({ events }: AppCalendarProps) => {
-  // States
   const [calendarApi, setCalendarApi] = useState<null | any>(null)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
   const [addEventSidebarOpen, setAddEventSidebarOpen] = useState<boolean>(false)
@@ -219,7 +224,50 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
   const hasHydratedInitialEventsRef = useRef(false)
 
 
-  // Vars
+  const UserInfo = useMemo(() => JSON.parse(localStorage.getItem('Values')!), [])
+
+  const fallbackContext = useMemo(
+    () => ({
+      empresaId: Number(UserInfo.empresaId),
+      rnc: UserInfo?.rnc,
+      nombre: UserInfo?.empresaName ?? UserInfo?.empresa ?? UserInfo?.nombreEmpresa ?? 'Sucursal principal'
+    }),
+    [UserInfo]
+  )
+
+  const [sucursales, setSucursales] = useState<SucursalOption[]>([])
+
+  const [selectedSucursalId, setSelectedSucursalId] = useState<number>(
+    fallbackContext.empresaId
+  )
+
+  /**
+   * Carga la lista de sucursales disponibles al montar el componente.
+   */
+  useEffect(() => {
+    let isMounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ rnc: fallbackContext.rnc, status: 'ACT' })
+
+        if (!isMounted) return
+
+        setSucursales(normalizeReservacionesSucursalOptions(response, fallbackContext))
+      } catch {
+        if (!isMounted) return
+
+        setSucursales(normalizeReservacionesSucursalOptions([], fallbackContext))
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      isMounted = false
+    }
+  }, [fallbackContext])
+
   const initialState: CalendarType = {
     // allEvents conserva el dataset completo y evita depender de localStorage al filtrar.
     allEvents: events,
@@ -240,7 +288,6 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
     setaddEventHolidayOpen(prev => !prev)
   }, [])
 
-
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
 
   const handleAddEventSidebarToggle = useCallback(() => {
@@ -248,84 +295,150 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
   }, [])
 
   /**
-   * Vuelve a consultar las reservaciones en el backend y actualiza el estado local del calendario.
-   * Se usa después de crear, editar o eliminar para evitar recargar toda la página.
+   * Vuelve a consultar las reservaciones en el backend para la sucursal activa.
+   * Siempre usa el empresaId real del usuario y filtra por sucursalId cuando aplique.
    */
-  const refreshCalendarEvents = useCallback(async () => {
-    try {
-      const storedUser = localStorage.getItem('Values')
+  const refreshCalendarEvents = useCallback(
+    async (sucursalIdOverride?: number) => {
+      try {
+        const storedUser = localStorage.getItem('Values')
 
-      if (!storedUser) return
+        if (!storedUser) return
 
-      const userInfo = JSON.parse(storedUser)
-      const tipoNegocio = Number(JSON.parse(localStorage.getItem('TipoNegocio') ?? '0'))
+        const parsedUser = JSON.parse(storedUser)
+        const tipoNegocio = Number(JSON.parse(localStorage.getItem('TipoNegocio') ?? '0'))
 
-      const response = await GetReservaciones({
-        empresaId: userInfo.empresaId,
-        TipoNegocio: Number.isFinite(tipoNegocio) ? tipoNegocio : 0
-      })
+        const empresaId = Number(parsedUser?.empresaId ?? 0)
 
-      const reservaciones = Array.isArray(response) ? response : []
+        if (!Number.isFinite(empresaId) || empresaId <= 0) return
 
-      // Normaliza la respuesta del backend al formato que consume FullCalendar y el drawer.
-      const mappedEvents: EventType[] = reservaciones.map((x: any) => {
-        const startDate = parseCalendarDate(x.startDate)
-        const endDate = parseCalendarDate(x.endDate)
+        // Usa el override al cambiar de sucursal; si no, usa la del estado actual.
+        const sucursalId = Number(sucursalIdOverride ?? selectedSucursalId ?? 0)
 
-        return ({
-        // Resolve service/operator identifier once to keep event fields consistent across drawers.
+        const response = await GetReservaciones({
+          empresaId,
+          TipoNegocio: Number.isFinite(tipoNegocio) ? tipoNegocio : 0,
+          sucursalId: Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined
+        })
 
-        ...(() => {
-          const resolvedEventId = resolveEventId(x)
-          const resolvedUsuarioId = resolveUsuarioId(x)
+        const reservaciones = Array.isArray(response) ? response : []
+
+        // Normaliza la respuesta del backend al formato que consume FullCalendar y el drawer.
+        const mappedEvents: EventType[] = reservaciones.map((x: any) => {
+          const startDate = parseCalendarDate(x.startDate)
+          const endDate = parseCalendarDate(x.endDate)
 
           return {
-        id: x.id,
-        url: '',
-        title: x.title,
-        description: x.description,
-        usuarioId: resolvedUsuarioId,
-        sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
-        zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
-        start: startDate,
-        end: endDate,
-        allDay: resolveAllDay(x.allDay, startDate, endDate),
-        extendedProps: {
-          calendar: resolveCalendarLabel(x, tipoNegocio),
-          description: x.description,
-          articulo: Number(x.articulo ?? resolvedEventId ?? 0),
-          eventId: resolvedEventId,
-          sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
-          zonaId: Number(x.zonaId ?? x.ZonaId ?? resolvedEventId ?? 0),
-          usuarioId: resolvedUsuarioId,
-          isEnable: resolveIsEnabled(x)
-        },
-        articulo: Number(x.articulo ?? resolvedEventId ?? 0),
-        eventId: resolvedEventId,
-        isEnable: resolveIsEnabled(x)
+                    // Resolve service/operator identifier once to keep event fields consistent across drawers.
+            ...(() => {
+              const resolvedEventId = resolveEventId(x)
+              const resolvedUsuarioId = resolveUsuarioId(x)
+
+              return {
+                id: x.id,
+                url: '',
+                title: x.title,
+                description: x.description,
+                usuarioId: resolvedUsuarioId,
+                sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
+                sucursalNombre: String(x.sucursalNombre ?? x.SucursalNombre ?? '').trim(),
+                cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
+                zonaId: Number(
+                  x.zonaId ?? x.ZonaId ?? x.localizacion ?? x.Localizacion ?? resolvedEventId ?? 0
+                ),
+                zonaNombre: String(
+                  x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
+                ).trim(),
+                mesaId: Number(x.mesaId ?? x.MesaId ?? x.articulo ?? x.Articulo ?? x.id ?? x.Id ?? 0),
+                mesaNombre: String(
+                  x.mesaNombre ?? x.MesaNombre ?? x.nombre ?? x.Nombre ?? x.articuloNombre ?? x.mesaNombre ?? ''
+                ).trim(),
+                precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? x.price ?? x.Price ?? 0),
+                disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
+                disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
+                servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? null,
+                operarioNombre: x.operarioNombre ?? x.OperarioNombre ?? null,
+                start: startDate,
+                end: endDate,
+                allDay: resolveAllDay(x.allDay, startDate, endDate),
+                extendedProps: {
+                  calendar: resolveCalendarLabel(x, tipoNegocio),
+                  description: x.description,
+                  articulo: Number(x.articulo ?? resolvedEventId ?? 0),
+                  eventId: resolvedEventId,
+                  sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
+                  sucursalNombre: String(x.sucursalNombre ?? x.SucursalNombre ?? '').trim(),
+                  cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
+                  zonaId: Number(
+                    x.zonaId ?? x.ZonaId ?? x.localizacion ?? x.Localizacion ?? resolvedEventId ?? 0
+                  ),
+                  zonaNombre: String(
+                    x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
+                  ).trim(),
+                  mesaId: Number(x.mesaId ?? x.MesaId ?? x.articulo ?? x.Articulo ?? x.id ?? x.Id ?? 0),
+                  mesaNombre: String(
+                    x.mesaNombre ?? x.MesaNombre ?? x.nombre ?? x.Nombre ?? x.articuloNombre ?? x.mesaNombre ?? ''
+                  ).trim(),
+                  precio: Number(
+                    x.precio ?? x.Precio ?? x.servicioPrecio ?? x.price ?? x.Price ?? 0
+                  ),
+                  disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
+                  disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
+                  servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? null,
+                  operarioNombre: x.operarioNombre ?? x.OperarioNombre ?? null,
+                  usuarioId: resolvedUsuarioId,
+                  isEnable: resolveIsEnabled(x)
+                },
+                articulo: Number(x.articulo ?? resolvedEventId ?? 0),
+                eventId: resolvedEventId,
+                isEnable: resolveIsEnabled(x)
+              }
+            })()
           }
-        })()
-      })
-      })
+        })
 
-      localStorage.setItem('Calendario', JSON.stringify(mappedEvents))
+        localStorage.setItem('Calendario', JSON.stringify(mappedEvents))
 
-      // El reducer sincroniza allEvents + events visibles según filtros actuales.
-      dispatch({ type: 'replace_events', events: mappedEvents })
-    } catch (error) {
-      console.error('No se pudo refrescar el calendario', error)
-    }
-  }, [])
+              // El reducer sincroniza allEvents + events visibles según filtros actuales.
+        dispatch({ type: 'replace_events', events: mappedEvents })
+      } catch (error) {
+        console.error('No se pudo refrescar el calendario', error)
+      }
+    },
+    [selectedSucursalId]
+  )
+
+  /**
+   * Persiste el contexto de sucursal activo y refresca los eventos al cambiar sucursal.
+   */
+  const handleSucursalChange = useCallback(
+    async (id: number) => {
+      setSelectedSucursalId(id)
+
+      const selected = sucursales.find(s => s.empresaId === id)
+
+      if (selected) {
+        writeReservacionesSucursalContext(selected)
+      }
+
+      // Reinicia los filtros al cambiar de sucursal para evitar mostrar zonas de otra sucursal.
+      dispatch({ type: 'selected_all_calendars', view_all: false })
+
+      await refreshCalendarEvents(id)
+    },
+    [refreshCalendarEvents, sucursales]
+  )
 
   useEffect(() => {
-    // Solo se hidrata desde props externas una vez para no pisar cambios de filtros/refresh local.
+
+
     if (!hasHydratedInitialEventsRef.current && events.length > 0) {
       dispatch({ type: 'replace_events', events })
       hasHydratedInitialEventsRef.current = true
     }
   }, [events])
 
-  /**
+    /**
    * Handler heredado para agregar eventos usado por la ruta de demo de FullCalendar.
    */
   const handleAddEvent = async (event: AddEventType) => {
@@ -339,16 +452,14 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
       })
   }
 
-  /**
+    /**
    * Handler heredado para actualizar eventos usado por la ruta de demo de FullCalendar.
    */
   const handleUpdateEvent = async (event: EventType) => {
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'PUT',
       body: JSON.stringify(event),
-      headers: {
-        'Content-Type': 'application/json'
-      }
+      headers: { 'Content-Type': 'application/json' }
     })
       .then(res => res.json())
       .then(() => {
@@ -356,16 +467,14 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
       })
   }
 
-  /**
+    /**
    * Handler heredado para eliminar eventos usado por la ruta de demo de FullCalendar.
    */
   const handleDeleteEvent = async (eventId: EventType['id']) => {
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'DELETE',
       body: JSON.stringify({ id: eventId }),
-      headers: {
-        'Content-Type': 'application/json'
-      }
+      headers: { 'Content-Type': 'application/json' }
     })
       .then(res => res.json())
       .then(() => {
@@ -373,92 +482,161 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
       })
   }
 
-  /**
+    /**
    * Normaliza el evento seleccionado antes de enviarlo al sidebar activo.
    */
-  const handleSelectEvent = useCallback((event: EventType | null) => {
-    if (!event) {
-      dispatch({ type: 'selected_event', event: null as unknown as EventType })
+  const handleSelectEvent = useCallback(
+    (event: EventType | null) => {
+      if (!event) {
+        dispatch({ type: 'selected_event', event: null as unknown as EventType })
 
-      return
-    }
+        return
+      }
 
-    const fullCalendarEvent = event as any
-    const eventId = Number(fullCalendarEvent?.id ?? fullCalendarEvent?._def?.publicId ?? 0)
+      const fullCalendarEvent = event as any
+      const eventId = Number(fullCalendarEvent?.id ?? fullCalendarEvent?._def?.publicId ?? 0)
 
-    // Prioriza el evento en memoria para evitar abrir datos antiguos desde localStorage.
-    const currentEvent = calendars.events.find(item => Number(item.id) === eventId)
+        // Prioriza el evento en memoria para evitar abrir datos antiguos desde localStorage.
+      const currentEvent = calendars.events.find(item => Number(item.id) === eventId)
 
-    // Reconstruye el evento con los campos que esperan los drawers de edición.
-    const normalizedEvent: EventType = {
-      id: Number(currentEvent?.id ?? eventId),
-      url: currentEvent?.url ?? fullCalendarEvent?.url ?? '',
-      title: currentEvent?.title ?? fullCalendarEvent?.title ?? fullCalendarEvent?._def?.title ?? '',
-      description:
-        currentEvent?.description ??
-        fullCalendarEvent?.extendedProps?.description ??
-        fullCalendarEvent?.description ??
-        '',
-      start: currentEvent?.start ?? fullCalendarEvent?.start ?? '',
-      end: currentEvent?.end ?? fullCalendarEvent?.end ?? fullCalendarEvent?.start ?? '',
-      allDay: Boolean(currentEvent?.allDay ?? fullCalendarEvent?.allDay),
-      sucursalId: Number(
-        currentEvent?.sucursalId ??
-        fullCalendarEvent?.extendedProps?.sucursalId ??
-        fullCalendarEvent?.sucursalId ??
-        0
-      ),
-      articulo: Number(currentEvent?.articulo ?? fullCalendarEvent?.extendedProps?.articulo ?? fullCalendarEvent?.articulo ?? 0),
-      eventId: resolveEventId({
-        eventId: currentEvent?.eventId,
-        EventTypeBool: fullCalendarEvent?.extendedProps?.eventId,
-        Articulo: currentEvent?.articulo,
-        articulo: fullCalendarEvent?.extendedProps?.articulo ?? fullCalendarEvent?.articulo,
-        eventType: fullCalendarEvent?.extendedProps?.calendar
-      }),
-      isEnable: currentEvent?.isEnable ?? fullCalendarEvent?.extendedProps?.isEnable ?? fullCalendarEvent?.isEnable ?? true,
-      extendedProps: {
-        calendar: currentEvent?.extendedProps?.calendar ?? fullCalendarEvent?.extendedProps?.calendar ?? '',
-        guests: currentEvent?.extendedProps?.guests ?? fullCalendarEvent?.extendedProps?.guests ?? [],
+      // Reconstruye el evento con los campos que esperan los drawers de edición.
+      const normalizedEvent: EventType = {
+        id: Number(currentEvent?.id ?? eventId),
+        url: currentEvent?.url ?? fullCalendarEvent?.url ?? '',
+        title: currentEvent?.title ?? fullCalendarEvent?.title ?? fullCalendarEvent?._def?.title ?? '',
         description:
-          currentEvent?.extendedProps?.description ??
+          currentEvent?.description ??
           fullCalendarEvent?.extendedProps?.description ??
+          fullCalendarEvent?.description ??
           '',
+        start: currentEvent?.start ?? fullCalendarEvent?.start ?? '',
+        end: currentEvent?.end ?? fullCalendarEvent?.end ?? fullCalendarEvent?.start ?? '',
+        allDay: Boolean(currentEvent?.allDay ?? fullCalendarEvent?.allDay),
         sucursalId: Number(
-          currentEvent?.extendedProps?.sucursalId ??
           currentEvent?.sucursalId ??
           fullCalendarEvent?.extendedProps?.sucursalId ??
           fullCalendarEvent?.sucursalId ??
           0
-        )
+        ),
+        zonaId: Number(
+          currentEvent?.zonaId ??
+          fullCalendarEvent?.extendedProps?.zonaId ??
+          fullCalendarEvent?.zonaId ??
+          0
+        ),
+        zonaNombre:
+          currentEvent?.zonaNombre ?? fullCalendarEvent?.extendedProps?.zonaNombre ?? fullCalendarEvent?.zonaNombre ?? '',
+        mesaId: Number(
+          currentEvent?.mesaId ?? fullCalendarEvent?.extendedProps?.mesaId ?? fullCalendarEvent?.mesaId ?? 0
+        ),
+        mesaNombre:
+          currentEvent?.mesaNombre ?? fullCalendarEvent?.extendedProps?.mesaNombre ?? fullCalendarEvent?.mesaNombre ?? '',
+        precio: Number(
+          currentEvent?.precio ?? fullCalendarEvent?.extendedProps?.precio ?? fullCalendarEvent?.precio ?? 0
+        ),
+        articulo: Number(
+          currentEvent?.articulo ??
+          fullCalendarEvent?.extendedProps?.articulo ??
+          fullCalendarEvent?.articulo ??
+          0
+        ),
+        eventId: resolveEventId({
+          eventId: currentEvent?.eventId,
+          EventTypeBool: fullCalendarEvent?.extendedProps?.eventId,
+          Articulo: currentEvent?.articulo,
+          articulo: fullCalendarEvent?.extendedProps?.articulo ?? fullCalendarEvent?.articulo,
+          eventType: fullCalendarEvent?.extendedProps?.calendar
+        }),
+        isEnable:
+          currentEvent?.isEnable ??
+          fullCalendarEvent?.extendedProps?.isEnable ??
+          fullCalendarEvent?.isEnable ??
+          true,
+        extendedProps: {
+          calendar:
+            currentEvent?.extendedProps?.calendar ?? fullCalendarEvent?.extendedProps?.calendar ?? '',
+          guests:
+            currentEvent?.extendedProps?.guests ?? fullCalendarEvent?.extendedProps?.guests ?? [],
+          description:
+            currentEvent?.extendedProps?.description ??
+            fullCalendarEvent?.extendedProps?.description ??
+            '',
+          sucursalId: Number(
+            currentEvent?.extendedProps?.sucursalId ??
+            currentEvent?.sucursalId ??
+            fullCalendarEvent?.extendedProps?.sucursalId ??
+            fullCalendarEvent?.sucursalId ??
+            0
+          ),
+          zonaId: Number(
+            currentEvent?.extendedProps?.zonaId ??
+            currentEvent?.zonaId ??
+            fullCalendarEvent?.extendedProps?.zonaId ??
+            fullCalendarEvent?.zonaId ??
+            0
+          ),
+          zonaNombre:
+            currentEvent?.extendedProps?.zonaNombre ??
+            currentEvent?.zonaNombre ??
+            fullCalendarEvent?.extendedProps?.zonaNombre ??
+            fullCalendarEvent?.zonaNombre ??
+            '',
+          mesaId: Number(
+            currentEvent?.extendedProps?.mesaId ??
+            currentEvent?.mesaId ??
+            fullCalendarEvent?.extendedProps?.mesaId ??
+            fullCalendarEvent?.mesaId ??
+            0
+          ),
+          mesaNombre:
+            currentEvent?.extendedProps?.mesaNombre ??
+            currentEvent?.mesaNombre ??
+            fullCalendarEvent?.extendedProps?.mesaNombre ??
+            fullCalendarEvent?.mesaNombre ??
+            '',
+          precio: Number(
+            currentEvent?.extendedProps?.precio ??
+            currentEvent?.precio ??
+            fullCalendarEvent?.extendedProps?.precio ??
+            fullCalendarEvent?.precio ??
+            0
+          )
+        }
       }
-    }
 
-    const eventsFromStorage: Array<any> =
-      typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Calendario') ?? '[]') : []
+      const eventsFromStorage: Array<any> =
+        typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Calendario') ?? '[]') : []
 
-    const selectedById =
-      normalizedEvent.id > 0 ? eventsFromStorage.find(x => Number(x.id) === Number(normalizedEvent.id)) : null
+      const selectedById =
+        normalizedEvent.id > 0
+          ? eventsFromStorage.find(x => Number(x.id) === Number(normalizedEvent.id))
+          : null
 
-    dispatch({ type: 'selected_event', event: (currentEvent ?? selectedById ?? normalizedEvent) as EventType })
-  }, [calendars.events])
+      // Prefer the freshly normalized event (from FullCalendar/current selection).
+      // Fall back to stored events in localStorage only when normalized data is absent.
+      dispatch({
+        type: 'selected_event',
+        event: (currentEvent ?? normalizedEvent ?? selectedById) as EventType
+      })
+    },
+    [calendars.events]
+  )
 
-  /**
+    /**
    * Filtra el calendario por operador cuando el modo de reservación lo requiere.
    */
   const handlerFilterOperador = useCallback((Operador: number) => {
     dispatch({ type: 'selected_Operador', Operador })
   }, [])
 
-  /**
+    /**
    * Alterna la visibilidad de una categoría de calendario en los filtros del sidebar.
    */
   const handleCalendarsUpdate = useCallback((calendar: String) => {
     dispatch({ type: 'selected_calendars', calendar })
   }, [])
 
-
-  /**
+    /**
    * Selecciona o limpia todos los filtros del calendario de una sola vez.
    */
   const handleAllCalendars = useCallback((view_all: boolean) => {
@@ -478,6 +656,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
           onRefreshEvents={refreshCalendarEvents}
+          selectedSucursalId={selectedSucursalId}
         />
       )
     }
@@ -494,6 +673,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
           onRefreshEvents={refreshCalendarEvents}
+          selectedSucursalId={selectedSucursalId}
         />
       )
     } else {
@@ -508,6 +688,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
           handleSelectEvent={handleSelectEvent}
           onRefreshEvents={refreshCalendarEvents}
+          selectedSucursalId={selectedSucursalId}
         />
       )
     }
@@ -528,13 +709,12 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
         handleAddEventSidebarToggle={handleAddEventSidebarToggle}
         handleLeftSidebarHoliday={handleLeftSidebarHoliday}
         handlerFilterOperador={handlerFilterOperador}
+        selectedSucursalId={selectedSucursalId}
+        sucursales={sucursales}
+        handleSucursalChange={handleSucursalChange}
       />
 
-      <div
-        className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px] step-2'
-
-        // ...(mdAbove ? { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } : {})
-      >
+      <div className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px] step-2'>
         <Calendar
           mdAbove={mdAbove}
           calendars={calendars}
@@ -545,21 +725,25 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
           handleSelectEvent={handleSelectEvent}
           handleLeftSidebarToggle={handleLeftSidebarToggle}
           handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+          selectedSucursalId={selectedSucursalId}
+          sucursales={sucursales}
+          handleSucursalChange={handleSucursalChange}
         />
       </div>
 
       {handlerAddEvent()}
 
       <AddHoliday
-         calendars={calendars}
-         calendarApi={calendarApi}
-         handleAddEvent={handleAddEvent}
-         handleUpdateEvent={handleUpdateEvent}
-         handleDeleteEvent={handleDeleteEvent}
-         addEventSidebarOpen={addEventHolidayOpen}
-         handleAddEventSidebarToggle={handleLeftSidebarHoliday}
-         handleSelectEvent={handleSelectEvent}
-         onRefreshEvents={refreshCalendarEvents} />
+        calendars={calendars}
+        calendarApi={calendarApi}
+        handleAddEvent={handleAddEvent}
+        handleUpdateEvent={handleUpdateEvent}
+        handleDeleteEvent={handleDeleteEvent}
+        addEventSidebarOpen={addEventHolidayOpen}
+        handleAddEventSidebarToggle={handleLeftSidebarHoliday}
+        handleSelectEvent={handleSelectEvent}
+        onRefreshEvents={refreshCalendarEvents}
+      />
     </>
   )
 }

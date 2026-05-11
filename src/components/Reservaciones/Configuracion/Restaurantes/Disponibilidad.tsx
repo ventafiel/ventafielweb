@@ -165,6 +165,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones
   const { lang: locale } = useParams()
   const [time] = useState<Date | null | undefined>(new Date())
 
@@ -225,6 +226,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
 
     /**
      * Consulta la disponibilidad y los horarios de la sucursal seleccionada.
+     * Siempre usa empresaId real del usuario y filtra por sucursalId cuando aplique.
      */
     const loadDisponibilidadSucursal = async () => {
       if (!selectedEmpresaId || Number.isNaN(Number(selectedEmpresaId))) return
@@ -232,7 +234,14 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
       setIsLoadingDisponibilidad(true)
 
       try {
-        const response = await GetDisponibilidad(selectedEmpresaId)
+        const empresaRealId = Number(UserInfo.empresaId)
+        const sucursalId = selectedEmpresaId !== empresaRealId ? Number(selectedEmpresaId) : undefined
+
+        const response = await GetDisponibilidad({
+          empresaId: empresaRealId,
+          sucursalId: sucursalId
+        })
+
         const result = response as any
 
         const horarioRaw =
@@ -321,7 +330,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
      */
     const validateEnabledDay = (enabled: boolean, value: string | undefined, label: string) => {
       if (enabled && (!value || value === '00:00 am')) {
-        throw new Error(`Debes seleccionar una hora válida para ${label}`)
+        throw new Error(`${t?.ConfiguracionDisponibilidad?.debesSeleccionarHoraValida ?? 'Debes seleccionar una hora válida para'} ${label}`)
       }
     }
 
@@ -341,7 +350,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
       validateEnabledDay(DataDisponibilidad.Domingo, DataHorario.HoraInicio_Domingo, 'domingo inicio')
       validateEnabledDay(DataDisponibilidad.Domingo, DataHorario.HoraFin_Domingo, 'domingo fin')
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Debes completar las horas antes de guardar')
+      setErrorMessage(error instanceof Error ? error.message : t?.ConfiguracionDisponibilidad?.debesCompletarHoras ?? 'Debes completar las horas antes de guardar')
 
       return
     }
@@ -396,22 +405,27 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
     }
 
     try {
+      const empresaRealId = Number(UserInfo.empresaId)
+      const sucursalId = selectedEmpresaId !== empresaRealId ? Number(selectedEmpresaId) : undefined
+
       if (hasDisponibilidadRecord) {
-        await UpdateDisponibilidad(selectedEmpresaId, formattedHorarios, DataDisponibilidad, UserInfo.usuarioid)
+        await UpdateDisponibilidad(empresaRealId, formattedHorarios, DataDisponibilidad, UserInfo.usuarioid, sucursalId)
       } else {
-        await CreateDisponibilidad(selectedEmpresaId, formattedHorarios, DataDisponibilidad)
+        await CreateDisponibilidad(empresaRealId, formattedHorarios, DataDisponibilidad, sucursalId)
         setHasDisponibilidadRecord(true)
       }
 
       await Swal.fire({
-        text: hasDisponibilidadRecord ? 'Editado exitosamente' : 'Guardado exitosamente',
+        text: hasDisponibilidadRecord
+          ? (t?.ConfiguracionDisponibilidad?.editadoExitosamente ?? 'Editado exitosamente')
+          : (t?.ConfiguracionDisponibilidad?.guardadoExitosamente ?? 'Guardado exitosamente'),
         icon: 'success'
       })
 
       await onSaved?.()
     } catch (error) {
       console.error('Error al guardar disponibilidad:', error)
-      setErrorMessage('No se pudo guardar la disponibilidad')
+      setErrorMessage(t?.ConfiguracionDisponibilidad?.noSePudoGuardar ?? 'No se pudo guardar la disponibilidad')
     }
   }
 
@@ -421,11 +435,11 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
         <CardHeader title='' />
         <CardContent>
           <div className='flex items-center justify-between mb-6'>
-            <Typography variant='h3'>Disponibilidad de la Empresa</Typography>
+            <Typography variant='h3'>{t?.ConfiguracionDisponibilidad?.titulo ?? 'Disponibilidad de la Empresa'}</Typography>
 
             <div className='flex flex-col'>
               <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
-                Sucursal
+                {t?.ConfiguracionLocalidades?.sucursal ?? 'Sucursal'}
               </Typography>
 
               <CustomTextField
@@ -436,7 +450,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
                 disabled={sucursales.length === 0 || isLoadingDisponibilidad}
               >
                 {sucursales.length === 0 ? (
-                  <MenuItem value={0}>No hay sucursales</MenuItem>
+                  <MenuItem value={0}>{t?.ConfiguracionDisponibilidad?.noHaySucursales ?? 'No hay sucursales'}</MenuItem>
                 ) : (
                   sucursales.map(sucursal => (
                     <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
@@ -811,11 +825,11 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
                   type='reset'
                   href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)}
                 >
-                  Cancelar
+                  {t?.ConfiguracionOperadores?.botonCancelar ?? 'Cancelar'}
                 </Button>
 
                 <Button variant='contained' color='primary' onClick={HandlerOperador} disabled={isLoadingDisponibilidad}>
-                  Guardar
+                  {t?.ConfiguracionOperadores?.botonGuardar ?? 'Guardar'}
                 </Button>
               </div>
             </Grid>

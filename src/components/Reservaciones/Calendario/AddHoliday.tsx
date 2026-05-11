@@ -303,7 +303,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     >
       <Box className='flex justify-between items-center sidebar-header plb-5 pli-6 border-be'>
         <Typography variant='h5'>
-          {calendars.selectedEvent && calendars.selectedEvent.title.length ? 'Update Holiday' : 'Add Holiday'}
+          {calendars.selectedEvent && calendars.selectedEvent.title.length ? TraduccionPages(params).Reseervaciones.ConfiguracionFeriados.actualizarFeriado : TraduccionPages(params).Reseervaciones.ConfiguracionFeriados.agregarFeriado}
         </Typography>
         {calendars.selectedEvent && calendars.selectedEvent.title.length ? (
           <Box className='flex items-center' sx={{ gap: calendars.selectedEvent !== null ? 1 : 0 }}>
@@ -332,8 +332,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
             id='country'
             value={formData.title}
             onChange={e => setFormData({...formData, title: e.target.value})}
-            label={'Title'}
-            inputProps={{ placeholder: 'Holiday..'}}
+            label={TraduccionPages(params).Reseervaciones.ConfiguracionFeriados.titulo}
+            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.ConfiguracionFeriados.placeholder }}
             />
             <AppReactDatepicker
               selectsStart
@@ -343,7 +343,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='Start Date' registername='startDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.ConfiguracionFeriados.fechaInicio} registername='startDate' />}
               onChange={(date: Date) => setFormData({ ...formData, StartDate: new Date(date) })}
               onSelect={handleStartDate}
             />
@@ -356,12 +356,12 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='End Date' registername='endDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.ConfiguracionFeriados.fechaFin} registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
             />
             <FormControl>
               <FormControlLabel
-                label='All Day'
+                label={TraduccionPages(params).Reseervaciones.ConfiguracionFeriados.allDay}
                 control={
                   <Switch checked={formData.allDay} onChange={e => setFormData({ ...formData, allDay: e.target.checked })} />
                 }

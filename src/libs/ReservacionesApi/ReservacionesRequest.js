@@ -6,9 +6,12 @@ export const GetReservaciones = async params => {
     const empresaId = isObjectParams ? params.empresaId : params
     const rawTipoNegocio = Number(isObjectParams ? params.TipoNegocio : 0)
     const tipoNegocio = Number.isFinite(rawTipoNegocio) ? rawTipoNegocio : 0
+    const rawSucursalId = Number(isObjectParams ? (params.sucursalId ?? params.SucursalId) : 0)
+    const hasSucursalFilter = Number.isFinite(rawSucursalId) && rawSucursalId > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${rawSucursalId}` : ''
 
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${empresaId}&tipoNegocio=${tipoNegocio}`,
+      `${ReservacionesApi}/Reservas/GetReservas?empresaid=${empresaId}&tipoNegocio=${tipoNegocio}${sucursalQuery}`,
       {
         method: 'GET'
       }
@@ -36,7 +39,13 @@ export const GetTipoNegocio = async params => {
 
 export const GetReservaciones_Disponibles = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponibles?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -48,7 +57,13 @@ export const GetReservaciones_Disponibles = async params => {
 
 export const GetReservaciones_Disponible = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetReservacionDisponible?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -84,6 +99,7 @@ export const CreateReservaciones_Espacio = async params => {
         isEnable: params.isEnable,
         reservacion_Espacio: {
           empresaID: params.empresaid,
+          SucursalId: params.SucursalId ?? params.sucursalId,
           title: params.title,
           qty: params.QTY,
           price: params.price,
@@ -114,6 +130,7 @@ export const CreateReservaciones_Disponibles = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        SucursalId: params.SucursalId ?? params.sucursalId,
         empresaId: params.empresaid,
         nombre: params.Nombre,
         cantidad: params.Cantidad,
@@ -303,24 +320,38 @@ export const DeleteReservas = async params => {
 
 export const UpdateReservacionDisponible = async params => {
   try {
+    const resolvedImg2 = params.ImgUrl ?? params.Img_url ?? params.IMG_url ?? params.imgUrl ?? null
+
+    const body = {
+      Id: params.Id,
+      empresaId: params.empresaid,
+      SucursalId: params.SucursalId ?? params.sucursalId,
+      nombre: params.Nombre,
+      cantidad: params.Cantidad,
+      precio: params.Price,
+      descripcion: params.Descripcion,
+      enable: params.enable,
+      cantidad_Persona: params.CantidadPersona,
+      IMG_url: resolvedImg2,
+      Img_url: resolvedImg2,
+      ImgUrl: resolvedImg2,
+      imgUrl: resolvedImg2,
+      localizacion: params.Localidad,
+      usuarioid: params.usuarioid
+    }
+
+    try {
+      // console.debug('UpdateReservacionDisponible body:', body)
+    } catch (e) {
+      // ignore logging errors
+    }
+
     const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservacionDisponible`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        Id: params.Id,
-        empresaId: params.empresaid,
-        nombre: params.Nombre,
-        cantidad: params.Cantidad,
-        precio: params.Price,
-        descripcion: params.Descripcion,
-        enable: params.enable,
-        cantidad_Persona: params.CantidadPersona,
-        imgUrl: params.imgUrl || null,
-        localizacion: params.Localidad,
-        usuarioid: params.usuarioid
-      })
+      body: JSON.stringify(body)
     })
 
     if (!response.ok) {
@@ -386,7 +417,7 @@ export const ValidReservacion = async params => {
     const parsedZonaId = Number(rawZonaId)
     const ZonaId = Number.isFinite(parsedZonaId) ? parsedZonaId : undefined
 
-    const rawSucursalId = params.SucursalId ?? params.sucursalId
+    const rawSucursalId = params.SucursalId ?? params.sucursalId ?? Empresaid
     const parsedSucursalId = Number(rawSucursalId)
     const SucursalId = Number.isFinite(parsedSucursalId) ? parsedSucursalId : undefined
 
@@ -394,8 +425,8 @@ export const ValidReservacion = async params => {
 
     const eventType = params.eventType ?? params.EventType
 
-    if (Empresaid == null || SucursalId == null || ZonaId == null || Articulo == null || StartDate == null || EndDate == null || usuarioid == null) {
-      throw new Error('ValidReservacion requiere Id, Empresaid, SucursalId, ZonaId, Articulo, StartDate, EndDate y usuarioid')
+    if (Empresaid == null || ZonaId == null || Articulo == null || StartDate == null || EndDate == null || usuarioid == null) {
+      throw new Error('ValidReservacion requiere Empresaid, ZonaId, Articulo, StartDate, EndDate y usuarioid')
     }
 
     const response = await fetch(`${ReservacionesApi}/Reservas/ValidReservacion`, {
@@ -445,14 +476,17 @@ export const GetUltimaMesa = async empresaId => {
 
 export const PostCreateHorarioDisponibilidad = async params => {
   try {
+    const sucursalId = params.sucursalId ?? params.SucursalId
+
     const requestBody = {
       mesaId: params.mesaId,
       empresaId: params.empresaId,
+      SucursalId: typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined,
       disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()],
       status: params.status || 'D'
     }
 
-    console.log('PostCreateHorarioDisponibilidad - Enviando datos:', requestBody)
+    // console.log('PostCreateHorarioDisponibilidad - Enviando datos:', requestBody)
 
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateHorarioDisponibilidad`, {
       method: 'POST',
@@ -469,7 +503,7 @@ export const PostCreateHorarioDisponibilidad = async params => {
       throw new Error(`HTTP ${response.status}: ${errorText}`)
     }
 
-    console.log('PostCreateHorarioDisponibilidad - Respuesta exitosa')
+    // console.log('PostCreateHorarioDisponibilidad - Respuesta exitosa')
 
     return response
   } catch (error) {
@@ -482,7 +516,13 @@ export const PostCreateHorarioDisponibilidad = async params => {
 
 export const GetDisponibilidad = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const sucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${sucursalId}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -492,10 +532,16 @@ export const GetDisponibilidad = async params => {
   }
 }
 
-export const GetMesaDisponible = async (empresaId, mesaId) => {
+export const GetMesaDisponible = async (empresaOrParams, mesaId, sucursalId) => {
   try {
+    const isObjectParams = typeof empresaOrParams === 'object' && empresaOrParams !== null
+    const empresaId = isObjectParams ? (empresaOrParams.empresaId ?? empresaOrParams.empresaid ?? empresaOrParams.EmpresaId) : empresaOrParams
+    const rawSucursalId = isObjectParams ? (empresaOrParams.sucursalId ?? empresaOrParams.SucursalId) : sucursalId
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/GetMesaDisponible?MesaId=${mesaId}&empresaid=${empresaId}`,
+      `${ReservacionesApi}/Reservas/GetMesaDisponible?MesaId=${mesaId}&empresaid=${empresaId}${sucursalQuery}`,
       {
         method: 'GET'
       }
@@ -518,7 +564,11 @@ export const UpdateDisponibilidadDeHorario = async params => {
       throw new Error("horaStatus debe ser 'D' o 'ND'")
     }
 
-    const url = `${ReservacionesApi}/Reservas/UpdateDisponibilidadDeHorario?Id=${params.Id}&horaStatus=${params.horaStatus}`
+    const sucursalId = params.sucursalId ?? params.SucursalId
+    const hasSucursalFilter = sucursalId !== undefined && sucursalId !== null && String(sucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(sucursalId)}` : ''
+
+    const url = `${ReservacionesApi}/Reservas/UpdateDisponibilidadDeHorario?Id=${params.Id}&horaStatus=${params.horaStatus}${sucursalQuery}`
 
     await fetch(url, {
       method: 'POST',
@@ -527,6 +577,7 @@ export const UpdateDisponibilidadDeHorario = async params => {
       },
       body: JSON.stringify({
         empresaId: params.empresaId,
+        sucursalId: typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined,
         disponibilidadIntervalo: params.disponibilidadIntervalo || [new Date().toISOString()]
       })
     })
@@ -538,8 +589,12 @@ export const UpdateDisponibilidadDeHorario = async params => {
 
 export const DeleteReseatearHora = async params => {
   try {
+    const sucursalId = params.sucursalId ?? params.SucursalId
+    const hasSucursalFilter = sucursalId !== undefined && sucursalId !== null && String(sucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(sucursalId)}` : ''
+
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}&usuarioid=${params.usuarioid}`,
+      `${ReservacionesApi}/Reservas/DeleteReseatearHora?empresaid=${params.empresaid}&mesasId=${params.mesasId}&usuarioid=${params.usuarioid}${sucursalQuery}`,
       {
         method: 'DELETE',
         headers: {
@@ -585,6 +640,32 @@ export const GetAllDisponibilidadIntervalo = async params => {
     return responseBody
   } catch (error) {
     console.error('Error en GetAllDisponibilidadIntervalo:', error)
+    throw error
+  }
+}
+
+export const GetAllHorarioDisponibleMesa = async (empresaOrParams, mesaId, sucursalId) => {
+  try {
+    const isObjectParams = typeof empresaOrParams === 'object' && empresaOrParams !== null
+    const empresaId = isObjectParams ? (empresaOrParams.empresaId ?? empresaOrParams.empresaid ?? empresaOrParams.EmpresaId) : empresaOrParams
+    const rawSucursalId = isObjectParams ? (empresaOrParams.sucursalId ?? empresaOrParams.SucursalId) : sucursalId
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/GetAllHorarioDisponibleMesa?empresaId=${empresaId}&mesaId=${mesaId}${sucursalQuery}`,
+      {
+        method: 'GET'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(`Error ${response.status}: ${response.statusText}`)
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error en GetAllHorarioDisponibleMesa:', error)
     throw error
   }
 }
