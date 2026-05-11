@@ -490,7 +490,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
           : null
     }
 
-    /* console.log('🔍 DEBUG selectedEventFallback:', {
+    /* console.log(' DEBUG selectedEventFallback:', {
       event_id: event?.id,
       zonaId,
       zonaNombre,
@@ -594,7 +594,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const currentArticuloId = Number(selectedEventFallback.articulo?.id ?? calendars.selectedEvent?.articulo ?? 0)
 
     if (selectedZonaId <= 0) {
-      /* console.log('🔍 DEBUG filteredArticulos - zona no seleccionada, retorna vacío') */
+      /* console.log(' DEBUG filteredArticulos - zona no seleccionada, retorna vacío') */
 
       return []
     }
@@ -605,7 +605,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       return articuloZonaId === selectedZonaId || Number(articulo.id) === currentArticuloId
     })
 
-    /* console.log('🔍 DEBUG filteredArticulos:', {
+    /* console.log(' DEBUG filteredArticulos:', {
       selectedZonaId,
       articulosCatalogo_count: articulosCatalogo.length,
       currentArticuloId,
@@ -616,7 +616,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }) */
 
     if (!selectedEventFallback.articulo) {
-      /* console.log('🔍 DEBUG filteredArticulos - sin respaldo, retorna:', filtered) */
+      /* console.log(' DEBUG filteredArticulos - sin respaldo, retorna:', filtered) */
 
       return filtered
     }
@@ -625,7 +625,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
     const result = hasCurrentArticulo ? filtered : [selectedEventFallback.articulo, ...filtered]
 
-    /* console.log('🔍 DEBUG filteredArticulos - con respaldo, retorna:', {
+    /* console.log(' DEBUG filteredArticulos - con respaldo, retorna:', {
       result_count: result.length,
       incluye_respaldo: !hasCurrentArticulo,
       articulos: result.map(x => ({ id: x.id, nombre: x.nombre }))
@@ -703,7 +703,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const hasSelectedLocalidad = availableLocalidades.some(localidad => Number(localidad.ID) === Number(formData.EventType))
 
     if (formData.EventType !== 0 && !hasSelectedLocalidad) {
-      /* console.log('🔍 DEBUG validation - resetea EventType porque zona no encontrada', {
+      /* console.log(' DEBUG validation - resetea EventType porque zona no encontrada', {
         formData_EventType: formData.EventType,
         availableLocalidades_ids: availableLocalidades.map(x => x.ID),
         hasSelectedLocalidad
@@ -903,7 +903,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       setValue('title', event?.title || '')
 
       // DEBUG: Inspecciona shape del evento antes de mapear
-      /* console.log('🔍 DEBUG resetToStoredValues - event raw:', {
+      /* console.log(' DEBUG resetToStoredValues - event raw:', {
         event_id: event?.id,
         event_zonaId: event?.zonaId,
         event_ZonaId: event?.ZonaId,
@@ -950,7 +950,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         return Number(found ?? 0)
       })()
 
-      /* console.log('🔍 DEBUG resetToStoredValues - resolved:', {
+      /* console.log(' DEBUG resetToStoredValues - resolved:', {
         resolvedArticulo,
         resolvedZona,
         articulosCatalogo_count: articulosCatalogo.length
