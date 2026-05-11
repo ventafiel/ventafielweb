@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import TableOrdenes from '@/components/E-Commerce/Ordenes/TableOrdenes'
 import OrdersNavigation from '@/components/E-Commerce/Ordenes/OrdersNavigation'
 import RestriccionesDeVenta from '@/components/E-Commerce/Ordenes/RestriccionesDeVenta'
+import ReporteCierre from '@/components/E-Commerce/Ordenes/ReporteCierre/ReporteCierre'
 import { useTour } from '@reactour/tour'
 
 /*
@@ -89,7 +90,8 @@ function Ordenes() {
 
   const tabContentList = {
     ListadoDeOrdenes: <TableOrdenes tableData={[]} params={params} />,
-    RestriccionesDeVenta: <RestriccionesDeVenta />
+    RestriccionesDeVenta: <RestriccionesDeVenta />,
+    ReporteDeCierre: <ReporteCierre />
   }
 
   return (
