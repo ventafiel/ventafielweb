@@ -36,6 +36,7 @@ import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import {
   CreateReservaciones_Espacio,
   GetMesaDisponible,
+  GetAllHorarioDisponibleMesa,
   GetReservaciones_Disponibles,
   DeleteReservasRequest,
   UpdateReservacion_Personal,
@@ -172,6 +173,13 @@ const parseTimeOnDate = (baseDate: Date, rawTime?: string) => {
   parsed.setHours(Number(match[1]), Number(match[2]), 0, 0)
 
   return parsed
+}
+
+/**
+ * Normaliza el estado de disponibilidad de un slot de mesa.
+ */
+const getMesaStatus = (item: any) => {
+  return String(item?.statusMesa ?? item?.StatusMesa ?? '').trim().toUpperCase()
 }
 
 /**
@@ -536,14 +544,21 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
   const selectedSucursalNumericId = Number(selectedSucursalId)
 
-  const selectedSucursalIsPrincipal =
-    selectedSucursalId !== '0' && String(selectedSucursalId) === String(infoUserEmpresaId)
+  const selectedSucursalIsPrincipal = selectedSucursalId !== '0' && String(selectedSucursalId) === String(infoUserEmpresaId)
 
-  const selectedSucursalRequest = selectedSucursalIsPrincipal
-    ? InfoUser.empresaId
-    : selectedSucursalNumericId > 0
-      ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
-      : InfoUser.empresaId
+  const selectedSucursalRequest = useMemo(() => {
+    if (selectedSucursalIsPrincipal) return InfoUser.empresaId
+    if (selectedSucursalNumericId > 0) return { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+
+    return InfoUser.empresaId
+  }, [selectedSucursalIsPrincipal, selectedSucursalNumericId, InfoUser.empresaId])
+
+  const mesaAvailabilityRequest = useMemo(() => {
+    return {
+      empresaId: InfoUser.empresaId,
+      sucursalId: selectedSucursalNumericId > 0 ? selectedSucursalNumericId : InfoUser.empresaId
+    }
+  }, [InfoUser.empresaId, selectedSucursalNumericId])
 
   /**
    * Hook de consulta para localidades, filtrando por sucursal cuando está disponible.
@@ -749,8 +764,48 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       }
 
       try {
-        const response: any = await GetMesaDisponible(selectedSucursalRequest, Number(formData.articulo))
-        const horarios = response?.horarioDisponible ?? []
+        let response: any = null
+
+        try {
+          const requestPayload = {
+            ...mesaAvailabilityRequest
+          }
+
+          console.debug(
+            'Attempting GetAllHorarioDisponible for mesa',
+            Number(formData.articulo),
+            'with',
+            requestPayload
+          )
+
+          response = await GetAllHorarioDisponibleMesa(
+            requestPayload,
+            Number(formData.articulo)
+          )
+
+          console.debug('GetAllHorarioDisponible response raw:', response)
+        } catch (err) {
+          console.debug('GetAllHorarioDisponible failed:', err)
+          response = null
+        }
+
+        let horarios: any[] = []
+
+        if (response) {
+          if (Array.isArray(response)) horarios = response
+          else if (Array.isArray(response.horarioDisponible)) horarios = response.horarioDisponible
+          else if (Array.isArray(response?.data)) horarios = response.data
+        }
+
+        if (!horarios || horarios.length === 0) {
+          try {
+            const fallback: any = await GetMesaDisponible(mesaAvailabilityRequest, Number(formData.articulo))
+
+            horarios = fallback?.horarioDisponible ?? (Array.isArray(fallback) ? fallback : [])
+          } catch (err) {
+            horarios = []
+          }
+        }
 
         const allSlots = horarios
           .map((item: any) => parseSlotDate(String(item?.Hora ?? ''), selectedDayDate))
@@ -760,7 +815,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         setMesaSlotDurationMinutes(inferSlotDurationMinutes(allSlots))
 
         const availableSlots = horarios
-          .filter((item: any) => String(item?.StatusMesa ?? '').toUpperCase() === 'D')
+          .filter((item: any) => getMesaStatus(item) === 'D')
           .map((item: any) => parseSlotDate(String(item?.Hora ?? ''), selectedDayDate))
           .filter((item: Date | null): item is Date => item !== null)
           .filter((item: Date) => isSameDay(item, selectedDayDate))
@@ -785,7 +840,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }
 
     loadMesaAvailability()
-  }, [addEventSidebarOpen, formData.articulo, selectedDayKey, selectedDayDate, formData.StartDate, InfoUser.empresaId])
+  }, [addEventSidebarOpen, formData.articulo, selectedDayKey, selectedDayDate, formData.StartDate, mesaAvailabilityRequest])
 
   /**
    * Recalcula hora fin cuando cambia el intervalo de la mesa o la hora de inicio.

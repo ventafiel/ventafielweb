@@ -16,7 +16,7 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { Alert, FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
-import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion, GetAllHorarioDisponibleMesa } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
@@ -445,14 +445,44 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     SetMaxValue(Number(Articulovalues?.cantidad))
 
     try {
-      const response: any = await GetMesaDisponible(
-        selectedSucursalNumericId > 0
-          ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
-          : InfoUser.empresaId,
-        Number(event)
-      )
+      let response: any = null
 
-      const horarios = response?.horarioDisponible ?? []
+      try {
+        console.debug('Attempting GetAllHorarioDisponible for mesa (drawer)', Number(event), 'with', selectedSucursalNumericId > 0 ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId } : InfoUser.empresaId)
+        response = await GetAllHorarioDisponibleMesa(
+          selectedSucursalNumericId > 0
+            ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+            : InfoUser.empresaId,
+          Number(event)
+        )
+        console.debug('GetAllHorarioDisponible (drawer) response raw:', response)
+      } catch (err) {
+        console.debug('GetAllHorarioDisponible (drawer) failed:', err)
+        response = null
+      }
+
+      let horarios: any[] = []
+
+      if (response) {
+        if (Array.isArray(response)) horarios = response
+        else if (Array.isArray(response.horarioDisponible)) horarios = response.horarioDisponible
+        else if (Array.isArray(response?.data)) horarios = response.data
+      }
+
+      if (!horarios || horarios.length === 0) {
+        try {
+          const fallback: any = await GetMesaDisponible(
+            selectedSucursalNumericId > 0
+              ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+              : InfoUser.empresaId,
+            Number(event)
+          )
+
+          horarios = fallback?.horarioDisponible ?? (Array.isArray(fallback) ? fallback : [])
+        } catch (err) {
+          horarios = []
+        }
+      }
 
       const slots = horarios
         .map((item: any) => parseSlotDate(String(item?.Hora ?? '')))

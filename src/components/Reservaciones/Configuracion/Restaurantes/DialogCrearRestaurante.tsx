@@ -4,7 +4,7 @@
  * Componente cliente encargado de crear y editar mesas de reservaciones,
  * incluyendo la selección de sucursal, localidad, capacidad, precio y horarios disponibles.
  */
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useParams } from 'next/navigation'
 
 import Button from '@mui/material/Button'
@@ -33,7 +33,7 @@ import {
   CreateReservaciones_Disponibles,
   GetDisponibilidad,
   UpdateReservacionDisponible,
-  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora
+  GetAllDisponibilidadIntervalo, GetUltimaMesa, PostCreateHorarioDisponibilidad, GetMesaDisponible, UpdateDisponibilidadDeHorario, DeleteReseatearHora, GetAllHorarioDisponibleMesa
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
@@ -159,7 +159,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
   const [selectedEmpresaId, setSelectedEmpresaId] = useState<number>(initialEmpresaId)
 
-  const sucursalPrincipal: SucursalOption = {
+  const sucursalPrincipal: SucursalOption = useMemo(() => ({
     empresaId: empresaPrincipalId,
     rnc: InfoUser?.rnc,
     nombre:
@@ -167,7 +167,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       InfoUser?.empresa ??
       InfoUser?.nombreEmpresa ??
       'Sucursal principal'
-  }
+  }), [empresaPrincipalId, InfoUser?.rnc, InfoUser?.empresaName, InfoUser?.empresa, InfoUser?.nombreEmpresa])
 
   const DataRequest: any = UseFidelizacionHook(GetLocalida, selectedEmpresaId)
   const theme = useTheme()
@@ -538,14 +538,44 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
           if (data?.id) {
           const mesaId = data.id
 
-          const mesaDisponible: IGetMesaDisponible = await GetMesaDisponible(
-            mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
-            mesaId
-          )
+          let mesaDisponible: any = null
 
-          if (mesaDisponible?.horarioDisponible?.length > 0) {
-            setHorariosStatus(mesaDisponible.horarioDisponible)
-            const horariosFormateados = mesaDisponible.horarioDisponible.map(h => h.Hora.substring(0, 5))
+          try {
+            console.debug('Attempting GetAllHorarioDisponible for mesa edit', mesaId, 'sucursal', mesaSucursalId)
+            mesaDisponible = await GetAllHorarioDisponibleMesa(
+              mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
+              mesaId
+            )
+            console.debug('GetAllHorarioDisponible result (edit):', mesaDisponible)
+          } catch (err) {
+            console.debug('GetAllHorarioDisponible failed (edit), falling back to GetMesaDisponible:', err)
+            mesaDisponible = null
+          }
+
+          if (!mesaDisponible || (!Array.isArray(mesaDisponible) && !Array.isArray(mesaDisponible?.horarioDisponible))) {
+            try {
+              mesaDisponible = await GetMesaDisponible(
+                mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
+                mesaId
+              )
+            } catch (err) {
+              console.error('GetMesaDisponible failed in edit load:', err)
+              mesaDisponible = null
+            }
+          }
+
+          const horarioArray = Array.isArray(mesaDisponible)
+            ? mesaDisponible
+            : Array.isArray(mesaDisponible?.horarioDisponible)
+              ? mesaDisponible.horarioDisponible
+              : []
+
+          if (horarioArray.length > 0) {
+            setHorariosStatus(horarioArray)
+
+            const horariosFormateados = horarioArray
+              .map((h: any) => (h && typeof h.Hora === 'string' ? h.Hora.substring(0, 5) : null))
+              .filter((s: string | null): s is string => s !== null)
 
             setHorariosDisponibles(horariosFormateados)
 
@@ -554,8 +584,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
             setSelectedOption(resolvedDuration.option)
             setTiempoPromedio(resolvedDuration.value)
 
-            const horariosNoDisponibles = horariosFormateados.filter(h =>
-              mesaDisponible.horarioDisponible.find(hs => hs.Hora.substring(0, 5) === h)?.StatusMesa === 'ND'
+            const horariosNoDisponibles = horariosFormateados.filter((h: string) =>
+              horarioArray.find((hs: any) => hs && typeof hs.Hora === 'string' && hs.Hora.substring(0, 5) === h)?.StatusMesa === 'ND'
             )
 
             setTempSelectedHorario(horariosNoDisponibles)
@@ -581,7 +611,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       cargarHorariosEdicion()
       setIsNewTimeCalculated(false)
     }
-  }, [open, data, selectedEmpresaId, resolveTiempoPromedio])
+  }, [open, data, selectedEmpresaId, resolveTiempoPromedio, mesaSucursalId, sucursalIdParaConsulta])
 
   // Funciones
   /**
@@ -593,6 +623,15 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
    */
   const convertirTiempo = (tiempo: number, tipo: 'hora' | 'minuto'): number => {
     return tipo === 'hora' ? tiempo * 60 : tiempo
+  }
+
+  const normalizarHoraParaIntervalo = (valor: string | null | undefined): string | null => {
+    const texto = String(valor ?? '').trim()
+    const isoMatch = texto.match(/T(\d{2}:\d{2})(?::\d{2})?/)?.[1]
+    const timeMatch = texto.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/)
+    const normalizedTime = isoMatch ?? (timeMatch ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}` : null)
+
+    return normalizedTime ? `${normalizedTime}:00` : null
   }
 
   /**
@@ -616,10 +655,23 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     try {
       setIsLoading(true)
 
+      const todayDate = new Date().toISOString().split('T')[0]
+      const horaInicio = normalizarHoraParaIntervalo(horasDisponiblesHoy.inicio)
+      const horaFin = normalizarHoraParaIntervalo(horasDisponiblesHoy.fin)
+
+      if (!horaInicio || !horaFin) {
+        setErrorMessage('El horario base no tiene un formato válido')
+
+        return
+      }
+
+      const horaInicioIso = `${todayDate}T${horaInicio}.000Z`
+      const horaFinIso = `${todayDate}T${horaFin}.000Z`
+
       const result = await GetAllDisponibilidadIntervalo({
         IntervaloMinutos: valorConvertido,
-        HoraInicio: horasDisponiblesHoy.inicio,
-        HoraFin: horasDisponiblesHoy.fin
+        HoraInicio: horaInicioIso,
+        HoraFin: horaFinIso
       })
 
       const horariosFormateados = result.map((horario: any) => horario.substring(0, 5))
