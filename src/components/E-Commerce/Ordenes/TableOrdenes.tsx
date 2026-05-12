@@ -177,7 +177,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterMonth, setFilterMonth] = useState<string>(String(today.getMonth() + 1))
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
-  const [sucursales, setSucursales] = useState<Array<{ id: number | string; nombre: string }>>([])
+  const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
   const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
   
   // Función para obtener los días del mes
@@ -402,8 +402,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       // Cargar sucursales del API cuando empresaId y userSucursal son iguales, usando el rnc
       GetSucursales({ rnc: valor.rnc, status: "ACT" })
         .then(result => {
-          const formattedSucursales = result.map((sucursal: any) => ({
-            id: sucursal.id || sucursal.SucursalID,
+          const formattedSucursales: Array<{ empresaid: number | string; nombre: string }> = result.map((sucursal: any) => ({
+            empresaid: sucursal.empresaid ?? sucursal.EmpresaID ?? sucursal.id ?? sucursal.SucursalID,
             nombre: sucursal.nombre || sucursal.Nombre
           }))
 
@@ -413,7 +413,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           console.error('Error fetching sucursales:', error)
         })
     }
-  }, [showSucursalFilter, filterSucursal])
+  }, [showSucursalFilter, filterSucursal, valor.rnc])
 
   useEffect(() => {
     if (orders.length == 0) {
@@ -1042,8 +1042,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   >
                     <MenuItem value='0'>Todas las sucursales</MenuItem>
                     {sucursales && sucursales.length > 0 ? (
-                      sucursales.map(sucursal => (
-                        <MenuItem key={sucursal.id} value={String(sucursal.id)}>
+                        sucursales.map((sucursal: { empresaid: number | string; nombre: string }) => (
+                          <MenuItem key={sucursal.empresaid} value={String(sucursal.empresaid)}>
                           {sucursal.nombre}
                         </MenuItem>
                       ))
