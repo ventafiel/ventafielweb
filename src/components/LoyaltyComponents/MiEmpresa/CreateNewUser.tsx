@@ -28,6 +28,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 
 import Alert from '@mui/material/Alert'
 import { useTour } from '@reactour/tour'
+import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
 
 // Prop types
 type Prop = {
@@ -36,7 +37,8 @@ type Prop = {
   Filtros: any
   params: any
   Refrescardata: () => Promise<void> | void
-  isCliente?: boolean
+  isCliente?: boolean,
+  sucursales?: SucursalesTypes[]
 }
 
 // User data type
@@ -57,7 +59,7 @@ type Filtro = {
   User?: { nombre?: string; correo?: string; usuarioid?: number; foto?: string; siteadmin?: string }[]
 }
 
-export default function CreateUser({ open, onClose, Filtros, params, Refrescardata, isCliente = false }: Prop) {
+export default function CreateUser({ open, onClose, Filtros, params, Refrescardata, isCliente = false, sucursales }: Prop) {
   const { setCurrentStep, currentStep } = useTour()
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
 
@@ -85,6 +87,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
   const [foto, setFoto] = useState<string | undefined>(undefined)
   const [files, setFiles] = useState<File[]>([])
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [selectedSucursal, setSelectedSucursal] = useState<string>(valueslocal.empresaId)
 
   // Styles for avatar
   const useStyles = makeStyles({
@@ -306,7 +309,8 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
           ...baseUserParams,
           empresaid: valueslocal.empresaId,
           usuarioid: Number(dataFiltro.User[0].usuarioid),
-          currentUser: valueslocal.usuarioid
+          currentUser: valueslocal.usuarioid,
+          sucursalId: Number(selectedSucursal)
         }
 
         await UpdateUsuario(updateParams)
@@ -338,10 +342,12 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
         } else {
           const empresaParams = {
             ...baseUserParams,
-            empresaid: valueslocal.empresaId
+            empresaid: valueslocal.empresaId,
+            sucursalId: Number(selectedSucursal)
           }
 
           message = await CreateUsuario(empresaParams)
+          setSelectedSucursal(valueslocal.empresaId) // Reset to default after creation;
 
           if (String(message).includes('correctamente')) {
             setAlert({ message: 'Usuario Creado Correctamente', severity: 'success' })
@@ -547,8 +553,27 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
                         </MenuItem>
                       ))}
                     </TextField>
+
+                  </Grid>
+                  <Grid item xs={12} sm={6} sx={{ maxWidth: 370, pr: 4 }}>
+                    <TextField
+                      select
+                      label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Sucursales}
+                      value={selectedSucursal}
+                      onChange={e => setSelectedSucursal(String(e.target.value))}
+                      fullWidth
+                    >
+                      <MenuItem value={valueslocal.empresaId}>Todas las sucursales</MenuItem>
+                      {sucursales?.map(sucursal => (
+                        <MenuItem key={sucursal.empresaid} value={sucursal.empresaid}>
+                          {sucursal.nombre}
+                        </MenuItem>
+                      ))}
+      
+                    </TextField>
                   </Grid>
                 </Grid>
+                  
                 <Grid container justifyContent='center' spacing={2} sx={{ mt: 2, mr: 10 }}>
                   <Grid item>
                     <Button size='large' variant='contained' color='inherit' onClick={handleClose}>
