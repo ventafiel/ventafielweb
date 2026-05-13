@@ -43,7 +43,7 @@ import {
   resolveReservacionesEmpresaId,
   writeReservacionesSucursalContext
 } from '../Localidades/sucursalContext'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { normalizeReservacionesSucursalOptions, type SucursalOption } from '../Localidades/sucursalContext'
 
 
@@ -421,7 +421,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({ rnc: InfoUser?.rnc, status: 'ACT' })
+        const response = await GetSucursales({ empresaId: InfoUser?.empresaId })
 
         if (!isMounted) return
 
@@ -456,16 +456,20 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     void loadSucursales()
 
     return () => { isMounted = false }
-  }, [InfoUser?.rnc, InfoUser?.empresaName, InfoUser?.empresa, InfoUser?.nombreEmpresa, empresaPrincipalId])
+  }, [InfoUser?.empresaId, InfoUser?.rnc, InfoUser?.empresaName, InfoUser?.empresa, InfoUser?.nombreEmpresa, empresaPrincipalId])
 
   /**
    * Guarda en contexto la sucursal seleccionada por el usuario.
    */
   useEffect(() => {
-    const sucursalesConPrincipal = [
-      sucursalPrincipal,
-      ...sucursales.filter(s => Number(s.empresaId) !== Number(empresaPrincipalId))
-    ]
+    const hasPrincipalFromBackend = sucursales.some(s => Number(s.empresaId) === Number(empresaPrincipalId))
+
+    const sucursalesConPrincipal = hasPrincipalFromBackend
+      ? sucursales
+      : [
+          sucursalPrincipal,
+          ...sucursales.filter(s => Number(s.empresaId) !== Number(empresaPrincipalId))
+        ]
 
     const selected = sucursalesConPrincipal.find(s => Number(s.empresaId) === Number(selectedEmpresaId))
 
@@ -923,10 +927,14 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     handleCreate()
   }
 
-  const sucursalesConPrincipal = [
-    sucursalPrincipal,
-    ...sucursales.filter(s => Number(s.empresaId) !== Number(empresaPrincipalId))
-  ]
+  const hasPrincipalFromBackend = sucursales.some(s => Number(s.empresaId) === Number(empresaPrincipalId))
+
+  const sucursalesConPrincipal = hasPrincipalFromBackend
+    ? sucursales
+    : [
+        sucursalPrincipal,
+        ...sucursales.filter(s => Number(s.empresaId) !== Number(empresaPrincipalId))
+      ]
 
 
   // Fix: asegurar que el valor de sucursal y localidad siempre esté en la lista

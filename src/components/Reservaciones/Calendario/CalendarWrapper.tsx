@@ -21,7 +21,7 @@ import AddEventSidebarServicios from './AddEventSidebarServicios'
 import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
 import AddHoliday from './AddHoliday'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import {
   normalizeReservacionesSucursalOptions,
   writeReservacionesSucursalContext
@@ -249,7 +249,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
 
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({ rnc: fallbackContext.rnc, status: 'ACT' })
+        const response = await GetSucursales({ empresaId: fallbackContext.empresaId })
 
         if (!isMounted) return
 
@@ -314,11 +314,17 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
 
         // Usa el override al cambiar de sucursal; si no, usa la del estado actual.
         const sucursalId = Number(sucursalIdOverride ?? selectedSucursalId ?? 0)
+        const isSucursalInOptions = sucursales.some(sucursal => Number(sucursal.empresaId) === sucursalId)
+        const shouldSkipSucursalFilter = tipoNegocio === 2
+
+        const resolvedSucursalId = Number.isFinite(sucursalId) && sucursalId > 0 && isSucursalInOptions
+          ? (shouldSkipSucursalFilter ? undefined : sucursalId)
+          : undefined
 
         const response = await GetReservaciones({
           empresaId,
           TipoNegocio: Number.isFinite(tipoNegocio) ? tipoNegocio : 0,
-          sucursalId: Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined
+          sucursalId: resolvedSucursalId
         })
 
         const reservaciones = Array.isArray(response) ? response : []
@@ -405,7 +411,7 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
         console.error('No se pudo refrescar el calendario', error)
       }
     },
-    [selectedSucursalId]
+    [selectedSucursalId, sucursales]
   )
 
   /**

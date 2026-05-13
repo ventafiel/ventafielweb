@@ -31,17 +31,7 @@ const AddOperario = () => {
   }
 
   const DataRequest: any = UseFidelizacionHook(GetOperador, Params)
-
-  //const DataRequestHora:any = UseFidelizacionHook(GetDisponibilidad,UserInfo.empresaId )
-  
-  
-  const [Data, SetData] = useState(DataRequest as Resultados)
-
-  //const [DataHora, SetDataHora] = useState(DataRequest as Resultados)
-
-  useEffect(() => {
-    SetData(DataRequest.data as Resultados)
-  }, [DataRequest.data])
+  const Data = (DataRequest?.data as Resultados) ?? ({} as Resultados)
 
 
 /*
@@ -49,7 +39,7 @@ const AddOperario = () => {
           SetDataHora(DataRequestHora.data as Resultados)
       }, [DataRequestHora.data])*/
 
-      
+
 
   return (
     <div>

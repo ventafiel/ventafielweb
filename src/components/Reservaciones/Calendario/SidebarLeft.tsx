@@ -92,6 +92,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const [Data, SetData] = useState([] as ZonaType[])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
+  const [selectedOperadorFilter, setSelectedOperadorFilter] = useState<number>(0)
   const initializedViewAllRef = useRef(false)
 
   /**
@@ -132,6 +133,11 @@ const SidebarLeft = (props: SidebarLeftProps) => {
       operadoresFiltro: operadoresData.operadores ?? []
     })
   }, [OperadoresData.data])
+
+  // Reaplica el filtro actual cuando cambia el dataset para evitar estado visual desalineado.
+  useEffect(() => {
+    handlerFilterOperador(selectedOperadorFilter)
+  }, [selectedOperadorFilter, handlerFilterOperador, calendars.allEvents.length])
 
   /**
    * Activa "Ver todos" automáticamente la primera vez que hay zonas/servicios disponibles
@@ -242,8 +248,13 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         <CustomTextField
           fullWidth
           select
-          onChange={x => handlerFilterOperador(Number(x.target.value))}
-          defaultValue={0}
+          value={selectedOperadorFilter}
+          onChange={x => {
+            const operadorId = Number(x.target.value)
+
+            setSelectedOperadorFilter(operadorId)
+            handlerFilterOperador(operadorId)
+          }}
         >
           <MenuItem value={0}>{t?.CalendarioSideBar?.todosOperadores}</MenuItem>
           {Operador?.operadoresFiltro?.map(x => (

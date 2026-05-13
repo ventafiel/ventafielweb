@@ -207,11 +207,16 @@ function Calendario() {
     const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
     const activeSucursalContext = readReservacionesSucursalContext()
     const activeSucursalId = Number(activeSucursalContext?.empresaId ?? 0)
+    const shouldSkipSucursalFilter = Number.isFinite(negocioId) && negocioId === 2
 
     const requestParams = {
       empresaId: UserInfo.empresaId,
       TipoNegocio: Number.isFinite(negocioId) ? negocioId : 0,
-      sucursalId: Number.isFinite(activeSucursalId) && activeSucursalId > 0 ? activeSucursalId : undefined
+      sucursalId: shouldSkipSucursalFilter
+        ? undefined
+        : Number.isFinite(activeSucursalId) && activeSucursalId > 0
+          ? activeSucursalId
+          : undefined
     }
 
     GetReservaciones(requestParams).then(resp => {

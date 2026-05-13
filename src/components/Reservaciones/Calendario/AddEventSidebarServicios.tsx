@@ -40,7 +40,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 import { Alert } from '@mui/material'
-import { GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetService, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { normalizeReservacionesSucursalOptions } from '../Configuracion/Localidades/sucursalContext'
 import { useTour } from '@reactour/tour'
 import Swal from 'sweetalert2'
 
@@ -81,6 +82,7 @@ type FormDataType = {
   price: number
   Total: number
   articulo: number
+  sucursalId: number
 }
 
 type DisponibilidadConfig = {
@@ -234,8 +236,9 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     QTY: 1,
     price: 0,
     Total: 0,
-    articulo: 0
-  }), [])
+    articulo: 0,
+    sucursalId: Number(selectedSucursalIdProp ?? 0)
+  }), [selectedSucursalIdProp])
 
 
   const TimeAvalableInitialData: TimeAvailable = {
@@ -246,6 +249,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
+  const [sucursales, setSucursales] = useState<any[]>([])
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
@@ -274,6 +278,36 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   useEffect(() => {
     SetServicio(DataRequest.data as Servicios)
   }, [DataRequest.data])
+
+  // Load sucursales
+  useEffect(() => {
+    let mounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ empresaId: InfoUser.empresaId })
+
+        if (!mounted) return
+
+        setSucursales(
+          normalizeReservacionesSucursalOptions(response, {
+            empresaId: Number(InfoUser.empresaId),
+            rnc: InfoUser.rnc,
+            nombre: InfoUser.empresaName ?? InfoUser.empresa ?? InfoUser.nombreEmpresa ?? 'Sucursal principal'
+          })
+        )
+      } catch {
+        if (!mounted) return
+        setSucursales([])
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      mounted = false
+    }
+  }, [InfoUser.empresaId, InfoUser.rnc, InfoUser.empresaName, InfoUser.empresa, InfoUser.nombreEmpresa])
 
   const selectedWindow = useMemo(() => {
     return getServiceWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, new Date(formData.StartDate))
@@ -403,10 +437,11 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
         price: Number(
           event?.precio ?? event?.extendedProps?.precio ?? servicioSeleccionado?.Precio ?? 0
         ),
-        Total: 0
+        Total: 0,
+        sucursalId: Number(event?.sucursalId ?? event?.extendedProps?.sucursalId ?? selectedSucursalIdProp ?? InfoUser?.empresaId ?? 0)
       })
     }
-  }, [Servicio.servicios, calendars.selectedEvent, setValue])
+  }, [Servicio.servicios, calendars.selectedEvent, setValue, selectedSucursalIdProp, InfoUser?.empresaId])
 
   /**
    * Limpia el estado del drawer para una nueva reservación de servicio.
@@ -539,7 +574,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
     const params = {
       empresaid: InfoUser.empresaId,
-      SucursalId: sucursalId,
+      SucursalId: formData.sucursalId > 0 ? formData.sucursalId : sucursalId,
       ZonaId: Number(formData.EventType),
       tipoNegocio: TipoNegocios,
       title: formData.title,
@@ -623,7 +658,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     const params = {
       reservacionId: parseInt(calendars.selectedEvent.id),
       empresaId: InfoUser.empresaId,
-      SucursalId: sucursalId,
+      SucursalId: formData.sucursalId > 0 ? formData.sucursalId : sucursalId,
       ZonaId: Number(formData.EventType),
       tipoNegocio: TipoNegocios,
       title: formData.title,
@@ -837,7 +872,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     const params = {
       Id: reservationId,
       Empresaid: InfoUser.empresaId,
-      SucursalId: sucursalId,
+      SucursalId: formData.sucursalId > 0 ? formData.sucursalId : sucursalId,
       ZonaId: Number(formData.EventType),
       Articulo: articuloId,
       StartDate: FormateDate(formData.StartDate),
@@ -933,6 +968,26 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
               value={formData.title}
               onChange={e => setFormData({ ...formData, title: e.target.value })}
             ></CustomTextField>
+            <CustomTextField
+              select
+              fullWidth
+              id='sucursal-select'
+              value={formData.sucursalId}
+              onChange={e => setFormData({ ...formData, sucursalId: Number(e.target.value) })}
+              label={t?.DrawerAddReservaciones?.sucursal ?? 'Sucursal'}
+            >
+              {sucursales.length === 0 ? (
+                <MenuItem value={Number(InfoUser.empresaId)}>
+                  {InfoUser.empresaName ?? InfoUser.empresa ?? InfoUser.nombreEmpresa ?? 'Sucursal principal'}
+                </MenuItem>
+              ) : (
+                sucursales.map((sucursal: any) => (
+                  <MenuItem key={sucursal.empresaId} value={Number(sucursal.empresaId)}>
+                    {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                  </MenuItem>
+                ))
+              )}
+            </CustomTextField>
             <CustomTextField
               select
               fullWidth

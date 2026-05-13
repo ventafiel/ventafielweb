@@ -1,8 +1,32 @@
 import { ReservacionesApi } from '../ApiConfi'
 
+export const GetSucursales = async params => {
+  try {
+    const token = localStorage.getItem('Token')
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const url = `${ReservacionesApi}/Services/GetSucursal?empresaid=${empresaId}`
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: token ? { Authorization: `Bearer ${token?.slice(1, -1)}` } : undefined
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetServices = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Services/GetServices?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Services/GetServices?empresaId=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -14,7 +38,13 @@ export const GetServices = async params => {
 
 export const GetService = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Services/GetServicesFiltro?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Services/GetServicesFiltro?empresaId=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -50,8 +80,10 @@ export const CreateServices = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        id: params.Id,
-        empresaid: params.Empresaid,
+        Id: params.Id,
+        EmpresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        empresaid: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
         nombre: params.Nombre,
         descripcion: params.Descripcion,
         duracion: params.Duracion,
@@ -77,7 +109,9 @@ export const UpdateServices = async params => {
       },
       body: JSON.stringify({
         Id: params.Id,
-        empresaid: params.Empresaid,
+        EmpresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        empresaid: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
         nombre: params.Nombre,
         descripcion: params.Descripcion,
         duracion: params.Duracion,

@@ -40,8 +40,9 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 import { Alert } from '@mui/material'
-import { GetDisponibilidad, GetService } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetService, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
+import { normalizeReservacionesSucursalOptions } from '../Configuracion/Localidades/sucursalContext'
 import { useTour } from '@reactour/tour'
 import Swal from 'sweetalert2'
 
@@ -89,6 +90,7 @@ type FormDataType = {
   price: number
   Total: number
   articulo: number
+  sucursalId: number
 }
 
 type DisponibilidadConfig = {
@@ -226,8 +228,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     QTY: 1,
     price: 0,
     Total: 0,
-    articulo: 0
-  }), [])
+    articulo: 0,
+    sucursalId: Number(selectedSucursalIdProp ?? 0)
+  }), [selectedSucursalIdProp])
 
 
   const TimeAvalableInitialData: TimeAvailable = {
@@ -238,6 +241,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
+  const [sucursales, setSucursales] = useState<any[]>([])
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
@@ -276,6 +280,36 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     SetServicio(DataRequest.data as Servicios)
     SetOperador(OperadoresData.data as Operadores)
   }, [DataRequest.data, OperadoresData.data])
+
+  // Load sucursales
+  useEffect(() => {
+    let mounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ empresaId: InfoUser.empresaId })
+
+        if (!mounted) return
+
+        setSucursales(
+          normalizeReservacionesSucursalOptions(response, {
+            empresaId: Number(InfoUser.empresaId),
+            rnc: InfoUser.rnc,
+            nombre: InfoUser.empresaName ?? InfoUser.empresa ?? InfoUser.nombreEmpresa ?? 'Sucursal principal'
+          })
+        )
+      } catch {
+        if (!mounted) return
+        setSucursales([])
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      mounted = false
+    }
+  }, [InfoUser.empresaId, InfoUser.rnc, InfoUser.empresaName, InfoUser.empresa, InfoUser.nombreEmpresa])
 
   /**
    * Hook derivado con la ventana horaria permitida para el día seleccionado.
@@ -403,7 +437,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         allDay: Boolean(event?.allDay),
         QTY: 1,
         price: Number(event?.precio ?? event?.extendedProps?.precio ?? Articulovalues?.Precio ?? 0),
-        Total: 0
+        Total: 0,
+        sucursalId: Number(event?.sucursalId ?? event?.extendedProps?.sucursalId ?? 0)
       })
     }
   }, [calendars.selectedEvent, DataRequest.data, OperadoresData.data, setValue])
@@ -509,6 +544,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
      * Resuelve la sucursal activa para validar y persistir la reservación.
      */
     const sucursalId = Number(
+      formData.sucursalId > 0 ? formData.sucursalId :
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
       selectedSucursalId ??
@@ -659,11 +695,21 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     // Si no es válido, se queda en el form mostrando el error
   }
 
+  const canSelectService = Number(formData.sucursalId) > 0
+  const canSelectOperator = canSelectService && Number(formData.EventType) > 0
+
+  const canSubmitReservation =
+    Number(formData.sucursalId) > 0 &&
+    Number(formData.EventType) > 0 &&
+    Number(formData.articulo) > 0 &&
+    formData.title.trim().length > 0
+
 
   /**
    * Renderiza el pie de acciones usado por el formulario de reservación empresarial.
    */
   const RenderSidebarFooter = () => {
+
     return (
       <div className='flex gap-4'>
         <Button variant='outlined' color='secondary' onClick={resetToEmptyValues}>
@@ -673,7 +719,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         <Button
           type='submit'
           variant='contained'
-          disabled={VisibleTrueAlert == false}
+          disabled={!canSubmitReservation}
         >
           {t?.DrawerAddReservaciones?.guardar ?? 'Guardar'}
         </Button>
@@ -704,7 +750,28 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
     if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
 
-    setFormData({ ...formData, EventType: event, QTY: 0, price: Number(Articulovalues?.Precio) })
+    setFormData({
+      ...formData,
+      EventType: event,
+      articulo: 0,
+      Operador: 0,
+      QTY: 0,
+      price: Number(Articulovalues?.Precio)
+    })
+    SetVisibleTrueAlert(false)
+    SetVisibleFalseAlert(false)
+    setValidationErrorMessage('')
+  }
+
+  const handlerChangeSucursal = (event: number) => {
+    setFormData({
+      ...formData,
+      sucursalId: event,
+      EventType: 0,
+      articulo: 0
+    })
+
+    SetOperador({ ...Operador, operadoresFiltro: [] })
     SetVisibleTrueAlert(false)
     SetVisibleFalseAlert(false)
     setValidationErrorMessage('')
@@ -738,11 +805,28 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
    */
   const availability = () => {
 
-    if (VisibleFalseAlert) {
+    const hasValidAvailabilityWindow =
+      AvailableTime.TimeStart instanceof Date &&
+      AvailableTime.TimeEnd instanceof Date &&
+      !Number.isNaN(AvailableTime.TimeStart.getTime()) &&
+      !Number.isNaN(AvailableTime.TimeEnd.getTime()) &&
+      AvailableTime.TimeStart.getTime() !== AvailableTime.TimeEnd.getTime()
+
+    if (VisibleFalseAlert && hasValidAvailabilityWindow) {
       return (
         <Typography>
           <p style={{ color: 'red' }}>
             {(t?.Mensajes?.horarioDisponibleDe || 'Horario Disponible de:')} {formatHourAmPm(AvailableTime.TimeStart)} {(t?.Mensajes?.hasta || 'a')} {formatHourAmPm(AvailableTime.TimeEnd)}
+          </p>
+        </Typography>
+      )
+    }
+
+    if (VisibleFalseAlert) {
+      return (
+        <Typography>
+          <p style={{ color: 'red' }}>
+            {t?.Mensajes?.reservacionNoDisponible || 'No hay un horario disponible para la combinación seleccionada.'}
           </p>
         </Typography>
       )
@@ -780,6 +864,46 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     return `${normalizedHour}:${minutes} ${suffix}`
   }
 
+  const getSucursalLabel = () => {
+    const selectedSucursal = sucursales.find((sucursal: any) => Number(sucursal.empresaId) === Number(formData.sucursalId))
+
+    return selectedSucursal?.nombre || InfoUser?.empresaName || InfoUser?.empresa || InfoUser?.nombreEmpresa || `Sucursal ${formData.sucursalId}`
+  }
+
+  const getServicioLabel = () => {
+    const selectedService = Servicio.servicios?.find(x => Number(x.Id) === Number(formData.EventType))
+
+    return selectedService?.Nombre || `Servicio ${formData.EventType}`
+  }
+
+  const getOperadorLabel = () => {
+    const selectedOperator = Operador.operadoresFiltro?.find(x => Number(x.OperadorId) === Number(formData.articulo))
+
+    return selectedOperator?.Operador || `Operador ${formData.articulo}`
+  }
+
+  const buildValidationMessage = (reason: 'sucursal' | 'servicio' | 'operador' | 'horario' | 'no-disponible', backendMessage?: string) => {
+    const mensajes: any = t?.Mensajes
+
+    if (reason === 'sucursal') {
+      return mensajes?.debeSeleccionarSucursalValida ?? 'Debes seleccionar una sucursal válida antes de continuar.'
+    }
+
+    if (reason === 'servicio') {
+      return mensajes?.debeSeleccionarServicioValidoAntesValidar ?? 'Debes seleccionar un servicio válido antes de continuar.'
+    }
+
+    if (reason === 'operador') {
+      return 'Debes seleccionar un operador válido antes de continuar.'
+    }
+
+    if (reason === 'horario') {
+      return backendMessage || `El horario ${formatHourAmPm(formData.StartDate)} - ${formatHourAmPm(formData.EndDate)} no está disponible para ${getSucursalLabel()}, ${getServicioLabel()} y ${getOperadorLabel()}.`
+    }
+
+    return backendMessage || `No hay disponibilidad para ${getSucursalLabel()}, ${getServicioLabel()} y ${getOperadorLabel()} en la fecha seleccionada.`
+  }
+
   /**
    * Valida si la empresa y el rango horario seleccionados están disponibles.
    *
@@ -805,6 +929,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
      * Obtiene la sucursal desde el evento actual o el contexto del usuario.
      */
     const sucursalId = Number(
+      formData.sucursalId > 0 ? formData.sucursalId :
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
       selectedSucursalId ??
@@ -814,7 +939,23 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     )
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
-      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debe seleccionar una sucursal valida antes de validar.')
+      setValidationErrorMessage(buildValidationMessage('sucursal'))
+      SetVisibleTrueAlert(false)
+      SetVisibleFalseAlert(true)
+
+      return false
+    }
+
+    if (!Number.isFinite(Number(formData.EventType)) || Number(formData.EventType) <= 0) {
+      setValidationErrorMessage(buildValidationMessage('servicio'))
+      SetVisibleTrueAlert(false)
+      SetVisibleFalseAlert(true)
+
+      return false
+    }
+
+    if (!Number.isFinite(Number(formData.articulo)) || Number(formData.articulo) <= 0) {
+      setValidationErrorMessage(buildValidationMessage('operador'))
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
@@ -859,7 +1000,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
       return true
     } else {
-      setValidationErrorMessage(resp?.message || t?.Mensajes?.reservacionNoDisponible || 'Reservacion no Disponible')
+      const backendMessage = resp?.message || t?.Mensajes?.reservacionNoDisponible
+
+      setValidationErrorMessage(
+        resp?.timeAvailable?.timeStart && resp?.timeAvailable?.timeEnd
+          ? buildValidationMessage('horario', backendMessage)
+          : buildValidationMessage('no-disponible', backendMessage)
+      )
 
       if (resp?.timeAvailable?.timeStart && resp?.timeAvailable?.timeEnd) {
         setAvailableTime({
@@ -867,6 +1014,12 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
           TimeStart: new Date(resp.timeAvailable.timeStart),
           TimeEnd: new Date(resp.timeAvailable.timeEnd),
           IsDayAvaileable: resp.timeAvailable.isDayAvaileable
+        })
+      } else {
+        setAvailableTime({
+          IsDayAvaileable: false,
+          TimeStart: new Date(),
+          TimeEnd: new Date()
         })
       }
 
@@ -923,8 +1076,29 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
             <CustomTextField
               select
               fullWidth
+              id='sucursal-select'
+              value={formData.sucursalId}
+              onChange={e => handlerChangeSucursal(Number(e.target.value))}
+              label={t?.DrawerAddReservaciones?.sucursal ?? 'Sucursal'}
+            >
+              {sucursales.length === 0 ? (
+                <MenuItem value={Number(InfoUser.empresaId)}>
+                  {InfoUser.empresaName ?? InfoUser.empresa ?? InfoUser.nombreEmpresa ?? 'Sucursal principal'}
+                </MenuItem>
+              ) : (
+                sucursales.map((sucursal: any) => (
+                  <MenuItem key={sucursal.empresaId} value={Number(sucursal.empresaId)}>
+                    {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                  </MenuItem>
+                ))
+              )}
+            </CustomTextField>
+            <CustomTextField
+              select
+              fullWidth
               id='country'
               value={formData.EventType}
+              disabled={!canSelectService}
               onChange={e => {
                 handlerChangeServicio(Number(e.target.value))
               }}
@@ -944,7 +1118,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               select
               fullWidth
               id='country'
-              disabled={formData.EventType == 0}
+              disabled={!canSelectOperator}
               value={formData.articulo}
               onChange={e => {
                 setFormData({ ...formData, articulo: Number(e.target.value) })

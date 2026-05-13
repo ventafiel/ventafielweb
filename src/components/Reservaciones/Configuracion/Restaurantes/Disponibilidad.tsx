@@ -6,7 +6,6 @@ import Typography from '@mui/material/Typography'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import CustomTextField from '@core/components/mui/TextField'
 import { Alert, Button, Card, CardContent, CardHeader, Checkbox, Grid, MenuItem, Snackbar } from '@mui/material'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { normalizeReservacionesSucursalOptions } from '../Localidades/sucursalContext'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
@@ -14,7 +13,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@/configs/i18n'
 import type { Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import moment from 'moment'
-import { CreateDisponibilidad, GetDisponibilidad, UpdateDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { CreateDisponibilidad, GetDisponibilidad, GetSucursales, UpdateDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import Swal from 'sweetalert2'
 
 /**
@@ -177,10 +176,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
      */
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({
-          rnc: UserInfo.rnc,
-          status: 'ACT'
-        })
+        const response = await GetSucursales({ empresaId: UserInfo.empresaId })
 
         if (!isMounted) return
 
@@ -298,7 +294,7 @@ const DisponibilidadComponent = ({ Horarios, disponibilidad, onSaved }: Operario
     return () => {
       isMounted = false
     }
-  }, [selectedEmpresaId])
+  }, [selectedEmpresaId, UserInfo.empresaId])
 
   /**
    * Valida, formatea y guarda la disponibilidad semanal de la sucursal seleccionada.

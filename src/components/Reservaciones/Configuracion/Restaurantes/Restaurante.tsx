@@ -1,7 +1,7 @@
 'use client'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { GetReservaciones_Disponible } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { Grid } from '@mui/material'
@@ -144,10 +144,7 @@ const Restaurante = () => {
      */
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({
-          rnc: fallbackContext.rnc,
-          status: 'ACT'
-        })
+        const response = await GetSucursales({ empresaId: fallbackContext.empresaId })
 
         if (!isMounted) return
 

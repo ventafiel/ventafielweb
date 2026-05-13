@@ -30,9 +30,8 @@ import { formatNumberInput } from '@/utils/formatNumberInput'
 // Styled Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import { GetDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import {
   CreateReservaciones_Espacio,
   GetMesaDisponible,
@@ -267,8 +266,10 @@ const normalizeSucursales = (raw: any, infoUser: any): SucursalOption[] => {
     .map(item => ({ id: getSucursalId(item), nombre: getSucursalNombre(item) }))
     .filter(item => item.id.length > 0)
 
-  const withPrincipal = principalOption
-    ? [principalOption, ...normalized.filter(item => item.id !== principalId)]
+  const hasPrincipalFromBackend = normalized.some(item => item.id === principalId)
+
+  const withPrincipal = principalOption && !hasPrincipalFromBackend
+    ? [...normalized, principalOption]
     : normalized
 
   return Array.from(new Map(withPrincipal.map(item => [item.id, item])).values())
@@ -539,7 +540,6 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
-  const infoUserRnc = InfoUser?.rnc
   const infoUserEmpresaId = InfoUser?.empresaId
   const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
   const selectedSucursalNumericId = Number(selectedSucursalId)
@@ -649,7 +649,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({ rnc: infoUserRnc, status: 'ACT' })
+        const response = await GetSucursales({ empresaId: infoUserEmpresaId })
 
         if (!isMounted) return
 
@@ -666,7 +666,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     return () => {
       isMounted = false
     }
-  }, [infoUserRnc, infoUserEmpresaId, infoUserEmpresaName])
+  }, [infoUserEmpresaId, infoUserEmpresaName])
 
   /**
    * Mantiene consistente el estado del formulario cuando cambian las zonas activas.
