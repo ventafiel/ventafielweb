@@ -1,233 +1,89 @@
 "use client"
-import { Grid, Card, CardHeader, CardContent } from '@mui/material'
-import CustomTextField from '@/@core/components/mui/TextField'
+import { Grid, Card, CardContent, Button, Box, Typography, Chip, useTheme } from '@mui/material'
 import type { AddGeneralsData } from '@/types/apps/MiEmpresa/KeysType'
 
 type EntregaSectionProps = {
   infoEmpresa: AddGeneralsData
-  onChange: (field: keyof AddGeneralsData, value: any) => void
+  onConfig: (integration: string) => void
+  dictionary?: any
 }
 
-const EntregaSection = ({ infoEmpresa, onChange }: EntregaSectionProps) => (
-  <Grid container spacing={{ xs: 1, md: 6 }}>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://upload.wikimedia.org/wikipedia/commons/c/cc/Uber_logo_2018.png" alt="Uber" style={{ height: 32 }} />}
-          className='pbe-0'
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Conecta con Uber para gestionar entregas rápidas y confiables en tu ciudad.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Uber Client Key'
-                variant='outlined'
-                value={infoEmpresa.UberClientKey}
-                onChange={e => onChange('UberClientKey', e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Uber Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.UberSupplierKey}
-                onChange={e => onChange('UberSupplierKey', e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
+import { deliveryIntegrations as integrations } from '@/data/integrationsData'
+
+/// Componente que renderiza las integraciones de envío activas.
+const EntregaSection = ({ infoEmpresa, onConfig, dictionary }: EntregaSectionProps) => {
+  const theme = useTheme()
+  const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
+
+  /// Filtra las integraciones que tienen llaves válidas en el servidor.
+  const activeIntegrations = integrations.filter(int => {
+    const val1 = infoEmpresa[int.clientKey as keyof AddGeneralsData]
+    const val2 = infoEmpresa[int.supplierKey as keyof AddGeneralsData]
+    
+    return (typeof val1 === 'string' && val1.trim() !== '') || 
+           (typeof val2 === 'string' && val2.trim() !== '')
+  })
+
+  if (activeIntegrations.length === 0) {
+    return (
+      <Box sx={{ p: 10, textAlign: 'center', backgroundColor: theme.palette.action.hover, borderRadius: '16px', border: `2px dashed ${theme.palette.divider}` }}>
+        <Typography variant="h6" color="textSecondary">{keysDict.noIntegrationsShipping || 'No hay integraciones de envío activas'}</Typography>
+        <Typography variant="body2" color="textSecondary">{keysDict.clickToAdd || 'Haz clic en "Agregar" para configurar una nueva.'}</Typography>
+      </Box>
+    )
+  }
+
+  return (
+    <Grid container spacing={6}>
+      {activeIntegrations.map((int) => (
+        <Grid item xs={12} sm={6} md={4} key={int.name}>
+          <Card sx={{ 
+            height: '100%', 
+            borderRadius: '12px', 
+            boxShadow: theme.shadows[1],
+            transition: 'transform 0.2s',
+            backgroundColor: theme.palette.background.paper,
+            border: `1px solid ${theme.palette.divider}`,
+            '&:hover': { transform: 'translateY(-4px)', borderColor: theme.palette.primary.main }
+          }}>
+            <CardContent sx={{ p: 6, display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
+                <img src={int.logo} alt={int.name} style={{ height: 40, maxWidth: 120, objectFit: 'contain' }} />
+                <Chip label={keysDict.active || 'Activo'} size="small" sx={{ backgroundColor: theme.palette.success.lightOpacity, color: theme.palette.success.main, fontWeight: 600, fontSize: '0.75rem' }} />
+              </Box>
+              
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color: theme.palette.text.primary }}>
+                {int.name}
+              </Typography>
+              
+              <Typography variant="body2" sx={{ color: theme.palette.text.secondary, mb: 6, flexGrow: 1, lineHeight: 1.6 }}>
+                {int.description}
+              </Typography>
+              
+              <Button  
+                variant="contained" 
+                size="medium"
+                endIcon={<i className='tabler-settings' />}
+                onClick={() => onConfig(int.name)}
+                sx={{ 
+                  alignSelf: 'flex-start',
+                  borderRadius: '8px',
+                  textTransform: 'none',
+                  backgroundColor: theme.palette.primary.lightOpacity,
+                  color: theme.palette.primary.main,
+                  fontWeight: 600,
+                  boxShadow: 'none',
+                  '&:hover': { backgroundColor: theme.palette.primary.mainOpacity, boxShadow: 'none' }
+                }}
+              >
+                {keysDict.configure || 'Configurar'}
+              </Button>
+            </CardContent>
+          </Card>
+        </Grid>
+      ))}
     </Grid>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://greatplacetoworkcarca.com/wp-content/uploads/2023/10/Logo_PedidosYa-El-Salvador.png" alt="PedidosYa" style={{ height: 50 }} />}
-          className='pbe-0'
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Integra PedidosYa y automatiza tus envíos a través de su red de repartidores.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Pedidos Ya Client Key'
-                variant='outlined'
-                value={infoEmpresa.PedidosYaClientKey}
-                onChange={e => onChange('PedidosYaClientKey', e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Pedidos Ya Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.PedidosYaSupplierKey}
-                onChange={e => onChange('PedidosYaSupplierKey', e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://speedy.do/wp-content/uploads/2024/03/ORIGINAL-VERTICAL-SPEEDY-SIN-TAG.png" alt="Speedy" style={{ height: 48 }} />}
-          className='pbe-0'
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Utiliza Speedy para envíos rápidos y eficientes en tu área.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Speedy Client Key'
-                variant='outlined'
-                value={infoEmpresa.SpeedyClientKey}
-                onChange={e => onChange('SpeedyClientKey', e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Speedy Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.SpeedySupplierKey}
-                onChange={e => onChange('SpeedySupplierKey', e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4p5i9PXNk6nGDgtD9vBJFVoBXFzijvR0VXQ&s" alt="Mandao" style={{ height: 70 }} />}
-          className='pbe-0'
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Gestiona tus entregas locales con Mandao de forma sencilla y segura.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Mandao Client Key'
-                variant='outlined'
-                value={infoEmpresa.MandaoClientKey}
-                onChange={e => onChange('MandaoClientKey', e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Mandao Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.MandaoSupplierKey}
-                onChange={e => onChange('MandaoSupplierKey', e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://www.vectorlogo.zone/logos/fedex/fedex-ar21.svg" alt="Fedex" style={{ height: 48 }} />}
-          className='pbe-0'
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Realiza envíos nacionales e internacionales con la red de Fedex.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Fedex Client Key'
-                variant='outlined'
-                value={infoEmpresa.FedexClientKey}
-                onChange={e => onChange('FedexClientKey', e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Fedex Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.FedexSupplierKey}
-                onChange={e => onChange('FedexSupplierKey', e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://www.vectorlogo.zone/logos/ups/ups-ar21.svg" alt="UPS" style={{ height: 48 }} />}
-          className='pbe-0'
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Confía en UPS para tus envíos y logística empresarial.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='UPS Client Key'
-                variant='outlined'
-                value={infoEmpresa.UPSClientKey}
-                onChange={e => onChange('UPSClientKey', e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='UPS Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.UPSSupplierKey}
-                onChange={e => onChange('UPSSupplierKey', e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://upload.wikimedia.org/wikipedia/commons/3/31/Dhl-logo.svg" alt="DHL" style={{ height: 32 }} />}
-          className='pbe-0'
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>DHL te conecta con el mundo a través de su red global de envíos.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='DHL Client Key'
-                variant='outlined'
-                value={infoEmpresa.DHLClientKey}
-                onChange={e => onChange('DHLClientKey', e.target.value)}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='DHL Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.DHLSupplierKey}
-                onChange={e => onChange('DHLSupplierKey', e.target.value)}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
-  </Grid>
-)
+  )
+}
 
 export default EntregaSection

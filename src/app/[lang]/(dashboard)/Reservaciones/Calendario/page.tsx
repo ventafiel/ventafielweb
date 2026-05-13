@@ -9,7 +9,7 @@ import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrappe
 import AppFullCalendar from '@/libs/styles/AppFullCalendar'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
@@ -77,38 +77,39 @@ function Calendario() {
     SetData(...[DataRequest.data])
   }, [DataRequest.data])
 
-  const Datos:any = []
+  const Datos: any = useMemo(() => {
+    return Data.map(x => {
+      const startDate = parseCalendarDate(x.startDate)
+      const endDate = parseCalendarDate(x.endDate)
 
-  // Normaliza la respuesta inicial al formato esperado por CalendarWrapper.
-  Data.forEach((x)=> {
-    const startDate = parseCalendarDate(x.startDate)
-    const endDate = parseCalendarDate(x.endDate)
-
-    Datos.push({
-      id: x.id,
-      url: '',
-      title: x.title,
-      description: x.description,
-      start: startDate,
-      end: endDate,
-      allDay: resolveAllDay(x.allDay, startDate, endDate),
-      extendedProps: {
-        calendar: x.eventType,
+      return {
+        id: x.id,
+        url: '',
+        title: x.title,
         description: x.description,
+        sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
+        start: startDate,
+        end: endDate,
+        allDay: resolveAllDay(x.allDay, startDate, endDate),
+        extendedProps: {
+          calendar: x.eventType,
+          description: x.description,
+          articulo: x.articulo,
+          eventId: x.eventId,
+          sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
+          isEnable: x.isEnable
+        },
         articulo: x.articulo,
         eventId: x.eventId,
         isEnable: x.isEnable
-      },
-      articulo: x.articulo,
-      eventId: x.eventId,
-      isEnable: x.isEnable
+      }
     })
-  })
+  }, [Data])
 
   useEffect(() => {
     // Mantiene la copia local sincronizada solo cuando cambia la data remota.
     localStorage.setItem('Calendario', JSON.stringify(Datos))
-  }, [Data])
+  }, [Datos])
 
   return (
     <Card className='overflow-visible'>

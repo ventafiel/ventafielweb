@@ -28,6 +28,7 @@ export default function OrdersNavigation({ tabContentList }: Props) {
           <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
             <Tab value='ListadoDeOrdenes' label='Listado De Ordenes' className='mr-2' />
             <Tab value='RestriccionesDeVenta' label='Restricciones De Venta' className='mr-2' />
+            <Tab value='ReporteDeCierre' label='Reporte De Cierre' className='mr-2' />
           </CustomTabList>
         </Grid>
         <Grid item xs={12}>

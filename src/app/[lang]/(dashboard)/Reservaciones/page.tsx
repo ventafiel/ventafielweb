@@ -17,6 +17,31 @@ import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 import { useTour } from '@reactour/tour'
 import ConfiguracionTipoNegocio from '@/components/Reservaciones/AddTipoNegocio/ConfiguracionTipoNegocio'
+import { readReservacionesSucursalContext } from '@/components/Reservaciones/Configuracion/Localidades/sucursalContext'
+
+type ReservacionesApiRow = ReservacionesType & {
+  zonaNombre?: string
+  ZonaNombre?: string
+  zona?: string
+  mesaId?: number
+  MesaId?: number
+  mesaNombre?: string
+  MesaNombre?: string
+  precio?: number
+  Precio?: number
+  servicioPrecio?: number
+  sucursalNombre?: string
+  SucursalNombre?: string
+  cantidadPersonas?: number
+  CantidadPersonas?: number
+  disponibleNombre?: string | null
+  DisponibleNombre?: string | null
+  startDate?: string | Date
+  endDate?: string | Date
+  title?: string
+  description?: string
+  allDay?: boolean | number | string
+}
 
 /**
  * Convierte fechas backend (ISO o "yyyy-MM-dd HH:mm") a Date válido para FullCalendar.
@@ -170,27 +195,29 @@ function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
 
-  const params = {
-    empresaId: UserInfo.empresaId,
-    TipoNegocio: 0
-  }
-
   /**
    * Hook de consulta para obtener el tipo de negocio habilitado para la empresa.
    */
   const TipoNegocio: any = UseFidelizacionHook(GetTipoNegocio, UserInfo.empresaId)
 
-  const [Data, SetData] = useState([] as ReservacionesType[])
+  const [Data, SetData] = useState([] as ReservacionesApiRow[])
 
 
   useEffect(() => {
     const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
+    const activeSucursalContext = readReservacionesSucursalContext()
+    const activeSucursalId = Number(activeSucursalContext?.empresaId ?? 0)
 
-    params.TipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
-    GetReservaciones(params).then(resp => {
+    const requestParams = {
+      empresaId: UserInfo.empresaId,
+      TipoNegocio: Number.isFinite(negocioId) ? negocioId : 0,
+      sucursalId: Number.isFinite(activeSucursalId) && activeSucursalId > 0 ? activeSucursalId : undefined
+    }
+
+    GetReservaciones(requestParams).then(resp => {
       SetData(...[resp])
     })
-  }, [TipoNegocio.data])
+  }, [TipoNegocio.data, UserInfo.empresaId])
 
   const Datos: any = []
   const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
@@ -209,14 +236,24 @@ function Calendario() {
       title: x.title,
       description:x.description,
       usuarioId,
+      sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
       zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0),
+      zonaNombre: String(x.zonaNombre ?? x.ZonaNombre ?? x.zona ?? '').trim(),
+      mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
+      mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
+      precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0),
       start: startDate,
       end: endDate,
       allDay: resolveAllDay(x.allDay, startDate, endDate),
       extendedProps: {
         calendar: resolveCalendarLabel(x, safeTipoNegocio),
         usuarioId,
-        zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0)
+        sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
+        zonaId: Number(x.zonaId ?? x.ZonaId ?? x.eventId ?? 0),
+        zonaNombre: String(x.zonaNombre ?? x.ZonaNombre ?? x.zona ?? '').trim(),
+        mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
+        mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
+        precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0)
       },
       articulo: x.articulo,
       eventId: x.eventId,

@@ -11,6 +11,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import { Alert } from '@mui/material'
+import CircularProgress from '@mui/material/CircularProgress'
 import LoadingButton from '@mui/lab/LoadingButton'
 import classnames from 'classnames'
 import MenuItem from '@mui/material/MenuItem'
@@ -347,8 +348,16 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
                   </Typography>
                 </a>
               </div>
-              <LoadingButton loading={loading} disabled={loading} fullWidth type='submit' variant='contained'>
-                Login
+              <LoadingButton
+                loading={loading}
+                disabled={loading}
+                loadingPosition={loading ? 'start' : undefined}
+                startIcon={loading ? <CircularProgress size={20} color='inherit' /> : null}
+                fullWidth
+                type='submit'
+                variant='contained'
+              >
+                {loading ? 'Cargando...' : 'Login'}
               </LoadingButton>
             </form>
           </div>

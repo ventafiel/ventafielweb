@@ -6,11 +6,13 @@ import { Box, Tab, Tabs } from '@mui/material'
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 import type { SyntheticEvent } from 'react'
+import { useParams } from 'next/navigation'
 import Localidad from './Localidades/Localidades'
 import DisponibilidadComponent from './Restaurantes/Disponibilidad'
 import type { Disponibilidad, Horarios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import { GetDisponibilidad } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 const Restaurante = dynamic(() => import('@/components/Reservaciones/Configuracion/Restaurantes/Restaurante'))
 
@@ -21,6 +23,8 @@ type Resultados = {
 
 const Articulos = () => {
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
+  const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones?.ConfiguracionTabs
   const DataRequest: any = UseFidelizacionHook(GetDisponibilidad, UserInfo.empresaId)
   const [value, setValue] = useState('one')
   const [Data, SetData] = useState(DataRequest as Resultados)
@@ -44,9 +48,9 @@ const Articulos = () => {
             indicatorColor='primary'
             aria-label='primary tabs example'
           >
-            <Tab value='one' label='Mesas' />
-            <Tab value='two' label='Zonas' className='step-16' />
-            <Tab value='five' label='Disponibilidad' className='step-20' />
+            <Tab value='one' label={t?.mesas ?? 'Mesas'} />
+            <Tab value='two' label={t?.zonas ?? 'Zonas'} className='step-16' />
+            <Tab value='five' label={t?.disponibilidad ?? 'Disponibilidad'} className='step-20' />
           </Tabs>
           <TabPanel value='one'>
             <Restaurante />

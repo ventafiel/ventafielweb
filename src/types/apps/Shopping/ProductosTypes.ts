@@ -57,7 +57,9 @@ export type productConfg = {
   product_id?: number
   eneable?: boolean
   color?: string
+  colorid?: number
   size?: string
+  sizeid?: number
   quantity?: number
   sucursalesStock?: SucursalStock[]
 }

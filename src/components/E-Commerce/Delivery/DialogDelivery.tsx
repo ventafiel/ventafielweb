@@ -141,6 +141,8 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
   const [image, setImage] = useState<string | null>(null)
   const [files, setFiles] = useState<File[]>([])
 
+  const previewSrc = image || (Data.photo ? String(Data.photo) : '')
+
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
@@ -158,6 +160,12 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       }
 
       reader.readAsDataURL(file)
+    },
+    onDropRejected: (fileRejections) => {
+      const rejection = fileRejections[0]
+      const message = rejection?.errors?.[0]?.message || 'Archivo no valido'
+
+      setAlert({ message, severity: 'error' })
     }
   })
 
@@ -263,7 +271,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         Nombre: Data.name,
         Telefono: Data.phone,
         Correo: Data.email,
-        ImageUrl: Data.photo ,
+        ImageUrl: urlfoto,
         password: 'tennos',
         confirmPassword: 'tennos',
         empresaId: Data.empresaid,
@@ -341,14 +349,13 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
                 <div {...getRootProps()} style={{ display: 'inline-block', textAlign: 'center' }} className='step-23'>
                   <input {...getInputProps()} />
                   <IconButton component='span' sx={{ marginRight: 10 }}>
-                    <Avatar variant='circular' className={classes.avatar}>
-                      {image ? (
-                        <img src={image} alt='Uploaded' className={classes.image} />
-                      ) : Data.photo ? (
-                        <img src={String(Data.photo)} alt='Uploaded' className={classes.image} />
-                      ) : (
-                        <i className={classnames('tabler-camera-plus', 'text-[50px]')} />
-                      )}
+                    <Avatar
+                      variant='circular'
+                      className={classes.avatar}
+                      src={previewSrc || undefined}
+                      imgProps={{ className: classes.image, alt: 'Uploaded' }}
+                    >
+                      {!previewSrc && <i className={classnames('tabler-camera-plus', 'text-[50px]')} />}
                     </Avatar>
                   </IconButton>
                 </div>

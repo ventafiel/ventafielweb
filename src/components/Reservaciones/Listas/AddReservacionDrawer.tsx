@@ -1,5 +1,5 @@
 // React Imports
-import { useState, forwardRef, useEffect } from 'react'
+import { useState, forwardRef, useEffect, useMemo } from 'react'
 
 // MUI Imports
 import Button from '@mui/material/Button'
@@ -16,9 +16,10 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { Alert, FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
-import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion, GetAllHorarioDisponibleMesa } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import {
   Unstable_NumberInput as BaseNumberInput,
   numberInputClasses,
@@ -81,6 +82,12 @@ type Articulos = {
   articulos?: {id: number, nombre: string, localizacion: number,  cantidad: number, precio: number} []
 }
 
+type SucursalOption = {
+  id: string
+  nombre: string
+  isPrincipal?: boolean
+}
+
 /**
  * Catálogo de mesas/artículos disponibles por localidad.
  */
@@ -132,6 +139,70 @@ const parseSlotDate = (rawTime: string) => {
 }
 
 /**
+ * Obtiene el identificador de sucursal desde múltiples llaves posibles.
+ * @param item Registro crudo proveniente del backend de sucursales.
+ * @returns Id normalizado o cadena vacía cuando no existe.
+ */
+const getSucursalId = (item: any) => {
+  const candidates = [item?.empresaid, item?.empresaId, item?.sucursalid, item?.SucursalId, item?.id, item?.ID, item?.rnc]
+
+  for (const candidate of candidates) {
+    if (candidate === undefined || candidate === null) continue
+
+    const normalized = String(candidate).trim()
+
+    if (normalized.length > 0) return normalized
+  }
+
+  return ''
+}
+
+/**
+ * Obtiene el nombre visible de sucursal desde múltiples llaves posibles.
+ * @param item Registro crudo proveniente del backend de sucursales.
+ * @returns Nombre de sucursal o un valor de respaldo legible.
+ */
+const getSucursalNombre = (item: any) => {
+  const candidates = [item?.nombre, item?.Nombre, item?.descripcion, item?.Description, item?.rnc]
+
+  for (const candidate of candidates) {
+    if (candidate === undefined || candidate === null) continue
+
+    const normalized = String(candidate).trim()
+
+    if (normalized.length > 0) return normalized
+  }
+
+  return 'Sucursal'
+}
+
+/**
+ * Normaliza las sucursales para el dropdown del formulario.
+ * @param raw Respuesta cruda del endpoint de sucursales.
+ * @param infoUser Contexto del usuario actual para usar como fallback.
+ * @returns Sucursales únicas y listas para mostrar en UI.
+ */
+const normalizeSucursales = (raw: any, infoUser: any): SucursalOption[] => {
+  const source = Array.isArray(raw) ? raw : []
+  const principalId = String(infoUser?.empresaId ?? '').trim()
+  const principalNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
+
+  const principalOption = principalId
+    ? { id: principalId, nombre: principalNombre || 'Sucursal principal', isPrincipal: true }
+    : null
+
+  const normalized = source
+    .map(item => ({ id: getSucursalId(item), nombre: getSucursalNombre(item) }))
+    .filter(item => item.id.length > 0)
+
+  const withPrincipal = principalOption
+    ? [principalOption, ...normalized.filter(item => item.id !== principalId)]
+    : normalized
+
+  return Array.from(new Map(withPrincipal.map(item => [item.id, item])).values())
+}
+
+/**
  * Drawer para crear reservaciones desde la vista de lista.
  * @param open Estado de visibilidad.
  * @param setOpen Callback para abrir/cerrar.
@@ -143,17 +214,21 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
   const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
+  const infoUserRnc = InfoUser?.rnc
+  const infoUserEmpresaId = InfoUser?.empresaId
+  const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
 
   const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
-  const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
 
 
-  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
-  const [Articulo, SetArticulo] = useState(...[ArticulosRequest.data as Articulos])
+  const [Localidad, SetLocalidades] = useState({} as Localidades)
+  const [Articulo, SetArticulo] = useState({} as Articulos)
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const [mesaSlotDurationMinutes, setMesaSlotDurationMinutes] = useState(120)
+  const [sucursales, setSucursales] = useState<SucursalOption[]>([])
+  const [selectedSucursalId, setSelectedSucursalId] = useState('0')
 
   const [MaxValue, SetMaxValue] = useState(0)
 
@@ -165,7 +240,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     StartDate: new Date(),
     EndDate: new Date(),
     description: data?.categoriaDescripcion || '',
-    EventType: 1,
+    EventType: 0,
     EventTypes: [{id: 1, nombre:'Terraza'}],
     allDay: false,
     QTY: 1,
@@ -176,6 +251,13 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
 
+  const selectedSucursalNumericId = Number(selectedSucursalId)
+
+  const ArticulosRequest:any = UseFidelizacionHook(
+    GetReservaciones_Disponibles,
+    selectedSucursalNumericId > 0 ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId } : InfoUser.empresaId
+  )
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setOpen(false)
@@ -184,6 +266,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const handleReset = () => {
     setOpen(false)
+    setSelectedSucursalId('0')
     setFormData({
       title: '',
       Articulo: 0,
@@ -200,8 +283,19 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   }
 
   const handleCreate = async () => {
+    const selectedSucursalNumericId = Number(selectedSucursalId)
+
+    if (selectedSucursalId === '0' || !Number.isFinite(selectedSucursalNumericId)) {
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
+
     const params = {
         empresaid: InfoUser.empresaId,
+        SucursalId: selectedSucursalNumericId,
+        ZonaId: Number(formData.EventType),
         tipoNegocio: TipoNegocios,
         title: formData.title,
         Articulo: formData.Articulo,
@@ -214,10 +308,12 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         price: parseFloat(formData.price.toString()+'.00'),
         executed : false,
         isEnable : true,
-        total: parseFloat((formData.QTY * formData.price).toString()+'.00')
+        total: parseFloat((formData.QTY * formData.price).toString()+'.00'),
+        usuarioId: InfoUser.usuarioid,
+        usuarioid: InfoUser.usuarioid
     }
 
-    console.log(params)
+    //console.log(params)
 
      await CreateReservaciones_Espacio(params)
 
@@ -225,14 +321,24 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   }
 
   const handlerValidacion = async () => {
+    const selectedSucursalNumericId = Number(selectedSucursalId)
+
+    if (selectedSucursalId === '0' || !Number.isFinite(selectedSucursalNumericId)) {
+      SetVisibleFalseAlert(true)
+      SetVisibleTrueAlert(false)
+
+      return
+    }
 
     const params = {
       empresaid: InfoUser.empresaId,
+      SucursalId: selectedSucursalNumericId,
       Articulo: formData.Articulo,
       startDate:FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate),
       EventTypeBool: Number(formData.EventType),
-      ZonaId: Number(formData.EventType)
+      ZonaId: Number(formData.EventType),
+      usuarioid: InfoUser.usuarioid
   }
 
 
@@ -245,7 +351,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       resp?.disponible === '1' ||
       String(resp?.disponible).toLowerCase() === 'true'
 
-    console.log(resp.disponible)
+    // console.log(resp.disponible)
 
       if (!isDisponible) {
       SetVisibleFalseAlert(true)
@@ -285,6 +391,14 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     setFormData(prev => ({ ...prev, StartDate: nextStart, EndDate: addMinutes(nextStart, mesaSlotDurationMinutes) }))
   }
 
+  useEffect(() => {
+    SetLocalidades(DataRequest.data as Localidades)
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    SetArticulo(ArticulosRequest.data as Articulos)
+  }, [ArticulosRequest.data])
+
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
     return (
       <CustomTextField
@@ -299,12 +413,29 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   })
 
   const handleChangeLocalidad = (event: number) => {
+    if (selectedSucursalId === '0') return
+
     setFormData({ ...formData, EventType: Number(event), QTY: 0 })
     const Data = ArticulosRequest.data as Articulos
     const Values = {articulos: Data.articulos?.filter(x => x.localizacion == Number(event))}
 
      if(Values != null)
      SetArticulo(Values as Articulos)
+  }
+
+  const handleChangeSucursal = (value: string) => {
+    setSelectedSucursalId(value)
+    setFormData(prev => ({
+      ...prev,
+      EventType: 0,
+      Articulo: 0,
+      QTY: 1,
+      price: 0
+    }))
+    SetDisableBotton(true)
+    SetVisibleFalseAlert(false)
+    SetVisibleTrueAlert(false)
+    SetArticulo(ArticulosRequest.data as Articulos)
   }
 
   const handlerChangeArticulo = async (event: any) => {
@@ -314,8 +445,41 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     SetMaxValue(Number(Articulovalues?.cantidad))
 
     try {
-      const response: any = await GetMesaDisponible(InfoUser.empresaId, Number(event))
-      const horarios = response?.horarioDisponible ?? []
+      let response: any = null
+
+      try {
+        response = await GetAllHorarioDisponibleMesa(
+          selectedSucursalNumericId > 0
+            ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+            : InfoUser.empresaId,
+          Number(event)
+        )
+      } catch (err) {
+        response = null
+      }
+
+      let horarios: any[] = []
+
+      if (response) {
+        if (Array.isArray(response)) horarios = response
+        else if (Array.isArray(response.horarioDisponible)) horarios = response.horarioDisponible
+        else if (Array.isArray(response?.data)) horarios = response.data
+      }
+
+      if (!horarios || horarios.length === 0) {
+        try {
+          const fallback: any = await GetMesaDisponible(
+            selectedSucursalNumericId > 0
+              ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+              : InfoUser.empresaId,
+            Number(event)
+          )
+
+          horarios = fallback?.horarioDisponible ?? (Array.isArray(fallback) ? fallback : [])
+        } catch (err) {
+          horarios = []
+        }
+      }
 
       const slots = horarios
         .map((item: any) => parseSlotDate(String(item?.Hora ?? '')))
@@ -351,6 +515,52 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     SetLocalidades(DataRequest.data as Localidades)
     SetArticulo(ArticulosRequest.data as Articulos)
   }, [DataRequest.data, SetLocalidades, ArticulosRequest.data, SetArticulo])
+
+  /**
+   * Carga sucursales activas y evita que el formulario avance sin una sucursal elegida.
+   */
+  useEffect(() => {
+    let isMounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ rnc: infoUserRnc, status: 'ACT' })
+
+        if (!isMounted) return
+
+        setSucursales(normalizeSucursales(response, { empresaId: infoUserEmpresaId, empresaName: infoUserEmpresaName }))
+      } catch {
+        if (!isMounted) return
+
+        setSucursales(normalizeSucursales([], { empresaId: infoUserEmpresaId, empresaName: infoUserEmpresaName }))
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      isMounted = false
+    }
+  }, [infoUserRnc, infoUserEmpresaId, infoUserEmpresaName])
+
+  /**
+   * Filtra las zonas de acuerdo con la sucursal seleccionada.
+   * Si no hay sucursal activa, no se muestran zonas.
+   */
+  const availableLocalidades = useMemo(() => {
+    const allLocalidades = Localidad.localidad ?? []
+
+    if (selectedSucursalId === '0') return []
+
+    return allLocalidades.filter(localidad => {
+      const rawSucursalId = (localidad as any)?.sucursalid ?? (localidad as any)?.SucursalId ?? (localidad as any)?.empresaid ?? (localidad as any)?.empresaId
+      const hasSucursalScope = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+
+      if (!hasSucursalScope) return true
+
+      return String(rawSucursalId) === String(selectedSucursalId)
+    })
+  }, [Localidad.localidad, selectedSucursalId])
 
   /**
    * Mantiene `EndDate` alineado al intervalo de disponibilidad inferido de la mesa.
@@ -390,35 +600,59 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             <CustomTextField
             select
             fullWidth
+            id='sucursal'
+            value={selectedSucursalId}
+            onChange={e => handleChangeSucursal(String(e.target.value))}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.sucursal}
+            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaSucursal }}
+            >
+              <MenuItem value='0'>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaSucursal}</MenuItem>
+              {sucursales.map(x => (
+                <MenuItem key={x.id} value={x.id}>
+                  {x.nombre}
+                </MenuItem>
+              ))}
+          </CustomTextField>
+            <CustomTextField
+            select
+            fullWidth
             id='country'
             value={formData.EventType}
             onChange={e => handleChangeLocalidad(Number(e.target.value))}
-            label={'Localidad'}
+            disabled={selectedSucursalId === '0'}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.localidad}
             inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              {Localidad.localidad?.map(x=> (
+              <MenuItem value={0}>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaZona}</MenuItem>
+              {availableLocalidades.map(x=> (
                 <MenuItem key={x.ID} value={x.ID}>
                   {x.Nombre}
                 </MenuItem>
                 ))}
           </CustomTextField>
           <CustomTextField
-            label={'Articulo'}//TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.articulo}
             fullWidth
             required={true}
             select
-            disabled={formData.EventType == 0}
+            disabled={selectedSucursalId === '0' || formData.EventType == 0}
             placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
 
            // value={formData.title}
 
             onChange={e => {handlerChangeArticulo(e.target.value), SetDisableBotton(false)}}
           >
-            {Articulo.articulos?.map(x=> (
-              <MenuItem key={x.id} value={x.id}>
-                {x.nombre}
+            {Articulo.articulos?.length ? (
+              Articulo.articulos?.map(x=> (
+                <MenuItem key={x.id} value={x.id}>
+                  {x.nombre}
+                </MenuItem>
+              ))
+            ) : (
+              <MenuItem value={0} disabled>
+                {TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.noHayMesasDisponibles}
               </MenuItem>
-            ))}
+            )}
           </CustomTextField>
             <AppReactDatepicker
               selectsStart
@@ -429,7 +663,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='Start Date' registername='startDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.fechaInicio} registername='startDate' />}
               onChange={(date: Date) => {
                 const nextStart = new Date(date)
 
@@ -446,16 +680,16 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='End Date' registername='endDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.fechaFin} registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
             />
             {alert()}
               <Button id='button' variant='contained' disabled={DisableBotton} onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
-                Validar Reservacion
+                {TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.validarReservacion}
               </Button>
             <FormControl>
               <FormControlLabel
-                label='All Day'
+                label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.allDay}
                 control={
                   <Switch checked={formData.allDay} onChange={e => setFormData({ ...formData, allDay: e.target.checked })} />
                 }
@@ -464,18 +698,19 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
             <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
-              <Typography>Cantidad de Articulos Disponibles: {MaxValue}</Typography>
+              <Typography>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.cantidadArticulosDisponibles} {MaxValue}</Typography>
                   <CustomNumberInput
                   id='country'
                   required={true}
                   max={MaxValue}
                   value={formData.QTY}
-                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  onChange={(event, value) => { // console.log(value)
+                    setFormData({ ...formData, QTY: Number(value)}) } }
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>
                 <div className='flex flex-col gap-2'>
-                  <Typography>TOTAL</Typography>
+                  <Typography>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Total}</Typography>
                   <CustomNumberInput
                     id='country'
                     disabled={true}

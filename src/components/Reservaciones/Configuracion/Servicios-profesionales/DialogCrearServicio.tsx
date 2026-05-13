@@ -166,7 +166,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
         await UpdateServices(datosAEnviar as any);
         setRefresh(true);
         setOpen(false);
-        setAlert({ message: 'Servicio actualizado correctamente', severity: 'success' });
+        setAlert({ message: TraduccionPages(params).Reseervaciones.Swal.reservacionActualizada, severity: 'success' });
       } else {
 
         await CreateServices(datosAEnviar as any).then((res) => {
