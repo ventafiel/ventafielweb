@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -15,29 +15,24 @@ import Buttonexport from '@/components/utils/Buttonexport'
 
 import { GetPresentationsReport } from '@/libs/CRMApi/PresentacionesRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
-import CustomSelectVendedores from '../CustomSelectVendedores'
 
 import tableStyles from '@core/styles/table.module.css'
 import PresentacionDetailDialog from './PresentacionDetailDialog'
 
 const months = [
-  { key: 'January', label: 'Enero' },
-  { key: 'February', label: 'Febrero' },
-  { key: 'March', label: 'Marzo' },
-  { key: 'April', label: 'Abril' },
-  { key: 'May', label: 'Mayo' },
-  { key: 'June', label: 'Junio' },
-  { key: 'July', label: 'Julio' },
-  { key: 'August', label: 'Agosto' },
-  { key: 'September', label: 'Septiembre' },
-  { key: 'October', label: 'Octubre' },
-  { key: 'November', label: 'Noviembre' },
-  { key: 'December', label: 'Diciembre' }
+  { key: 'january', label: 'Enero' },
+  { key: 'february', label: 'Febrero' },
+  { key: 'march', label: 'Marzo' },
+  { key: 'april', label: 'Abril' },
+  { key: 'may', label: 'Mayo' },
+  { key: 'june', label: 'Junio' },
+  { key: 'july', label: 'Julio' },
+  { key: 'august', label: 'Agosto' },
+  { key: 'september', label: 'Septiembre' },
+  { key: 'october', label: 'Octubre' },
+  { key: 'november', label: 'Noviembre' },
+  { key: 'december', label: 'Diciembre' }
 ]
-
-// Constant to convert the API's weighted percentage (100/23) back to a count
-// Based on user feedback: 4.347800 represents 1 record
-const WEIGHT_CONSTANT = 4.347826
 
 const getInitials = (name: string) => {
   const parts = name.trim().split(' ').filter(Boolean)
@@ -50,21 +45,11 @@ const getInitials = (name: string) => {
     .join('')
 }
 
-const formatPresentationValue = (value: any) => {
-  const val = Number(value) || 0
-
-  if (val === 0) return 0
-
-  // Divide by the weight and round to nearest integer to get the actual count
-  return Math.round(val / WEIGHT_CONSTANT) || (val > 0 ? 1 : 0)
-}
-
 const PresentacionesTable = () => {
   const currentYear = new Date().getFullYear()
   const [selectedYear, setSelectedYear] = useState<number>(currentYear)
   const [loading, setLoading] = useState<boolean>(false)
   const [data, setData] = useState<any[]>([])
-  const [selectedSeller, setSelectedSeller] = useState<string>('')
   const [pageSize, setPageSize] = useState<number>(10)
   const [page, setPage] = useState<number>(1)
   const [currentUserId, setCurrentUserId] = useState<number>(0)
@@ -93,11 +78,7 @@ const PresentacionesTable = () => {
     fetchUserId()
   }, [])
 
-  useEffect(() => {
-    fetchData()
-  }, [selectedYear, selectedSeller, currentUserId])
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true)
 
@@ -105,8 +86,7 @@ const PresentacionesTable = () => {
         year: selectedYear,
         department: '',
         currentUserId: currentUserId || 0,
-        companySelected: 'TB',
-        sellerId: selectedSeller || ''
+        companySelected: 'TB'
       })
 
       setData(Array.isArray(result) ? result : [])
@@ -117,7 +97,11 @@ const PresentacionesTable = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [selectedYear, currentUserId])
+
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
 
   const handleMonthClick = (sellerId: string, sellerName: string, monthIndex: number) => {
     setSellerDetailId(sellerId)
@@ -127,14 +111,26 @@ const PresentacionesTable = () => {
   }
 
   // Process data to have actual counts
+  // No longer need vendorLookup since imageUrl comes from the report
+
   const processedData = useMemo(() => {
     return data.map(row => {
       const newRow = { ...row }
+      const salesperson = String(row.Salesperson || row.VendorName || row.nombre || '').trim()
 
+      // Use imageUrl directly from the report
+      newRow.VendorName = salesperson || 'Sin Nombre'
+      newRow.VendorImageUrl = row.imageUrl || row.VendorImageUrl || row.foto || ''
+      newRow.userId = row.SalesCode ?? row.userId ?? row.sellerId ?? row.usuarioid ?? ''
+      newRow.Salesperson = salesperson
+
+      // Map months - they come in lowercase from the endpoint
       months.forEach(m => {
-        newRow[m.key] = formatPresentationValue(row[m.key])
+        const monthValue = row[m.key] || 0
+
+        newRow[m.key] = Number(monthValue) || 0
       })
-      newRow.Totals = formatPresentationValue(row.Totals)
+      newRow.Totals = Number(row.Totals) || 0
 
       return newRow
     })
@@ -176,6 +172,7 @@ const PresentacionesTable = () => {
         sellerName={sellerDetailName}
         year={selectedYear}
         month={selectedMonth}
+        currentUserId={currentUserId}
       />
 
       <Card>
@@ -192,12 +189,6 @@ const PresentacionesTable = () => {
                 <MenuItem key={year} value={year}>{year}</MenuItem>
               ))}
             </CustomTextField>
-
-            <CustomSelectVendedores 
-              label='' 
-              supervisor={0} 
-              onSellerSelect={(id: string) => setSelectedSeller(id)} 
-            />
 
             <CustomTextField 
               select 
@@ -220,9 +211,9 @@ const PresentacionesTable = () => {
           <table className={`${tableStyles.table} border-collapse`}>
             <thead>
               <tr className='bg-var(--mui-palette-action-hover)'>
-                <th className='border-r text-left p-4'>Vendedor</th>
+                <th className='text-left p-4'>Vendedor</th>
                 {months.map(m => (
-                  <th key={m.key} className='border-r text-center p-2 font-medium text-xs uppercase'>
+                  <th key={m.key} className='text-center p-2 font-medium text-xs uppercase'>
                     {m.label}
                   </th>
                 ))}
@@ -248,13 +239,13 @@ const PresentacionesTable = () => {
                 <>
                   {paginatedData.map((row: any, idx: number) => (
                     <tr key={idx} className='hover:bg-var(--mui-palette-action-hover) transition-colors border-b'>
-                      <td className='border-r p-3'>
+                      <td className='p-3'>
                         <div className='flex items-center gap-3'>
                           <CustomAvatar src={row.VendorImageUrl} size={34}>
-                            {getInitials(row.VendorName || '')}
+                            {getInitials(row.VendorName || row.Salesperson || '')}
                           </CustomAvatar>
                           <Typography className='font-medium text-sm text-heading'>
-                            {row.VendorName || 'Sin Nombre'}
+                            {row.VendorName || row.Salesperson || 'Sin Nombre'}
                           </Typography>
                         </div>
                       </td>
@@ -264,8 +255,8 @@ const PresentacionesTable = () => {
                         return (
                           <td
                             key={m.key}
-                            className={`border-r text-center text-sm ${val > 0 ? 'cursor-pointer hover:bg-primary-light hover:text-primary transition-all underline underline-offset-4 decoration-dotted font-bold' : 'text-muted opacity-30'}`}
-                            onClick={() => val > 0 && handleMonthClick(String(row.userId), row.VendorName, i)}
+                            className={`text-center text-sm ${val > 0 ? 'cursor-pointer hover:bg-primary-light hover:text-primary transition-all underline underline-offset-4 decoration-dotted font-bold' : 'text-muted opacity-30'}`}
+                            onClick={() => val > 0 && handleMonthClick(String(row.userId), row.VendorName || row.Salesperson || 'Sin Nombre', i)}
                           >
                             {val || ''}
                           </td>
@@ -279,9 +270,9 @@ const PresentacionesTable = () => {
 
                   {/* Totals Row */}
                   <tr className='bg-var(--mui-palette-action-hover) font-bold'>
-                    <td className='border-r p-4 text-sm'>Total</td>
+                    <td className='p-4 text-sm'>Total</td>
                     {months.map(m => (
-                      <td key={m.key} className='border-r text-center p-2 text-sm'>
+                      <td key={m.key} className='text-center p-2 text-sm'>
                         {totals[m.key] || '0'}
                       </td>
                     ))}

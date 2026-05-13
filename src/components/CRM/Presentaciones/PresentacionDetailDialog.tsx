@@ -9,9 +9,25 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import CircularProgress from '@mui/material/CircularProgress'
 import IconButton from '@mui/material/IconButton'
+import TextField from '@mui/material/TextField'
 
 import { GetPresentationsDetails } from '@/libs/CRMApi/PresentacionesRequestApi'
 import tableStyles from '@core/styles/table.module.css'
+
+const months = [
+  { index: 1, label: 'Enero' },
+  { index: 2, label: 'Febrero' },
+  { index: 3, label: 'Marzo' },
+  { index: 4, label: 'Abril' },
+  { index: 5, label: 'Mayo' },
+  { index: 6, label: 'Junio' },
+  { index: 7, label: 'Julio' },
+  { index: 8, label: 'Agosto' },
+  { index: 9, label: 'Septiembre' },
+  { index: 10, label: 'Octubre' },
+  { index: 11, label: 'Noviembre' },
+  { index: 12, label: 'Diciembre' }
+]
 
 type Props = {
   open: boolean
@@ -20,15 +36,18 @@ type Props = {
   sellerName?: string
   year: number
   month: number
+  currentUserId?: number
 }
 
-const PresentacionDetailDialog = ({ open, onClose, sellerId, sellerName, year, month }: Props) => {
+const PresentacionDetailDialog = ({ open, onClose, sellerId, sellerName, year, month, currentUserId = 0 }: Props) => {
   const [loading, setLoading] = useState(false)
   const [items, setItems] = useState<any[]>([])
 
+  const monthLabel = months.find(m => m.index === month)?.label || ''
+
   useEffect(() => {
     if (open) fetchDetails()
-  }, [open, sellerId, year, month])
+  }, [open, sellerId, year, month, currentUserId])
 
   const fetchDetails = async () => {
     try {
@@ -38,7 +57,7 @@ const PresentacionDetailDialog = ({ open, onClose, sellerId, sellerName, year, m
         year,
         month,
         sellerId,
-        currentUserId: 0 // Should be the logged user ID if needed
+        currentUserId
       })
 
       setItems(Array.isArray(json) ? json : [])
@@ -51,50 +70,97 @@ const PresentacionDetailDialog = ({ open, onClose, sellerId, sellerName, year, m
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='lg'
+      PaperProps={{
+        sx: {
+          position: 'fixed',
+          right: 0,
+          top: 0,
+          margin: 0,
+          width: '40%',
+          maxWidth: '40%',
+          height: '100%',
+          borderRadius: 0,
+          maxHeight: '100%'
+        }
+      }}
+    >
       <DialogTitle className='flex justify-between items-center'>
-        <Typography variant='h5'>Detalle de Presentaciones - {sellerName}</Typography>
+        <Typography variant='h6'>Detalle de la presentacion</Typography>
         <IconButton onClick={onClose} size='small'>
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
       
-      <DialogContent border-t>
-        <div className='overflow-x-auto m-bs-4'>
+      <DialogContent>
+        <div className='flex gap-4 mb-6 mt-4'>
+          <TextField
+            label='Agente de ventas'
+            value={sellerName?.split(' - ')[0] || ''}
+            disabled
+            className='flex-1'
+          />
+          <TextField
+            label='Mes'
+            value={monthLabel}
+            disabled
+            className='flex-1'
+          />
+        </div>
+
+        <div className='overflow-x-auto'>
           <table className={tableStyles.table}>
             <thead>
               <tr>
-                <th className='text-left'>ID</th>
-                <th className='text-left'>Negociación</th>
+                <th className='text-left'>No.</th>
+                <th className='text-left'>Descripcion</th>
                 <th className='text-center'>Cantidad</th>
-                <th className='text-center'>Monto</th>
-                <th className='text-left'>Contacto</th>
-                <th className='text-left'>Fecha</th>
+                <th className='text-right'>Monto</th>
+                <th className='text-left'>Fecha de creacion</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className='text-center p-10'>
+                  <td colSpan={5} className='text-center p-10'>
                     <CircularProgress size={24} />
                     <Typography className='mt-2'>Cargando detalles...</Typography>
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className='text-center p-10'>
+                  <td colSpan={5} className='text-center p-10 text-muted'>
                     No hay información disponible para este periodo
                   </td>
                 </tr>
               ) : (
                 items.map((it: any, i: number) => (
                   <tr key={i}>
-                    <td>{it.DealsId || '-'}</td>
-                    <td>{it.Negociacion || it.NameDeals || '-'}</td>
-                    <td className='text-center'>{it.Quantity || '-'}</td>
-                    <td className='text-center'>{it.Amount || '-'}</td>
-                    <td>{it.ContactName || it.ClientName || '-'}</td>
-                    <td>{it.CreatedAt ? new Date(it.CreatedAt).toLocaleDateString() : '-'}</td>
+                    <td className='text-left'>{it.ContactCode || it.DealsId || it.id || '-'}</td>
+                    <td
+                      className='text-left'
+                      style={{
+                        maxWidth: '300px',
+                        wordBreak: 'break-word',
+                        whiteSpace: 'normal',
+                        overflowWrap: 'break-word'
+                      }}
+                    >
+                      {it.CompanyName || it.NameDeals || it.Description || it.Descripcion || '-'}
+                    </td>
+                    <td className='text-center'>{it.Quantity || it.Cantidad || '-'}</td>
+                      <td className='text-right'>{Number(it.QuantityA) > 0 ? it.QuantityA : '-'}</td>
+                    <td className='text-left'>
+                      {it.CreatedAt
+                        ? new Date(it.CreatedAt).toLocaleString('es-Es')
+                        : it.FechaCreacion
+                        ? new Date(it.FechaCreacion).toLocaleString('es-Es')
+                        : '-'}
+                    </td>
                   </tr>
                 ))
               )}
@@ -103,7 +169,7 @@ const PresentacionDetailDialog = ({ open, onClose, sellerId, sellerName, year, m
         </div>
       </DialogContent>
 
-      <DialogActions>
+      <DialogActions className='p-4'>
         <Button onClick={onClose} variant='contained' color='primary'>
           Cerrar
         </Button>

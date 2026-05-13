@@ -5,7 +5,7 @@ export const GetPresentationsReport = async (params) => {
     const token = await getToken()
 
     const sellerParam = params.sellerId ? `&SalesCode=${params.sellerId}` : ''
-    const url = `https://apicloud.magycorp.com:48028/api/deals/PresentationsReport?year=${params.year}&Deparment=${params.department || ''}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected}${sellerParam}`
+    const url = `https://apicloud.magycorp.com:48028/api/deals/DealReportByCotizaciones?CompanyId=TB&year=${params.year}&Deteals=Presentaciones&deparmentId=${params.department || 'null'}&ProductId=28&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected}${sellerParam}`
 
     const response = await fetch(url, {
       method: 'GET',
@@ -21,7 +21,9 @@ export const GetPresentationsReport = async (params) => {
 
     const data = await response.json()
 
-    return data
+    if (Array.isArray(data)) return data
+
+    return data?.data || data?.result || data?.items || []
   } catch (error) {
     throw error
   }
@@ -31,7 +33,7 @@ export const GetPresentationsDetails = async (params) => {
   try {
     const token = await getToken()
 
-    const url = `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorDetails?CompanyId=TB&year=${params.year}&Deteals=Presentación&month=${params.month}&deparmentId=0&SalesCode=${params.sellerId || 0}&currentUserId=${params.currentUserId || 0}&CompanySelected=TB`
+    const url = `https://apicloud.magycorp.com:48028/api/deals/DealReportByCotizacionesDetals?CompanyId=TB&year=${params.year}&Deteals=Presentaciones&month=${params.month}&deparmentId=null&SalesCode=${params.sellerId || 0}&currentUserId=${params.currentUserId || 0}&CompanySelected=TB`
 
     const response = await fetch(url, {
       method: 'GET',
