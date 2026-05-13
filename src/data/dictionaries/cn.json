@@ -1093,7 +1093,18 @@
             "QTY": "数量",
             "Fecha": "日期",
             "price": "价格",
-            "Total": "总计"
+            "Total": "总计",
+            "sucursal": "分店",
+            "seleccionaSucursal": "选择分店",
+            "localidad": "区域",
+            "articulo": "项目",
+            "reservaPlaceholder": "预订..",
+            "fechaInicio": "开始日期",
+            "fechaFin": "结束日期",
+            "allDay": "全天",
+            "cantidadArticulosDisponibles": "可用项目数量：",
+            "mesasAsignadasObligatorio": "分配的桌子（必填）",
+            "noHayMesasDisponibles": "没有可用桌子"
           },
           "ListadoTabla": {
             "Title": "预订",
@@ -1125,6 +1136,22 @@
             "serviciosProfesionales": "专业服务",
             "empresaServicios": "服务公司",
             "operadores": "操作员"
+          },
+          "ConfiguracionLocalidades": {
+            "crearZona": "创建区域",
+            "nombre": "名称",
+            "sucursal": "分店",
+            "localizacion": "位置",
+            "imagen": "图片"
+          },
+          "ConfiguracionFeriados": {
+            "actualizarFeriado": "更新假日",
+            "agregarFeriado": "添加假日",
+            "titulo": "标题",
+            "fechaInicio": "开始日期",
+            "fechaFin": "结束日期",
+            "allDay": "全天",
+            "placeholder": "假日.."
           },
           "ConfiguracionCheckCards": {
             "tituloRestaurante": "项目预订",

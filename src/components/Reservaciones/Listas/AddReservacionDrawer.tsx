@@ -16,7 +16,7 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { Alert, FormControl, FormControlLabel,MenuItem, styled, Switch } from '@mui/material'
-import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion, GetAllHorarioDisponibleMesa } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
@@ -85,6 +85,7 @@ type Articulos = {
 type SucursalOption = {
   id: string
   nombre: string
+  isPrincipal?: boolean
 }
 
 /**
@@ -183,21 +184,22 @@ const getSucursalNombre = (item: any) => {
  */
 const normalizeSucursales = (raw: any, infoUser: any): SucursalOption[] => {
   const source = Array.isArray(raw) ? raw : []
+  const principalId = String(infoUser?.empresaId ?? '').trim()
+  const principalNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
+
+  const principalOption = principalId
+    ? { id: principalId, nombre: principalNombre || 'Sucursal principal', isPrincipal: true }
+    : null
 
   const normalized = source
     .map(item => ({ id: getSucursalId(item), nombre: getSucursalNombre(item) }))
     .filter(item => item.id.length > 0)
 
-  if (normalized.length > 0) {
-    return Array.from(new Map(normalized.map(item => [item.id, item])).values())
-  }
+  const withPrincipal = principalOption
+    ? [principalOption, ...normalized.filter(item => item.id !== principalId)]
+    : normalized
 
-  const fallbackId = String(infoUser?.empresaId ?? '').trim()
-  const fallbackNombre = String(infoUser?.empresaName ?? infoUser?.empresa ?? infoUser?.nombreEmpresa ?? 'Sucursal principal').trim()
-
-  if (!fallbackId) return []
-
-  return [{ id: fallbackId, nombre: fallbackNombre || 'Sucursal principal' }]
+  return Array.from(new Map(withPrincipal.map(item => [item.id, item])).values())
 }
 
 /**
@@ -217,11 +219,10 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
   const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
 
   const DataRequest:any = UseFidelizacionHook(GetLocalida, InfoUser.empresaId)
-  const ArticulosRequest:any = UseFidelizacionHook(GetReservaciones_Disponibles, InfoUser.empresaId)
 
 
-  const [Localidad, SetLocalidades] = useState(...[DataRequest.data as Localidades])
-  const [Articulo, SetArticulo] = useState(...[ArticulosRequest.data as Articulos])
+  const [Localidad, SetLocalidades] = useState({} as Localidades)
+  const [Articulo, SetArticulo] = useState({} as Articulos)
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [DisableBotton, SetDisableBotton] = useState(true)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
@@ -249,6 +250,13 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
+
+  const selectedSucursalNumericId = Number(selectedSucursalId)
+
+  const ArticulosRequest:any = UseFidelizacionHook(
+    GetReservaciones_Disponibles,
+    selectedSucursalNumericId > 0 ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId } : InfoUser.empresaId
+  )
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -305,7 +313,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         usuarioid: InfoUser.usuarioid
     }
 
-    console.log(params)
+    //console.log(params)
 
      await CreateReservaciones_Espacio(params)
 
@@ -343,7 +351,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       resp?.disponible === '1' ||
       String(resp?.disponible).toLowerCase() === 'true'
 
-    console.log(resp.disponible)
+    // console.log(resp.disponible)
 
       if (!isDisponible) {
       SetVisibleFalseAlert(true)
@@ -382,6 +390,14 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
     setFormData(prev => ({ ...prev, StartDate: nextStart, EndDate: addMinutes(nextStart, mesaSlotDurationMinutes) }))
   }
+
+  useEffect(() => {
+    SetLocalidades(DataRequest.data as Localidades)
+  }, [DataRequest.data])
+
+  useEffect(() => {
+    SetArticulo(ArticulosRequest.data as Articulos)
+  }, [ArticulosRequest.data])
 
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
     return (
@@ -429,8 +445,41 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     SetMaxValue(Number(Articulovalues?.cantidad))
 
     try {
-      const response: any = await GetMesaDisponible(InfoUser.empresaId, Number(event))
-      const horarios = response?.horarioDisponible ?? []
+      let response: any = null
+
+      try {
+        response = await GetAllHorarioDisponibleMesa(
+          selectedSucursalNumericId > 0
+            ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+            : InfoUser.empresaId,
+          Number(event)
+        )
+      } catch (err) {
+        response = null
+      }
+
+      let horarios: any[] = []
+
+      if (response) {
+        if (Array.isArray(response)) horarios = response
+        else if (Array.isArray(response.horarioDisponible)) horarios = response.horarioDisponible
+        else if (Array.isArray(response?.data)) horarios = response.data
+      }
+
+      if (!horarios || horarios.length === 0) {
+        try {
+          const fallback: any = await GetMesaDisponible(
+            selectedSucursalNumericId > 0
+              ? { empresaId: InfoUser.empresaId, sucursalId: selectedSucursalNumericId }
+              : InfoUser.empresaId,
+            Number(event)
+          )
+
+          horarios = fallback?.horarioDisponible ?? (Array.isArray(fallback) ? fallback : [])
+        } catch (err) {
+          horarios = []
+        }
+      }
 
       const slots = horarios
         .map((item: any) => parseSlotDate(String(item?.Hora ?? '')))
@@ -554,10 +603,10 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             id='sucursal'
             value={selectedSucursalId}
             onChange={e => handleChangeSucursal(String(e.target.value))}
-            label='Sucursal'
-            inputProps={{ placeholder: 'Selecciona una sucursal' }}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.sucursal}
+            inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaSucursal }}
             >
-              <MenuItem value='0'>Selecciona una sucursal</MenuItem>
+              <MenuItem value='0'>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaSucursal}</MenuItem>
               {sucursales.map(x => (
                 <MenuItem key={x.id} value={x.id}>
                   {x.nombre}
@@ -571,10 +620,10 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
             value={formData.EventType}
             onChange={e => handleChangeLocalidad(Number(e.target.value))}
             disabled={selectedSucursalId === '0'}
-            label={'Localidad'}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.localidad}
             inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
             >
-              <MenuItem value={0}>Selecciona una zona</MenuItem>
+              <MenuItem value={0}>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.seleccionaZona}</MenuItem>
               {availableLocalidades.map(x=> (
                 <MenuItem key={x.ID} value={x.ID}>
                   {x.Nombre}
@@ -582,7 +631,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
                 ))}
           </CustomTextField>
           <CustomTextField
-            label={'Articulo'}//TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.titulo}
+            label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.articulo}
             fullWidth
             required={true}
             select
@@ -601,7 +650,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               ))
             ) : (
               <MenuItem value={0} disabled>
-                No hay mesas disponibles
+                {TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.noHayMesasDisponibles}
               </MenuItem>
             )}
           </CustomTextField>
@@ -614,7 +663,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='Start Date' registername='startDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.fechaInicio} registername='startDate' />}
               onChange={(date: Date) => {
                 const nextStart = new Date(date)
 
@@ -631,16 +680,16 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
               startDate={formData.StartDate as EventDateType}
               showTimeSelect={!formData.allDay}
               dateFormat={!formData.allDay ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'}
-              customInput={<PickersComponent label='End Date' registername='endDate' />}
+              customInput={<PickersComponent label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.fechaFin} registername='endDate' />}
               onChange={(date: Date) => setFormData({ ...formData, EndDate:  new Date(date) })}
             />
             {alert()}
               <Button id='button' variant='contained' disabled={DisableBotton} onClick={()=> handlerValidacion()} startIcon={<i className='tabler-success' />} className='is-full sm:is-auto' >
-                Validar Reservacion
+                {TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.validarReservacion}
               </Button>
             <FormControl>
               <FormControlLabel
-                label='All Day'
+                label={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.allDay}
                 control={
                   <Switch checked={formData.allDay} onChange={e => setFormData({ ...formData, allDay: e.target.checked })} />
                 }
@@ -649,18 +698,19 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
             <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
               <div className='flex flex-col gap-2'>
-              <Typography>Cantidad de Articulos Disponibles: {MaxValue}</Typography>
+              <Typography>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.cantidadArticulosDisponibles} {MaxValue}</Typography>
                   <CustomNumberInput
                   id='country'
                   required={true}
                   max={MaxValue}
                   value={formData.QTY}
-                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  onChange={(event, value) => { // console.log(value)
+                    setFormData({ ...formData, QTY: Number(value)}) } }
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>
                 <div className='flex flex-col gap-2'>
-                  <Typography>TOTAL</Typography>
+                  <Typography>{TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.Total}</Typography>
                   <CustomNumberInput
                     id='country'
                     disabled={true}

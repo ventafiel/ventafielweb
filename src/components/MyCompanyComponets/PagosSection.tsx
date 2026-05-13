@@ -1,255 +1,105 @@
 "use client"
-import { Grid, Card, CardHeader, CardContent, Switch, FormControlLabel } from '@mui/material'
-import CustomTextField from '@/@core/components/mui/TextField'
+import { Grid, Card, CardContent, Button, Box, Typography, Chip, useTheme } from '@mui/material'
 import type { AddGeneralsData } from '@/types/apps/MiEmpresa/KeysType'
 
 type PagosSectionProps = {
   infoEmpresa: AddGeneralsData
-  onChange: (field: keyof AddGeneralsData, value: any) => void
-  onTogglePayment: (methodName: string, isActivating: boolean) => void
+  onConfig: (integration: string) => void
+  onTogglePayment?: (methodName: string, isActivating: boolean) => void
+  dictionary?: any
 }
 
-const PagosSection = ({ infoEmpresa, onChange, onTogglePayment }: PagosSectionProps) => (
-  <Grid container spacing={{ xs: 1, md: 6 }}>
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-200px.png" alt="PayPal" style={{ height: 48 }} />}
-          className='pbe-0'
-          action={
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={infoEmpresa.ActivePaymentMethod === 'PayPal'}
-                  onChange={(e) => onTogglePayment('PayPal', e.target.checked)}
-                />
-              }
-              label={infoEmpresa.ActivePaymentMethod === 'PayPal' ? 'Activo' : 'Inactivo'}
-              labelPlacement="start"
-            />
-          }
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Integra PayPal para aceptar pagos internacionales de forma segura y confiable.</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='PayPal Client Key'
-                variant='outlined'
-                value={infoEmpresa.PayPalClientKey}
-                onChange={e => onChange('PayPalClientKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'PayPal' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='PayPal Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.PayPalSupplierKey}
-                onChange={e => onChange('PayPalSupplierKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'PayPal' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
+import { paymentIntegrations as integrations } from '@/data/integrationsData'
 
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://gcs-international.com/wp-content/uploads/2017/06/Cardnet-Web.png" alt="Cardnet" style={{ height: 45 }} />}
-          className='pbe-0'
-          action={
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={infoEmpresa.ActivePaymentMethod === 'Cardnet'}
-                  onChange={(e) => onTogglePayment('Cardnet', e.target.checked)}
-                />
-              }
-              label={infoEmpresa.ActivePaymentMethod === 'Cardnet' ? 'Activo' : 'Inactivo'}
-              labelPlacement="start"
-            />
-          }
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Activa CARDNET para aceptar pagos con tarjetas de credito y debito en Republica Dominicana</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Cardnet Client Key'
-                variant='outlined'
-                value={infoEmpresa.CardNetClientKey}
-                onChange={e => onChange('CardNetClientKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'Cardnet' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Carnet Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.CardNetSupplierKey}
-                onChange={e => onChange('CardNetSupplierKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'Cardnet' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
+/// Componente que renderiza las integraciones de pago activas.
+const PagosSection = ({ infoEmpresa, onConfig, dictionary }: PagosSectionProps) => {
+  const theme = useTheme()
+  const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
 
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://www.azul.com.do/SiteCollectionImages/og/400x400.jpg" alt="AZUL" style={{ height: 45 }} />}
-          className='pbe-0'
-          action={
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={infoEmpresa.ActivePaymentMethod === 'AZUL'}
-                  onChange={(e) => onTogglePayment('AZUL', e.target.checked)}
-                />
-              }
-              label={infoEmpresa.ActivePaymentMethod === 'AZUL' ? 'Activo' : 'Inactivo'}
-              labelPlacement="start"
-            />
-          }
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Integra AZUL y recine pagos en linea directamente en tu cuenta bancaria local</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='AZUL Merchant ID'
-                variant='outlined'
-                value={infoEmpresa.AzulMerchantId}
-                onChange={e => onChange('AzulMerchantId', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'AZUL' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='AZUL Auth1'
-                variant='outlined'
-                value={infoEmpresa.AzulAuth1}
-                onChange={e => onChange('AzulAuth1', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'AZUL' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='AZUL Auth2'
-                variant='outlined'
-                value={infoEmpresa.AzulAuth2}
-                onChange={e => onChange('AzulAuth2', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'AZUL' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
+  /// Filtra las integraciones que tienen llaves válidas o Merchant ID en el servidor.
+  const activeIntegrations = integrations.filter(int => {
+    const val1 = infoEmpresa[int.clientKey as keyof AddGeneralsData]
+    const val2 = infoEmpresa[int.supplierKey as keyof AddGeneralsData]
+    const val3 = int.extraKey ? infoEmpresa[int.extraKey as keyof AddGeneralsData] : null
+    
+    return (typeof val1 === 'string' && val1.trim() !== '') || 
+           (typeof val2 === 'string' && val2.trim() !== '') ||
+           (typeof val3 === 'string' && val3.trim() !== '')
+  })
 
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title={<img src="https://ispgestion.com/wp-content/uploads/2021/07/1200px-Stripe_Logo_revised_2016.svg_-300x143.png" alt="striper" style={{ height: 45 }} />}
-          className='pbe-0'
-          action={
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={infoEmpresa.ActivePaymentMethod === 'Stripe'}
-                  onChange={(e) => onTogglePayment('Stripe', e.target.checked)}
-                />
-              }
-              label={infoEmpresa.ActivePaymentMethod === 'Stripe' ? 'Activo' : 'Inactivo'}
-              labelPlacement="start"
-            />
-          }
-        />
-        <div style={{marginLeft: 16, marginTop: 4, marginBottom: 4}}>Usa Striper para habilitar pagos internacionales y suscriciones automatizadas</div>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Striper Client Key'
-                variant='outlined'
-                value={infoEmpresa.StriperClientKey}
-                onChange={e => onChange('StriperClientKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'Stripe' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='Striper Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.StriperSupplierKey}
-                onChange={e => onChange('StriperSupplierKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'Stripe' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </Grid>
+  if (activeIntegrations.length === 0) {
+    return (
+      <Box sx={{ p: 10, textAlign: 'center', backgroundColor: theme.palette.action.hover, borderRadius: '16px', border: `2px dashed ${theme.palette.divider}` }}>
+        <Typography variant="h6" color="textSecondary">{keysDict.noIntegrationsPayment || 'No hay integraciones de pago activas'}</Typography>
+        <Typography variant="body2" color="textSecondary">{keysDict.clickToAdd || 'Haz clic en "Agregar" para configurar una nueva.'}</Typography>
+      </Box>
+    )
+  }
 
-    <Grid item xs={12}>
-      <Card>
-        <CardHeader
-          title='MAGYPAGO'
-          className='pbe-0'
-          action={
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={infoEmpresa.ActivePaymentMethod === 'MagyPago'}
-                  onChange={(e) => onTogglePayment('MagyPago', e.target.checked)}
+  return (
+    <Grid container spacing={6}>
+      {activeIntegrations.map((int) => (
+        <Grid item xs={12} sm={6} md={4} key={int.name}>
+          <Card sx={{ 
+            height: '100%', 
+            borderRadius: '12px', 
+            boxShadow: theme.shadows[1],
+            transition: 'transform 0.2s',
+            backgroundColor: theme.palette.background.paper,
+            border: `1px solid ${theme.palette.divider}`,
+            '&:hover': { transform: 'translateY(-4px)', borderColor: theme.palette.primary.main }
+          }}>
+            <CardContent sx={{ p: 6, display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4 }}>
+                {int.logo ? (
+                  <img src={int.logo} alt={int.name} style={{ height: 40, maxWidth: 120, objectFit: 'contain' }} />
+                ) : (
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>{int.name}</Typography>
+                )}
+                <Chip 
+                  label={keysDict.active || 'Activo'} 
+                  size="small" 
+                  sx={{ 
+                    backgroundColor: theme.palette.success.lightOpacity, 
+                    color: theme.palette.success.main, 
+                    fontWeight: 600, 
+                    fontSize: '0.75rem' 
+                  }} 
                 />
-              }
-              label={infoEmpresa.ActivePaymentMethod === 'MagyPago' ? 'Activo' : 'Inactivo'}
-              labelPlacement="start"
-            />
-          }
-        />
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
-          <Grid container spacing={{ xs: 2, md: 3 }}>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='MagyPago Client Key'
-                variant='outlined'
-                value={infoEmpresa.MagyPagoClientKey}
-                onChange={e => onChange('MagyPagoClientKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'MagyPago' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-            <Grid item xs={6} sm={6} md={4} lg={3}>
-              <CustomTextField
-                fullWidth
-                label='MagyPago Supplier Key'
-                variant='outlined'
-                value={infoEmpresa.MagyPagoSupplierKey}
-                onChange={e => onChange('MagyPagoSupplierKey', e.target.value)}
-                disabled={infoEmpresa.ActivePaymentMethod !== 'MagyPago' && infoEmpresa.ActivePaymentMethod !== ''}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
+              </Box>
+              
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color: theme.palette.text.primary }}>
+                {int.name}
+              </Typography>
+              
+              <Typography variant="body2" sx={{ color: theme.palette.text.secondary, mb: 6, flexGrow: 1, lineHeight: 1.6 }}>
+                {int.description}
+              </Typography>
+              
+              <Button
+                variant="contained"
+                size="medium"
+                endIcon={<i className='tabler-settings' />}
+                onClick={() => onConfig(int.name)}
+                sx={{
+                  alignSelf: 'flex-start',
+                  borderRadius: '8px',
+                  textTransform: 'none',
+                  backgroundColor: theme.palette.primary.lightOpacity,
+                  color: theme.palette.primary.main,
+                  fontWeight: 600,
+                  boxShadow: 'none',
+                  '&:hover': { backgroundColor: theme.palette.primary.mainOpacity, boxShadow: 'none' }
+                }}
+              >
+                {keysDict.configure || 'Configurar'}
+              </Button>
+            </CardContent>
+          </Card>
+        </Grid>
+      ))}
     </Grid>
-  </Grid>
-)
+  )
+}
 
 export default PagosSection

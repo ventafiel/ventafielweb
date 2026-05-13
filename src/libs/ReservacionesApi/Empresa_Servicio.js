@@ -26,7 +26,13 @@ export const GetService = async params => {
 
 export const GetDisponibilidad = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId : params
+    const sucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${sucursalId}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -86,7 +92,7 @@ export const UpdateServices = async params => {
   }
 }
 
-export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) => {
+export const CreateDisponibilidad = async (empresaId, horario, disponibilidad, sucursalId) => {
   try {
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateDisponibilidad`, {
       method: 'POST',
@@ -95,8 +101,10 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
       },
       body: JSON.stringify({
         empresaId: empresaId,
+        sucursalId: typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined,
         horario: {
           empresaID: empresaId,
+          sucursalId: typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined,
           horaInicio_Lunes: horario.HoraInicio_Lunes,
           horaFin_Lunes: horario.HoraFin_Lunes,
           horaInicio_Martes: horario.HoraInicio_Martes,
@@ -114,6 +122,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
         },
         disponibilidad: {
           empresaID: empresaId,
+          sucursalId: typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined,
           lunes: disponibilidad.Lunes,
           martes: disponibilidad.Martes,
           miercoles: disponibilidad.Miercoles,
@@ -133,7 +142,7 @@ export const CreateDisponibilidad = async (empresaId, horario, disponibilidad) =
   }
 }
 
-export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, usuarioid) => {
+export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, usuarioid, sucursalId) => {
   try {
     const response = await fetch(`${ReservacionesApi}/Reservas/UpdateDisponibilidad`, {
       method: 'PUT',
@@ -143,6 +152,7 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, u
       body: JSON.stringify({
         horario: {
           empresaID: empresaId,
+          sucursalId: typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined,
           usuarioid: usuarioid,
           horaInicio_Lunes: horario.HoraInicio_Lunes,
           horaFin_Lunes: horario.HoraFin_Lunes,
@@ -161,6 +171,7 @@ export const UpdateDisponibilidad = async (empresaId, horario, disponibilidad, u
         },
         disponibilidad: {
           empresaID: empresaId,
+          sucursalId: typeof sucursalId === 'number' && Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined,
           lunes: disponibilidad.Lunes,
           martes: disponibilidad.Martes,
           miercoles: disponibilidad.Miercoles,
@@ -197,12 +208,23 @@ export const DeleteService = async params => {
 
 export const DeleteMesas = async params => {
   try {
-    await fetch(
-      `${ReservacionesApi}/Reservas/DeleteMesas?EmpresaId=${params.EmpresaId}&reservationid=${params.ServicioId}&usuarioid=${params.usuarioid}`,
+    const empresaId = params.EmpresaId ?? params.empresaid ?? params.empresaId
+    const reservationId = params.ServicioId ?? params.reservationid ?? params.reservationId
+    const usuarioId = params.usuarioid ?? params.usuarioId
+    const sucursalId = params.SucursalId ?? params.sucursalId
+    const hasSucursalFilter = sucursalId !== undefined && sucursalId !== null && String(sucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(sucursalId)}` : ''
+
+    const response = await fetch(
+      `${ReservacionesApi}/Reservas/DeleteMesas?empresaid=${empresaId}&reservationid=${reservationId}&usuarioid=${usuarioId}${sucursalQuery}`,
       {
         method: 'DELETE'
       }
     )
+
+    if (!response.ok) {
+      throw new Error(`Error en la solicitud: ${response.status} ${response.statusText}`)
+    }
 
     return true
   } catch (error) {

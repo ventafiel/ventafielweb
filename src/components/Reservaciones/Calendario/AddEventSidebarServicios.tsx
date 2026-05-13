@@ -219,7 +219,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     handleSelectEvent,
     addEventSidebarOpen,
     handleAddEventSidebarToggle,
-    onRefreshEvents
+    onRefreshEvents,
+    selectedSucursalId: selectedSucursalIdProp
   } = props
 
   const initialData: FormDataType = useMemo(() => ({
@@ -268,6 +269,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
+  const selectedSucursalId = Number(selectedSucursalIdProp ?? 0)
 
   useEffect(() => {
     SetServicio(DataRequest.data as Servicios)
@@ -343,8 +345,6 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
   }, [formData.StartDate, formData.EndDate, formData.allDay, reservationDurationMinutes, selectedWindow])
 
-  console.log(Servicio)
-
   // Refs
   const PickersComponent = forwardRef(({ ...props }: PickerProps, ref) => {
     return (
@@ -400,7 +400,9 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
         allDay: Boolean(event?.allDay),
         QTY: 1,
-        price: Number(servicioSeleccionado?.Precio ?? 0),
+        price: Number(
+          event?.precio ?? event?.extendedProps?.precio ?? servicioSeleccionado?.Precio ?? 0
+        ),
         Total: 0
       })
     }
@@ -510,7 +512,14 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     /**
      * Resuelve la sucursal activa para validar y persistir la reservación.
      */
-    const sucursalId = Number(InfoUser?.sucursalid ?? InfoUser?.SucursalId ?? InfoUser?.empresaId)
+    const sucursalId = Number(
+      calendars.selectedEvent?.sucursalId ??
+      calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
+      InfoUser?.sucursalid ??
+      InfoUser?.SucursalId ??
+      InfoUser?.empresaId
+    )
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
       setValidationErrorMessage('Debe seleccionar una sucursal valida antes de guardar.')
@@ -589,6 +598,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     const sucursalId = Number(
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId
@@ -802,6 +812,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     const sucursalId = Number(
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
+      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId
@@ -816,7 +827,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
 
     if (!Number.isFinite(sucursalId) || sucursalId <= 0) {
-      setValidationErrorMessage('Debe seleccionar una sucursal valida antes de validar.')
+      setValidationErrorMessage(t?.Mensajes?.debeSeleccionarSucursalValida ?? 'Debe seleccionar una sucursal valida antes de validar.')
       SetVisibleTrueAlert(false)
       SetVisibleFalseAlert(true)
 
@@ -1022,7 +1033,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
                   required={true}
                   max={MaxValue}
                   value={formData.QTY}
-                  onChange={(event, value) => { console.log(value), setFormData({ ...formData, QTY: Number(value)}) } }
+                  onChange={(event, value) => { setFormData({ ...formData, QTY: Number(value)}) } }
                   placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY}>
                   </CustomNumberInput>
                 </div>

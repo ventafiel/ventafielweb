@@ -25,6 +25,7 @@ import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
 import { DeleteMesas, DeleteReservationService } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { DeleteLocalidad } from '@/libs/ReservacionesApi/LocalidadesRequest'
+import { GetMesaDisponible } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import Swal from 'sweetalert2'
 
 /**
@@ -51,6 +52,7 @@ const EditDeleteDropdown = ({
 }: EditDeleteDropdownProps) => {
   const { setCurrentStep } = useTour()
   const params = useParams()
+  const t = TraduccionPages(params)?.Reseervaciones
   const infoUSer = JSON.parse(localStorage.getItem('Values')!)
 
   const [open, setOpen] = useState(false)
@@ -99,39 +101,46 @@ const EditDeleteDropdown = ({
   }
 
   const handleEliminar = () => {
+    // Resolver el SucursalId de la mesa/localidad actual (usar el de data si existe, sino usar empresaId)
+    const dataSucursalId = data.SucursalId ?? data.sucursalId ?? data.Sucursalid
+    const resolvedSucursalId = dataSucursalId ?? infoUSer.empresaId
+
     const requestParams =
       tipoNegocio === 'Localizacion'
         ? {
             ID: data.ID,
             EmpresaId: infoUSer.empresaId,
+            SucursalId: resolvedSucursalId,
             usuarioid: infoUSer.usuarioid
           }
-        : {
-            ServicioId: data.Id || data.id,
-            EmpresaId: infoUSer.empresaId,
-            usuarioid: infoUSer.usuarioid
-          }
+        : tipoNegocio === 'servicios-profesionales'
+          ? {
+              ServicioId: data.Id || data.id,
+              EmpresaId: infoUSer.empresaId,
+              SucursalId: resolvedSucursalId,
+              usuarioid: infoUSer.usuarioid
+            }
+          : {
+              // Para mesas (Restaurante)
+              reservationid: data.Id || data.id,
+              empresaid: infoUSer.empresaId,
+              SucursalId: resolvedSucursalId,
+              usuarioid: infoUSer.usuarioid
+            }
 
     const confirmationText =
       tipoNegocio === 'Localizacion'
-        ? 'Estas seguro de eliminar esta zona?'
+        ? (t?.Mensajes?.confirmarEliminarZona ?? 'Estas seguro de eliminar esta zona?')
         : tipoNegocio === 'servicios-profesionales'
-          ? 'Estas seguro de eliminar este servicio profesional?'
-          : 'Estas seguro de eliminar esta mesa?'
+          ? (t?.Mensajes?.confirmarEliminarServicioProfesional ?? 'Estas seguro de eliminar este servicio profesional?')
+          : (t?.Mensajes?.confirmarEliminarMesa ?? 'Estas seguro de eliminar esta mesa?')
 
     const successText =
       tipoNegocio === 'Localizacion'
-        ? 'Zona Eliminada correctamente'
+        ? (t?.Mensajes?.eliminadoZonaCorrectamente ?? 'Zona Eliminada correctamente')
         : tipoNegocio === 'servicios-profesionales'
-          ? 'Servicio Profesional Eliminado correctamente'
-          : 'Mesa Eliminada correctamente'
-
-    const deleteAction =
-      tipoNegocio === 'Localizacion'
-        ? DeleteLocalidad(requestParams)
-        : tipoNegocio === 'servicios-profesionales'
-          ? DeleteReservationService(requestParams)
-          : DeleteMesas(requestParams)
+          ? (t?.Mensajes?.eliminadoServicioProfesionalCorrectamente ?? 'Servicio Profesional Eliminado correctamente')
+          : (t?.Mensajes?.eliminadoMesaCorrectamente ?? 'Mesa Eliminada correctamente')
 
     Swal.fire({
       title: 'Confirmacion',
@@ -140,7 +149,35 @@ const EditDeleteDropdown = ({
       showCancelButton: true,
       preConfirm: async () => {
         try {
-          const result = await deleteAction
+          // Para mesas (Restaurante), obtén primero el registro completo para usar SucursalId correcto
+          let finalRequestParams = requestParams
+
+          if (tipoNegocio !== 'Localizacion' && tipoNegocio !== 'servicios-profesionales') {
+            // Obtener la mesa completa para tener el SucursalId actualizado
+            const mesaCompleta = await GetMesaDisponible(
+              { empresaId: infoUSer.empresaId },
+              data.Id || data.id
+            )
+
+            if (mesaCompleta) {
+              // Usar el SucursalId real de la mesa (fallback a EmpresaID si no existe)
+              const realSucursalId = mesaCompleta.SucursalId ?? mesaCompleta.sucursalId ?? mesaCompleta.EmpresaID ?? infoUSer.empresaId
+
+              finalRequestParams = {
+                ...requestParams,
+                SucursalId: realSucursalId
+              }
+            }
+          }
+
+          const deleteAction = () =>
+            tipoNegocio === 'Localizacion'
+              ? DeleteLocalidad(finalRequestParams)
+              : tipoNegocio === 'servicios-profesionales'
+                ? DeleteReservationService(finalRequestParams)
+                : DeleteMesas(finalRequestParams)
+
+          const result = await deleteAction()
 
           if (result) {
             Swal.fire({
@@ -155,10 +192,10 @@ const EditDeleteDropdown = ({
           Swal.fire({
             text:
               tipoNegocio === 'Localizacion'
-                ? 'No se ha Podido Eliminar esta Zona'
+                ? (t?.Mensajes?.noSeHaPodidoEliminarZona ?? 'No se ha Podido Eliminar esta Zona')
                 : tipoNegocio === 'servicios-profesionales'
-                  ? 'No se ha Podido Eliminar este Servicio Profesional'
-                  : 'No se ha Podido Eliminar esta Mesa',
+                  ? (t?.Mensajes?.noSeHaPodidoEliminarServicioProfesional ?? 'No se ha Podido Eliminar este Servicio Profesional')
+                  : (t?.Mensajes?.noSeHaPodidoEliminarMesa ?? 'No se ha Podido Eliminar esta Mesa'),
             icon: 'error'
           })
         }

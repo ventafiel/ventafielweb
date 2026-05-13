@@ -8,7 +8,7 @@ export const GetOperadores = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -21,7 +21,7 @@ export const GetOperadoresFiltro = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -37,7 +37,7 @@ export const GetOperador = async params => {
 
     return response.json()
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -90,7 +90,7 @@ export const CreateOperador = async (params, horario, disponibilidad) => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }
@@ -163,7 +163,7 @@ export const UpdateOperador = async (params, horario, disponibilidad) => {
       })
     })
   } catch (error) {
-    console.log('Error: ', error)
+    // console.log('Error: ', error)
     throw new Error(error)
   }
 }

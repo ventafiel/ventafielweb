@@ -5,6 +5,11 @@ import { useEffect, useRef } from 'react'
 
 // MUI Imports
 import { useTheme } from '@mui/material/styles'
+import MenuItem from '@mui/material/MenuItem'
+import Typography from '@mui/material/Typography'
+
+// Core component Imports
+import CustomTextField from '@/@core/components/mui/TextField'
 
 // Third-party imports
 import FullCalendar from '@fullcalendar/react'
@@ -18,7 +23,7 @@ import frLocale from '@fullcalendar/core/locales/fr'
 import { useParams } from 'next/navigation'
 
 // Type Imports
-import type { AddEventType, CalendarColors, CalendarType } from '@/types/apps/Reservaciones/calendarTypes'
+import type { AddEventType, CalendarColors, CalendarType, SucursalOption } from '@/types/apps/Reservaciones/calendarTypes'
 
 type CalenderProps = {
   mdAbove: boolean
@@ -30,12 +35,17 @@ type CalenderProps = {
   handleUpdateEvent: (event: any) => void
   handleLeftSidebarToggle: () => void
   handleAddEventSidebarToggle: () => void
+
+  // Props de sucursal
+  selectedSucursalId: number
+  sucursales: SucursalOption[]
+  handleSucursalChange: (id: number) => void
 }
 
 // Vars
 const blankEvent: AddEventType = {
   title: '',
-  description:'',
+  description: '',
   start: '',
   end: '',
   allDay: false,
@@ -47,11 +57,10 @@ const blankEvent: AddEventType = {
   },
   articulo: 0,
   eventId: 0,
-  isEnable:false,
+  isEnable: false
 }
 
 const Calendar = (props: CalenderProps) => {
-  // Props
   const {
     calendars,
     calendarApi,
@@ -60,22 +69,16 @@ const Calendar = (props: CalenderProps) => {
     handleSelectEvent,
     handleUpdateEvent,
     handleAddEventSidebarToggle,
-    handleLeftSidebarToggle
+    handleLeftSidebarToggle,
+    selectedSucursalId,
+    sucursales,
+    handleSucursalChange
   } = props
 
-  // Refs
   const calendarRef = useRef()
-
-  // Hooks
   const theme = useTheme()
   const params = useParams()
 
-  /**
-   * Resuelve el locale activo desde el segmento [lang] de la ruta.
-   *
-   * Solo permite idiomas soportados por el calendario (es, en, fr)
-   * y aplica ingles como fallback para evitar estados indefinidos.
-   */
   const rawLang = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
   const currentLocale = rawLang === 'es' || rawLang === 'fr' || rawLang === 'en' ? rawLang : 'en'
 
@@ -86,17 +89,15 @@ const Calendar = (props: CalenderProps) => {
     }
   }, [calendarApi, setCalendarApi])
 
-  const enabledEvents = calendars.events.filter(event => event.isEnable === true);
+  const enabledEvents = calendars.events.filter(event => event.isEnable === true)
 
-
-  // calendarOptions(Props)
   const calendarOptions = {
     events: enabledEvents,
     plugins: [interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin],
     locales: [esLocale, enLocale, frLocale],
     locale: currentLocale,
     initialView: 'dayGridMonth',
-     eventDisplay: 'list-item',
+    eventDisplay: 'list-item',
     headerToolbar: {
       start: 'sidebarToggle, prev, next, title',
       end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
@@ -112,39 +113,13 @@ const Calendar = (props: CalenderProps) => {
         titleFormat: { year: 'numeric', month: 'short', day: 'numeric' }
       }
     },
-
-    /*
-      Enable dragging and resizing event
-      ? Docs: https://fullcalendar.io/docs/editable
-    */
     editable: true,
-
-    /*
-      Enable resizing event from start
-      ? Docs: https://fullcalendar.io/docs/eventResizableFromStart
-    */
     eventResizableFromStart: true,
-
-    /*
-      Automatically scroll the scroll-containers during event drag-and-drop and date selecting
-      ? Docs: https://fullcalendar.io/docs/dragScroll
-    */
     dragScroll: true,
-
-    /*
-      Max number of events within a given day
-      ? Docs: https://fullcalendar.io/docs/dayMaxEvents
-    */
     dayMaxEvents: 2,
-
-    /*
-      Determines if day names and week names are clickable
-      ? Docs: https://fullcalendar.io/docs/navLinks
-    */
     navLinks: true,
 
     eventContent(arg: any) {
-      // Formatea la hora del evento en formato 12 horas con AM/PM
       const formatTime = (date: Date) => {
         let hours = date.getHours()
         const minutes = String(date.getMinutes()).padStart(2, '0')
@@ -167,38 +142,27 @@ const Calendar = (props: CalenderProps) => {
       }
     },
 
-     eventDidMount(info:any) {
-      info.el.style.whiteSpace = 'normal';
-      info.el.style.overflow = 'visible';
-      info.el.title = info.event.title; // Tooltip al hacer hover
+    eventDidMount(info: any) {
+      info.el.style.whiteSpace = 'normal'
+      info.el.style.overflow = 'visible'
+      info.el.title = info.event.title
     },
 
     eventClassNames({ event: calendarEvent }: any) {
       // @ts-ignore
       const colorName = calendarsColor[calendarEvent._def.extendedProps.calendar]
 
-      return [
-        // Background Color
-        `event-bg-${colorName}`
-      ]
+      return [`event-bg-${colorName}`]
     },
 
     eventClick({ event: clickedEvent, jsEvent }: any) {
-
       jsEvent.preventDefault()
-
       handleSelectEvent(clickedEvent)
       handleAddEventSidebarToggle()
 
       if (clickedEvent.url) {
-        // Open the URL in a new tab
         window.open(clickedEvent.url, '_blank')
       }
-
-      //* Only grab required field otherwise it goes in infinity loop
-      //! Always grab all fields rendered by form (even if it get `undefined`)
-      // event.value = grabEventDataFromEventApi(clickedEvent)
-      // isAddNewEventSidebarActive.value = true
     },
 
     customButtons: {
@@ -217,36 +181,83 @@ const Calendar = (props: CalenderProps) => {
       ev.end = info.date
       ev.allDay = false
 
-
-
       handleSelectEvent(ev)
       handleAddEventSidebarToggle()
     },
 
-    /*
-      Handle event drop (Also include dragged event)
-      ? Docs: https://fullcalendar.io/docs/eventDrop
-      ? We can use `eventDragStop` but it doesn't return updated event so we have to use `eventDrop` which returns updated event
-    */
     eventDrop({ event: droppedEvent }: any) {
       handleUpdateEvent(droppedEvent)
     },
 
-    /*
-      Handle event resize
-      ? Docs: https://fullcalendar.io/docs/eventResize
-    */
     eventResize({ event: resizedEvent }: any) {
       handleUpdateEvent(resizedEvent)
     },
 
     ref: calendarRef,
-
     direction: theme.direction
   }
 
-  // @ts-ignore
-  return <FullCalendar {...calendarOptions} />
+  return (
+
+    // Contenedor relativo: permite que el dropdown flote sobre el toolbar de FullCalendar
+    // sin alterar su layout interno ni romper los plugins.
+    <div style={{ position: 'relative' }}>
+
+      {/*
+       * Dropdown de sucursales.
+       * Solo se renderiza cuando el usuario tiene más de una sucursal disponible.
+       */}
+      {sucursales.length > 1 && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '1px',
+            left: '51%',
+            transform: 'translateX(10%)',
+            zIndex: 10,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            pointerEvents: 'auto'
+          }}
+        >
+          <Typography
+            variant='subtitle2'
+            fontWeight={600}
+            sx={{ whiteSpace: 'nowrap', color: 'text.secondary', lineHeight: 1 }}
+          >
+            {currentLocale === 'es' ? 'Sucursal' : currentLocale === 'fr' ? 'Succursale' : 'Branch'}
+          </Typography>
+
+          <CustomTextField
+            select
+            size='small'
+            value={selectedSucursalId}
+            onChange={e => void handleSucursalChange(Number(e.target.value))}
+            sx={{
+              width: 180,        // ancho fijo: nunca crece ni encoge
+              minWidth: 'unset', // cancela cualquier minWidth heredado
+              maxWidth: 180,
+              '& .MuiSelect-select': {
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }
+            }}
+          >
+            {sucursales.map(sucursal => (
+              <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
+                {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+        </div>
+      )}
+
+      {/* @ts-ignore */}
+      <FullCalendar {...calendarOptions} />
+    </div>
+  )
 }
 
 export default Calendar

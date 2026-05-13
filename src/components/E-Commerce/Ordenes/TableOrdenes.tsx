@@ -211,6 +211,18 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     'Cancelar Orden'
   ])
 
+  const isPalaPizzaCompany = valor.empresaId === 1339
+
+  const palaPizzaStatusLabels: Record<number, string> = {
+    15: 'Nuevo Pedido',
+    16: 'Llegó la orden',
+    17: 'Preparando',
+    18: 'Asignar delivery',
+    19: 'En espera del delivery',
+    20: 'En ruta',
+    21: 'Entregado'
+  }
+
   //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
   const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number) => {
     const params = {
@@ -414,7 +426,85 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           <div className='flex items-center'>
             <AccionPermisoWrapper accionId={ACTION_IDS.ACCIONES_ORDENES}>
               <PermisosAcciones
-                options={[
+                options={isPalaPizzaCompany ? [
+                  {
+                    text: 'Llegó la orden',
+                    icon: 'tabler-package text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#9E9E9E29', color: '#9E9E9E', marginBottom: '10px' },
+                      onClick: () => {
+                        if (row.original.StatusID == 15 || row.original.StatusID == 17) {
+                          handlerClickEvent([row.original.ID], 16, 'Llegó la orden', row.original.ClienteID)
+                        } else {
+                          sweealert.fire({
+                            text: 'No puedes saltar estados en tus órdenes',
+                            icon: 'error',
+                            preConfirm: () => location.reload()
+                          });
+                        }
+                      }
+                    }
+                  },
+                  {
+                    text: 'Preparando',
+                    icon: 'tabler-package text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
+                      onClick: () => {
+                        if (row.original.StatusID == 16) {
+                          handlerClickEvent([row.original.ID], 17, 'Preparando', row.original.ClienteID)
+                        } else {
+                          sweealert.fire({
+                            text: 'No puedes saltar estados en tus órdenes',
+                            icon: 'error',
+                            preConfirm: () => location.reload()
+                          });
+                        }
+                      },
+                    },
+                  },
+                  {
+                    text: 'Asignar delivery',
+                    icon: 'tabler-user-check text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
+                      onClick: () => {
+                        // Validaciones para Pala Pizza (empresaId 1339)
+                        if (row.original.StatusID == 17 || row.original.StatusID == 18) {
+                          OpenDelivey([row.original.ID])
+                        } else {
+                          sweealert.fire({
+                            text: 'No puedes saltar o regresar el estatus de una orden',
+                            icon: 'error',
+                            preConfirm: () => location.reload()
+                          });
+                        }
+                      }
+                    }
+                  },
+                  {
+                    text: 'Entregado',
+                    icon: 'tabler-home-check text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
+                      onClick: () => {
+                        if (row.original.StatusID == 19 || row.original.StatusID == 20) {
+                          handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
+                        } else {
+                          sweealert.fire({
+                            text: 'No puedes saltar estados en tus órdenes',
+                            icon: 'error',
+                            preConfirm: () => location.reload()
+                          });
+                        }
+                      }
+                    }
+                  }
+                ] : [
                   {
                     text: 'Detalle del cliente',
                     icon: 'tabler-file-text text-[22px]',
@@ -723,11 +813,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         cell: ({ row }) => {
           const statusInfo = statusMap[row.original.StatusID] || { label: 'Unknown', color: 'default' }
 
+          const statusLabel = isPalaPizzaCompany
+            ? palaPizzaStatusLabels[row.original.StatusID] || row.original.NombreEstado || statusInfo.label
+            : row.original.NombreEstado || statusInfo.label
+
           return (
             <div className='flex items-center gap-4'>
               <Typography color='text.primary' className='font-medium'>
                 <Chip
-                  label={row.original.NombreEstado || statusInfo.label}
+                  label={statusLabel}
                   style={{ backgroundColor: statusInfo.color, color: statusInfo.label }}
                   size='small'
                   variant='tonal'
@@ -736,6 +830,22 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             </div>
           )
         },
+        enableSorting: true
+      }),
+      columnHelper.accessor('NombreDelivery', {
+        header: 'Delivery',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            {row.original.FotoDelivery
+              ? <CustomAvatar src={row.original.FotoDelivery} skin='light' size={34} />
+              : <CustomAvatar skin='light' size={34} />}
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.NombreDelivery}
+              </Typography>
+            </div>
+          </div>
+        ),
         enableSorting: true
       })
     ],

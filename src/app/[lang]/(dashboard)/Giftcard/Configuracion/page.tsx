@@ -40,6 +40,7 @@ type MontoGiftCard = {
   fechaCreacion: string
   usuarioId: number
   createdBy: string
+  estado?: number | string | boolean
   tipoVigencia?: string
   valorVigencia?: string | number
 }
@@ -122,6 +123,10 @@ function Configuracion() {
     setMonto(Number(numericValue) || 0)
   }
 
+  const parseEstado = (value?: number | string | boolean | null) => {
+    return value === 1 || value === '1' || value === true || value === 'true'
+  }
+
   const updateMontoHelper = async () => {
     if (!editingMonto) return
 
@@ -146,7 +151,7 @@ function Configuracion() {
     }
     setVigenciaMap(updatedVigenciaMap)
 
-    setMontoGiftcard(prev => prev.map(m => (m.id === editingMonto.id ? { ...m, monto: monto, tipoVigencia: vigenciaTipo, valorVigencia: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento } : m)))
+    setMontoGiftcard(prev => prev.map(m => (m.id === editingMonto.id ? { ...m, monto: monto, estado: estado ? '1' : '0', tipoVigencia: vigenciaTipo, valorVigencia: vigenciaTipo === 'dias' ? diasValidez : fechaVencimiento } : m)))
 
     setAlert({ message: 'Se ha actualizado el monto correctamente', severity: 'success' })
   }
@@ -268,7 +273,7 @@ function Configuracion() {
       setFechaVencimiento('')
     }
 
-    setEstado(true)
+    setEstado(parseEstado((montoGiftcard as MontoGiftCard & { estado?: number | string | boolean }).estado))
     setOpenModal(true)
   }
 

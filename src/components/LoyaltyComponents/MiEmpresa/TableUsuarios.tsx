@@ -64,6 +64,8 @@ import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -147,6 +149,9 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
   const [Asignar] = useState([])
   const [NewUSer, SetNewUSer] = useState([])
 
+  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
+  const [selectedSucursal, setSelectedSucursal] = useState<string>('0')
+
   const OpenModalCreateNewUser = async () => {
     const DataRequest = await GetRolesList(Values.empresaId)
 
@@ -227,6 +232,14 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
 
     return <CustomAvatar src={avatar} size={34} />
   }
+
+  useEffect(() => {
+    if (!Values?.rnc) return
+
+    GetSucursales({ rnc: Values.rnc, status: 'ACT' }).then(res => {
+      setSucursales(res)
+    })
+  }, [Values?.rnc])
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -442,6 +455,21 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
+
+            <CustomTextField
+              select
+              value={selectedSucursal}
+              onChange={e => setSelectedSucursal(String(e.target.value))}
+              className='is-[270px]'
+            >
+              <MenuItem value='0'>Todas las sucursales</MenuItem>
+              {sucursales.map(sucursal => (
+                <MenuItem key={sucursal.rnc} value={sucursal.rnc}>
+                  {sucursal.nombre}
+                </MenuItem>
+              ))}
+
+            </CustomTextField>
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_LISTA_USUARIOS}>
               <Buttonexport data={data} />
             </AccionPermisoWrapper>
@@ -517,6 +545,7 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
             onClose={OncloseHandler}
             Filtros={NewUSer != null ? NewUSer : []}
             params={useParams()}
+            sucursales={sucursales}
           />
           <UsuarioRol
             open={ViewAsignar}

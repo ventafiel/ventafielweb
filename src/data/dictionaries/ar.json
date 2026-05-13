@@ -1080,7 +1080,18 @@
               "Fecha": "التاريخ",
               "QTY": "الكمية",
               "price": "السعر",
-              "Total": "الإجمالي"
+              "Total": "الإجمالي",
+              "sucursal": "الفرع",
+              "seleccionaSucursal": "اختر فرعًا",
+              "localidad": "المنطقة",
+              "articulo": "العنصر",
+              "reservaPlaceholder": "حجز..",
+              "fechaInicio": "تاريخ البدء",
+              "fechaFin": "تاريخ الانتهاء",
+              "allDay": "طوال اليوم",
+              "cantidadArticulosDisponibles": "عدد العناصر المتاحة:",
+              "mesasAsignadasObligatorio": "الطاولات المخصصة (إلزامي)",
+              "noHayMesasDisponibles": "لا توجد طاولات متاحة"
             },
             "ListadoTabla": {
               "Title": "الحجوزات",
@@ -1111,6 +1122,22 @@
               "serviciosProfesionales": "خدمات مهنية",
               "empresaServicios": "شركة خدمات",
               "operadores": "المشغلون"
+            },
+            "ConfiguracionLocalidades": {
+              "crearZona": "إنشاء منطقة",
+              "nombre": "الاسم",
+              "sucursal": "الفرع",
+              "localizacion": "الموقع",
+              "imagen": "صورة"
+            },
+            "ConfiguracionFeriados": {
+              "actualizarFeriado": "تحديث العطلة",
+              "agregarFeriado": "إضافة عطلة",
+              "titulo": "العنوان",
+              "fechaInicio": "تاريخ البدء",
+              "fechaFin": "تاريخ الانتهاء",
+              "allDay": "طوال اليوم",
+              "placeholder": "عطلة.."
             },
             "ConfiguracionCheckCards": {
               "tituloRestaurante": "حجوزات العناصر",
