@@ -359,11 +359,7 @@ export const ACTION_IDS = {
   // ***** Banner - E-Commerce *****
   ELIMINAR_BANNER: 322,
   EDITAR_BANNER: 323,
-  EXPORTAR_BANNER: 324,
-
-  // ***** Presentaciones - CRM *****
-  VER_PRESENTACIONES: 325,
-  EXPORTAR_PRESENTACIONES: 326
+  EXPORTAR_BANNER: 324
 } as const
 
 // IDs de submodulos comunes
