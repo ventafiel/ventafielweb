@@ -382,7 +382,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
         // Filtrar por sucursal si está seleccionada
         if (showSucursalFilter && filterSucursal !== '0') {
-          sortedData = sortedData.filter(order => order.userSucursal === parseInt(filterSucursal) || order.userSucursal === filterSucursal)
+          const selectedSucursal = Number(filterSucursal)
+
+          sortedData = sortedData.filter(order => Number(order.EmpresaID ?? order.userSucursal) === selectedSucursal)
         }
 
         setData(sortedData)
