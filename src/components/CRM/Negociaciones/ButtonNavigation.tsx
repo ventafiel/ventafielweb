@@ -35,7 +35,7 @@ export default function ButtonNavigation({ tabContentList }: props) {
                             <Tab value='citas' label='Citas' className='mr-2' />
                             <Tab value='supervision' label='Supervision de ventas' className='mr-2' />
                             <Tab value='cierre' label='Reporte de cierre' className='mr-2' />
-                            
+                            <Tab value='presentaciones' label='Presentaciones' className='mr-2' />
 
 
                         </CustomTabList>
