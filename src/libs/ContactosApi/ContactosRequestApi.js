@@ -62,7 +62,6 @@ export const GetRequest = async params => {
         Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
-addsolicitudcliente
     return response.json()
   } catch (error) {
     throw new Error(error)
