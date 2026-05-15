@@ -172,7 +172,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [DrawerData,] = useState({} as ProductosTypes2)
 
   // const [ecommerceStatus, setEcommerceStatus] = useState<string>('0')
-  const [statusCategoria, setCategoria] = useState<string>('')
+  const [statusCategoria, setCategoria] = useState<string>('0')
   const isFiltersLoading = isCategoriesLoading || isSucursalesLoading
 
   // const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
@@ -181,11 +181,11 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [giftDialogOpen, setGiftDialogOpen] = useState(false)
   const [giftProduct, setGiftProduct] = useState<ProductosTypes2 | null>(null)
 
-  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([]);
+  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
   const [statusSucursal, setStatusSucursal] = useState<string>('0')
 
   useEffect(() => {
-    if (!valor?.rnc) return
+    if (!isPalaPizza || !valor?.rnc) return
 
     let isActive = true
 
@@ -195,7 +195,15 @@ const TableProducts = ({ tableData, params }: Props) => {
       .then((sucursalesData) => {
         if (!isActive) return
 
-        setSucursales(sucursalesData)
+        const sucursalesDisponibles = Array.isArray(sucursalesData) ? sucursalesData : []
+
+        setSucursales(sucursalesDisponibles)
+
+        if (sucursalesDisponibles.length > 0) {
+          setStatusSucursal(String(sucursalesDisponibles[0].empresaid))
+        } else {
+          setStatusSucursal('0')
+        }
       })
       .finally(() => {
         if (!isActive) return
@@ -209,19 +217,28 @@ const TableProducts = ({ tableData, params }: Props) => {
   }, [valor?.rnc])
 
   useEffect(() => {
+    if (isSucursalesLoading) return
+
+    if (isPalaPizza && !statusSucursal) return
+
     let isActive = true
 
     setIsCategoriesLoading(true)
 
-    GetAllCategories(valor.empresaId)
+    const empresaParaCategorias = isPalaPizza && statusSucursal !== '0' ? Number(statusSucursal) : valor.empresaId
+
+    GetAllCategories(empresaParaCategorias)
       .then((result: any) => {
         if (!isActive) return
 
-        setCategoriaSelected(result)
-        
-        // Establece la primera categoría por defecto
-        if (result && result.length > 0) {
-          setCategoria(result[1].id)
+        const categorias = Array.isArray(result) ? result : []
+
+        setCategoriaSelected(categorias)
+
+        if (categorias.length > 0) {
+          setCategoria(String(categorias[0].id))
+        } else {
+          setCategoria('0')
         }
       })
       .finally(() => {
@@ -230,19 +247,19 @@ const TableProducts = ({ tableData, params }: Props) => {
         setIsCategoriesLoading(false)
       })
 
-    // GetStatusOrder().then((result: any) => {
-    //   setEcommerceStatusSelected(result)
-    // })
     return () => {
       isActive = false
     }
-  }, [valor.empresaId])
+  }, [statusSucursal, isSucursalesLoading])
 
   // const [Stock, setStock] = useState<DropStock['stock']>('')
   const [open, setOpen] = useState<boolean>(false)
 
   useEffect(() => {
-    if (!statusCategoria) return
+    if (!statusCategoria || isFiltersLoading) return
+
+    const empresaParaProductos = valor.empresaId
+    const sucursalParaProductos = isPalaPizza ? Number(statusSucursal) : 0
 
     let isActive = true
 
@@ -250,11 +267,11 @@ const TableProducts = ({ tableData, params }: Props) => {
     setIsTableLoading(true)
 
     const params = {
-      empresaid: valor.empresaId,
+      empresaid: empresaParaProductos,
 
       // status: String(ecommerceStatus),
       statusCategoria: String(statusCategoria),
-      sucursalID: Number(statusSucursal)
+      sucursalID: sucursalParaProductos
     }
 
     GetProducts(params)
@@ -277,7 +294,7 @@ const TableProducts = ({ tableData, params }: Props) => {
     return () => {
       isActive = false
     }
-  }, [statusCategoria, statusSucursal, valor.empresaId])
+  }, [statusCategoria, statusSucursal, isFiltersLoading])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
   // const EditHabilitar = async (params: any) => {
@@ -744,26 +761,6 @@ const TableProducts = ({ tableData, params }: Props) => {
 
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-[2px]'>
           <Grid container spacing={0} sx={{ width: 'auto', gap: '10px' }}>
-            <Grid item xs='auto'>
-              <CustomTextField
-                select
-                id='select-category'
-                className='is-[250px]'
-                SelectProps={{ displayEmpty: true }}
-                value={statusCategoria}
-                disabled={isFiltersLoading}
-                onChange={e => setCategoria(e.target.value)}
-              >
-                <MenuItem value='' disabled>
-                  {isFiltersLoading ? 'Cargando categorias...' : 'Select Categoria'}
-                </MenuItem>
-                {CategoriaSelected.map(x => (
-                  <MenuItem key={x.id} value={x.id}>
-                    {x.nombre}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            </Grid>
 
             {
               isPalaPizza && (
@@ -777,7 +774,9 @@ const TableProducts = ({ tableData, params }: Props) => {
                     disabled={isFiltersLoading}
                     onChange={e => setStatusSucursal(e.target.value)}
                   >
-                    <MenuItem value='0'>Select Sucursal</MenuItem>
+                    <MenuItem value='0'>
+                      {isSucursalesLoading ? 'Cargando sucursales...' : 'Todas las sucursales'}
+                    </MenuItem>
                     {sucursales?.map(x => (
                       <MenuItem key={x.empresaid} value={String(x.empresaid)}>
                         {x.nombre}
@@ -787,6 +786,26 @@ const TableProducts = ({ tableData, params }: Props) => {
                 </Grid>
               )
             }
+            <Grid item xs='auto'>
+              <CustomTextField
+                select
+                id='select-category'
+                className='is-[250px]'
+                SelectProps={{ displayEmpty: true }}
+                value={statusCategoria}
+                disabled={isFiltersLoading}
+                onChange={e => setCategoria(e.target.value)}
+              >
+                <MenuItem value='0'>
+                  {isFiltersLoading ? 'Cargando categorias...' : 'Todas las categorias'}
+                </MenuItem>
+                {CategoriaSelected.map(x => (
+                  <MenuItem key={x.id} value={x.id}>
+                    {x.nombre}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
           </Grid>
         </CardContent>
 
