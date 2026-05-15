@@ -45,6 +45,8 @@ const ReporteDeCierre = dynamic(() => import('@/components/CRM/Negociaciones/Rep
 const SupervisionNegociaciones = dynamic(() => import('@/components/CRM/Negociaciones/SupervisionNegociaciones/supervisionNegociaciones'))
 const Presentaciones = dynamic(() => import('@/components/CRM/Presentaciones/PresentacionesTable'))
 
+const Citas = dynamic(() => import('@/components/CRM/Negociaciones/Citas/Citas'))
+  
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
@@ -52,6 +54,9 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
   supervision: <Supervision />,
   cierre: <ReporteDeCierre />,
   supervisionNegociaciones: <SupervisionNegociaciones />,
+
+  citas: <Citas />
+,
   presentaciones: <Presentaciones />
 })
 
