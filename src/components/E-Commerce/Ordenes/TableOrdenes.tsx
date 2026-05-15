@@ -3,8 +3,6 @@
 // React Imports
 import { useEffect, useState, useMemo } from 'react'
 
-import React from 'react'
-
 import Card from '@mui/material/Card'
 import Chip from '@mui/material/Chip'
 import { getLocalizedUrl } from '@/utils/i18n'
@@ -43,6 +41,7 @@ import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetOrders, UpdateStatusOrden, CaptureHoldAZulPayment, CancelHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
@@ -177,7 +176,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterDay, setFilterDay] = useState<string>(String(today.getDate()))
   const [filterMonth, setFilterMonth] = useState<string>(String(today.getMonth() + 1))
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
-
+  const [filterSucursal, setFilterSucursal] = useState<string>('0')
+  const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
+  const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
+  
   // Función para obtener los días del mes
   const getDaysInMonth = (month: number, year: number) => {
     return new Date(year, month, 0).getDate()
@@ -308,7 +310,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setverboton(true)
   }
 
-  const [anchorEl, setAnchorEl] = React.useState(null);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
   const OpenDelivey = (values: any) => {
@@ -374,9 +376,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     GetOrders(params)
       .then(result => {
         // Sort data by date in descending order (newest first)
-        const sortedData = [...result].sort((a, b) => {
+        let sortedData = [...result].sort((a, b) => {
           return new Date(b.Fecha).getTime() - new Date(a.Fecha).getTime()
         });
+
+        // Filtrar por sucursal si está seleccionada
+        if (showSucursalFilter && filterSucursal !== '0') {
+          const selectedSucursal = Number(filterSucursal)
+
+          sortedData = sortedData.filter(order => Number(order.EmpresaID ?? order.userSucursal) === selectedSucursal)
+        }
 
         setData(sortedData)
       })
@@ -386,7 +395,27 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       .finally(() => {
         setIsLoading(false)
       })
-  }, [valor.empresaId, filterDay, filterMonth, filterYear])
+  }, [valor.empresaId, filterDay, filterMonth, filterYear, filterSucursal, showSucursalFilter])
+
+  useEffect(() => {
+    if (!showSucursalFilter && filterSucursal !== '0') {
+      setFilterSucursal('0')
+    } else if (showSucursalFilter) {
+      // Cargar sucursales del API cuando empresaId y userSucursal son iguales, usando el rnc
+      GetSucursales({ rnc: valor.rnc, status: "ACT" })
+        .then(result => {
+          const formattedSucursales: Array<{ empresaid: number | string; nombre: string }> = result.map((sucursal: any) => ({
+            empresaid: sucursal.empresaid ?? sucursal.EmpresaID ?? sucursal.id ?? sucursal.SucursalID,
+            nombre: sucursal.nombre || sucursal.Nombre
+          }))
+
+          setSucursales(formattedSucursales)
+        })
+        .catch(error => {
+          console.error('Error fetching sucursales:', error)
+        })
+    }
+  }, [showSucursalFilter, filterSucursal, valor.rnc])
 
   useEffect(() => {
     if (orders.length == 0) {
@@ -1003,6 +1032,29 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
+
+              {showSucursalFilter && (
+                <>
+                  {/* Filtro para obtener las sucursales */}
+                  <CustomTextField
+                    select
+                    value={filterSucursal}
+                    onChange={e => setFilterSucursal(e.target.value)}
+                    className='is-[150px]'
+                  >
+                    <MenuItem value='0'>Todas las sucursales</MenuItem>
+                    {sucursales && sucursales.length > 0 ? (
+                        sucursales.map((sucursal: { empresaid: number | string; nombre: string }) => (
+                          <MenuItem key={sucursal.empresaid} value={String(sucursal.empresaid)}>
+                          {sucursal.nombre}
+                        </MenuItem>
+                      ))
+                    ) : (
+                      <MenuItem disabled>Sin sucursales</MenuItem>
+                    )}
+                  </CustomTextField>
+                </>
+              )}
 
               <div className='step-4'>
                 <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ORDENES}>

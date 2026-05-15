@@ -18,7 +18,7 @@ interface props {
 }
 
 export default function ButtonNavigation({ tabContentList }: props) {
-    const [activeTab, setActiveTab] = useState('supervisionNegociaciones')
+    const [activeTab, setActiveTab] = useState('citas')
 
     const handleChange = (event: SyntheticEvent, value: string) => {
         setActiveTab(value)
@@ -32,6 +32,7 @@ export default function ButtonNavigation({ tabContentList }: props) {
                         <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
                             <Tab value='supervisionNegociaciones' label='Supervisión Negociaciones' className='mr-2' />
                             <Tab value='negociacion' label='Negociaciones' className='mr-2' />
+                            <Tab value='citas' label='Citas' className='mr-2' />
                             <Tab value='supervision' label='Supervision de ventas' className='mr-2' />
                             <Tab value='cierre' label='Reporte de cierre' className='mr-2' />
                             <Tab value='presentaciones' label='Presentaciones' className='mr-2' />

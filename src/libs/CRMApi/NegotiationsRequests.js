@@ -1,5 +1,5 @@
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import {CrmApi} from '../ApiConfi';
+import { CrmApi } from '../ApiConfi';
 
 
 export const GetNegotiations = async (params) => {
@@ -28,7 +28,7 @@ export const GetNegotiations = async (params) => {
   }
 }
 
-export const updateNegotiationPhase = async ( negotiationObject ) => {
+export const updateNegotiationPhase = async (negotiationObject) => {
   try {
     const token = localStorage.getItem('Token');
 
@@ -189,7 +189,7 @@ export const GetCustomerServicesToSelect = async () => {
 
 export const GetProductsToSelect = async () => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetProductsToSelect`, {
       method: 'GET',
@@ -215,8 +215,8 @@ export const GetProductsToSelect = async () => {
 
 export const GetDeaslsTypesToSelect = async () => {
   try {
-     const token = localStorage.getItem('Token');
-     
+    const token = localStorage.getItem('Token');
+
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDeaslsTypesToSelect`, {
       method: 'GET',
       headers: {
@@ -241,7 +241,7 @@ export const GetDeaslsTypesToSelect = async () => {
 
 export const GetCurrenciesToSelect = async () => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetCurrenciesToSelect`, {
       method: 'GET',
@@ -267,7 +267,7 @@ export const GetCurrenciesToSelect = async () => {
 
 export const GetPlansVentafielToSelect = async () => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetPlansVentafiel`, {
       method: 'GET',
@@ -294,7 +294,7 @@ export const GetPlansVentafielToSelect = async () => {
 export const GetEmployeeBySellerId = async (sellerId) => {
   const token = await getToken();
 
-    try {
+  try {
     const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
       method: 'GET',
       headers: {
@@ -318,7 +318,7 @@ export const GetEmployeeBySellerId = async (sellerId) => {
 
 export const GetUserIDBySeller = async (sellerId) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetUserIDBySeller?SellerId=${sellerId}`, {
       method: 'GET',
@@ -343,9 +343,9 @@ export const GetUserIDBySeller = async (sellerId) => {
 }
 
 
-export const AddNewNegotiation = async ( negotiationObject ) => {
+export const AddNewNegotiation = async (negotiationObject) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/AddNewNegotiation`, {
       method: 'POST',
@@ -395,9 +395,9 @@ export const AddNewNegotiation = async ( negotiationObject ) => {
 //   }
 // }
 
-export const UpdateNegotiation = async ( negotiationObject ) => {
+export const UpdateNegotiation = async (negotiationObject) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/UpdateNegotiation`, {
       method: 'PUT',
@@ -425,111 +425,111 @@ export const UpdateNegotiation = async ( negotiationObject ) => {
 
 export const getTasksDetailsObjectivesReport = async (parameters) => {
 
-    // Construir los parámetros de la URL
-    const queryParams = new URLSearchParams({
-        TaskCode: parameters.taskCode,
-        ObjectiveId: parameters.objectiveId,
-        NegotiationId: parameters.negotiationId,
-        ProspectId: parameters.prospectId,
-        CustomerCode: parameters.customerCode || '',
-        currentUserId: parameters.currentUserId,
-        CompanySelected: parameters.companySelected
+  // Construir los parámetros de la URL
+  const queryParams = new URLSearchParams({
+    TaskCode: parameters.taskCode,
+    ObjectiveId: parameters.objectiveId,
+    NegotiationId: parameters.negotiationId,
+    ProspectId: parameters.prospectId,
+    CustomerCode: parameters.customerCode || '',
+    currentUserId: parameters.currentUserId,
+    CompanySelected: parameters.companySelected
+  });
+
+  const url = `${CrmApi}/CRM/Negociaciones/GetTasksDetailsObjectivesReport?${queryParams}`;
+
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
-    const url = `${CrmApi}/CRM/Negociaciones/GetTasksDetailsObjectivesReport?${queryParams}`;
-
-    try {
-       const token = localStorage.getItem('Token');
-
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token.slice(1, -1)}`
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        return data;
-    } catch (error) {
-        console.error('Error fetching tasks details objectives report:', error);
-        throw error;
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    return data;
+  } catch (error) {
+    console.error('Error fetching tasks details objectives report:', error);
+    throw error;
+  }
 }
 
 export const addTaskGantt = async (taskData, currentUserId = 1370, companySelected = "TB") => {
-    try {
-       const token = localStorage.getItem('Token');
-        const url = `${CrmApi}/CRM/Negociaciones/AddTaskGantt?currentUserId=${currentUserId}&companySelected=${companySelected}`;
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/AddTaskGantt?currentUserId=${currentUserId}&companySelected=${companySelected}`;
 
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                Authorization: `Bearer ${token.slice(1, -1)}`
-            },
-            body: JSON.stringify(taskData)
-        });
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(taskData)
+    });
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        return result;
-    } catch (error) {
-        console.error('Error adding task:', error);
-        throw error;
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const result = await response.json();
+
+    return result;
+  } catch (error) {
+    console.error('Error adding task:', error);
+    throw error;
+  }
 }
 
 export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
 
-    const queryParams = new URLSearchParams({
-        companyID: companyID,
-        estado: estado
+  const queryParams = new URLSearchParams({
+    companyID: companyID,
+    estado: estado
+  });
+
+  const url = `${CrmApi}/CRM/Negociaciones/GetAllEmployees?${queryParams}`;
+
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     });
 
-    const url = `${CrmApi}/CRM/Negociaciones/GetAllEmployees?${queryParams}`;
-
-    try {
-       const token = localStorage.getItem('Token');
-
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                Authorization: `Bearer ${token.slice(1, -1)}`
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const employees = await response.json();
-
-        return employees;
-    } catch (error) {
-        console.error('Error fetching employees:', error);
-        throw error;
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const employees = await response.json();
+
+    return employees;
+  } catch (error) {
+    console.error('Error fetching employees:', error);
+    throw error;
+  }
 }
 
 
 
 
-export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025,sellerName='Carlos Planas') => {
+export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025, sellerName = 'Carlos Planas') => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones?pageNumber=${pageNumber}&pageSize=${pageSize}&year=${year}&sellerName=${sellerName} `;
 
     const response = await fetch(url, {
@@ -555,9 +555,9 @@ export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100
 
 
 
-export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber,tipo) => {
+export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber, tipo) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetDetallesSupervisionNegociaciones?negociacionNumber=${NegociacionNumber}&tipo=${tipo}`;
 
     const response = await fetch(url, {
@@ -583,7 +583,7 @@ export const GetDetallesSupervisionNegociaciones = async (NegociacionNumber,tipo
 
 export const GetNegotiationbyId = async (negociacionId) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetNegotiationbyId?negociacionId=${negociacionId} `;
 
     const response = await fetch(url, {
@@ -616,7 +616,7 @@ export const DisableDeal = async (dealId) => {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
-        
+
       },
       body: JSON.stringify({
         dealId: dealId,
@@ -649,7 +649,7 @@ export const GetNegotiationPhases = async () => {
       method: 'GET',
       headers: {
         'authorization': `Bearer ${token}`
-        
+
       }
     });
 
@@ -669,7 +669,7 @@ export const GetNegotiationPhases = async () => {
 
 export const GetInternalServiceRequestsByDealId = async (negociacionId) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
     const url = `${CrmApi}/CRM/Negociaciones/GetInternalServiceRequestsByDealId?dealId=${negociacionId} `;
 
     const response = await fetch(url, {
@@ -694,7 +694,7 @@ export const GetInternalServiceRequestsByDealId = async (negociacionId) => {
 
 export const GetDirections = async () => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDirectionsList`, {
       method: 'GET',
@@ -719,7 +719,7 @@ export const GetDirections = async () => {
 
 export const GetDepartments = async (DirectionId) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetDepartmentsList?DirectionId=${DirectionId}`, {
       method: 'GET',
@@ -744,7 +744,7 @@ export const GetDepartments = async (DirectionId) => {
 
 export const GetServiceRequestTypes = async (DirectionId, DepartmentId) => {
   try {
-     const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetServiceRequestTypesList?DirectionId=${DirectionId}&DepartmentId=${DepartmentId}`, {
       method: 'GET',
@@ -769,29 +769,29 @@ export const GetServiceRequestTypes = async (DirectionId, DepartmentId) => {
 
 
 export const addNewInternalServiceRequest = async (requestData) => {
-    try {
-       const token = localStorage.getItem('Token');
-        const url = `${CrmApi}/CRM/Negociaciones/AddNewInternalRequest`;
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/AddNewInternalRequest`;
 
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                Authorization: `Bearer ${token.slice(1, -1)}`
-            },
-            body: JSON.stringify(requestData)
-        });
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(requestData)
+    });
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        return result;
-    } catch (error) {
-        console.error('Error adding internal request:', error);
-        throw error;
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
+
+    const result = await response.json();
+
+    return result;
+  } catch (error) {
+    console.error('Error adding internal request:', error);
+    throw error;
+  }
 }
