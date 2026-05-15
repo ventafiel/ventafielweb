@@ -390,9 +390,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     GetOrders(params)
       .then(result => {
         // Sort data by date in descending order (newest first)
-        const sortedData = [...result].sort((a, b) => {
+        let sortedData = [...result].sort((a, b) => {
           return new Date(b.Fecha).getTime() - new Date(a.Fecha).getTime()
         });
+
+        // Filtrar por sucursal si está seleccionada
+        if (showSucursalFilter && filterSucursal !== '0') {
+          const selectedSucursal = Number(filterSucursal)
+
+          sortedData = sortedData.filter(order => Number(order.EmpresaID ?? order.userSucursal) === selectedSucursal)
+        }
 
         setData(sortedData)
       })
