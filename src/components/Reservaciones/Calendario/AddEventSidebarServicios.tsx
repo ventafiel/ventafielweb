@@ -590,7 +590,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       isEnable: true,
       total: parseFloat(formData.price.toString() + '.00'),
       usuarioId: InfoUser.usuarioid,
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      OperarioId: null
     }
 
     await CreateReservaciones_Espacio(params)
@@ -674,7 +675,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       isEnable: true,
       total: parseFloat(formData.price.toString() + '.00'),
       usuarioId: InfoUser.usuarioid,
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      OperarioId: null
     }
 
     await UpdateReservacion_Personal(params)
@@ -869,15 +871,20 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       return false
     }
 
-    const params = {
+    const params: any = {
       Id: reservationId,
       Empresaid: InfoUser.empresaId,
       SucursalId: formData.sucursalId > 0 ? formData.sucursalId : sucursalId,
-      ZonaId: Number(formData.EventType),
+      // Para servicios ZonaId no se usa; enviar 0 para evitar validación de mesa
+      ZonaId: 0,
       Articulo: articuloId,
       StartDate: FormateDate(formData.StartDate),
       EndDate: FormateDate(formData.EndDate),
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      tipoNegocio: TipoNegocios,
+      // Servicios sin operador no envían OperarioId; cuando sea profesional y requiera operario,
+      // este componente debe utilizar la variante con selector de operador.
+      OperarioId: null
     }
 
     const resp: any = await ValidReservacion(params)

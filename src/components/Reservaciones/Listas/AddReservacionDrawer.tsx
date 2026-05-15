@@ -300,6 +300,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         tipoNegocio: TipoNegocios,
         title: formData.title,
         Articulo: formData.Articulo,
+        OperarioId: null,
         startDate:FormateDate(formData.StartDate),
         endDate: FormateDate(formData.EndDate),
         description: formData.description,
@@ -339,7 +340,9 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       endDate: FormateDate(formData.EndDate),
       EventTypeBool: Number(formData.EventType),
       ZonaId: Number(formData.EventType),
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      tipoNegocio: TipoNegocios,
+      OperarioId: null
   }
 
 

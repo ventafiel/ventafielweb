@@ -5,10 +5,13 @@ export const GetOperadores = async params => {
     const isObjectParams = typeof params === 'object' && params !== null
     const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
     const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const rawServiceId = isObjectParams ? (params.serviceId ?? params.ServiceId ?? params.servicioId) : undefined
     const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const hasServiceFilter = rawServiceId !== undefined && rawServiceId !== null && String(rawServiceId).trim().length > 0
     const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+    const serviceQuery = hasServiceFilter ? `&serviceId=${Number(rawServiceId)}` : ''
 
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadores?empresaId=${empresaId}${sucursalQuery}`, {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadores?empresaId=${empresaId}${sucursalQuery}${serviceQuery}`, {
       method: 'GET'
     })
 
@@ -24,10 +27,13 @@ export const GetOperadoresFiltro = async params => {
     const isObjectParams = typeof params === 'object' && params !== null
     const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
     const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const rawServiceId = isObjectParams ? (params.serviceId ?? params.ServiceId ?? params.servicioId) : undefined
     const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const hasServiceFilter = rawServiceId !== undefined && rawServiceId !== null && String(rawServiceId).trim().length > 0
     const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+    const serviceQuery = hasServiceFilter ? `&serviceId=${Number(rawServiceId)}` : ''
 
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadoresFiltro?empresaId=${empresaId}${sucursalQuery}`, {
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadoresFiltro?empresaId=${empresaId}${sucursalQuery}${serviceQuery}`, {
       method: 'GET'
     })
 

@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, forwardRef, useMemo, useCallback } from 'react'
+import { useState, useEffect, forwardRef, useMemo, useCallback, useRef } from 'react'
 
 // MUI Imports
 import Box from '@mui/material/Box'
@@ -73,6 +73,19 @@ type Operadores = {
   operadoresFiltro?: { OperadorId: number; Operador: string, ServicioId: number }[]
 }
 
+type OperadorOption = {
+  OperadorId?: number | string
+  operadorId?: number | string
+  id?: number | string
+  Operador?: string
+  operador?: string
+  Nombre?: string
+  ServicioId?: number | string
+  servicioId?: number | string
+  SucursalId?: number | string
+  sucursalId?: number | string
+}
+
 
 /**
  * Valores del formulario para reservaciones de servicios con selección de operador.
@@ -90,7 +103,6 @@ type FormDataType = {
   price: number
   Total: number
   articulo: number
-  sucursalId: number
 }
 
 type DisponibilidadConfig = {
@@ -128,12 +140,6 @@ const parseTimeOnDate = (baseDate: Date, rawTime?: string) => {
   return parsed
 }
 
-/**
- * Obtiene la ventana horaria válida del servicio para un día específico.
- * @param config Configuración de disponibilidad/horario del backend.
- * @param date Día a evaluar.
- * @returns Rango `{ start, end }` o `null` cuando no hay disponibilidad para ese día.
- */
 /**
  * Obtiene la ventana horaria válida del servicio para un día específico.
  * @param config Configuración de disponibilidad/horario del backend.
@@ -216,7 +222,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     selectedSucursalId: selectedSucursalIdProp
   } = props
 
-  const initialData: FormDataType = useMemo(() => ({
+  const initialData = useMemo<FormDataType>(() => ({
     title: '',
     StartDate: new Date(),
     EndDate: new Date(),
@@ -228,9 +234,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     QTY: 1,
     price: 0,
     Total: 0,
-    articulo: 0,
-    sucursalId: Number(selectedSucursalIdProp ?? 0)
-  }), [selectedSucursalIdProp])
+    articulo: 0
+  }), [])
 
 
   const TimeAvalableInitialData: TimeAvailable = {
@@ -245,10 +250,37 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
+  const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
+  const isServiciosProfesionales = Number(TipoNegocios) === 2
+
+  //const isServiciosPersonales = Number(TipoNegocios) === 1
+  const isRestaurante = Number(TipoNegocios) === 0
+
+  const [selectedSucursalId, setSelectedSucursalId] = useState<number>(() => Number(selectedSucursalIdProp ?? 0))
+
+  const servicesRequestParams = useMemo(() => {
+    if (!isServiciosProfesionales) return InfoUser.empresaId
+
+    return {
+      empresaId: InfoUser.empresaId,
+      sucursalId: selectedSucursalId > 0 ? selectedSucursalId : undefined
+    }
+  }, [InfoUser.empresaId, isServiciosProfesionales, selectedSucursalId])
+
+  const operatorsRequestParams = useMemo(() => {
+    if (!isServiciosProfesionales) return InfoUser.empresaId
+
+    return {
+      empresaId: InfoUser.empresaId,
+      sucursalId: selectedSucursalId > 0 ? selectedSucursalId : undefined,
+      serviceId: Number(formData.EventType) > 0 ? Number(formData.EventType) : undefined
+    }
+  }, [InfoUser.empresaId, isServiciosProfesionales, selectedSucursalId, formData.EventType])
+
   /**
    * Hook de consulta para catálogo de servicios.
    */
-  const DataRequest: any = UseFidelizacionHook(GetService, InfoUser.empresaId)
+  const DataRequest: any = UseFidelizacionHook(GetService, servicesRequestParams)
 
   /**
    * Hook de consulta para ventana horaria de disponibilidad por día.
@@ -258,15 +290,10 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   /**
    * Hook de consulta para operadores vinculados a servicios.
    */
-  const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, InfoUser.empresaId)
-
-
-  const TipoNegocios = JSON.parse(localStorage.getItem('TipoNegocio')!)
+  const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, operatorsRequestParams)
 
   const [Servicio, SetServicio] = useState(...[DataRequest.data as Servicios])
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
-
-
   const [VisibleFalseAlert, SetVisibleFalseAlert] = useState(false)
   const [VisibleTrueAlert, SetVisibleTrueAlert] = useState(false)
   const [ValidationErrorMessage, setValidationErrorMessage] = useState('')
@@ -274,12 +301,41 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
-  const selectedSucursalId = Number(selectedSucursalIdProp ?? 0)
 
   useEffect(() => {
     SetServicio(DataRequest.data as Servicios)
     SetOperador(OperadoresData.data as Operadores)
   }, [DataRequest.data, OperadoresData.data])
+
+  const availableOperators = useMemo<OperadorOption[]>(() => {
+    const source = (() => {
+      const operadoresData = (OperadoresData.data as Operadores) ?? {}
+
+      if (Array.isArray((operadoresData as any).operadoresFiltro) && (operadoresData as any).operadoresFiltro.length > 0) {
+        return (operadoresData as any).operadoresFiltro
+      }
+
+      if (Array.isArray((operadoresData as any).operadores)) {
+        return (operadoresData as any).operadores
+      }
+
+      if (Array.isArray(operadoresData)) {
+        return operadoresData
+      }
+
+      return []
+    })()
+
+    return source.filter((operator: OperadorOption) => {
+      const operatorServiceId = Number(operator?.ServicioId ?? operator?.servicioId ?? 0)
+      const operatorSucursalId = Number(operator?.SucursalId ?? operator?.sucursalId ?? 0)
+
+      if (Number(formData.EventType) > 0 && operatorServiceId !== Number(formData.EventType)) return false
+      if (selectedSucursalId > 0 && operatorSucursalId > 0 && operatorSucursalId !== Number(selectedSucursalId)) return false
+
+      return true
+    })
+  }, [OperadoresData.data, formData.EventType, selectedSucursalId])
 
   // Load sucursales
   useEffect(() => {
@@ -405,24 +461,47 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     * @returns `void`.
    */
   const resetToStoredValues = useCallback(() => {
-    const operadoresData = (OperadoresData.data as Operadores) ?? {}
-    const serviciosData = (DataRequest.data as Servicios) ?? {}
-
-    SetOperador({ ...operadoresData, operadoresFiltro: [] })
-
     if (calendars.selectedEvent !== null) {
       const event = calendars.selectedEvent
 
       setValue('title', event?.title || '')
 
-      const Articulovalues = serviciosData.servicios?.find(x => x.Id == event?.eventId)
-      const Operadoress = operadoresData.operadores?.filter(x => x.ServicioId == event?.eventId)
-
-
-      if (Operadoress != null) SetOperador({ ...operadoresData, operadoresFiltro: Operadoress })
-
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : new Date()
+
+      const selectedServiceId = Number(
+        event?.eventId ?? event?.extendedProps?.eventId ?? event?.eventType ?? event?.EventType ?? 0
+      )
+
+      const selectedOperatorId = Number(
+        event?.articulo ??
+          event?.operarioId ??
+          event?.extendedProps?.articulo ??
+          event?.extendedProps?.operarioId ??
+          0
+      )
+
+      const selectedService = (Servicio.servicios ?? []).find(x => Number(x.Id) === selectedServiceId)
+
+      const resolvedPrice = Number(
+        event?.precio ??
+          event?.extendedProps?.precio ??
+          event?.servicioPrecio ??
+          event?.extendedProps?.servicioPrecio ??
+          selectedService?.Precio ??
+          0
+      )
+
+      const resolvedSucursalId = Number(
+        event?.sucursalId ??
+          event?.extendedProps?.sucursalId ??
+          event?.empresaid ??
+          event?.empresaId ??
+          InfoUser?.sucursalid ??
+          InfoUser?.SucursalId ??
+          InfoUser?.empresaId ??
+          0
+      )
 
       // Carga los datos del evento y su operador asociado para editar sin perder contexto.
       setFormData({
@@ -430,18 +509,19 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         StartDate: startDate,
         EndDate: endDate,
         description: event?.description ?? event?.extendedProps?.description ?? '',
-        articulo: event?.articulo ?? 0,
-        EventType: event?.eventId || 0,
+        articulo: selectedOperatorId,
+        EventType: selectedServiceId,
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
-        Operador: 0,
+        Operador: selectedOperatorId,
         allDay: Boolean(event?.allDay),
         QTY: 1,
-        price: Number(event?.precio ?? event?.extendedProps?.precio ?? Articulovalues?.Precio ?? 0),
-        Total: 0,
-        sucursalId: Number(event?.sucursalId ?? event?.extendedProps?.sucursalId ?? 0)
+        price: resolvedPrice,
+        Total: 0
       })
+
+      setSelectedSucursalId(resolvedSucursalId)
     }
-  }, [calendars.selectedEvent, DataRequest.data, OperadoresData.data, setValue])
+  }, [calendars.selectedEvent, setValue, Servicio.servicios, InfoUser?.sucursalid, InfoUser?.SucursalId, InfoUser?.empresaId])
 
   /**
    * Limpia el estado del drawer para una nueva reservación de servicio.
@@ -449,6 +529,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
    */
   const resetToEmptyValues = useCallback(() => {
     setFormData(initialData)
+    setSelectedSucursalId(0)
   }, [initialData])
 
   /**
@@ -457,6 +538,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
    */
   const handleSidebarClose = async () => {
     setFormData(initialData)
+    setSelectedSucursalId(0)
     clearErrors()
     handleSelectEvent(null)
     handleAddEventSidebarToggle()
@@ -544,7 +626,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
      * Resuelve la sucursal activa para validar y persistir la reservación.
      */
     const sucursalId = Number(
-      formData.sucursalId > 0 ? formData.sucursalId :
+
+      //formData.sucursalId > 0 ? formData.sucursalId :
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
       selectedSucursalId ??
@@ -561,13 +644,15 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       return
     }
 
-    const params = {
+    const params: any = {
       empresaid: InfoUser.empresaId,
       SucursalId: sucursalId,
-      ZonaId: Number(formData.EventType),
+      ZonaId: isRestaurante ? Number(formData.EventType) : 0,
       tipoNegocio: TipoNegocios,
       title: formData.title,
-      Articulo: formData.articulo,
+
+      // Para servicios (personales/profesionales) Articulo debe ser el ID del servicio
+      Articulo: isRestaurante ? formData.articulo : Number(formData.EventType),
       startDate: FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate),
       description: formData.description,
@@ -579,7 +664,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       isEnable: true,
       total: parseFloat(formData.price.toString() + '.00'),
       usuarioId: InfoUser.usuarioid,
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null
     }
 
     await CreateReservacion_Personal(params)
@@ -634,14 +720,14 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       return
     }
 
-    const params = {
+    const params: any = {
       reservacionId: parseInt(calendars.selectedEvent.id),
       empresaId: InfoUser.empresaId,
       SucursalId: sucursalId,
-      ZonaId: Number(formData.EventType),
+      ZonaId: isRestaurante ? Number(formData.EventType) : 0,
       tipoNegocio: TipoNegocios,
       title: formData.title,
-      Articulo: formData.articulo,
+      Articulo: isRestaurante ? formData.articulo : Number(formData.EventType),
       startDate: FormateDate(formData.StartDate),
       endDate: FormateDate(formData.EndDate),
       description: formData.description,
@@ -653,7 +739,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       isEnable: true,
       total: parseFloat(formData.price.toString() + '.00'),
       usuarioId: InfoUser.usuarioid,
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null
     }
 
     await UpdateReservacion_Personal(params)
@@ -695,13 +782,15 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     // Si no es válido, se queda en el form mostrando el error
   }
 
-  const canSelectService = Number(formData.sucursalId) > 0
+  const canSelectService = Number(selectedSucursalId) > 0
   const canSelectOperator = canSelectService && Number(formData.EventType) > 0
 
+  const requiresArticulo = isRestaurante || isServiciosProfesionales
+
   const canSubmitReservation =
-    Number(formData.sucursalId) > 0 &&
+    Number(selectedSucursalId) > 0 &&
     Number(formData.EventType) > 0 &&
-    Number(formData.articulo) > 0 &&
+    (requiresArticulo ? Number(formData.articulo) > 0 : true) &&
     formData.title.trim().length > 0
 
 
@@ -729,16 +818,36 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
   const ScrollWrapper = isBelowSmScreen ? 'div' : PerfectScrollbar
 
+  const hydrationKeyRef = useRef<string | null>(null)
+
+  const selectedEventId = useMemo(() => {
+    const parsed = Number(calendars.selectedEvent?.id)
+
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+  }, [calendars.selectedEvent?.id])
+
   /**
    * Hidrata el formulario al abrir el drawer según modo creación/edición.
    */
   useEffect(() => {
-    if (calendars.selectedEvent !== null) {
+    if (!addEventSidebarOpen) {
+      hydrationKeyRef.current = null
+
+      return
+    }
+
+    const hydrationKey = selectedEventId !== null ? `edit-${selectedEventId}` : 'create'
+
+    if (hydrationKeyRef.current === hydrationKey) return
+
+    if (selectedEventId !== null) {
       resetToStoredValues()
     } else {
       resetToEmptyValues()
     }
-  }, [addEventSidebarOpen, calendars.selectedEvent, resetToStoredValues, resetToEmptyValues])
+
+    hydrationKeyRef.current = hydrationKey
+  }, [addEventSidebarOpen, selectedEventId, resetToStoredValues, resetToEmptyValues])
 
   /**
    * Actualiza el servicio seleccionado, la lista de operadores y el precio de la reservación.
@@ -746,17 +855,14 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const handlerChangeServicio = (event: number) => {
     const Articulovalues = Servicio.servicios?.find(x => x.Id == event)
 
-    const Operadoress = Operador.operadores?.filter(x => x.ServicioId == event)
-
-    if (Operadoress != null) SetOperador({ ...Operador, operadoresFiltro: Operadoress })
-
     setFormData({
       ...formData,
       EventType: event,
       articulo: 0,
       Operador: 0,
       QTY: 0,
-      price: Number(Articulovalues?.Precio)
+      price: Number(Articulovalues?.Precio ?? 0),
+      Total: Number(Articulovalues?.Precio ?? 0)
     })
     SetVisibleTrueAlert(false)
     SetVisibleFalseAlert(false)
@@ -764,11 +870,15 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   }
 
   const handlerChangeSucursal = (event: number) => {
+    setSelectedSucursalId(event)
+
     setFormData({
       ...formData,
-      sucursalId: event,
       EventType: 0,
-      articulo: 0
+      articulo: 0,
+      Operador: 0,
+      price: 0,
+      Total: 0
     })
 
     SetOperador({ ...Operador, operadoresFiltro: [] })
@@ -865,9 +975,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   }
 
   const getSucursalLabel = () => {
-    const selectedSucursal = sucursales.find((sucursal: any) => Number(sucursal.empresaId) === Number(formData.sucursalId))
+    const selectedSucursal = sucursales.find((sucursal: any) => Number(sucursal.empresaId) === Number(selectedSucursalId))
 
-    return selectedSucursal?.nombre || InfoUser?.empresaName || InfoUser?.empresa || InfoUser?.nombreEmpresa || `Sucursal ${formData.sucursalId}`
+    return selectedSucursal?.nombre || InfoUser?.empresaName || InfoUser?.empresa || InfoUser?.nombreEmpresa || `Sucursal ${selectedSucursalId}`
   }
 
   const getServicioLabel = () => {
@@ -877,9 +987,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   }
 
   const getOperadorLabel = () => {
-    const selectedOperator = Operador.operadoresFiltro?.find(x => Number(x.OperadorId) === Number(formData.articulo))
+    const selectedOperator = availableOperators.find(x => Number(x.OperadorId ?? x.operadorId ?? x.id) === Number(formData.articulo))
 
-    return selectedOperator?.Operador || `Operador ${formData.articulo}`
+    return (selectedOperator?.Operador ?? selectedOperator?.operador ?? selectedOperator?.Nombre) || `Operador ${formData.articulo}`
   }
 
   const buildValidationMessage = (reason: 'sucursal' | 'servicio' | 'operador' | 'horario' | 'no-disponible', backendMessage?: string) => {
@@ -929,10 +1039,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
      * Obtiene la sucursal desde el evento actual o el contexto del usuario.
      */
     const sucursalId = Number(
-      formData.sucursalId > 0 ? formData.sucursalId :
+      selectedSucursalId > 0 ? selectedSucursalId :
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
-      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId
@@ -954,23 +1063,30 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       return false
     }
 
-    if (!Number.isFinite(Number(formData.articulo)) || Number(formData.articulo) <= 0) {
-      setValidationErrorMessage(buildValidationMessage('operador'))
-      SetVisibleTrueAlert(false)
-      SetVisibleFalseAlert(true)
+    // Para restaurante y servicios profesionales se requiere un articulo (mesa u operario).
+    if (isRestaurante || isServiciosProfesionales) {
+      if (!Number.isFinite(Number(formData.articulo)) || Number(formData.articulo) <= 0) {
+        setValidationErrorMessage(buildValidationMessage('operador'))
+        SetVisibleTrueAlert(false)
+        SetVisibleFalseAlert(true)
 
-      return false
+        return false
+      }
     }
 
-    const params = {
+    const params: any = {
       Id: reservationId,
       Empresaid: InfoUser.empresaId,
       SucursalId: sucursalId,
-      ZonaId: Number(formData.EventType),
-      Articulo: formData.articulo,
+
+      // ZonaId y Articulo se mapean según tipo de negocio
+      ZonaId: isRestaurante ? Number(formData.EventType) : 0,
+      Articulo: isRestaurante ? formData.articulo : Number(formData.EventType),
       StartDate: FormateDate(formData.StartDate),
       EndDate: FormateDate(formData.EndDate),
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      tipoNegocio: TipoNegocios,
+      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null
     }
 
     const resp: any = await ValidReservacion(params)
@@ -1077,7 +1193,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               select
               fullWidth
               id='sucursal-select'
-              value={formData.sucursalId}
+              value={selectedSucursalId}
               onChange={e => handlerChangeSucursal(Number(e.target.value))}
               label={t?.DrawerAddReservaciones?.sucursal ?? 'Sucursal'}
             >
@@ -1121,7 +1237,13 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               disabled={!canSelectOperator}
               value={formData.articulo}
               onChange={e => {
-                setFormData({ ...formData, articulo: Number(e.target.value) })
+                const operatorId = Number(e.target.value)
+
+                setFormData({
+                  ...formData,
+                  articulo: operatorId,
+                  Operador: operatorId
+                })
               }}
               label={t?.DrawerAddReservaciones?.operador ?? 'Operador'}
               inputProps={{ placeholder: TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.QTY }}
@@ -1129,9 +1251,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               <MenuItem value={0}>
                 {t?.DrawerAddReservaciones?.seleccionaOperador ?? 'Selecciona un operador'}
               </MenuItem>
-              {Operador.operadoresFiltro?.map(x => (
-                <MenuItem key={x.OperadorId} value={x.OperadorId}>
-                  {x.Operador}
+              {availableOperators.map(x => (
+                <MenuItem key={Number(x.OperadorId ?? x.operadorId ?? x.id)} value={Number(x.OperadorId ?? x.operadorId ?? x.id)}>
+                  {x.Operador ?? x.operador ?? x.Nombre ?? `Operador ${x.OperadorId ?? x.operadorId ?? x.id}`}
                 </MenuItem>
               ))}
             </CustomTextField>

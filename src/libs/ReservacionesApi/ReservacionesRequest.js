@@ -88,6 +88,7 @@ export const CreateReservaciones_Espacio = async params => {
         empresaid: params.empresaid,
         tipoNegocio: params.tipoNegocio,
         Articulo: params.Articulo,
+        OperarioId: params.OperarioId ?? null,
         description: params.description,
         startDate: params.startDate,
         endDate: params.endDate,
@@ -179,6 +180,7 @@ export const CreateReservacion_Personal = async params => {
         empresaid: params.empresaid,
         tipoNegocio: params.tipoNegocio,
         Articulo: params.Articulo,
+        OperarioId: params.OperarioId ?? null,
         description: params.description,
         startDate: params.startDate,
         endDate: params.endDate,
@@ -236,7 +238,9 @@ export const UpdateReservacion_Personal = async params => {
         eventType: params.EventType,
         Id: params.reservacionId,
         Empresaid: params.empresaId,
-        usuarioid: params.usuarioId ?? params.usuarioid
+        usuarioid: params.usuarioId ?? params.usuarioid,
+        tipoNegocio: params.tipoNegocio ?? 0,
+        OperarioId: params.OperarioId ?? null
       })
     })
 
@@ -444,7 +448,9 @@ export const ValidReservacion = async params => {
         eventType,
         ZonaId,
         SucursalId,
-        usuarioid
+        usuarioid,
+        tipoNegocio: params.tipoNegocio ?? 0,
+        OperarioId: params.OperarioId ?? null
       })
     })
 

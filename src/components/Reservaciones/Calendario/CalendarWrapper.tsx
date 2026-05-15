@@ -346,11 +346,22 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
                 title: x.title,
                 description: x.description,
                 usuarioId: resolvedUsuarioId,
-                sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
+                sucursalId: Number(
+                  x.sucursalId ?? x.SucursalId ?? x.empresaid ?? x.Empresaid ?? empresaId ?? 0
+                ),
                 sucursalNombre: String(x.sucursalNombre ?? x.SucursalNombre ?? '').trim(),
                 cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
                 zonaId: Number(
-                  x.zonaId ?? x.ZonaId ?? x.localizacion ?? x.Localizacion ?? resolvedEventId ?? 0
+                  x.zonaId ??
+                    x.ZonaId ??
+                    x.localizacion ??
+                    x.Localizacion ??
+                    x.eventTypeId ??
+                    x.EventTypeId ??
+                    x.eventType ??
+                    x.EventType ??
+                    resolvedEventId ??
+                    0
                 ),
                 zonaNombre: String(
                   x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
@@ -359,10 +370,12 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
                 mesaNombre: String(
                   x.mesaNombre ?? x.MesaNombre ?? x.nombre ?? x.Nombre ?? x.articuloNombre ?? x.mesaNombre ?? ''
                 ).trim(),
-                precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? x.price ?? x.Price ?? 0),
+                precio: Number(
+                  x.precio ?? x.Precio ?? x.servicioPrecio ?? x.ServicioPrecio ?? x.price ?? x.Price ?? 0
+                ),
                 disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                 disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
-                servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? null,
+                servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,
                 operarioNombre: x.operarioNombre ?? x.OperarioNombre ?? null,
                 start: startDate,
                 end: endDate,
@@ -370,13 +383,27 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
                 extendedProps: {
                   calendar: resolveCalendarLabel(x, tipoNegocio),
                   description: x.description,
-                  articulo: Number(x.articulo ?? resolvedEventId ?? 0),
+                  articulo:
+                    tipoNegocio === 2 && Number(x.operarioId ?? x.OperarioId ?? 0) > 0
+                      ? Number(x.operarioId ?? x.OperarioId)
+                      : Number(x.articulo ?? x.Articulo ?? resolvedEventId ?? 0),
                   eventId: resolvedEventId,
-                  sucursalId: Number(x.sucursalId ?? x.SucursalId ?? 0),
+                  sucursalId: Number(
+                    x.sucursalId ?? x.SucursalId ?? x.empresaid ?? x.Empresaid ?? empresaId ?? 0
+                  ),
                   sucursalNombre: String(x.sucursalNombre ?? x.SucursalNombre ?? '').trim(),
                   cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
                   zonaId: Number(
-                    x.zonaId ?? x.ZonaId ?? x.localizacion ?? x.Localizacion ?? resolvedEventId ?? 0
+                    x.zonaId ??
+                      x.ZonaId ??
+                      x.localizacion ??
+                      x.Localizacion ??
+                      x.eventTypeId ??
+                      x.EventTypeId ??
+                      x.eventType ??
+                      x.EventType ??
+                      resolvedEventId ??
+                      0
                   ),
                   zonaNombre: String(
                     x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
@@ -386,16 +413,19 @@ const AppCalendar = ({ events }: AppCalendarProps) => {
                     x.mesaNombre ?? x.MesaNombre ?? x.nombre ?? x.Nombre ?? x.articuloNombre ?? x.mesaNombre ?? ''
                   ).trim(),
                   precio: Number(
-                    x.precio ?? x.Precio ?? x.servicioPrecio ?? x.price ?? x.Price ?? 0
+                    x.precio ?? x.Precio ?? x.servicioPrecio ?? x.ServicioPrecio ?? x.price ?? x.Price ?? 0
                   ),
                   disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                   disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
-                  servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? null,
+                  servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,
                   operarioNombre: x.operarioNombre ?? x.OperarioNombre ?? null,
                   usuarioId: resolvedUsuarioId,
                   isEnable: resolveIsEnabled(x)
                 },
-                articulo: Number(x.articulo ?? resolvedEventId ?? 0),
+                articulo:
+                  tipoNegocio === 2 && Number(x.operarioId ?? x.OperarioId ?? 0) > 0
+                    ? Number(x.operarioId ?? x.OperarioId)
+                    : Number(x.articulo ?? x.Articulo ?? resolvedEventId ?? 0),
                 eventId: resolvedEventId,
                 isEnable: resolveIsEnabled(x)
               }

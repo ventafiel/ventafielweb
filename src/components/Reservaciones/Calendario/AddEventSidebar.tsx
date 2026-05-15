@@ -1455,7 +1455,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       EndDate: FormateDate(formData.EndDate),
       EventTypeBool: Number(formData.EventType),
       ZonaId: Number(formData.EventType),
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      tipoNegocio: TipoNegocios,
+      OperarioId: null
     }
 
     const resp: any = await ValidReservacion(params)
