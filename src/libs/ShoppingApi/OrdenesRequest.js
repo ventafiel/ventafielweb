@@ -69,6 +69,36 @@ export const GetDeliveryResumen = async params => {
   }
 }
 
+export const GetCajeraResumen = async params => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const query = new URLSearchParams({
+      EmpresaId: params.empresaId,
+      PageNumber: params.pageNumber ?? 1,
+      PageSize: params.pageSize ?? 10
+    })
+
+    if (params.nombre) query.append('Nombre', params.nombre)
+    if (params.fechaDesde) query.append('FechaDesde', params.fechaDesde)
+    if (params.fechaHasta) query.append('FechaHasta', params.fechaHasta)
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetCajeraResumen?${query.toString()}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) throw new Error('Error al obtener el resumen de cajeras')
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetSatisfaccion = async params => {
   try {
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetSatisfaccion?empresaid=${params.empresaid}`, {
