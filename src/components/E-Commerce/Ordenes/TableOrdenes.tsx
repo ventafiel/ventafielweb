@@ -179,6 +179,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
   const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
+
+  const handleSucursalChange = (value: string) => {
+    setFilterSucursal(value)
+
+    if (value !== '0') {
+      setFilterDay('0')
+      setFilterMonth('0')
+      setFilterYear('0')
+    }
+  }
   
   // Función para obtener los días del mes
   const getDaysInMonth = (month: number, year: number) => {
@@ -356,6 +366,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
       empresaid: valor.empresaId
 
+    }
+
+    if (showSucursalFilter && filterSucursal !== '0') {
+      params.sucursalid = parseInt(filterSucursal)
     }
 
     // Siempre agregar los filtros (0 representa 'Todos')
@@ -1039,7 +1053,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   <CustomTextField
                     select
                     value={filterSucursal}
-                    onChange={e => setFilterSucursal(e.target.value)}
+                    onChange={e => handleSucursalChange(e.target.value)}
                     className='is-[150px]'
                   >
                     <MenuItem value='0'>Todas las sucursales</MenuItem>
