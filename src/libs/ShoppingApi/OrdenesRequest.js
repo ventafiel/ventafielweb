@@ -32,7 +32,16 @@ export const GetOrders = async params => {
 
     //const token = localStorage.getItem('token');
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrders?empresaid=${params.empresaid}&year=${params.year}&month=${params.month}&day=${params.day}`, {
+    const query = new URLSearchParams()
+
+    query.append('empresaid', params.empresaid)
+
+    if (params.sucursalid !== undefined && params.sucursalid !== null && params.sucursalid !== '') query.append('sucursalid', params.sucursalid)
+    if (params.year !== undefined && params.year !== null && params.year !== '') query.append('year', params.year)
+    if (params.month !== undefined && params.month !== null && params.month !== '') query.append('month', params.month)
+    if (params.day !== undefined && params.day !== null && params.day !== '') query.append('day', params.day)
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetOrders?${query.toString()}`, {
       method: 'GET',
 
      /* headers: {

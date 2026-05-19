@@ -188,19 +188,13 @@ const SupervisionTable = () => {
         })
     }, [])
 
-    useEffect(() => {
-        if (UserID !== 0) {
-            fetchSupervisionData()
-        }
-    }, [UserID])
-
     const fetchSupervisionData = async () => {
         try {
             setLoading(true)
             const token = await getToken()
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisor?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -409,6 +403,8 @@ const SupervisionTable = () => {
                 onClose={() => setOpenDetails(false)}
                 month={selectedMonth}
                 detail={selectedDetail}
+                year={selectedYear}
+                salesCode={selectedSellerId}
             />
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>

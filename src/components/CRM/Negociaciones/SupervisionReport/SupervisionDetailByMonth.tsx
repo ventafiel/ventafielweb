@@ -59,6 +59,8 @@ type SupervisionDetailByMonthProps = {
     onClose: () => void
     month: number
     detail: string
+    year: number
+    salesCode: string
 }
 
 interface SalesSupervision {
@@ -109,7 +111,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionDetailByMonthProps) => {
+const SupervisionDetailByMonth = ({ open, onClose, month, detail, year, salesCode }: SupervisionDetailByMonthProps) => {
     const [data, setData] = useState<SalesSupervision[]>([])
     const [loading, setLoading] = useState(false)
     const [globalFilter, setGlobalFilter] = useState('')
@@ -130,17 +132,11 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
         onClose()
     }
 
-    const getUserId = () => {
+    useEffect(() => {
         GetUserIDBySeller(valor.sellerId).then(userId => {
             setUserID(userId)
         })
-    }
-
-    useEffect(() => {
-        if (UserID !== 0) {
-            getUserId()
-        }
-    }, [UserID])
+    }, [valor.sellerId])
 
     const fetchChartData = async () => {
         try {
@@ -150,7 +146,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
             const detailsParam = phaseId === 0 ? detail : 'general'
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/BusinessDetailsChartSuper?CompanyId=TB&year=2025&Deteals=${detailsParam}&month=${month}&Phaseid=${phaseId}&deparmentId=0&SalesCode=0&currentUserId=${UserID}&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/BusinessDetailsChartSuperVenta?CompanyId=TB&year=${year}&Deteals=${detailsParam}&month=${month}&Phaseid=${phaseId}&deparmentId=0&SalesCode=${salesCode}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -190,7 +186,7 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
             const token = await getToken()
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorDetails?CompanyId=TB&year=2025&Deteals=${detail}&month=${month}&deparmentId=0&SalesCode=0&currentUserId=${UserID}&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorDetailsVenta?CompanyId=TB&year=${year}&Deteals=${detail}&month=${month}&deparmentId=0&SalesCode=${salesCode}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -216,11 +212,11 @@ const SupervisionDetailByMonth = ({ open, onClose, month, detail }: SupervisionD
     }
 
     useEffect(() => {
-        if (open && month && detail) {
+        if (open && month && detail && UserID !== 0) {
             fetchData()
             fetchChartData()
         }
-    }, [open, month, detail])
+    }, [open, month, detail, year, salesCode, UserID])
 
     const toggleRowExpansion = (rowId: string) => {
         const newExpandedRows = new Set(expandedRows)
