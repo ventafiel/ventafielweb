@@ -31,6 +31,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
 import { GetDeliveryResumen } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { CircularProgress } from '@mui/material'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -107,6 +108,9 @@ const mapDeliveryRow = (item: any, index: number): DeliveryRow => ({
 })
 
 const Delivery = () => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
+
   const [data, setData] = useState<DeliveryRow[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [rowSelection, setRowSelection] = useState({})
@@ -115,10 +119,30 @@ const Delivery = () => {
   const [total, setTotal] = useState<number>(0)
   const [pageNumber, setPageNumber] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(10)
+  const [filterSucursal, setFilterSucursal] = useState<string>('0')
+  const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
+  const [fechaYear, setFechaYear] = useState<string>('0')
+  const [fechaMonth, setFechaMonth] = useState<string>('0')
 
   useEffect(() => {
-    const valor = JSON.parse(localStorage.getItem('Values')!)
+    if (!showSucursalFilter && filterSucursal !== '0') {
+      setFilterSucursal('0')
+    } else if (showSucursalFilter) {
+      GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+        .then((result: any[]) => {
+          const formatted = result.map((s: any) => ({
+            empresaid: s.empresaid ?? s.EmpresaID ?? s.id ?? s.SucursalID,
+            nombre: s.nombre || s.Nombre
+          }))
 
+          setSucursales(formatted)
+        })
+        .catch(err => console.error('Error fetching sucursales:', err))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showSucursalFilter, filterSucursal])
+
+  useEffect(() => {
     const fetchData = async () => {
       setLoading(true)
 
@@ -127,7 +151,10 @@ const Delivery = () => {
           empresaid: valor.empresaId,
           pageNumber,
           pageSize,
-          ...(globalFilter ? { nombre: globalFilter } : {})
+          ...(globalFilter ? { nombre: globalFilter } : {}),
+          ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {}),
+          ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
+          ...(fechaMonth !== '0' ? { mes: fechaMonth } : {})
         }
 
         const response: any = await GetDeliveryResumen(params)
@@ -146,7 +173,8 @@ const Delivery = () => {
     }
 
     fetchData()
-  }, [pageNumber, pageSize, globalFilter])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageNumber, pageSize, globalFilter, filterSucursal, fechaYear, fechaMonth])
 
   const getAvatar = (params: Pick<DeliveryRow, 'imageUrl' | 'delivery'>) => {
     const { imageUrl } = params
@@ -261,6 +289,68 @@ const Delivery = () => {
             placeholder='Search Order'
             className='max-sm:is-full sm:is-[250px]'
           />
+          <Typography className='font-medium'>Fecha</Typography>
+          <CustomTextField
+            select
+            value={fechaYear}
+            onChange={e => {
+              setFechaYear(e.target.value)
+              setPageNumber(1)
+            }}
+            className='is-[100px]'
+          >
+            <MenuItem value='0'>Año</MenuItem>
+            {Array.from({ length: 10 }, (_, i) => {
+              const y = new Date().getFullYear() - i
+
+              return <MenuItem key={y} value={String(y)}>{y}</MenuItem>
+            })}
+          </CustomTextField>
+          <CustomTextField
+            select
+            value={fechaMonth}
+            onChange={e => {
+              setFechaMonth(e.target.value)
+              setPageNumber(1)
+            }}
+            className='is-[110px]'
+          >
+            <MenuItem value='0'>Mes</MenuItem>
+            <MenuItem value='1'>Enero</MenuItem>
+            <MenuItem value='2'>Febrero</MenuItem>
+            <MenuItem value='3'>Marzo</MenuItem>
+            <MenuItem value='4'>Abril</MenuItem>
+            <MenuItem value='5'>Mayo</MenuItem>
+            <MenuItem value='6'>Junio</MenuItem>
+            <MenuItem value='7'>Julio</MenuItem>
+            <MenuItem value='8'>Agosto</MenuItem>
+            <MenuItem value='9'>Septiembre</MenuItem>
+            <MenuItem value='10'>Octubre</MenuItem>
+            <MenuItem value='11'>Noviembre</MenuItem>
+            <MenuItem value='12'>Diciembre</MenuItem>
+          </CustomTextField>
+          {showSucursalFilter && (
+            <CustomTextField
+              select
+              value={filterSucursal}
+              onChange={e => {
+                setFilterSucursal(e.target.value)
+                setPageNumber(1)
+              }}
+              className='is-[150px]'
+            >
+              <MenuItem value='0'>Todas las sucursales</MenuItem>
+              {sucursales && sucursales.length > 0 ? (
+                sucursales.map(s => (
+                  <MenuItem key={s.empresaid} value={String(s.empresaid)}>
+                    {s.nombre}
+                  </MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled value=''>Sin sucursales</MenuItem>
+              )}
+            </CustomTextField>
+          )}
         </div>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>

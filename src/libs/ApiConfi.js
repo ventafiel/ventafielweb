@@ -20,7 +20,7 @@
 
 // export const OffertsApi = 'https://localhost:7192/api'
 
-// export const Ecommerce = 'https://localhost:7061/api'
+//export const Ecommerce = 'https://localhost:7061/api'
 
 //export const AzulMethodPayAPi = 'https://localhost:7003/api'
 
