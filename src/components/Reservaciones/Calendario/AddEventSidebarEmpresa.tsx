@@ -65,7 +65,7 @@ type TimeAvailable = {
 }
 
 type Servicios = {
-  servicios?: { Id: number; Nombre: string; Duracion: number; Precio: number }[]
+  servicios?: { Id: number; Nombre: string; Duracion: number; Unidad?: string; Precio: number }[]
 }
 
 type Operadores = {
@@ -177,12 +177,23 @@ const addMinutes = (base: Date, minutes: number) => new Date(base.getTime() + mi
  * @param rawDuration Duración cruda proveniente del catálogo de servicios.
  * @returns Duración en minutos (fallback: 120).
  */
-const getReservationDurationMinutes = (rawDuration: any) => {
+const getReservationDurationMinutes = (rawDuration: any, rawUnit?: any) => {
   const duration = Number(rawDuration)
+  const unit = String(rawUnit ?? 'minutos').toLowerCase()
 
-  if (Number.isFinite(duration) && duration > 0) return duration
+  if (!Number.isFinite(duration) || duration <= 0) return 120
 
-  return 120
+  if (unit.includes('hora')) return duration * 60
+
+  if (unit.includes('dia')) return duration * 24 * 60
+
+  if (unit.includes('semana')) return duration * 7 * 24 * 60
+
+  if (unit.includes('mes')) return duration * 30 * 24 * 60
+
+  if (unit.includes('año')) return duration * 365 * 24 * 60
+
+  return duration
 }
 
 /**
@@ -380,7 +391,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const reservationDurationMinutes = useMemo(() => {
     const selectedService = Servicio.servicios?.find(x => Number(x.Id) === Number(formData.EventType))
 
-    return getReservationDurationMinutes(selectedService?.Duracion)
+    return getReservationDurationMinutes(selectedService?.Duracion, selectedService?.Unidad)
   }, [Servicio.servicios, formData.EventType])
 
   /**
@@ -469,31 +480,39 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : new Date()
 
+      // Para tipoNegocio=2 (Servicios Profesionales), el servicio está en articulo y el operador en operarioId
       const selectedServiceId = Number(
-        event?.eventId ?? event?.extendedProps?.eventId ?? event?.eventType ?? event?.EventType ?? 0
+        event?.eventId ??
+          event?.extendedProps?.eventId ??
+          event?.eventType ??
+          event?.EventType ??
+          ((isServiciosProfesionales && event?.articulo) ? event.articulo : undefined) ??
+          event?.extendedProps?.articulo ??
+          0
       )
 
       const selectedOperatorId = Number(
-        event?.articulo ??
-          event?.operarioId ??
-          event?.extendedProps?.articulo ??
-          event?.extendedProps?.operarioId ??
-          0
+        isServiciosProfesionales
+          ? (event?.operarioId ?? event?.extendedProps?.operarioId ?? 0)
+          : (event?.articulo ?? event?.extendedProps?.articulo ?? 0)
       )
 
       const selectedService = (Servicio.servicios ?? []).find(x => Number(x.Id) === selectedServiceId)
 
       const resolvedPrice = Number(
-        event?.precio ??
-          event?.extendedProps?.precio ??
-          event?.servicioPrecio ??
+        event?.servicioPrecio ??
           event?.extendedProps?.servicioPrecio ??
+          event?.precio ??
+          event?.price ??
+          event?.extendedProps?.precio ??
+          event?.extendedProps?.price ??
           selectedService?.Precio ??
           0
       )
 
       const resolvedSucursalId = Number(
-        event?.sucursalId ??
+        selectedSucursalIdProp ??
+          event?.sucursalId ??
           event?.extendedProps?.sucursalId ??
           event?.empresaid ??
           event?.empresaId ??
@@ -521,7 +540,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
 
       setSelectedSucursalId(resolvedSucursalId)
     }
-  }, [calendars.selectedEvent, setValue, Servicio.servicios, InfoUser?.sucursalid, InfoUser?.SucursalId, InfoUser?.empresaId])
+  }, [calendars.selectedEvent, setValue, Servicio.servicios, InfoUser?.sucursalid, InfoUser?.SucursalId, InfoUser?.empresaId, selectedSucursalIdProp, isServiciosProfesionales])
 
   /**
    * Limpia el estado del drawer para una nueva reservación de servicio.
@@ -626,11 +645,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
      * Resuelve la sucursal activa para validar y persistir la reservación.
      */
     const sucursalId = Number(
-
-      //formData.sucursalId > 0 ? formData.sucursalId :
+      selectedSucursalId > 0 ? selectedSucursalId :
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
-      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId
@@ -644,11 +661,16 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       return
     }
 
+    // Calcula la duración del servicio para validación backend
+    const selectedService = Servicio.servicios?.find(x => Number(x.Id) === Number(formData.EventType))
+    const serviceDurationMinutes = getReservationDurationMinutes(selectedService?.Duracion)
+
     const params: any = {
       empresaid: InfoUser.empresaId,
       SucursalId: sucursalId,
       ZonaId: isRestaurante ? Number(formData.EventType) : 0,
       tipoNegocio: TipoNegocios,
+      TipoNegocio: TipoNegocios,
       title: formData.title,
 
       // Para servicios (personales/profesionales) Articulo debe ser el ID del servicio
@@ -665,7 +687,11 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       total: parseFloat(formData.price.toString() + '.00'),
       usuarioId: InfoUser.usuarioid,
       usuarioid: InfoUser.usuarioid,
-      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null
+      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null,
+
+      // Backend valida que (EndDate - StartDate) == ServicioDuracion
+      ServicioDuracion: serviceDurationMinutes,
+      ServicioDuracionUnidad: 'minutes'
     }
 
     await CreateReservacion_Personal(params)
@@ -704,9 +730,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
      * Obtiene la sucursal desde el evento actual o el contexto del usuario.
      */
     const sucursalId = Number(
+      selectedSucursalId > 0 ? selectedSucursalId :
       calendars.selectedEvent?.sucursalId ??
       calendars.selectedEvent?.extendedProps?.sucursalId ??
-      selectedSucursalId ??
       InfoUser?.sucursalid ??
       InfoUser?.SucursalId ??
       InfoUser?.empresaId
@@ -720,12 +746,17 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       return
     }
 
+    // Calcula la duración del servicio para validación backend
+    const selectedService = Servicio.servicios?.find(x => Number(x.Id) === Number(formData.EventType))
+    const serviceDurationMinutes = getReservationDurationMinutes(selectedService?.Duracion)
+
     const params: any = {
       reservacionId: parseInt(calendars.selectedEvent.id),
       empresaId: InfoUser.empresaId,
       SucursalId: sucursalId,
       ZonaId: isRestaurante ? Number(formData.EventType) : 0,
       tipoNegocio: TipoNegocios,
+      TipoNegocio: TipoNegocios,
       title: formData.title,
       Articulo: isRestaurante ? formData.articulo : Number(formData.EventType),
       startDate: FormateDate(formData.StartDate),
@@ -740,7 +771,11 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       total: parseFloat(formData.price.toString() + '.00'),
       usuarioId: InfoUser.usuarioid,
       usuarioid: InfoUser.usuarioid,
-      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null
+      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null,
+
+      // Backend valida que (EndDate - StartDate) == ServicioDuracion
+      ServicioDuracion: serviceDurationMinutes,
+      ServicioDuracionUnidad: 'minutes'
     }
 
     await UpdateReservacion_Personal(params)
@@ -1086,7 +1121,12 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       EndDate: FormateDate(formData.EndDate),
       usuarioid: InfoUser.usuarioid,
       tipoNegocio: TipoNegocios,
-      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null
+      TipoNegocio: TipoNegocios,
+      OperarioId: isServiciosProfesionales ? Number(formData.articulo) : null,
+
+      // Backend valida que (EndDate - StartDate) == ServicioDuracion
+      ServicioDuracion: reservationDurationMinutes,
+      ServicioDuracionUnidad: 'minutes'
     }
 
     const resp: any = await ValidReservacion(params)

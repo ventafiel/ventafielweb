@@ -31,10 +31,14 @@ export const readReservacionesSucursalContext = (): ReservacionesSucursalContext
   }
 }
 
-export const writeReservacionesSucursalContext = (context: ReservacionesSucursalContext) => {
+export const writeReservacionesSucursalContext = (context: ReservacionesSucursalContext | null) => {
   if (typeof window === 'undefined') return
 
-  localStorage.setItem(RESERVACIONES_SUCURSAL_CONTEXT_KEY, JSON.stringify(context))
+  if (context === null) {
+    localStorage.removeItem(RESERVACIONES_SUCURSAL_CONTEXT_KEY)
+  } else {
+    localStorage.setItem(RESERVACIONES_SUCURSAL_CONTEXT_KEY, JSON.stringify(context))
+  }
 }
 
 export const normalizeReservacionesSucursalOptions = (raw: any, fallbackContext: ReservacionesSucursalContext): SucursalOption[] => {

@@ -4,7 +4,11 @@ export const GetReservaciones = async params => {
   try {
     const isObjectParams = typeof params === 'object' && params !== null
     const empresaId = isObjectParams ? params.empresaId : params
-    const rawTipoNegocio = Number(isObjectParams ? params.TipoNegocio : 0)
+
+    const rawTipoNegocio = Number(
+      isObjectParams ? (params.TipoNegocio ?? params.tipoNegocio ?? 0) : 0
+    )
+
     const tipoNegocio = Number.isFinite(rawTipoNegocio) ? rawTipoNegocio : 0
     const rawSucursalId = Number(isObjectParams ? (params.sucursalId ?? params.SucursalId) : 0)
     const hasSucursalFilter = Number.isFinite(rawSucursalId) && rawSucursalId > 0
@@ -87,6 +91,7 @@ export const CreateReservaciones_Espacio = async params => {
         title: params.title,
         empresaid: params.empresaid,
         tipoNegocio: params.tipoNegocio,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio,
         Articulo: params.Articulo,
         OperarioId: params.OperarioId ?? null,
         description: params.description,
@@ -179,6 +184,7 @@ export const CreateReservacion_Personal = async params => {
         title: params.title,
         empresaid: params.empresaid,
         tipoNegocio: params.tipoNegocio,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio,
         Articulo: params.Articulo,
         OperarioId: params.OperarioId ?? null,
         description: params.description,
@@ -195,7 +201,7 @@ export const CreateReservacion_Personal = async params => {
           title: params.title,
           descripcion: params.description,
           operador: {
-            id: params.Articulo
+            id: params.OperarioId ?? params.Articulo
           }
         },
         usuarioid: params.usuarioId ?? params.usuarioid,
@@ -240,6 +246,7 @@ export const UpdateReservacion_Personal = async params => {
         Empresaid: params.empresaId,
         usuarioid: params.usuarioId ?? params.usuarioid,
         tipoNegocio: params.tipoNegocio ?? 0,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio ?? 0,
         OperarioId: params.OperarioId ?? null
       })
     })
@@ -450,6 +457,7 @@ export const ValidReservacion = async params => {
         SucursalId,
         usuarioid,
         tipoNegocio: params.tipoNegocio ?? 0,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio ?? 0,
         OperarioId: params.OperarioId ?? null
       })
     })

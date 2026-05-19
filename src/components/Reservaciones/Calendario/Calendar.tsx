@@ -40,6 +40,7 @@ type CalenderProps = {
   selectedSucursalId: number
   sucursales: SucursalOption[]
   handleSucursalChange: (id: number) => void
+  tipoNegocio?: number
 }
 
 // Vars
@@ -72,7 +73,8 @@ const Calendar = (props: CalenderProps) => {
     handleLeftSidebarToggle,
     selectedSucursalId,
     sucursales,
-    handleSucursalChange
+    handleSucursalChange,
+    tipoNegocio
   } = props
 
   const calendarRef = useRef()
@@ -206,6 +208,7 @@ const Calendar = (props: CalenderProps) => {
       {/*
        * Dropdown de sucursales.
        * Solo se renderiza cuando el usuario tiene más de una sucursal disponible.
+       * La opción "Todas" solo aparece para Servicios Profesionales (tipoNegocio=2).
        */}
       {sucursales.length > 1 && (
         <div
@@ -245,6 +248,11 @@ const Calendar = (props: CalenderProps) => {
               }
             }}
           >
+            {tipoNegocio === 2 && (
+              <MenuItem value={0}>
+                {currentLocale === 'es' ? 'Todas' : currentLocale === 'fr' ? 'Tous' : 'All'}
+              </MenuItem>
+            )}
             {sucursales.map(sucursal => (
               <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
                 {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}

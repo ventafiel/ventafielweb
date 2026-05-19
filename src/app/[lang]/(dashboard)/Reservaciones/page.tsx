@@ -279,7 +279,10 @@ function Calendario() {
     if (!loading && data.length > 0) {
       return <Card className='overflow-visible'>
         <AppFullCalendar className='app-calendar step-1'>
-          <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
+          <CalendarWrapper
+            events={Datos != null ? (Datos as EventType) : ([] as any)}
+            tipoNegocio={safeTipoNegocio}
+          />
         </AppFullCalendar>
       </Card>
     }
