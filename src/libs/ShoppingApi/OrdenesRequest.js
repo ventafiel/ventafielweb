@@ -63,8 +63,10 @@ export const GetDeliveryResumen = async params => {
       pageSize: params.pageSize ?? 10
     })
 
-    if (params.fecha) query.append('fecha', params.fecha)
+    if (params.anio) query.append('anio', params.anio)
+    if (params.mes) query.append('mes', params.mes)
     if (params.nombre) query.append('nombre', params.nombre)
+    if (params.sucursalId && params.sucursalId !== '0') query.append('sucursalId', params.sucursalId)
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetResumen?${query.toString()}`, {
       method: 'GET'
@@ -89,8 +91,9 @@ export const GetCajeraResumen = async params => {
     })
 
     if (params.nombre) query.append('Nombre', params.nombre)
-    if (params.fechaDesde) query.append('FechaDesde', params.fechaDesde)
-    if (params.fechaHasta) query.append('FechaHasta', params.fechaHasta)
+    if (params.anio) query.append('Anio', params.anio)
+    if (params.mes) query.append('Mes', params.mes)
+    if (params.sucursalId && params.sucursalId !== '0') query.append('SucursalId', params.sucursalId)
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetCajeraResumen?${query.toString()}`, {
       method: 'GET',

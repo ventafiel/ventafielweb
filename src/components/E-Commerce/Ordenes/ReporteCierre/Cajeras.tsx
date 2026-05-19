@@ -30,6 +30,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
 import { GetCajeraResumen } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { CircularProgress } from '@mui/material'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -89,13 +90,11 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<CajeraRow>()
 
-const buildDate = (year: string, month: string, day: string): string | undefined => {
-  if (year === '0' || month === '0' || day === '0') return undefined
-
-  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
-}
 
 const Cajeras = () => {
+  const valor = JSON.parse(localStorage.getItem('Values')!)
+  const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
+
   const [data, setData] = useState<CajeraRow[]>([])
   const [loading, setLoading] = useState<boolean>(false)
   const [total, setTotal] = useState<number>(0)
@@ -103,44 +102,43 @@ const Cajeras = () => {
   const [rowSelection, setRowSelection] = useState({})
   const [pageNumber, setPageNumber] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(10)
+  const [filterSucursal, setFilterSucursal] = useState<string>('0')
+  const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
 
-  // Filtro "Desde"
-  const today = new Date()
-  const [desdeYear, setDesdeYear] = useState<string>('0')
-  const [desdeMonth, setDesdeMonth] = useState<string>('0')
-  const [desdeDay, setDesdeDay] = useState<string>('0')
-
-  // Filtro "Hasta"
-  const [hastaYear, setHastaYear] = useState<string>(String(today.getFullYear()))
-  const [hastaMonth, setHastaMonth] = useState<string>(String(today.getMonth() + 1))
-  const [hastaDay, setHastaDay] = useState<string>(String(today.getDate()))
-
-  const getDaysInMonth = (month: number, year: number) => new Date(year, month, 0).getDate()
-
-  const getValidDays = (month: string, year: string) => {
-    if (!month || month === '0' || !year || year === '0') return []
-    const daysInMonth = getDaysInMonth(parseInt(month), parseInt(year))
-
-    return Array.from({ length: daysInMonth }, (_, i) => String(i + 1))
-  }
+  // Filtro de fecha (Año + Mes)
+  const [fechaYear, setFechaYear] = useState<string>('0')
+  const [fechaMonth, setFechaMonth] = useState<string>('0')
 
   useEffect(() => {
-    const valor = JSON.parse(localStorage.getItem('Values')!)
+    if (!showSucursalFilter && filterSucursal !== '0') {
+      setFilterSucursal('0')
+    } else if (showSucursalFilter) {
+      GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+        .then((result: any[]) => {
+          const formatted = result.map((s: any) => ({
+            empresaid: s.empresaid ?? s.EmpresaID ?? s.id ?? s.SucursalID,
+            nombre: s.nombre || s.Nombre
+          }))
 
+          setSucursales(formatted)
+        })
+        .catch(err => console.error('Error fetching sucursales:', err))
+    }
+  }, [showSucursalFilter, filterSucursal, valor.rnc])
+
+  useEffect(() => {
     const fetchData = async () => {
       setLoading(true)
 
       try {
-        const fechaDesde = buildDate(desdeYear, desdeMonth, desdeDay)
-        const fechaHasta = buildDate(hastaYear, hastaMonth, hastaDay)
-
         const params = {
           empresaId: valor.empresaId,
           pageNumber,
           pageSize,
           ...(globalFilter ? { nombre: globalFilter } : {}),
-          ...(fechaDesde ? { fechaDesde } : {}),
-          ...(fechaHasta ? { fechaHasta } : {})
+          ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
+          ...(fechaMonth !== '0' ? { mes: fechaMonth } : {}),
+          ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {})
         }
 
         const response: any = await GetCajeraResumen(params)
@@ -167,7 +165,8 @@ const Cajeras = () => {
     }
 
     fetchData()
-  }, [pageNumber, pageSize, globalFilter, desdeYear, desdeMonth, desdeDay, hastaYear, hastaMonth, hastaDay])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageNumber, pageSize, globalFilter, fechaYear, fechaMonth, filterSucursal])
 
   const getAvatar = (params: Pick<CajeraRow, 'imageUrl' | 'cajera'>) => {
     const { imageUrl } = params
@@ -240,11 +239,14 @@ const Cajeras = () => {
             placeholder='Search Order'
             className='max-sm:is-full sm:is-[250px]'
           />
-          <Typography className='font-medium'>Desde</Typography>
+          <Typography className='font-medium'>Fecha</Typography>
           <CustomTextField
             select
-            value={desdeYear}
-            onChange={e => setDesdeYear(e.target.value)}
+            value={fechaYear}
+            onChange={e => {
+              setFechaYear(e.target.value)
+              setPageNumber(1)
+            }}
             className='is-[100px]'
           >
             <MenuItem value='0'>Año</MenuItem>
@@ -256,8 +258,11 @@ const Cajeras = () => {
           </CustomTextField>
           <CustomTextField
             select
-            value={desdeMonth}
-            onChange={e => setDesdeMonth(e.target.value)}
+            value={fechaMonth}
+            onChange={e => {
+              setFechaMonth(e.target.value)
+              setPageNumber(1)
+            }}
             className='is-[110px]'
           >
             <MenuItem value='0'>Mes</MenuItem>
@@ -274,65 +279,28 @@ const Cajeras = () => {
             <MenuItem value='11'>Noviembre</MenuItem>
             <MenuItem value='12'>Diciembre</MenuItem>
           </CustomTextField>
-          <CustomTextField
-            select
-            value={desdeDay}
-            onChange={e => setDesdeDay(e.target.value)}
-            className='is-[90px]'
-            disabled={desdeMonth === '0' || desdeYear === '0'}
-          >
-            <MenuItem value='0'>Día</MenuItem>
-            {getValidDays(desdeMonth, desdeYear).map(d => (
-              <MenuItem key={d} value={d}>{d}</MenuItem>
-            ))}
-          </CustomTextField>
-
-          <Typography className='font-medium'>Hasta</Typography>
-          <CustomTextField
-            select
-            value={hastaYear}
-            onChange={e => setHastaYear(e.target.value)}
-            className='is-[100px]'
-          >
-            <MenuItem value='0'>Año</MenuItem>
-            {Array.from({ length: 10 }, (_, i) => {
-              const y = new Date().getFullYear() - i
-
-              return <MenuItem key={y} value={String(y)}>{y}</MenuItem>
-            })}
-          </CustomTextField>
-          <CustomTextField
-            select
-            value={hastaMonth}
-            onChange={e => setHastaMonth(e.target.value)}
-            className='is-[110px]'
-          >
-            <MenuItem value='0'>Mes</MenuItem>
-            <MenuItem value='1'>Enero</MenuItem>
-            <MenuItem value='2'>Febrero</MenuItem>
-            <MenuItem value='3'>Marzo</MenuItem>
-            <MenuItem value='4'>Abril</MenuItem>
-            <MenuItem value='5'>Mayo</MenuItem>
-            <MenuItem value='6'>Junio</MenuItem>
-            <MenuItem value='7'>Julio</MenuItem>
-            <MenuItem value='8'>Agosto</MenuItem>
-            <MenuItem value='9'>Septiembre</MenuItem>
-            <MenuItem value='10'>Octubre</MenuItem>
-            <MenuItem value='11'>Noviembre</MenuItem>
-            <MenuItem value='12'>Diciembre</MenuItem>
-          </CustomTextField>
-          <CustomTextField
-            select
-            value={hastaDay}
-            onChange={e => setHastaDay(e.target.value)}
-            className='is-[90px]'
-            disabled={hastaMonth === '0' || hastaYear === '0'}
-          >
-            <MenuItem value='0'>Día</MenuItem>
-            {getValidDays(hastaMonth, hastaYear).map(d => (
-              <MenuItem key={d} value={d}>{d}</MenuItem>
-            ))}
-          </CustomTextField>
+          {showSucursalFilter && (
+            <CustomTextField
+              select
+              value={filterSucursal}
+              onChange={e => {
+                setFilterSucursal(e.target.value)
+                setPageNumber(1)
+              }}
+              className='is-[150px]'
+            >
+              <MenuItem value='0'>Todas las sucursales</MenuItem>
+              {sucursales && sucursales.length > 0 ? (
+                sucursales.map(s => (
+                  <MenuItem key={s.empresaid} value={String(s.empresaid)}>
+                    {s.nombre}
+                  </MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled value=''>Sin sucursales</MenuItem>
+              )}
+            </CustomTextField>
+          )}
         </div>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
