@@ -42,7 +42,7 @@
 
 //export const lineacredito = 'https://localhost:7144/api'
 
-//export const RentaApi = 'https://localhost:7051/api'
+// export const RentaApi = 'https://localhost:7051/api'
 
 // export const SoporteApI = 'https://localhost:7028/api'
 

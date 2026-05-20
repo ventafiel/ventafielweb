@@ -444,7 +444,19 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    * Catálogo visible de sucursales y sucursal activa seleccionada por el usuario.
    */
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
-  const [selectedSucursalId, setSelectedSucursalId] = useState('0')
+
+  const [selectedSucursalId, setSelectedSucursalId] = useState(() => {
+
+    if (selectedSucursalIdProp !== undefined && selectedSucursalIdProp !== null) {
+      return String(selectedSucursalIdProp)
+    }
+
+    if (infoUserEmpresaId !== undefined && infoUserEmpresaId !== null) {
+      return String(infoUserEmpresaId)
+    }
+
+    return '0'
+  })
 
   // Keep local selectedSucursalId in sync with parent prop when provided
   useEffect(() => {
@@ -545,6 +557,18 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const selectedSucursalNumericId = Number(selectedSucursalId)
 
   const selectedSucursalIsPrincipal = selectedSucursalId !== '0' && String(selectedSucursalId) === String(infoUserEmpresaId)
+
+  const defaultSucursalId = useMemo(() => {
+    if (selectedSucursalIdProp !== undefined && selectedSucursalIdProp !== null) {
+      return String(selectedSucursalIdProp)
+    }
+
+    if (infoUserEmpresaId !== undefined && infoUserEmpresaId !== null) {
+      return String(infoUserEmpresaId)
+    }
+
+    return '0'
+  }, [selectedSucursalIdProp, infoUserEmpresaId])
 
   const selectedSucursalRequest = useMemo(() => {
     if (selectedSucursalIsPrincipal) return InfoUser.empresaId
@@ -999,8 +1023,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
-    setSelectedSucursalId('0')
-  }, [calendars.selectedEvent, initialData])
+    setSelectedSucursalId(defaultSucursalId)
+  }, [calendars.selectedEvent, defaultSucursalId, initialData])
 
   /**
    * Cierra el drawer y reinicia el estado temporal de la interfaz.
@@ -1013,9 +1037,9 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleFalseAlert(false)
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
-    setSelectedSucursalId('0')
+    setSelectedSucursalId(defaultSucursalId)
     setCurrentStep(5)
-  }, [clearErrors, handleAddEventSidebarToggle, handleSelectEvent, initialData, setCurrentStep])
+  }, [clearErrors, defaultSucursalId, handleAddEventSidebarToggle, handleSelectEvent, initialData, setCurrentStep])
 
   /**
    * Elimina una reservación de restaurante usando el endpoint DeleteReservas.

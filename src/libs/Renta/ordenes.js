@@ -1,10 +1,10 @@
-import { renta } from '../ApiConfi'
+import { RentaApi } from '../ApiConfi'
 
 export const GetOrdenes = async empresaId => {
   try {
     const token = localStorage.getItem('Token');
     
-    const response = await fetch(`${renta}/ActivoRenta/GetAllByEmpresaId?empresaId=${empresaId}`, {
+    const response = await fetch(`${RentaApi}/ActivoRenta/GetAllByEmpresaId?empresaId=${empresaId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -22,7 +22,7 @@ export const CreateOrder = async params => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${renta}/ActivoRenta/Create`, {
+    const response = await fetch(`${RentaApi}/ActivoRenta/Create`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -41,7 +41,7 @@ export const UpdateOrder = async (id, params) => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${renta}/ActivoRenta/Update?id=${id}`, {
+    const response = await fetch(`${RentaApi}/ActivoRenta/Update?id=${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -68,7 +68,7 @@ export const DeleteActivoRenta = async params => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${renta}/ActivoRenta/DeleteById?id=${params.id}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`,
+      `${RentaApi}/ActivoRenta/DeleteById?id=${params.id}&usuarioid=${params.usuarioid}&empresaid=${params.empresaid}`,
       {
         method: 'DELETE',
         headers: {
@@ -96,7 +96,7 @@ export const GetClientesRenta = async empresaId => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${renta}/ActivoRenta/GetClients?empresaId=${empresaId}`, {
+    const response = await fetch(`${RentaApi}/ActivoRenta/GetClients?empresaId=${empresaId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

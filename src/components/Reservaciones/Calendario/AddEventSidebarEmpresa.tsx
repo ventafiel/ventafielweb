@@ -673,7 +673,6 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
         <Button
           type='submit'
           variant='contained'
-          disabled={VisibleTrueAlert == false}
         >
           {t?.DrawerAddReservaciones?.guardar ?? 'Guardar'}
         </Button>
