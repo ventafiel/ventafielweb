@@ -168,7 +168,7 @@ export const EditVendedor = async params => {
     username: params.username,
     email: params.email,
     salesPersonCode: '0',
-    supportSellerCode: params.supportSellerCode,
+    supportSellerCode: String(params.supportSellerCode),
     customerServiceExec_: '',
     paymentAgentExec: '',
     paisid: params.paisid,
