@@ -403,6 +403,9 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                 servicioPrecio: Number(
                   x.servicioPrecio ?? x.ServicioPrecio ?? x.precio ?? x.Precio ?? x.price ?? x.Price ?? 0
                 ),
+                servicioId: Number(
+                  x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventId ?? x.EventTypeBool ?? 0
+                ),
                 disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                 disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
                 servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,
@@ -448,6 +451,9 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                   ),
                   servicioPrecio: Number(
                     x.servicioPrecio ?? x.ServicioPrecio ?? x.precio ?? x.Precio ?? x.price ?? x.Price ?? 0
+                  ),
+                  servicioId: Number(
+                    x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventId ?? x.EventTypeBool ?? 0
                   ),
                   disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                   disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
@@ -613,6 +619,13 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
         servicioPrecio: Number(
           ((currentEvent as any)?.servicioPrecio ?? (fullCalendarEvent as any)?.extendedProps?.servicioPrecio ?? (fullCalendarEvent as any)?.servicioPrecio ?? currentEvent?.precio ?? (fullCalendarEvent as any)?.extendedProps?.precio ?? (fullCalendarEvent as any)?.precio) ?? 0
         ),
+        servicioId: Number(
+          (currentEvent as any)?.servicioId ??
+          (currentEvent as any)?.extendedProps?.servicioId ??
+          (fullCalendarEvent as any)?.extendedProps?.servicioId ??
+          (fullCalendarEvent as any)?.servicioId ??
+          0
+        ),
         articulo: Number(
           currentEvent?.articulo ??
           fullCalendarEvent?.extendedProps?.articulo ??
@@ -690,6 +703,13 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
             (fullCalendarEvent as any)?.extendedProps?.precio ??
             (fullCalendarEvent as any)?.precio ??
             0
+          ),
+          servicioId: Number(
+            (currentEvent as any)?.extendedProps?.servicioId ??
+            (currentEvent as any)?.servicioId ??
+            (fullCalendarEvent as any)?.extendedProps?.servicioId ??
+            (fullCalendarEvent as any)?.servicioId ??
+            0
           )
         } as any
       } as EventType
@@ -702,11 +722,22 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
           ? eventsFromStorage.find(x => Number(x.id) === Number(normalizedEvent.id))
           : null
 
+      const mergedEvent: EventType = {
+        ...(selectedById ?? {}),
+        ...(currentEvent ?? {}),
+        ...normalizedEvent,
+        extendedProps: {
+          ...(selectedById?.extendedProps ?? {}),
+          ...(currentEvent?.extendedProps ?? {}),
+          ...(normalizedEvent?.extendedProps ?? {})
+        }
+      } as EventType
+
       // Prefer the freshly normalized event (from FullCalendar/current selection).
       // Fall back to stored events in localStorage only when normalized data is absent.
       dispatch({
         type: 'selected_event',
-        event: (currentEvent ?? normalizedEvent ?? selectedById) as EventType
+        event: mergedEvent
       })
     },
     [calendars.events]

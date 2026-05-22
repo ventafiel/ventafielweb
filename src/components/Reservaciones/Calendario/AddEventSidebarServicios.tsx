@@ -457,7 +457,13 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
           event?.precio ?? event?.extendedProps?.precio ?? servicioSeleccionado?.Precio ?? 0
         ),
         Total: 0,
-        sucursalId: Number(event?.sucursalId ?? event?.extendedProps?.sucursalId ?? selectedSucursalIdProp ?? InfoUser?.empresaId ?? 0)
+        sucursalId: Number(
+          event?.sucursalId ??
+          event?.extendedProps?.sucursalId ??
+          (Number(selectedSucursalIdProp) > 0 ? selectedSucursalIdProp : undefined) ??
+          InfoUser?.empresaId ??
+          0
+        )
       })
     }
   }, [Servicio.servicios, calendars.selectedEvent, setValue, selectedSucursalIdProp, InfoUser?.empresaId])

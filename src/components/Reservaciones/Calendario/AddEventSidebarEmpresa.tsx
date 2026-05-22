@@ -634,15 +634,26 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       const endDate = event?.end ? new Date(event.end) : new Date()
 
       // Para tipoNegocio=2 (Servicios Profesionales), el servicio está en articulo y el operador en operarioId
-      const selectedServiceId = Number(
-        event?.eventId ??
-          event?.extendedProps?.eventId ??
-          event?.eventType ??
-          event?.EventType ??
-          ((isServiciosProfesionales && event?.articulo) ? event.articulo : undefined) ??
-          event?.extendedProps?.articulo ??
-          0
-      )
+      const selectedServiceId = (() => {
+        const candidates = [
+          event?.servicioId,
+          event?.ServicioId,
+          event?.serviceId,
+          event?.extendedProps?.servicioId,
+          event?.extendedProps?.ServicioId,
+          event?.extendedProps?.serviceId,
+          event?.eventId,
+          event?.extendedProps?.eventId,
+          event?.eventType,
+          event?.EventType,
+          isServiciosProfesionales ? event?.articulo : undefined,
+          event?.extendedProps?.articulo
+        ]
+
+        const found = candidates.find(value => Number(value) > 0)
+
+        return Number(found ?? 0)
+      })()
 
       const selectedOperatorId = Number(
         isServiciosProfesionales
@@ -663,17 +674,7 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
           0
       )
 
-      const resolvedSucursalId = Number(
-        selectedSucursalIdProp ??
-          event?.sucursalId ??
-          event?.extendedProps?.sucursalId ??
-          event?.empresaid ??
-          event?.empresaId ??
-          InfoUser?.sucursalid ??
-          InfoUser?.SucursalId ??
-          InfoUser?.empresaId ??
-          0
-      )
+      const resolvedSucursalId = Number(Number(selectedSucursalIdProp) > 0 ? Number(selectedSucursalIdProp) : (event?.sucursalId ?? event?.extendedProps?.sucursalId ?? event?.empresaid ?? event?.empresaId ?? InfoUser?.sucursalid ?? InfoUser?.SucursalId ?? InfoUser?.empresaId ?? 0))
 
       // Carga los datos del evento y su operador asociado para editar sin perder contexto.
       setFormData({
@@ -786,13 +787,9 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     * muestra éxito dentro del drawer antes de cerrarlo para que el feedback sea visible.
    */
   const handleCreate = async () => {
-    if (!selectedWindow) {
-      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'Horario fuera de la ventana disponible del servicio.')
-      SetVisibleFalseAlert(true)
-      SetVisibleTrueAlert(false)
 
-      return
-    }
+    // Nota: no bloquear la creación si `selectedWindow` todavía no está cargada.
+    // La validación final se realizará mediante `performValidation()` que llama al endpoint `ValidReservacion`.
 
     /**
      * Resuelve la sucursal activa para validar y persistir la reservación.
@@ -871,13 +868,8 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   const handleUpdate = async () => {
     if (!calendars.selectedEvent) return
 
-    if (!selectedWindow) {
-      setValidationErrorMessage(t?.Mensajes?.horarioFueraDeVentanaDisponible ?? 'Horario fuera de la ventana disponible del servicio.')
-      SetVisibleFalseAlert(true)
-      SetVisibleTrueAlert(false)
-
-      return
-    }
+    // Nota: no bloquear la actualización si `selectedWindow` todavía no está cargada.
+    // La validación final se realizará mediante `performValidation()` que llama al endpoint `ValidReservacion`.
 
     /**
      * Obtiene la sucursal desde el evento actual o el contexto del usuario.
@@ -1462,6 +1454,21 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
                 return Boolean(getServiceWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, date))
               }}
               filterTime={(time: Date) => {
+                if (isServiciosProfesionales) {
+                  const hasServiceAndOperator = Number(formData.EventType) > 0 && Number(formData.articulo) > 0
+
+                  // Si aún no se seleccionó servicio u operador, no permitir selección de hora
+                  if (!hasServiceAndOperator) return false
+
+                  // Si ya se eligió servicio+operador pero la respuesta de disponibilidad
+                  // aún no llegó, permitir provisionalmente seleccionar hora para editar.
+                  if (!selectedWindow) return true
+
+                  const selectedTime = new Date(time)
+
+                  return isTimeWithinAvailability(selectedTime, selectedWindow)
+                }
+
                 if (!selectedWindow) return false
 
                 const selectedTime = new Date(time)

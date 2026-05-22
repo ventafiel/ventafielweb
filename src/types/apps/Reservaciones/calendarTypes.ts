@@ -33,6 +33,7 @@ export type EventType = {
   mesaNombre?: string
   precio?: number
   servicioPrecio?: number
+  servicioId?: number
   disponibleNombre?: string | null
   disponibleCantidad?: number
   servicioNombre?: string | null
@@ -57,6 +58,7 @@ export type EventType = {
     mesaNombre?: string
     precio?: number
     servicioPrecio?: number
+    servicioId?: number
     disponibleNombre?: string | null
     disponibleCantidad?: number
     servicioNombre?: string | null

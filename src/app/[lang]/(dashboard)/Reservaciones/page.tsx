@@ -30,6 +30,15 @@ type ReservacionesApiRow = ReservacionesType & {
   precio?: number
   Precio?: number
   servicioPrecio?: number
+  servicioNombre?: string
+  ServicioNombre?: string
+  servicioId?: number
+  ServicioId?: number
+  EventTypeBool?: number
+  operarioId?: number
+  OperarioId?: number
+  operarioNombre?: string
+  OperarioNombre?: string
   sucursalNombre?: string
   SucursalNombre?: string
   cantidadPersonas?: number
@@ -247,6 +256,11 @@ function Calendario() {
       mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
       mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
       precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0),
+      servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
+      servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
+      operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
+      operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
+      servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0),
       start: startDate,
       end: endDate,
       allDay: resolveAllDay(x.allDay, startDate, endDate),
@@ -258,7 +272,12 @@ function Calendario() {
         zonaNombre: String(x.zonaNombre ?? x.ZonaNombre ?? x.zona ?? '').trim(),
         mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
         mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
-        precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0)
+        precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0),
+        servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
+        servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
+        operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
+        operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
+        servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0)
       },
       articulo: x.articulo,
       eventId: x.eventId,
