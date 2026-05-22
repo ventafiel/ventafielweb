@@ -62,6 +62,7 @@ const OptionMenu = (props: MenuPropos) => {
 
   const handleToggle = () => {
     setOpen(prevOpen => !prevOpen)
+
     setCurrentStep(tourProps == undefined ? 0 : tourProps)
   }
 
