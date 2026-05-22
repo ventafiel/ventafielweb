@@ -51,11 +51,12 @@ interface CategoriaTableProps {
   error: string | null
   onDeleteSuccess?: (id: number) => void
   onEdit?: (categoria: Categoria) => void // Nueva prop para edición
+  onView?: (categoria: Categoria) => void
 }
 
 const columnHelper = createColumnHelper<Categoria>()
 
-const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loading, error, onDeleteSuccess, onEdit }) => {
+const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loading, error, onDeleteSuccess, onEdit, onView }) => {
   const [globalFilter, setGlobalFilter] = useState<string>(searchTerm)
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -121,11 +122,12 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
 
         throw new Error('Error desconocido al eliminar')
       }
+    } else if (option === 'view' && onView) {
+      onView(row)
     } else if (option === 'edit' && onEdit) {
       onEdit(row)
     } else {
-      throw new Error('Opción no válida en handleMenuSelect')
-
+      console.warn('Opción no válida en handleMenuSelect', option)
     }
 
     handleMenuClose()
@@ -170,7 +172,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
             {(filteredOptions) => (
               <OptionMenu
                 iconClassName="text-[22px] text-textSecondary"
-                options={filteredOptions}
+                options={filteredOptions.length > 0 ? filteredOptions : options}
               />
             )}
           </PermisosAcciones>
