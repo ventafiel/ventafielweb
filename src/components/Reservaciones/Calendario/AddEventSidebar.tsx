@@ -440,6 +440,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   const disponibilidadCacheRef = useRef<Record<string, Date[]>>({})
   const outsideScheduleAlertOpenRef = useRef(false)
   const isHydratingFromEventRef = useRef(false)
+  const userChangedSucursalRef = useRef(false)
+  const hydrationKeyRef = useRef<string | null>(null)
 
   /**
    * Catálogo visible de sucursales y sucursal activa seleccionada por el usuario.
@@ -459,8 +461,19 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     return '0'
   })
 
+  const selectedSucursalNumericId = Number(selectedSucursalId)
+
+  const selectedEventSucursalId = Number(
+    calendars.selectedEvent?.sucursalId ??
+    calendars.selectedEvent?.extendedProps?.sucursalId ??
+    calendars.selectedEvent?.empresaId ??
+    calendars.selectedEvent?.empresaid ??
+    0
+  )
+
   // Keep local selectedSucursalId in sync with parent prop when provided
   useEffect(() => {
+    if (userChangedSucursalRef.current) return
     if (selectedSucursalIdProp === undefined || selectedSucursalIdProp === null) return
 
     const normalized = String(selectedSucursalIdProp)
@@ -530,7 +543,14 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
       const rawStatus = localidad?.isEnable ?? localidad?.IsEnable
       const localidadAny = localidad as any
-      const rawSucursalId = localidadAny?.sucursalid ?? localidadAny?.SucursalId
+
+      const rawSucursalId =
+        localidadAny?.sucursalid ??
+        localidadAny?.SucursalId ??
+        localidadAny?.empresaid ??
+        localidadAny?.empresaId ??
+        localidadAny?.EmpresaId ??
+        localidadAny?.rnc
 
       if (rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0) {
         if (String(rawSucursalId) !== String(selectedSucursalId)) return false
@@ -545,16 +565,20 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
 
     if (!selectedEventFallback.zona) return normalized
 
+    if (selectedSucursalNumericId > 0 && selectedEventSucursalId > 0 && selectedEventSucursalId !== selectedSucursalNumericId) {
+      return normalized
+    }
+
     const exists = normalized.some(localidad => Number(localidad.ID) === Number(selectedEventFallback.zona?.ID))
 
     return exists ? normalized : [selectedEventFallback.zona, ...normalized]
-  }, [Localidad.localidad, selectedSucursalId, selectedEventFallback.zona])
+  }, [Localidad.localidad, selectedSucursalId, selectedEventFallback.zona, selectedSucursalNumericId, selectedEventSucursalId])
+
 
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
   const infoUserEmpresaId = InfoUser?.empresaId
   const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
-  const selectedSucursalNumericId = Number(selectedSucursalId)
 
   const selectedSucursalIsPrincipal = selectedSucursalId !== '0' && String(selectedSucursalId) === String(infoUserEmpresaId)
 
@@ -626,7 +650,25 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     const filtered = articulosCatalogo.filter(articulo => {
       const articuloZonaId = resolveArticuloZonaId(articulo)
 
-      return articuloZonaId === selectedZonaId || Number(articulo.id) === currentArticuloId
+      // Filter by zona first
+      if (!(articuloZonaId === selectedZonaId || Number(articulo.id) === currentArticuloId)) return false
+
+      // Additionally, ensure articulo belongs to selected sucursal when possible
+      const articuloAny = articulo as any
+
+      const articuloSucursal =
+        articuloAny?.sucursalId ?? articuloAny?.SucursalId ?? articuloAny?.empresaid ?? articuloAny?.empresaId ?? null
+
+      if (selectedSucursalNumericId > 0) {
+        if (articuloSucursal !== undefined && articuloSucursal !== null && String(articuloSucursal).trim().length > 0) {
+          return Number(String(articuloSucursal)) === Number(selectedSucursalNumericId)
+        }
+
+        // If articulo has no sucursal info, assume it belongs to main empresa only
+        return Number(InfoUser.empresaId) === Number(selectedSucursalNumericId)
+      }
+
+      return true
     })
 
     /* console.log(' DEBUG filteredArticulos:', {
@@ -645,6 +687,10 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       return filtered
     }
 
+    if (selectedSucursalNumericId > 0 && selectedEventSucursalId > 0 && selectedEventSucursalId !== selectedSucursalNumericId) {
+      return filtered
+    }
+
     const hasCurrentArticulo = filtered.some(articulo => Number(articulo.id) === currentArticuloId)
 
     const result = hasCurrentArticulo ? filtered : [selectedEventFallback.articulo, ...filtered]
@@ -656,7 +702,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     }) */
 
     return result
-  }, [ArticulosRequest.data, formData.EventType, calendars.selectedEvent?.articulo, resolveArticuloZonaId, selectedEventFallback.articulo])
+  }, [ArticulosRequest.data, formData.EventType, calendars.selectedEvent?.articulo, resolveArticuloZonaId, selectedEventFallback.articulo, InfoUser.empresaId, selectedSucursalNumericId, selectedEventSucursalId])
 
   useEffect(() => {
     SetLocalidades(DataRequest.data as Localidades)
@@ -923,6 +969,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
       )
 
       setSelectedSucursalId(selectedEventSucursal)
+      userChangedSucursalRef.current = false
 
       setValue('title', event?.title || '')
 
@@ -1024,6 +1071,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
     setSelectedSucursalId(defaultSucursalId)
+    userChangedSucursalRef.current = false
   }, [calendars.selectedEvent, defaultSucursalId, initialData])
 
   /**
@@ -1038,6 +1086,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
     SetVisibleTrueAlert(false)
     setValidationErrorMessage('')
     setSelectedSucursalId(defaultSucursalId)
+    userChangedSucursalRef.current = false
     setCurrentStep(5)
   }, [clearErrors, defaultSucursalId, handleAddEventSidebarToggle, handleSelectEvent, initialData, setCurrentStep])
 
@@ -1279,13 +1328,25 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    * En creación restablece el formulario sin sobrescribir la interacción actual.
    */
   useEffect(() => {
-    const isEditMode = Boolean(calendars.selectedEvent && calendars.selectedEvent.title?.length)
+    if (!addEventSidebarOpen) {
+      hydrationKeyRef.current = null
 
-    if (isEditMode) {
+      return
+    }
+
+    const selectedEventId = Number.isFinite(Number(calendars.selectedEvent?.id)) && Number(calendars.selectedEvent?.id) > 0
+      ? `edit-${Number(calendars.selectedEvent?.id)}`
+      : 'create'
+
+    if (hydrationKeyRef.current === selectedEventId) return
+
+    if (selectedEventId !== 'create') {
       resetToStoredValues()
     } else {
       resetToEmptyValues()
     }
+
+    hydrationKeyRef.current = selectedEventId
   }, [addEventSidebarOpen, calendars.selectedEvent, resetToStoredValues, resetToEmptyValues])
 
   /**
@@ -1356,6 +1417,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const handleChangeSucursal = (event: string) => {
     setSelectedSucursalId(event)
+    userChangedSucursalRef.current = true
     setFormData(prev => ({
       ...prev,
       EventType: 0,

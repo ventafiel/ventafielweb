@@ -4,7 +4,7 @@
  * Componente cliente encargado de crear y editar mesas de reservaciones,
  * incluyendo la selección de sucursal, localidad, capacidad, precio y horarios disponibles.
  */
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useParams } from 'next/navigation'
 
 import Button from '@mui/material/Button'
@@ -328,6 +328,11 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const sucursalIdParaConsulta = mesaSucursalId ?? selectedEmpresaId
   const sucursalIdParaPersistir = selectedEmpresaId
 
+  const empresaIdParaPersistir =
+    Number(selectedEmpresaId) > 0 && Number(selectedEmpresaId) !== Number(empresaPrincipalId)
+      ? empresaPrincipalId
+      : Number(selectedEmpresaId) || empresaPrincipalId
+
   /**
    * Valores iniciales del formulario, calculados a partir de la data recibida en modo edición.
    */
@@ -345,6 +350,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   }
 
   const [formData, setFormData] = useState<ArticulosType>(initialData)
+  const mesaHydrationKeyRef = useRef<string | null>(null)
 
   // Efectos
   /**
@@ -369,7 +375,15 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
    * ya estaba montado y luego se intenta editar una mesa diferente.
    */
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      mesaHydrationKeyRef.current = null
+
+      return
+    }
+
+    const hydrationKey = data?.id ? `edit-${data.id}` : 'create'
+
+    if (mesaHydrationKeyRef.current === hydrationKey) return
 
     // Si hay localidades cargadas, asegura que el valor de Localidad sea válido (number o '')
     let localidadValida: number | '' = ''
@@ -398,6 +412,8 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     if (mesaEmpresaId && Number(selectedEmpresaId) !== Number(mesaEmpresaId)) {
       setSelectedEmpresaId(mesaEmpresaId)
     }
+
+    mesaHydrationKeyRef.current = hydrationKey
   }, [open, data, resolveMesaEmpresaId, selectedEmpresaId, Localidad.localidad, resolveLocalidadId])
 
   /**
@@ -738,9 +754,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
     const mesaParams = {
       Id: data?.id,
-      empresaid: selectedEmpresaId,
-      empresaId: selectedEmpresaId,
-        ...(sucursalIdParaPersistir ? { SucursalId: sucursalIdParaPersistir } : {}),
+      empresaid: empresaIdParaPersistir,
+      empresaId: empresaIdParaPersistir,
+      ...(sucursalIdParaPersistir ? { SucursalId: sucursalIdParaPersistir } : {}),
       Nombre: formData.Nombre,
       Descripcion: formData.Descripcion,
       ImgUrl: formData.Img_url,
@@ -780,7 +796,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
               await UpdateDisponibilidadDeHorario({
                   Id: horario.Id,
                   horaStatus: nuevoStatus,
-                  empresaId: selectedEmpresaId,
+                  empresaId: empresaIdParaPersistir,
                   ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
                 })
             }
@@ -788,7 +804,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         } else {
           // Eliminar horarios anteriores
           const deleteSuccess = await DeleteReseatearHora({
-            empresaid: selectedEmpresaId,
+            empresaid: empresaIdParaPersistir,
             mesasId: data.id,
             usuarioid: InfoUser.usuarioid,
             ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
@@ -810,7 +826,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
             await PostCreateHorarioDisponibilidad({
               mesaId: data.id,
-              empresaId: selectedEmpresaId,
+              empresaId: empresaIdParaPersistir,
               ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {}),
               disponibilidadIntervalo: disponibilidadD,
               status: 'D'
@@ -820,7 +836,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         }
       } else {
         await CreateReservaciones_Disponibles(mesaParams)
-        const ultimaMesa = await GetUltimaMesa(selectedEmpresaId)
+        const ultimaMesa = await GetUltimaMesa(empresaIdParaPersistir)
         const mesaId = ultimaMesa.MesaID
         const hoy = new Date()
 
@@ -832,7 +848,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
         await PostCreateHorarioDisponibilidad({
           mesaId: mesaId,
-          empresaId: selectedEmpresaId,
+          empresaId: empresaIdParaPersistir,
           ...(sucursalIdParaPersistir ? { sucursalId: sucursalIdParaPersistir } : {}),
           disponibilidadIntervalo: disponibilidadD,
           status: 'D'
@@ -858,7 +874,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                 await UpdateDisponibilidadDeHorario({
                       Id: horarioEncontrado.Id,
                       horaStatus: 'ND',
-                      empresaId: selectedEmpresaId,
+                      empresaId: empresaIdParaPersistir,
                       ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
                     })
               }
