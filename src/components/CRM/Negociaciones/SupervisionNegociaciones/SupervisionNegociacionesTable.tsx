@@ -186,6 +186,7 @@ const SupervisionNegociacionesTable = () => {
   const [phaseUpdateSuccess, setPhaseUpdateSuccess] = useState<{ [key: number]: boolean }>({})
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
   const [nPhases] = useAtom<Phases[]>(PhasesAtom)
+  const [ selectedOpenOrClosed, setSelectedOpenOrClosed ] = useState<number>(1) // 1 = Open, 2 = Closed, 3 = All
 
   const [typeAgenda, setTypeAgenda] = useState<number>(1);
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -246,7 +247,7 @@ const SupervisionNegociacionesTable = () => {
     //     ///clcear localstorge
     //     localStorage.removeItem('sellerListByDeal');
     // }
-  }, [selectedYear, selectedSellerName])
+  }, [selectedYear, selectedSellerName, selectedOpenOrClosed])
 
   /*const fetchNegotiations = async () => {
       try {
@@ -278,7 +279,8 @@ const SupervisionNegociacionesTable = () => {
         1, // pageNumber
         1000, // pageSize
         selectedYear,
-        finalSellerName
+        finalSellerName,
+        selectedOpenOrClosed
       )
 
       // Usar los sellers pasados como parámetro o los del estado
@@ -1132,6 +1134,21 @@ const SupervisionNegociacionesTable = () => {
             </CustomTextField>
 
             <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+            <CustomTextField
+              select
+              value={selectedOpenOrClosed}
+              onChange={e => setSelectedOpenOrClosed(Number(e.target.value))}
+              className='is-[120px]'
+              placeholder='Estado'
+              SelectProps={{
+                displayEmpty: true
+              }}
+              disabled={loading}
+            >
+              <MenuItem value='1'>Abiertas</MenuItem>
+              <MenuItem value='2'>Cerradas</MenuItem>
+            </CustomTextField>
+
           </div>
 
           <div className='flex justify-between items-center'>

@@ -527,10 +527,10 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
 
 
 
-export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025, sellerName = 'Carlos Planas') => {
+export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025, sellerName = 'Carlos Planas', openOrClosed) => {
   try {
     const token = localStorage.getItem('Token');
-    const url = `${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones?pageNumber=${pageNumber}&pageSize=${pageSize}&year=${year}&sellerName=${sellerName} `;
+    const url = `${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones?pageNumber=${pageNumber}&pageSize=${pageSize}&year=${year}&sellerName=${sellerName}&OpenOrClosed=${openOrClosed} `;
 
     const response = await fetch(url, {
       method: 'GET',
