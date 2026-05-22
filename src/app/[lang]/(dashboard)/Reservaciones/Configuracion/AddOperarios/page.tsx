@@ -5,8 +5,8 @@ import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 import type { Disponibilidad, Horarios, OperadoresType, Servicios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
 
+//import { useEffect, useState } from 'react'
 //import { GetDisponibilidad } from "@/libs/ReservacionesApi/Empresa_Servicio";
 
 type Resultados = {

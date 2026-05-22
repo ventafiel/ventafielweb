@@ -40,7 +40,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
 import { Alert } from '@mui/material'
-import { GetDisponibilidad, GetService, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetDisponibilidadServicioProfesional, GetService, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetOperadoresFiltro } from '@/libs/ReservacionesApi/OperadoresRequest'
 import { normalizeReservacionesSucursalOptions } from '../Configuracion/Localidades/sucursalContext'
 import { useTour } from '@reactour/tour'
@@ -110,6 +110,17 @@ type DisponibilidadConfig = {
   disponibilidad?: any[]
 }
 
+type AvailabilitySlot = {
+  start: Date
+  end: Date
+}
+
+type AvailabilityWindow = {
+  start: Date
+  end: Date
+  slots?: AvailabilitySlot[]
+}
+
 const dayMapping = [
   { enabledKey: 'Domingo', startKey: 'HoraInicio_Domingo', endKey: 'HoraFin_Domingo' },
   { enabledKey: 'Lunes', startKey: 'HoraInicio_Lunes', endKey: 'HoraFin_Lunes' },
@@ -162,6 +173,122 @@ const getServiceWindow = (config: DisponibilidadConfig | null, date: Date) => {
   if (!start || !end) return null
 
   return { start, end }
+}
+
+const formatBackendDateTime = (fecha: Date) => {
+  const dateObj = new Date(fecha)
+
+  const year = dateObj.getFullYear()
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+  const day = String(dateObj.getDate()).padStart(2, '0')
+  const hours = String(dateObj.getHours()).padStart(2, '0')
+  const minutes = String(dateObj.getMinutes()).padStart(2, '0')
+  const seconds = String(dateObj.getSeconds()).padStart(2, '0')
+
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`
+}
+
+const parseBackendDateTime = (value: any, baseDate?: Date) => {
+  if (value instanceof Date) return new Date(value)
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const numericDate = new Date(value)
+
+    return Number.isNaN(numericDate.getTime()) ? null : numericDate
+  }
+
+  if (typeof value !== 'string') return null
+
+  const trimmed = value.trim()
+  const dateTimeMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?/)
+
+  if (dateTimeMatch) {
+    const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
+    const parsed = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second))
+
+    return Number.isNaN(parsed.getTime()) ? null : parsed
+  }
+
+  const timeMatch = trimmed.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
+
+  if (timeMatch && baseDate) {
+    const parsed = new Date(baseDate)
+
+    parsed.setHours(Number(timeMatch[1]), Number(timeMatch[2]), Number(timeMatch[3] ?? '0'), 0)
+
+    return Number.isNaN(parsed.getTime()) ? null : parsed
+  }
+
+  const fallback = new Date(trimmed)
+
+  return Number.isNaN(fallback.getTime()) ? null : fallback
+}
+
+const getAvailabilityValue = (obj: any, keys: string[], baseDate?: Date) => {
+  for (const key of keys) {
+    const parsed = parseBackendDateTime(obj?.[key], baseDate)
+
+    if (parsed) return parsed
+  }
+
+  return null
+}
+
+const normalizeAvailabilitySlots = (data: any, baseDate: Date) => {
+  const slotCollections = [
+    data?.slots,
+    data?.Slots,
+    data?.availableSlots,
+    data?.AvailableSlots,
+    data?.timeSlots,
+    data?.TimeSlots
+  ]
+
+  const slotSource = slotCollections.find(Array.isArray)
+
+  const buildSlot = (slot: any) => {
+    const start = getAvailabilityValue(slot, ['start', 'Start', 'timeStart', 'TimeStart', 'inicio', 'Inicio', 'from', 'From'], baseDate)
+    const end = getAvailabilityValue(slot, ['end', 'End', 'timeEnd', 'TimeEnd', 'fin', 'Fin', 'to', 'To'], baseDate)
+
+    if (!start || !end) return null
+
+    return { start, end }
+  }
+
+  if (Array.isArray(slotSource)) {
+    return slotSource.map(buildSlot).filter(Boolean) as AvailabilitySlot[]
+  }
+
+  const singleRange = buildSlot(
+    data?.timeAvailable ??
+      data?.TimeAvailable ??
+      data?.timeAvailability ??
+      data?.TimeAvailability ??
+      data
+  )
+
+  return singleRange ? [singleRange] : []
+}
+
+const getProfessionalServiceWindow = (config: any, date: Date): AvailabilityWindow | null => {
+  const slots = normalizeAvailabilitySlots(config, date)
+
+  if (!slots.length) return null
+
+  const start = new Date(Math.min(...slots.map(slot => slot.start.getTime())))
+  const end = new Date(Math.max(...slots.map(slot => slot.end.getTime())))
+
+  return { start, end, slots }
+}
+
+const isTimeWithinAvailability = (time: Date, window?: AvailabilityWindow | null) => {
+  if (!window) return false
+
+  if (window.slots?.length) {
+    return window.slots.some(slot => time >= slot.start && time <= slot.end)
+  }
+
+  return time >= window.start && time <= window.end
 }
 
 /**
@@ -278,6 +405,25 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
     }
   }, [InfoUser.empresaId, isServiciosProfesionales, selectedSucursalId])
 
+  const disponibilidadRequestParams = useMemo(() => {
+    if (!isServiciosProfesionales) return InfoUser.empresaId
+
+    const servicioId = Number(formData.EventType)
+    const operarioId = Number(formData.articulo)
+
+    if (!Number.isFinite(servicioId) || servicioId <= 0 || !Number.isFinite(operarioId) || operarioId <= 0) {
+      return null
+    }
+
+    return {
+      EmpresaId: InfoUser.empresaId,
+      SucursalId: selectedSucursalId > 0 ? selectedSucursalId : undefined,
+      ServicioId: servicioId,
+      OperarioId: operarioId,
+      Fecha: formatBackendDateTime(new Date(formData.StartDate))
+    }
+  }, [InfoUser.empresaId, isServiciosProfesionales, selectedSucursalId, formData.EventType, formData.articulo, formData.StartDate])
+
   const operatorsRequestParams = useMemo(() => {
     if (!isServiciosProfesionales) return InfoUser.empresaId
 
@@ -296,7 +442,10 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
   /**
    * Hook de consulta para ventana horaria de disponibilidad por día.
    */
-  const DisponibilidadRequest: any = UseFidelizacionHook(GetDisponibilidad, InfoUser.empresaId)
+  const DisponibilidadRequest: any = UseFidelizacionHook(
+    isServiciosProfesionales ? GetDisponibilidadServicioProfesional : GetDisponibilidad,
+    disponibilidadRequestParams
+  )
 
   /**
    * Hook de consulta para operadores vinculados a servicios.
@@ -382,8 +531,12 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
    * Hook derivado con la ventana horaria permitida para el día seleccionado.
    */
   const selectedWindow = useMemo(() => {
+    if (isServiciosProfesionales) {
+      return getProfessionalServiceWindow(DisponibilidadRequest.data ?? null, new Date(formData.StartDate))
+    }
+
     return getServiceWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, new Date(formData.StartDate))
-  }, [DisponibilidadRequest.data, formData.StartDate])
+  }, [DisponibilidadRequest.data, formData.StartDate, isServiciosProfesionales])
 
   /**
    * Hook derivado que resuelve la duración efectiva de la reservación según el servicio seleccionado.
@@ -1303,13 +1456,17 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
               endDate={formData.EndDate as EventDateType}
               selected={formData.StartDate as EventDateType}
               startDate={formData.StartDate as EventDateType}
-              filterDate={(date: Date) => Boolean(getServiceWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, date))}
+              filterDate={(date: Date) => {
+                if (isServiciosProfesionales) return true
+
+                return Boolean(getServiceWindow((DisponibilidadRequest.data as DisponibilidadConfig) ?? null, date))
+              }}
               filterTime={(time: Date) => {
                 if (!selectedWindow) return false
 
                 const selectedTime = new Date(time)
 
-                return selectedTime >= selectedWindow.start && selectedTime <= selectedWindow.end
+                return isTimeWithinAvailability(selectedTime, selectedWindow)
               }}
               minTime={selectedWindow?.start}
               maxTime={selectedWindow?.end}

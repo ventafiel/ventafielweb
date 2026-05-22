@@ -394,11 +394,13 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
               <Typography color='text.primary' className='font-medium'>
                 {(() => {
                   const orig: any = row.original
+
                   if (orig.SucursalNombre) return orig.SucursalNombre
                   if (orig.sucursal && typeof orig.sucursal === 'string') return orig.sucursal
                   if (orig.Sucursal && typeof orig.Sucursal === 'string') return orig.Sucursal
 
                   const found = sucursales.find(s => Number(s.empresaId) === Number(orig.SucursalId))
+
                   if (found && (found.nombre || found.SucursalNombre)) return found.nombre || found.SucursalNombre
 
                   return orig.SucursalId ?? orig.empresaId ?? '-'

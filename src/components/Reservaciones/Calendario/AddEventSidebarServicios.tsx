@@ -253,10 +253,19 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
 
+  const servicesRequestParams = useMemo(() => {
+    const sucursalId = Number(formData.sucursalId ?? selectedSucursalIdProp ?? 0)
+
+    return {
+      empresaId: InfoUser.empresaId,
+      sucursalId: Number.isFinite(sucursalId) && sucursalId > 0 ? sucursalId : undefined
+    }
+  }, [InfoUser.empresaId, formData.sucursalId, selectedSucursalIdProp])
+
   /**
    * Hook de consulta para catálogo de servicios.
    */
-  const DataRequest: any = UseFidelizacionHook(GetService, InfoUser.empresaId)
+  const DataRequest: any = UseFidelizacionHook(GetService, servicesRequestParams)
 
   /**
    * Hook de consulta para ventana horaria de disponibilidad por día.
@@ -278,6 +287,16 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   useEffect(() => {
     SetServicio(DataRequest.data as Servicios)
   }, [DataRequest.data])
+
+  useEffect(() => {
+    if (Number(formData.EventType) <= 0) return
+
+    const hasSelectedService = Boolean(Servicio.servicios?.some(x => Number(x.Id) === Number(formData.EventType)))
+
+    if (!hasSelectedService) {
+      setFormData(prev => ({ ...prev, EventType: 0, articulo: 0, price: 0, Total: 0 }))
+    }
+  }, [Servicio.servicios, formData.EventType])
 
   // Load sucursales
   useEffect(() => {
@@ -760,6 +779,20 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     setValidationErrorMessage('')
   }
 
+  const handlerChangeSucursal = (sucursalId: number) => {
+    setFormData(prev => ({
+      ...prev,
+      sucursalId,
+      EventType: 0,
+      articulo: 0,
+      price: 0,
+      Total: 0
+    }))
+    SetVisibleTrueAlert(false)
+    SetVisibleFalseAlert(false)
+    setValidationErrorMessage('')
+  }
+
   /**
    * Renderiza el mensaje de validación de disponibilidad.
     * @returns Alerta de validación o `undefined`.
@@ -875,6 +908,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       Id: reservationId,
       Empresaid: InfoUser.empresaId,
       SucursalId: formData.sucursalId > 0 ? formData.sucursalId : sucursalId,
+
       // Para servicios ZonaId no se usa; enviar 0 para evitar validación de mesa
       ZonaId: 0,
       Articulo: articuloId,
@@ -882,6 +916,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
       EndDate: FormateDate(formData.EndDate),
       usuarioid: InfoUser.usuarioid,
       tipoNegocio: TipoNegocios,
+
       // Servicios sin operador no envían OperarioId; cuando sea profesional y requiera operario,
       // este componente debe utilizar la variante con selector de operador.
       OperarioId: null
@@ -980,7 +1015,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
               fullWidth
               id='sucursal-select'
               value={formData.sucursalId}
-              onChange={e => setFormData({ ...formData, sucursalId: Number(e.target.value) })}
+              onChange={e => handlerChangeSucursal(Number(e.target.value))}
               label={t?.DrawerAddReservaciones?.sucursal ?? 'Sucursal'}
             >
               {sucursales.length === 0 ? (
