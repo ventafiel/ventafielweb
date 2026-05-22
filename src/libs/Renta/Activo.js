@@ -1,10 +1,10 @@
-import { renta } from '../ApiConfi'
+import { RentaApi } from '../ApiConfi'
 
 export const CreateActivo = async params => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${renta}/Activo/CreateActivo`, {
+    const response = await fetch(`${RentaApi}/Activo/CreateActivo`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -24,7 +24,7 @@ export const SaveImage = async params => {
   try {
     const token = localStorage.getItem('Token');
     
-    const response = await fetch(`${renta}/Activo/SaveImage`, {
+    const response = await fetch(`${RentaApi}/Activo/SaveImage`, {
       method: 'PUT',
       body: JSON.stringify({
         activoId: params.activoId,
@@ -49,7 +49,7 @@ export const GetAllActivoCategoriaByEmpresaId = async params => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${renta}/ActivoCategoria/GetAllActivoCategoriaByEmpresaId?empresaId=${params.empresaId}`,
+      `${RentaApi}/ActivoCategoria/GetAllActivoCategoriaByEmpresaId?empresaId=${params.empresaId}`,
       {
         method: 'GET',
         headers: {
