@@ -733,14 +733,18 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
         }
       } as EventType
 
+      const selectedEventToDispatch = TipoNegocio === 2
+        ? mergedEvent
+        : ((currentEvent ?? normalizedEvent ?? selectedById) as EventType)
+
       // Prefer the freshly normalized event (from FullCalendar/current selection).
       // Fall back to stored events in localStorage only when normalized data is absent.
       dispatch({
         type: 'selected_event',
-        event: mergedEvent
+        event: selectedEventToDispatch
       })
     },
-    [calendars.events]
+    [TipoNegocio, calendars.events]
   )
 
     /**

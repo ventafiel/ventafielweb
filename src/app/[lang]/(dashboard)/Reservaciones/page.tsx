@@ -21,30 +21,18 @@ import { readReservacionesSucursalContext } from '@/components/Reservaciones/Con
 
 type ReservacionesApiRow = ReservacionesType & {
   zonaNombre?: string
-  ZonaNombre?: string
   zona?: string
   mesaId?: number
-  MesaId?: number
   mesaNombre?: string
-  MesaNombre?: string
   precio?: number
-  Precio?: number
   servicioPrecio?: number
   servicioNombre?: string
-  ServicioNombre?: string
   servicioId?: number
-  ServicioId?: number
-  EventTypeBool?: number
   operarioId?: number
-  OperarioId?: number
   operarioNombre?: string
-  OperarioNombre?: string
   sucursalNombre?: string
-  SucursalNombre?: string
   cantidadPersonas?: number
-  CantidadPersonas?: number
   disponibleNombre?: string | null
-  DisponibleNombre?: string | null
   startDate?: string | Date
   endDate?: string | Date
   title?: string
@@ -236,10 +224,12 @@ function Calendario() {
   const Datos: any = []
   const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
   const safeTipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
+  const isServiciosProfesionales = safeTipoNegocio === 2
 
 //TODO:Calendario: este forEach trae lo datos del calendario de reservaciones
 
-  Data?.forEach(x => {
+  Data?.forEach(row => {
+    const x = row as any
     const startDate = parseCalendarDate(x.startDate)
     const endDate = parseCalendarDate(x.endDate)
     const usuarioId = Number(x.usuarioId ?? 0)
@@ -256,11 +246,15 @@ function Calendario() {
       mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
       mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
       precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0),
-      servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
-      servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
-      operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
-      operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
-      servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0),
+      ...(isServiciosProfesionales
+        ? {
+            servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
+            servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
+            operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
+            operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
+            servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0)
+          }
+        : {}),
       start: startDate,
       end: endDate,
       allDay: resolveAllDay(x.allDay, startDate, endDate),
@@ -273,11 +267,15 @@ function Calendario() {
         mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
         mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
         precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0),
-        servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
-        servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
-        operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
-        operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
-        servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0)
+        ...(isServiciosProfesionales
+          ? {
+              servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
+              servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
+              operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
+              operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
+              servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0)
+            }
+          : {})
       },
       articulo: x.articulo,
       eventId: x.eventId,
