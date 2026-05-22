@@ -1,13 +1,15 @@
 "use client";
 
 import React from "react";
-
+import { useStoreEcommerce } from "../../store/PalaPizzaEcommerce/EcommerceStore";
+ 
 export type Product = {
     id: string;
     title: string;
     description: string;
     price: number;
     img: string;
+    quantity: number;
 };
 
 type Props = {
@@ -15,7 +17,10 @@ type Props = {
     onAdd?: () => void;
 };
 
-export default function ProductsCard({ product, onAdd }: Props) {
+export default function ProductsCard({ product }: Props) {
+
+    const addProductToCart = useStoreEcommerce(state => state.addProductToCart);
+
     return (
         <article
             style={{
@@ -94,7 +99,7 @@ export default function ProductsCard({ product, onAdd }: Props) {
                     </span>
 
                     <button
-                        onClick={onAdd}
+                        onClick={() => addProductToCart(product)}
                         aria-label={`Agregar ${product.title}`}
                         style={{ width: "30px", height: "30px", flexShrink: 0, background: "transparent", border: "none", padding: 0, cursor: "pointer" }}
                     >

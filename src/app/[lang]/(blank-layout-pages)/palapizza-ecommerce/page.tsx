@@ -4,10 +4,10 @@ import { useState } from "react";
 import DraweCategories from "../../../../components/PalapizzaEcommerce/DraweCategories";
 import HeaderPalapizza from "../../../../components/PalapizzaEcommerce/HeaderPalapizza";
 import SearchFilter from "../../../../components/PalapizzaEcommerce/SearchFilter";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import ProductsCard from "../../../../components/PalapizzaEcommerce/ProductsCard";
 import FooterPalapizza from "../../../../components/PalapizzaEcommerce/FooterPalapizza";
+import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
 
 type Product = {
     id: string;
@@ -15,23 +15,28 @@ type Product = {
     description: string;
     price: number;
     img: string;
+    quantity: number;
 };
 
 const MOCK_PRODUCTS: Product[] = Array.from({ length: 15 }).map((_, i) => ({
     id: `p-${i}`,
-    title: "Palitos Mozzarella",
+    title: `Palitos Mozzarella - ${i + 1}`,
     description: "Golden fried mozzarella sticks served with our signature dip",
-    price: 580,
+    price: 580 + i,
     img: `/images/cards/${(i % 6) + 1}.png`,
+    quantity: 1 + i
 }));
 
 export default function PalapizzaEcommercePage() {
-    const [cartCount, setCartCount] = useState(3);
+    // const [cartCount, setCartCount] = useState(3);
+
+    const cartCount = useStoreEcommerce(state => state.totalCartItems);
     const [activeCategory, setActiveCategory] = useState("Todos");
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
     const confirmOrderPath = `${pathname.replace(/\/$/, "")}/confirm-order`;
+
     const saveCheckoutContext = () => {
         const empresaId = searchParams.get("empresaid") ?? "";
         const mesaId = searchParams.get("mesaid") ?? "";
@@ -65,7 +70,7 @@ export default function PalapizzaEcommercePage() {
                         <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-black/5 bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:mt-4 sm:p-3">
                             <div className="space-y-2 sm:space-y-3 pb-28 sm:pb-36">
                                 {MOCK_PRODUCTS.map((p) => (
-                                    <ProductsCard key={p.id} product={p} onAdd={() => setCartCount((c) => c + 1)} />
+                                    <ProductsCard key={p.id} product={p} />
                                 ))}
                             </div>
                         </div>

@@ -7,6 +7,8 @@ import TotalsCard from "../../../../../components/PalapizzaEcommerce/TotalsCard"
 import SelectedMethodPay from "../../../../../components/PalapizzaEcommerce/SelectedMethodPay";
 import OrderConfirm from "../../../../../components/PalapizzaEcommerce/OrderConfirm";
 import PropinaCard from "../../../../../components/PalapizzaEcommerce/PropinaCard";
+import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
+import type { Product } from "@/components/PalapizzaEcommerce/ProductsCard";
 
 type OrderItem = {
     id: string;
@@ -33,7 +35,6 @@ const ORDER_ITEMS: OrderItem[] = [
     },
 ];
 
-const TIP_OPTIONS = [0, 5, 10, 15];
 
 function TrashIcon() {
     return (
@@ -47,10 +48,15 @@ function TrashIcon() {
     );
 }
 
-function QuantityControl({ quantity }: { quantity: number }) {
+function QuantityControl({ quantity, product }: { quantity: number; product: Product }) {
+
+    const updateProductQuantity = useStoreEcommerce(state => state.addProductToCart);
+
     return (
         <div className="inline-flex items-center gap-[3px] rounded-[50px] p-[4px]" style={{ background: "rgba(74,156,111,0.3)" }}>
-            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F7D40] text-white">
+            <button
+                onClick={() => updateProductQuantity(product)}
+                type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F7D40] text-white">
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M1.5 5H8.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                 </svg>
@@ -58,7 +64,9 @@ function QuantityControl({ quantity }: { quantity: number }) {
 
             <span className="min-w-[18px] text-center text-[12px] font-extrabold leading-none text-[#0F7D40]">{quantity}</span>
 
-            <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F7D40] text-white">
+            <button 
+                onClick={() => updateProductQuantity(product)}
+                type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F7D40] text-white">
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M1.5 5H8.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                     <path d="M5 1.5V8.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -77,9 +85,12 @@ export default function PalapizzaEcommercePage() {
     const [orderConfirmCountdown, setOrderConfirmCountdown] = useState(3);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<"card" | "cash" | null>(null);
 
+    const productsInCart = useStoreEcommerce(state => state.contentsCart);
+
     useEffect(() => {
         if (!isOrderConfirmOpen) {
             setOrderConfirmCountdown(3);
+
             return;
         }
 
@@ -90,7 +101,9 @@ export default function PalapizzaEcommercePage() {
                 if (currentCountdown <= 1) {
                     window.clearInterval(intervalId);
                     const lang = params.lang ?? "es";
+
                     router.push(`/${lang}/palapizza-ecommerce/order-confirm-details`);
+
                     return 0;
                 }
 
@@ -110,7 +123,7 @@ export default function PalapizzaEcommercePage() {
 
                     <main className="flex-1 pb-6 pt-2">
                         <section className="space-y-3">
-                            {ORDER_ITEMS.map((item) => (
+                            {productsInCart.map((item) => (
                                 <article
                                     key={item.id}
                                     className="flex items-center bg-white w-full h-auto p-[6px] gap-[30px] rounded-[12px]"
@@ -124,7 +137,7 @@ export default function PalapizzaEcommercePage() {
                                             width: "66px",
                                             height: "74px",
                                             borderRadius: "6px",
-                                            backgroundImage: `url(${item.image})`,
+                                            backgroundImage: `url(${item.img})`,
                                             backgroundColor: "lightgray",
                                             backgroundPosition: "50%",
                                             backgroundSize: "cover",
@@ -146,7 +159,7 @@ export default function PalapizzaEcommercePage() {
                                             <span className="text-[16px]" style={{ flex: '1 0 0', color: 'var(--primary, #0F7D40)', fontFamily: 'Mulish, sans-serif', fontSize: '16px', fontStyle: 'normal', fontWeight: 800, lineHeight: '24px' }}>
                                                 {item.price}
                                             </span>
-                                            <QuantityControl quantity={item.quantity} />
+                                            <QuantityControl quantity={item.quantity} product={item} />
                                         </div>
                                     </div>
                                 </article>
@@ -160,6 +173,7 @@ export default function PalapizzaEcommercePage() {
                             onConfirm={() => {
                                 if (selectedPaymentMethod) {
                                     setIsOrderConfirmOpen(true);
+
                                     return;
                                 }
 

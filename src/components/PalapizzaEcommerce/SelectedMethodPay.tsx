@@ -100,12 +100,8 @@ export default function SelectedMethodPay({ onClose, paymentMethod, onSelectMeth
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "16px", minWidth: 0 }}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="43" height="43" viewBox="0 0 43 43" fill="none" style={{ width: "42.5px", height: "42.5px", flexShrink: 0 }}>
-              <path d="M5.3125 14.166C5.3125 11.232 7.69099 8.85352 10.625 8.85352H31.875C34.809 8.85352 37.1875 11.232 37.1875 14.166V28.3327C37.1875 31.2667 34.809 33.6452 31.875 33.6452H10.625C7.69099 33.6452 5.3125 31.2667 5.3125 28.3327V14.166Z" fill="#FE281D" />
-              <path fillRule="evenodd" clipRule="evenodd" d="M5.3125 17.7077H37.1875H5.3125Z" fill="#FE281D" />
-              <path fillRule="evenodd" clipRule="evenodd" d="M12.3958 26.5618H12.4135H12.3958Z" fill="#FE281D" />
-              <path fillRule="evenodd" clipRule="evenodd" d="M19.4792 26.5618H23.0208H19.4792Z" fill="#FE281D" />
-              <path d="M5.3125 17.7077H37.1875M12.3958 26.5618H12.4135M19.4792 26.5618H23.0208M10.625 33.6452H31.875C34.809 33.6452 37.1875 31.2667 37.1875 28.3327V14.166C37.1875 11.232 34.809 8.85352 31.875 8.85352H10.625C7.69099 8.85352 5.3125 11.232 5.3125 14.166V28.3327C5.3125 31.2667 7.69099 33.6452 10.625 33.6452Z" stroke="#B20900" strokeLinecap="round" strokeLinejoin="round" />
+            <svg xmlns="http://www.w3.org/2000/svg" width="30.5" height="22.182" viewBox="0 0 31 23" fill="none" style={{ width: "30.5px", height: "22.182px", flexShrink: 0 }}>
+              <path fillRule="evenodd" clipRule="evenodd" d="M3.32727 0H27.1727C28.0552 0 28.9015 0.350551 29.5255 0.974536C30.1494 1.59852 30.5 2.44483 30.5 3.32727V18.8545C30.5 19.737 30.1494 20.5833 29.5255 21.2073C28.9015 21.8313 28.0552 22.1818 27.1727 22.1818H3.32727C2.44483 22.1818 1.59852 21.8313 0.974536 21.2073C0.350551 20.5833 0 19.737 0 18.8545V3.32727C0 2.44483 0.350551 1.59852 0.974536 0.974536C1.59852 0.350551 2.44483 0 3.32727 0ZM29.1136 6.93182H1.38636V9.70455H29.1136V6.93182Z" fill="#FE281D" />
             </svg>
 
             <span style={labelStyle}>Pago por tarjeta</span>
