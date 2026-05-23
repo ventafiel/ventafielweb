@@ -95,6 +95,28 @@ const TableCategoria = () => {
                                         }
                                     }
                                 },
+                                {
+                                    text: 'Editar',
+                                    icon: 'tabler-edit text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            (row.original, 1)
+                                        }
+                                    }
+                                },
+                                {
+                                    text: 'Borrar',
+                                    icon: 'tabler-trash text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            (row.original, 1)
+                                        }
+                                    }
+                                },
                             ]}
                         >
                             {(filteredOptions) => (

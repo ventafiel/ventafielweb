@@ -17,7 +17,7 @@ import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
 import type {TextFieldProps} from '@mui/material/TextField'
 import CreateEventForm from '@/components/Eventos/CreateEventoForm'
-import { GetEventos } from '@/libs/EventoApi/eventoApiRequest'
+import { GetEventos, UpdateEstado } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -60,6 +60,50 @@ const TableEventosComponent = () => {
         }
     }, [])
 
+    const params = JSON.parse(localStorage.getItem('Values')!)
+
+    const fetchData = async () => {
+        try {
+            setLoading(true)
+
+            const response = await GetEventos(params.empresaId) 
+
+
+            if (response.length === 0) {
+                setData([]);
+                setTotal(0);
+
+                return;
+
+            }
+
+            setData(response as Eventos[]);
+            setTotal(Number(response.numberOfPages));
+        } catch (err) {
+            console.error("Error fetching data:", err)
+            setData([])
+            setTotal(0)
+        } finally {
+            setLoading(false)
+        }
+    };
+
+    const toggleEventoEstado = async (eventoId: number | string, currentEstado: string) => {
+        try {
+            setLoading(true)
+
+            const nuevoEstado = currentEstado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO'
+
+            await UpdateEstado(eventoId, nuevoEstado)
+
+            await fetchData()
+        } catch (err) {
+            console.error('Error updating estado:', err)
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
             columnHelper.accessor('action', {
@@ -69,8 +113,45 @@ const TableEventosComponent = () => {
                         <PermisosAcciones
                             options={[
                                 {
-                                    text: 'Ver detalles',
+                                    text: 'Ver',
                                     icon: 'tabler-eye text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            setSelectedEvent(row.original);
+                                            setFormMode('view');
+                                            setShowForm(true);
+                                        }
+                                    }
+                                },
+                                {
+                                    text: 'Modificar',
+                                        icon: 'tabler-edit text-[22px]',
+                                        accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            setSelectedEvent(row.original);
+                                            setFormMode('edit');
+                                            setShowForm(true);
+                                        }
+                                    }
+                                },
+                                ({
+                                    text: row.original.estado === 'ACTIVO' ? 'Desactivar' : 'Activar',
+                                    icon: 'tabler-switch text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            await toggleEventoEstado(row.original.id, row.original.estado)
+                                        }
+                                    }
+                                }),
+                                {
+                                    text: 'Eliminar',
+                                    icon: 'tabler-trash text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
@@ -80,6 +161,7 @@ const TableEventosComponent = () => {
                                     }
                                 },
                             ]}
+                            
                         >
                             {(filteredOptions) => (
                                 <OptionMenu
@@ -136,12 +218,19 @@ const TableEventosComponent = () => {
                 header: 'ESTADO',
                 cell: ({ row }) => (
                     <span style={{
-                        background: row.original.estado === 'ACTIVO' ? '#E6F9F0' : '#2F2B3D14',
-                        color: row.original.estado === 'ACTIVO' ? '#1BC58D' : '#000000',
+                        display: 'inline-flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        width: '92px',
+                        boxSizing: 'border-box',
+                        background: row.original.estado === 'ACTIVO' ? '#E6F9F0' : '#F3F4F6',
+                        color: row.original.estado === 'ACTIVO' ? '#1BC58D' : '#6B7280',
+                        border: 'none',
                         borderRadius: 4,
-                        padding: '6px 12px',
+                        padding: '6px 0',
                         fontWeight: 600,
-                        fontSize: 13
+                        fontSize: 13,
+                        textTransform: 'uppercase'
                     }}>
                         {row.original.estado}
                     </span>
@@ -179,9 +268,6 @@ const TableEventosComponent = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-    const params = JSON.parse(localStorage.getItem('Values')!)
-
-
     const [rows, setRows] = useState(10)
     const [page] = useState(1)
 
@@ -190,31 +276,7 @@ const TableEventosComponent = () => {
 
 
 
-    const fetchData = async () => {
-        try {
-            setLoading(true)
-
-            const response = await GetEventos(params.empresaId) 
-
-
-            if (response.length === 0) {
-                setData([]);
-                setTotal(0);
-
-                return;
-
-            }
-
-            setData(response as Eventos[]);
-            setTotal(Number(response.numberOfPages));
-        } catch (err) {
-            console.error("Error fetching data:", err)
-            setData([])
-            setTotal(0)
-        } finally {
-            setLoading(false)
-        }
-    };
+    
 
     const DebouncedInput = ({
       value: initialValue,
@@ -264,12 +326,19 @@ const TableEventosComponent = () => {
     }, [page, rows]);
 
     const [showForm, setShowForm] = useState(false);
+    const [formMode, setFormMode] = useState<'create' | 'view' | 'edit'>('create');
+    const [selectedEvent, setSelectedEvent] = useState<any>(null);
     
 
     return (
         <div>
             {showForm ? (
-                <CreateEventForm onSubmit={onSubmit} onBack={() => setShowForm(false)} />
+                <CreateEventForm 
+                    onSubmit={onSubmit} 
+                    onBack={() => setShowForm(false)} 
+                    initialData={selectedEvent}
+                    readOnly={formMode === 'view'}
+                />
             ) : (
                 <>
                     <Card className='mt-5'>
@@ -384,7 +453,11 @@ const TableEventosComponent = () => {
                                         variant='contained'
                                         startIcon={<i className='tabler-plus' />}
                                         className='is-full sm:is-auto step-26'
-                                        onClick={() => setShowForm(true)}
+                                        onClick={() => {
+                                            setSelectedEvent(null);
+                                            setFormMode('create');
+                                            setShowForm(true);
+                                        }}
                                     >
                                         Crear
                                     </Button>

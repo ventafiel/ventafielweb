@@ -26,12 +26,64 @@ export const GetEventos = async params => {
     }
   }
 
+export const GetEventosbyId = async params => {
+    try {
+      const token = localStorage.getItem('Token'); 
+
+      if (!token) {
+        throw new Error('Token no encontrado en localStorage');
+      }
+
+      
+
+      const response = await fetch(`${evento}/Eventos/GetEventos?empresaId=${params}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization : `Bearer ${token.slice(1, -1)}`
+        }
+      })
+  
+      return response.json()
+    } catch (error) {
+      throw new error(error)
+    }
+  }
+
 export const CreateEvento = async (params) => {
     try{
         const token = localStorage.getItem('Token');
 
         const response = await fetch(`${evento}/Eventos/EventoCreate`,{
            method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization : `Bearer ${token.slice(1, -1)}`
+          },
+            body: JSON.stringify(params)
+        })
+
+        if (!response.ok) {
+            const errorText = await response.text();
+
+            throw new Error(`Error ${response.status}: ${errorText}`);
+        }
+        
+        const result = await response.json();
+        
+        return result;
+    }catch(error){
+        throw error;
+    }
+}
+
+export const UpdateEvento = async (params) => {
+    try{
+        const token = localStorage.getItem('Token');
+
+        const response = await fetch(`${evento}/Eventos/EventoUpdate`,{
+    
+                   method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization : `Bearer ${token.slice(1, -1)}`
@@ -108,3 +160,114 @@ export const GetBoletos = async (params) => {
         throw new error(error)
     }
 }
+
+export const UpdateEstado = async (id, estado) => {
+  try{
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${evento}/Eventos/EventoUpdateEstado?id=${id}&estado=${estado}`,{
+       method: 'POST',
+      headers: {
+      'Content-Type': 'application/json',
+      Authorization : `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+        
+    const result = await response.json();
+        
+    return result;
+  }catch(error){
+    throw error;
+  }
+}
+
+export const GuardarTiposBoleta = async (eventoId, tickets) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const payload = {
+      eventoId: eventoId,
+      tickets: tickets
+    };
+
+    const response = await fetch(`${evento}/Eventos/TiposBoleta/GuardarTiposBoleta`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
+    return response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+
+export const GetTiposBoleta = async (eventoId) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${evento}/Eventos/TiposBoleta/GetTiposBoleta?eventoId=${eventoId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
+    return response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+
+export const ActualizarTiposBoleta = async (eventoId, tickets) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const payload = {
+      eventoId: eventoId,
+      tickets: tickets
+    };
+
+    const response = await fetch(`${evento}/Eventos/TiposBoleta/ActualizarTiposBoleta`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
+    return response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+
