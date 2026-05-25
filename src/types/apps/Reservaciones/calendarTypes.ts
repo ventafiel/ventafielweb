@@ -32,9 +32,12 @@ export type EventType = {
   mesaId?: number
   mesaNombre?: string
   precio?: number
+  servicioPrecio?: number
+  servicioId?: number
   disponibleNombre?: string | null
   disponibleCantidad?: number
   servicioNombre?: string | null
+  operarioId?: number
   operarioNombre?: string | null
   allDay: boolean
   end: Date | string
@@ -54,9 +57,12 @@ export type EventType = {
     mesaId?: number
     mesaNombre?: string
     precio?: number
+    servicioPrecio?: number
+    servicioId?: number
     disponibleNombre?: string | null
     disponibleCantidad?: number
     servicioNombre?: string | null
+    operarioId?: number
     operarioNombre?: string | null
   }
 }

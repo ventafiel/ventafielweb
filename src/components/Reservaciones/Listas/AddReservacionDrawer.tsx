@@ -19,7 +19,7 @@ import { Alert, FormControl, FormControlLabel,MenuItem, styled, Switch } from '@
 import { CreateReservaciones_Espacio, GetMesaDisponible, GetReservaciones_Disponibles, ValidReservacion, GetAllHorarioDisponibleMesa } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import { GetLocalida } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import {
   Unstable_NumberInput as BaseNumberInput,
   numberInputClasses,
@@ -195,8 +195,10 @@ const normalizeSucursales = (raw: any, infoUser: any): SucursalOption[] => {
     .map(item => ({ id: getSucursalId(item), nombre: getSucursalNombre(item) }))
     .filter(item => item.id.length > 0)
 
-  const withPrincipal = principalOption
-    ? [principalOption, ...normalized.filter(item => item.id !== principalId)]
+  const hasPrincipalFromBackend = normalized.some(item => item.id === principalId)
+
+  const withPrincipal = principalOption && !hasPrincipalFromBackend
+    ? [...normalized, principalOption]
     : normalized
 
   return Array.from(new Map(withPrincipal.map(item => [item.id, item])).values())
@@ -214,7 +216,6 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
   const TipoNegocios = JSON.parse(localStorage.getItem("Tipo_negocio_Reservas")!)
-  const infoUserRnc = InfoUser?.rnc
   const infoUserEmpresaId = InfoUser?.empresaId
   const infoUserEmpresaName = InfoUser?.empresaName ?? InfoUser?.empresa ?? InfoUser?.nombreEmpresa
 
@@ -299,6 +300,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
         tipoNegocio: TipoNegocios,
         title: formData.title,
         Articulo: formData.Articulo,
+        OperarioId: null,
         startDate:FormateDate(formData.StartDate),
         endDate: FormateDate(formData.EndDate),
         description: formData.description,
@@ -338,7 +340,9 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
       endDate: FormateDate(formData.EndDate),
       EventTypeBool: Number(formData.EventType),
       ZonaId: Number(formData.EventType),
-      usuarioid: InfoUser.usuarioid
+      usuarioid: InfoUser.usuarioid,
+      tipoNegocio: TipoNegocios,
+      OperarioId: null
   }
 
 
@@ -524,7 +528,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
 
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({ rnc: infoUserRnc, status: 'ACT' })
+        const response = await GetSucursales({ empresaId: infoUserEmpresaId })
 
         if (!isMounted) return
 
@@ -541,7 +545,7 @@ const AddReservacionDrawer = ({ open, setOpen, titulo, data }: Props) => {
     return () => {
       isMounted = false
     }
-  }, [infoUserRnc, infoUserEmpresaId, infoUserEmpresaName])
+  }, [infoUserEmpresaId, infoUserEmpresaName])
 
   /**
    * Filtra las zonas de acuerdo con la sucursal seleccionada.

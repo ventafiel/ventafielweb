@@ -71,6 +71,25 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   } = props
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
+  const isServiciosProfesionales = Number(TipoNegocio) === 2
+
+  const servicesRequestParams = useMemo(() => {
+    if (!isServiciosProfesionales) return UserInfo.empresaId
+
+    return {
+      empresaId: UserInfo.empresaId,
+      sucursalId: selectedSucursalId > 0 ? selectedSucursalId : undefined
+    }
+  }, [UserInfo.empresaId, isServiciosProfesionales, selectedSucursalId])
+
+  const operatorsRequestParams = useMemo(() => {
+    if (!isServiciosProfesionales) return UserInfo.empresaId
+
+    return {
+      empresaId: UserInfo.empresaId,
+      sucursalId: selectedSucursalId > 0 ? selectedSucursalId : undefined
+    }
+  }, [UserInfo.empresaId, isServiciosProfesionales, selectedSucursalId])
 
   /**
    * Consulta las localidades de la sucursal activa.
@@ -82,16 +101,17 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     /**
    * Hook de consulta para servicios visibles en filtros de calendarios de servicios.
    */
-  const RequestServicios: any = UseFidelizacionHook(GetServices, UserInfo.empresaId)
+  const RequestServicios: any = UseFidelizacionHook(GetServices, servicesRequestParams)
 
     /**
    * Hook de consulta para operadores asociados a servicios.
    */
-  const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, UserInfo.empresaId)
+  const OperadoresData: any = UseFidelizacionHook(GetOperadoresFiltro, operatorsRequestParams)
 
   const [Data, SetData] = useState([] as ZonaType[])
   const [DataServicios, SetDataServicios] = useState([] as ServicesFilresTypes)
   const [Operador, SetOperador] = useState(...[OperadoresData.data as Operadores])
+  const [selectedOperadorFilter, setSelectedOperadorFilter] = useState<number>(0)
   const initializedViewAllRef = useRef(false)
 
   /**
@@ -119,6 +139,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   useEffect(() => {
     SetData(...[DataLocalidades.data])
     SetDataServicios(...[RequestServicios.data])
+    setSelectedOperadorFilter(0)
 
     // Reiniciar ref para que al cargar la nueva sucursal se active "Ver todos" de nuevo.
     initializedViewAllRef.current = false
@@ -132,6 +153,20 @@ const SidebarLeft = (props: SidebarLeftProps) => {
       operadoresFiltro: operadoresData.operadores ?? []
     })
   }, [OperadoresData.data])
+
+  // Reaplica el filtro actual cuando cambia el dataset para evitar estado visual desalineado.
+  useEffect(() => {
+    handlerFilterOperador(selectedOperadorFilter)
+  }, [selectedOperadorFilter, handlerFilterOperador, calendars.allEvents.length])
+
+  useEffect(() => {
+    if (!isServiciosProfesionales) return
+
+    if (selectedSucursalId === 0) {
+      setSelectedOperadorFilter(0)
+      handlerFilterOperador(0)
+    }
+  }, [isServiciosProfesionales, selectedSucursalId, handlerFilterOperador])
 
   /**
    * Activa "Ver todos" automáticamente la primera vez que hay zonas/servicios disponibles
@@ -242,8 +277,13 @@ const SidebarLeft = (props: SidebarLeftProps) => {
         <CustomTextField
           fullWidth
           select
-          onChange={x => handlerFilterOperador(Number(x.target.value))}
-          defaultValue={0}
+          value={selectedOperadorFilter}
+          onChange={x => {
+            const operadorId = Number(x.target.value)
+
+            setSelectedOperadorFilter(operadorId)
+            handlerFilterOperador(operadorId)
+          }}
         >
           <MenuItem value={0}>{t?.CalendarioSideBar?.todosOperadores}</MenuItem>
           {Operador?.operadoresFiltro?.map(x => (

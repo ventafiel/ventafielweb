@@ -21,9 +21,10 @@ import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
-import { CreateServices, UpdateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { CreateServices, GetSucursales, UpdateServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { useAtom } from 'jotai'
 import { serviciosActualizar } from './atom'
+import { normalizeReservacionesSucursalOptions } from '../Localidades/sucursalContext'
 
 
 type UnidadTiempo = | 'Años' | 'Meses' | 'Semanas' | 'dias' | 'horas' | 'minutos'
@@ -39,9 +40,9 @@ type RoleDialogProps = {
 
 const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) => {
   const params = useParams();
+
+  // ✅ FIX: Usar el setter para poder resetear a false después de disparar
   const [, setRefresh] = useAtom(serviciosActualizar)
-
-
 
   const infoUSer = JSON.parse(localStorage.getItem('Values')!);
 
@@ -75,12 +76,12 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
   const [formData, setFormData] = useState<ServiciosTypes>(getInitialData());
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [sucursales, setSucursales] = useState<any[]>([])
+  const [selectedSucursal, setSelectedSucursal] = useState<number>(Number(infoUSer?.sucursalId ?? infoUSer?.SucursalId ?? infoUSer?.empresaId ?? 0))
 
-  // Effect to handle data initialization when dialog opens for editing
   useEffect(() => {
     if (open) {
       if (data) {
-        // Set form data with the provided data for editing
         const dataForEdit = {
           editar: '',
           Id: data.Id || 0,
@@ -94,15 +95,14 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
         };
 
         setFormData(dataForEdit);
+        setSelectedSucursal(Number((data as any)?.SucursalId ?? infoUSer?.sucursalId ?? infoUSer?.SucursalId ?? infoUSer?.empresaId ?? 0));
 
-        // Set image preview if there's an existing image
         if (data.imagenUrl) {
           setImagePreview(data.imagenUrl);
         } else if (data.productImages && data.productImages.length > 0) {
           setImagePreview(data.productImages[0]);
         }
       } else {
-        // Reset form for new service creation
         setFormData({
           editar: '',
           Id: 0,
@@ -114,11 +114,42 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
           FechaCreacion: '',
           Precio: 0
         });
+        setSelectedSucursal(Number(infoUSer?.sucursalId ?? infoUSer?.SucursalId ?? infoUSer?.empresaId ?? 0));
         setImagePreview(null);
         setSelectedImages([]);
       }
     }
-  }, [open, data, infoUSer.empresaId]);
+  }, [open, data, infoUSer.empresaId, infoUSer.sucursalId, infoUSer.SucursalId]);
+
+  useEffect(() => {
+    let mounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ empresaId: infoUSer.empresaId })
+
+        if (!mounted) return
+
+        setSucursales(
+          normalizeReservacionesSucursalOptions(response, {
+            empresaId: Number(infoUSer.empresaId),
+            rnc: infoUSer.rnc,
+            nombre: infoUSer.empresaName ?? infoUSer.empresa ?? infoUSer.nombreEmpresa ?? 'Sucursal principal'
+          })
+        )
+      } catch {
+        if (!mounted) return
+
+        setSucursales([])
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      mounted = false
+    }
+  }, [infoUSer.empresaId, infoUSer.rnc, infoUSer.empresaName, infoUSer.empresa, infoUSer.nombreEmpresa])
 
   const onDrop = (acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
@@ -126,12 +157,10 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
 
       setSelectedImages([file]);
 
-
       const reader = new FileReader();
 
       reader.onload = () => {
         setImagePreview(reader.result as string);
-
       };
 
       reader.readAsDataURL(file);
@@ -153,7 +182,6 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
     };
 
     try {
-
       if (selectedImages.length > 0) {
         const uploadedUrl = await UploadFile(selectedImages)
 
@@ -162,16 +190,25 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
         }
       }
 
+      ;(datosAEnviar as any).EmpresaId = infoUSer.empresaId
+      ;(datosAEnviar as any).SucursalId = selectedSucursal > 0 ? selectedSucursal : Number(infoUSer.empresaId)
+
       if (initialData.Id > 0) {
         await UpdateServices(datosAEnviar as any);
+
+        // ✅ FIX: Disparar refresh SOLO una vez con true.
+        //    La tabla se encarga de resetearlo a false al terminar de cargar,
+        //    lo que evita el loop de llamadas infinitas al endpoint.
         setRefresh(true);
         setOpen(false);
         setAlert({ message: TraduccionPages(params).Reseervaciones.Swal.reservacionActualizada, severity: 'success' });
       } else {
-
         await CreateServices(datosAEnviar as any).then((res) => {
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
+
+            // ✅ FIX: Igual que arriba — dispara una sola vez.
+            //    La tabla resetea el átomo a false después de refrescar.
             setRefresh(true);
             setFormData(getInitialData());
             setSelectedImages([]);
@@ -186,9 +223,6 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
       console.error(error);
     }
   };
-
-
-
 
   const UploadFile = async (files: File[]) => {
     if (files.length > 0 && files.length === 1) {
@@ -322,6 +356,28 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                       onChange={e => setFormData({ ...formData, Precio: parseNumberInput(e.target.value) })}
                       type="text"
                     />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <CustomTextField
+                      select
+                      label={TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.sucursal ?? 'Sucursal'}
+                      variant='outlined'
+                      fullWidth
+                      value={selectedSucursal}
+                      onChange={e => setSelectedSucursal(Number(e.target.value))}
+                    >
+                      {sucursales.length === 0 ? (
+                        <MenuItem value={Number(infoUSer.empresaId)}>
+                          {infoUSer.empresaName ?? infoUSer.empresa ?? infoUSer.nombreEmpresa ?? 'Sucursal principal'}
+                        </MenuItem>
+                      ) : (
+                        sucursales.map((sucursal: any) => (
+                          <MenuItem key={sucursal.empresaId} value={Number(sucursal.empresaId)}>
+                            {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                          </MenuItem>
+                        ))
+                      )}
+                    </CustomTextField>
                   </Grid>
                   <Grid item xs={12}>
                     <CustomTextField

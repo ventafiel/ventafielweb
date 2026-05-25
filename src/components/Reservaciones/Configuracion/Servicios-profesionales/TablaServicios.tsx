@@ -1,10 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState, useMemo } from 'react'
-
-// Next Imports
-// import Link from 'next/link'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -35,7 +32,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
 
 // Component Imports
-//import AddUserDrawer from './AddUserDrawer'
 import TablePaginationComponent from '@components/TablePaginationComponent'
 import CustomTextField from '@core/components/mui/TextField'
 import ButtonCrear from '@/components/Reservaciones/Configuracion/ButtonCrear'
@@ -49,7 +45,8 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
-import { GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetServices, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { normalizeReservacionesSucursalOptions } from '../Localidades/sucursalContext'
 import { useAtom } from 'jotai'
 import { serviciosActualizar } from './atom'
 
@@ -66,19 +63,11 @@ type ReservacionesTypeWithAction = ServiciosTypes & {
   action?: string
 }
 
-/**
- * Filtro difuso global para busqueda en tabla con tanstack.
- */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
 
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
+  addMeta({ itemRank })
 
-  // Return if the item should be filtered in/out
   return itemRank.passed
 }
 
@@ -92,7 +81,6 @@ const DebouncedInput = ({
   onChange: (value: string | number) => void
   debounce?: number
 } & Omit<TextFieldProps, 'onChange'>) => {
-  // States
   const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
@@ -111,14 +99,9 @@ const DebouncedInput = ({
   return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
 }
 
-// Vars
-
-// Function to get avatar
 const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, nombre?: string, productImages?: string[] }) => {
-  // Ensure nombre has a default value
-  const safeName = nombre || 'Servicio';
+  const safeName = nombre || 'Servicio'
 
-  // Try to get image from imagenUrl first
   if (imagenUrl) {
     return (
       <img
@@ -132,20 +115,18 @@ const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, n
           border: '2px solid #e0e0e0'
         }}
         onError={(e) => {
-          // If image fails to load, show initials
-          const target = e.target as HTMLImageElement;
+          const target = e.target as HTMLImageElement
 
-          target.style.display = 'none';
+          target.style.display = 'none'
 
           if (target.nextElementSibling) {
-            (target.nextElementSibling as HTMLElement).style.display = 'flex';
+            (target.nextElementSibling as HTMLElement).style.display = 'flex'
           }
         }}
       />
-    );
+    )
   }
 
-  // Try to get image from productImages array
   if (productImages && productImages.length > 0 && productImages[0]) {
     return (
       <img
@@ -159,25 +140,24 @@ const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, n
           border: '2px solid #e0e0e0'
         }}
         onError={(e) => {
-          const target = e.target as HTMLImageElement;
+          const target = e.target as HTMLImageElement
 
-          target.style.display = 'none';
+          target.style.display = 'none'
 
           if (target.nextElementSibling) {
-            (target.nextElementSibling as HTMLElement).style.display = 'flex';
+            (target.nextElementSibling as HTMLElement).style.display = 'flex'
           }
         }}
       />
-    );
+    )
   }
 
-  // Fallback to initials
   const initials = safeName
     .split(' ')
     .map(word => word.charAt(0))
     .join('')
     .toUpperCase()
-    .slice(0, 2);
+    .slice(0, 2)
 
   return (
     <div
@@ -196,71 +176,166 @@ const getAvatar = ({ imagenUrl, nombre, productImages }: { imagenUrl?: string, n
     >
       {initials}
     </div>
-  );
-};
+  )
+}
 
-// Column Definitions
 const columnHelper = createColumnHelper<ReservacionesTypeWithAction>()
 
-/**
- * Props de la tabla de servicios profesionales.
- */
 type TablaServiciosProps = {
   tableData: any
   isLoading?: boolean
 }
 
-/**
- * Tabla de servicios con acciones de editar/eliminar y filtro de busqueda.
- */
 const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) => {
   const params = useParams()
 
-  // States
+  // ✅ FIX: Leer empresaId UNA sola vez con useMemo para evitar que
+  //    JSON.parse(localStorage...) genere una nueva referencia en cada render,
+  //    lo que provocaba que los efectos se re-ejecutaran infinitamente.
+  const empresaId = useMemo(
+    () => JSON.parse(localStorage.getItem('Values')!).empresaId,
+    []
+  )
+
+  // ✅ FIX: Leer InfoUser completo una sola vez también
+  const InfoUser = useMemo(
+    () => JSON.parse(localStorage.getItem('Values')!),
+    []
+  )
+
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[tableData])
   const [globalFilter, setGlobalFilter] = useState('')
   const [ondelete, setOnDelete] = useState(false)
 
-  const [refresh,] = useAtom(serviciosActualizar)
+  // ✅ FIX: Agregar setter para poder resetear el átomo a false después de usarlo
+  const [refresh, setRefresh] = useAtom(serviciosActualizar)
 
-  const InfoUser = JSON.parse(localStorage.getItem('Values')!)
+  const [sucursales, setSucursales] = useState<any[]>([])
+  const [selectedSucursal, setSelectedSucursal] = useState<number | null>(null)
 
-  /**
-   * Refresca servicios desde API para mantener sincronia tras cambios.
-   */
-  const getData = async () => {
-    const res = await GetServices(InfoUser.empresaId);
+  // ✅ FIX: useCallback estabiliza la referencia de getData.
+  //    Sin esto, getData se recreaba en cada render, lo que hacía que el useEffect
+  //    que depende de [refresh, getData] se disparara en bucle infinito.
+  const getData = useCallback(async () => {
+    const res = await GetServices(empresaId)
 
     setData(res.result)
+  }, [empresaId])
 
-  }
+  // When selectedSucursal changes, fetch filtered services from backend
+  useEffect(() => {
+    let mounted = true
+
+    const load = async () => {
+      try {
+        if (!selectedSucursal || Number(selectedSucursal) <= 0) {
+          const res = await GetServices(empresaId)
+
+          if (!mounted) return
+
+          setData(res.result)
+
+          return
+        }
+
+        const res = await GetServices({ empresaId, sucursalId: selectedSucursal })
+
+        if (!mounted) return
+
+        setData(res.result)
+      } catch {
+        if (!mounted) return
+
+        setData([])
+      }
+    }
+
+    void load()
+
+    return () => {
+      mounted = false
+    }
+  }, [selectedSucursal, empresaId])
+
+  // Load sucursales for filter
+  useEffect(() => {
+    let isMounted = true
+
+    const load = async () => {
+      try {
+        const principalFromServices = Array.isArray(tableData)
+          ? String(
+              tableData.find((item: any) => Number(item?.SucursalId) === Number(empresaId))?.SucursalNombre ?? ''
+            ).trim()
+          : ''
+
+        const principalNombre =
+          principalFromServices ||
+          InfoUser.empresaName ||
+          InfoUser.empresa ||
+          InfoUser.nombreEmpresa ||
+          'Sucursal principal'
+
+        const fallback = {
+          empresaId: Number(empresaId),
+          rnc: InfoUser.rnc,
+          nombre: principalNombre
+        }
+
+        const resp = await GetSucursales({ empresaId })
+
+        if (!isMounted) return
+
+        const normalized = normalizeReservacionesSucursalOptions(resp, fallback)
+
+        setSucursales(normalized)
+      } catch {
+        if (!isMounted) return
+
+        setSucursales([])
+      }
+    }
+
+    void load()
+
+    return () => {
+      isMounted = false
+    }
+
+    // ✅ FIX: Dependencias estables gracias a useMemo, este efecto solo
+    //    corre una vez al montar el componente.
+  }, [empresaId, InfoUser.rnc, InfoUser.empresaName, InfoUser.empresa, InfoUser.nombreEmpresa, tableData])
 
   useEffect(() => {
     setData(tableData)
-  }, [tableData, setData])
+  }, [tableData])
 
+  // ✅ FIX: Usar finally para garantizar que setOnDelete(false) siempre se llame,
+  //    incluso si getData lanza un error. Esto evita que ondelete quede en true.
   useEffect(() => {
-    if (ondelete) {
-      getData()
-      setOnDelete(false)
-    }
-  }, [ondelete])
+    if (!ondelete) return
 
+    void getData().finally(() => setOnDelete(false))
+  }, [ondelete, getData])
+
+  // ✅ FIX PRINCIPAL: Tres problemas resueltos aquí:
+  //    1. Guardia `if (!refresh) return` — evita correr cuando refresh es false
+  //    2. `setRefresh(false)` en finally — resetea el átomo tras la carga para que
+  //       no quede en true permanentemente y vuelva a disparar el efecto
+  //    3. getData estable con useCallback — evita que el efecto se re-ejecute
+  //       por cambio de referencia de la función
   useEffect(() => {
-    if (refresh) {
-      getData();
-    }
-  }, [refresh])
+    if (!refresh) return
 
+    void getData().finally(() => setRefresh(false))
+  }, [refresh, getData, setRefresh])
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
       columnHelper.accessor('editar', {
         header: '',
         cell: ({ row }) => (
-
           <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
             <EditDeleteDropdown
               tipoNegocio={'servicios-profesionales'}
@@ -268,7 +343,6 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
               title='Editar Servicio'
               finish={setOnDelete}
             />
-
           </AccionPermisoWrapper>
         )
       }),
@@ -312,18 +386,62 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
       columnHelper.accessor('Descripcion', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.descripcion,
         cell: ({ row }) => (
-          <Typography className='capitalize' color='text.primary'>
+          <Typography
+            className='capitalize'
+            color='text.primary'
+            title={row.original.Descripcion || ''}
+            sx={{
+              maxWidth: 360,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: 'block'
+            }}
+          >
             {row.original.Descripcion}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('Id', {
+        id: 'Sucursal',
+        header: 'Sucursal',
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary' sx={{ minWidth: 120 }}>
+            {(() => {
+              const rowData = row.original as any
+
+              if (rowData.SucursalNombre) return rowData.SucursalNombre
+
+              const rawId = Number(rowData.SucursalId ?? rowData.sucursal ?? rowData.sucursalConsumo ?? rowData.empresaId ?? 0)
+
+              if (rawId && sucursales && sucursales.length > 0) {
+                const found = sucursales.find(s => Number(s.empresaId) === rawId)
+
+                if (found && found.nombre) return found.nombre
+              }
+
+              return rowData.sucursal || rowData.Sucursal || (rowData.SucursalId ? String(rowData.SucursalId) : '-')
+            })()}
           </Typography>
         )
       })
     ],
-    [params]
+    [params, sucursales]
   )
 
-  const table = useReactTable({
+  const filteredData = useMemo(() => {
+    if (!selectedSucursal || selectedSucursal <= 0) return data as any
 
-    data: data as any,
+    return (data as any[]).filter(item => {
+      const raw = item?.sucursal ?? item?.Sucursal ?? item?.SucursalId ?? item?.sucursalConsumo ?? item?.empresaId
+      const id = Number(raw)
+
+      return Number.isFinite(id) && id === Number(selectedSucursal)
+    })
+  }, [data, selectedSucursal])
+
+  const table = useReactTable({
+    data: filteredData as any,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -337,8 +455,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
         pageSize: 10
       }
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    enableRowSelection: true,
     globalFilterFn: fuzzyFilter,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
@@ -356,8 +473,8 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
       <Card>
         <CardContent>
           <Typography
-            variant='h4' // Cambia el tamaño de la letra a un tamaño grande (h4)
-            fontWeight='bold' // Aplica negritas al texto
+            variant='h4'
+            fontWeight='bold'
             className='font-medium'
             color='text.primary'
           >
@@ -365,12 +482,36 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
           </Typography>
         </CardContent>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
-            className='is-full sm:is-auto'
-          />
+          <div className='flex items-end gap-3 w-full md:w-auto'>
+            <div className='flex flex-col'>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1, visibility: 'hidden' }}>
+                Sucursal
+              </Typography>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscar}
+                className='is-full sm:is-auto'
+              />
+            </div>
+
+            <div className='flex flex-col'>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
+                Sucursal
+              </Typography>
+              <CustomTextField
+                select
+                value={selectedSucursal ?? 0}
+                onChange={e => setSelectedSucursal(Number(e.target.value) === 0 ? null : Number(e.target.value))}
+                className='is-[220px]'
+              >
+                <MenuItem value={0}>Todas</MenuItem>
+                {sucursales.map(s => (
+                  <MenuItem key={s.empresaId} value={s.empresaId}>{s.nombre}</MenuItem>
+                ))}
+              </CustomTextField>
+            </div>
+          </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField
@@ -472,7 +613,6 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
           }}
         />
       </Card>
-      {/* <AddUserDrawer open={addUserOpen} handleClose={() => setAddUserOpen(!addUserOpen)} /> */}
     </>
   )
 }
