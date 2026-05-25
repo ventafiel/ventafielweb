@@ -1,5 +1,3 @@
-// "use client";
-
 import React from "react";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -78,21 +76,25 @@ function CategoryIcon({ category, active }: { category: string; active: boolean 
 }
 
 type Props = {
-    activeCategory: string;
-    setActiveCategory: (c: string) => void;
+    activeCategory: number;
+    setActiveCategory: (c: number) => void;
+    categories: Array<{
+        id: number;
+        label: string;
+    }>;
 };
 
-export default function DraweCategories({ activeCategory, setActiveCategory }: Props) {
-    const categories = ["Todos", "Entradas", "Pizzas", "Pastas", "Bebidas", "Postres", "Extras"];
+export default function DraweCategories({ activeCategory, setActiveCategory, categories }: Props) {
 
     return (
         <div className="sticky top-4 flex flex-col gap-[6px]">
             {categories.map((category) => {
-                const isActive = category === activeCategory;
+                const isActive = category.id === activeCategory;
+                
                 return (
                     <button
-                        key={category}
-                        onClick={() => setActiveCategory(category)}
+                        key={category.id}
+                        onClick={() => setActiveCategory(category.id)}
                         className="w-full"
                         style={{
                             display: "flex",
@@ -110,7 +112,7 @@ export default function DraweCategories({ activeCategory, setActiveCategory }: P
                         }}
                     >
                         <div className="flex justify-center">
-                            <CategoryIcon category={category} active={isActive} />
+                            <CategoryIcon category={category.label} active={isActive} />
                         </div>
                         <div
                             style={{
@@ -122,7 +124,7 @@ export default function DraweCategories({ activeCategory, setActiveCategory }: P
                                 lineHeight: "100%",
                             }}
                         >
-                            {category}
+                            {category.label}
                         </div>
                     </button>
                 );

@@ -1,10 +1,16 @@
 type TotalsCardProps = {
+	subTotal?: number;
+	itbis?: number;
+	total?: number;
+	propina?: number;
 	buttonLabel?: string;
 	onConfirm?: () => void;
 	showButton?: boolean;
 };
 
-export default function TotalsCard({ buttonLabel, onConfirm, showButton = true }: TotalsCardProps) {
+export default function TotalsCard({ buttonLabel, onConfirm, showButton = true, subTotal, itbis, total, propina }: TotalsCardProps) {
+	const formatAmount = (value = 0) => `RD$${value.toFixed(2)}`;
+
 	return (
 		<section
 			className="mt-5"
@@ -36,11 +42,11 @@ export default function TotalsCard({ buttonLabel, onConfirm, showButton = true }
 
 					<span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
 						<span style={{ color: "var(--primary, #0F7D40)", textDecoration: "line-through", fontFamily: "Mulish, sans-serif", fontSize: "13.064px" }}>RD$580</span>
-						<span style={{ color: "var(--primary, #0F7D40)", fontFamily: "Mulish, sans-serif", fontSize: "13.064px", fontWeight: 600 }}>RD$350</span>
+						<span style={{ color: "var(--primary, #0F7D40)", fontFamily: "Mulish, sans-serif", fontSize: "13.064px", fontWeight: 600 }}>{formatAmount(subTotal)}</span>
 					</span>
 				</div>
 
-				{/* <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+				<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
 					<span
 						style={{
 							color: "rgba(52, 60, 99, 0.50)",
@@ -53,11 +59,11 @@ export default function TotalsCard({ buttonLabel, onConfirm, showButton = true }
 							alignSelf: "stretch",
 						}}
 					>
-						Puntos
+						Propina
 					</span>
 
-					<span style={{ color: "#16A34A", fontFamily: "Mulish, sans-serif", fontSize: "13.064px", fontWeight: 600 }}>6.2 P</span>
-				</div> */}
+					<span style={{ color: "#16A34A", fontFamily: "Mulish, sans-serif", fontSize: "13.064px", fontWeight: 600 }}>{formatAmount(propina)}</span>
+				</div>
 
 				<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
 					<span
@@ -88,7 +94,7 @@ export default function TotalsCard({ buttonLabel, onConfirm, showButton = true }
 							alignSelf: "stretch",
 						}}
 					>
-						RD$1,060
+						{formatAmount(itbis)}
 					</span>
 				</div>
 
@@ -121,7 +127,7 @@ export default function TotalsCard({ buttonLabel, onConfirm, showButton = true }
 							alignSelf: "stretch",
 						}}
 					>
-						RD$3,060
+						{formatAmount(total)}
 					</span>
 				</div>
 			</div>

@@ -6,23 +6,31 @@ type Props = {
     selectedTip: number;
     onChange: (tip: number) => void;
     onAddCustom?: () => void;
+    onCloseCustom?: () => void;
+    onCustomAmountChange?: (amount: number) => void;
+    isCustomAmountOpen?: boolean;
 };
 
 const TIP_OPTIONS = [0, 5, 10, 15];
 
-export default function PropinaCard({ selectedTip, onChange, onAddCustom }: Props) {
+export default function PropinaCard({ selectedTip, onChange, onAddCustom, onCloseCustom, onCustomAmountChange, isCustomAmountOpen = false }: Props) {
     const [isSelectOtherCount, setIsSelectOtherCount] = useState(false);
     const [customAmount, setCustomAmount] = useState("");
 
     const handleCustomAmountChange = (value: string) => {
         const digitsOnly = value.replace(/[^\d]/g, "");
+
         if (!digitsOnly) {
             setCustomAmount("");
+            onCustomAmountChange?.(0);
+
             return;
         }
 
         const formatted = new Intl.NumberFormat("es-DO").format(Number(digitsOnly));
+        
         setCustomAmount(formatted);
+        onCustomAmountChange?.(Number(digitsOnly));
     };
 
     return (
@@ -80,6 +88,7 @@ export default function PropinaCard({ selectedTip, onChange, onAddCustom }: Prop
                         <button
                             key={tip}
                             type="button"
+                            disabled={isCustomAmountOpen}
                             onClick={() => onChange(tip)}
                             style={{
                                 display: "flex",
@@ -97,7 +106,8 @@ export default function PropinaCard({ selectedTip, onChange, onAddCustom }: Prop
                                 fontSize: "12px",
                                 fontWeight: 700,
                                 lineHeight: "170%",
-                                cursor: "pointer",
+                                cursor: isCustomAmountOpen ? "not-allowed" : "pointer",
+                                opacity: isCustomAmountOpen ? 0.55 : 1,
                             }}
                         >
                             {tip}%
@@ -174,7 +184,19 @@ export default function PropinaCard({ selectedTip, onChange, onAddCustom }: Prop
                     lineHeight: "170%",
                     textTransform: "capitalize",
                 }}
-                onClick={() => setIsSelectOtherCount(!isSelectOtherCount)}
+                onClick={() => {
+                    const nextValue = !isSelectOtherCount;
+
+                    setIsSelectOtherCount(nextValue);
+
+                    if (nextValue) {
+                        onAddCustom?.();
+                    } else {
+                        onCloseCustom?.();
+                        onCustomAmountChange?.(0);
+                        setCustomAmount("");
+                    }
+                }}
             >
                 {isSelectOtherCount ? "Ocultar Monto" : "Añadir Otra Cantidad"}
             </button>

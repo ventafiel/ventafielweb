@@ -5,9 +5,11 @@ import React from "react";
 type Props = {
     placeholder?: string;
     className?: string;
+    value?: string;
+    onChange?: (value: string) => void;
 };
 
-export default function SearchFilter({ placeholder = "Explorar menú", className = "" }: Props) {
+export default function SearchFilter({ placeholder = "Explorar menú", className = "", value = "", onChange }: Props) {
     return (
         <div className={`${className} shrink-0 flex gap-3`}>
             <label
@@ -31,6 +33,8 @@ export default function SearchFilter({ placeholder = "Explorar menú", className
                     type="search"
                     placeholder={placeholder}
                     aria-label={placeholder}
+                    value={value}
+                    onChange={(event) => onChange?.(event.target.value)}
                     className="w-full min-w-0 border-0 bg-transparent p-0 text-[#838383] text-[13px] font-bold leading-none outline-none placeholder:text-[#838383] placeholder:opacity-100"
                     style={{ fontFamily: "Mulish, sans-serif" }}
                 />
