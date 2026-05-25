@@ -1,8 +1,76 @@
 import { ReservacionesApi } from '../ApiConfi'
 
+const toIso8601LocalDateTime = value => {
+  const formatFromDate = dateObj => {
+    const year = dateObj.getFullYear()
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+    const day = String(dateObj.getDate()).padStart(2, '0')
+    const hours = String(dateObj.getHours()).padStart(2, '0')
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0')
+    const seconds = String(dateObj.getSeconds()).padStart(2, '0')
+
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`
+  }
+
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return formatFromDate(value)
+  }
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const numericDate = new Date(value)
+
+    if (!Number.isNaN(numericDate.getTime())) return formatFromDate(numericDate)
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+
+    if (!trimmed) return null
+
+    const normalized = trimmed.replace(' ', 'T')
+    const isoWithoutSeconds = normalized.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/)
+
+    if (isoWithoutSeconds) return `${isoWithoutSeconds[1]}:00`
+
+    const isoWithSeconds = normalized.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/)
+
+    if (isoWithSeconds) return isoWithSeconds[1]
+
+    const parsed = new Date(trimmed)
+
+    if (!Number.isNaN(parsed.getTime())) return formatFromDate(parsed)
+  }
+
+  return null
+}
+
+export const GetSucursales = async params => {
+  try {
+    const token = localStorage.getItem('Token')
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const url = `${ReservacionesApi}/Services/GetSucursal?empresaid=${empresaId}`
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: token ? { Authorization: `Bearer ${token?.slice(1, -1)}` } : undefined
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const GetServices = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Services/GetServices?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Services/GetServices?empresaId=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -14,7 +82,13 @@ export const GetServices = async params => {
 
 export const GetService = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Services/GetServicesFiltro?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Services/GetServicesFiltro?empresaId=${empresaId}${sucursalQuery}`, {
       method: 'GET'
     })
 
@@ -42,6 +116,47 @@ export const GetDisponibilidad = async params => {
   }
 }
 
+export const GetDisponibilidadServicioProfesional = async params => {
+  try {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.EmpresaId ?? params.empresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.SucursalId ?? params.sucursalId) : undefined
+    const servicioId = isObjectParams ? (params.ServicioId ?? params.servicioId ?? params.EventType ?? params.articulo) : undefined
+    const operarioId = isObjectParams ? (params.OperarioId ?? params.operarioId ?? params.Operador ?? params.operadorId) : undefined
+    const fechaRaw = isObjectParams ? (params.Fecha ?? params.fecha ?? params.StartDate ?? params.startDate) : undefined
+    const fecha = toIso8601LocalDateTime(fechaRaw)
+
+    if (!empresaId || !servicioId || !operarioId || !fecha) {
+      return { slots: [] }
+    }
+
+    const requestBody = {
+      EmpresaId: empresaId,
+      ServicioId: Number(servicioId),
+      OperarioId: Number(operarioId),
+      Fecha: fecha
+    }
+
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+
+    if (hasSucursalFilter) {
+      requestBody.SucursalId = Number(rawSucursalId)
+    }
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidadServicioProfesional`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(requestBody)
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const CreateServices = async params => {
   try {
     const response = await fetch(`${ReservacionesApi}/Services/CreateServices`, {
@@ -50,8 +165,10 @@ export const CreateServices = async params => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        id: params.Id,
-        empresaid: params.Empresaid,
+        Id: params.Id,
+        EmpresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        empresaid: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
         nombre: params.Nombre,
         descripcion: params.Descripcion,
         duracion: params.Duracion,
@@ -77,7 +194,9 @@ export const UpdateServices = async params => {
       },
       body: JSON.stringify({
         Id: params.Id,
-        empresaid: params.Empresaid,
+        EmpresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        empresaid: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
         nombre: params.Nombre,
         descripcion: params.Descripcion,
         duracion: params.Duracion,
