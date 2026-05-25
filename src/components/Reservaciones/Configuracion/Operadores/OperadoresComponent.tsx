@@ -34,7 +34,8 @@ import type { Locale } from '@/configs/i18n'
 import type { OperadoresType, Disponibilidad, Horarios, Servicios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import { CreateOperador, UpdateOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
-import { GetDisponibilidad, GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetServices, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { normalizeReservacionesSucursalOptions } from '../Localidades/sucursalContext'
 
 type FileProp = {
   name: string
@@ -53,12 +54,32 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   const UserInfo: any = JSON.parse(localStorage.getItem('Values')!)
   const [timeRangeByDay, setTimeRangeByDay] = useState<{ [key: string]: { min: Date; max: Date } }>({})
   const [companyDaysEnabled, setCompanyDaysEnabled] = useState<{ [key: string]: boolean }>({})
+  const [selectedSucursal, setSelectedSucursal] = useState<number>(Number(UserInfo?.sucursalId ?? UserInfo?.SucursalId ?? UserInfo?.empresaId ?? 0))
 
+  const [DataForm, SetDataForm] = useState<OperadoresType>({} as OperadoresType)
+  const [DataHorario, SetDataHorario] = useState<Horarios>({} as Horarios)
+  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>({} as Disponibilidad)
+  const [DataServicios, SetDataServicios] = useState<Array<ServiciosTypes>>([])
+  const [sucursales, setSucursales] = useState<any[]>([])
+
+  function getStyles(name: any, personName: any, theme: any) {
+    return {
+      fontWeight:
+        personName.indexOf(name) === -1 ? theme.typography.fontWeightRegular : theme.typography.fontWeightMedium
+    }
+  }
+
+  const [personName, setPersonName] = useState<Array<string>>([])
+  const [serviceIds, setServiceId] = useState<Array<number>>([])
 
   useEffect(() => {
     const fetchDisponibilidad = async () => {
       try {
-        const response = await GetDisponibilidad(UserInfo.empresaId)
+        const response = await GetDisponibilidad({
+          empresaId: UserInfo.empresaId,
+          sucursalId: selectedSucursal > 0 ? selectedSucursal : UserInfo.empresaId
+        })
+
         const horario = response?.horario?.[0]
         const disponibilidadEmpresa = response?.disponibilidad?.[0]
 
@@ -111,22 +132,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
     }
 
     fetchDisponibilidad()
-  }, [UserInfo.empresaId])
-
-  const [DataForm, SetDataForm] = useState<OperadoresType>({} as OperadoresType)
-  const [DataHorario, SetDataHorario] = useState<Horarios>({} as Horarios)
-  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>({} as Disponibilidad)
-  const [DataServicios, SetDataServicios] = useState<Array<ServiciosTypes>>([])
-
-  function getStyles(name: any, personName: any, theme: any) {
-    return {
-      fontWeight:
-        personName.indexOf(name) === -1 ? theme.typography.fontWeightRegular : theme.typography.fontWeightMedium
-    }
-  }
-
-  const [personName, setPersonName] = useState<Array<string>>([])
-  const [serviceIds, setServiceId] = useState<Array<number>>([])
+  }, [UserInfo.empresaId, selectedSucursal])
 
   const handleChange = (event: any) => {
     const {
@@ -192,6 +198,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
     SetDataForm(initialData)
     SetDataHorario(initialData2)
     SetDataDisponibilidad(initialData3)
+    setSelectedSucursal(Number((data as any)?.SucursalId ?? UserInfo.sucursalId ?? UserInfo.SucursalId ?? UserInfo.empresaId ?? 0))
 
     GetServices(UserInfo.empresaId).then(response => {
       if (Array.isArray(response.result)) {
@@ -209,7 +216,37 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
         })
       }
     }
-  }, [data, Horarios, disponibilidad, servicios, UserInfo.empresaId])
+  }, [data, Horarios, disponibilidad, servicios, UserInfo.empresaId, UserInfo.sucursalId, UserInfo.SucursalId])
+
+  useEffect(() => {
+    let mounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ empresaId: UserInfo.empresaId })
+
+        if (!mounted) return
+
+        setSucursales(
+          normalizeReservacionesSucursalOptions(response, {
+            empresaId: Number(UserInfo.empresaId),
+            rnc: UserInfo.rnc,
+            nombre: UserInfo.empresaName ?? UserInfo.empresa ?? UserInfo.nombreEmpresa ?? 'Sucursal principal'
+          })
+        )
+      } catch {
+        if (!mounted) return
+
+        setSucursales([])
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      mounted = false
+    }
+  }, [UserInfo.empresaId, UserInfo.rnc, UserInfo.empresaName, UserInfo.empresa, UserInfo.nombreEmpresa])
 
   const getDayTranslation = (day: string) => {
     const translations = TraduccionPages(params)?.Reseervaciones?.ConfiguracionOperadores;
@@ -325,10 +362,18 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
       HoraFin_Domingo: formatTimeToDateTime(DataHorario.HoraFin_Domingo),
     }
 
+    const operadorPayload: any = {
+      ...DataForm
+    }
+
+    operadorPayload.EmpresaId = UserInfo.empresaId
+    operadorPayload.empresaId = UserInfo.empresaId
+    operadorPayload.SucursalId = selectedSucursal > 0 ? selectedSucursal : Number(UserInfo.empresaId)
+
     if (DataForm.Id > 0) {
-      await UpdateOperador({ ...DataForm, usuarioid: UserInfo.usuarioid }, formattedHorarios, DataDisponibilidad)
+      await UpdateOperador({ ...operadorPayload, usuarioid: UserInfo.usuarioid }, formattedHorarios, DataDisponibilidad)
     } else {
-      await CreateOperador(DataForm, formattedHorarios, DataDisponibilidad)
+      await CreateOperador(operadorPayload, formattedHorarios, DataDisponibilidad)
     }
 
     router.push(getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale))
@@ -425,6 +470,29 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                     margin='dense'
                     fullWidth
                   />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography>Sucursal</Typography>
+                  <CustomTextField
+                    select
+                    className='h-[38px]'
+                    value={selectedSucursal}
+                    onChange={e => setSelectedSucursal(Number(e.target.value))}
+                    margin='dense'
+                    fullWidth
+                  >
+                    {sucursales.length === 0 ? (
+                      <MenuItem value={Number(UserInfo.empresaId)}>
+                        {UserInfo.empresaName ?? UserInfo.empresa ?? UserInfo.nombreEmpresa ?? 'Sucursal principal'}
+                      </MenuItem>
+                    ) : (
+                      sucursales.map((sucursal: any) => (
+                        <MenuItem key={sucursal.empresaId} value={Number(sucursal.empresaId)}>
+                          {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                        </MenuItem>
+                      ))
+                    )}
+                  </CustomTextField>
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Typography>Servicios</Typography>

@@ -12,7 +12,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { useEffect, useMemo, useState } from 'react'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { CreateLocalidad, UpdateLocalidad } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
 import {
@@ -118,10 +118,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
      */
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({
-          rnc: fallbackSucursal.rnc,
-          status: 'ACT'
-        })
+        const response = await GetSucursales({ empresaId: fallbackSucursal.empresaId })
 
         if (!isMounted) return
 

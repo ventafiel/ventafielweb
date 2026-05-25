@@ -1,7 +1,7 @@
 'use client'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { Grid } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
@@ -48,10 +48,7 @@ const Localidad = () => {
 
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({
-          rnc: fallbackContext.rnc,
-          status: 'ACT'
-        })
+        const response = await GetSucursales({ empresaId: fallbackContext.empresaId })
 
         if (!isMounted) return
 

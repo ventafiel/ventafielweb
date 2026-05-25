@@ -719,6 +719,39 @@ export const DisableDeal = async (dealId) => {
   }
 };
 
+
+export const DisableDealNegociaciones = async (dealId, reason = "Eliminación de negociación desde Ventafiel CRM") => {
+  const token = await getToken();
+
+  try {
+
+    const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+
+      },
+      body: JSON.stringify({
+        dealId: dealId,
+        Reason: reason
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error disabling deal:', error);
+    throw error;
+  }
+};
+
 //const response = await fetch(`http://localhost:44308/api/deals/GetDealsPhases`, {
 
 export const GetNegotiationPhases = async () => {
