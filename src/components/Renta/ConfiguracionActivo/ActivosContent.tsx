@@ -12,6 +12,7 @@ import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import AddIcon from '@mui/icons-material/Add'
+import { useRouter } from 'next/navigation'
 import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivoById } from '@/libs/RentaApi/ActivosRequest'
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
 import ActivosTable from './ActivosTable'
@@ -29,6 +30,7 @@ interface ActivosContentProps {
 
 
 const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
+  const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [totalActivos, setTotalActivos] = useState(0)
@@ -83,7 +85,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setError('Error al cargar los datos. Por favor, intenta de nuevo.')
       setLoading(false)
     }
-  }, [])
+  }, [empresaId])
 
   const fetchCategorias = useCallback(async () => {
     if (!empresaId) {
@@ -187,6 +189,11 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     } finally {
       setViewLoading(false);
     }
+  }
+
+  const handleCalendarActivo = (activo: Activo) => {
+    localStorage.setItem('ActivoCalendario', JSON.stringify(activo))
+    router.push('/Renta/Calendario')
   }
 
   const handleEditSubmit = async (params: any) => {
@@ -359,6 +366,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
           onDelete={handleDeleteActivo}
           onEdit={handleEditActivo}
           onView={handleViewActivo}
+          onCalendar={handleCalendarActivo}
           onToggleStatus={handleToggleStatus}
         />)}
 
