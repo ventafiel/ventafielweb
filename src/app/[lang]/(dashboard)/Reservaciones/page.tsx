@@ -226,6 +226,16 @@ function Calendario() {
   const safeTipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
   const isServiciosProfesionales = safeTipoNegocio === 2
 
+  /**
+   * Nota de diseño:
+   * Para `Servicios Profesionales` enriquecemos los eventos con campos de
+   * servicio/operador/precio (ej. `servicioId`, `operarioId`, `servicioPrecio`) porque
+   * estos campos son necesarios en el drawer de servicios y pueden venir en
+   * distintas claves desde el backend. Este enriquecimiento se aplica sólo
+   * cuando `isServiciosProfesionales === true` para no alterar el shape de
+   * eventos de tipo `restaurante` (zonas/mesas) que usan campos distintos.
+   */
+
 //TODO:Calendario: este forEach trae lo datos del calendario de reservaciones
 
   Data?.forEach(row => {

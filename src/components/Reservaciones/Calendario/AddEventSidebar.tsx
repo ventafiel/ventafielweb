@@ -534,6 +534,11 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    *
    * Se respeta el catálogo del backend cuando llega, pero se inyecta la zona del evento
    * en edición si aún no existe en la respuesta para no perder la selección al hidratar.
+   *
+   * Importante: el filtro es consciente de la `sucursal` seleccionada. Si la zona del
+   * evento pertenece a otra sucursal, no se inyectará en la lista para evitar mezclar
+   * zonas de distintas sucursales. Esto mantiene consistencia entre la sucursal activa
+   * y las zonas/mesas mostradas en el formulario.
    */
   const availableLocalidades = useMemo(() => {
     const localidades = Localidad.localidad ?? []
@@ -741,7 +746,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   /**
    * Mantiene consistente el estado del formulario cuando cambian las zonas activas.
    *
-   * FIX: el ref de hidratación ahora se consume DESPUÉS del guard de localidades vacías,
+   * El ref de hidratación ahora se consume DESPUÉS del guard de localidades vacías,
    * evitando que el efecto resetee EventType cuando las localidades todavía no han cargado
    * y luego no hay ref para proteger el valor recién hidratado.
    *
@@ -946,7 +951,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   /**
    * Carga el formulario con el evento seleccionado cuando el drawer se abre en modo edición.
    *
-   * FIX: usa los campos canónicos `zonaId` y `mesaId` que CalendarWrapper normaliza
+   * Usa los campos canónicos `zonaId` y `mesaId` que CalendarWrapper normaliza
    * en refreshCalendarEvents. Se elimina `eventId` como fallback de zona porque son
    * conceptos distintos (eventId es el id del servicio/operador, no de la zona).
    */
@@ -991,8 +996,8 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         allKeys: Object.keys(event || {})
       }) */
 
-      // FIX: prioriza mesaId (campo canónico de CalendarWrapper) sobre articulo.
-      // FIX: usa el primer valor > 0, no solo non-null/undefined, porque 0 es un valor falso pero válido.
+      // Prioriza mesaId (campo canónico de CalendarWrapper) sobre articulo.
+      // Usa el primer valor > 0, no solo non-null/undefined, porque 0 es un valor falso pero válido.
       const resolvedArticulo = (() => {
         const candidates = [
           event?.mesaId,
@@ -1007,7 +1012,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         return Number(found ?? 0)
       })()
 
-      // FIX: zonaId es el campo canónico. Usa el primer valor > 0.
+      //  zonaId es el campo canónico. Usa el primer valor > 0.
       const resolvedZona = (() => {
         const candidates = [
           event?.zonaId,

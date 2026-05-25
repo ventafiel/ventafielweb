@@ -89,6 +89,12 @@ const Restaurante = () => {
   /**
    * Hook encargado de obtener las mesas disponibles de la sucursal seleccionada.
    */
+  /**
+   * Observe: siempre enviamos `empresaId` (empresa raíz) al endpoint y solo
+   * añadimos `sucursalId` cuando se requiere filtrar por una sucursal concreta.
+   * Esto mantiene el contrato del backend y evita confundir `empresaid` con
+   * `sucursalId` en las consultas.
+   */
   const mesasRequest = UseFidelizacionHook(GetReservaciones_Disponible, {
     empresaId: fallbackContext.empresaId,
     ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})

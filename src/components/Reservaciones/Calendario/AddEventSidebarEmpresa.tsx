@@ -633,7 +633,15 @@ const AddEventSidebarEmpresa = (props: AddEventSidebarType) => {
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : new Date()
 
-      // Para tipoNegocio=2 (Servicios Profesionales), el servicio está en articulo y el operador en operarioId
+      /**
+       * Para tipoNegocio=2 (Servicios Profesionales) seleccionamos el servicio
+       * buscando entre múltiples claves que el backend puede usar. Se escoge
+       * el primer id numérico positivo encontrado porque el API puede exponer
+       * el id en distintas propiedades (`servicioId`, `eventId`, `Articulo`,
+       * `articulo`, `eventType`, etc.). Esto garantiza que el dropdown de
+       * servicio muestre el valor correcto independientemente de la forma del
+       * payload.
+       */
       const selectedServiceId = (() => {
         const candidates = [
           event?.servicioId,

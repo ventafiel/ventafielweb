@@ -304,6 +304,11 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
   /**
    * Vuelve a consultar las reservaciones en el backend para la sucursal activa.
    * Siempre usa el empresaId real del usuario y filtra por sucursalId cuando aplique.
+    *
+    * Nota: este método intenta inferir `tipoNegocio` desde los datos del backend
+    * cuando la API puede devolver valores inconsistentes. Para `Servicios
+    * Profesionales` (tipo 2) algunos campos como `servicioId`/`operarioId`
+    * pueden aparecer en claves distintas; el mapeo unifica esas variantes.
    */
   const refreshCalendarEvents = useCallback(
     async (sucursalIdOverride?: number) => {
@@ -566,8 +571,24 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
   }
 
     /**
-   * Normaliza el evento seleccionado antes de enviarlo al sidebar activo.
-   */
+     * Normaliza el evento seleccionado antes de enviarlo al sidebar activo.
+     *
+     * Implementación clave:
+     * - Construye un `normalizedEvent` a partir del evento de FullCalendar y del
+     *   estado en memoria.
+     * - Recupera una versión almacenada (`selectedById`) desde localStorage para
+     *   preservar campos legacy.
+     * - Genera un `mergedEvent` que combina `selectedById`, `currentEvent` y
+     *   `normalizedEvent`, uniendo `extendedProps` de cada fuente.
+     * - IMPORTANTE: el `mergedEvent` solo se usa cuando `TipoNegocio === 2`
+     *   (Servicios Profesionales). Para otros tipos (p.ej. restaurante) se
+     *   prioriza `currentEvent`/`normalizedEvent` sin aplicar el merge, evitando
+     *   mezclar conceptos distintos (servicio vs zona/mesa).
+     *
+     * Esto evita que campos de servicios sobreescriban información sensible de
+     * eventos de restaurante y mantiene compatibilidad con respuestas parciales
+     * del backend.
+     */
   const handleSelectEvent = useCallback(
     (event: EventType | null) => {
       if (!event) {

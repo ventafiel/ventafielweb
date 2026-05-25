@@ -328,6 +328,17 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const sucursalIdParaConsulta = mesaSucursalId ?? selectedEmpresaId
   const sucursalIdParaPersistir = selectedEmpresaId
 
+  /**
+   * Determina los identificadores que se enviarán al backend al persistir la mesa.
+   *
+   * Reglas:
+   * - `empresaIdParaPersistir` debe apuntar siempre a la empresa raíz cuando la
+   *   `selectedEmpresaId` representa una sucursal hija. Esto conserva la relación
+   *   con la empresa madre en los endpoints que esperan el `empresaid` raíz.
+   * - `sucursalIdParaPersistir` se usa únicamente cuando la operación debe quedar
+   *   asociada a una sucursal concreta (filtrado en backend). Se envía sólo cuando
+   *   corresponde.
+   */
   const empresaIdParaPersistir =
     Number(selectedEmpresaId) > 0 && Number(selectedEmpresaId) !== Number(empresaPrincipalId)
       ? empresaPrincipalId
@@ -350,6 +361,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   }
 
   const [formData, setFormData] = useState<ArticulosType>(initialData)
+
+  /**
+   * Clave de hidratación para evitar rehidratar el formulario varias veces
+   * cuando el drawer se abre sucesivamente (por ejemplo al editar varias mesas).
+   * Se compara `edit-{id}` vs `create` y solo permite la hidratación inicial una vez
+   * por apertura/registro para respetar cambios manuales del usuario.
+   */
   const mesaHydrationKeyRef = useRef<string | null>(null)
 
   // Efectos
@@ -953,7 +971,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       ]
 
 
-  // Fix: asegurar que el valor de sucursal y localidad siempre esté en la lista
+  //  Asegurar que el valor de sucursal y localidad siempre esté en la lista
   const sucursalIds = sucursalesConPrincipal.map(s => Number(s.empresaId))
   const sucursalValue = sucursalIds.includes(Number(selectedEmpresaId)) ? Number(selectedEmpresaId) : 0
 
