@@ -28,6 +28,87 @@ export const GetNegotiations = async (params) => {
   }
 }
 
+export const GetNewProspectsReport = async (params) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(
+      `${CrmApi}/CRM/Negociaciones/NewProspectsReport?year=${params.year}&sellerid=${params.sellerid}`,
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  }
+  catch (error) {
+
+    throw error;
+  }
+}
+
+export const GetBusinessReport = async (params) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(
+      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}`,
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  }
+  catch (error) {
+
+    throw error;
+  }
+}
+
+export const GetCalls = async (params) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(
+      `${CrmApi}/CRM/Negociaciones/GetCalls?year=${params.year}`,
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  }
+  catch (error) {
+
+    throw error;
+  }
+}
+
 export const updateNegotiationPhase = async (negotiationObject) => {
   try {
     const token = localStorage.getItem('Token');

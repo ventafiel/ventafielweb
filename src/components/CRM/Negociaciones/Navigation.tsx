@@ -46,7 +46,9 @@ const SupervisionNegociaciones = dynamic(() => import('@/components/CRM/Negociac
 const Presentaciones = dynamic(() => import('@/components/CRM/Presentaciones/PresentacionesTable'))
 
 const Citas = dynamic(() => import('@/components/CRM/Negociaciones/Citas/Citas'))
-  
+const Prospects = dynamic(() => import('@/components/CRM/Negociaciones/ReportProspects'))
+const ReporteNegociaciones = dynamic(() => import('@/components/CRM/Negociaciones/ReporteNegociaciones'))
+const Llamadas = dynamic(() => import('@/components/CRM/Negociaciones/ReporteCalls'))
 
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
@@ -57,7 +59,10 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
 
   citas: <Citas />
 ,
-  presentaciones: <Presentaciones />
+  presentaciones: <Presentaciones />,
+  prospects: <Prospects/>,
+  negociaciones: <ReporteNegociaciones />,
+  llamadas: <Llamadas />
 })
 
 const UserViewTab = () => {
