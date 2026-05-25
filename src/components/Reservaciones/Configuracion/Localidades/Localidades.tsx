@@ -36,9 +36,41 @@ const Localidad = () => {
     storedContext?.empresaId ?? fallbackContext.empresaId
   )
 
-  const DataRequest = UseFidelizacionHook(GetLocalidades, selectedEmpresaId)
+  const sucursalIdParaConsulta = selectedEmpresaId
 
-  const [data, setData] = useState<any[]>([])
+  /**
+   * Consulta zonas usando empresa raiz y sucursal opcional.
+   *
+   * Esto evita perder registros cuando la zona se guarda con
+   * `EmpresaId = empresa raiz` y `SucursalId = sucursal seleccionada`.
+   */
+  const DataRequest = UseFidelizacionHook(GetLocalidades, {
+    empresaId: fallbackContext.empresaId,
+    ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})
+  })
+
+  /**
+   * Filtra las zonas para mostrar únicamente las que pertenecen a la sucursal
+   * seleccionada. Cuando el backend incluye zonas ligadas a la empresa principal
+   * en una consulta de sucursal hija, priorizamos `SucursalId` para evitar mezclar
+   * registros de la sucursal 1311 con la sucursal 2502 en la misma tabla.
+   */
+  const filteredData = useMemo(() => {
+    const rows = Array.isArray(DataRequest.data) ? DataRequest.data : []
+
+    if (rows.length === 0) return []
+
+    const selectedId = Number(selectedEmpresaId)
+
+    return rows.filter((row: any) => {
+      const rowSucursalId = Number(row?.SucursalId ?? row?.sucursalId ?? row?.SucursalID ?? 0)
+      const rowEmpresaId = Number(row?.EmpresaId ?? row?.empresaId ?? row?.empresaid ?? 0)
+
+      if (rowSucursalId > 0) return rowSucursalId === selectedId
+
+      return rowEmpresaId === selectedId
+    })
+  }, [DataRequest.data, fallbackContext.empresaId, selectedEmpresaId])
 
   /**
    * Carga sucursales disponibles para usarlas como contexto activo de zonas.
@@ -91,14 +123,10 @@ const Localidad = () => {
     }
   }, [selectedEmpresaId, sucursales])
 
-  useEffect(() => {
-    setData(Array.isArray(DataRequest.data) ? DataRequest.data : [])
-  }, [DataRequest.data])
-
   return (
     <Grid item xs={12}>
       <TablaZona
-        tableData={data}
+        tableData={filteredData}
         onRefresh={DataRequest.refresh}
         isLoading={DataRequest.loading}
         sucursales={sucursales}
