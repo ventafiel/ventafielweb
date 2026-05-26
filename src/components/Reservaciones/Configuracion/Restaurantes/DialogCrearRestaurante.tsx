@@ -169,7 +169,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       'Sucursal principal'
   }), [empresaPrincipalId, InfoUser?.rnc, InfoUser?.empresaName, InfoUser?.empresa, InfoUser?.nombreEmpresa])
 
-  const DataRequest: any = UseFidelizacionHook(GetLocalida, selectedEmpresaId)
+  const sucursalIdLocalidades = Number(selectedEmpresaId) > 0 ? Number(selectedEmpresaId) : undefined
+
+  const DataRequest: any = UseFidelizacionHook(GetLocalida, {
+    empresaId: empresaPrincipalId,
+    ...(sucursalIdLocalidades ? { sucursalId: sucursalIdLocalidades } : {})
+  })
+
   const theme = useTheme()
 
   // Estados
@@ -186,6 +192,34 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   // Estados de UI
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  /**
+   * Localidades visibles según la sucursal seleccionada.
+   *
+   * Si el backend devuelve zonas de la empresa principal junto con las de una
+   * sucursal hija, se filtra por `SucursalId` para que el dropdown no mezcle
+   * localidades de distintas sucursales.
+   */
+  const localidadesDisponibles = useMemo(() => {
+    const localidades = Localidad.localidad ?? []
+    const selectedSucursal = Number(selectedEmpresaId)
+
+    if (!Number.isFinite(selectedSucursal) || selectedSucursal <= 0) return localidades
+
+    return localidades.filter((localidad: any) => {
+      const localidadSucursalId = Number(
+        localidad?.SucursalId ??
+        localidad?.sucursalId ??
+        localidad?.EmpresaId ??
+        localidad?.empresaId ??
+        0
+      )
+
+      if (localidadSucursalId > 0) return localidadSucursalId === selectedSucursal
+
+      return false
+    })
+  }, [Localidad.localidad, selectedEmpresaId])
 
   /**
    * Normaliza textos eliminando acentos, espacios sobrantes y diferencias de mayúsculas.
@@ -256,9 +290,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
    * @returns ID de la localidad encontrada o cadena vacía cuando no hay opciones disponibles.
    */
   const resolveLocalidadId = useCallback((mesa?: RestauranteType) => {
-    if (!Localidad.localidad || Localidad.localidad.length === 0) return ''
+    if (!localidadesDisponibles || localidadesDisponibles.length === 0) return ''
 
-    const availableIds = new Set(Localidad.localidad.map(loc => Number(loc.ID)))
+    const availableIds = new Set(localidadesDisponibles.map(loc => Number(loc.ID)))
 
     const numericCandidates = [
       mesa?.localidad,
@@ -278,13 +312,13 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
     for (const nameCandidate of nameCandidates) {
       const normalizedCandidate = normalizeText(nameCandidate)
-      const match = Localidad.localidad.find(loc => normalizeText(loc.Nombre) === normalizedCandidate)
+      const match = localidadesDisponibles.find(loc => normalizeText(loc.Nombre) === normalizedCandidate)
 
       if (match) return Number(match.ID)
     }
 
-    return Localidad.localidad[0].ID
-  }, [Localidad.localidad])
+    return localidadesDisponibles[0].ID
+  }, [localidadesDisponibles])
 
   /**
    * Deriva la unidad y el valor del tiempo promedio desde la duración del backend o desde los horarios existentes.
@@ -406,7 +440,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     // Si hay localidades cargadas, asegura que el valor de Localidad sea válido (number o '')
     let localidadValida: number | '' = ''
 
-    if (Localidad.localidad && Localidad.localidad.length > 0) {
+    if (localidadesDisponibles && localidadesDisponibles.length > 0) {
       const resolved = resolveLocalidadId(data)
 
       localidadValida = typeof resolved === 'number' && !isNaN(resolved) ? resolved : ''
@@ -432,7 +466,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
     }
 
     mesaHydrationKeyRef.current = hydrationKey
-  }, [open, data, resolveMesaEmpresaId, selectedEmpresaId, Localidad.localidad, resolveLocalidadId])
+  }, [open, data, resolveMesaEmpresaId, selectedEmpresaId, localidadesDisponibles, resolveLocalidadId])
 
   /**
    * Asegura un contexto inicial válido sin pisar la sucursal seleccionada previamente.
@@ -514,7 +548,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
    * Asigna la localidad correcta al formulario cuando el drawer abre y ya existen localidades cargadas.
    */
   useEffect(() => {
-    const localidades = Localidad.localidad ?? []
+    const localidades = localidadesDisponibles
 
     if (open && data) {
       const localidadId = resolveLocalidadId(data)
@@ -526,7 +560,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
           : 0
       }))
     }
-  }, [open, data, Localidad.localidad, resolveLocalidadId])
+  }, [open, data, localidadesDisponibles, resolveLocalidadId])
 
   /**
    * Carga los horarios del día actual y, en modo edición, sincroniza la disponibilidad existente.
@@ -545,7 +579,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         const hoy = new Date()
         const diaActual = diasSemana[hoy.getDay()]
 
-        const datosDisponibilidad = await GetDisponibilidad({ empresaId: selectedEmpresaId, sucursalId: sucursalIdParaConsulta })
+        const datosDisponibilidad = await GetDisponibilidad({
+          empresaId: empresaIdParaPersistir,
+          ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})
+        })
 
         if (datosDisponibilidad?.horario?.length > 0) {
           const horarioHoy = datosDisponibilidad.horario[0]
@@ -580,7 +617,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
           try {
             mesaDisponible = await GetAllHorarioDisponibleMesa(
-              mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
+              {
+                empresaId: empresaIdParaPersistir,
+                ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})
+              },
               mesaId
             )
           } catch (err) {
@@ -590,7 +630,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
           if (!mesaDisponible || (!Array.isArray(mesaDisponible) && !Array.isArray(mesaDisponible?.horarioDisponible))) {
             try {
               mesaDisponible = await GetMesaDisponible(
-                mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
+                {
+                  empresaId: empresaIdParaPersistir,
+                  ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})
+                },
                 mesaId
               )
             } catch (err) {
@@ -780,7 +823,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
       ImgUrl: formData.Img_url,
       Cantidad: formData.Cantidad,
       CantidadPersona: formData.CantidadPersonas,
-      Localidad: formData.Localidad || Localidad.localidad?.[0].ID,
+      Localidad: formData.Localidad || localidadesDisponibles?.[0]?.ID,
       Price: formData.Price,
       Horarios: data?.id && !isNewTimeCalculated ? tempSelectedHorario : horariosDisponibles,
       TiempoPromedio: tiempoConvertido,
@@ -815,7 +858,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                   Id: horario.Id,
                   horaStatus: nuevoStatus,
                   empresaId: empresaIdParaPersistir,
-                  ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
+                  ...(sucursalIdParaPersistir ? { sucursalId: sucursalIdParaPersistir } : {})
                 })
             }
           }
@@ -825,7 +868,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
             empresaid: empresaIdParaPersistir,
             mesasId: data.id,
             usuarioid: InfoUser.usuarioid,
-            ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
+            ...(sucursalIdParaPersistir ? { sucursalId: sucursalIdParaPersistir } : {})
           })
 
           if (!deleteSuccess) {
@@ -845,7 +888,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
             await PostCreateHorarioDisponibilidad({
               mesaId: data.id,
               empresaId: empresaIdParaPersistir,
-              ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {}),
+              ...(sucursalIdParaPersistir ? { sucursalId: sucursalIdParaPersistir } : {}),
               disponibilidadIntervalo: disponibilidadD,
               status: 'D'
             })
@@ -876,7 +919,10 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
         // Primero necesitamos obtener los horarios creados para tener sus IDs
         if (tempSelectedHorario.length > 0) {
           const mesaDisponible = await GetMesaDisponible(
-            mesaSucursalId ? { empresaId: selectedEmpresaId, sucursalId: mesaSucursalId } : { empresaId: selectedEmpresaId },
+            {
+              empresaId: empresaIdParaPersistir,
+              ...(sucursalIdParaPersistir ? { sucursalId: sucursalIdParaPersistir } : {})
+            },
             mesaId
           )
 
@@ -893,7 +939,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
                       Id: horarioEncontrado.Id,
                       horaStatus: 'ND',
                       empresaId: empresaIdParaPersistir,
-                      ...(mesaSucursalId ? { sucursalId: mesaSucursalId } : {})
+                      ...(sucursalIdParaPersistir ? { sucursalId: sucursalIdParaPersistir } : {})
                     })
               }
             }
@@ -975,7 +1021,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const sucursalIds = sucursalesConPrincipal.map(s => Number(s.empresaId))
   const sucursalValue = sucursalIds.includes(Number(selectedEmpresaId)) ? Number(selectedEmpresaId) : 0
 
-  const localidades = Localidad.localidad ?? []
+  const localidades = localidadesDisponibles
   const localidadIds = localidades.map(x => Number(x.ID))
   const localidadValue = localidadIds.includes(Number(formData.Localidad)) ? Number(formData.Localidad) : 0
 

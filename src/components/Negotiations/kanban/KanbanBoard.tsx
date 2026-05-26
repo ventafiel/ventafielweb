@@ -46,8 +46,6 @@ import {PhasesAtom} from '@/components/CRM/Negociaciones/Navigation'
 import type {Phases} from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
 import {PhasesColumnsAtom} from '@/components/CRM/Negociaciones/Navigation'
 
-
-
 const KanbanBoard = () => {
   // Get logged-in user from localStorage
   const getLoggedInSellerId = () => {
