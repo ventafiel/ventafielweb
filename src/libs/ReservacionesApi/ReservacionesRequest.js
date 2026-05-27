@@ -244,9 +244,7 @@ export const CreateReservacion_Personal = async params => {
           empresaID: params.empresaid,
           title: params.title,
           descripcion: params.description,
-          operador: {
-            id: params.OperarioId ?? params.Articulo
-          }
+          operador: params.OperarioId ? { id: params.OperarioId } : null
         },
         usuarioid: params.usuarioId ?? params.usuarioid,
         UsuarioId: params.usuarioId
@@ -291,7 +289,8 @@ export const UpdateReservacion_Personal = async params => {
         usuarioid: params.usuarioId ?? params.usuarioid,
         tipoNegocio: params.tipoNegocio ?? 0,
         TipoNegocio: params.TipoNegocio ?? params.tipoNegocio ?? 0,
-        OperarioId: params.OperarioId ?? null
+        OperarioId: params.OperarioId ?? null,
+        reservacion_Personal: params.reservacion_Personal ?? undefined
       })
     })
 

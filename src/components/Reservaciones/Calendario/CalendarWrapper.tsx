@@ -754,7 +754,7 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
         }
       } as EventType
 
-      const selectedEventToDispatch = TipoNegocio === 2
+      const selectedEventToDispatch = TipoNegocio === 1 || TipoNegocio === 2
         ? mergedEvent
         : ((currentEvent ?? normalizedEvent ?? selectedById) as EventType)
 

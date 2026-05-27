@@ -214,6 +214,17 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
   const [sucursales, setSucursales] = useState<any[]>([])
   const [selectedSucursal, setSelectedSucursal] = useState<number | null>(null)
 
+  // Detectar tipo de negocio activo en localStorage. Usado para mostrar
+  // el dropdown de acciones en "Servicios Personales" (tipo 1) sin depender
+  // de la envoltura de permisos, tal como requiere el pedido.
+  const tipoNegocioLocal = useMemo(() => {
+    try {
+      return Number(JSON.parse(localStorage.getItem('TipoNegocio') ?? '0'))
+    } catch {
+      return 0
+    }
+  }, [])
+
   // ✅ FIX: useCallback estabiliza la referencia de getData.
   //    Sin esto, getData se recreaba en cada render, lo que hacía que el useEffect
   //    que depende de [refresh, getData] se disparara en bucle infinito.
@@ -335,16 +346,27 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: ({ row }) => (
-          <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
+        cell: ({ row }) => {
+          const dropdown = (
             <EditDeleteDropdown
               tipoNegocio={'servicios-profesionales'}
               data={row.original}
               title='Editar Servicio'
               finish={setOnDelete}
             />
-          </AccionPermisoWrapper>
-        )
+          )
+
+          // Para tipoNegocio 1 (Servicios Personales) mostramos el dropdown
+          // independientemente de la verificación de permisos. Para otros
+          // tipos mantenemos el comportamiento con AccionPermisoWrapper.
+          return tipoNegocioLocal === 1 ? (
+            dropdown
+          ) : (
+            <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
+              {dropdown}
+            </AccionPermisoWrapper>
+          )
+        }
       }),
       columnHelper.accessor('Nombre', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
