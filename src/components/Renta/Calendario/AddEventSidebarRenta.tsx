@@ -423,7 +423,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
             fontFamily: 'inherit'
           }}
         >
-          {selected?.id ? 'Editar Renta' : 'Agregar reservacion/renta'}
+          {selected?.id ? 'Editar Renta' : 'Agregar Renta'}
         </Typography>
         <IconButton
           size='small'
