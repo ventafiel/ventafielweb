@@ -184,7 +184,7 @@ const resolveIsEnabled = (item: any) => {
  * @returns Id numérico válido de servicio/mesa/operador, o 0 si no hay dato usable.
  */
 const resolveEventId = (item: any) => {
-  const candidates = [item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo, item?.eventType]
+  const candidates = [item?.eventTypeId, item?.EventTypeId, item?.servicioId, item?.ServicioId, item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo, item?.eventType]
 
   for (const value of candidates) {
     const parsed = Number(value)
@@ -409,8 +409,9 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                   x.servicioPrecio ?? x.ServicioPrecio ?? x.precio ?? x.Precio ?? x.price ?? x.Price ?? 0
                 ),
                 servicioId: Number(
-                  x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventId ?? x.EventTypeBool ?? 0
+                  x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventTypeId ?? x.EventTypeId ?? x.eventId ?? x.EventTypeBool ?? 0
                 ),
+                eventTypeId: Number(x.eventTypeId ?? x.EventTypeId ?? x.servicioId ?? x.ServicioId ?? 0),
                 disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                 disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
                 servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,
@@ -458,8 +459,9 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                     x.servicioPrecio ?? x.ServicioPrecio ?? x.precio ?? x.Precio ?? x.price ?? x.Price ?? 0
                   ),
                   servicioId: Number(
-                    x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventId ?? x.EventTypeBool ?? 0
+                    x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventTypeId ?? x.EventTypeId ?? x.eventId ?? x.EventTypeBool ?? 0
                   ),
+                  eventTypeId: Number(x.eventTypeId ?? x.EventTypeId ?? x.servicioId ?? x.ServicioId ?? 0),
                   disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                   disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
                   servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,

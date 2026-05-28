@@ -34,6 +34,7 @@ export type EventType = {
   precio?: number
   servicioPrecio?: number
   servicioId?: number
+  eventTypeId?: number
   disponibleNombre?: string | null
   disponibleCantidad?: number
   servicioNombre?: string | null
@@ -59,6 +60,7 @@ export type EventType = {
     precio?: number
     servicioPrecio?: number
     servicioId?: number
+    eventTypeId?: number
     disponibleNombre?: string | null
     disponibleCantidad?: number
     servicioNombre?: string | null

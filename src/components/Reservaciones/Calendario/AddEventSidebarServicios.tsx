@@ -457,48 +457,73 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Carga el drawer con la reservación seleccionada cuando se edita.
-    * @returns `void`.
+   * @returns `void`.
    */
   const resetToStoredValues = useCallback(() => {
     if (calendars.selectedEvent !== null) {
       const event = calendars.selectedEvent
       const startDate = event?.start ? new Date(event.start) : new Date()
       const endDate = event?.end ? new Date(event.end) : startDate
-      const selectedServiceIdFromEvent = Number(event?.eventId ?? event?.articulo ?? 0)
 
-      const selectedServiceByName = Servicio.servicios?.find(
-        x => x.Nombre === String(event?.extendedProps?.calendar ?? '')
-      )
+      /**
+       * Resuelve el id del servicio probando múltiples claves del payload en orden
+       * de confianza. Se usa el primer valor numérico positivo encontrado.
+       * Nota: `eventId` puede llegar en 0, por eso va al final de la lista.
+       */
+      const selectedServiceId = (() => {
+        const candidates = [
+          event?.eventTypeId,                       // 209 ✓ campo más confiable
+          event?.eventType,                          // "209" como string
+          event?.servicioId,
+          event?.extendedProps?.servicioId,
+          event?.extendedProps?.eventTypeId,
+          event?.extendedProps?.eventType,
+          event?.articulo,                           // fallback numérico
+          event?.extendedProps?.articulo,
+          event?.extendedProps?.eventId,
 
-      const selectedServiceId =
-        Number.isFinite(selectedServiceIdFromEvent) && selectedServiceIdFromEvent > 0
-          ? selectedServiceIdFromEvent
-          : Number(selectedServiceByName?.Id ?? 0)
+          // eventId al final porque puede llegar en 0
+          event?.eventId,
+        ]
 
-      const servicioSeleccionado =
-        Servicio.servicios?.find(x => x.Id == selectedServiceId) ?? selectedServiceByName
+        const found = candidates.find(value => Number(value) > 0)
+
+        return Number(found ?? 0)
+      })()
+
+      const servicioSeleccionado = Servicio.servicios?.find(x => Number(x.Id) === selectedServiceId)
 
       setValue('title', event?.title || '')
 
-      // Carga el evento actual con sus datos de servicio para abrir en modo edición real.
+      /**
+       * Resuelve el precio buscando el primer valor mayor que 0 entre los campos
+       * del payload. Se evita usar `??` encadenado porque `precio: 0` no activa
+       * el operador nullish y pisaría `servicioPrecio: 1500`.
+       */
+      const resolvedPrice = (() => {
+        const candidates = [
+          event?.servicioPrecio,
+          event?.extendedProps?.servicioPrecio,
+          event?.extendedProps?.precio,
+          event?.extendedProps?.price,
+        ]
+
+        const fromEvent = candidates.find(v => Number(v) > 0)
+
+        return Number(fromEvent ?? getServicePrice(servicioSeleccionado) ?? 0)
+      })()
+
       setFormData({
         title: event?.title || '',
         StartDate: startDate,
         EndDate: endDate,
         description: event?.description ?? event?.extendedProps?.description ?? '',
-        articulo: Number(event?.articulo ?? selectedServiceId ?? 0),
+        articulo: selectedServiceId,
         EventType: selectedServiceId,
         EventTypes: [{ id: 1, nombre: 'Terraza' }],
         allDay: Boolean(event?.allDay),
         QTY: 1,
-        price: Number(
-          event?.servicioPrecio ??
-          event?.extendedProps?.servicioPrecio ??
-          event?.precio ??
-          event?.extendedProps?.precio ??
-          getServicePrice(servicioSeleccionado) ??
-          0
-        ),
+        price: resolvedPrice,
         Total: 0,
         sucursalId: Number(
           event?.sucursalId ??
@@ -523,7 +548,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Limpia el estado del drawer para una nueva reservación de servicio.
-    * @returns `void`.
+   * @returns `void`.
    */
   const resetToEmptyValues = useCallback(() => {
     const defaultSucursalId = Number(selectedSucursalIdProp ?? 0)
@@ -535,7 +560,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Cierra el drawer y reinicia los mensajes de validación.
-    * @returns `Promise<void>`.
+   * @returns `Promise<void>`.
    */
   const handleSidebarClose = async () => {
     resetToEmptyValues()
@@ -550,12 +575,12 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Elimina una reservación de servicios usando DeleteReservas por id de reservación.
-    *
-    * Flujo UX de popouts:
-    * 1) Muestra confirmación "¿Estas seguro?" dentro del drawer.
-    * 2) Si confirma, elimina y refresca el calendario.
-    * 3) Muestra popout de éxito y luego cierra el drawer.
-    * @returns `Promise<void>`.
+   *
+   * Flujo UX de popouts:
+   * 1) Muestra confirmación "¿Estas seguro?" dentro del drawer.
+   * 2) Si confirma, elimina y refresca el calendario.
+   * 3) Muestra popout de éxito y luego cierra el drawer.
+   * @returns `Promise<void>`.
    */
   const handleDeleteButtonClick = async () => {
     const confirmDelete = await Swal.fire({
@@ -597,8 +622,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Mantiene coherente el rango de fechas cuando se mueve la fecha inicial.
-    * @param date Fecha seleccionada como inicio.
-    * @returns `void`.
+   * @param date Fecha seleccionada como inicio.
+   * @returns `void`.
    */
   const handleStartDate = (date: Date) => {
     if (formData.allDay) return
@@ -611,9 +636,9 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Envía una nueva reservación de servicio después de validar disponibilidad.
-    *
-    * Flujo UX de popout:
-    * muestra éxito dentro del drawer antes de cerrarlo para evitar que se pierda visualmente.
+   *
+   * Flujo UX de popout:
+   * muestra éxito dentro del drawer antes de cerrarlo para evitar que se pierda visualmente.
    */
   const handleCreate = async () => {
     if (!selectedWindow) {
@@ -695,9 +720,9 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Actualiza una reservación de servicios sin crear una nueva entrada.
-    *
-    * Flujo UX de popout:
-    * muestra éxito dentro del drawer antes de cerrarlo para conservar consistencia.
+   *
+   * Flujo UX de popout:
+   * muestra éxito dentro del drawer antes de cerrarlo para conservar consistencia.
    */
   const handleUpdate = async () => {
     if (!calendars.selectedEvent) return
@@ -960,7 +985,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Renderiza el mensaje de validación de disponibilidad.
-    * @returns Alerta de validación o `undefined`.
+   * @returns Alerta de validación o `undefined`.
    */
   const alert = () => {
     if (VisibleFalseAlert) {
@@ -970,13 +995,11 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
     }
   }
 
-
   /**
    * Muestra la ventana horaria disponible cuando el horario seleccionado no es válido.
-    * @returns Bloque de ayuda de horario disponible o `undefined`.
+   * @returns Bloque de ayuda de horario disponible o `undefined`.
    */
   const availability = () => {
-
     if (VisibleFalseAlert) {
       return (
         <Typography>
@@ -990,8 +1013,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Normaliza una fecha al formato que esperan los endpoints de reservación.
-    * @param fecha Fecha a formatear.
-    * @returns Fecha en formato `yyyy-MM-dd HH:mm`.
+   * @param fecha Fecha a formatear.
+   * @returns Fecha en formato `yyyy-MM-dd HH:mm`.
    */
   const FormateDate = (fecha: Date) => {
     const dateObj = new Date(fecha)
@@ -1007,8 +1030,8 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
   /**
    * Formatea horas a 12h con minutos de dos dígitos y sufijo am/pm.
-    * @param date Fecha/hora a formatear.
-    * @returns Hora en formato `h:mm am|pm`.
+   * @param date Fecha/hora a formatear.
+   * @returns Hora en formato `h:mm am|pm`.
    */
   const formatHourAmPm = (date: Date) => {
     const hours = date.getHours()
