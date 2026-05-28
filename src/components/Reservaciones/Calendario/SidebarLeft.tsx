@@ -68,6 +68,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
     // Props de sucursal
     selectedSucursalId,
+    isRenta
   } = props
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
@@ -184,15 +185,191 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     }
   }, [TipoNegocio, enabledRestaurantZones.length, DataServicios.result?.length, handleAllCalendars])
 
+  // Activa "Ver todos" automáticamente en modo Renta al cargar o cambiar de sucursal
+  useEffect(() => {
+    if (!isRenta) return
+
+    let rentaCatalogLocal: any[] = []
+    
+    try {
+      const raw = localStorage.getItem('RentaCatalog')
+      
+      rentaCatalogLocal = raw ? JSON.parse(raw) : []
+    } catch {}
+
+    if (rentaCatalogLocal.length > 0) {
+      handleAllCalendars(true)
+    }
+  }, [isRenta, handleAllCalendars, selectedSucursalId])
+
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
 
-    /**
-   * Aplica el filtro de servicio seleccionado y ajusta la lista de operadores.
-    * @param Nombre Nombre del servicio seleccionado.
-    * @param Id Id del servicio seleccionado.
-    * @returns `void`.
-   */
+  
+
+  // Nota: el renderizado del sidebar de Renta se hace en el bloque de `if (isRenta)`
+  // Las variables de catálogo de renta se mantienen en estado (`rentaCatalog`) y
+  // se usan directamente cuando se muestra el UI específico de Renta.
+
+  // Si estamos en el calendario de Renta, mostramos un sidebar simplificado
+  if (isRenta) {
+    // Lee el catálogo de renta desde localStorage (lo escribe la página de Renta)
+    let rentaCatalogLocal: any[] = []
+
+    try {
+      const raw = localStorage.getItem('RentaCatalog')
+      
+      rentaCatalogLocal = raw ? JSON.parse(raw) : []
+    } catch {
+      rentaCatalogLocal = []
+    }
+
+    let rentaCategorias = rentaCatalogLocal.filter((item: any) => String(item?.type ?? '') === 'categoria')
+    let rentaActivos = rentaCatalogLocal.filter((item: any) => String(item?.type ?? '') === 'activo')
+
+    // Fallback: si no hay catálogo en localStorage, derivar categorías y activos
+    // a partir de los eventos cargados en memoria (`calendars.allEvents`).
+    if ((rentaCatalogLocal?.length ?? 0) === 0) {
+      const eventos = calendars.allEvents ?? []
+
+      const categoriasSet = new Set<string>()
+      const activosMapFallback = new Map<number, any>()
+
+      eventos.forEach((ev: any) => {
+        const cat = String(ev?.extendedProps?.calendar ?? ev?.categoria ?? ev?.eventType ?? '').trim()
+
+        if (cat) categoriasSet.add(cat)
+
+        const activoId = Number(ev?.articulo ?? ev?.eventId ?? ev?.extendedProps?.articulo ?? 0)
+        const activoNombre = String(ev?.extendedProps?.activoNombre ?? ev?.title ?? ev?.extendedProps?.calendar ?? '').trim()
+
+        if (Number.isFinite(activoId) && activoId > 0 && activoNombre) {
+          activosMapFallback.set(activoId, { type: 'activo', Id: activoId, Nombre: activoNombre })
+        }
+      })
+
+      rentaCategorias = [...categoriasSet].map(n => ({ type: 'categoria', Nombre: n }))
+      rentaActivos = [...activosMapFallback.values()]
+    }
+
+    return (
+      <Drawer
+        open={leftSidebarOpen}
+        onClose={handleLeftSidebarToggle}
+        variant={mdAbove ? 'permanent' : 'temporary'}
+        ModalProps={{
+          disablePortal: true,
+          disableAutoFocus: true,
+          disableScrollLock: true,
+          keepMounted: true
+        }}
+        className={classnames('block step-3', { static: mdAbove, absolute: !mdAbove })}
+        PaperProps={{
+          className: classnames('items-start is-[220px] shadow-none rounded-s-[6px] bg-background', {
+            static: mdAbove,
+            absolute: !mdAbove
+          })
+        }}
+        sx={{
+          zIndex: 3,
+          '& .MuiDrawer-paper': {
+            borderTopRightRadius: 0,
+            borderBottomRightRadius: 0,
+            zIndex: mdAbove ? 2 : 'drawer'
+          },
+          '& .MuiBackdrop-root': {
+            borderRadius: 1,
+            position: 'absolute'
+          }
+        }}
+      >
+        <div className='is-full p-3 pb-2'>
+          <div className='flex flex-col gap-2'>
+            <Button
+              fullWidth
+              variant='contained'
+              size='small'
+              onClick={() => {
+                handleSelectEvent(null)
+                handleAddEventSidebarToggle()
+              }}
+              startIcon={<i className='tabler-plus text-sm' />}
+              className='step-4 justify-center text-sm px-3 py-1.5'
+            >
+              Crear Renta
+            </Button>
+
+            <Divider className='my-2' />
+
+            <div className='flex flex-col p-2'>
+              <Typography variant='subtitle2' className='font-medium mb-2'>Event Filters</Typography>
+
+              <FormControlLabel
+                className='mbe-1'
+                label='View All'
+                control={
+                  <Checkbox
+                    color='secondary'
+                    checked={
+                      rentaCatalogLocal.length > 0 && calendars.selectedCalendars.length === rentaCatalogLocal.length
+                    }
+                    onChange={e => handleAllCalendars(e.target.checked)}
+                  />
+                }
+              />
+
+              <div className='mt-2'>
+                {rentaCategorias.length > 0 ? (
+                  rentaCategorias.map((item: any) => (
+                    <FormControlLabel
+                      className='mbe-1'
+                      key={`categoria-${item.Nombre}`}
+                      label={item.Nombre}
+                      control={
+                        <Checkbox
+                          color='secondary'
+                          checked={calendars.selectedCalendars.indexOf(item.Nombre as CalendarFiltersType) > -1}
+                          onChange={() => handleCalendarsUpdate(item.Nombre)}
+                        />
+                      }
+                    />
+                  ))
+                ) : null}
+              </div>
+
+              {rentaActivos.length > 0 && <Divider className='my-2' />}
+
+              <div className='mt-2'>
+                {rentaActivos.length > 0 ? (
+                  rentaActivos.map((item: any) => {
+                    const id = Number(item?.Id ?? item?.id ?? 0)
+
+                    return (
+                      <FormControlLabel
+                        className='mbe-1'
+                        key={`activo-${id}-${item.Nombre}`}
+                        label={item.Nombre}
+                        control={
+                          <Checkbox
+                            color='secondary'
+                            checked={((calendars as any).selectedCategoryIds ?? []).indexOf(id) > -1}
+                            onChange={() => handleCalendarsUpdate(id)}
+                          />
+                        }
+                      />
+                    )
+                  })
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Drawer>
+    )
+  }
+
+  // Nota: la UI de filtros de Renta estaba aquí en comentarios. Si es necesario
+  // restaurarla, usar `rentaCatalog` desde `localStorage` o pasar los datos via props.
   const HandlerClickEvent = (Nombre: string, Id: number) => {
     handleCalendarsUpdate(Nombre)
 

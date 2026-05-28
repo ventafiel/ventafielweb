@@ -27,6 +27,8 @@ const isEnabledCatalogItem = (item: any) => {
   return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
 }
 
+const normalizeText = (value: any) => String(value ?? '').trim().toLowerCase()
+
 /**
  * Obtiene los nombres válidos de filtros (zonas/servicios) según el tipo de negocio activo.
  * @returns Lista de nombres que pueden usarse en los checkboxes del sidebar.
@@ -35,6 +37,12 @@ const getValidCalendarNames = (): CalendarFiltersType[] => {
   if (typeof window === 'undefined') return []
 
   try {
+    const rentaCatalog = JSON?.parse(localStorage.getItem('RentaCatalog')!)
+
+    if (Array.isArray(rentaCatalog) && rentaCatalog.length > 0) {
+      return rentaCatalog.map((item: any) => item?.Nombre).filter(Boolean)
+    }
+
     const tipoNegocio = JSON?.parse(localStorage.getItem('TipoNegocio')!)
     const allServicios = JSON?.parse(localStorage.getItem(tipoNegocio == 0 ? 'Localidades' : 'Servicios')!)
 
@@ -54,6 +62,12 @@ const getCalendarCatalogItems = () => {
   if (typeof window === 'undefined') return []
 
   try {
+    const rentaCatalog = JSON?.parse(localStorage.getItem('RentaCatalog')!)
+
+    if (Array.isArray(rentaCatalog) && rentaCatalog.length > 0) {
+      return rentaCatalog
+    }
+
     const tipoNegocio = JSON?.parse(localStorage.getItem('TipoNegocio')!)
     const allServicios = JSON?.parse(localStorage.getItem(tipoNegocio == 0 ? 'Localidades' : 'Servicios')!)
 
@@ -71,10 +85,16 @@ const getCalendarCatalogItems = () => {
  */
 const getNumericEventResourceId = (event: EventType) => {
   for (const candidate of [
-    (event as any)?.eventId,
+    (event as any)?.categoriaId,
+    (event as any)?.extendedProps?.categoriaId,
+    (event as any)?.categoriaActivoId,
+    (event as any)?.extendedProps?.categoriaActivoId,
+    (event as any)?.activoId,
+    (event as any)?.extendedProps?.activoId,
     (event as any)?.articulo,
-    (event as any)?.extendedProps?.eventId,
     (event as any)?.extendedProps?.articulo,
+    (event as any)?.eventId,
+    (event as any)?.extendedProps?.eventId,
     (event as any)?.extendedProps?.calendar
   ]) {
     const parsed = Number(candidate)
@@ -95,7 +115,7 @@ const getNumericEventResourceId = (event: EventType) => {
 const getSelectedResourceIds = (catalogItems: any[], selectedByName: string[]) => {
   return new Set(
     catalogItems
-      .filter((item: any) => selectedByName.includes(String(item?.Nombre ?? '')))
+      .filter((item: any) => selectedByName.includes(normalizeText(item?.Nombre ?? '')))
       .map((item: any) => Number(item?.Id ?? item?.ID))
       .filter((id: number) => Number.isFinite(id) && id > 0)
   )
@@ -108,21 +128,34 @@ const getSelectedResourceIds = (catalogItems: any[], selectedByName: string[]) =
  * @param selectedCalendars Nombres de filtros seleccionados.
  * @returns Eventos visibles para la selección activa.
  */
-const filterEventsBySelectedCalendars = (events: EventType[], selectedCalendars: CalendarFiltersType[]) => {
+const filterEventsBySelectedCalendars = (
+  events: EventType[],
+  selectedCalendars: CalendarFiltersType[],
+  selectedCategoryIds?: number[]
+) => {
   const catalogItems = getCalendarCatalogItems()
-  const selectedByName = selectedCalendars.map(name => String(name))
+  const selectedByName = selectedCalendars.map(name => normalizeText(name))
   const selectedResourceIds = getSelectedResourceIds(catalogItems, selectedByName)
 
+  const explicitIds = Array.isArray(selectedCategoryIds) ? new Set(selectedCategoryIds.filter(n => Number.isFinite(n) && n > 0)) : new Set<number>()
+
   return events.filter(event => {
-    const calendarLabel = String(event.extendedProps?.calendar ?? '')
+    const calendarLabel = normalizeText(
+      (event as any)?.categoriaName ??
+      (event as any)?.categoria ??
+      (event as any)?.extendedProps?.categoriaName ??
+      (event as any)?.extendedProps?.categoria ??
+      (event as any)?.extendedProps?.calendar ??
+      ''
+    )
 
     if (selectedByName.includes(calendarLabel)) return true
 
-    if (selectedResourceIds.size === 0) return false
+    if (selectedResourceIds.size === 0 && explicitIds.size === 0) return false
 
     const resourceId = getNumericEventResourceId(event)
 
-    return resourceId > 0 && selectedResourceIds.has(resourceId)
+    return resourceId > 0 && (selectedResourceIds.has(resourceId) || explicitIds.has(resourceId))
   })
 }
 
@@ -143,8 +176,10 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
         validCalendarNames.includes(name as CalendarFiltersType)
       )
 
-      const events = selectedCalendars.length > 0
-        ? filterEventsBySelectedCalendars(incomingEvents, selectedCalendars)
+      const selectedCategoryIds = Array.isArray((calendars as any).selectedCategoryIds) ? (calendars as any).selectedCategoryIds : []
+
+      const events = selectedCalendars.length > 0 || selectedCategoryIds.length > 0
+        ? filterEventsBySelectedCalendars(incomingEvents, selectedCalendars, selectedCategoryIds)
         : incomingEvents
 
       return {
@@ -159,8 +194,10 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
       // Inserta en allEvents y recalcula la vista actual respetando filtros activos.
       const allEvents = [...calendars.allEvents, action.event as EventType]
 
-      const events = calendars.selectedCalendars.length > 0
-        ? filterEventsBySelectedCalendars(allEvents, calendars.selectedCalendars)
+      const selectedCategoryIds = Array.isArray((calendars as any).selectedCategoryIds) ? (calendars as any).selectedCategoryIds : []
+
+      const events = (calendars.selectedCalendars.length > 0 || selectedCategoryIds.length > 0)
+        ? filterEventsBySelectedCalendars(allEvents, calendars.selectedCalendars, selectedCategoryIds)
         : allEvents
 
       return {
@@ -180,8 +217,10 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
         }
       })
 
-      const events = calendars.selectedCalendars.length > 0
-        ? filterEventsBySelectedCalendars(allEvents, calendars.selectedCalendars)
+      const selectedCategoryIds = Array.isArray((calendars as any).selectedCategoryIds) ? (calendars as any).selectedCategoryIds : []
+
+      const events = (calendars.selectedCalendars.length > 0 || selectedCategoryIds.length > 0)
+        ? filterEventsBySelectedCalendars(allEvents, calendars.selectedCalendars, selectedCategoryIds)
         : allEvents
 
       return {
@@ -195,8 +234,10 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
       // Elimina desde allEvents y vuelve a componer la vista filtrada.
       const allEvents = calendars.allEvents.filter(event => event.id !== action.eventId)
 
-      const events = calendars.selectedCalendars.length > 0
-        ? filterEventsBySelectedCalendars(allEvents, calendars.selectedCalendars)
+      const selectedCategoryIds = Array.isArray((calendars as any).selectedCategoryIds) ? (calendars as any).selectedCategoryIds : []
+
+      const events = (calendars.selectedCalendars.length > 0 || selectedCategoryIds.length > 0)
+        ? filterEventsBySelectedCalendars(allEvents, calendars.selectedCalendars, selectedCategoryIds)
         : allEvents
 
       return {
@@ -216,9 +257,12 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
       const allEvents = calendars.allEvents
       const valid_calendar_names = getValidCalendarNames()
 
+      
       const selected_calendars = [...calendars.selectedCalendars].filter(name =>
         valid_calendar_names.includes(name as CalendarFiltersType)
       )
+
+      const selectedCategoryIds = Array.isArray((calendars as any).selectedCategoryIds) ? [...(calendars as any).selectedCategoryIds] : []
 
       const calendarName = String(action.calendar ?? '')
       const index = selected_calendars.indexOf(calendarName)
@@ -228,7 +272,7 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
 
       if (isAllSelected) {
         const singleSelected = [calendarName as CalendarFiltersType]
-        const selected_events = filterEventsBySelectedCalendars(allEvents, singleSelected)
+        const selected_events = filterEventsBySelectedCalendars(allEvents, singleSelected, selectedCategoryIds)
 
         return { ...calendars, events: selected_events, selectedCalendars: singleSelected }
       }
@@ -240,8 +284,8 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
         selected_calendars.push(calendarName as CalendarFiltersType)
       }
 
-      // Filter events based on the updated selected_calendars
-      const selected_events = filterEventsBySelectedCalendars(allEvents, selected_calendars)
+      // Filter events based on the updated selected_calendars and selectedCategoryIds
+      const selected_events = filterEventsBySelectedCalendars(allEvents, selected_calendars, selectedCategoryIds)
 
       return { ...calendars, events: selected_events, selectedCalendars: selected_calendars }
     }
@@ -250,9 +294,9 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
       // Aplica filtro de operador sobre la fuente en memoria para evitar datos stale.
       const allEvents = calendars.allEvents
 
-      let selected_events:any = []
+      let selected_events: any = []
 
-      if(action.Operador == 0){
+      if (action.Operador == 0) {
         selected_events = allEvents
       }
       else {
@@ -271,13 +315,21 @@ export default function calendarReducer(calendars: CalendarType, action: Calenda
 
       const selected_calendars: CalendarFiltersType[] = action.view_all ? all_calendar_names : []
 
+      // Also mark all ids when view_all is true
+      const catalogItems = getCalendarCatalogItems()
+      const allIds = catalogItems.map((it: any) => Number(it?.Id ?? it?.ID)).filter((n: number) => Number.isFinite(n) && n > 0)
+
       let calendar_events = allEvents
 
       if (!action.view_all) {
         calendar_events = []
       }
 
-      return { ...calendars, events: calendar_events, selectedCalendars: selected_calendars }
+      const result: any = { ...calendars, events: calendar_events, selectedCalendars: selected_calendars }
+
+      result.selectedCategoryIds = action.view_all ? allIds : []
+
+      return result
     }
 
     default: {

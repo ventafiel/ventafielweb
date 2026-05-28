@@ -17,6 +17,7 @@ export type CalendarType = {
   events: EventType[]
   selectedEvent: null | any
   selectedCalendars: string[]
+  selectedCategoryIds?: number[]
 }
 export type EventType = {
   id: number
@@ -86,7 +87,7 @@ export type SidebarLeftProps = {
   handleAddEventSidebarToggle: () => void
   handleAllCalendars: (val: boolean) => void
   handleSelectEvent: (event: EventType | null) => void
-  handleCalendarsUpdate: (val: String) => void
+  handleCalendarsUpdate: (val: string | number) => void
   handleLeftSidebarHoliday: () => void
   handlerFilterOperador: (Operador: number) => void
 
@@ -94,6 +95,7 @@ export type SidebarLeftProps = {
   selectedSucursalId: number
   sucursales: SucursalOption[]
   handleSucursalChange: (id: number) => void
+  isRenta?: boolean
 }
 
 /**

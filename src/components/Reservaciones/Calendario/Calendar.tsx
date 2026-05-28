@@ -134,12 +134,18 @@ const Calendar = (props: CalenderProps) => {
       }
 
       const timeStr = arg.event.start ? formatTime(arg.event.start) : ''
-      const title = arg.event.title || ''
+      
+      const title =
+        arg.event.title ||
+        arg.event.extendedProps?.activoNombre ||
+        arg.event.extendedProps?.nombreActivo ||
+        arg.event.extendedProps?.nombre ||
+        arg.event.extendedProps?.factura ||
+        ''
 
       return {
-        html: `<div style="display: flex; align-items: center; gap: 4px; width: 100%;">
-          <strong>${timeStr}</strong>
-          <span>${title}</span>
+        html: `<div style="display: flex; flex-direction: column; gap: 2px; width: 100%;">
+          <div style="display:flex; align-items:center; gap:8px;"><strong>${timeStr}</strong><span>${title}</span></div>
         </div>`
       }
     },

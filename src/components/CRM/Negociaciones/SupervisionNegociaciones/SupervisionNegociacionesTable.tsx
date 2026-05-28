@@ -81,6 +81,7 @@ export interface SupervidorNegociacionDTO {
   tasks: number
   requests: number
   LastUpdatedAt: string
+  closeDate: string | null
 }
 
 export interface InteractionDTO {
@@ -262,7 +263,7 @@ const SupervisionNegociacionesTable = () => {
         if (seller) {
           setSelectedSellerName(seller.nombre)
 
-          await fetchData(sellersData, seller.nombre)
+          await fetchData(sellersData, String(seller.sellerId))
 
           return
         }
@@ -283,7 +284,7 @@ const SupervisionNegociacionesTable = () => {
     //     ///clcear localstorge
     //     localStorage.removeItem('sellerListByDeal');
     // }
-  }, [selectedYear, selectedSellerName, selectedOpenOrClosed])
+  }, [selectedYear, selectedSellerName, selectedOpenOrClosed, selectedEtapa])
 
   /*const fetchNegotiations = async () => {
       try {
@@ -304,19 +305,25 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async (sellersData?: SellerType[], sellerNameParam?: string) => {
+  const fetchData = async (sellersData?: SellerType[], sellerIdParam?: string) => {
     try {
       setLoading(true)
 
       // Usar el parámetro pasado o el estado actual
-      const finalSellerName = sellerNameParam !== undefined ? sellerNameParam : (selectedSellerName || '')
+      const finalSellerId = sellerIdParam !== undefined ? sellerIdParam : (selectedSellerId || '')
+
+      // Enviar el ID de la etapa directamente al backend (null si no hay selección)
+      const phaseIDParam = selectedEtapa && Number(selectedEtapa) !== 0
+        ? Number(selectedEtapa)
+        : null
 
       const response = await GetSupervisionNegociaciones(
         1, // pageNumber
         1000, // pageSize
         selectedYear,
-        finalSellerName,
-        selectedOpenOrClosed
+        finalSellerId,
+        selectedOpenOrClosed,
+        phaseIDParam
       )
 
       // Usar los sellers pasados como parámetro o los del estado
@@ -516,8 +523,7 @@ const SupervisionNegociacionesTable = () => {
 
     return data.filter(item => {
 
-
-      const etapaMatch = !selectedEtapa || item.phaseID === selectedEtapa
+     
       const productoMatch = !selectedProducto || item.product === selectedProducto
 
       const vendedorMatch = !selectedSellerName ||
@@ -525,9 +531,9 @@ const SupervisionNegociacionesTable = () => {
 
       const tipoMatch = !selectedTipo || item.tipo === selectedTipo
 
-      return etapaMatch && productoMatch && vendedorMatch && tipoMatch
+      return productoMatch && vendedorMatch && tipoMatch
     })
-  }, [data, selectedEtapa, selectedProducto, selectedSellerName, selectedTipo])
+  }, [data, selectedProducto, selectedSellerName, selectedTipo])
 
   const getAvatar = (params: { avatar: string; name: string }) => {
     const { avatar } = params
@@ -543,7 +549,7 @@ const SupervisionNegociacionesTable = () => {
     { name: 'Nueva', id: 1, active: true },
     { name: 'Presentadas', id: 2, active: true },
     { name: 'Cotizada', id: 3, active: true },
-    { name: 'Desactivada', id: 4, active: false },
+    { name: 'Propuesta', id: 4, active: true },
     { name: 'Desactivada', id: 5, active: false },
     { name: 'Ganadas', id: 6, active: true },
     { name: 'Desactivada', id: 7, active: false },
@@ -814,7 +820,8 @@ const SupervisionNegociacionesTable = () => {
             <Typography
               className='font-medium'
               color='text.primary'
-              sx={{ whiteSpace: 'normal', wordBreak: 'break-word', maxWidth: 180 }}
+              sx={{ whiteSpace: 'normal', overflowWrap: 'break-word', maxWidth: 200 }}
+              title={row.original.clientProspectName}
             >
               {row.original.clientProspectName}
             </Typography>
@@ -830,80 +837,6 @@ const SupervisionNegociacionesTable = () => {
                 variant='tonal'
                 size='small'
               />
-            </div>
-          )
-        }),
-        columnHelper.accessor('sellerName', {
-          header: 'RESPONSABLE',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              {getAvatar({ avatar: row.original.sellerPhoto, name: row.original.sellerName })}
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.sellerName}
-                </Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  {row.original.sellerEmail}
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('LastUpdatedAt', {
-          header: 'FECHA DE CIERRE',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.phase !== 'Ganadas' && row.original.phase !== 'Perdida'
-                    ? 'Sin fecha de cierre'
-                    : row.original.LastUpdatedAt && !isNaN(new Date(row.original.LastUpdatedAt).getTime())
-                      ? new Date(row.original.LastUpdatedAt).toISOString().split('T')[0]
-                      : 'Sin fecha de cierre'}
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('product', {
-          header: 'PRODUCTO',
-          cell: ({ row }) => (
-            <div className='flex justify-center'>
-              <Chip
-                label={row.original.product}
-                color={getProductColor(row.original.product)}
-                variant='tonal'
-                size='small'
-              />
-            </div>
-          )
-        }),
-        columnHelper.display({
-          id: 'tasksRequests',
-          header: () => <div className='text-center w-full'>TAR. / SOL.</div>,
-          cell: ({ row }) => (
-            <div className='flex items-center justify-center gap-2'>
-              <Tooltip title='Tareas' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
-                  sx={row.original.tasks > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.tasks > 0 ? row.original.tasks : '-'}
-                </Typography>
-              </Tooltip>
-              <span className='text-textSecondary'>/</span>
-              <Tooltip title='Solicitudes' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.requests > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
-                  sx={row.original.requests > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.requests > 0 ? row.original.requests : '-'}
-                </Typography>
-              </Tooltip>
             </div>
           )
         }),
@@ -973,6 +906,130 @@ const SupervisionNegociacionesTable = () => {
               </div>
             )
           }
+        }),
+        columnHelper.accessor('sellerName', {
+          header: 'RESPONSABLE',
+          cell: ({ row }) => {
+            const name = row.original.sellerName || ''
+            const email = row.original.sellerEmail || ''
+            const nameOneLine = name.length <= 16
+            const emailOneLine = email.length <= 16
+
+            return (
+              <div className='flex items-center gap-3' style={{ maxWidth: 240 }}>
+                {getAvatar({ avatar: row.original.sellerPhoto, name: row.original.sellerName })}
+                <div className='flex flex-col' style={{ minWidth: 0 }}>
+                  <Typography
+                    className='font-medium'
+                    color='text.primary'
+                    sx={nameOneLine
+                      ? { whiteSpace: 'nowrap' }
+                      : { whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+                    title={name}
+                  >
+                    {name}
+                  </Typography>
+                  <Typography
+                    variant='body2'
+                    color='text.secondary'
+                    sx={emailOneLine
+                      ? { whiteSpace: 'nowrap' }
+                      : { whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+                    title={email}
+                  >
+                    {email}
+                  </Typography>
+                </div>
+              </div>
+            )
+          }
+        }),
+        columnHelper.accessor('closeDate', {
+          header: 'FECHA DE CIERRE',
+          cell: ({ row }) => {
+            const raw = row.original.closeDate
+            const closeDate = raw && !isNaN(new Date(raw).getTime()) ? new Date(raw) : null
+
+            if (!closeDate) {
+              return (
+                <div className='flex items-center gap-3'>
+                  <Typography className='font-medium' color='text.primary'>
+                    Sin fecha de cierre
+                  </Typography>
+                </div>
+              )
+            }
+
+            const today = new Date()
+
+            today.setHours(0, 0, 0, 0)
+            const closeOnly = new Date(closeDate)
+
+            closeOnly.setHours(0, 0, 0, 0)
+
+            const isOverdue = closeOnly.getTime() < today.getTime()
+
+            return (
+              <div className='flex items-center gap-3'>
+                <Typography
+                  className='font-medium'
+                  sx={{
+                    color: isOverdue ? '#F44336' : 'text.primary',
+                    fontWeight: isOverdue ? 700 : 500,
+                    animation: isOverdue ? 'blinking 2.5s ease-in-out infinite' : 'none',
+                    '@keyframes blinking': {
+                      '0%, 100%': { opacity: 1 },
+                      '50%': { opacity: 0.3 }
+                    }
+                  }}
+                >
+                  {closeDate.toISOString().split('T')[0]}
+                </Typography>
+              </div>
+            )
+          }
+        }),
+        columnHelper.accessor('product', {
+          header: () => <div className='text-center w-full'>PRODUCTO</div>,
+          cell: ({ row }) => (
+            <div className='flex justify-center'>
+              <Chip
+                label={row.original.product}
+                color={getProductColor(row.original.product)}
+                variant='tonal'
+                size='small'
+              />
+            </div>
+          )
+        }),
+        columnHelper.display({
+          id: 'tasksRequests',
+          header: () => <div className='text-center w-full'>TAR. / SOL.</div>,
+          cell: ({ row }) => (
+            <div className='flex items-center justify-center gap-2'>
+              <Tooltip title='Tareas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
+                  sx={row.original.tasks > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.tasks > 0 ? row.original.tasks : '-'}
+                </Typography>
+              </Tooltip>
+              <span className='text-textSecondary'>/</span>
+              <Tooltip title='Solicitudes' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.requests > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
+                  sx={row.original.requests > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.requests > 0 ? row.original.requests : '-'}
+                </Typography>
+              </Tooltip>
+            </div>
+          )
         }),
         columnHelper.display({
           id: 'callingsVisits',
