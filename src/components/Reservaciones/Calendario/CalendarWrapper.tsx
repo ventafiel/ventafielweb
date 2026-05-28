@@ -19,17 +19,21 @@ import SidebarLeft from '@/components/Reservaciones/Calendario/SidebarLeft'
 import AddEventSidebar from '@/components/Reservaciones/Calendario/AddEventSidebar'
 import AddEventSidebarServicios from './AddEventSidebarServicios'
 import AddEventSidebarEmpresa from './AddEventSidebarEmpresa'
+import AddEventSidebarRenta from '@/components/Renta/Calendario/AddEventSidebarRenta'
 import AddHoliday from './AddHoliday'
 import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { GetOrdenesEvents } from '@/libs/Renta/OrdenesAdapter'
 import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import {
   normalizeReservacionesSucursalOptions,
+  readReservacionesSucursalContext,
   writeReservacionesSucursalContext
 } from '@/components/Reservaciones/Configuracion/Localidades/sucursalContext'
 
 interface AppCalendarProps {
   events: EventType[]
   tipoNegocio?: number
+  storageKey?: string
 }
 
 // CalendarColors Object
@@ -45,7 +49,9 @@ const calendarsColor: any = {
  * Convierte fechas backend (ISO o "yyyy-MM-dd HH:mm") a Date válido para FullCalendar.
  */
 const parseCalendarDate = (value: any) => {
-  if (!value) return new Date()
+  // Rechaza valores vacíos explícitamente para evitar que eventos sin fecha
+  // se mapeen automáticamente a la fecha actual (causa agrupamiento inesperado).
+  if (value === undefined || value === null || String(value).trim() === '') return null
 
   const raw = String(value).trim()
 
@@ -53,7 +59,7 @@ const parseCalendarDate = (value: any) => {
     /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/
   )
 
-    // Preserva la hora "de pared" que maneja el negocio y evita desfases por zona horaria del navegador.
+  // Preserva la hora "de pared" que maneja el negocio y evita desfases por zona horaria del navegador.
   if (dateTimeMatch) {
     const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
 
@@ -77,7 +83,7 @@ const parseCalendarDate = (value: any) => {
 
   if (!Number.isNaN(fallback.getTime())) return fallback
 
-  return new Date()
+  return null
 }
 
 /**
@@ -100,7 +106,7 @@ const resolveAllDay = (rawAllDay: any, start: Date, end: Date) => {
     end.getMinutes() !== 0 ||
     end.getSeconds() !== 0
 
-      // Si viene con hora específica, no debe comportarse como allDay en FullCalendar.
+  // Si viene con hora específica, no debe comportarse como allDay en FullCalendar.
   if (hasSpecificTime) return false
 
   return true
@@ -217,7 +223,8 @@ const resolveUsuarioId = (item: any) => {
  * Administra el estado del calendario, los handlers de selección, los filtros,
  * el refresco de eventos y el filtro por sucursal.
  */
-const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps) => {
+const AppCalendar = (props: AppCalendarProps) => {
+  const { events, tipoNegocio: propTipoNegocio, storageKey = 'Calendario' } = props
   const [calendarApi, setCalendarApi] = useState<null | any>(null)
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(false)
   const [addEventSidebarOpen, setAddEventSidebarOpen] = useState<boolean>(false)
@@ -243,9 +250,15 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
   const isServiciosProfesionales = Number.isFinite(propTipoNegocio) ? propTipoNegocio === 2 : false
 
 
-  const [selectedSucursalId, setSelectedSucursalId] = useState<number>(
-    isServiciosProfesionales ? 0 : fallbackContext.empresaId
-  )
+  const [selectedSucursalId, setSelectedSucursalId] = useState<number>(() => {
+    const saved = readReservacionesSucursalContext()
+
+    if (saved && saved.empresaId) {
+      return Number(saved.empresaId)
+    }
+    
+    return isServiciosProfesionales ? 0 : fallbackContext.empresaId
+  })
 
   /**
    * Carga la lista de sucursales disponibles al montar el componente.
@@ -339,6 +352,146 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
           ? sucursalId
           : undefined
 
+        // Si este wrapper está siendo usado para el calendario de Renta,
+        // usa el adapter `GetOrdenesEvents` que ya devuelve un shape compatible.
+        if (storageKey === 'CalendarioRenta') {
+          const rentaActivosCatalog = getStoredArray('RentaActivosCatalog')
+
+          const resp = await GetOrdenesEvents(empresaId)
+          const ordenes = Array.isArray(resp) ? resp : []
+
+          const mappedEvents: EventType[] = ordenes.map((o: any) => {
+            const startDate = parseCalendarDate(o.startDate) ?? new Date(0)
+            const endDate = parseCalendarDate(o.endDate) ?? new Date(startDate.getTime())
+            const activoId = Number(o.articulo ?? o.activoId ?? o.eventId ?? 0)
+
+            const activoMatch = Array.isArray(rentaActivosCatalog)
+              ? rentaActivosCatalog.find((item: any) => Number(item?.id ?? item?.Id ?? 0) === activoId)
+              : null
+
+            const categoriaNombre = String(
+              o.categoriaName ??
+              o.categoria ??
+              activoMatch?.categoriaName ??
+              o.eventType ??
+              'Renta'
+            ).trim()
+
+            const activoNombre = String(
+              o.activoNombre ??
+              o.nombreActivo ??
+              activoMatch?.nombre ??
+              o.title ??
+              o.nombre ??
+              ''
+            ).trim()
+
+            return {
+              id: o.id,
+              url: '',
+              title: o.factura ?? o.notes ?? activoNombre ?? o.title ?? '',
+              description: o.description ?? o.notes ?? '',
+              start: startDate as Date,
+              end: endDate as Date,
+              allDay: Boolean(o.allDay ?? false),
+              sucursalId: Number(o.sucursalId ?? empresaId ?? 0),
+              articulo: activoId > 0 ? activoId : null,
+              eventId: o.eventId ?? null,
+              categoria: categoriaNombre,
+              categoriaName: categoriaNombre,
+              categoriaId: o.categoriaId ?? o.CategoriaId ?? o.categoriaActivoId ?? activoMatch?.categoriaActivoId ?? null,
+              activoNombre,
+              usuarioReserva: o.usuarioReserva ?? o.clienteId ?? o.usuarioId ?? null,
+              clienteId: o.clienteId ?? o.usuarioReserva ?? null,
+              monto: Number(o.monto ?? 0),
+              descuento: Number(o.descuento ?? 0),
+              modalidad: o.modalidad ?? 'Horas',
+              tiempoRenta: Number(o.tiempoRenta ?? 0),
+              extendedProps: {
+                calendar: categoriaNombre,
+                categoria: categoriaNombre,
+                categoriaName: categoriaNombre,
+                categoriaId: o.categoriaId ?? o.CategoriaId ?? o.categoriaActivoId ?? activoMatch?.categoriaActivoId ?? null,
+                activoNombre,
+                articulo: activoId > 0 ? activoId : null,
+                eventId: o.eventId ?? null,
+                sucursalId: Number(o.sucursalId ?? empresaId ?? 0),
+                isEnable: o.isEnable ?? true,
+                tipoNegocioInferido: 0,
+                usuarioReserva: o.usuarioReserva ?? o.clienteId ?? o.usuarioId ?? null,
+                clienteId: o.clienteId ?? o.usuarioReserva ?? null,
+                monto: Number(o.monto ?? 0),
+                descuento: Number(o.descuento ?? 0),
+                modalidad: o.modalidad ?? 'Horas',
+                tiempoRenta: Number(o.tiempoRenta ?? 0),
+                factura: o.factura ?? '',
+                notes: o.notes ?? '',
+                descripcion: o.description ?? o.notes ?? ''
+              },
+              isEnable: o.isEnable ?? true
+            } as EventType
+          })
+
+          // Construir catálogo de Renta (categorías + activos) a partir de los eventos
+          try {
+            const existingCatalog = getStoredArray('RentaCatalog')
+
+            const categoriasMap = new Map(
+              Array.isArray(existingCatalog)
+                ? existingCatalog
+                  .filter((item: any) => String(item?.type ?? '') === 'categoria')
+                  .map((item: any) => [String(item?.Nombre ?? '').trim(), item])
+                : []
+            )
+
+            const activosMap = new Map(
+
+              Array.isArray(existingCatalog)
+                ? existingCatalog
+                  .filter((item: any) => String(item?.type ?? '') === 'activo')
+                  .map((item: any) => [Number(item?.Id ?? 0), item])
+                : []
+            )
+
+            mappedEvents.forEach((o: any) => {
+              const categoriaNombre = String(o.extendedProps?.calendar ?? o.eventType ?? 'Renta').trim()
+
+              if (categoriaNombre) categoriasMap.set(categoriaNombre, { type: 'categoria', Nombre: categoriaNombre })
+
+              const activoId = Number(o.articulo ?? o.eventId ?? 0)
+              const activoNombre = String(o.activoNombre ?? o.title ?? '').trim()
+
+              if (activoId > 0 && activoNombre) activosMap.set(activoId, { type: 'activo', Id: activoId, Nombre: activoNombre })
+            })
+
+            const rentaCatalog = [...categoriasMap.values(), ...activosMap.values()]
+
+            if (rentaCatalog.length > 0) {
+              localStorage.setItem('RentaCatalog', JSON.stringify(rentaCatalog))
+            }
+          } catch (e) {
+            // no bloquear en caso de error de serialización
+            console.warn('No se pudo construir RentaCatalog desde ordenes', e)
+          }
+
+          // Filtrar por sucursal seleccionada si existe más de una sucursal en el catálogo
+          const filteredEvents = mappedEvents.filter((o: any) => {
+            const evSucursalId = Number(o.sucursalId ?? o.extendedProps?.sucursalId ?? 0)
+
+            if (sucursalId > 0 && sucursales.length > 1) {
+              return evSucursalId === sucursalId
+            }
+
+            return true
+          })
+
+          localStorage.setItem(storageKey, JSON.stringify(mappedEvents))
+          dispatch({ type: 'replace_events', events: filteredEvents })
+          dispatch({ type: 'selected_all_calendars', view_all: true })
+
+          return
+        }
+
         const response = await GetReservaciones({
           empresaId,
           TipoNegocio: Number.isFinite(tipoNegocio) ? tipoNegocio : 0,
@@ -349,8 +502,8 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
 
         // Normaliza la respuesta del backend al formato que consume FullCalendar y el drawer.
         const mappedEvents: EventType[] = reservaciones.map((x: any) => {
-          const startDate = parseCalendarDate(x.startDate)
-          const endDate = parseCalendarDate(x.endDate)
+          const startDate = parseCalendarDate(x.startDate) ?? new Date(0)
+          const endDate = parseCalendarDate(x.endDate) ?? new Date(startDate.getTime())
 
           // Detecta automáticamente si realmente es tipoNegocio=2 (Servicios Profesionales)
           // basándose en los datos, ya que el backend a veces devuelve tipoNegocio=0 incorrecto
@@ -367,7 +520,7 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
           const effectiveTipoNegocio = tipoNegocioInferido
 
           return {
-                    // Resolve service/operator identifier once to keep event fields consistent across drawers.
+            // Resolve service/operator identifier once to keep event fields consistent across drawers.
             ...(() => {
               const resolvedEventId = resolveEventId(x)
               const resolvedUsuarioId = resolveUsuarioId(x)
@@ -385,15 +538,15 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                 cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
                 zonaId: Number(
                   x.zonaId ??
-                    x.ZonaId ??
-                    x.localizacion ??
-                    x.Localizacion ??
-                    x.eventTypeId ??
-                    x.EventTypeId ??
-                    x.eventType ??
-                    x.EventType ??
-                    resolvedEventId ??
-                    0
+                  x.ZonaId ??
+                  x.localizacion ??
+                  x.Localizacion ??
+                  x.eventTypeId ??
+                  x.EventTypeId ??
+                  x.eventType ??
+                  x.EventType ??
+                  resolvedEventId ??
+                  0
                 ),
                 zonaNombre: String(
                   x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
@@ -416,9 +569,9 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                 servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,
                 operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
                 operarioNombre: x.operarioNombre ?? x.OperarioNombre ?? null,
-                start: startDate,
-                end: endDate,
-                allDay: resolveAllDay(x.allDay, startDate, endDate),
+                start: startDate as Date,
+                end: endDate as Date,
+                allDay: resolveAllDay(x.allDay, startDate as Date, endDate as Date),
                 extendedProps: {
                   calendar: resolveCalendarLabel(x, effectiveTipoNegocio),
                   description: x.description,
@@ -434,15 +587,15 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                   cantidadPersonas: Number(x.cantidadPersonas ?? x.CantidadPersonas ?? 0),
                   zonaId: Number(
                     x.zonaId ??
-                      x.ZonaId ??
-                      x.localizacion ??
-                      x.Localizacion ??
-                      x.eventTypeId ??
-                      x.EventTypeId ??
-                      x.eventType ??
-                      x.EventType ??
-                      resolvedEventId ??
-                      0
+                    x.ZonaId ??
+                    x.localizacion ??
+                    x.Localizacion ??
+                    x.eventTypeId ??
+                    x.EventTypeId ??
+                    x.eventType ??
+                    x.EventType ??
+                    resolvedEventId ??
+                    0
                   ),
                   zonaNombre: String(
                     x.zonaNombre ?? x.ZonaNombre ?? x.localizacionName ?? x.localizacion_nombre ?? x.zona ?? ''
@@ -469,8 +622,8 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
                   isEnable: resolveIsEnabled(x),
                   tipoNegocioInferido: tipoNegocioInferido
                 },
-                  articulo:
-                    effectiveTipoNegocio === 2 && Number(x.operarioId ?? x.OperarioId ?? 0) > 0
+                articulo:
+                  effectiveTipoNegocio === 2 && Number(x.operarioId ?? x.OperarioId ?? 0) > 0
                     ? Number(x.operarioId ?? x.OperarioId)
                     : Number(x.articulo ?? x.Articulo ?? resolvedEventId ?? 0),
                 eventId: resolvedEventId,
@@ -482,13 +635,14 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
 
         localStorage.setItem('Calendario', JSON.stringify(mappedEvents))
 
-              // El reducer sincroniza allEvents + events visibles según filtros actuales.
+        // El reducer sincroniza allEvents + events visibles según filtros actuales.
         dispatch({ type: 'replace_events', events: mappedEvents })
+        dispatch({ type: 'selected_all_calendars', view_all: true })
       } catch (error) {
         console.error('No se pudo refrescar el calendario', error)
       }
     },
-    [selectedSucursalId, sucursales, propTipoNegocio]
+    [selectedSucursalId, sucursales, propTipoNegocio, storageKey]
   )
 
   /**
@@ -518,17 +672,24 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
   )
 
   useEffect(() => {
-
-
     if (!hasHydratedInitialEventsRef.current && events.length > 0) {
       dispatch({ type: 'replace_events', events })
       hasHydratedInitialEventsRef.current = true
     }
   }, [events])
 
-    /**
-   * Handler heredado para agregar eventos usado por la ruta de demo de FullCalendar.
-   */
+  useEffect(() => {
+    const init = async () => {
+      await refreshCalendarEvents()
+      dispatch({ type: 'selected_all_calendars', view_all: true })
+    }
+
+    void init()
+  }, [refreshCalendarEvents])
+
+  /**
+ * Handler heredado para agregar eventos usado por la ruta de demo de FullCalendar.
+ */
   const handleAddEvent = async (event: AddEventType) => {
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'POST',
@@ -540,9 +701,9 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
       })
   }
 
-    /**
-   * Handler heredado para actualizar eventos usado por la ruta de demo de FullCalendar.
-   */
+  /**
+ * Handler heredado para actualizar eventos usado por la ruta de demo de FullCalendar.
+ */
   const handleUpdateEvent = async (event: EventType) => {
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'PUT',
@@ -555,9 +716,9 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
       })
   }
 
-    /**
-   * Handler heredado para eliminar eventos usado por la ruta de demo de FullCalendar.
-   */
+  /**
+ * Handler heredado para eliminar eventos usado por la ruta de demo de FullCalendar.
+ */
   const handleDeleteEvent = async (eventId: EventType['id']) => {
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/apps/calendar-events`, {
       method: 'DELETE',
@@ -570,25 +731,25 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
       })
   }
 
-    /**
-     * Normaliza el evento seleccionado antes de enviarlo al sidebar activo.
-     *
-     * Implementación clave:
-     * - Construye un `normalizedEvent` a partir del evento de FullCalendar y del
-     *   estado en memoria.
-     * - Recupera una versión almacenada (`selectedById`) desde localStorage para
-     *   preservar campos legacy.
-     * - Genera un `mergedEvent` que combina `selectedById`, `currentEvent` y
-     *   `normalizedEvent`, uniendo `extendedProps` de cada fuente.
-     * - IMPORTANTE: el `mergedEvent` solo se usa cuando `TipoNegocio === 2`
-     *   (Servicios Profesionales). Para otros tipos (p.ej. restaurante) se
-     *   prioriza `currentEvent`/`normalizedEvent` sin aplicar el merge, evitando
-     *   mezclar conceptos distintos (servicio vs zona/mesa).
-     *
-     * Esto evita que campos de servicios sobreescriban información sensible de
-     * eventos de restaurante y mantiene compatibilidad con respuestas parciales
-     * del backend.
-     */
+  /**
+   * Normaliza el evento seleccionado antes de enviarlo al sidebar activo.
+   *
+   * Implementación clave:
+   * - Construye un `normalizedEvent` a partir del evento de FullCalendar y del
+   *   estado en memoria.
+   * - Recupera una versión almacenada (`selectedById`) desde localStorage para
+   *   preservar campos legacy.
+   * - Genera un `mergedEvent` que combina `selectedById`, `currentEvent` y
+   *   `normalizedEvent`, uniendo `extendedProps` de cada fuente.
+   * - IMPORTANTE: el `mergedEvent` solo se usa cuando `TipoNegocio === 2`
+   *   (Servicios Profesionales). Para otros tipos (p.ej. restaurante) se
+   *   prioriza `currentEvent`/`normalizedEvent` sin aplicar el merge, evitando
+   *   mezclar conceptos distintos (servicio vs zona/mesa).
+   *
+   * Esto evita que campos de servicios sobreescriban información sensible de
+   * eventos de restaurante y mantiene compatibilidad con respuestas parciales
+   * del backend.
+   */
   const handleSelectEvent = useCallback(
     (event: EventType | null) => {
       if (!event) {
@@ -600,7 +761,7 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
       const fullCalendarEvent = event as any
       const eventId = Number(fullCalendarEvent?.id ?? fullCalendarEvent?._def?.publicId ?? 0)
 
-        // Prioriza el evento en memoria para evitar abrir datos antiguos desde localStorage.
+      // Prioriza el evento en memoria para evitar abrir datos antiguos desde localStorage.
       const currentEvent = calendars.events.find(item => Number(item.id) === eventId)
 
       const normalizedEvent: EventType = {
@@ -736,7 +897,7 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
       } as EventType
 
       const eventsFromStorage: Array<any> =
-        typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Calendario') ?? '[]') : []
+        typeof window !== 'undefined' ? JSON.parse(localStorage.getItem(storageKey) ?? '[]') : []
 
       const selectedById =
         normalizedEvent.id > 0
@@ -754,7 +915,7 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
         }
       } as EventType
 
-      const selectedEventToDispatch = TipoNegocio === 2
+      const selectedEventToDispatch = storageKey === 'CalendarioRenta' || TipoNegocio === 2
         ? mergedEvent
         : ((currentEvent ?? normalizedEvent ?? selectedById) as EventType)
 
@@ -765,26 +926,26 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
         event: selectedEventToDispatch
       })
     },
-    [TipoNegocio, calendars.events]
+    [TipoNegocio, calendars.events, storageKey]
   )
 
-    /**
-   * Filtra el calendario por operador cuando el modo de reservación lo requiere.
-   */
+  /**
+ * Filtra el calendario por operador cuando el modo de reservación lo requiere.
+ */
   const handlerFilterOperador = useCallback((Operador: number) => {
     dispatch({ type: 'selected_Operador', Operador })
   }, [])
 
-    /**
-   * Alterna la visibilidad de una categoría de calendario en los filtros del sidebar.
-   */
-  const handleCalendarsUpdate = useCallback((calendar: String) => {
+  /**
+ * Alterna la visibilidad de una categoría de calendario en los filtros del sidebar.
+ */
+  const handleCalendarsUpdate = useCallback((calendar: string | number) => {
     dispatch({ type: 'selected_calendars', calendar })
   }, [])
 
-    /**
-   * Selecciona o limpia todos los filtros del calendario de una sola vez.
-   */
+  /**
+ * Selecciona o limpia todos los filtros del calendario de una sola vez.
+ */
   const handleAllCalendars = useCallback((view_all: boolean) => {
     dispatch({ type: 'selected_all_calendars', view_all })
   }, [])
@@ -792,6 +953,24 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
   const handlerAddEvent = () => {
     // Si estamos editando un evento, usa su tipoNegocioInferido para determinar el drawer correcto
     const effectiveType = calendars.selectedEvent?.extendedProps?.tipoNegocioInferido ?? TipoNegocio
+
+    if (storageKey === 'CalendarioRenta') {
+
+      return (
+        <AddEventSidebarRenta
+          calendars={calendars}
+          calendarApi={calendarApi}
+          handleAddEvent={handleAddEvent}
+          handleUpdateEvent={handleUpdateEvent}
+          handleDeleteEvent={handleDeleteEvent}
+          addEventSidebarOpen={addEventSidebarOpen}
+          handleAddEventSidebarToggle={handleAddEventSidebarToggle}
+          handleSelectEvent={handleSelectEvent}
+          onRefreshEvents={refreshCalendarEvents}
+          selectedSucursalId={selectedSucursalId}
+        />
+      )
+    }
 
     if (effectiveType === 0) {
       return (
@@ -853,7 +1032,7 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
         calendarsColor={calendarsColor}
         handleSelectEvent={handleSelectEvent}
         handleAllCalendars={handleAllCalendars}
-        handleCalendarsUpdate={handleCalendarsUpdate}
+        handleCalendarsUpdate={handleCalendarsUpdate as any}
         handleLeftSidebarToggle={handleLeftSidebarToggle}
         handleAddEventSidebarToggle={handleAddEventSidebarToggle}
         handleLeftSidebarHoliday={handleLeftSidebarHoliday}
@@ -861,6 +1040,7 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
         selectedSucursalId={selectedSucursalId}
         sucursales={sucursales}
         handleSucursalChange={handleSucursalChange}
+        isRenta={storageKey === 'CalendarioRenta'}
       />
 
       <div className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px] step-2'>
@@ -877,8 +1057,8 @@ const AppCalendar = ({ events, tipoNegocio: propTipoNegocio }: AppCalendarProps)
           selectedSucursalId={selectedSucursalId}
           sucursales={sucursales}
           handleSucursalChange={handleSucursalChange}
-         tipoNegocio={TipoNegocio}
-       />
+          tipoNegocio={TipoNegocio}
+        />
       </div>
 
       {handlerAddEvent()}
