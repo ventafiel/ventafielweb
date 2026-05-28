@@ -312,10 +312,10 @@ const SupervisionNegociacionesTable = () => {
       // Usar el parámetro pasado o el estado actual
       const finalSellerName = sellerNameParam !== undefined ? sellerNameParam : (selectedSellerName || '')
 
-      // Mapear el ID de etapa seleccionada al nombre para enviarlo al backend
-      const selectedPhaseName = selectedEtapa && selectedEtapa !== 0
-        ? (nPhases.find(p => p.Id === Number(selectedEtapa))?.Name || '')
-        : ''
+      // Enviar el ID de la etapa directamente al backend (null si no hay selección)
+      const phaseIDParam = selectedEtapa && Number(selectedEtapa) !== 0
+        ? Number(selectedEtapa)
+        : null
 
       const response = await GetSupervisionNegociaciones(
         1, // pageNumber
@@ -323,7 +323,7 @@ const SupervisionNegociacionesTable = () => {
         selectedYear,
         finalSellerName,
         selectedOpenOrClosed,
-        selectedPhaseName
+        phaseIDParam
       )
 
       // Usar los sellers pasados como parámetro o los del estado
@@ -549,7 +549,7 @@ const SupervisionNegociacionesTable = () => {
     { name: 'Nueva', id: 1, active: true },
     { name: 'Presentadas', id: 2, active: true },
     { name: 'Cotizada', id: 3, active: true },
-    { name: 'Desactivada', id: 4, active: false },
+    { name: 'Propuesta', id: 4, active: true },
     { name: 'Desactivada', id: 5, active: false },
     { name: 'Ganadas', id: 6, active: true },
     { name: 'Desactivada', id: 7, active: false },
