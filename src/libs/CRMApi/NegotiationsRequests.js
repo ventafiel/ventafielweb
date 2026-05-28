@@ -608,7 +608,7 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
 
 
 
-export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025, sellerName = 'Carlos Planas', openOrClosed, phaseID = null) => {
+export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025, sellerName = 'Carlos Planas', openOrClosed, phaseID) => {
   try {
     const token = localStorage.getItem('Token');
     const phaseParam = phaseID !== null && phaseID !== undefined && phaseID !== '' && Number(phaseID) !== 0 ? `&phaseID=${phaseID}` : '';
