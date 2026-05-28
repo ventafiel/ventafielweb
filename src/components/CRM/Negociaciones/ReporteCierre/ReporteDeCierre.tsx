@@ -37,6 +37,8 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
+import Chip from '@mui/material/Chip'
+
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
@@ -94,6 +96,7 @@ type ReportDto = {
     Total: string;
     PhaseId: number;
     NavSalesPerson: boolean;
+    IsActive: boolean;
 };
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -148,6 +151,7 @@ const ReporteDeCierre = () => {
     const [UserID, setUserID] = useState<number>(0)
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
     const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
+    const [selectedStatus, setSelectedStatus] = useState<number | null>(null)
 
     /// Estado para el filtro de año, inicializado con el año actual
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
@@ -182,7 +186,7 @@ const ReporteDeCierre = () => {
         const response = await fetch(
 
           /// Se usa selectedYear para filtrar los datos del reporte por año
-            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
+            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}`,
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -198,10 +202,15 @@ const ReporteDeCierre = () => {
     }
 
 
-    /// Refetch de datos cuando cambia el vendedor, fase o año seleccionado
+    /// Refetch de datos cuando cambia el vendedor, fase, año o estado
     useEffect(() => {
         fetchSupervisionData()
-    }, [selectedSellerId, selectedPhaseId, selectedYear])
+    }, [selectedSellerId, selectedPhaseId, selectedYear, selectedStatus])
+
+    /// Reset del filtro de estado cuando cambian los filtros principales
+    useEffect(() => {
+        setSelectedStatus(null)
+    }, [selectedYear, selectedSellerId, selectedPhaseId])
 
     const getAvatar = (params: Pick<any, 'avatar'>) => {
         const { avatar } = params
@@ -227,6 +236,17 @@ const ReporteDeCierre = () => {
                             </Typography>
                         </div>
                     </div>
+                )
+            }),
+            columnHelper.accessor('IsActive', {
+                header: 'Estado',
+                cell: ({ row }) => (
+                    <Chip
+                        label={row.original.IsActive ? 'Activo' : 'Inactivo'}
+                        color={row.original.IsActive ? 'success' : 'error'}
+                        size='small'
+                        variant='tonal'
+                    />
                 )
             }),
             columnHelper.accessor('January', {
@@ -401,6 +421,18 @@ const ReporteDeCierre = () => {
                                 <MenuItem value='6'>Ganadas</MenuItem>
                                 <MenuItem value='8'>Perdida</MenuItem>
 
+                            </CustomTextField>
+                            <CustomTextField
+                                select
+                                value={selectedStatus === null ? '' : String(selectedStatus)}
+                                onChange={e => setSelectedStatus(e.target.value === '' ? null : Number(e.target.value))}
+                                className='is-[130px]'
+                                disabled={loading}
+                                SelectProps={{ displayEmpty: true }}
+                            >
+                                <MenuItem value=''>Todos</MenuItem>
+                                <MenuItem value='1'>Activos</MenuItem>
+                                <MenuItem value='0'>Inactivos</MenuItem>
                             </CustomTextField>
                             <CustomTextField
                                 select

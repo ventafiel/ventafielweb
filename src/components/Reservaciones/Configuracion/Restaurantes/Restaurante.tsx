@@ -79,12 +79,15 @@ const Restaurante = () => {
    */
   const [data, setData] = useState<any[]>([])
 
-  const sucursalIdParaConsulta = selectedEmpresaId !== fallbackContext.empresaId ? selectedEmpresaId : undefined
+  const sucursalIdParaConsulta = selectedEmpresaId
 
   /**
    * Hook encargado de obtener las zonas/localidades de la sucursal seleccionada.
    */
-  const zonasRequest = UseFidelizacionHook(GetLocalidades, selectedEmpresaId)
+  const zonasRequest = UseFidelizacionHook(GetLocalidades, {
+    empresaId: fallbackContext.empresaId,
+    ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})
+  })
 
   /**
    * Hook encargado de obtener las mesas disponibles de la sucursal seleccionada.

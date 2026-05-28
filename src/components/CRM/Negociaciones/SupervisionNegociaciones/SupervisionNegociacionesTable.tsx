@@ -8,6 +8,7 @@ import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import CircularProgress from '@mui/material/CircularProgress'
 import CheckIcon from '@mui/icons-material/Check'
 
@@ -80,6 +81,7 @@ export interface SupervidorNegociacionDTO {
   tasks: number
   requests: number
   LastUpdatedAt: string
+  closeDate: string | null
 }
 
 export interface InteractionDTO {
@@ -114,6 +116,32 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   })
 
   return itemRank.passed
+}
+
+const getPhaseHexColor = (phaseName: string): string => {
+  const map: Record<string, string> = {
+    'Nueva': '#607D8B',                  // azul-gris (no gris puro)
+    'Presentadas': '#FF9800',            // naranja
+    'Presentación': '#FF9800',           // naranja
+    'Cotizadas': '#03A9F4',              // celeste
+    'Cotizada': '#03A9F4',               // celeste
+    'Cotización': '#03A9F4',             // celeste
+    'Propuesta': '#673AB7',              // morado
+    'Cliente': '#00BCD4',                // cian
+    'En el cliente': '#00BCD4',          // cian
+    'Ganadas': '#4CAF50',                // verde
+    'Firmado': '#3F51B5',                // indigo
+    'Firmado y Cerrado': '#C2185B',      // magenta intenso (contrasta con blanco)
+    'Perdida': '#F44336',                // rojo
+    'Creación de app': '#E91E63',        // rosa
+    'Logística': '#FF5722',              // naranja oscuro
+    'Método de pagos': '#009688',        // teal
+    'Métodos de pagos': '#009688',       // teal
+    'Entrenamientos final': '#795548',   // marrón
+    'Producción': '#2196F3'              // azul
+  }
+
+  return map[phaseName] || '#9C27B0' // morado por defecto (nunca gris)
 }
 
 const getPhaseConfig = (phaseId: number): { color: ThemeColor; icon: string } => {
@@ -256,7 +284,7 @@ const SupervisionNegociacionesTable = () => {
     //     ///clcear localstorge
     //     localStorage.removeItem('sellerListByDeal');
     // }
-  }, [selectedYear, selectedSellerName, selectedOpenOrClosed])
+  }, [selectedYear, selectedSellerName, selectedOpenOrClosed, selectedEtapa])
 
   /*const fetchNegotiations = async () => {
       try {
@@ -284,12 +312,18 @@ const SupervisionNegociacionesTable = () => {
       // Usar el parámetro pasado o el estado actual
       const finalSellerName = sellerNameParam !== undefined ? sellerNameParam : (selectedSellerName || '')
 
+      // Enviar el ID de la etapa directamente al backend (null si no hay selección)
+      const phaseIDParam = selectedEtapa && Number(selectedEtapa) !== 0
+        ? Number(selectedEtapa)
+        : null
+
       const response = await GetSupervisionNegociaciones(
         1, // pageNumber
         1000, // pageSize
         selectedYear,
         finalSellerName,
-        selectedOpenOrClosed
+        selectedOpenOrClosed,
+        phaseIDParam
       )
 
       // Usar los sellers pasados como parámetro o los del estado
@@ -489,8 +523,7 @@ const SupervisionNegociacionesTable = () => {
 
     return data.filter(item => {
 
-
-      const etapaMatch = !selectedEtapa || item.phaseID === selectedEtapa
+     
       const productoMatch = !selectedProducto || item.product === selectedProducto
 
       const vendedorMatch = !selectedSellerName ||
@@ -498,9 +531,9 @@ const SupervisionNegociacionesTable = () => {
 
       const tipoMatch = !selectedTipo || item.tipo === selectedTipo
 
-      return etapaMatch && productoMatch && vendedorMatch && tipoMatch
+      return productoMatch && vendedorMatch && tipoMatch
     })
-  }, [data, selectedEtapa, selectedProducto, selectedSellerName, selectedTipo])
+  }, [data, selectedProducto, selectedSellerName, selectedTipo])
 
   const getAvatar = (params: { avatar: string; name: string }) => {
     const { avatar } = params
@@ -516,7 +549,7 @@ const SupervisionNegociacionesTable = () => {
     { name: 'Nueva', id: 1, active: true },
     { name: 'Presentadas', id: 2, active: true },
     { name: 'Cotizada', id: 3, active: true },
-    { name: 'Desactivada', id: 4, active: false },
+    { name: 'Propuesta', id: 4, active: true },
     { name: 'Desactivada', id: 5, active: false },
     { name: 'Ganadas', id: 6, active: true },
     { name: 'Desactivada', id: 7, active: false },
@@ -784,7 +817,12 @@ const SupervisionNegociacionesTable = () => {
         columnHelper.accessor('clientProspectName', {
           header: 'Nombre',
           cell: ({ row }) => (
-            <Typography className='font-medium' color='text.primary'>
+            <Typography
+              className='font-medium'
+              color='text.primary'
+              sx={{ whiteSpace: 'normal', overflowWrap: 'break-word', maxWidth: 200 }}
+              title={row.original.clientProspectName}
+            >
               {row.original.clientProspectName}
             </Typography>
           )
@@ -802,87 +840,6 @@ const SupervisionNegociacionesTable = () => {
             </div>
           )
         }),
-        columnHelper.accessor('sellerName', {
-          header: 'RESPONSABLE',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              {getAvatar({ avatar: row.original.sellerPhoto, name: row.original.sellerName })}
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.sellerName}
-                </Typography>
-                <Typography variant='body2' color='text.secondary'>
-                  {row.original.sellerEmail}
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('LastUpdatedAt', {
-          header: 'FECHA DE CIERRE',
-          cell: ({ row }) => (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {row.original.phase !== 'Ganadas' && row.original.phase !== 'Perdida'
-                    ? 'Sin fecha de cierre'
-                    : row.original.LastUpdatedAt && !isNaN(new Date(row.original.LastUpdatedAt).getTime())
-                      ? new Date(row.original.LastUpdatedAt).toISOString().split('T')[0]
-                      : 'Sin fecha de cierre'}
-                </Typography>
-              </div>
-            </div>
-          )
-        }),
-        columnHelper.accessor('product', {
-          header: 'PRODUCTO',
-          cell: ({ row }) => (
-            <div className='flex justify-center'>
-              <Chip
-                label={row.original.product}
-                color={getProductColor(row.original.product)}
-                variant='tonal'
-                size='small'
-              />
-            </div>
-          )
-        }),
-        columnHelper.accessor('tasks', {
-          header: 'TAREAS',
-          cell: ({ row }) => (
-            <Typography
-              className={`font-medium text-center ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-              color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
-              onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
-              sx={row.original.tasks > 0 ? {
-                textDecoration: 'underline',
-                '&:hover': {
-                  fontWeight: 'bold'
-                }
-              } : {}}
-            >
-              {row.original.tasks > 0 ? row.original.tasks : '-'}
-            </Typography>
-          )
-        }),
-        columnHelper.accessor('requests', {
-          header: 'SOLICITUDES',
-          cell: ({ row }) => (
-            <Typography
-              className={`font-medium text-center ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-              color={row.original.requests > 0 ? 'primary' : 'text.primary'}
-              onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
-              sx={row.original.requests > 0 ? {
-                textDecoration: 'underline',
-                '&:hover': {
-                  fontWeight: 'bold'
-                }
-              } : {}}
-            >
-              {row.original.requests > 0 ? row.original.requests : '-'}
-            </Typography>
-          )
-        }),
         columnHelper.accessor('phase', {
           header: () => <div className='text-center w-full'>ETAPA</div>,
           cell: ({ row }) => {
@@ -895,16 +852,17 @@ const SupervisionNegociacionesTable = () => {
             const canMoveRight = currentPhaseIndex < phases.length - 1 && currentPhaseIndex !== -1
 
             return (
-              <div className='flex items-center justify-center gap-1'>
+              <div className='flex items-center justify-center gap-0'>
                 <IconButton
                   size="small"
                   disabled={!canMoveLeft || isUpdating}
                   onClick={() => handlePhaseChange(row.original.number, 'left', row.original.phase)}
                   sx={{
                     opacity: canMoveLeft && !isUpdating ? 1 : 0.3,
-                    minWidth: '24px',
-                    width: '24px',
-                    height: '24px'
+                    minWidth: '20px',
+                    width: '20px',
+                    height: '20px',
+                    padding: 0
                   }}
                 >
                   <i className='tabler-chevron-left text-sm' />
@@ -913,11 +871,13 @@ const SupervisionNegociacionesTable = () => {
                 <div className='flex items-center gap-1'>
                   <Chip
                     label={row.original.phase}
-                    color={phaseConfig.color}
-                    variant='tonal'
                     size='small'
-                    icon={<i className={phaseConfig.icon} />}
-                    sx={{ minWidth: '100px' }}
+                    icon={<i className={phaseConfig.icon} style={{ color: '#fff' }} />}
+                    style={{
+                      backgroundColor: getPhaseHexColor(row.original.phase),
+                      color: '#fff',
+                      fontWeight: 500
+                    }}
                   />
 
                   {isUpdating && (
@@ -935,9 +895,10 @@ const SupervisionNegociacionesTable = () => {
                   onClick={() => handlePhaseChange(row.original.number, 'right', row.original.phase)}
                   sx={{
                     opacity: canMoveRight && !isUpdating ? 1 : 0.3,
-                    minWidth: '24px',
-                    width: '24px',
-                    height: '24px'
+                    minWidth: '20px',
+                    width: '20px',
+                    height: '20px',
+                    padding: 0
                   }}
                 >
                   <i className='tabler-chevron-right text-sm' />
@@ -946,40 +907,157 @@ const SupervisionNegociacionesTable = () => {
             )
           }
         }),
-        columnHelper.accessor('callings', {
-          header: 'LLAMADAS',
+        columnHelper.accessor('sellerName', {
+          header: 'RESPONSABLE',
+          cell: ({ row }) => {
+            const name = row.original.sellerName || ''
+            const email = row.original.sellerEmail || ''
+            const nameOneLine = name.length <= 16
+            const emailOneLine = email.length <= 16
+
+            return (
+              <div className='flex items-center gap-3' style={{ maxWidth: 240 }}>
+                {getAvatar({ avatar: row.original.sellerPhoto, name: row.original.sellerName })}
+                <div className='flex flex-col' style={{ minWidth: 0 }}>
+                  <Typography
+                    className='font-medium'
+                    color='text.primary'
+                    sx={nameOneLine
+                      ? { whiteSpace: 'nowrap' }
+                      : { whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+                    title={name}
+                  >
+                    {name}
+                  </Typography>
+                  <Typography
+                    variant='body2'
+                    color='text.secondary'
+                    sx={emailOneLine
+                      ? { whiteSpace: 'nowrap' }
+                      : { whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+                    title={email}
+                  >
+                    {email}
+                  </Typography>
+                </div>
+              </div>
+            )
+          }
+        }),
+        columnHelper.accessor('closeDate', {
+          header: 'FECHA DE CIERRE',
+          cell: ({ row }) => {
+            const raw = row.original.closeDate
+            const closeDate = raw && !isNaN(new Date(raw).getTime()) ? new Date(raw) : null
+
+            if (!closeDate) {
+              return (
+                <div className='flex items-center gap-3'>
+                  <Typography className='font-medium' color='text.primary'>
+                    Sin fecha de cierre
+                  </Typography>
+                </div>
+              )
+            }
+
+            const today = new Date()
+
+            today.setHours(0, 0, 0, 0)
+            const closeOnly = new Date(closeDate)
+
+            closeOnly.setHours(0, 0, 0, 0)
+
+            const isOverdue = closeOnly.getTime() < today.getTime()
+
+            return (
+              <div className='flex items-center gap-3'>
+                <Typography
+                  className='font-medium'
+                  sx={{
+                    color: isOverdue ? '#F44336' : 'text.primary',
+                    fontWeight: isOverdue ? 700 : 500,
+                    animation: isOverdue ? 'blinking 2.5s ease-in-out infinite' : 'none',
+                    '@keyframes blinking': {
+                      '0%, 100%': { opacity: 1 },
+                      '50%': { opacity: 0.3 }
+                    }
+                  }}
+                >
+                  {closeDate.toISOString().split('T')[0]}
+                </Typography>
+              </div>
+            )
+          }
+        }),
+        columnHelper.accessor('product', {
+          header: () => <div className='text-center w-full'>PRODUCTO</div>,
           cell: ({ row }) => (
-            <Typography
-              className={`font-medium text-center ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-              color={row.original.callings > 0 ? 'primary' : 'text.primary'}
-              onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
-              sx={row.original.callings > 0 ? {
-                textDecoration: 'underline',
-                '&:hover': {
-                  fontWeight: 'bold'
-                }
-              } : {}}
-            >
-              {row.original.callings > 0 ? row.original.callings : '-'}
-            </Typography>
+            <div className='flex justify-center'>
+              <Chip
+                label={row.original.product}
+                color={getProductColor(row.original.product)}
+                variant='tonal'
+                size='small'
+              />
+            </div>
           )
         }),
-        columnHelper.accessor('visits', {
-          header: 'VISITAS',
+        columnHelper.display({
+          id: 'tasksRequests',
+          header: () => <div className='text-center w-full'>TAR. / SOL.</div>,
           cell: ({ row }) => (
-            <Typography
-              className={`font-medium text-center ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-              color={row.original.visits > 0 ? 'primary' : 'text.primary'}
-              onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
-              sx={row.original.visits > 0 ? {
-                textDecoration: 'underline',
-                '&:hover': {
-                  fontWeight: 'bold'
-                }
-              } : {}}
-            >
-              {row.original.visits > 0 ? row.original.visits : '-'}
-            </Typography>
+            <div className='flex items-center justify-center gap-2'>
+              <Tooltip title='Tareas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
+                  sx={row.original.tasks > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.tasks > 0 ? row.original.tasks : '-'}
+                </Typography>
+              </Tooltip>
+              <span className='text-textSecondary'>/</span>
+              <Tooltip title='Solicitudes' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.requests > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
+                  sx={row.original.requests > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.requests > 0 ? row.original.requests : '-'}
+                </Typography>
+              </Tooltip>
+            </div>
+          )
+        }),
+        columnHelper.display({
+          id: 'callingsVisits',
+          header: () => <div className='text-center w-full'>LLAM. / VIS.</div>,
+          cell: ({ row }) => (
+            <div className='flex items-center justify-center gap-2'>
+              <Tooltip title='Llamadas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.callings > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
+                  sx={row.original.callings > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.callings > 0 ? row.original.callings : '-'}
+                </Typography>
+              </Tooltip>
+              <span className='text-textSecondary'>/</span>
+              <Tooltip title='Visitas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.visits > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
+                  sx={row.original.visits > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.visits > 0 ? row.original.visits : '-'}
+                </Typography>
+              </Tooltip>
+            </div>
           )
         })
       ],
@@ -1173,9 +1251,25 @@ const SupervisionNegociacionesTable = () => {
               disabled={loading}
             >
               {
-                nPhases.map(phase => (
-                  <MenuItem key={phase.Id} value={phase.Id}>{phase.Name}</MenuItem>
-                ))
+                nPhases.map(phase => {
+                  const hex = getPhaseHexColor(phase.Name)
+
+                  return (
+                    <MenuItem key={phase.Id} value={phase.Id}>
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          width: 12,
+                          height: 12,
+                          borderRadius: '50%',
+                          backgroundColor: hex,
+                          marginRight: 8
+                        }}
+                      />
+                      <span style={{ color: hex, fontWeight: 600 }}>{phase.Name}</span>
+                    </MenuItem>
+                  )
+                })
               }
               {/* <MenuItem value=''>Etapa</MenuItem>
                             <MenuItem value='Nueva'>Nueva</MenuItem>
