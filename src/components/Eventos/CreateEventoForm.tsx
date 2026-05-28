@@ -37,6 +37,27 @@ interface TicketType {
   cantidad: number;
 }
 
+interface IncomingTicketType {
+  Titulo?: string;
+  titulo?: string;
+  nombre?: string;
+  precio?: number | string;
+  cantidadDisponible?: number | string;
+  cantidad?: number | string;
+}
+
+const mapIncomingTickets = (tipos?: IncomingTicketType[] | null): TicketType[] => {
+  if (!Array.isArray(tipos) || tipos.length === 0) {
+    return [{ nombre: '', precio: 0, cantidad: 1 }]
+  }
+
+  return tipos.map((ticket) => ({
+    nombre: ticket.Titulo || ticket.titulo || ticket.nombre || '',
+    precio: Number(ticket.precio ?? 0),
+    cantidad: Number(ticket.cantidadDisponible ?? ticket.cantidad ?? 0)
+  }))
+}
+
 const initialState = {
   Titulo: '',
   codigoDeBarra: '',
@@ -51,7 +72,7 @@ const initialState = {
   fechaFin: null as Date | null,
   imagen: null as File | null,
   tickets: [
-    { nombre: '', precio: 0, cantidad: 0 },
+    { nombre: '', precio: 0, cantidad: 1 },
     
   ] as TicketType[]
 };
@@ -65,6 +86,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
   const [form, setForm] = useState(initialState);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [categorias, setCategorias] = useState<Array<{ value: string; label: string }>>([]);
   const [loadingCategorias, setLoadingCategorias] = useState(false);
   const router = useRouter();
@@ -72,6 +94,8 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
 
   useEffect(() => {
     if (initialData) {
+      const tipos = mapIncomingTickets(initialData.tipos)
+
       setForm({
         Titulo: initialData.titulo || '',
         codigoDeBarra: initialData.codigo_Barras || '',
@@ -85,11 +109,11 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         fechaInicio: initialData.fecha_Inicio ? new Date(initialData.fecha_Inicio) : null,
         fechaFin: initialData.fecha_Fin ? new Date(initialData.fecha_Fin) : null,
         imagen: null,
-        tickets: [
-          { 
-            nombre: initialData.nombre_Boleta || '', 
-            precio: initialData.precio || 0, 
-            cantidad: initialData.cantidad || 0 
+        tickets: tipos.length > 0 ? tipos : [
+          {
+            nombre: initialData.nombre_Boleta || '',
+            precio: initialData.precio || 0,
+            cantidad: initialData.cantidad || 1
           }
         ]
       });
@@ -147,17 +171,36 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     setForm(prev => ({ ...prev, [name]: e.target.checked }));
   };
 
+  const handleImageFile = (file: File) => {
+    setForm(prev => ({ ...prev, imagen: file }));
+
+    const reader = new FileReader();
+
+    reader.onload = () => setImagePreview(reader.result as string);
+
+    reader.readAsDataURL(file);
+  };
+
   const handleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
     if (file) {
-      setForm(prev => ({ ...prev, imagen: file }));
+      handleImageFile(file);
+    }
+  };
 
-      const reader = new FileReader();
+  const handleDropImage = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDraggingImage(false);
 
-      reader.onload = () => setImagePreview(reader.result as string);
+    if (readOnly) {
+      return;
+    }
 
-      reader.readAsDataURL(file);
+    const file = e.dataTransfer.files?.[0];
+
+    if (file && file.type.startsWith('image/')) {
+      handleImageFile(file);
     }
   };
 
@@ -183,7 +226,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
   const addTicketType = () => {
     setForm(prev => ({
       ...prev,
-      tickets: [...prev.tickets, { nombre: '', precio: 0, cantidad: 0 }]
+      tickets: [...prev.tickets, { nombre: '', precio: 0, cantidad: 1 }]
     }));
   };
 
@@ -226,19 +269,27 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     setLoading(true);
 
     try {
+      const invalidTicketIndex = form.tickets.findIndex(ticket => Number(ticket.cantidad) <= 0)
+
+      if (invalidTicketIndex !== -1) {
+        alert('La cantidad de cada tipo de ticket debe ser mayor a 0.')
+
+        return
+      }
+
       const userInfo = localStorage.getItem('Userinfo');
 
       const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {};
 
       // Subir imagen si hay un archivo nuevo
-      let imagenUrl = null;
+      let imagenUrl = initialData?.imagen || null;
 
       if (form.imagen) {
         imagenUrl = await uploadFile(form.imagen);
       }
 
       const eventoData = {
-        Empresa_Id: parsedUserInfo.empresaId, 
+        Empresa_Id: parsedUserInfo.empresaId,
         Cliente_Id: parsedUserInfo.clienteId,
         Titulo: form.Titulo,
         Categoria: form.categoria,
@@ -251,15 +302,15 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         Descripcion: form.descripcion,
         Imagen: imagenUrl,
         Nombre_Boleta: form.tickets[0]?.nombre || '',
-        Precio: form.tickets[0]?.precio || 0, 
+        Precio: form.tickets[0]?.precio || 0,
         Cobrar_Impuesto: form.cobrarImpuestos,
         En_Stock: form.enStock,
         longitud: parseFloat(form.longitud) || 0,
         latitud: parseFloat(form.latitud) || 0,
-        tickets: form.tickets.map(t => ({
+        Tickets: form.tickets.map(t => ({
           Titulo: t.nombre,
-          precio: Number(t.precio),
-          cantidadDisponible: Number(t.cantidad)
+          Precio: Number(t.precio),
+          CantidadDisponible: Number(t.cantidad)
         }))
       };
 
@@ -438,19 +489,36 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
               <CardContent>
                 <Box
                   sx={{
-                    border: '2px dashed #ccc',
+                    border: '2px dashed',
+                    borderColor: isDraggingImage ? 'primary.main' : '#ccc',
                     borderRadius: '8px',
                     textAlign: 'center',
-                    p: 3,
+                    p: { xs: 2, sm: 3 },
                     cursor: 'pointer',
                     position: 'relative',
-                    height: '200px',
+                    minHeight: { xs: '280px', sm: '240px', md: '200px' },
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'center',
                     alignItems: 'center'
                   }}
                   onClick={() => !readOnly && document.getElementById('referido-image-input')?.click()}
+                  onDragOver={e => {
+                    e.preventDefault();
+
+                    if (!readOnly) {
+                      setIsDraggingImage(true);
+                    }
+                  }}
+                  onDragEnter={e => {
+                    e.preventDefault();
+
+                    if (!readOnly) {
+                      setIsDraggingImage(true);
+                    }
+                  }}
+                  onDragLeave={() => setIsDraggingImage(false)}
+                  onDrop={handleDropImage}
                 >
                   <input
                     id="referido-image-input"
@@ -461,7 +529,17 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                   />
                   {imagePreview ? (
                     <Box sx={{ position: 'relative', width: '100%', height: '100%' }} onClick={e => e.stopPropagation()}>
-                      <img src={imagePreview} alt="preview" style={{ maxWidth: '100%', maxHeight: '180px', margin: '0 auto' }} />
+                      <img
+                        src={imagePreview}
+                        alt="preview"
+                        style={{
+                          width: '100%',
+                          maxWidth: '100%',
+                          maxHeight: '220px',
+                          objectFit: 'contain',
+                          margin: '0 auto'
+                        }}
+                      />
                       {!readOnly && (
                         <IconButton
                           onClick={e => {
@@ -474,13 +552,14 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                             right: 8,
                             backgroundColor: '#fff',
                             boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                            color: '#ff4d4f',
                             '&:hover': {
-                              backgroundColor: '#f5f5f5'
+                              backgroundColor: '#fff1f0'
                             }
                           }}
                           size="small"
                         >
-                          <CloseIcon fontSize="small" />
+                          <CloseIcon fontSize="small" sx={{ color: '#ff4d4f' }} />
                         </IconButton>
                       )}
                     </Box>
@@ -501,7 +580,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                     </IconButton>
                     </Box>
 
-                    <Typography variant="body2" color="textSecondary">
+                    <Typography variant="body2" color="textSecondary" sx={{ px: 1 }}>
                     Arrastre y suelte su imagen aquí
                     </Typography>
                       <Typography variant="body2" color="textSecondary">
@@ -510,7 +589,18 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                     </>
                   )}
                   <Box sx={{ mt: 2 }}>
-                    <Button variant="outlined" size="small" disabled={readOnly}>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      disabled={readOnly}
+                      onClick={e => {
+                        e.stopPropagation();
+
+                        if (!readOnly) {
+                          document.getElementById('referido-image-input')?.click();
+                        }
+                      }}
+                    >
                       Subir imagen
                     </Button>
                   </Box>
@@ -525,20 +615,20 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
               <CardContent>
                 <Grid container spacing={2}>
                   <Grid item xs={12} container spacing={2}>
-                    <Grid item xs={3}>
+                    <Grid item xs={12} sm={3} sx={{ display: { xs: 'none', sm: 'block' } }}>
                       <Typography variant="subtitle2">Nombre de boleta</Typography>
                     </Grid>
-                    <Grid item xs={3}>
+                    <Grid item xs={12} sm={3} sx={{ display: { xs: 'none', sm: 'block' } }}>
                       <Typography variant="subtitle2">Precio de boleta</Typography>
                     </Grid>
-                    <Grid item xs={3}>
+                    <Grid item xs={12} sm={3} sx={{ display: { xs: 'none', sm: 'block' } }}>
                       <Typography variant="subtitle2">Cantidad</Typography>
                     </Grid>
                   </Grid>
                   
                   {form.tickets.map((ticket, index) => (
                     <Grid item xs={12} container spacing={2} key={index} alignItems="center">
-                      <Grid item xs={3}>
+                      <Grid item xs={12} sm={3}>
                         <CustomTextField
                           value={ticket.nombre}
                           onChange={(e) => handleTicketChange(index, 'nombre', e.target.value)}
@@ -547,7 +637,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                           placeholder="Estándar"
                         />
                       </Grid>
-                      <Grid item xs={3}>
+                      <Grid item xs={12} sm={3}>
                         <CustomTextField
                           value={ticket.precio}
                           onChange={(e) => handleTicketChange(index, 'precio', Number(e.target.value))}
@@ -556,38 +646,47 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                           placeholder="0"
                         />
                       </Grid>
-                      <Grid item xs={3}>
+                      <Grid item xs={12} sm={3}>
                         <CustomTextField
                           value={ticket.cantidad}
                           onChange={(e) => handleTicketChange(index, 'cantidad', Number(e.target.value))}
                           fullWidth
                           disabled={readOnly}
+                          type="number"
+                          inputProps={{ min: 1 }}
                           placeholder="0"
                         />
                       </Grid>
-                      <Grid item xs={3}>
-                        <IconButton
-                            onClick={() => removeTicketType(index)}
-                            disabled={readOnly}
-                            sx={{
-                                backgroundColor: '#ffecec',
-                                color: '#ff4d4f',
-                                borderRadius: '8px',
-                                padding: '4px',
-                                '&:hover': {
-                                backgroundColor: '#ffdcdc',
-                                },
-                            }}
-                            >
-                            <CloseIcon fontSize="small" />
-                            </IconButton>
-                      </Grid>
+                      {!readOnly && (
+                        <Grid item xs={12} sm={3} sx={{ display: 'flex', justifyContent: { xs: 'flex-start', sm: 'center' } }}>
+                          <IconButton
+                              onClick={() => removeTicketType(index)}
+                              sx={{
+                                  backgroundColor: '#ffecec',
+                                  color: '#ff4d4f',
+                                  borderRadius: '8px',
+                                  padding: '4px',
+                                  '&:hover': {
+                                  backgroundColor: '#ffdcdc',
+                                  },
+                              }}
+                              >
+                              <CloseIcon fontSize="small" />
+                              </IconButton>
+                        </Grid>
+                      )}
                     </Grid>
                   ))}
                   
                   <Grid item xs={12}>
                     <Button 
-                      variant="contained" color="primary" onClick={addTicketType} disabled={readOnly}>
+                      variant="contained"
+                      color="primary"
+                      onClick={addTicketType}
+                      disabled={readOnly}
+                      fullWidth
+                      sx={{ maxWidth: { sm: 'fit-content' } }}
+                    >
                       + Añadir Nuevos Tipos De Boleta
                     </Button>
                   </Grid>

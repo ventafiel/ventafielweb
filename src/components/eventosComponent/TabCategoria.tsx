@@ -181,51 +181,10 @@ const TableCategoria = () => {
     const params = JSON.parse(localStorage.getItem('Values')!)
 
 
-    const [rows, setRows] = useState(10)
-    const [page] = useState(1)
+        const [rows, setRows] = useState(10)
+        const [page] = useState(1)
 
-    const [total, setTotal] = useState(0)
-
-    const [anio, setAño] = useState<string>('0')
-    const [mes, setMes] = useState<string>('0')
-
-    function getYearsList() {
-    const currentYear = new Date().getFullYear()
-
-    const years = Array.from({ length: 10 }, (_, i) => currentYear -
-    i).reverse() 
-
-    return years
-  }
-
-
-    // function getMonthsList() {
-    const months = [
-      { id: 1, name: 'Enero' },
-      { id: 2, name: 'Febrero' },
-      { id: 3, name: 'Marzo' },
-      { id: 4, name: 'Abril' },
-      { id: 5, name: 'Mayo' },
-      { id: 6, name: 'Junio' },
-      { id: 7, name: 'Julio' },
-      { id: 8, name: 'Agosto' },
-      { id: 9, name: 'Septiembre' },
-      { id: 10, name: 'Octubre' },
-      { id: 11, name: 'Noviembre' },
-      { id: 12, name: 'Diciembre' }
-    ]
-
-//     const currentMonthIndex = new Date().getMonth()
-
-//     const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
-
-//     return monthsList
-//   }
-
-    // const monthsList = getMonthsList()
-    const yearsList = getYearsList()
-
-    // const [create, setCreate] = useState<boolean>(false)
+        const [total, setTotal] = useState(0)
 
 
     const handleOnClick = () => {
@@ -293,7 +252,6 @@ const TableCategoria = () => {
         fecha_desde: '',
         fecha_hasta: '',
         busqueda: '',
-        status: '0',
         rows: 10,
         page: 1
     })
@@ -330,65 +288,6 @@ const TableCategoria = () => {
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                     <Grid container spacing={3}>
-
-                        
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.status}
-                                fullWidth
-                                placeholder='Pendiente'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        status: e.target.value
-                                    }))
-                                }}
-                            >
-                                
-                                <MenuItem key={1} value={'PEN'}>
-                                    Pendiente
-                                </MenuItem>
-                                
-
-                            </CustomTextField>
-                        </Grid>
-                        <Grid item xs={12} sm={4} md={2}>
-                            <CustomTextField
-                                  select
-                                  id='select-year'
-                                  value={anio}
-                                  onChange={e => setAño(e.target.value)}
-                                  className='is-[200px]'
-                                  SelectProps={{ displayEmpty: true }}
-                                >
-                                  <MenuItem value='0'>{'Año'}</MenuItem>
-                                  {yearsList.map((year, index) => (
-                                    <MenuItem key={index} value={year}>
-                                      {year}
-                                    </MenuItem>
-                                  ))}
-                                </CustomTextField>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={2}>
-                            <CustomTextField
-                                select
-                                id='select-month'
-                                value={mes}
-                                onChange={e => setMes(e.target.value)}
-                                className='is-[200px]'
-                                SelectProps={{ displayEmpty: true }}
-                              >
-                                <MenuItem value='0'>{'Mes'}</MenuItem>
-                                {months.map((month, index) => (
-                                  <MenuItem key={index} value={month.id}>
-                                    {month.name}
-                                  </MenuItem>
-                                ))}
-                              </CustomTextField>
-                        </Grid>
-
                     </Grid>
                 </CardContent>
 

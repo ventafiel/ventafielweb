@@ -83,7 +83,7 @@ export const UpdateEvento = async (params) => {
 
         const response = await fetch(`${evento}/Eventos/EventoUpdate`,{
     
-                   method: 'POST',
+                   method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
             Authorization : `Bearer ${token.slice(1, -1)}`
@@ -183,6 +183,30 @@ export const UpdateEstado = async (id, estado) => {
         
     return result;
   }catch(error){
+    throw error;
+  }
+}
+
+export const DeleteEvento = async (id) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${evento}/Eventos/EventoDelete?id=${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
+    return response.json();
+  } catch (error) {
     throw error;
   }
 }
