@@ -263,7 +263,7 @@ const SupervisionNegociacionesTable = () => {
         if (seller) {
           setSelectedSellerName(seller.nombre)
 
-          await fetchData(sellersData, seller.nombre)
+          await fetchData(sellersData, String(seller.sellerId))
 
           return
         }
@@ -305,12 +305,12 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async (sellersData?: SellerType[], sellerNameParam?: string) => {
+  const fetchData = async (sellersData?: SellerType[], sellerIdParam?: string) => {
     try {
       setLoading(true)
 
       // Usar el parámetro pasado o el estado actual
-      const finalSellerName = sellerNameParam !== undefined ? sellerNameParam : (selectedSellerName || '')
+      const finalSellerId = sellerIdParam !== undefined ? sellerIdParam : (selectedSellerId || '')
 
       // Enviar el ID de la etapa directamente al backend (null si no hay selección)
       const phaseIDParam = selectedEtapa && Number(selectedEtapa) !== 0
@@ -321,7 +321,7 @@ const SupervisionNegociacionesTable = () => {
         1, // pageNumber
         1000, // pageSize
         selectedYear,
-        finalSellerName,
+        finalSellerId,
         selectedOpenOrClosed,
         phaseIDParam
       )
