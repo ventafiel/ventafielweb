@@ -42,7 +42,7 @@
 
 //export const lineacredito = 'https://localhost:7144/api'
 
-// export const RentaApi = 'https://localhost:7051/api'
+export const RentaApi = 'https://localhost:7051/api'
 
 // export const SoporteApI = 'https://localhost:7028/api'
 
@@ -94,7 +94,7 @@ export const CardNetApi = 'https://cardnet-api.api.tennosbusiness.com/api'
 
 export const MagyNetApi = 'https://apicloud.magycorp.com:48028/api'
 
-export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
+// export const RentaApi = 'https://renta.api.tennosbusiness.com/api'
 
 export const evento = 'https://eventos.api.tennosbusiness.com/api'
 

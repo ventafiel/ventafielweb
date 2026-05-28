@@ -12,17 +12,28 @@ const getSessionToken = () => {
 
 export const GetClientes = async params => {
   try {
-    // const token = sessionStorage.getItem('token')
+    // Aceptar ambos nombres de parámetro para compatibilidad
+    const empresaIdParam = params?.empresaid ?? params?.empresaId ?? params?.empresaid ?? params?.empresaID
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Clientes/GetClientes?empresaid=${params.empresaid}`, {
-      method: 'GET',
+    const url = `${Ecommerce}/Ecommerce/Clientes/GetClientes?empresaid=${empresaIdParam}`
+
+    const response = await fetch(url, { method: 'GET' })
+
+    if (!response.ok) {
+      const txt = await response.text().catch(() => '')
       
-      // headers: {
-      //   Authorization: `Bearer ${token.slice(1, -1)}`
-      // }
-    })
+      throw new Error(`Error HTTP: ${response.status} - ${response.statusText}${txt ? `: ${txt}` : ''}`)
+    }
 
-    return response.json()
+    const text = await response.text()
+
+    if (!text) return []
+
+    try {
+      return JSON.parse(text)
+    } catch (err) {
+      return []
+    }
   } catch (error) {
     throw new Error(error)
   }
