@@ -956,6 +956,12 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   /**
    * Actualiza el servicio seleccionado y recalcula el precio de la reservación.
    */
+  /**
+   * Manejador cuando el usuario elige un servicio del select.
+   * - Resuelve el precio desde el catálogo usando `getServicePrice`.
+   * - Actualiza `formData` con `EventType`, `articulo`, `price` y `Total`.
+   * @param event Id numérico del servicio seleccionado
+   */
   const handlerChangeServicio = (event: number) => {
     const Articulovalues = Servicio.servicios?.find(x => x.Id == event)
     const servicePrice = getServicePrice(Articulovalues)
@@ -967,6 +973,14 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
   }
 
   const handlerChangeSucursal = (sucursalId: number) => {
+    /**
+     * Manejador para cambiar la sucursal activa en el formulario.
+     * - Marca que el usuario cambió la sucursal para evitar rehidrataciones
+     *   automáticas posteriores.
+     * - Resetea la selección de servicio/precio para evitar inconsistencias
+     *   entre sucursales.
+     * @param sucursalId Id numérico de la sucursal seleccionada
+     */
     userChangedSucursalRef.current = true
     setSelectedSucursalId(sucursalId)
 

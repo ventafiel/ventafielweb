@@ -917,6 +917,12 @@ const AppCalendar = (props: AppCalendarProps) => {
         }
       } as EventType
 
+      /**
+       * Decide cuál evento enviar al drawer:
+       * - Para Renta o Servicios (tipo 1/2) usamos `mergedEvent` para conservar
+       *   campos legacy y evitar perder `servicioPrecio`/`servicioNombre`.
+       * - Para otros tipos usamos el evento normalizado actual.
+       */
       const selectedEventToDispatch = storageKey === 'CalendarioRenta' || TipoNegocio === 1 || TipoNegocio === 2
         ? mergedEvent
         : ((currentEvent ?? normalizedEvent ?? selectedById) as EventType)

@@ -41,7 +41,7 @@ type RoleDialogProps = {
 const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) => {
   const params = useParams();
 
-  // ✅ FIX: Usar el setter para poder resetear a false después de disparar
+  // Usar el setter para poder resetear a false después de disparar
   const [, setRefresh] = useAtom(serviciosActualizar)
 
   const infoUSer = JSON.parse(localStorage.getItem('Values')!);
@@ -196,7 +196,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
       if (initialData.Id > 0) {
         await UpdateServices(datosAEnviar as any);
 
-        // ✅ FIX: Disparar refresh SOLO una vez con true.
+        //  Disparar refresh SOLO una vez con true.
         //    La tabla se encarga de resetearlo a false al terminar de cargar,
         //    lo que evita el loop de llamadas infinitas al endpoint.
         setRefresh(true);
@@ -207,7 +207,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
 
-            // ✅ FIX: Igual que arriba — dispara una sola vez.
+            //  Igual que arriba — dispara una sola vez.
             //    La tabla resetea el átomo a false después de refrescar.
             setRefresh(true);
             setFormData(getInitialData());
