@@ -25,7 +25,7 @@ const ConfiguracionTipoNegocio = () => {
 
     const userInfo = JSON.parse(localStorage.getItem("Values")!)
 
-    const listado = {
+    const listado: Record<'Negocio1' | 'Negocio2' | 'Negocio3', string[]> = {
         Negocio1: [
             "Restaurantes",
             "Bares",
@@ -129,11 +129,11 @@ const ConfiguracionTipoNegocio = () => {
                     <CardHeader title={t?.restaurante?.titulo ?? 'Restaurante'} conten={"contained"} color="background: var(--Main-Color-myPrimaryColor, #436CFF);" />
                     <CardContent>
                         <Typography variant="inherit">
-                        {(t?.restaurante?.descripcion ?? [
+                                                {(t?.restaurante?.descripcion ?? [
                           "Facilita la gestión eficiente de reservaciones de  ",
                           "mesas y horarios, optimizando la experiencia del",
                           "cliente y la operación del negocio."
-                        ]).map(line => <p key={line}>{line}</p>)}
+                                                ]).map((line: string) => <p key={line}>{line}</p>)}
                         </Typography>
                         <br/>
                         <Typography>
@@ -141,7 +141,7 @@ const ConfiguracionTipoNegocio = () => {
                         </Typography>
                         <br/>
                        {
-                        (t?.restaurante?.lista ?? listado.Negocio1)?.map(x=>
+                        (t?.restaurante?.lista ?? listado.Negocio1)?.map((x: string) =>
                              <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
@@ -173,7 +173,7 @@ const ConfiguracionTipoNegocio = () => {
                           "Facilita la agenda de profesionales individuales,",
                           "permitiendo la reserva eficiente de citas y ",
                           "servicios personalizados."
-                        ]).map(line => <p key={line}>{line}</p>)}
+                        ]).map((line: string) => <p key={line}>{line}</p>)}
                         </Typography>
                         <br/>
                         <Typography>
@@ -181,7 +181,7 @@ const ConfiguracionTipoNegocio = () => {
                         </Typography>
                         <br/>
                        {
-                        (t?.serviciosProfesionales?.lista ?? listado.Negocio2).map(x=>
+                        (t?.serviciosProfesionales?.lista ?? listado.Negocio2).map((x: string) =>
                              <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'
@@ -213,7 +213,7 @@ const ConfiguracionTipoNegocio = () => {
                          "Optimiza la programación de citas y servicios ",
                          "profesionales, facilitando la gestión eficiente del ",
                          "tiempo y mejorando la experiencia del cliente."
-                       ]).map(line => <p key={line}>{line}</p>)}
+                       ]).map((line: string) => <p key={line}>{line}</p>)}
 
                         </Typography>
                         <br/>
@@ -222,7 +222,7 @@ const ConfiguracionTipoNegocio = () => {
                         </Typography>
                         <br/>
                        {
-                        (t?.empresaServicios?.lista ?? listado.Negocio3).map(x=>
+                        (t?.empresaServicios?.lista ?? listado.Negocio3).map((x: string) =>
                             <MenuItem key={x} value={x}>
                          <div className='flex items-center gap-4' style={{padding: '5px'}}>
                             <i className="tabler-check" content="tonal" color='secondary'

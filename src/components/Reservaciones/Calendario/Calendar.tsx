@@ -73,8 +73,7 @@ const Calendar = (props: CalenderProps) => {
     handleLeftSidebarToggle,
     selectedSucursalId,
     sucursales,
-    handleSucursalChange,
-    tipoNegocio
+    handleSucursalChange
   } = props
 
   const calendarRef = useRef()
@@ -206,16 +205,8 @@ const Calendar = (props: CalenderProps) => {
   }
 
   return (
-
-    // Contenedor relativo: permite que el dropdown flote sobre el toolbar de FullCalendar
-    // sin alterar su layout interno ni romper los plugins.
     <div style={{ position: 'relative' }}>
 
-      {/*
-       * Dropdown de sucursales.
-       * Solo se renderiza cuando el usuario tiene más de una sucursal disponible.
-       * La opción "Todas/All" aparece para tipos de negocio 1 y 2.
-       */}
       {sucursales.length > 1 && (
         <div
           style={{
@@ -254,11 +245,9 @@ const Calendar = (props: CalenderProps) => {
               }
             }}
           >
-            {(tipoNegocio === 1 || tipoNegocio === 2) && (
-              <MenuItem value={0}>
-                {currentLocale === 'es' ? 'Todas' : currentLocale === 'fr' ? 'Tous' : 'All'}
-              </MenuItem>
-            )}
+            <MenuItem value={0}>
+              {currentLocale === 'es' ? 'Todas' : currentLocale === 'fr' ? 'Tous' : 'All'}
+            </MenuItem>
             {sucursales.map(sucursal => (
               <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
                 {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
