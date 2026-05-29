@@ -263,7 +263,7 @@ const SupervisionNegociacionesTable = () => {
         if (seller) {
           setSelectedSellerName(seller.nombre)
 
-          await fetchData(sellersData, seller.nombre)
+          await fetchData(sellersData)
 
           return
         }
@@ -305,7 +305,7 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async (sellersData?: SellerType[], _sellerNameParam?: string) => {
+  const fetchData = async (sellersData?: SellerType[]) => {
     try {
       setLoading(true)
 

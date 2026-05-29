@@ -73,8 +73,7 @@ const Calendar = (props: CalenderProps) => {
     handleLeftSidebarToggle,
     selectedSucursalId,
     sucursales,
-    handleSucursalChange,
-    tipoNegocio
+    handleSucursalChange
   } = props
 
   const calendarRef = useRef()
@@ -134,12 +133,18 @@ const Calendar = (props: CalenderProps) => {
       }
 
       const timeStr = arg.event.start ? formatTime(arg.event.start) : ''
-      const title = arg.event.title || ''
+
+      const title =
+        arg.event.title ||
+        arg.event.extendedProps?.activoNombre ||
+        arg.event.extendedProps?.nombreActivo ||
+        arg.event.extendedProps?.nombre ||
+        arg.event.extendedProps?.factura ||
+        ''
 
       return {
-        html: `<div style="display: flex; align-items: center; gap: 4px; width: 100%;">
-          <strong>${timeStr}</strong>
-          <span>${title}</span>
+        html: `<div style="display: flex; flex-direction: column; gap: 2px; width: 100%;">
+          <div style="display:flex; align-items:center; gap:8px;"><strong>${timeStr}</strong><span>${title}</span></div>
         </div>`
       }
     },
@@ -200,16 +205,8 @@ const Calendar = (props: CalenderProps) => {
   }
 
   return (
-
-    // Contenedor relativo: permite que el dropdown flote sobre el toolbar de FullCalendar
-    // sin alterar su layout interno ni romper los plugins.
     <div style={{ position: 'relative' }}>
 
-      {/*
-       * Dropdown de sucursales.
-       * Solo se renderiza cuando el usuario tiene más de una sucursal disponible.
-       * La opción "Todas" solo aparece para Servicios Profesionales (tipoNegocio=2).
-       */}
       {sucursales.length > 1 && (
         <div
           style={{
@@ -248,11 +245,9 @@ const Calendar = (props: CalenderProps) => {
               }
             }}
           >
-            {tipoNegocio === 2 && (
-              <MenuItem value={0}>
-                {currentLocale === 'es' ? 'Todas' : currentLocale === 'fr' ? 'Tous' : 'All'}
-              </MenuItem>
-            )}
+            <MenuItem value={0}>
+              {currentLocale === 'es' ? 'Todas' : currentLocale === 'fr' ? 'Tous' : 'All'}
+            </MenuItem>
             {sucursales.map(sucursal => (
               <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
                 {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
