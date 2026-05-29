@@ -43,6 +43,7 @@ const Negotiation = dynamic(() => import('@/components/CRM/Negociaciones/Negocia
 const Supervision = dynamic(() => import('@/components/CRM/Negociaciones/SupervisionReport/Supervision'))
 const ReporteDeCierre = dynamic(() => import('@/components/CRM/Negociaciones/ReporteCierre/ReporteDeCierre'))
 const SupervisionNegociaciones = dynamic(() => import('@/components/CRM/Negociaciones/SupervisionNegociaciones/supervisionNegociaciones'))
+const Calendario = dynamic(() => import('@/components/CRM/Negociaciones/Calendario/Calendario'))
 const Presentaciones = dynamic(() => import('@/components/CRM/Presentaciones/PresentacionesTable'))
 
 const Citas = dynamic(() => import('@/components/CRM/Negociaciones/Citas/Citas'))
@@ -56,6 +57,7 @@ const tabContentList = (): { [key: string]: ReactElement } => ({
   supervision: <Supervision />,
   cierre: <ReporteDeCierre />,
   supervisionNegociaciones: <SupervisionNegociaciones />,
+  calendario: <Calendario />,
 
   citas: <Citas />
 ,
