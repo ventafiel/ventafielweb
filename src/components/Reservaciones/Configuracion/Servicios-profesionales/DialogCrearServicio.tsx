@@ -41,7 +41,7 @@ type RoleDialogProps = {
 const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) => {
   const params = useParams();
 
-  // ✅ FIX: Usar el setter para poder resetear a false después de disparar
+  // Usar el setter para poder resetear a false después de disparar
   const [, setRefresh] = useAtom(serviciosActualizar)
 
   const infoUSer = JSON.parse(localStorage.getItem('Values')!);
@@ -196,7 +196,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
       if (initialData.Id > 0) {
         await UpdateServices(datosAEnviar as any);
 
-        // ✅ FIX: Disparar refresh SOLO una vez con true.
+        //  Disparar refresh SOLO una vez con true.
         //    La tabla se encarga de resetearlo a false al terminar de cargar,
         //    lo que evita el loop de llamadas infinitas al endpoint.
         setRefresh(true);
@@ -207,7 +207,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
           if (String(res).includes('correctamente')) {
             setAlert({ message: res, severity: 'success' });
 
-            // ✅ FIX: Igual que arriba — dispara una sola vez.
+            //  Igual que arriba — dispara una sola vez.
             //    La tabla resetea el átomo a false después de refrescar.
             setRefresh(true);
             setFormData(getInitialData());
@@ -291,7 +291,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
         </DialogCloseButton>
         <DialogTitle variant='h4' className='flex flex-col gap-2 text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
           {title || (data
-            ? TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonModificar
+            ? TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.editarServicio
             : TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.botonCrear)}
         </DialogTitle>
         <form onSubmit={e => e.preventDefault()}>
@@ -332,18 +332,18 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                   <Grid item xs={12} sm={3}>
                     <CustomTextField
                       select
-                      label="Unidad"
+                      label={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.Unidad}
                       variant="outlined"
                       fullWidth
                       value={formData?.Unidad}
                       onChange={(e) => setFormData({ ...formData, Unidad: e.target.value as UnidadTiempo })}
                     >
-                      <MenuItem value="año">Año</MenuItem>
-                      <MenuItem value="Meses">Meses</MenuItem>
-                      <MenuItem value="semanas">Semanas</MenuItem>
-                      <MenuItem value="dias">Días</MenuItem>
-                      <MenuItem value="horas">Horas</MenuItem>
-                      <MenuItem value="minutos">Minutos</MenuItem>
+                      <MenuItem value="año">{TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.ano}</MenuItem>
+                      <MenuItem value="Meses">{TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.meses}</MenuItem>
+                      <MenuItem value="semanas">{TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.semanas}</MenuItem>
+                      <MenuItem value="dias">{TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.dias}</MenuItem>
+                      <MenuItem value="horas">{TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.horas}</MenuItem>
+                      <MenuItem value="minutos">{TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.minutos}</MenuItem>
                     </CustomTextField>
                   </Grid>
                   <Grid item xs={12} sm={6}>
@@ -424,7 +424,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                           }}
                           className="mt-2"
                         >
-                          Remover
+                          {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.remover}
                         </Button>
                       </Box>
                     ) : (
@@ -433,10 +433,12 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
                           <i className="tabler-upload text-gray-400 text-xl" />
                         </Box>
                         <Typography variant="body2" className="text-gray-600">
-                          {isDragActive ? 'Suelta la imagen aquí' : 'Arrastra una imagen o haz clic'}
+                          {isDragActive
+                            ? TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.sueltaImagen
+                            : TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.arrastraImagen}
                         </Typography>
                         <Button variant="outlined" size="small">
-                          Buscar Archivo
+                          {TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.buscarArchivo}
                         </Button>
                       </Box>
                     )}

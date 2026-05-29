@@ -72,32 +72,33 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   } = props
 
   const TipoNegocio = JSON.parse(localStorage.getItem('TipoNegocio')!)
-  const isServiciosProfesionales = Number(TipoNegocio) === 2
 
   const servicesRequestParams = useMemo(() => {
-    if (!isServiciosProfesionales) return UserInfo.empresaId
-
     return {
       empresaId: UserInfo.empresaId,
       sucursalId: selectedSucursalId > 0 ? selectedSucursalId : undefined
     }
-  }, [UserInfo.empresaId, isServiciosProfesionales, selectedSucursalId])
+  }, [UserInfo.empresaId, selectedSucursalId])
 
   const operatorsRequestParams = useMemo(() => {
-    if (!isServiciosProfesionales) return UserInfo.empresaId
-
     return {
       empresaId: UserInfo.empresaId,
       sucursalId: selectedSucursalId > 0 ? selectedSucursalId : undefined
     }
-  }, [UserInfo.empresaId, isServiciosProfesionales, selectedSucursalId])
+  }, [UserInfo.empresaId, selectedSucursalId])
 
   /**
    * Consulta las localidades de la sucursal activa.
    * Cuando `selectedSucursalId` cambia, el hook vuelve a disparar la petición
    * y las zonas del sidebar se actualizan automáticamente.
    */
-  const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, selectedSucursalId)
+  const selectedSucursalRequest = useMemo(() => {
+    if (selectedSucursalId > 0) return { empresaId: UserInfo.empresaId, sucursalId: selectedSucursalId }
+
+    return UserInfo.empresaId
+  }, [selectedSucursalId, UserInfo.empresaId])
+
+  const DataLocalidades: any = UseFidelizacionHook(GetLocalidades, selectedSucursalRequest)
 
     /**
    * Hook de consulta para servicios visibles en filtros de calendarios de servicios.
@@ -161,13 +162,13 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   }, [selectedOperadorFilter, handlerFilterOperador, calendars.allEvents.length])
 
   useEffect(() => {
-    if (!isServiciosProfesionales) return
+    if (Number(TipoNegocio) !== 2) return
 
     if (selectedSucursalId === 0) {
       setSelectedOperadorFilter(0)
       handlerFilterOperador(0)
     }
-  }, [isServiciosProfesionales, selectedSucursalId, handlerFilterOperador])
+  }, [TipoNegocio, selectedSucursalId, handlerFilterOperador])
 
   /**
    * Activa "Ver todos" automáticamente la primera vez que hay zonas/servicios disponibles
@@ -190,10 +191,10 @@ const SidebarLeft = (props: SidebarLeftProps) => {
     if (!isRenta) return
 
     let rentaCatalogLocal: any[] = []
-    
+
     try {
       const raw = localStorage.getItem('RentaCatalog')
-      
+
       rentaCatalogLocal = raw ? JSON.parse(raw) : []
     } catch {}
 
@@ -205,7 +206,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
   const params = useParams()
   const t = TraduccionPages(params)?.Reseervaciones
 
-  
+
 
   // Nota: el renderizado del sidebar de Renta se hace en el bloque de `if (isRenta)`
   // Las variables de catálogo de renta se mantienen en estado (`rentaCatalog`) y
@@ -218,7 +219,7 @@ const SidebarLeft = (props: SidebarLeftProps) => {
 
     try {
       const raw = localStorage.getItem('RentaCatalog')
-      
+
       rentaCatalogLocal = raw ? JSON.parse(raw) : []
     } catch {
       rentaCatalogLocal = []

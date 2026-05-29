@@ -189,7 +189,7 @@ type TablaServiciosProps = {
 const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) => {
   const params = useParams()
 
-  // ✅ FIX: Leer empresaId UNA sola vez con useMemo para evitar que
+  // Leer empresaId UNA sola vez con useMemo para evitar que
   //    JSON.parse(localStorage...) genere una nueva referencia en cada render,
   //    lo que provocaba que los efectos se re-ejecutaran infinitamente.
   const empresaId = useMemo(
@@ -197,7 +197,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
     []
   )
 
-  // ✅ FIX: Leer InfoUser completo una sola vez también
+  //  Leer InfoUser completo una sola vez también
   const InfoUser = useMemo(
     () => JSON.parse(localStorage.getItem('Values')!),
     []
@@ -208,15 +208,31 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
   const [globalFilter, setGlobalFilter] = useState('')
   const [ondelete, setOnDelete] = useState(false)
 
-  // ✅ FIX: Agregar setter para poder resetear el átomo a false después de usarlo
+  //  Agregar setter para poder resetear el átomo a false después de usarlo
   const [refresh, setRefresh] = useAtom(serviciosActualizar)
 
   const [sucursales, setSucursales] = useState<any[]>([])
   const [selectedSucursal, setSelectedSucursal] = useState<number | null>(null)
 
-  // ✅ FIX: useCallback estabiliza la referencia de getData.
+  // Detectar tipo de negocio activo en localStorage. Usado para mostrar
+  // el dropdown de acciones en "Servicios Personales" (tipo 1) sin depender
+  // de la envoltura de permisos, tal como requiere el pedido.
+  const tipoNegocioLocal = useMemo(() => {
+    try {
+      return Number(JSON.parse(localStorage.getItem('TipoNegocio') ?? '0'))
+    } catch {
+      return 0
+    }
+  }, [])
+
+  //  useCallback estabiliza la referencia de getData.
   //    Sin esto, getData se recreaba en cada render, lo que hacía que el useEffect
   //    que depende de [refresh, getData] se disparara en bucle infinito.
+  /**
+   * Solicita el listado de servicios al backend y actualiza el estado local.
+   * - Usamos `useCallback` para estabilizar la referencia y evitar re-renders
+   *   innecesarios que disparen efectos dependientes.
+   */
   const getData = useCallback(async () => {
     const res = await GetServices(empresaId)
 
@@ -303,7 +319,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
       isMounted = false
     }
 
-    // ✅ FIX: Dependencias estables gracias a useMemo, este efecto solo
+    // Dependencias estables gracias a useMemo, este efecto solo
     //    corre una vez al montar el componente.
   }, [empresaId, InfoUser.rnc, InfoUser.empresaName, InfoUser.empresa, InfoUser.nombreEmpresa, tableData])
 
@@ -311,7 +327,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
     setData(tableData)
   }, [tableData])
 
-  // ✅ FIX: Usar finally para garantizar que setOnDelete(false) siempre se llame,
+  //  Usar finally para garantizar que setOnDelete(false) siempre se llame,
   //    incluso si getData lanza un error. Esto evita que ondelete quede en true.
   useEffect(() => {
     if (!ondelete) return
@@ -319,7 +335,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
     void getData().finally(() => setOnDelete(false))
   }, [ondelete, getData])
 
-  // ✅ FIX PRINCIPAL: Tres problemas resueltos aquí:
+  //  Tres problemas resueltos aquí:
   //    1. Guardia `if (!refresh) return` — evita correr cuando refresh es false
   //    2. `setRefresh(false)` en finally — resetea el átomo tras la carga para que
   //       no quede en true permanentemente y vuelva a disparar el efecto
@@ -333,18 +349,34 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
 
   const columns = useMemo<ColumnDef<ReservacionesTypeWithAction, any>[]>(
     () => [
+      /**
+       * Columna de acciones (editar/eliminar).
+       * - Para `tipoNegocioLocal === 1` (Servicios Personales) mostramos
+       *   el dropdown directamente (sin envoltura de permisos).
+       */
       columnHelper.accessor('editar', {
         header: '',
-        cell: ({ row }) => (
-          <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
+        cell: ({ row }) => {
+          const dropdown = (
             <EditDeleteDropdown
               tipoNegocio={'servicios-profesionales'}
               data={row.original}
-              title='Editar Servicio'
+              title={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.editarServicio}
               finish={setOnDelete}
             />
-          </AccionPermisoWrapper>
-        )
+          )
+
+          // Para tipoNegocio 1 (Servicios Personales) mostramos el dropdown
+          // independientemente de la verificación de permisos. Para otros
+          // tipos mantenemos el comportamiento con AccionPermisoWrapper.
+          return tipoNegocioLocal === 1 ? (
+            dropdown
+          ) : (
+            <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_SERVICIO}>
+              {dropdown}
+            </AccionPermisoWrapper>
+          )
+        }
       }),
       columnHelper.accessor('Nombre', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,
@@ -404,7 +436,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
       }),
       columnHelper.accessor('Id', {
         id: 'Sucursal',
-        header: 'Sucursal',
+        header: TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.sucursal ?? 'Branch',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary' sx={{ minWidth: 120 }}>
             {(() => {
@@ -426,7 +458,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
         )
       })
     ],
-    [params, sucursales]
+    [params, sucursales, tipoNegocioLocal]
   )
 
   const filteredData = useMemo(() => {
@@ -497,7 +529,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
 
             <div className='flex flex-col'>
               <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
-                Sucursal
+                {TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.sucursal ?? 'Branch'}
               </Typography>
               <CustomTextField
                 select
@@ -505,7 +537,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
                 onChange={e => setSelectedSucursal(Number(e.target.value) === 0 ? null : Number(e.target.value))}
                 className='is-[220px]'
               >
-                <MenuItem value={0}>Todas</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.todos ?? 'All'}</MenuItem>
                 {sucursales.map(s => (
                   <MenuItem key={s.empresaId} value={s.empresaId}>{s.nombre}</MenuItem>
                 ))}

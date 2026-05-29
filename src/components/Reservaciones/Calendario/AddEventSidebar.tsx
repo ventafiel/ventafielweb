@@ -542,23 +542,24 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
    */
   const availableLocalidades = useMemo(() => {
     const localidades = Localidad.localidad ?? []
+    const showAllSucursales = Number(selectedSucursalId) === 0
 
     const normalized = localidades.filter(localidad => {
-      if (selectedSucursalId === '0') return false
-
       const rawStatus = localidad?.isEnable ?? localidad?.IsEnable
       const localidadAny = localidad as any
 
-      const rawSucursalId =
-        localidadAny?.sucursalid ??
-        localidadAny?.SucursalId ??
-        localidadAny?.empresaid ??
-        localidadAny?.empresaId ??
-        localidadAny?.EmpresaId ??
-        localidadAny?.rnc
+      if (!showAllSucursales) {
+        const rawSucursalId =
+          localidadAny?.sucursalid ??
+          localidadAny?.SucursalId ??
+          localidadAny?.empresaid ??
+          localidadAny?.empresaId ??
+          localidadAny?.EmpresaId ??
+          localidadAny?.rnc
 
-      if (rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0) {
-        if (String(rawSucursalId) !== String(selectedSucursalId)) return false
+        if (rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0) {
+          if (String(rawSucursalId) !== String(selectedSucursalId)) return false
+        }
       }
 
       if (typeof rawStatus === 'boolean') return rawStatus
@@ -710,8 +711,63 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
   }, [ArticulosRequest.data, formData.EventType, calendars.selectedEvent?.articulo, resolveArticuloZonaId, selectedEventFallback.articulo, InfoUser.empresaId, selectedSucursalNumericId, selectedEventSucursalId])
 
   useEffect(() => {
-    SetLocalidades(DataRequest.data as Localidades)
-  }, [DataRequest.data, SetLocalidades])
+    let isMounted = true
+
+    const loadLocalidades = async () => {
+      if (selectedSucursalNumericId > 0) {
+        SetLocalidades(DataRequest.data as Localidades)
+
+        return
+      }
+
+      const sucursalIds = Array.from(
+        new Set(
+          sucursales
+            .map((sucursal: any) => Number(sucursal?.empresaId ?? sucursal?.EmpresaId ?? 0))
+            .filter((id: number) => Number.isFinite(id) && id > 0)
+        )
+      )
+
+      if (sucursalIds.length === 0) {
+        SetLocalidades(DataRequest.data as Localidades)
+
+        return
+      }
+
+      try {
+        const responses = await Promise.all(
+          sucursalIds.map(async sucursalId => {
+            const response = await GetLocalida({ empresaId: infoUserEmpresaId, sucursalId })
+
+            return Array.isArray((response as Localidades)?.localidad) ? (response as Localidades).localidad : []
+          })
+        )
+
+        if (!isMounted) return
+
+        const mergedLocalidades = Array.from(
+          new Map(
+            responses
+              .flat()
+              .filter((localidad: any) => localidad && Number(localidad?.ID) > 0)
+              .map((localidad: any) => [Number(localidad.ID), localidad])
+          ).values()
+        )
+
+        SetLocalidades({ localidad: mergedLocalidades })
+      } catch {
+        if (!isMounted) return
+
+        SetLocalidades(DataRequest.data as Localidades)
+      }
+    }
+
+    void loadLocalidades()
+
+    return () => {
+      isMounted = false
+    }
+  }, [DataRequest.data, SetLocalidades, infoUserEmpresaId, selectedSucursalNumericId, sucursales])
 
   /**
    * Carga sucursales activas para forzar selección previa antes de zona.
