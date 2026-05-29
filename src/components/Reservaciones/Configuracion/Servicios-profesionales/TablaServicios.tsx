@@ -361,7 +361,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
             <EditDeleteDropdown
               tipoNegocio={'servicios-profesionales'}
               data={row.original}
-              title='Editar Servicio'
+              title={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.editarServicio}
               finish={setOnDelete}
             />
           )
@@ -436,7 +436,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
       }),
       columnHelper.accessor('Id', {
         id: 'Sucursal',
-        header: 'Sucursal',
+        header: TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.sucursal ?? 'Branch',
         cell: ({ row }) => (
           <Typography className='capitalize' color='text.primary' sx={{ minWidth: 120 }}>
             {(() => {
@@ -458,7 +458,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
         )
       })
     ],
-    [params, sucursales]
+    [params, sucursales, tipoNegocioLocal]
   )
 
   const filteredData = useMemo(() => {
@@ -529,7 +529,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
 
             <div className='flex flex-col'>
               <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
-                Sucursal
+                {TraduccionPages(params)?.Reseervaciones?.ConfiguracionLocalidades?.sucursal ?? 'Branch'}
               </Typography>
               <CustomTextField
                 select
@@ -537,7 +537,7 @@ const UserListTable = ({ tableData, isLoading = false }: TablaServiciosProps) =>
                 onChange={e => setSelectedSucursal(Number(e.target.value) === 0 ? null : Number(e.target.value))}
                 className='is-[220px]'
               >
-                <MenuItem value={0}>Todas</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.todos ?? 'All'}</MenuItem>
                 {sucursales.map(s => (
                   <MenuItem key={s.empresaId} value={s.empresaId}>{s.nombre}</MenuItem>
                 ))}

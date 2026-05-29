@@ -287,7 +287,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
                 submoduloId={SUBMODULE_IDS.OPERADORES}
                 options={[
                   {
-                    text: 'Editar',
+                    text: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.editar ?? 'Edit',
                     icon: 'tabler-edit text-[22px]',
                     accionId: ACTION_IDS.MODIFICAR_OPERARIO,
                     linkProps: {
@@ -300,7 +300,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
                     }
                   },
                   {
-                    text: 'Eliminar',
+                    text: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.eliminar ?? 'Delete',
                     icon: 'tabler-trash text-[22px]',
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
@@ -330,7 +330,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
         )
       }),
       columnHelper.accessor('Nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.nombre ?? 'Name',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {getAvatar({ avatar: row.original.Image_Url })}
@@ -344,7 +344,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
         )
       }),
       columnHelper.accessor('Titulo', {
-        header: 'titulo',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.titulo ?? 'Title',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -372,7 +372,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
         )
       }),
       columnHelper.accessor('FechaCreacion', {
-        header: 'Fecha Creacion',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.fechaCreacion ?? 'Creation Date',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -387,7 +387,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
       }),
       columnHelper.accessor('Id', {
         id: 'Sucursal',
-        header: 'Sucursal',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
@@ -490,7 +490,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
           <div className='flex items-end gap-3 w-full md:w-auto'>
             <div className='flex flex-col'>
               <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1, visibility: 'hidden' }}>
-                Sucursal
+                {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch'}
               </Typography>
               <DebouncedInput
                 value={globalFilter ?? ''}
@@ -502,7 +502,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
 
             <div className='flex flex-col'>
               <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
-                Sucursal
+                {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch'}
               </Typography>
               <CustomTextField
                 select
@@ -510,7 +510,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
                 onChange={e => setSelectedSucursal(Number(e.target.value) || null)}
                 className='is-[220px]'
               >
-                <MenuItem value={0}>Todas</MenuItem>
+                <MenuItem value={0}>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.todos ?? 'All'}</MenuItem>
                 {sucursales.map(s => (
                   <MenuItem key={s.empresaId} value={s.empresaId}>{s.nombre}</MenuItem>
                 ))}
@@ -548,7 +548,7 @@ const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps)
                 className='is-full sm:is-auto'
                 href='Configuracion/AddOperarios'
               >
-                Crear Operario
+                {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.botonCrear ?? 'Create Operator'}
               </Button>
             </AccionPermisoWrapper>
           </div>

@@ -1353,7 +1353,7 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
             <CustomTextField
               type='text'
-              label='Precio'
+              label={t?.DrawerAddReservaciones?.price ?? 'Price'}
               disabled={true}
               value={formatNumberInput(formData.price)}
               placeholder={TraduccionPages(params).Reseervaciones.DrawerAddReservaciones.price}
