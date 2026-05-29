@@ -246,11 +246,17 @@ const AppCalendar = (props: AppCalendarProps) => {
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
 
   // Para Servicios Profesionales (tipoNegocio=2): mostrar todas por defecto (0)
+  // Para Servicios Personales (tipoNegocio=1) también mostramos todas por defecto (0)
   // Para otros tipos: mostrar empresa principal por defecto
   const isServiciosProfesionales = Number.isFinite(propTipoNegocio) ? propTipoNegocio === 2 : false
+  const isServiciosPersonales = Number.isFinite(propTipoNegocio) ? propTipoNegocio === 1 : false
 
 
   const [selectedSucursalId, setSelectedSucursalId] = useState<number>(() => {
+    if (isServiciosProfesionales || isServiciosPersonales) {
+      return 0
+    }
+
     const saved = readReservacionesSucursalContext()
 
     if (saved && saved.empresaId) {

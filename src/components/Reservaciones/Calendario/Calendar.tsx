@@ -134,7 +134,7 @@ const Calendar = (props: CalenderProps) => {
       }
 
       const timeStr = arg.event.start ? formatTime(arg.event.start) : ''
-      
+
       const title =
         arg.event.title ||
         arg.event.extendedProps?.activoNombre ||
@@ -214,7 +214,7 @@ const Calendar = (props: CalenderProps) => {
       {/*
        * Dropdown de sucursales.
        * Solo se renderiza cuando el usuario tiene más de una sucursal disponible.
-       * La opción "Todas" solo aparece para Servicios Profesionales (tipoNegocio=2).
+       * La opción "Todas/All" aparece para tipos de negocio 1 y 2.
        */}
       {sucursales.length > 1 && (
         <div
@@ -254,7 +254,7 @@ const Calendar = (props: CalenderProps) => {
               }
             }}
           >
-            {tipoNegocio === 2 && (
+            {(tipoNegocio === 1 || tipoNegocio === 2) && (
               <MenuItem value={0}>
                 {currentLocale === 'es' ? 'Todas' : currentLocale === 'fr' ? 'Tous' : 'All'}
               </MenuItem>
