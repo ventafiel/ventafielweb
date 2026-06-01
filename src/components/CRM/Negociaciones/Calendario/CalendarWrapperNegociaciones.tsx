@@ -80,7 +80,7 @@ const CalendarWrapperNegociaciones = () => {
         const currentUserId = Number(userValues.usuarioid ?? 1335)
         const year = new Date().getFullYear()
 
-        const resp = await GetAllPresentacionesForYear(year, currentUserId)
+        const resp = await GetAllPresentacionesForYear(year, 0, currentUserId)
 
         setPresentaciones(resp)
       } catch (err) {
