@@ -140,6 +140,14 @@ export type NegotiationType2 = {
 
 const columnHelper = createColumnHelper<NegotiationType2>()
 
+const formatDate = (value?: string | null) => {
+    if (!value) return '-'
+
+    const d = new Date(value)
+
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('es-DO')
+}
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -318,15 +326,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 header: 'P.Unitario',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.UnitPrice}
-                    </Typography>
-                )
-            }),
-            columnHelper.accessor('UnitPrice', {
-                header: 'P.Unitario',
-                cell: ({ row }) => (
-                    <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.UnitPrice}
+                        ${Number(row.original.UnitPrice ?? 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </Typography>
                 )
             }),
@@ -342,7 +342,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 header: 'Fecha de Propuesta',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.InitialDate}
+                        {formatDate(row.original.InitialDate)}
                     </Typography>
                 )
             }),
@@ -350,7 +350,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 header: 'Fecha de Cierre',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        {row.original.FinalDate}
+                        {formatDate(row.original.FinalDate)}
                     </Typography>
                 )
             }),

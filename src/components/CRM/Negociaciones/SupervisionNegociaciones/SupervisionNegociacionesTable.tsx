@@ -48,6 +48,7 @@ import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
+import ProyeccionGrid from './ProyeccionGrid'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
 import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
@@ -1192,6 +1193,10 @@ const SupervisionNegociacionesTable = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <div className='mb-6'>
+        <ProyeccionGrid />
+      </div>
 
       <Card>
         <CardContent>
