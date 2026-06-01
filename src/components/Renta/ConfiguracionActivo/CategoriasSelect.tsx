@@ -36,6 +36,48 @@ interface Categoria {
   avatar?: string
 }
 
+const ViewCategoriaDialog = ({
+  open,
+  onClose,
+  categoria
+}: {
+  open: boolean
+  onClose: () => void
+  categoria: Categoria | null
+}) => {
+  return (
+    <Dialog open={open} onClose={onClose}>
+      <DialogTitle>Detalles de la Categoría</DialogTitle>
+      <DialogContent>
+        {categoria ? (
+          <Box>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>ID:</strong> {categoria.id}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Empresa ID:</strong> {categoria.empresaId}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Nombre:</strong> {categoria.nombre}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Estado:</strong> {categoria.estado}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Descripción:</strong> {categoria.descripcion || 'N/A'}
+            </Typography>
+          </Box>
+        ) : (
+          <Typography>No se encontraron detalles de la categoría.</Typography>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cerrar</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
 // Componente memoizado para el formulario de creación
 const CreateCategoriaDialog = memo(
   ({
@@ -215,6 +257,8 @@ const CategoriasPage: React.FC = () => {
   const [openCreateDialog, setOpenCreateDialog] = useState<boolean>(false)
   const [openEditDialog, setOpenEditDialog] = useState<boolean>(false)
   const [editCategoria, setEditCategoria] = useState<Categoria | null>(null)
+  const [openViewDialog, setOpenViewDialog] = useState<boolean>(false)
+  const [viewCategoria, setViewCategoria] = useState<Categoria | null>(null)
   const [isCreating, setIsCreating] = useState<boolean>(false)
   const [isEditing, setIsEditing] = useState<boolean>(false)
 
@@ -308,6 +352,11 @@ const CategoriasPage: React.FC = () => {
   const handleEditCategoria = (categoria: Categoria): void => {
     setEditCategoria(categoria)
     setOpenEditDialog(true)
+  }
+
+  const handleViewCategoria = (categoria: Categoria): void => {
+    setViewCategoria(categoria)
+    setOpenViewDialog(true)
   }
 
   const handleEditSubmit = async (categoria: Categoria): Promise<void> => {
@@ -439,6 +488,12 @@ const CategoriasPage: React.FC = () => {
         isEditing={isEditing}
       />
 
+      <ViewCategoriaDialog
+        open={openViewDialog}
+        onClose={() => setOpenViewDialog(false)}
+        categoria={viewCategoria}
+      />
+
       <CategoriaTable
         data={filteredCategorias}
         searchTerm={searchTerm}
@@ -446,6 +501,7 @@ const CategoriasPage: React.FC = () => {
         error={error}
         onDeleteSuccess={handleDeleteSuccess}
         onEdit={handleEditCategoria}
+        onView={handleViewCategoria}
       />
     </div>
   )

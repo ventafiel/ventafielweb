@@ -125,7 +125,7 @@ const UserListTable = ({ tableData }: { tableData: any }) => {
     () => [
       columnHelper.accessor('editar', {
         header: '',
-        cell: ({row}) => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={row.original} title='Editar Servicios'/>
+        cell: ({row}) => <EditDeleteDropdown tipoNegocio={'servicios-profesionales'} data={row.original} title={TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.editarServicio} />
       }),
       columnHelper.accessor('Nombre', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionServicios.nombre,

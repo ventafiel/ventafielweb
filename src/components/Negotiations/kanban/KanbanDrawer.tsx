@@ -40,6 +40,7 @@ import type {
   SellersSelector, CustomerServiceSelector, PlansVentafielSelector,
   ProductSelector, ServiceTypeSelector, CurrencySelector,
 } from '@/types/apps/CRM/Negotiations/NegotiationsTypes'
+import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // Slice Imports
 // import { /*editTask,*/ deleteTask } from '@/redux-store/slices/kanban'
@@ -52,10 +53,11 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 // import FiltroTipoPlan from '@/components/CRM/FiltroTipoPlan'
 import {
   GetClientsToSelect, GetProspectsToSelect, GetContactsToSelect,
-  GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
+  GetCustomerServicesToSelect, GetProductsToSelect,
   GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
   AddNewNegotiation, UpdateNegotiation
 } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import Swal from 'sweetalert2'
 
 // Data Imports
@@ -307,9 +309,29 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   const GetSellersForSelect = async () => {
-    await GetSellersToSelect().then((resp: SellersSelector[]) => {
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+    let supervisorParam: number | string = 0
 
-      setSellersForSelect(resp)
+    if (supervisorParam === 0 && valor.sellerId !== '4') {
+      supervisorParam = valor.sellerId
+    }
+
+    await GetFilterVendedorBySupervisorId(supervisorParam).then((resp: SellerType[]) => {
+      if (!Array.isArray(resp)) {
+        setSellersForSelect([])
+
+        return
+      }
+
+      const sellersMapped: SellersSelector[] = resp
+        .filter((seller, index, self) => index === self.findIndex(item => item.usuarioid === seller.usuarioid))
+        .map(seller => ({
+          sellerCode: String(seller.sellerId).length === 1 ? `0${seller.sellerId}` : String(seller.sellerId),
+          sellerName: seller.nombre,
+          sellerPhoto: seller.foto || ''
+        }))
+
+      setSellersForSelect(sellersMapped)
     })
   }
 

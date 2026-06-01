@@ -8,48 +8,129 @@ import CalendarWrapper from '@components/Reservaciones/Calendario/CalendarWrappe
 // Styled Component Imports
 import AppFullCalendar from '@/libs/styles/AppFullCalendar'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetReservaciones } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { GetOrdenesEvents } from '@/libs/Renta/OrdenesAdapter'
+import { GetAllActivoCategoriaByEmpresaId } from '@/libs/Renta/Activo'
+import { GetAllActivosByEmpresaId } from '@/libs/RentaApi/ActivosRequest'
 import { useEffect, useState } from 'react'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
-import type { ReservacionesType } from '@/types/apps/Reservaciones/reservacionesTypes'
 
 
 function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
+  const empresaId = UserInfo?.empresaId
 
-  const DataRequest: any = UseFidelizacionHook(GetReservaciones, UserInfo.empresaId)
+  const DataRequest: any = UseFidelizacionHook(GetOrdenesEvents, empresaId)
 
-  const [Data, SetData] = useState([] as ReservacionesType[])
+  const [Data, SetData] = useState([] as any[])
 
   useEffect(() => {
-    SetData(...[DataRequest.data])
+    let mounted = true
+
+    const loadCategorias = async () => {
+      try {
+        const [categorias, activos] = await Promise.all([
+          GetAllActivoCategoriaByEmpresaId({ empresaId }),
+          GetAllActivosByEmpresaId(empresaId)
+        ])
+
+        if (!mounted) return
+
+        const rentaCatalog = Array.isArray(categorias)
+          ? categorias
+              .filter((item: any) => String(item?.nombre ?? item?.nombreCategoria ?? item?.categoriaName ?? '').trim())
+              .map((item: any) => ({
+                type: 'categoria',
+                Id: item.id ?? item.categoriaActivoId ?? item.categoriaServicioId,
+                Nombre: String(item.nombre ?? item.nombreCategoria ?? item.categoriaName ?? '').trim(),
+                descripcion: item.description ?? item.descripcion ?? item.descripcionCategoria ?? '',
+                estatus: item.estado ?? item.estatus ?? '',
+                empresaId: item.empresaId ?? empresaId
+              }))
+          : []
+
+        const rentaActivosCatalog = Array.isArray(activos)
+          ? activos.map((item: any) => ({
+              id: Number(item.id ?? item.activoId ?? 0),
+              empresaId: item.empresaId ?? empresaId,
+              nombre: String(item.nombre ?? item.nombreActivo ?? '').trim(),
+              categoriaActivoId: Number(item.categoriaActivoId ?? item.categoriaId ?? 0),
+              categoriaName: String(item.categoriaName ?? item.categoria ?? '').trim(),
+              referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
+              codigoSerial: String(item.codigoSerial ?? '').trim()
+            }))
+          : []
+
+        localStorage.setItem('RentaCatalog', JSON.stringify(rentaCatalog))
+        localStorage.setItem('RentaActivosCatalog', JSON.stringify(rentaActivosCatalog))
+      } catch (error) {
+        console.error('No se pudieron cargar las categorías de Renta', error)
+      }
+    }
+
+    void loadCategorias()
+
+    return () => {
+      mounted = false
+    }
+  }, [empresaId])
+
+  useEffect(() => {
+    SetData(DataRequest.data ?? [])
   }, [DataRequest.data])
 
   const Datos: any = []
 
-  Data?.forEach((x) => {
+  Data?.forEach((x: any) => {
+    const categoriaNombre = String(x.categoriaName ?? x.categoria ?? x.eventType ?? 'Renta').trim()
+    const activoNombre = String(x.activoNombre ?? x.nombreActivo ?? x.title ?? x.nombre ?? '').trim()
+
     Datos.push({
       id: x.id,
       url: '',
-      title: x.title,
-      start: new Date(x.startDate),
-      end: new Date(x.endDate),
+      title: x.factura ?? x.notes ?? activoNombre ?? x.title ?? x.nombre ?? '',
+      start: x.startDate ? new Date(x.startDate) : null,
+      end: x.endDate ? new Date(x.endDate) : null,
       allDay: x.allDay,
+      categoria: categoriaNombre,
+      categoriaName: categoriaNombre,
+      categoriaId: x.categoriaId ?? x.CategoriaId ?? x.categoriaActivoId ?? null,
+      activoNombre,
+      usuarioReserva: x.usuarioReserva ?? x.clienteId ?? x.usuarioId ?? null,
+      clienteId: x.clienteId ?? x.usuarioReserva ?? null,
+      monto: Number(x.monto ?? 0),
+      descuento: Number(x.descuento ?? 0),
+      modalidad: x.modalidad ?? 'Horas',
+      tiempoRenta: Number(x.tiempoRenta ?? 0),
+      factura: x.factura ?? '',
+      notes: x.notes ?? '',
       extendedProps: {
-        calendar: x.eventType
+        calendar: categoriaNombre,
+        categoria: categoriaNombre,
+        categoriaName: categoriaNombre,
+        categoriaId: x.categoriaId ?? x.CategoriaId ?? x.categoriaActivoId ?? null,
+        activoNombre,
+        usuarioReserva: x.usuarioReserva ?? x.clienteId ?? x.usuarioId ?? null,
+        clienteId: x.clienteId ?? x.usuarioReserva ?? null,
+        monto: Number(x.monto ?? 0),
+        descuento: Number(x.descuento ?? 0),
+        modalidad: x.modalidad ?? 'Horas',
+        tiempoRenta: Number(x.tiempoRenta ?? 0),
+        factura: x.factura ?? '',
+        notes: x.notes ?? '',
+        descripcion: x.description ?? x.notes ?? ''
       },
       articulo: x.articulo,
       eventId: x.eventId
     })
   })
 
-  localStorage.setItem("Calendario", JSON.stringify(Datos))
+  localStorage.setItem('CalendarioRenta', JSON.stringify(Datos))
 
   return (
     <Card className='overflow-visible'>
       <AppFullCalendar className='app-calendar'>
-        <CalendarWrapper events={Datos != null ? Datos as EventType : [] as any} />
+        <CalendarWrapper storageKey='CalendarioRenta' events={Datos != null ? Datos as EventType : [] as any} />
       </AppFullCalendar>
     </Card>
   )

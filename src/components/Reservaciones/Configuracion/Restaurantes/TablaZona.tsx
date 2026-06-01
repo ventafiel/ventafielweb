@@ -52,7 +52,6 @@ import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { CardContent, CircularProgress, Switch } from '@mui/material'
 import { Update_Enable_Precio, Update_isEnable } from '@/libs/ReservacionesApi/LocalidadesRequest'
-import { readReservacionesSucursalContext, resolveReservacionesEmpresaId } from '../Localidades/sucursalContext'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -143,8 +142,14 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
   const tAny = t as any
 
   const InfoUser = JSON.parse(localStorage.getItem('Values')!)
-  const activeSucursalContext = readReservacionesSucursalContext()
-  const activeEmpresaId = resolveReservacionesEmpresaId(activeSucursalContext?.empresaId, Number(InfoUser.empresaId))
+  const empresaPrincipalId = Number(InfoUser.empresaId)
+
+  const sucursalIdParaPayload =
+    Number.isFinite(Number(selectedEmpresaId)) &&
+    Number(selectedEmpresaId) > 0 &&
+    Number(selectedEmpresaId) !== Number(empresaPrincipalId)
+      ? Number(selectedEmpresaId)
+      : undefined
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -180,8 +185,8 @@ const TablaRestaurante = ({ tableData, onRefresh, isLoading = false, sucursales,
   const parameters = (value: ZonaType, overrides?: { isEnable?: boolean; enable_Precio?: boolean }) => {
     return {
       id: value.ID,
-      empresaId: activeEmpresaId,
-      SucursalId: selectedEmpresaId,
+      empresaId: empresaPrincipalId,
+      ...(sucursalIdParaPayload ? { SucursalId: sucursalIdParaPayload } : {}),
       nombre: value.Nombre,
       price: value.Precio,
       isEnable: overrides?.isEnable ?? Boolean(value.isEnable),

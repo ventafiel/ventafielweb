@@ -55,10 +55,11 @@ interface ActivosTableProps {
   onDelete: (id: number) => Promise<void>
   onEdit: (activo: Activo) => void
   onView: (id: number) => void 
+  onCalendar: (activo: Activo) => void
   onToggleStatus: (activo: Activo) => void
 }
 
-const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, error, onDelete, onEdit, onView , onToggleStatus}) => {
+const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, error, onDelete, onEdit, onView, onCalendar, onToggleStatus }) => {
   const [globalFilter, setGlobalFilter] = useState(searchTerm)
 
   const [menuState, setMenuState] = useState<{
@@ -105,7 +106,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
         onDelete(rowId) // Eliminación directa sin confirmación
         break
       case 'Calendario':
-        //console.log(`Calendario para activo con ID ${rowId}`)
+        onCalendar(rowData)
         break
       case 'Activar':     // estos case son para el mismo boton de activar y desactivar
       case 'Desactivar':  // hacen la misma funcion pero con un texto diferente
@@ -130,13 +131,13 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
 
           const isActivo = rowData.estado === 'Activo';
           const toggleText = isActivo ? 'Desactivar' : 'Activar';
-          const icon = isActivo ? <i className='tabler-ban text-[20px]' /> : <i className='tabler-upload text-[30px]' />;
+          const icon = isActivo ? <i className='tabler-ban text-[20px] mr-2' /> : <i className='tabler-upload text-[30px] mr-2' />;
 
           const options = [
-            { text: 'Ver', icon: <i className='tabler-file-text text-[20px] p-2' />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
-            { text: 'Editar', icon: <i className='tabler-edit text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
-            { text: 'Eliminar', icon: <i className='tabler-trash text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
-            { text: 'Calendario', icon: <i className='tabler-calendar text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
+            { text: 'Ver', icon: <i className='tabler-file-text text-[20px] p-2 mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
+            { text: 'Editar', icon: <i className='tabler-edit text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
+            { text: 'Eliminar', icon: <i className='tabler-trash text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
+            { text: 'Calendario', icon: <i className='tabler-calendar text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
             { text: toggleText, icon: icon , menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
           ]
 
@@ -212,7 +213,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
         ),
       }),
     ],
-    [menuState.anchorEl, menuState.rowId]
+    [menuState.anchorEl, menuState.rowId, handleMenuSelect]
   )
 
   const table = useReactTable({
