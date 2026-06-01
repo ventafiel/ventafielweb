@@ -118,7 +118,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const getPhaseHexColor = (phaseName: string): string => {
+export const getPhaseHexColor = (phaseName: string): string => {
   const map: Record<string, string> = {
     'Nueva': '#607D8B',                  // azul-gris (no gris puro)
     'Presentadas': '#FF9800',            // naranja
@@ -263,7 +263,7 @@ const SupervisionNegociacionesTable = () => {
         if (seller) {
           setSelectedSellerName(seller.nombre)
 
-          await fetchData(sellersData, String(seller.sellerId))
+          await fetchData(sellersData)
 
           return
         }
@@ -284,7 +284,7 @@ const SupervisionNegociacionesTable = () => {
     //     ///clcear localstorge
     //     localStorage.removeItem('sellerListByDeal');
     // }
-  }, [selectedYear, selectedSellerName, selectedOpenOrClosed, selectedEtapa])
+  }, [selectedYear, selectedSellerId, selectedOpenOrClosed, selectedEtapa])
 
   /*const fetchNegotiations = async () => {
       try {
@@ -305,12 +305,12 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async (sellersData?: SellerType[], sellerIdParam?: string) => {
+  const fetchData = async (sellersData?: SellerType[]) => {
     try {
       setLoading(true)
 
-      // Usar el parámetro pasado o el estado actual
-      const finalSellerId = sellerIdParam !== undefined ? sellerIdParam : (selectedSellerId || '')
+      // El backend ahora espera sellerId numérico (0 = todos)
+      const sellerIdParam = Number(selectedSellerId) || 0
 
       // Enviar el ID de la etapa directamente al backend (null si no hay selección)
       const phaseIDParam = selectedEtapa && Number(selectedEtapa) !== 0
@@ -321,7 +321,7 @@ const SupervisionNegociacionesTable = () => {
         1, // pageNumber
         1000, // pageSize
         selectedYear,
-        finalSellerId,
+        sellerIdParam,
         selectedOpenOrClosed,
         phaseIDParam
       )
