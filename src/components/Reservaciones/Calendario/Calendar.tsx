@@ -165,7 +165,9 @@ const Calendar = (props: CalenderProps) => {
         info.event.extendedProps?.notes ||
         info.event.extendedProps?.descripcion ||
         ''
+        
       info.el.title = desc ? `${info.event.title} - ${desc}` : info.event.title
+
     },
 
     eventClassNames({ event: calendarEvent }: any) {
