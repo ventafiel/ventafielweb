@@ -1195,7 +1195,12 @@ const SupervisionNegociacionesTable = () => {
       </Dialog>
 
       <div className='mb-6'>
-        <ProyeccionGrid />
+        <ProyeccionGrid
+          selectedEtapa={selectedEtapa}
+          selectedProducto={selectedProducto}
+          selectedSellerId={Number(selectedSellerId) || 0}
+          selectedOpenOrClosed={selectedOpenOrClosed}
+        />
       </div>
 
       <Card>
