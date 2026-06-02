@@ -142,9 +142,16 @@ const Calendar = (props: CalenderProps) => {
         arg.event.extendedProps?.factura ||
         ''
 
+      const desc =
+        arg.event.extendedProps?.description ||
+        arg.event.extendedProps?.notes ||
+        arg.event.extendedProps?.descripcion ||
+        ''
+
       return {
         html: `<div style="display: flex; flex-direction: column; gap: 2px; width: 100%;">
           <div style="display:flex; align-items:center; gap:8px;"><strong>${timeStr}</strong><span>${title}</span></div>
+          ${desc ? `<div style="font-size: 0.75rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${desc}</div>` : ''}
         </div>`
       }
     },
@@ -152,7 +159,15 @@ const Calendar = (props: CalenderProps) => {
     eventDidMount(info: any) {
       info.el.style.whiteSpace = 'normal'
       info.el.style.overflow = 'visible'
-      info.el.title = info.event.title
+      
+      const desc =
+        info.event.extendedProps?.description ||
+        info.event.extendedProps?.notes ||
+        info.event.extendedProps?.descripcion ||
+        ''
+        
+      info.el.title = desc ? `${info.event.title} - ${desc}` : info.event.title
+
     },
 
     eventClassNames({ event: calendarEvent }: any) {
