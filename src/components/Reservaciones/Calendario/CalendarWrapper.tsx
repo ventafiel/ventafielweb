@@ -190,7 +190,7 @@ const resolveIsEnabled = (item: any) => {
  * @returns Id numérico válido de servicio/mesa/operador, o 0 si no hay dato usable.
  */
 const resolveEventId = (item: any) => {
-  const candidates = [item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo, item?.eventType]
+  const candidates = [item?.eventTypeId, item?.EventTypeId, item?.servicioId, item?.ServicioId, item?.eventId, item?.EventTypeBool, item?.Articulo, item?.articulo, item?.eventType]
 
   for (const value of candidates) {
     const parsed = Number(value)
@@ -245,18 +245,24 @@ const AppCalendar = (props: AppCalendarProps) => {
 
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
 
-  // Para Servicios Profesionales (tipoNegocio=2): mostrar todas por defecto (0)
-  // Para otros tipos: mostrar empresa principal por defecto
+  // Para Restaurante (tipoNegocio=0), Servicios Profesionales (tipoNegocio=2)
+  // y Servicios Personales (tipoNegocio=1) mostramos todas por defecto (0).
+  // Para otros tipos: mostrar empresa principal por defecto.
   const isServiciosProfesionales = Number.isFinite(propTipoNegocio) ? propTipoNegocio === 2 : false
+  const isServiciosPersonales = Number.isFinite(propTipoNegocio) ? propTipoNegocio === 1 : false
 
 
   const [selectedSucursalId, setSelectedSucursalId] = useState<number>(() => {
+    if (propTipoNegocio === 0 || isServiciosProfesionales || isServiciosPersonales) {
+      return 0
+    }
+
     const saved = readReservacionesSucursalContext()
 
     if (saved && saved.empresaId) {
       return Number(saved.empresaId)
     }
-    
+
     return isServiciosProfesionales ? 0 : fallbackContext.empresaId
   })
 
@@ -562,8 +568,9 @@ const AppCalendar = (props: AppCalendarProps) => {
                   x.servicioPrecio ?? x.ServicioPrecio ?? x.precio ?? x.Precio ?? x.price ?? x.Price ?? 0
                 ),
                 servicioId: Number(
-                  x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventId ?? x.EventTypeBool ?? 0
+                  x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventTypeId ?? x.EventTypeId ?? x.eventId ?? x.EventTypeBool ?? 0
                 ),
+                eventTypeId: Number(x.eventTypeId ?? x.EventTypeId ?? x.servicioId ?? x.ServicioId ?? 0),
                 disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                 disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
                 servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,
@@ -611,8 +618,9 @@ const AppCalendar = (props: AppCalendarProps) => {
                     x.servicioPrecio ?? x.ServicioPrecio ?? x.precio ?? x.Precio ?? x.price ?? x.Price ?? 0
                   ),
                   servicioId: Number(
-                    x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventId ?? x.EventTypeBool ?? 0
+                    x.servicioId ?? x.ServicioId ?? x.serviceId ?? x.ServiceId ?? x.eventTypeId ?? x.EventTypeId ?? x.eventId ?? x.EventTypeBool ?? 0
                   ),
+                  eventTypeId: Number(x.eventTypeId ?? x.EventTypeId ?? x.servicioId ?? x.ServicioId ?? 0),
                   disponibleNombre: x.disponibleNombre ?? x.DisponibleNombre ?? null,
                   disponibleCantidad: Number(x.disponibleCantidad ?? x.DisponibleCantidad ?? 0),
                   servicioNombre: x.servicioNombre ?? x.ServicioNombre ?? x.eventTypeNombre ?? x.EventTypeNombre ?? null,
@@ -915,7 +923,13 @@ const AppCalendar = (props: AppCalendarProps) => {
         }
       } as EventType
 
-      const selectedEventToDispatch = storageKey === 'CalendarioRenta' || TipoNegocio === 2
+      /**
+       * Decide cuál evento enviar al drawer:
+       * - Para Renta o Servicios (tipo 1/2) usamos `mergedEvent` para conservar
+       *   campos legacy y evitar perder `servicioPrecio`/`servicioNombre`.
+       * - Para otros tipos usamos el evento normalizado actual.
+       */
+      const selectedEventToDispatch = storageKey === 'CalendarioRenta' || TipoNegocio === 1 || TipoNegocio === 2
         ? mergedEvent
         : ((currentEvent ?? normalizedEvent ?? selectedById) as EventType)
 

@@ -1,5 +1,12 @@
 import { ReservacionesApi } from '../ApiConfi'
 
+/**
+ * Normaliza diversas entradas de fecha a formato ISO local `yyyy-MM-ddTHH:mm:ss`.
+ * - Acepta `Date`, timestamp numérico o string (con o sin segundos).
+ * - Devuelve `null` cuando no es convertible.
+ * @param {*} value Fecha en distintos formatos
+ * @returns {string|null} Fecha en ISO local o null
+ */
 const toIso8601LocalDateTime = value => {
   const formatFromDate = dateObj => {
     const year = dateObj.getFullYear()
@@ -124,7 +131,10 @@ export const GetReservaciones_Disponible = async params => {
 export const CreateReservaciones_Espacio = async params => {
   try {
     /**
-     * El backend exige SucursalId, ZonaId y usuarioid para crear la reservación.
+     * Crea una reservación tipo 'Espacio' en backend.
+     * - Envía el bloque `reservacion_Espacio` requerido por el contrato.
+     * - `params` debe incluir SucursalId, ZonaId, Articulo y usuarioid.
+     * @param {object} params Parámetros de reservación
      */
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
@@ -216,7 +226,10 @@ export const InsertTipoNegocio = async params => {
 export const CreateReservacion_Personal = async params => {
   try {
     /**
-     * El backend exige SucursalId, ZonaId y usuarioid para crear la reservación personal.
+     * Crea una reservación tipo 'Personal' en backend.
+     * - Envía el bloque `reservacion_Personal` con `operador` cuando aplica.
+     * - Para servicios sin operador `operador` se envía `null`.
+     * @param {object} params Parámetros de reservación
      */
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
@@ -244,9 +257,7 @@ export const CreateReservacion_Personal = async params => {
           empresaID: params.empresaid,
           title: params.title,
           descripcion: params.description,
-          operador: {
-            id: params.OperarioId ?? params.Articulo
-          }
+          operador: params.OperarioId ? { id: params.OperarioId } : null
         },
         usuarioid: params.usuarioId ?? params.usuarioid,
         UsuarioId: params.usuarioId
@@ -269,7 +280,10 @@ export const UpdateReservacion_Personal = async params => {
   try {
     // Primero hacer el fetch y guardar la respuesta
     /**
-     * La actualización también debe enviar SucursalId y ZonaId para respetar el nuevo contrato.
+     * Actualiza una reservación personal existente.
+     * - Incluye `reservacion_Personal` cuando se provee `params.reservacion_Personal`.
+     * - `params.Id` o `params.reservacionId` indica la reservación a actualizar.
+     * @param {object} params Parámetros de actualización
      */
     const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservas`, {
       method: 'PUT',
@@ -291,7 +305,8 @@ export const UpdateReservacion_Personal = async params => {
         usuarioid: params.usuarioId ?? params.usuarioid,
         tipoNegocio: params.tipoNegocio ?? 0,
         TipoNegocio: params.TipoNegocio ?? params.tipoNegocio ?? 0,
-        OperarioId: params.OperarioId ?? null
+        OperarioId: params.OperarioId ?? null,
+        reservacion_Personal: params.reservacion_Personal ?? undefined
       })
     })
 

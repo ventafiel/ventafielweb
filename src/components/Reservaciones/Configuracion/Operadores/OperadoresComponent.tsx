@@ -401,13 +401,13 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   return (
     <>
       <Card>
-        <CardHeader title={'Informacion General'} />
+        <CardHeader title={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.informacionGeneral ?? 'General Information'} />
         <CardContent>
           <Grid container justifyContent={'center'} spacing={{ xs: 3, sm: 8 }}>
             <Grid item xs={6} md={6} lg={7}>
               <Grid container spacing={4}>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Nombre</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.nombre ?? 'Name'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -420,7 +420,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Cedula</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.cedula ?? 'ID'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -433,7 +433,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Email</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.correo ?? 'Email'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -446,7 +446,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Telefono</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.whatsapp ?? 'Phone'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -459,7 +459,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Titulo</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.puesto ?? 'Title'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -472,7 +472,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Sucursal</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch'}</Typography>
                   <CustomTextField
                     select
                     className='h-[38px]'
@@ -495,7 +495,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   </CustomTextField>
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Servicios</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.servicios ?? 'Services'}</Typography>
                   <FormControl fullWidth className='mt-3'>
                     <Select
                       className='h-[38px]'
@@ -506,7 +506,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       input={<OutlinedInput />}
                       renderValue={selected => {
                         if (selected.length === 0) {
-                          return <em>Servicios...</em>
+                          return <em>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.servicios ?? 'Services'}...</em>
                         }
 
                         return selected.join(', ')
@@ -528,7 +528,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   </FormControl>
                 </Grid>
                 <Grid item xs={12}>
-                  <Typography>Status</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.status ?? 'Status'}</Typography>
                   <Switch
                     checked={DataForm.isEnable ?? true}
                     onChange={x => SetDataForm({ ...DataForm, isEnable: x.target.checked })}
@@ -583,7 +583,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
               borderBottom={'1px'}
               style={{ borderBottomStyle: 'inset', borderBlockColor: 'opacity:0.22 #2F2B3D1F' }}
             >
-              <Typography variant={'h3'}>Disponibilidad</Typography>
+              <Typography variant={'h3'}>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.disponibilidad ?? 'Availability'}</Typography>
             </Grid>
             <Grid item xs={12} container justifyContent={'center'} marginLeft={7}>
               {['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'].map(dia => {
@@ -665,10 +665,10 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   type='reset'
                   href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)}
                 >
-                  Cancelar
+                  {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.botonCancelar ?? 'Cancel'}
                 </Button>
                 <Button variant='contained' color='primary' onClick={() => HandlerOperador()}>
-                  Guardar
+                  {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.botonGuardar ?? 'Save'}
                 </Button>
               </div>
             </Grid>
