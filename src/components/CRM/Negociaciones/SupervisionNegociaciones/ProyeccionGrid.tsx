@@ -59,7 +59,6 @@ const buildRangos = (today: Date): Rango[] => {
   ]
 }
 
-// Compara solo año-mes-día, ignorando hora y timezone
 const toYMD = (value: string | Date): string => {
   if (typeof value === 'string') return value.slice(0, 10)
 
@@ -120,7 +119,19 @@ const contarPresentaciones = (
 const formatUSD = (value: number) =>
   `USD ${value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
 
-const ProyeccionGrid = () => {
+type Props = {
+  selectedEtapa: string | number
+  selectedProducto: string
+  selectedSellerId: number
+  selectedOpenOrClosed: number
+}
+
+const ProyeccionGrid = ({
+  selectedEtapa,
+  selectedProducto,
+  selectedSellerId,
+  selectedOpenOrClosed
+}: Props) => {
   const [deals, setDeals] = useState<SupervidorNegociacionDTO[]>([])
   const [presentaciones, setPresentaciones] = useState<PresentacionCalendarDTO[]>([])
   const [loading, setLoading] = useState(true)
@@ -150,13 +161,13 @@ const ProyeccionGrid = () => {
         const userValues = JSON.parse(localStorage.getItem('Values') || '{}')
         const currentUserId = Number(userValues.usuarioid ?? 1335)
 
-        // Mismos parámetros que la tabla: sellerId del usuario logueado, year=0, openOrClosed=1
-        const sellerIdParam = Number(userValues.sellerId) || 0
+        const phaseIDParam = selectedEtapa && Number(selectedEtapa) !== 0 ? Number(selectedEtapa) : null
 
+        // year=0 fijo: el grid ancla a hoy, ignora el filtro de Año de la tabla
         const [dealsResp, ...presentacionesByYear] = await Promise.all([
-          GetSupervisionNegociaciones(1, 5000, 0, sellerIdParam, 1, null),
+          GetSupervisionNegociaciones(1, 5000, 0, selectedSellerId, selectedOpenOrClosed, phaseIDParam),
           ...years.map(y =>
-            GetAllPresentacionesForYear(y, 0, currentUserId).catch(() => [] as PresentacionCalendarDTO[])
+            GetAllPresentacionesForYear(y, selectedSellerId, currentUserId).catch(() => [] as PresentacionCalendarDTO[])
           )
         ])
 
@@ -170,17 +181,23 @@ const ProyeccionGrid = () => {
     }
 
     fetchAll()
-  }, [])
+  }, [selectedSellerId, selectedEtapa, selectedOpenOrClosed])
+
+  const filteredDeals = useMemo(() => {
+    if (!selectedProducto) return deals
+
+    return deals.filter(d => d.product === selectedProducto)
+  }, [deals, selectedProducto])
 
   const periodos = useMemo(() => {
     const rangos = buildRangos(new Date())
 
     return rangos.map(r => ({
       ...r,
-      ...contarEnRango(deals, r.start, r.end),
+      ...contarEnRango(filteredDeals, r.start, r.end),
       presentaciones: contarPresentaciones(presentaciones, r.start, r.end)
     }))
-  }, [deals, presentaciones])
+  }, [filteredDeals, presentaciones])
 
   const handlePresentacionesClick = (p: typeof periodos[number]) => {
     if (p.presentaciones === 0) return
@@ -195,7 +212,7 @@ const ProyeccionGrid = () => {
   const handleCierresClick = (p: typeof periodos[number]) => {
     if (p.cierres === 0) return
 
-    const lista = filtrarCierres(deals, p.start, p.end)
+    const lista = filtrarCierres(filteredDeals, p.start, p.end)
 
     setSelectedCierresTitulo(p.titulo)
     setSelectedCierres(lista)
