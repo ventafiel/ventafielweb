@@ -192,6 +192,7 @@ const TableEventosComponent = () => {
         globalFilterFn: (row, columnId, filterValue) => {
             const search = String(filterValue).toLowerCase();
             const { original } = row;
+            
             return (
                 (original.conciertoNombre || '').toLowerCase().includes(search) ||
                 (original.clienteNombre || '').toLowerCase().includes(search) ||
