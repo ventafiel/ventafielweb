@@ -269,11 +269,19 @@ const TableEventosComponent = () => {
             }),
             columnHelper.accessor('cantidad', {
                 header: 'CUPOS DISPONIBLES',
-                cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.cantidad ?? 0}
-                    </Typography>
-                )
+                cell: ({ row }) => {
+                    const tipos = row.original.tipos
+                    
+                    const totalDisponible = Array.isArray(tipos)
+                        ? tipos.reduce((sum: number, tipo) => sum + Number(tipo.cantidadDisponible ?? 0), 0)
+                        : (row.original.cantidadDisponible ?? row.original.cantidad ?? 0)
+
+                    return (
+                        <Typography className='font-medium' color='text.primary'>
+                            {totalDisponible}
+                        </Typography>
+                    )
+                }
             }),
             columnHelper.accessor('fecha_Inicio', {
                 header: 'FECHA DE INICIO',
@@ -369,7 +377,7 @@ const TableEventosComponent = () => {
                     <Card className='mt-5'>
                         <CardContent>
                             <Typography variant='h2' component='h2'>
-                                Lista de Eventosoki, podrias confirmar 
+                                Lista de Eventos 
                             </Typography>
                            
                         </CardContent>

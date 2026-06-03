@@ -161,6 +161,24 @@ export const GetBoletos = async (params) => {
     }
 }
 
+export const GetHistorialComprasEmpresa = async (empresaId, pageNumber, pageSize) => {
+    try {
+        const token = localStorage.getItem('Token');
+
+        const response = await fetch(`${evento}/orders/GetHistorialComprasEmpresa?empresaId=${empresaId}&pageNumber=${pageNumber}&pageSize=${pageSize}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token.slice(1, -1)}`,
+            }
+        })
+
+        return response.json()
+    } catch (error) {
+        throw new error(error)
+    }
+}
+
 export const UpdateEstado = async (id, estado) => {
   try{
     const token = localStorage.getItem('Token');

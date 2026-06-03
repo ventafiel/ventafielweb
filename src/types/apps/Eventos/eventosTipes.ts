@@ -1,3 +1,12 @@
+export type EventoTipo = {
+  Titulo?: string
+  titulo?: string
+  nombre?: string
+  precio?: number | string
+  cantidadDisponible?: number | string
+  cantidad?: number | string
+}
+
 export type Eventos = {
   id: number
   titulo: string
@@ -7,4 +16,6 @@ export type Eventos = {
   cantidad: number
   fecha_Inicio: string | Date
   estado: string
+  cantidadDisponible: number
+  tipos?: EventoTipo[]
 }
