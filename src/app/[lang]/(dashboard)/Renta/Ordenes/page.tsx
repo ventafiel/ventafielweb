@@ -154,6 +154,8 @@ const TableSupport = () => {
         try {
             await DeleteActivoRenta({ id, usuarioid: valor.usuarioid, empresaid: valor.empresaId })
 
+            setData(prev => prev.filter(item => item.id !== id))
+            setTotal(prev => Math.max(prev - 1, 0))
 
             setSnackbar({
                 open: true,
@@ -178,6 +180,22 @@ const TableSupport = () => {
         setSnackbar(prev => ({ ...prev, open: false }))
     }
 
+    const handleSaveSuccess = (message: string) => {
+        setSnackbar({
+            open: true,
+            message,
+            severity: 'success'
+        })
+    }
+
+    const handleSaveError = (message: string) => {
+        setSnackbar({
+            open: true,
+            message,
+            severity: 'error'
+        })
+    }
+
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
 
         columnHelper.accessor('actions', {
@@ -200,15 +218,16 @@ const TableSupport = () => {
                             options={[
                                 {
                                     text: 'Modificar',
-                                    icon: 'tabler-edit text-[22px]',
+                                    icon: 'tabler-edit text-[22px] text-textSecondary me-2',
+                                    
                                     accionId: ACTION_IDS.MODIFICAR_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: () => handleEditClick(row.original)
                                     }
                                 },
                                 {
-                                    text: 'Estado de Orden >',
-                                    icon: 'tabler-truck text-[22px]',
+                                    text: 'Estado de Orden',
+                                    icon: 'tabler-truck text-[22px] text-textSecondary me-2',
                                     accionId: ACTION_IDS.ESTADO_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: handleOpen,
@@ -216,7 +235,7 @@ const TableSupport = () => {
                                 },
                                 {
                                     text: 'Eliminar',
-                                    icon: 'tabler-trash text-[22px]',
+                                    icon: 'tabler-trash text-[22px] text-textSecondary me-2',
                                     accionId: ACTION_IDS.ELIMINAR_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: () => handleDeleteClick(row.original.id),
@@ -437,7 +456,7 @@ const TableSupport = () => {
 
     useEffect(() => {
         fetchData();
-    }, [rows, page]);
+    }, []);
 
     useEffect(() => {
         fetchdatacard();
@@ -490,11 +509,19 @@ const TableSupport = () => {
 
     return (
         <div>
-            <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
+            <DialogCreateActivo
+                open={create}
+                onClose={handleClose}
+                Refrescardata={refreshData}
+                onSuccess={handleSaveSuccess}
+                onError={handleSaveError}
+            />
             <DialogCreateActivo
                 open={editOpen}
                 onClose={handleEditClose}
                 Refrescardata={refreshData}
+                onSuccess={handleSaveSuccess}
+                onError={handleSaveError}
                 editData={selectedOrder}
                 isEditing={true}
             />

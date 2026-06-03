@@ -42,9 +42,10 @@ import {
   GetProductsColors,
   UpdateProductos,
   DeleteVariants,
-  InsertVariants,
-  InsertImageProductPalaPizza,
-  DeleteImageProductPalaPizza
+  InsertVariants
+  
+  // InsertImageProductPalaPizza,
+  // DeleteImageProductPalaPizza
 } from '@/libs/ShoppingApi/ProductosRequest'
 
 // import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
@@ -243,19 +244,20 @@ function EditProductos() {
     const previewToRemove = imagePreviews[idx]
     const imageToRemove = value.productImages?.find(img => img.imageUrl === previewToRemove)
 
-    if (IsPalaPizza(valor.empresaId) && value.id && imageToRemove?.id) {
-      try {
-        await DeleteImageProductPalaPizza({
-          productId: value.id,
-          imageId: imageToRemove.id
-        })
-      } catch (error) {
-        setAlert({ severity: 'error', message: 'No se pudo eliminar la imagen en el servidor.' })
-        setTimeout(() => setAlert(null), 4000)
+    // Flujo especial de PalaPizza deshabilitado para la prueba.
+    // if (IsPalaPizza(valor.empresaId) && value.id && imageToRemove?.id) {
+    //   try {
+    //     await DeleteImageProductPalaPizza({
+    //       productId: value.id,
+    //       imageId: imageToRemove.id
+    //     })
+    //   } catch (error) {
+    //     setAlert({ severity: 'error', message: 'No se pudo eliminar la imagen en el servidor.' })
+    //     setTimeout(() => setAlert(null), 4000)
 
-        return
-      }
-    }
+    //     return
+    //   }
+    // }
 
     setImageFiles(prev => prev.filter((_, i) => i !== idx))
     setImagePreviews(prev => prev.filter((_, i) => i !== idx))
@@ -579,69 +581,60 @@ function EditProductos() {
   const UpdateProducto = async (params: ProductosTypes2) => {
     params.empresaid = valor.empresaId;
 
-    // #region Flujo palapizza 
-    if (IsPalaPizza(valor.empresaId)) {
-      const productId = data?.id;
-
-      // Subir todas las imágenes
-
-      const uploadedInfos: ProductImageInfo[] = [];
-
-      if (imageFiles.length > 0) {
-        for (const file of imageFiles) {
-          const resp = await UploadSingleFile(file);
-          const imageUrl = resp.url;
-
-          const palaPizzaParams = {
-            empresaId: valor.empresaId,
-            productId: productId,
-            imageUrl: String(imageUrl)
-          };
-
-          await InsertImageProductPalaPizza(palaPizzaParams);
-
-          const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
-
-          uploadedInfos.push({
-            id,
-            date: new Date().toISOString(),
-            productId: '',
-            imageUrl: String(imageUrl || ''),
-            empresaid: valor.empresaId
-          });
-        }
-      }
-
-      // Preparar la descripción desde el editor
-      const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent());
-      let descripcionFinal = '';
-
-      descripcionBlock.blocks.map(item => {
-        descripcionFinal += `${item.text}`;
-      });
-
-      // Parametros similares al flujo normal, solo campos requeridos para PalaPizza
-      params.productImages = [...(value.productImages || []), ...uploadedInfos];
-      params.descripcion = descripcionFinal;
-      params.empresaid = valor.empresaId;
-      params.nombre = value.nombre;
-      params.categoryId = value.categoryId;
-      params.precio = value.precio;
-      params.itbis = value.itbis;
-      params.imagenUrl = value.productImages?.[0]?.imageUrl || "";
-      params.imageUrl = value.imageUrl || "";
-
-      // En PalaPizza no necesitamos enviar code ni otros campos adicionales
-      // (mantener estructura equivalente a branch no-PalaPizza)
-      await UpdateProductos(params);
-
-      router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
-
-      return;
-
-    }
-    
-    // #endregion
+    // Flujo especial de PalaPizza deshabilitado para la prueba.
+    // if (IsPalaPizza(valor.empresaId)) {
+    //   const productId = data?.id;
+    //
+    //   const uploadedInfos: ProductImageInfo[] = [];
+    //
+    //   if (imageFiles.length > 0) {
+    //     for (const file of imageFiles) {
+    //       const resp = await UploadSingleFile(file);
+    //       const imageUrl = resp.url;
+    //
+    //       const palaPizzaParams = {
+    //         empresaId: valor.empresaId,
+    //         productId: productId,
+    //         imageUrl: String(imageUrl)
+    //       };
+    //
+    //       await InsertImageProductPalaPizza(palaPizzaParams);
+    //
+    //       const id = (resp?.id ? String(resp.id) : crypto.randomUUID());
+    //
+    //       uploadedInfos.push({
+    //         id,
+    //         date: new Date().toISOString(),
+    //         productId: '',
+    //         imageUrl: String(imageUrl || ''),
+    //         empresaid: valor.empresaId
+    //       });
+    //     }
+    //   }
+    //
+    //   const descripcionBlock = convertToRaw(descriptionValue.getCurrentContent());
+    //   let descripcionFinal = '';
+    //
+    //   descripcionBlock.blocks.map(item => {
+    //     descripcionFinal += `${item.text}`;
+    //   });
+    //
+    //   params.productImages = [...(value.productImages || []), ...uploadedInfos];
+    //   params.descripcion = descripcionFinal;
+    //   params.empresaid = valor.empresaId;
+    //   params.nombre = value.nombre;
+    //   params.categoryId = value.categoryId;
+    //   params.precio = value.precio;
+    //   params.itbis = value.itbis;
+    //   params.imagenUrl = value.productImages?.[0]?.imageUrl || "";
+    //   params.imageUrl = value.imageUrl || "";
+    //
+    //   await UpdateProductos(params);
+    //
+    //   router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
+    //
+    //   return;
+    // }
 
     if (!value?.nombre) {
       setAlert({ severity: 'error', message: 'Por favor escriba el nombre del producto' })

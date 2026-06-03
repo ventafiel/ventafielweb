@@ -12,7 +12,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import type { ZonaType } from '@/types/apps/Reservaciones/restauranteTypes'
 import { useEffect, useMemo, useState } from 'react'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { CreateLocalidad, UpdateLocalidad } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { useTour } from '@reactour/tour'
 import {
@@ -67,6 +67,28 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
   const values = JSON.parse(localStorage.getItem('Values') ?? '{}')
   const InfoUser = values
+  const empresaPrincipalId = resolveReservacionesEmpresaId(values?.empresaId, Number(values?.empresaId ?? 0))
+
+  /**
+   * Resuelve la sucursal asociada a la zona en modo edición.
+   *
+   * Algunas respuestas históricas solo traen `EmpresaId`; en ese caso se usa
+   * como fallback para mantener compatibilidad.
+   */
+  const resolveZonaSucursalId = (zona?: ZonaType) => {
+    const zonaAny = zona as any
+    const candidates = [zonaAny?.SucursalId, zonaAny?.sucursalId, zonaAny?.EmpresaId, zonaAny?.empresaId]
+
+    for (const candidate of candidates) {
+      const parsed = Number(candidate)
+
+      if (Number.isFinite(parsed) && parsed > 0) return parsed
+    }
+
+    return null
+  }
+
+  const selectedZonaSucursalId = resolveZonaSucursalId(data)
 
   const storedSucursalContext = readReservacionesSucursalContext()
 
@@ -88,7 +110,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
 
   const [selectedEmpresaId, setSelectedEmpresaId] = useState<number>(
-    data?.EmpresaId ?? storedSucursalContext?.empresaId ?? fallbackSucursal.empresaId
+    selectedZonaSucursalId ?? storedSucursalContext?.empresaId ?? fallbackSucursal.empresaId
   )
 
   /**
@@ -118,10 +140,7 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
      */
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({
-          rnc: fallbackSucursal.rnc,
-          status: 'ACT'
-        })
+        const response = await GetSucursales({ empresaId: fallbackSucursal.empresaId })
 
         if (!isMounted) return
 
@@ -148,9 +167,9 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
    */
   useEffect(() => {
     if (open) {
-      setSelectedEmpresaId(data?.EmpresaId ?? storedSucursalContext?.empresaId ?? fallbackSucursal.empresaId)
+      setSelectedEmpresaId(selectedZonaSucursalId ?? storedSucursalContext?.empresaId ?? fallbackSucursal.empresaId)
     }
-  }, [open, data?.EmpresaId, storedSucursalContext?.empresaId, fallbackSucursal.empresaId])
+  }, [open, selectedZonaSucursalId, storedSucursalContext?.empresaId, fallbackSucursal.empresaId])
 
   /**
    * Guarda en el contexto local la sucursal seleccionada cuando existe dentro
@@ -219,10 +238,17 @@ const DialogCrearRestaurante = ({ open, setOpen, data, title, onRefresh }: RoleD
 
     setIsSubmitting(true)
 
+    const sucursalIdParaPersistir = resolveReservacionesEmpresaId(selectedEmpresaId, fallbackSucursal.empresaId)
+
+    const empresaIdParaPersistir =
+      Number(sucursalIdParaPersistir) > 0 && Number(sucursalIdParaPersistir) !== Number(empresaPrincipalId)
+        ? empresaPrincipalId
+        : Number(sucursalIdParaPersistir) || empresaPrincipalId
+
     const requestPayload = {
       id: data?.ID,
-      empresaId: selectedEmpresaId,
-      SucursalId: selectedEmpresaId,
+      empresaId: empresaIdParaPersistir,
+      SucursalId: sucursalIdParaPersistir,
       nombre: formData.Nombre,
       price: formData.Price,
       image: formData.Img_url,

@@ -40,6 +40,7 @@ type CalenderProps = {
   selectedSucursalId: number
   sucursales: SucursalOption[]
   handleSucursalChange: (id: number) => void
+  tipoNegocio?: number
 }
 
 // Vars
@@ -132,12 +133,25 @@ const Calendar = (props: CalenderProps) => {
       }
 
       const timeStr = arg.event.start ? formatTime(arg.event.start) : ''
-      const title = arg.event.title || ''
+
+      const title =
+        arg.event.title ||
+        arg.event.extendedProps?.activoNombre ||
+        arg.event.extendedProps?.nombreActivo ||
+        arg.event.extendedProps?.nombre ||
+        arg.event.extendedProps?.factura ||
+        ''
+
+      const desc =
+        arg.event.extendedProps?.description ||
+        arg.event.extendedProps?.notes ||
+        arg.event.extendedProps?.descripcion ||
+        ''
 
       return {
-        html: `<div style="display: flex; align-items: center; gap: 4px; width: 100%;">
-          <strong>${timeStr}</strong>
-          <span>${title}</span>
+        html: `<div style="display: flex; flex-direction: column; gap: 2px; width: 100%;">
+          <div style="display:flex; align-items:center; gap:8px;"><strong>${timeStr}</strong><span>${title}</span></div>
+          ${desc ? `<div style="font-size: 0.75rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${desc}</div>` : ''}
         </div>`
       }
     },
@@ -145,7 +159,15 @@ const Calendar = (props: CalenderProps) => {
     eventDidMount(info: any) {
       info.el.style.whiteSpace = 'normal'
       info.el.style.overflow = 'visible'
-      info.el.title = info.event.title
+      
+      const desc =
+        info.event.extendedProps?.description ||
+        info.event.extendedProps?.notes ||
+        info.event.extendedProps?.descripcion ||
+        ''
+        
+      info.el.title = desc ? `${info.event.title} - ${desc}` : info.event.title
+
     },
 
     eventClassNames({ event: calendarEvent }: any) {
@@ -198,15 +220,8 @@ const Calendar = (props: CalenderProps) => {
   }
 
   return (
-
-    // Contenedor relativo: permite que el dropdown flote sobre el toolbar de FullCalendar
-    // sin alterar su layout interno ni romper los plugins.
     <div style={{ position: 'relative' }}>
 
-      {/*
-       * Dropdown de sucursales.
-       * Solo se renderiza cuando el usuario tiene más de una sucursal disponible.
-       */}
       {sucursales.length > 1 && (
         <div
           style={{
@@ -245,6 +260,9 @@ const Calendar = (props: CalenderProps) => {
               }
             }}
           >
+            <MenuItem value={0}>
+              {currentLocale === 'es' ? 'Todas' : currentLocale === 'fr' ? 'Tous' : 'All'}
+            </MenuItem>
             {sucursales.map(sucursal => (
               <MenuItem key={sucursal.empresaId} value={sucursal.empresaId}>
                 {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}

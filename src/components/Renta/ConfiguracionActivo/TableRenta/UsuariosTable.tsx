@@ -177,7 +177,7 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
     // const [addUserOpen, setAddUserOpen] = useState(false)
     const [rowSelection, setRowSelection] = useState({})
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [data, setData] = useState(...[tableData])
+    const [data, setData] = useState<any[]>(Array.isArray(tableData) ? tableData : [])
     const [globalFilter, setGlobalFilter] = useState('')
     const [updateTrigger, setUpdateTrigger] = useState(false)
 
@@ -212,10 +212,19 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
 
         GetClientes(params)
             .then(result => {
-                setData(result)
+                const normalizedData = Array.isArray(result)
+                    ? result
+                    : Array.isArray(result?.clientes)
+                        ? result.clientes
+                        : Array.isArray(result?.data)
+                            ? result.data
+                            : []
+
+                setData(normalizedData)
             })
             .catch(error => {
                 console.error('Error fetching states:', error)
+                setData([])
             })
     }, [empresaId, updateTrigger])
 
@@ -268,7 +277,7 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
                                 {
                                     text: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Edit,
                                     icon: 'tabler-edit text-[22px]',
-                                    accionId: ACTION_IDS.EDITAR_USUARIO_ECOMMERCE || ACTION_IDS.EDITAR_USUARIO_SISTEMA || ACTION_IDS.EDITAR_USUARIO_ECOMMERCE_ADICIONAL || ACTION_IDS.EDITAR_USUARIO_RENTA,
+                                    accionId: ACTION_IDS.EDITAR_USUARIO_RENTA,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary ',
                                         onClick: async () => {
@@ -283,7 +292,7 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
                                     icon: row.original.isEnable
                                         ? 'tabler-user-off text-[22px]'
                                         : 'tabler-user-check text-[22px]',
-                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE || ACTION_IDS.DESHABILITAR_USUARIO_SISTEMA || ACTION_IDS.DESHABILITAR_USUARIO_ECOMMERCE_ADICIONAL || ACTION_IDS.DESHABILITAR_USUARIO_RENTA,
+                                    accionId: ACTION_IDS.DESHABILITAR_USUARIO_RENTA,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
@@ -384,7 +393,7 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
     )
 
     const table = useReactTable({
-        data: data as ClientesTypes[],
+        data: Array.isArray(data) ? (data as ClientesTypes[]) : [],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -529,9 +538,8 @@ const UsuariosTable = ({ tableData }: { tableData?: any[] }) => {
                             </tbody>
                         ) : (
                             <tbody>
-                                {table
-                                    .getRowModel()
-                                    .rows.slice(0, table.getState().pagination.pageSize)
+                                {(table.getRowModel().rows ?? [])
+                                    .slice(0, table.getState().pagination.pageSize)
                                     .map(row => {
                                         return (
                                             <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
