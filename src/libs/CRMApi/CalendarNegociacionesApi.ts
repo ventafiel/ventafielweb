@@ -1,4 +1,5 @@
 import { GetAllAgendaDetails } from './CalendarRequestApi'
+import { getAllEmployees } from './NegotiationsRequests'
 
 export type CitaCalendarioDTO = {
   AppoimentId: number
@@ -63,4 +64,59 @@ export const GetCitasForDealMatch = async (
   const target = normalize(prospectName)
 
   return allCitas.filter(c => normalize(c.ProspectName) === target)
+}
+
+type AllCitasParams = {
+  year: number
+  departmentId: number
+  currentUserId: number
+  companySelected: string
+  idEmployee: number // 0 = iterar todos los empleados
+}
+
+/**
+ * Para el Calendario: devuelve todas las citas del año, opcionalmente filtradas por empleado.
+ * Si idEmployee = 0, obtiene la lista completa de empleados y consulta los 12 meses por cada uno.
+ */
+export const GetAllCitasForYear = async (params: AllCitasParams): Promise<CitaCalendarioDTO[]> => {
+  const { year, departmentId, currentUserId, companySelected, idEmployee } = params
+
+  let employeeIds: number[] = []
+
+  if (idEmployee && idEmployee !== 0) {
+    employeeIds = [idEmployee]
+  } else {
+    const employees: any[] = await getAllEmployees().catch(() => [])
+
+    employeeIds = employees
+      .map((e: any) => Number(e?.IDEmployee ?? e?.IdEmployee ?? e?.id ?? 0))
+      .filter(id => id > 0)
+  }
+
+  const months = Array.from({ length: 12 }, (_, i) => i + 1)
+
+  const tasks = employeeIds.flatMap(empId =>
+    months.map(month =>
+      GetCitasCalendarioNegociacion({
+        year,
+        departmentId,
+        idEmployee: empId,
+        currentUserId,
+        companySelected,
+        month
+      }).catch(() => [] as CitaCalendarioDTO[])
+    )
+  )
+
+  const results = await Promise.all(tasks)
+
+  return results
+    .flat()
+    .filter(c => {
+      if (!c.StarDate) return false
+
+      const d = new Date(c.StarDate)
+
+      return !isNaN(d.getTime()) && d.getFullYear() === year
+    })
 }

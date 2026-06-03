@@ -6,28 +6,34 @@ import type { EventInput, EventClickArg } from '@fullcalendar/core'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 
-import { GetSupervisionNegociaciones } from '@/libs/CRMApi/NegotiationsRequests'
-import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
+import { GetSupervisionNegociaciones, GetEmployeeBySellerId } from '@/libs/CRMApi/NegotiationsRequests'
 import {
   GetAllPresentacionesForYear,
   type PresentacionCalendarDTO
 } from '@/libs/CRMApi/PresentacionesCalendarApi'
+import {
+  GetAllCitasForYear,
+  type CitaCalendarioDTO
+} from '@/libs/CRMApi/CalendarNegociacionesApi'
 import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
+import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores'
 import CalendarNegociaciones from './CalendarNegociaciones'
 import NegociacionDetailsDialog from './NegociacionDetailsDialog'
 import PresentacionEventDialog from './PresentacionEventDialog'
+import CitaEventDialog from './CitaEventDialog'
 
 const GREEN = '#4CAF50'
 const BLUE = '#2196F3'
+const PURPLE = '#9C27B0'
 
-type FilterValue = 'all' | 'deals' | 'presentaciones'
+type FilterValue = 'all' | 'deals' | 'presentaciones' | 'citas'
 
 const CalendarWrapperNegociaciones = () => {
   const [deals, setDeals] = useState<SupervidorNegociacionDTO[]>([])
   const [presentaciones, setPresentaciones] = useState<PresentacionCalendarDTO[]>([])
-  const [sellersByName, setSellersByName] = useState<Map<string, number>>(new Map())
 
   const [filter, setFilter] = useState<FilterValue>('all')
+  const [selectedSellerId, setSelectedSellerId] = useState<number>(0)
 
   const [selectedDeal, setSelectedDeal] = useState<SupervidorNegociacionDTO | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -35,11 +41,15 @@ const CalendarWrapperNegociaciones = () => {
   const [selectedPresentacion, setSelectedPresentacion] = useState<PresentacionCalendarDTO | null>(null)
   const [presentacionDialogOpen, setPresentacionDialogOpen] = useState(false)
 
+  const [citas, setCitas] = useState<CitaCalendarioDTO[]>([])
+  const [selectedCita, setSelectedCita] = useState<CitaCalendarioDTO | null>(null)
+  const [citaDialogOpen, setCitaDialogOpen] = useState(false)
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         // year=0 trae todas las negociaciones, sellerId=0 = todos los vendedores
-        const resp = await GetSupervisionNegociaciones(1, 1000, 0, 0, 1, null)
+        const resp = await GetSupervisionNegociaciones(1, 1000, 0, selectedSellerId, 1, null)
 
         if (Array.isArray(resp)) setDeals(resp)
       } catch (err) {
@@ -48,30 +58,7 @@ const CalendarWrapperNegociaciones = () => {
     }
 
     fetchData()
-  }, [])
-
-  useEffect(() => {
-    const fetchSellers = async () => {
-      try {
-        const resp = await GetFilterVendedorBySupervisorId(0)
-
-        if (Array.isArray(resp)) {
-          const map = new Map<string, number>()
-
-          resp.forEach((s: any) => {
-            if (s?.nombre && s?.sellerId !== undefined) {
-              map.set(String(s.nombre).toLowerCase().trim(), Number(s.sellerId))
-            }
-          })
-          setSellersByName(map)
-        }
-      } catch (err) {
-        console.error('Error cargando vendedores:', err)
-      }
-    }
-
-    fetchSellers()
-  }, [])
+  }, [selectedSellerId])
 
   useEffect(() => {
     const fetchPresentaciones = async () => {
@@ -90,6 +77,42 @@ const CalendarWrapperNegociaciones = () => {
 
     fetchPresentaciones()
   }, [])
+
+  useEffect(() => {
+    const fetchCitas = async () => {
+      try {
+        const userValues = JSON.parse(localStorage.getItem('Values') || '{}')
+        const departmentId = Number(userValues.deparmentId ?? userValues.departmentId ?? 32)
+        const currentUserId = Number(userValues.usuarioid ?? 1335)
+        const companySelected = String(userValues.companycode ?? 'TB')
+        const year = new Date().getFullYear()
+
+        let idEmployee = 0
+
+        if (selectedSellerId !== 0) {
+          const empResp: any = await GetEmployeeBySellerId(selectedSellerId).catch(() => null)
+
+          idEmployee = Number(
+            empResp?.IDEmployee ?? empResp?.IdEmployee ?? empResp?.id ?? empResp?.ID ?? 0
+          )
+        }
+
+        const resp = await GetAllCitasForYear({
+          year,
+          departmentId,
+          currentUserId,
+          companySelected,
+          idEmployee
+        })
+
+        setCitas(resp)
+      } catch (err) {
+        console.error('Error cargando citas para el calendario:', err)
+      }
+    }
+
+    fetchCitas()
+  }, [selectedSellerId])
 
   const dealEvents = useMemo<EventInput[]>(
     () =>
@@ -125,12 +148,31 @@ const CalendarWrapperNegociaciones = () => {
     [presentaciones]
   )
 
+  const citaEvents = useMemo<EventInput[]>(
+    () =>
+      citas
+        .filter(c => !!c.StarDate)
+        .map(c => ({
+          id: `cita-${c.AppoimentId}`,
+          title: `${c.AppoimentTitle || 'Cita'} — ${c.ProspectName || ''}`,
+          start: c.StarDate,
+          end: c.StarDate,
+          allDay: false,
+          backgroundColor: PURPLE,
+          borderColor: PURPLE,
+          textColor: '#fff',
+          extendedProps: { cita: c, eventType: 'cita' }
+        })),
+    [citas]
+  )
+
   const events = useMemo<EventInput[]>(() => {
     if (filter === 'deals') return dealEvents
     if (filter === 'presentaciones') return presentacionEvents
+    if (filter === 'citas') return citaEvents
 
-    return [...dealEvents, ...presentacionEvents]
-  }, [filter, dealEvents, presentacionEvents])
+    return [...dealEvents, ...presentacionEvents, ...citaEvents]
+  }, [filter, dealEvents, presentacionEvents, citaEvents])
 
   const handleEventClick = (info: EventClickArg) => {
     const type = info.event.extendedProps?.eventType
@@ -141,6 +183,17 @@ const CalendarWrapperNegociaciones = () => {
       if (pres) {
         setSelectedPresentacion(pres)
         setPresentacionDialogOpen(true)
+      }
+
+      return
+    }
+
+    if (type === 'cita') {
+      const c = info.event.extendedProps?.cita as CitaCalendarioDTO | undefined
+
+      if (c) {
+        setSelectedCita(c)
+        setCitaDialogOpen(true)
       }
 
       return
@@ -166,7 +219,17 @@ const CalendarWrapperNegociaciones = () => {
           <ToggleButton value='all'>Todo</ToggleButton>
           <ToggleButton value='deals'>Negociaciones</ToggleButton>
           <ToggleButton value='presentaciones'>Presentaciones</ToggleButton>
+          <ToggleButton value='citas'>Citas</ToggleButton>
         </ToggleButtonGroup>
+
+        <div className='min-w-[220px]'>
+          <CustomSelectVendedores
+            label=''
+            supervisor={0}
+            selectedSeller='todos'
+            onSellerSelect={sellerId => setSelectedSellerId(Number(sellerId) || 0)}
+          />
+        </div>
 
         <div className='flex items-center gap-3 text-xs' style={{ color: 'var(--mui-palette-text-secondary)' }}>
           <span className='inline-flex items-center gap-1'>
@@ -177,6 +240,10 @@ const CalendarWrapperNegociaciones = () => {
             <span style={{ width: 10, height: 10, borderRadius: 2, background: BLUE, display: 'inline-block' }} />
             Presentaciones
           </span>
+          <span className='inline-flex items-center gap-1'>
+            <span style={{ width: 10, height: 10, borderRadius: 2, background: PURPLE, display: 'inline-block' }} />
+            Citas
+          </span>
         </div>
       </div>
 
@@ -186,13 +253,18 @@ const CalendarWrapperNegociaciones = () => {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         deal={selectedDeal}
-        sellersByName={sellersByName}
       />
 
       <PresentacionEventDialog
         open={presentacionDialogOpen}
         onClose={() => setPresentacionDialogOpen(false)}
         presentacion={selectedPresentacion}
+      />
+
+      <CitaEventDialog
+        open={citaDialogOpen}
+        onClose={() => setCitaDialogOpen(false)}
+        cita={selectedCita}
       />
     </>
   )
