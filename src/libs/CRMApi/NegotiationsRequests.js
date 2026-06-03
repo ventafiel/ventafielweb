@@ -60,7 +60,7 @@ export const GetBusinessReport = async (params) => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}`,
+      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}&sellerId=${params.sellerId}`,
       {
         method: 'GET',
         headers: {

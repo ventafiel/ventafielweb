@@ -16,6 +16,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { GetBusinessReport } from '@/libs/CRMApi/NegotiationsRequests'
 
 import tableStyles from '@core/styles/table.module.css'
+import CustomSelectVendedores from '../CustomSelectVendedores';
 
 const months = [
     { key: 'january', label: 'Enero' },
@@ -37,6 +38,18 @@ export default function ReporteNegociaciones() {
     const [selectedYear, setSelectedYear] = useState<number>(currentYear)
     const [loading, setLoading] = useState<boolean>(false)
     const [data, setData] = useState<any[]>([])
+    
+    const [selectedSellerId, setSelectedSellerId] = useState<string>(
+        (() => {
+            try {
+                const v = JSON.parse(localStorage.getItem('Values')!)
+
+                return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
+            } catch (e) {
+                return ''
+            }
+        })()
+    )
 
     const normalizeReportRows = (rows: any[]) => {
         return rows.map(row => ({
@@ -63,7 +76,7 @@ export default function ReporteNegociaciones() {
             setLoading(true)
 
             try {
-                const result = await GetBusinessReport({ year: selectedYear })
+                const result = await GetBusinessReport({ year: selectedYear, sellerId: selectedSellerId, })
                 const rows = Array.isArray(result) ? result : (result?.data ?? result?.rows ?? [])
 
                 setData(normalizeReportRows(rows))
@@ -76,7 +89,7 @@ export default function ReporteNegociaciones() {
         }
 
         load()
-    }, [selectedYear])
+    }, [selectedYear, selectedSellerId])
 
     const totals = useMemo(() => {
         const t: any = { Totals: 0 }
@@ -104,6 +117,10 @@ export default function ReporteNegociaciones() {
         }))
     }, [data])
 
+      const handleSellerSelected = (selectedSellerId: string) => {
+        setSelectedSellerId(selectedSellerId);
+    }
+
     return (
         <div className='flex flex-col gap-4'>
             <Card>
@@ -116,10 +133,12 @@ export default function ReporteNegociaciones() {
                             className='min-is-[100px]'
                             disabled={loading}
                         >
+                          <MenuItem key={0} value={0}>{'Todos'}</MenuItem>
                             {Array.from({ length: 5 }, (_, i) => currentYear - i).map(year => (
                                 <MenuItem key={year} value={year}>{year}</MenuItem>
                             ))}
                         </CustomTextField>
+                        <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
                     </div>
 
                     <div className='flex gap-2'>
