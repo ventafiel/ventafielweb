@@ -12,6 +12,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetCalls } from '@/libs/CRMApi/NegotiationsRequests'
+import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -35,6 +36,19 @@ export default function ReporteCalls() {
     const [selectedYear, setSelectedYear] = useState<number>(currentYear)
     const [loading, setLoading] = useState<boolean>(false)
     const [data, setData] = useState<any[]>([])
+
+    const [outSelectedSellerId, setOutSelectedSellerId] = useState<string>(
+        (() => {
+            try {
+                const v = JSON.parse(localStorage.getItem('Values')!)
+
+                return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
+            } catch (e) {
+                return ''
+            }
+        })()
+    )
+
 
     const normalizeReportRows = (rows: any[]) => {
         return rows.map(row => ({
@@ -63,7 +77,7 @@ export default function ReporteCalls() {
             setLoading(true)
 
             try {
-                const result = await GetCalls({ year: selectedYear })
+                const result = await GetCalls({ year: selectedYear, sellerId: outSelectedSellerId })
                 const rows = Array.isArray(result) ? result : (result?.items ?? result?.data ?? result?.rows ?? [])
 
                 setData(normalizeReportRows(rows))
@@ -76,7 +90,7 @@ export default function ReporteCalls() {
         }
 
         load()
-    }, [selectedYear])
+    }, [selectedYear, outSelectedSellerId])
 
     const totals = useMemo(() => {
         const t: any = { noClientes: 0, monto: 0, Totals: 0 }
@@ -109,6 +123,10 @@ export default function ReporteCalls() {
         }))
     }, [data])
 
+    const handleSellerSelected = (selectedSellerId: string) => {
+        setOutSelectedSellerId(selectedSellerId);
+    }
+
     return (
         <div className='flex flex-col gap-4'>
             <Card>
@@ -125,6 +143,7 @@ export default function ReporteCalls() {
                                 <MenuItem key={year} value={year}>{year}</MenuItem>
                             ))}
                         </CustomTextField>
+                        <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
                     </div>
 
                     <div className='flex gap-2'>
