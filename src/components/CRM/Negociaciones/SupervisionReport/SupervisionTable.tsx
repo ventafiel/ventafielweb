@@ -199,7 +199,7 @@ const SupervisionTable = () => {
 
                 // `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
 
-                `http://localhost:44308/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
+                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         'Authorization': `Bearer ${token}`,
