@@ -913,3 +913,55 @@ export const addNewInternalServiceRequest = async (requestData) => {
     throw error;
   }
 }
+
+export const AgendarPresentacion = async (payload) => {
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/AgendarPresentacion`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error agendando presentación:', error);
+    throw error;
+  }
+}
+
+export const ActualizarConclusionPresentacion = async (payload) => {
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/ActualizarConclusionPresentacion`;
+
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error actualizando conclusión:', error);
+    throw error;
+  }
+}

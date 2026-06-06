@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -7,14 +9,21 @@ import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
+import Alert from '@mui/material/Alert'
+import Divider from '@mui/material/Divider'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import CustomTextField from '@core/components/mui/TextField'
+import { ActualizarConclusionPresentacion } from '@/libs/CRMApi/NegotiationsRequests'
 import type { PresentacionCalendarDTO } from '@/libs/CRMApi/PresentacionesCalendarApi'
+import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
 
 type Props = {
   open: boolean
   onClose: () => void
   presentacion: PresentacionCalendarDTO | null
+  deals: SupervidorNegociacionDTO[]
+  onUpdated?: () => void
 }
 
 const Field = ({ label, value }: { label: string; value: React.ReactNode }) => (
@@ -28,7 +37,28 @@ const Field = ({ label, value }: { label: string; value: React.ReactNode }) => (
   </div>
 )
 
-const PresentacionEventDialog = ({ open, onClose, presentacion }: Props) => {
+const hasRealStarDate = (s?: string | null): boolean => {
+  if (!s) return false
+
+  const d = new Date(s)
+
+  if (Number.isNaN(d.getTime())) return false
+
+  return d.getFullYear() > 1900
+}
+
+const PresentacionEventDialog = ({ open, onClose, presentacion, deals, onUpdated }: Props) => {
+  const [conclusion, setConclusion] = useState<string>('')
+  const [saving, setSaving] = useState(false)
+  const [alert, setAlert] = useState<{ severity: 'success' | 'error'; message: string } | null>(null)
+
+  useEffect(() => {
+    if (open && presentacion) {
+      setConclusion(presentacion.Conclusion ?? '')
+      setAlert(null)
+    }
+  }, [open, presentacion])
+
   if (!presentacion) return null
 
   const createdAt = presentacion.CreatedAt && !isNaN(new Date(presentacion.CreatedAt).getTime())
@@ -45,6 +75,39 @@ const PresentacionEventDialog = ({ open, onClose, presentacion }: Props) => {
     ''
 
   const amount = Number(presentacion.QuantityA ?? 0)
+
+  // TODO(debug): quitar después de validar por qué no se muestra la sección Conclusión
+  console.log('[PresentacionEventDialog] debug', {
+    Id: presentacion.Id,
+    StarDate: presentacion.StarDate,
+    Conclusion: presentacion.Conclusion,
+    hasRealStarDate: hasRealStarDate(presentacion.StarDate),
+    full: presentacion
+  })
+
+  const showConclusionSection = hasRealStarDate(presentacion.StarDate) && presentacion.Id != null
+
+  const handleSaveConclusion = async () => {
+    if (!presentacion.Id) return
+
+    setAlert(null)
+    setSaving(true)
+
+    try {
+      await ActualizarConclusionPresentacion({
+        activityTrackingId: presentacion.Id,
+        conclusion
+      })
+
+      setAlert({ severity: 'success', message: 'Conclusión guardada correctamente' })
+      onUpdated?.()
+    } catch (err) {
+      console.error('Error guardando conclusión:', err)
+      setAlert({ severity: 'error', message: 'No se pudo guardar la conclusión' })
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
@@ -69,8 +132,12 @@ const PresentacionEventDialog = ({ open, onClose, presentacion }: Props) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Field
-              label='DealsId'
-              value={presentacion.DealsId ?? 'Sin negociación enlazada'}
+              label='Negociación'
+              value={
+                (presentacion.DealsId != null &&
+                  deals.find(d => d.number === presentacion.DealsId)?.description) ||
+                'Sin negociación enlazada'
+              }
             />
           </Grid>
 
@@ -101,6 +168,43 @@ const PresentacionEventDialog = ({ open, onClose, presentacion }: Props) => {
                 {descripcion}
               </Typography>
             </Grid>
+          )}
+
+          {showConclusionSection && (
+            <>
+              <Grid item xs={12}>
+                <Divider />
+              </Grid>
+
+              {alert && (
+                <Grid item xs={12}>
+                  <Alert severity={alert.severity}>{alert.message}</Alert>
+                </Grid>
+              )}
+
+              <Grid item xs={12}>
+                <CustomTextField
+                  fullWidth
+                  multiline
+                  rows={4}
+                  label='Conclusión'
+                  placeholder='Llenar después de realizada la presentación'
+                  value={conclusion}
+                  onChange={e => setConclusion(e.target.value)}
+                  disabled={saving}
+                />
+              </Grid>
+
+              <Grid item xs={12} className='flex justify-end'>
+                <Button
+                  variant='contained'
+                  onClick={handleSaveConclusion}
+                  disabled={saving}
+                >
+                  {saving ? 'Guardando...' : 'Guardar conclusión'}
+                </Button>
+              </Grid>
+            </>
           )}
         </Grid>
       </DialogContent>

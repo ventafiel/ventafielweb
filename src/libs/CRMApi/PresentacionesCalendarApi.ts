@@ -13,6 +13,10 @@ export type PresentacionCalendarDTO = {
   Quantity: number
   QuantityA: number
   CreatedAt: string
+  Id?: number | null
+  StarDate?: string | null
+  EndDate?: string | null
+  Conclusion?: string | null
 }
 
 const isValidDate = (value: string) => {
@@ -38,7 +42,11 @@ const normalizeRow = (item: any): PresentacionCalendarDTO => ({
   SupportSellerId: String(item.SupportSellerId ?? item.supportSellerId ?? '').trim(),
   Quantity: Number(item.Quantity ?? item.Cantidad ?? 0),
   QuantityA: Number(item.QuantityA ?? item.Monto ?? 0),
-  CreatedAt: String(item.CreatedAt ?? item.FechaCreacion ?? item.createdAt ?? '')
+  CreatedAt: String(item.CreatedAt ?? item.FechaCreacion ?? item.createdAt ?? ''),
+  Id: item.Id != null ? Number(item.Id) : item.id != null ? Number(item.id) : null,
+  StarDate: item.StarDate ?? item.StartDate ?? item.starDate ?? null,
+  EndDate: item.EndDate ?? item.endDate ?? null,
+  Conclusion: item.Conclusion ?? item.conclusion ?? null
 })
 
 const MONTH_KEYS = [
