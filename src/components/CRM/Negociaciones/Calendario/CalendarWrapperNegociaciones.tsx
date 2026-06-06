@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { EventInput, EventClickArg } from '@fullcalendar/core'
 
 import ToggleButton from '@mui/material/ToggleButton'
@@ -12,7 +12,7 @@ import {
   type PresentacionCalendarDTO
 } from '@/libs/CRMApi/PresentacionesCalendarApi'
 import {
-  GetAllCitasForYear,
+  GetCitasForVisibleRange,
   type CitaCalendarioDTO
 } from '@/libs/CRMApi/CalendarNegociacionesApi'
 import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
@@ -21,6 +21,7 @@ import CalendarNegociaciones from './CalendarNegociaciones'
 import NegociacionDetailsDialog from './NegociacionDetailsDialog'
 import PresentacionEventDialog from './PresentacionEventDialog'
 import CitaEventDialog from './CitaEventDialog'
+import AgendarPresentacionDialog from './AgendarPresentacionDialog'
 
 const GREEN = '#4CAF50'
 const BLUE = '#2196F3'
@@ -28,12 +29,24 @@ const PURPLE = '#9C27B0'
 
 type FilterValue = 'all' | 'deals' | 'presentaciones' | 'citas'
 
+const toYMD = (value: string | Date): string => {
+  if (typeof value === 'string') return value.slice(0, 10)
+  const y = value.getFullYear()
+  const m = String(value.getMonth() + 1).padStart(2, '0')
+  const d = String(value.getDate()).padStart(2, '0')
+
+  return `${y}-${m}-${d}`
+}
+
 const CalendarWrapperNegociaciones = () => {
+  const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+  const supervisorId = Number(valor.sellerId) || 0
+
   const [deals, setDeals] = useState<SupervidorNegociacionDTO[]>([])
   const [presentaciones, setPresentaciones] = useState<PresentacionCalendarDTO[]>([])
 
   const [filter, setFilter] = useState<FilterValue>('all')
-  const [selectedSellerId, setSelectedSellerId] = useState<number>(0)
+  const [selectedSellerId, setSelectedSellerId] = useState<number>(supervisorId)
 
   const [selectedDeal, setSelectedDeal] = useState<SupervidorNegociacionDTO | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -44,6 +57,9 @@ const CalendarWrapperNegociaciones = () => {
   const [citas, setCitas] = useState<CitaCalendarioDTO[]>([])
   const [selectedCita, setSelectedCita] = useState<CitaCalendarioDTO | null>(null)
   const [citaDialogOpen, setCitaDialogOpen] = useState(false)
+
+  const [rangoVisible, setRangoVisible] = useState<{ start: Date; end: Date; view: string } | null>(null)
+  const [agendarOpen, setAgendarOpen] = useState(false)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -60,32 +76,35 @@ const CalendarWrapperNegociaciones = () => {
     fetchData()
   }, [selectedSellerId])
 
-  useEffect(() => {
-    const fetchPresentaciones = async () => {
-      try {
-        const userValues = JSON.parse(localStorage.getItem('Values') || '{}')
-        const currentUserId = Number(userValues.usuarioid ?? 1335)
-        const year = new Date().getFullYear()
+  const fetchPresentaciones = useCallback(async () => {
+    try {
+      const userValues = JSON.parse(localStorage.getItem('Values') || '{}')
+      const currentUserId = Number(userValues.usuarioid ?? 1335)
+      const year = new Date().getFullYear()
 
-        const resp = await GetAllPresentacionesForYear(year, 0, currentUserId)
+      const resp = await GetAllPresentacionesForYear(year, 0, currentUserId)
 
-        setPresentaciones(resp)
-      } catch (err) {
-        console.error('Error cargando presentaciones para el calendario:', err)
-      }
+      setPresentaciones(resp)
+    } catch (err) {
+      console.error('Error cargando presentaciones para el calendario:', err)
     }
-
-    fetchPresentaciones()
   }, [])
 
   useEffect(() => {
+    fetchPresentaciones()
+  }, [fetchPresentaciones])
+
+  useEffect(() => {
+    if (!rangoVisible) return
+
+    const controller = new AbortController()
+
     const fetchCitas = async () => {
       try {
         const userValues = JSON.parse(localStorage.getItem('Values') || '{}')
         const departmentId = Number(userValues.deparmentId ?? userValues.departmentId ?? 32)
         const currentUserId = Number(userValues.usuarioid ?? 1335)
         const companySelected = String(userValues.companycode ?? 'TB')
-        const year = new Date().getFullYear()
 
         let idEmployee = 0
 
@@ -97,22 +116,28 @@ const CalendarWrapperNegociaciones = () => {
           )
         }
 
-        const resp = await GetAllCitasForYear({
-          year,
+        if (controller.signal.aborted) return
+
+        const resp = await GetCitasForVisibleRange({
+          start: rangoVisible.start,
+          end: rangoVisible.end,
           departmentId,
           currentUserId,
           companySelected,
-          idEmployee
+          idEmployee,
+          signal: controller.signal
         })
 
-        setCitas(resp)
+        if (!controller.signal.aborted) setCitas(resp)
       } catch (err) {
-        console.error('Error cargando citas para el calendario:', err)
+        if (!controller.signal.aborted) console.error('Error cargando citas para el calendario:', err)
       }
     }
 
     fetchCitas()
-  }, [selectedSellerId])
+
+    return () => controller.abort()
+  }, [selectedSellerId, rangoVisible])
 
   const dealEvents = useMemo<EventInput[]>(
     () =>
@@ -174,6 +199,23 @@ const CalendarWrapperNegociaciones = () => {
     return [...dealEvents, ...presentacionEvents, ...citaEvents]
   }, [filter, dealEvents, presentacionEvents, citaEvents])
 
+  const dealsEnRango = useMemo(() => {
+    if (!rangoVisible) return deals
+
+    const startYMD = toYMD(rangoVisible.start)
+    const endYMD = toYMD(rangoVisible.end)
+
+    return deals.filter(d => {
+      if (!d.closeDate) return false
+
+      const ymd = toYMD(d.closeDate)
+
+
+      // activeEnd es exclusivo en FullCalendar → usar < endYMD
+      return ymd >= startYMD && ymd < endYMD
+    })
+  }, [deals, rangoVisible])
+
   const handleEventClick = (info: EventClickArg) => {
     const type = info.event.extendedProps?.eventType
 
@@ -225,8 +267,7 @@ const CalendarWrapperNegociaciones = () => {
         <div className='min-w-[220px]'>
           <CustomSelectVendedores
             label=''
-            supervisor={0}
-            selectedSeller='todos'
+            supervisor={supervisorId}
             onSellerSelect={sellerId => setSelectedSellerId(Number(sellerId) || 0)}
           />
         </div>
@@ -247,7 +288,25 @@ const CalendarWrapperNegociaciones = () => {
         </div>
       </div>
 
-      <CalendarNegociaciones events={events} onEventClick={handleEventClick} />
+      <CalendarNegociaciones
+        events={events}
+        onEventClick={handleEventClick}
+        onAddPresentacionClick={() => setAgendarOpen(true)}
+        onDatesSet={info =>
+          setRangoVisible(prev => {
+            if (
+              prev &&
+              prev.view === info.view &&
+              prev.start.getTime() === info.start.getTime() &&
+              prev.end.getTime() === info.end.getTime()
+            ) {
+              return prev
+            }
+
+            return info
+          })
+        }
+      />
 
       <NegociacionDetailsDialog
         open={dialogOpen}
@@ -259,12 +318,21 @@ const CalendarWrapperNegociaciones = () => {
         open={presentacionDialogOpen}
         onClose={() => setPresentacionDialogOpen(false)}
         presentacion={selectedPresentacion}
+        deals={deals}
+        onUpdated={fetchPresentaciones}
       />
 
       <CitaEventDialog
         open={citaDialogOpen}
         onClose={() => setCitaDialogOpen(false)}
         cita={selectedCita}
+      />
+
+      <AgendarPresentacionDialog
+        open={agendarOpen}
+        onClose={() => setAgendarOpen(false)}
+        deals={dealsEnRango}
+        onCreated={fetchPresentaciones}
       />
     </>
   )

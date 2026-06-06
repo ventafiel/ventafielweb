@@ -50,6 +50,7 @@ import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import ProyeccionGrid from './ProyeccionGrid'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
 import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
 import type { ThemeColor } from '@core/types'
@@ -216,6 +217,8 @@ const SupervisionNegociacionesTable = () => {
   const [selectedYear, setSelectedYear] = useState<number>(0) 
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
   const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
+  const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
+  const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
   const [phaseUpdateSuccess, setPhaseUpdateSuccess] = useState<{ [key: number]: boolean }>({})
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
@@ -708,6 +711,21 @@ const SupervisionNegociacionesTable = () => {
                   }
                 },
                 {
+                  text: 'Agendar Presentación',
+                  icon: 'tabler-presentation text-[22px]',
+                  menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                      setSelectedDealForPresentacion({
+                        id: row.original.number,
+                        title: row.original.clientProspectName,
+                        description: row.original.description
+                      })
+                      setOpenAgendarPresentacion(true)
+                    }
+                  }
+                },
+                {
                   text: '+ Llamadas',
                   icon: 'tabler-phone text-[22px]',
                   menuItemProps: {
@@ -1137,6 +1155,18 @@ const SupervisionNegociacionesTable = () => {
         title={selectedDealForCita.title}
         dealId={selectedDealForCita.id}
         description={selectedDealForCita.description}
+      />
+
+      <AgendarPresentacionDialog
+        open={openAgendarPresentacion}
+        onClose={() => setOpenAgendarPresentacion(false)}
+        deals={[{
+          number: selectedDealForPresentacion.id,
+          clientProspectName: selectedDealForPresentacion.title,
+          description: selectedDealForPresentacion.description
+        } as SupervidorNegociacionDTO]}
+        defaultDealId={selectedDealForPresentacion.id}
+        onCreated={() => fetchData()}
       />
 
       <NewTaskDialog

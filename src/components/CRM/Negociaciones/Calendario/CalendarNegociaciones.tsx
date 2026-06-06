@@ -11,9 +11,11 @@ import esLocale from '@fullcalendar/core/locales/es'
 type Props = {
   events: EventInput[]
   onEventClick: (info: EventClickArg) => void
+  onDatesSet?: (info: { start: Date; end: Date; view: string }) => void
+  onAddPresentacionClick?: () => void
 }
 
-const CalendarNegociaciones = ({ events, onEventClick }: Props) => {
+const CalendarNegociaciones = ({ events, onEventClick, onDatesSet, onAddPresentacionClick }: Props) => {
   return (
     <FullCalendar
       plugins={[interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin]}
@@ -22,7 +24,14 @@ const CalendarNegociaciones = ({ events, onEventClick }: Props) => {
       locale='es'
       headerToolbar={{
         start: 'prev, next, title',
-        end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+        end: 'addPresentacion dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+      }}
+      customButtons={{
+        addPresentacion: {
+          text: '+',
+          hint: 'Agendar presentación',
+          click: () => onAddPresentacionClick?.()
+        }
       }}
       buttonText={{ month: 'Mes', week: 'Semana', day: 'Dia', list: 'Lista' }}
       events={events}
@@ -35,6 +44,7 @@ const CalendarNegociaciones = ({ events, onEventClick }: Props) => {
         info.jsEvent.preventDefault()
         onEventClick(info)
       }}
+      datesSet={arg => onDatesSet?.({ start: arg.start, end: arg.end, view: arg.view.type })}
     />
   )
 }
