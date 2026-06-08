@@ -1,10 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EventInput, EventClickArg } from '@fullcalendar/core'
+import type FullCalendar from '@fullcalendar/react'
 
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
+import IconButton from '@mui/material/IconButton'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
 
 import { GetSupervisionNegociaciones, GetEmployeeBySellerId } from '@/libs/CRMApi/NegotiationsRequests'
 import {
@@ -60,6 +64,16 @@ const CalendarWrapperNegociaciones = () => {
 
   const [rangoVisible, setRangoVisible] = useState<{ start: Date; end: Date; view: string } | null>(null)
   const [agendarOpen, setAgendarOpen] = useState(false)
+
+  const calendarRef = useRef<FullCalendar>(null)
+  const [calendarTitle, setCalendarTitle] = useState<string>('')
+  const [currentView, setCurrentView] = useState<string>('dayGridMonth')
+
+  const getApi = () => calendarRef.current?.getApi()
+  const goPrev = () => getApi()?.prev()
+  const goNext = () => getApi()?.next()
+  const goToday = () => getApi()?.today()
+  const changeView = (view: string) => getApi()?.changeView(view)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -251,7 +265,30 @@ const CalendarWrapperNegociaciones = () => {
 
   return (
     <>
-      <div className='flex items-center gap-4 mb-3 flex-wrap'>
+      <div className='flex items-center justify-between gap-4 mb-2 flex-wrap'>
+        <div className='flex items-center gap-2'>
+          <IconButton size='small' onClick={goPrev} aria-label='Anterior'>
+            <i className='tabler-chevron-left' />
+          </IconButton>
+          <Button size='small' variant='tonal' onClick={goToday}>Hoy</Button>
+          <IconButton size='small' onClick={goNext} aria-label='Siguiente'>
+            <i className='tabler-chevron-right' />
+          </IconButton>
+          <Typography variant='h6' className='ms-2'>{calendarTitle}</Typography>
+        </div>
+
+        <Button
+          variant='contained'
+          color='primary'
+          size='small'
+          startIcon={<i className='tabler-plus' />}
+          onClick={() => setAgendarOpen(true)}
+        >
+          Agendar Presentación
+        </Button>
+      </div>
+
+      <div className='flex items-center justify-between gap-4 mb-3 flex-wrap'>
         <ToggleButtonGroup
           value={filter}
           exclusive
@@ -272,27 +309,41 @@ const CalendarWrapperNegociaciones = () => {
           />
         </div>
 
-        <div className='flex items-center gap-3 text-xs' style={{ color: 'var(--mui-palette-text-secondary)' }}>
-          <span className='inline-flex items-center gap-1'>
-            <span style={{ width: 10, height: 10, borderRadius: 2, background: GREEN, display: 'inline-block' }} />
-            Negociaciones
-          </span>
-          <span className='inline-flex items-center gap-1'>
-            <span style={{ width: 10, height: 10, borderRadius: 2, background: BLUE, display: 'inline-block' }} />
-            Presentaciones
-          </span>
-          <span className='inline-flex items-center gap-1'>
-            <span style={{ width: 10, height: 10, borderRadius: 2, background: PURPLE, display: 'inline-block' }} />
-            Citas
-          </span>
-        </div>
+        <ToggleButtonGroup
+          value={currentView}
+          exclusive
+          size='small'
+          onChange={(_, v) => v && changeView(v)}
+        >
+          <ToggleButton value='dayGridMonth'>Mes</ToggleButton>
+          <ToggleButton value='timeGridWeek'>Semana</ToggleButton>
+          <ToggleButton value='timeGridDay'>Día</ToggleButton>
+          <ToggleButton value='listMonth'>Lista</ToggleButton>
+        </ToggleButtonGroup>
+      </div>
+
+      <div className='flex items-center gap-3 text-xs mb-3' style={{ color: 'var(--mui-palette-text-secondary)' }}>
+        <span className='inline-flex items-center gap-1'>
+          <span style={{ width: 10, height: 10, borderRadius: 2, background: GREEN, display: 'inline-block' }} />
+          Negociaciones
+        </span>
+        <span className='inline-flex items-center gap-1'>
+          <span style={{ width: 10, height: 10, borderRadius: 2, background: BLUE, display: 'inline-block' }} />
+          Presentaciones
+        </span>
+        <span className='inline-flex items-center gap-1'>
+          <span style={{ width: 10, height: 10, borderRadius: 2, background: PURPLE, display: 'inline-block' }} />
+          Citas
+        </span>
       </div>
 
       <CalendarNegociaciones
+        ref={calendarRef}
         events={events}
         onEventClick={handleEventClick}
-        onAddPresentacionClick={() => setAgendarOpen(true)}
-        onDatesSet={info =>
+        onDatesSet={info => {
+          setCalendarTitle(info.title)
+          setCurrentView(info.view)
           setRangoVisible(prev => {
             if (
               prev &&
@@ -303,9 +354,9 @@ const CalendarWrapperNegociaciones = () => {
               return prev
             }
 
-            return info
+            return { start: info.start, end: info.end, view: info.view }
           })
-        }
+        }}
       />
 
       <NegociacionDetailsDialog
