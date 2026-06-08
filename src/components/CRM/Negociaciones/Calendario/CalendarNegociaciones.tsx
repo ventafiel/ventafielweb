@@ -1,5 +1,7 @@
 'use client'
 
+import { forwardRef } from 'react'
+
 import FullCalendar from '@fullcalendar/react'
 import type { EventInput, EventClickArg } from '@fullcalendar/core'
 import dayGridPlugin from '@fullcalendar/daygrid'
@@ -11,29 +13,18 @@ import esLocale from '@fullcalendar/core/locales/es'
 type Props = {
   events: EventInput[]
   onEventClick: (info: EventClickArg) => void
-  onDatesSet?: (info: { start: Date; end: Date; view: string }) => void
-  onAddPresentacionClick?: () => void
+  onDatesSet?: (info: { start: Date; end: Date; view: string; title: string }) => void
 }
 
-const CalendarNegociaciones = ({ events, onEventClick, onDatesSet, onAddPresentacionClick }: Props) => {
+const CalendarNegociaciones = forwardRef<FullCalendar, Props>(({ events, onEventClick, onDatesSet }, ref) => {
   return (
     <FullCalendar
+      ref={ref}
       plugins={[interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin]}
       initialView='dayGridMonth'
       locales={[esLocale]}
       locale='es'
-      headerToolbar={{
-        start: 'prev, next, title',
-        end: 'addPresentacion dayGridMonth,timeGridWeek,timeGridDay,listMonth'
-      }}
-      customButtons={{
-        addPresentacion: {
-          text: '+',
-          hint: 'Agendar presentación',
-          click: () => onAddPresentacionClick?.()
-        }
-      }}
-      buttonText={{ month: 'Mes', week: 'Semana', day: 'Dia', list: 'Lista' }}
+      headerToolbar={false}
       events={events}
       editable
       eventResizableFromStart
@@ -44,9 +35,13 @@ const CalendarNegociaciones = ({ events, onEventClick, onDatesSet, onAddPresenta
         info.jsEvent.preventDefault()
         onEventClick(info)
       }}
-      datesSet={arg => onDatesSet?.({ start: arg.start, end: arg.end, view: arg.view.type })}
+      datesSet={arg =>
+        onDatesSet?.({ start: arg.start, end: arg.end, view: arg.view.type, title: arg.view.title })
+      }
     />
   )
-}
+})
+
+CalendarNegociaciones.displayName = 'CalendarNegociaciones'
 
 export default CalendarNegociaciones
