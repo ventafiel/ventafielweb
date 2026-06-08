@@ -36,6 +36,7 @@ import {
   UpdateReservacion_Personal,
   ValidReservacion
 } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 
@@ -609,6 +610,56 @@ const AddEventSidebarServicios = (props: AddEventSidebarType) => {
 
     calendarApi.getEventById(calendars.selectedEvent.id).remove()
     await onRefreshEvents?.()
+
+    // Notificar al usuario en app sobre la cancelación
+    try {
+      const clienteId = Number(
+        calendars.selectedEvent?.usuarioId ??
+        calendars.selectedEvent?.extendedProps?.usuarioId ??
+        0
+      )
+
+      const nombreComercio = (() => {
+        const principal = sucursales.find((sucursal: any) => {
+          const isPrincipal =
+            sucursal?.isPrincipal === true ||
+            sucursal?.IsPrincipal === true
+
+          const sucursalEmpresaId = Number(
+            sucursal?.empresaId ??
+            sucursal?.EmpresaId ??
+            sucursal?.id ??
+            sucursal?.ID ??
+            0
+          )
+
+          return isPrincipal || sucursalEmpresaId === Number(InfoUser.empresaId)
+        })
+
+        return (
+          principal?.nombre ??
+          principal?.Nombre ??
+          InfoUser.nombreEmpresa ??
+          InfoUser.empresa ??
+          InfoUser.empresaName ??
+          'el comercio'
+        )
+      })()
+
+      if (clienteId > 0) {
+        await NotificationSendUser({
+          empresaId: InfoUser.empresaId,
+          usuarioId: clienteId,
+          title: `Reserva Cancelada por el Comercio`,
+          body: `Lo sentimos, tu reserva en ${nombreComercio} ha sido cancelada. Entra para reagendar.`,
+          imageUrl: '',
+          actionType: 'ReservationCancelled',
+          reservationId: parseInt(calendars.selectedEvent.id)
+        })
+      }
+    } catch (notificationError) {
+      console.error('Error al enviar notificación de cancelación:', notificationError)
+    }
 
     await Swal.fire({
       target: getSwalTarget() ?? undefined,
