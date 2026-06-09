@@ -43,8 +43,6 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import CustomSelectVendedores from '../../CustomSelectVendedores'
-import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
-import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
@@ -57,8 +55,6 @@ import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
-import { sellerListAtom } from '@/atoms/sellerAtom'
-
 import { useAtom } from 'jotai'
 import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
 
@@ -197,10 +193,8 @@ const SupervisionNegociacionesTable = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [selectedEtapa, setSelectedEtapa] = useState<string | number>(0)
   const [selectedProducto, setSelectedProducto] = useState<string>('')
-  const [selectedSellerName, setSelectedSellerName] = useState<string>('')
   const [selectedTipo, setSelectedTipo] = useState<string>('')
   const [data, setData] = useState<SupervidorNegociacionDTO[]>([])
-  const [sellers, setSellers] = useState<SellerType[]>([])
   const [loading, setLoading] = useState(true)
   const [openInteractionDialog, setOpenInteractionDialog] = useState(false)
   const [selectedDealId, setSelectedDealId] = useState<number>(0)
@@ -240,7 +234,6 @@ const SupervisionNegociacionesTable = () => {
     })()
   )
 
-  const [, setSellerList] = useAtom(sellerListAtom)
   const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
   const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
   const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState<boolean>(false)
@@ -254,34 +247,12 @@ const SupervisionNegociacionesTable = () => {
    ]*/
 
   useEffect(() => {
-    // GetPhases()
-    const initData = async () => {
-      const sellersData = await fetchSellers()
-
-      if (sellersData && sellersData.length > 0) {
-        const seller = sellersData.find(s =>
-          String(s.sellerId) === selectedSellerId ||
-          String(s.sellerId).padStart(2, '0') === selectedSellerId
-        )
-
-        if (seller) {
-          setSelectedSellerName(seller.nombre)
-
-          await fetchData(sellersData)
-
-          return
-        }
-      }
-
-      await fetchData(sellersData)
-    }
-
-    initData()
+    // Initialize table data on mount
+    fetchData()
   }, [])
 
   useEffect(() => {
     // Ejecutar cuando cambia el vendedor o el año
-    // Si selectedSellerName es vacío, significa "Todos"
     fetchData()
 
     // return()=> {
@@ -309,7 +280,7 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async (sellersData?: SellerType[]) => {
+  const fetchData = async () => {
     try {
       setLoading(true)
 
@@ -329,28 +300,6 @@ const SupervisionNegociacionesTable = () => {
         selectedOpenOrClosed,
         phaseIDParam
       )
-
-      // Usar los sellers pasados como parámetro o los del estado
-      const currentSellers = sellersData || sellers
-
-      // Mapear sellerId usando el nombre del vendedor
-      const sellerMap = response.map((item: any) => {
-        // Buscar el sellerId en el array de sellers usando el nombre
-        const seller = currentSellers.find((s: any) => 
-          s.nombre?.toLowerCase() === item.sellerName?.toLowerCase()
-        )
-        
-        return {
-          dealId: Number(item.number),
-          sellerId: seller?.sellerId || null
-        }
-      })
-
-      setSellerList(sellerMap)
-
-      try {
-        localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
-      } catch { }
 
       setData(response)
     } catch (error) {
@@ -479,65 +428,18 @@ const SupervisionNegociacionesTable = () => {
       setAgendarLlamadaOpen(true)
   }*/
 
-  const fetchSellers = async () => {
-    try {
-      let supervisorParam = valor.sellerId
-
-      if (valor.sellerId === '4') {
-        supervisorParam = 0
-      }
-
-      const response = await GetFilterVendedorBySupervisorId(supervisorParam)
-
-      if (Array.isArray(response)) {
-        setSellers(response)
-
-        return response
-      }
-    } catch (error) {
-
-      
-      return []
-    }
-  }
-
-
-  
   const handleSellerSelected = (sellerId: string) => {
     setSelectedSellerId(sellerId)
-    
-    if (sellerId === '0' || sellerId === '00' || !sellerId) {
-      // Cuando selecciona "Todos", setear cadena vacía para que el API cargue todas
-      setSelectedSellerName('')
-      
-      return
-    }
-
-    const seller = sellers.find(s =>
-      String(s.sellerId) === sellerId ||
-      String(s.sellerId).padStart(2, '0') === sellerId
-    )
-
-    if (seller) {
-      setSelectedSellerName(seller.nombre)
-    }
   }
 
   const filteredData = useMemo(() => {
-
     return data.filter(item => {
-
-     
       const productoMatch = !selectedProducto || item.product === selectedProducto
-
-      const vendedorMatch = !selectedSellerName ||
-        item.sellerName.toLowerCase().includes(selectedSellerName.toLowerCase())
-
       const tipoMatch = !selectedTipo || item.tipo === selectedTipo
 
-      return productoMatch && vendedorMatch && tipoMatch
+      return productoMatch && tipoMatch
     })
-  }, [data, selectedProducto, selectedSellerName, selectedTipo])
+  }, [data, selectedProducto, selectedTipo])
 
   const getAvatar = (params: { avatar: string; name: string }) => {
     const { avatar } = params
