@@ -10,7 +10,8 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 
-import { GetSupervisionNegociaciones, GetEmployeeBySellerId } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetSupervisionNegociaciones } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetCalendarList } from '@/libs/CRMApi/CalendarRequestApi'
 import {
   GetAllPresentacionesForYear,
   type PresentacionCalendarDTO
@@ -69,6 +70,9 @@ const CalendarWrapperNegociaciones = () => {
   const [calendarTitle, setCalendarTitle] = useState<string>('')
   const [currentView, setCurrentView] = useState<string>('dayGridMonth')
 
+  // Cache local: sellerId (number) → IdEmployee resuelto vía GetCalendarList
+  const employeeBySellerCache = useRef<Map<number, number>>(new Map())
+
   const getApi = () => calendarRef.current?.getApi()
   const goPrev = () => getApi()?.prev()
   const goNext = () => getApi()?.next()
@@ -96,13 +100,13 @@ const CalendarWrapperNegociaciones = () => {
       const currentUserId = Number(userValues.usuarioid ?? 1335)
       const year = new Date().getFullYear()
 
-      const resp = await GetAllPresentacionesForYear(year, 0, currentUserId)
+      const resp = await GetAllPresentacionesForYear(year, selectedSellerId, currentUserId)
 
       setPresentaciones(resp)
     } catch (err) {
       console.error('Error cargando presentaciones para el calendario:', err)
     }
-  }, [])
+  }, [selectedSellerId])
 
   useEffect(() => {
     fetchPresentaciones()
@@ -123,11 +127,37 @@ const CalendarWrapperNegociaciones = () => {
         let idEmployee = 0
 
         if (selectedSellerId !== 0) {
-          const empResp: any = await GetEmployeeBySellerId(selectedSellerId).catch(() => null)
+   
+          const cached = employeeBySellerCache.current.get(selectedSellerId)
 
-          idEmployee = Number(
-            empResp?.IDEmployee ?? empResp?.IdEmployee ?? empResp?.id ?? empResp?.ID ?? 0
-          )
+          if (cached !== undefined && cached !== 0) {
+            idEmployee = cached
+          } else {
+            const paddedSellerId = String(selectedSellerId).padStart(2, '0')
+            const year = rangoVisible.start.getFullYear()
+
+            const resp: any = await GetCalendarList({
+              year,
+              sellerId: paddedSellerId,
+              currentUserId,
+              companySelected
+            }).catch(() => null)
+
+            const rows = Array.isArray(resp) ? resp : (resp?.data ?? resp?.result ?? [])
+            const firstRow = rows[0]
+
+            idEmployee = Number(firstRow?.IdEmployee ?? 0)
+
+            if (idEmployee > 0) {
+              employeeBySellerCache.current.set(selectedSellerId, idEmployee)
+            }
+          }
+
+          if (idEmployee === 0) {
+            if (!controller.signal.aborted) setCitas([])
+
+            return
+          }
         }
 
         if (controller.signal.aborted) return
