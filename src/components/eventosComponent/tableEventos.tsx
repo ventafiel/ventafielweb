@@ -346,7 +346,6 @@ const TableEventosComponent = () => {
     })
 
     const [rows, setRows] = useState(10)
-    const [page] = useState(1)
 
     useEffect(() => {
         table.setPageIndex(0)
@@ -356,7 +355,7 @@ const TableEventosComponent = () => {
 
     useEffect(() => {
         fetchData();
-    }, [fetchData, page, rows]);
+    }, [fetchData, rows]);
 
     const [showForm, setShowForm] = useState(false);
     const [formMode, setFormMode] = useState<'create' | 'view' | 'edit'>('create');
@@ -588,8 +587,9 @@ const TableEventosComponent = () => {
 
                                 <TablePaginationComponentv2
                                     table={table}
-                                    total={filteredData.length}
+                                    total={table.getFilteredRowModel().rows.length}
                                     onChange={(e) => {
+                                        table.setPageIndex(e - 1)
                                         setFiltros((prev) => ({
                                             ...prev,
                                             page: e
@@ -604,10 +604,13 @@ const TableEventosComponent = () => {
                                 table.setPageIndex(page)
                                 setFiltros((prev) => ({
                                     ...prev,
-                                    page: page
+                                    page: page + 1
                                 }))
                             }}
-                            onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                            onRowsPerPageChange={e => {
+                                table.setPageSize(Number(e.target.value))
+                                setRows(Number(e.target.value))
+                            }}
                         />
                     </Card>
                     

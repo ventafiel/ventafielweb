@@ -15,8 +15,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
-import type {TextFieldProps} from '@mui/material/TextField'
-import { GetCategorias, CreateCategoria } from '@/libs/EventoApi/eventoApiRequest'
+import { GetCategorias, CreateCategoria, DeleteCategoria } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -38,37 +37,10 @@ const TableCategoria = () => {
 
     const [data, setData] = useState<TerminalsTypeWithAction[]>([])
 
-    const DebouncedInput = ({
-    value: initialValue,
-    onChange,
-    debounce = 500,
-    ...props
-    }: {
-    value: string | number
-    onChange: (value: string | number) => void
-    debounce?: number
-    } & Omit<TextFieldProps, 'onChange'>) => {
-    // States
-    const [value, setValue] = useState(initialValue)
-
-    useEffect(() => {
-        setValue(initialValue)
-    }, [initialValue])
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-        onChange(value)
-        }, debounce)
-
-        return () => clearTimeout(timeout)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value])
-
-    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-    }
-
     const [loading, setLoading] = useState(false)
     const [create, setCreate] = useState<boolean>(false)
+    const [selectedCategoria, setSelectedCategoria] = useState<{ nombre: string; descripcion: string } | null>(null)
+    const [isReadOnly, setIsReadOnly] = useState<boolean>(false)
     
 
 
@@ -92,6 +64,12 @@ const TableCategoria = () => {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
                                             (row.original, 1)
+                                            setSelectedCategoria({
+                                                nombre: row.original.titulo || '',
+                                                descripcion: row.original.descripcion || ''
+                                            })
+                                            setIsReadOnly(true)
+                                            setCreate(true)
                                         }
                                     }
                                 },
@@ -113,7 +91,29 @@ const TableCategoria = () => {
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            (row.original, 1)
+                                            const categoryId = row.original.id ?? (row.original as any).Id ?? (row.original as any).categoriaId ?? (row.original as any).CategoriaId ?? (row.original as any).idCategoria;
+                                            
+                                            if (categoryId === undefined || categoryId === null) {
+                                                console.error('No se pudo encontrar el ID de la categoría', row.original);
+                                                alert('Error: No se pudo encontrar el ID de la categoría.');
+                                                
+                                                return;
+                                            }
+
+                                            if (window.confirm('¿Está seguro de que desea eliminar esta categoría?')) {
+                                                try {
+                                                    await DeleteCategoria(categoryId)
+                                                    setData(prev => prev.filter(item => 
+                                                        item.id !== categoryId && 
+                                                        (item as any).Id !== categoryId && 
+                                                        (item as any).categoriaId !== categoryId && 
+                                                        (item as any).CategoriaId !== categoryId &&
+                                                        (item as any).idCategoria !== categoryId
+                                                    ))
+                                                } catch (error) {
+                                                    console.error('Error al eliminar la categoría:', error)
+                                                }
+                                            }
                                         }
                                     }
                                 },
@@ -182,12 +182,11 @@ const TableCategoria = () => {
 
 
         const [rows, setRows] = useState(10)
-        const [page] = useState(1)
-
-        const [total, setTotal] = useState(0)
 
 
     const handleOnClick = () => {
+        setSelectedCategoria(null)
+        setIsReadOnly(false)
         setCreate(true)
     }
 
@@ -229,18 +228,15 @@ const TableCategoria = () => {
 
             if (response.length === 0) {
                 setData([]);
-                setTotal(0);
 
                 return;
 
             }
 
             setData(response as Eventos[]);
-            setTotal(Number(response.numberOfPages));
         } catch (err) {
             console.error("Error fetching data:", err)
             setData([])
-            setTotal(0)
         } finally {
             setLoading(false)
         }
@@ -265,7 +261,7 @@ const TableCategoria = () => {
 
     useEffect(() => {
         fetchData();
-    }, [page, rows]);
+    }, [rows]);
 
     return (
         <div>
@@ -312,9 +308,15 @@ const TableCategoria = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <DebouncedInput
+                        <CustomTextField
                             value={filtros.busqueda}
-                            onChange={value => setGlobalFilter(String(value))}
+                            onChange={e => {
+                                setFiltros(prevValue => ({
+                                    ...prevValue,
+                                    busqueda: e.target.value
+                                }))
+                                setGlobalFilter(e.target.value)
+                            }}
                             placeholder='Buscar '
                             className='is-[250px]'
                         />
@@ -400,8 +402,9 @@ const TableCategoria = () => {
 
                         <TablePaginationComponentv2
                             table={table}
-                            total={total}
+                            total={table.getFilteredRowModel().rows.length}
                             onChange={(e) => {
+                                table.setPageIndex(e - 1)
                                 setFiltros((prev) => ({
                                     ...prev,
                                     page: e
@@ -416,10 +419,13 @@ const TableCategoria = () => {
                         table.setPageIndex(page)
                         setFiltros((prev) => ({
                             ...prev,
-                            page: page
+                            page: page + 1
                         }))
                     }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                    onRowsPerPageChange={e => {
+                        table.setPageSize(Number(e.target.value))
+                        setRows(Number(e.target.value))
+                    }}
                 />
             </Card>
 
@@ -428,6 +434,8 @@ const TableCategoria = () => {
                 open={create}
                 onClose={handleCloseDialog}
                 onSubmit={handleSubmitCategoria}
+            initialData={selectedCategoria}
+            readOnly={isReadOnly}
             />
         </div>
     )

@@ -66,8 +66,7 @@ const initialState = {
   estado: 'ACTIVO',
   cobrarImpuestos: true,
   enStock: true,
-  latitud: '',
-  longitud: '',
+  direccion: '',
   fechaInicio: null as Date | null,
   fechaFin: null as Date | null,
   imagen: null as File | null,
@@ -104,8 +103,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         estado: initialData.estado || 'ACTIVO',
         cobrarImpuestos: initialData.cobrar_Impuesto ?? true,
         enStock: initialData.en_Stock ?? true,
-        latitud: initialData.latitud ? String(initialData.latitud) : '',
-        longitud: initialData.longitud ? String(initialData.longitud) : '',
+        direccion: initialData.direccion || '',
         fechaInicio: initialData.fecha_Inicio ? new Date(initialData.fecha_Inicio) : null,
         fechaFin: initialData.fecha_FiN ? new Date(initialData.fecha_FiN) : null,
         imagen: null,
@@ -305,8 +303,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         Precio: form.tickets[0]?.precio || 0,
         Cobrar_Impuesto: form.cobrarImpuestos,
         En_Stock: form.enStock,
-        longitud: parseFloat(form.longitud) || 0,
-        latitud: parseFloat(form.latitud) || 0,
+        Direccion: form.direccion || '',
         Tickets: form.tickets.map(t => ({
           Titulo: t.nombre,
           Precio: Number(t.precio),
@@ -386,7 +383,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                         fullWidth
                         disabled={readOnly}
                         required
-                        placeholder="Product Title"
+                        placeholder="Título del evento"
                       />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -411,7 +408,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                         required
                         multiline
                         rows={4}
-                        placeholder="Descripción del producto"
+                        placeholder="Descripción del evento"
                       />
                     </Grid>
                   </Grid>
@@ -700,25 +697,17 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                 <CardHeader title="Ubicación" />
                 <CardContent>
                   <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-                    Ingresa las coordenadas para que se muestre la ubicación en el mapa del evento
+                    Ingresa la dirección del evento
                   </Typography>
-                  <InputLabel>Latitud</InputLabel>
+                  <InputLabel>Dirección</InputLabel>
                   <CustomTextField
-                    name="latitud"
-                    value={form.latitud}
+                    name="direccion"
+                    value={form.direccion}
                     onChange={handleChange}
                     fullWidth
                     disabled={readOnly}
                   />
                   <Box mt={2} />
-                  <InputLabel>Longitud</InputLabel>
-                  <CustomTextField
-                    name="longitud"
-                    value={form.longitud}
-                    onChange={handleChange}
-                    fullWidth
-                    disabled={readOnly}
-                  />
                 </CardContent>
               </Card>
               <Box mt={3} />

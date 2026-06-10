@@ -55,7 +55,7 @@ const DialogNuevaCategoria = ({ open, onClose, onSubmit }: DialogNuevaCategoriaP
             </Typography>
             <CustomTextField
               fullWidth
-              placeholder="Mesa Familiar"
+              placeholder="Nombre de la categoría"
               value={nombreCategoria}
               onChange={(e) => setNombreCategoria(e.target.value)}
             />
