@@ -11,6 +11,7 @@ import TextField from '@mui/material/TextField'
 import Chip from '@mui/material/Chip'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
+import OptionMenu from '@/@core/components/option-menu'
 import tableStyles from '@core/styles/table.module.css'
 
 import {
@@ -24,6 +25,7 @@ type Props = {
   onClose: () => void
   titulo: string
   cierres: SupervidorNegociacionDTO[]
+  buildDealActions?: (deal: SupervidorNegociacionDTO) => any[]
 }
 
 const formatDate = (value?: string | null) => {
@@ -37,7 +39,7 @@ const formatDate = (value?: string | null) => {
 const formatUSD = (value: number) =>
   `$${value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
 
-const CierresProyeccionDialog = ({ open, onClose, titulo, cierres }: Props) => {
+const CierresProyeccionDialog = ({ open, onClose, titulo, cierres, buildDealActions }: Props) => {
   const totalMonto = cierres.reduce((acc, c) => acc + Number(c.amount ?? 0), 0)
 
   return (
@@ -78,6 +80,7 @@ const CierresProyeccionDialog = ({ open, onClose, titulo, cierres }: Props) => {
           <table className={tableStyles.table}>
             <thead>
               <tr>
+                {buildDealActions ? <th className='text-center'>Acciones</th> : null}
                 <th className='text-left'>No.</th>
                 <th className='text-left'>Cliente / Prospecto</th>
                 <th className='text-center'>Etapa</th>
@@ -90,13 +93,22 @@ const CierresProyeccionDialog = ({ open, onClose, titulo, cierres }: Props) => {
             <tbody>
               {cierres.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className='text-center p-10 text-muted'>
+                  <td colSpan={buildDealActions ? 8 : 7} className='text-center p-10 text-muted'>
                     No hay cierres en este período
                   </td>
                 </tr>
               ) : (
                 cierres.map(c => (
                   <tr key={c.number}>
+                    {buildDealActions ? (
+                      <td className='text-center'>
+                        <OptionMenu
+                          iconClassName='text-[22px] text-textSecondary'
+                          disablePortal={false}
+                          options={buildDealActions(c)}
+                        />
+                      </td>
+                    ) : null}
                     <td className='text-left'>{c.number}</td>
                     <td
                       className='text-left'

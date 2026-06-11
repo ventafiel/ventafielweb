@@ -546,6 +546,137 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
+  // Construye las opciones del menú de acciones para un deal.
+  // Se usa tanto en la tabla principal como en `CierresProyeccionDialog`
+  // (pasado vía ProyeccionGrid) para no duplicar estado ni handlers tener en cuenta eso.
+  const buildDealActionMenuOptions = (deal: SupervidorNegociacionDTO) => [
+    {
+      text: 'Ver Negociación',
+      icon: 'tabler-eye text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => handleEditNegotiation(deal.number, true, deal.description)
+      }
+    },
+    {
+      text: 'Editar Negociación',
+      icon: 'tabler-edit text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => handleEditNegotiation(deal.number, false, deal.description)
+      }
+    },
+    {
+      text: 'Agendar Cita',
+      icon: 'tabler-calendar-plus text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealForCita({
+            id: deal.number,
+            title: deal.clientProspectName,
+            description: deal.description
+          })
+          setTypeAgenda(1)
+          setOpenAgendarCita(true)
+        }
+      }
+    },
+    {
+      text: 'Agendar Llamada',
+      icon: 'tabler-phone-plus text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealForCita({
+            id: deal.number,
+            title: deal.clientProspectName,
+            description: deal.description
+          })
+          setTypeAgenda(3)
+          setOpenAgendarCita(true)
+        }
+      }
+    },
+    {
+      text: 'Agendar Presentación',
+      icon: 'tabler-presentation text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealForPresentacion({
+            id: deal.number,
+            title: deal.clientProspectName,
+            description: deal.description
+          })
+          setOpenAgendarPresentacion(true)
+        }
+      }
+    },
+    {
+      text: '+ Llamadas',
+      icon: 'tabler-phone text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealId(deal.number)
+          setInteractionType('LLAMADA')
+          setOpenInteractionDialog(true)
+        }
+      }
+    },
+    {
+      text: '+ Visitas',
+      icon: 'tabler-user-check text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealId(deal.number)
+          setInteractionType('VISITA')
+          setOpenInteractionDialog(true)
+        }
+      }
+    },
+    {
+      text: '+ Tareas',
+      icon: 'tabler-checkbox text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setActualDealId(deal.number)
+          setHandleNewTask(true)
+        }
+      }
+    },
+    {
+      text: '+ Solicitudes',
+      icon: 'tabler-ticket text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setActualDealId(deal.number)
+          setInternalServiceRequestsDialogOpen(true)
+        }
+      }
+    },
+    ...(
+      String(valor.sellerId) === '4' && Number(valor.usuarioid) === 3077
+        ? [{
+            text: 'Eliminar',
+            icon: 'tabler-trash text-[22px] text-error',
+            menuItemProps: {
+              className: 'flex items-center gap-2 text-error',
+              onClick: () => {
+                setDeleteDealId(deal.number)
+                setDeleteReason('')
+                setDeleteDialogOpen(true)
+              }
+            }
+          }]
+        : []
+    )
+  ]
+
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -556,159 +687,7 @@ const SupervisionNegociacionesTable = () => {
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
               disablePortal={false}
-              options={[
-                {
-                  text: 'Ver Negociación',
-                  icon: 'tabler-eye text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                    handleEditNegotiation(row.original.number, true, row.original.description)
-
-                    }
-                  }
-                },
-
-                {
-                  text: 'Editar Negociación',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      handleEditNegotiation(row.original.number, false, row.original.description)
-                      handleEditNegotiation(row.original.number, false, row.original.description)
-                    }
-                  }
-                },
-                {
-                  text: 'Agendar Cita',
-                  icon: 'tabler-calendar-plus text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealForCita({
-                        id: row.original.number,
-                        title: row.original.clientProspectName,
-                        description: row.original.description
-                      })
-                      setTypeAgenda(1)
-                      setOpenAgendarCita(true)
-                    }
-                  }
-                },
-                {
-                  text: 'Agendar Llamada',
-                  icon: 'tabler-phone-plus text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealForCita({
-                        id: row.original.number,
-                        title: row.original.clientProspectName,
-                        description: row.original.description
-                      })
-                      setTypeAgenda(3)
-                      setOpenAgendarCita(true)
-                    }
-                  }
-                },
-                {
-                  text: 'Agendar Presentación',
-                  icon: 'tabler-presentation text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealForPresentacion({
-                        id: row.original.number,
-                        title: row.original.clientProspectName,
-                        description: row.original.description
-                      })
-                      setOpenAgendarPresentacion(true)
-                    }
-                  }
-                },
-                {
-                  text: '+ Llamadas',
-                  icon: 'tabler-phone text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealId(row.original.number)
-                      setInteractionType('LLAMADA')
-                      setOpenInteractionDialog(true)
-                    }
-                  }
-                },
-                {
-                  text: '+ Visitas',
-                  icon: 'tabler-user-check text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealId(row.original.number)
-                      setInteractionType('VISITA')
-                      setOpenInteractionDialog(true)
-                    }
-                  }
-                },
-
-                /* {
-                     text: 'Agendar Llamada',
-                     icon: 'tabler-calendar-event text-[22px]',
-                     menuItemProps: {
-                         className: 'flex items-center gap-2 text-textSecondary',
-                         onClick: () => {
-                             handleOpenAgendarLlamada(
-                                 row.original.number,
-                                 row.original.clientProspectName,
-                                 row.original.description
-                             )
-                         }
-                     }
-                 },*/
-                {
-                  text: '+ Tareas',
-                  icon: 'tabler-checkbox text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      //console.log('Agregar tarea:', row.original)
-                      // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
-                      setActualDealId(row.original.number)
-                      setHandleNewTask(true)
-                    }
-                  }
-                },
-                {
-                  text: '+ Solicitudes',
-                  icon: 'tabler-ticket text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      //console.log('Agregar tarea:', row.original)
-                      // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
-                      setActualDealId(row.original.number)
-                      setInternalServiceRequestsDialogOpen(true)
-                    }
-                  }
-                },
-                ...(
-                  String(valor.sellerId) === '4' && Number(valor.usuarioid) === 3077
-                    ? [{
-                        text: 'Eliminar',
-                        icon: 'tabler-trash text-[22px] text-error',
-                        menuItemProps: {
-                          className: 'flex items-center gap-2 text-error',
-                          onClick: () => {
-                            setDeleteDealId(row.original.number)
-                            setDeleteReason('')
-                            setDeleteDialogOpen(true)
-                          }
-                        }
-                      }]
-                    : []
-                )
-              ]}
+              options={buildDealActionMenuOptions(row.original)}
             />
           ),
           enableSorting: false
@@ -1132,6 +1111,7 @@ const SupervisionNegociacionesTable = () => {
           selectedProducto={selectedProducto}
           selectedSellerId={Number(selectedSellerId) || 0}
           selectedOpenOrClosed={selectedOpenOrClosed}
+          buildDealActions={buildDealActionMenuOptions}
         />
       </div>
 
