@@ -8,10 +8,16 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
+import Chip from '@mui/material/Chip'
 
+import CustomAvatar from '@/@core/components/mui/Avatar'
 import tableStyles from '@core/styles/table.module.css'
 
-import type { SupervidorNegociacionDTO } from './SupervisionNegociacionesTable'
+import {
+  getPhaseHexColor,
+  getProductColor,
+  type SupervidorNegociacionDTO
+} from './SupervisionNegociacionesTable'
 
 type Props = {
   open: boolean
@@ -46,8 +52,8 @@ const CierresProyeccionDialog = ({ open, onClose, titulo, cierres }: Props) => {
           right: 0,
           top: 0,
           margin: 0,
-          width: '40%',
-          maxWidth: '40%',
+          width: '50%',
+          maxWidth: '50%',
           height: '100%',
           borderRadius: 0,
           maxHeight: '100%'
@@ -74,8 +80,8 @@ const CierresProyeccionDialog = ({ open, onClose, titulo, cierres }: Props) => {
               <tr>
                 <th className='text-left'>No.</th>
                 <th className='text-left'>Cliente / Prospecto</th>
-                <th className='text-left'>Producto</th>
-                <th className='text-left'>Etapa</th>
+                <th className='text-center'>Etapa</th>
+                <th className='text-center'>Producto</th>
                 <th className='text-right'>Monto</th>
                 <th className='text-left'>Fecha cierre</th>
                 <th className='text-left'>Vendedor</th>
@@ -103,11 +109,41 @@ const CierresProyeccionDialog = ({ open, onClose, titulo, cierres }: Props) => {
                     >
                       {c.clientProspectName || '-'}
                     </td>
-                    <td className='text-left'>{c.product || '-'}</td>
-                    <td className='text-left'>{c.phase || '-'}</td>
+                    <td className='text-center'>
+                      {c.phase ? (
+                        <Chip
+                          label={c.phase}
+                          size='small'
+                          style={{
+                            backgroundColor: getPhaseHexColor(c.phase),
+                            color: '#fff',
+                            fontWeight: 500
+                          }}
+                        />
+                      ) : (
+                        '-'
+                      )}
+                    </td>
+                    <td className='text-center'>
+                      {c.product ? (
+                        <Chip
+                          label={c.product}
+                          color={getProductColor(c.product)}
+                          variant='tonal'
+                          size='small'
+                        />
+                      ) : (
+                        '-'
+                      )}
+                    </td>
                     <td className='text-right'>{formatUSD(Number(c.amount ?? 0))}</td>
                     <td className='text-left'>{formatDate(c.closeDate)}</td>
-                    <td className='text-left'>{c.sellerName || '-'}</td>
+                    <td className='text-left'>
+                      <div className='flex items-center gap-2'>
+                        <CustomAvatar src={c.sellerPhoto} size={28} />
+                        <span>{c.sellerName || '-'}</span>
+                      </div>
+                    </td>
                   </tr>
                 ))
               )}

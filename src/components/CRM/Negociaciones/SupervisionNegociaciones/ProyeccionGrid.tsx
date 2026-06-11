@@ -296,6 +296,7 @@ const ProyeccionGrid = ({
         onClose={() => setDialogOpen(false)}
         titulo={selectedTitulo}
         presentaciones={selectedPresentaciones}
+        deals={deals}
       />
 
       <CierresProyeccionDialog
