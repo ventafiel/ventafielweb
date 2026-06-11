@@ -124,13 +124,15 @@ type Props = {
   selectedProducto: string
   selectedSellerId: number
   selectedOpenOrClosed: number
+  buildDealActions?: (deal: SupervidorNegociacionDTO) => any[]
 }
 
 const ProyeccionGrid = ({
   selectedEtapa,
   selectedProducto,
   selectedSellerId,
-  selectedOpenOrClosed
+  selectedOpenOrClosed,
+  buildDealActions
 }: Props) => {
   const [deals, setDeals] = useState<SupervidorNegociacionDTO[]>([])
   const [presentaciones, setPresentaciones] = useState<PresentacionCalendarDTO[]>([])
@@ -304,6 +306,7 @@ const ProyeccionGrid = ({
         onClose={() => setCierresDialogOpen(false)}
         titulo={selectedCierresTitulo}
         cierres={selectedCierres}
+        buildDealActions={buildDealActions}
       />
     </Box>
   )

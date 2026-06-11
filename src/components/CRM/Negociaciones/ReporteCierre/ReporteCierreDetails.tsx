@@ -148,6 +148,24 @@ const formatDate = (value?: string | null) => {
     return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('es-DO')
 }
 
+const ExpandableText = ({ text, max = 150 }: { text: string; max?: number }) => {
+    const [expanded, setExpanded] = useState(false)
+
+    if (!text || text.length <= max) return <>{text || '-'}</>
+
+    return (
+        <>
+            {expanded ? text : `${text.slice(0, max).trimEnd()}… `}
+            <span
+                className='text-primary cursor-pointer underline ml-1'
+                onClick={() => setExpanded(e => !e)}
+            >
+                {expanded ? 'Ver menos' : 'Ver más'}
+            </span>
+        </>
+    )
+}
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -309,8 +327,12 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('DealDescription', {
                 header: 'Descripción de Oportunidad',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.DealDescription}
+                    <Typography
+                        className='font-medium'
+                        color='text.primary'
+                        sx={{ maxWidth: 320, whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'break-word' }}
+                    >
+                        <ExpandableText text={row.original.DealDescription} max={150} />
                     </Typography>
                 )
             }),
@@ -333,7 +355,11 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('ContactName', {
                 header: 'Contacto',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
+                    <Typography
+                        className='font-medium'
+                        color='text.primary'
+                        sx={{ maxWidth: 200, whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'break-word' }}
+                    >
                         {row.original.ContactName}
                     </Typography>
                 )
@@ -357,10 +383,14 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('SalesPersonName', {
                 header: 'Vendedor',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
+                    <div className='flex items-center gap-4' style={{ maxWidth: 200 }}>
                         {getAvatar({ avatar: row.original.SalesPersonPhoto })}
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
+                        <div className='flex flex-col' style={{ minWidth: 0 }}>
+                            <Typography
+                                className='font-medium'
+                                color='text.primary'
+                                sx={{ whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'break-word' }}
+                            >
                                 {row.original.SalesPersonName}
                             </Typography>
                         </div>
@@ -371,10 +401,14 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 header: 'Soporte de Venta',
                 cell: ({ row }) => (
                     row.original.SupportSellerName && row.original.SupportSellerName !== 'null' ? (
-                        <div className='flex items-center gap-4'>
+                        <div className='flex items-center gap-4' style={{ maxWidth: 200 }}>
                             {getAvatar({ avatar: row.original.SupportSellerPhoto })}
-                            <div className='flex flex-col'>
-                                <Typography className='font-medium' color='text.primary'>
+                            <div className='flex flex-col' style={{ minWidth: 0 }}>
+                                <Typography
+                                    className='font-medium'
+                                    color='text.primary'
+                                    sx={{ whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'break-word' }}
+                                >
                                     {row.original.SupportSellerName}
                                 </Typography>
                             </div>
