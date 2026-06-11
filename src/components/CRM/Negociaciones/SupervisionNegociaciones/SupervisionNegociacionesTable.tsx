@@ -163,7 +163,7 @@ const getPhaseConfig = (phaseId: number): { color: ThemeColor; icon: string } =>
 }
 
 // Función para obtener el color de cada producto
-const getProductColor = (product: string): ThemeColor => {
+export const getProductColor = (product: string): ThemeColor => {
   const productColorMap: Record<string, ThemeColor> = {
     'VentaFiel': 'success',           // Verde
     'CRM': 'primary',                 // Morado
