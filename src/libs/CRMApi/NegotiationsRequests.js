@@ -605,7 +605,36 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
   }
 }
 
+export const GetAllEmployeesBySupervisor = async (companyID = "TB", estado = "ACT", supervisorID) => {
+  const queryParams = new URLSearchParams({
+    companyID,
+    estado
+  });
 
+  if (supervisorID) queryParams.append('supervisorID', String(supervisorID));
+
+  const url = `${CrmApi}/CRM/Negociaciones/GetAllEmployees?${queryParams}`;
+
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    });
+
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching employees by supervisor:', error);
+    throw error;
+  }
+}
 
 
 export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025, sellerId = 0, openOrClosed, phaseID) => {
