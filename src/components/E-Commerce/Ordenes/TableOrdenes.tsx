@@ -183,11 +183,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const handleSucursalChange = (value: string) => {
     setFilterSucursal(value)
 
-    if (value !== '0') {
-      setFilterDay('0')
-      setFilterMonth('0')
-      setFilterYear('0')
-    }
+    // if (value !== '0') {
+    //   setFilterDay('0')
+    //   setFilterMonth('0')
+    //   setFilterYear('0')
+    // }
   }
   
   // Función para obtener los días del mes
