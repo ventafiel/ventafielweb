@@ -71,8 +71,11 @@ import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario
 import {
     getPhaseHexColor,
     getProductColor,
-    type SupervidorNegociacionDTO
+    type SupervidorNegociacionDTO,
+    type Phases
 } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
+import { useAtom } from 'jotai'
+import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
 import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanTypes'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
@@ -229,6 +232,8 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
     const [deleteReason, setDeleteReason] = useState('')
     const [deleting, setDeleting] = useState(false)
     const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
+    const [nPhases] = useAtom<Phases[]>(PhasesAtom)
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -519,7 +524,11 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('PhaseName', {
                 header: () => <div className='text-center w-full'>Etapa</div>,
                 cell: ({ row }) => {
-                    const phase = row.original.PhaseName || row.original.PhaseDescription || ''
+                    const phase =
+                        row.original.PhaseName ||
+                        row.original.PhaseDescription ||
+                        nPhases.find(p => p.Id === row.original.PhaseId)?.Name ||
+                        ''
 
                     return (
                         <div className='flex justify-center'>
@@ -653,7 +662,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 )
             }),
         ],
-        [handleViewNegotiation]
+        [handleViewNegotiation, nPhases]
     )
 
     const table = useReactTable({
