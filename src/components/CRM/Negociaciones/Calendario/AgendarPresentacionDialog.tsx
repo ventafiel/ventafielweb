@@ -30,7 +30,6 @@ const AgendarPresentacionDialog = ({ open, onClose, deals, defaultDealId, onCrea
   const [displayName, setDisplayName] = useState<string>('')
   const [comment, setComment] = useState<string>('')
   const [starDate, setStarDate] = useState<string>('')
-  const [endDate, setEndDate] = useState<string>('')
   const [conclusion, setConclusion] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
   const [alert, setAlert] = useState<{ severity: 'error' | 'success' | 'info'; message: string } | null>(null)
@@ -41,7 +40,6 @@ const AgendarPresentacionDialog = ({ open, onClose, deals, defaultDealId, onCrea
       setDisplayName('')
       setComment('')
       setStarDate('')
-      setEndDate('')
       setConclusion('')
       setAlert(null)
     }
@@ -70,14 +68,8 @@ const AgendarPresentacionDialog = ({ open, onClose, deals, defaultDealId, onCrea
       return
     }
 
-    if (!starDate || !endDate) {
-      setAlert({ severity: 'error', message: 'Seleccione fecha de inicio y fin' })
-
-      return
-    }
-
-    if (new Date(endDate).getTime() < new Date(starDate).getTime()) {
-      setAlert({ severity: 'error', message: 'La fecha fin no puede ser menor a la fecha inicio' })
+    if (!starDate) {
+      setAlert({ severity: 'error', message: 'Seleccione la fecha' })
 
       return
     }
@@ -92,7 +84,7 @@ const AgendarPresentacionDialog = ({ open, onClose, deals, defaultDealId, onCrea
         displayName,
         comment,
         starDate,
-        endDate,
+        endDate: starDate,
         clientName: selectedDeal?.clientProspectName ?? null,
         dealDescription: selectedDeal?.description ?? null
       })
@@ -174,28 +166,15 @@ const AgendarPresentacionDialog = ({ open, onClose, deals, defaultDealId, onCrea
             />
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid item xs={12}>
             <CustomTextField
               fullWidth
               required
               type='datetime-local'
-              label='Fecha inicio'
+              label='Fecha'
               InputLabelProps={{ shrink: true }}
               value={starDate}
               onChange={e => setStarDate(e.target.value)}
-              disabled={loading}
-            />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              fullWidth
-              required
-              type='datetime-local'
-              label='Fecha fin'
-              InputLabelProps={{ shrink: true }}
-              value={endDate}
-              onChange={e => setEndDate(e.target.value)}
               disabled={loading}
             />
           </Grid>

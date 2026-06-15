@@ -47,22 +47,30 @@ const hasRealStarDate = (s?: string | null): boolean => {
   return d.getFullYear() > 1900
 }
 
+const toDateTimeLocal = (s?: string | null): string => (s ? s.slice(0, 16) : '')
+
 const PresentacionEventDialog = ({ open, onClose, presentacion, deals, onUpdated }: Props) => {
   const [conclusion, setConclusion] = useState<string>('')
+  const [eventDate, setEventDate] = useState<string>('')
   const [saving, setSaving] = useState(false)
   const [alert, setAlert] = useState<{ severity: 'success' | 'error'; message: string } | null>(null)
 
   useEffect(() => {
     if (open && presentacion) {
       setConclusion(presentacion.Conclusion ?? '')
+      setEventDate(hasRealStarDate(presentacion.StarDate) ? toDateTimeLocal(presentacion.StarDate) : '')
       setAlert(null)
     }
   }, [open, presentacion])
 
   if (!presentacion) return null
 
-  const createdAt = presentacion.CreatedAt && !isNaN(new Date(presentacion.CreatedAt).getTime())
-    ? new Date(presentacion.CreatedAt).toLocaleString('es')
+  const createdAtValid = presentacion.CreatedAt && !isNaN(new Date(presentacion.CreatedAt).getTime())
+
+  const createdAt = createdAtValid ? new Date(presentacion.CreatedAt as string).toLocaleDateString('es') : '-'
+
+  const createdAtTime = createdAtValid
+    ? new Date(presentacion.CreatedAt as string).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: true })
     : '-'
 
   const cliente = presentacion.ContactName || presentacion.CompanyName || '-'
@@ -96,7 +104,9 @@ const PresentacionEventDialog = ({ open, onClose, presentacion, deals, onUpdated
     try {
       await ActualizarConclusionPresentacion({
         activityTrackingId: presentacion.Id,
-        conclusion
+        conclusion,
+        starDate: eventDate || null,
+        endDate: eventDate || null
       })
 
       setAlert({ severity: 'success', message: 'Conclusión guardada correctamente' })
@@ -117,8 +127,11 @@ const PresentacionEventDialog = ({ open, onClose, presentacion, deals, onUpdated
           <Grid item xs={12} sm={6}>
             <Field label='Cliente / Prospecto' value={cliente} />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid item xs={6} sm={3}>
             <Field label='Fecha de creación' value={createdAt} />
+          </Grid>
+          <Grid item xs={6} sm={3}>
+            <Field label='Hora' value={createdAtTime} />
           </Grid>
 
           <Grid item xs={6} sm={3}>
@@ -181,6 +194,18 @@ const PresentacionEventDialog = ({ open, onClose, presentacion, deals, onUpdated
                   <Alert severity={alert.severity}>{alert.message}</Alert>
                 </Grid>
               )}
+
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  type='datetime-local'
+                  label='Fecha de presentación'
+                  InputLabelProps={{ shrink: true }}
+                  value={eventDate}
+                  onChange={e => setEventDate(e.target.value)}
+                  disabled={saving}
+                />
+              </Grid>
 
               <Grid item xs={12}>
                 <CustomTextField
