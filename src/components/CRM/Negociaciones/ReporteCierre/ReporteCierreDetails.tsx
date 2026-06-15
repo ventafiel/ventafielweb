@@ -340,11 +340,11 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
         }
     }, [open, month])
 
-    const getAvatar = (params: Pick<any, 'avatar'>) => {
+   /* const getAvatar = (params: Pick<any, 'avatar'>) => {
         const { avatar } = params
 
         return <CustomAvatar src={avatar} size={34} />
-    }
+    }*/
 
     const handleConfirmDelete = async () => {
         if (!deleteDealId) return
