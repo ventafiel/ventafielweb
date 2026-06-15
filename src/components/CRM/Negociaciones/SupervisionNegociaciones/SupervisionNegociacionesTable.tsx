@@ -213,7 +213,7 @@ const SupervisionNegociacionesTable = () => {
   const [loadingNegotiation, setLoadingNegotiation] = useState(false)
   const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
   const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests' }>({ id: 0, description: '' })
-  const [selectedYear, setSelectedYear] = useState<number>(0) 
+  const [selectedYear, setSelectedYear] = useState<number>(0)
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
   const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
@@ -229,7 +229,7 @@ const SupervisionNegociacionesTable = () => {
     (() => {
       try {
         const v = JSON.parse(localStorage.getItem('Values')!)
-        
+
         return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
       } catch (e) {
         return ''
@@ -333,10 +333,10 @@ const SupervisionNegociacionesTable = () => {
       // Mapear sellerId usando el nombre del vendedor
       const sellerMap = response.map((item: any) => {
         // Buscar el sellerId en el array de sellers usando el nombre
-        const seller = currentSellers.find((s: any) => 
+        const seller = currentSellers.find((s: any) =>
           s.nombre?.toLowerCase() === item.sellerName?.toLowerCase()
         )
-        
+
         return {
           dealId: Number(item.number),
           sellerId: seller?.sellerId || null
@@ -348,6 +348,7 @@ const SupervisionNegociacionesTable = () => {
       try {
         localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
       } catch { }
+
 
       setData(response)
     } catch (error) {
@@ -378,7 +379,6 @@ const SupervisionNegociacionesTable = () => {
           const { GetNegotiationbyId } = await import('@/libs/CRMApi/NegotiationsRequests')
           const response = await GetNegotiationbyId(dealId)
 
-          console.log('Response from GetNegotiationbyId:', response)
 
           if (response) {
             negotiation = response
@@ -395,7 +395,7 @@ const SupervisionNegociacionesTable = () => {
       }
 
       if (negotiation) {
-        console.log('Setting current negotiation:', negotiation)
+
         setCurrentNegotiation(negotiation)
 
         const task: TaskType = {
@@ -493,20 +493,20 @@ const SupervisionNegociacionesTable = () => {
       }
     } catch (error) {
 
-      
+
       return []
     }
   }
 
 
-  
+
   const handleSellerSelected = (sellerId: string) => {
     setSelectedSellerId(sellerId)
-    
+
     if (sellerId === '0' || sellerId === '00' || !sellerId) {
       // Cuando selecciona "Todos", setear cadena vacía para que el API cargue todas
       setSelectedSellerName('')
-      
+
       return
     }
 
@@ -524,7 +524,7 @@ const SupervisionNegociacionesTable = () => {
 
     return data.filter(item => {
 
-     
+
       const productoMatch = !selectedProducto || item.product === selectedProducto
 
       const vendedorMatch = !selectedSellerName ||
