@@ -338,3 +338,34 @@ export const ActualizarTiposBoleta = async (eventoId, tickets) => {
   }
 }
 
+export const EnStock = async (eventoId, empresaid, status) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const payload = {
+      eventoId: eventoId,
+      Empresaid: empresaid,
+      Status: status
+    };
+
+    const response = await fetch(`${evento}/Eventos/EnStock`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
+    return response.json();
+  } catch (error) {
+    throw error;
+  }
+}
+

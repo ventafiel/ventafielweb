@@ -13,7 +13,8 @@ import {
   Box,
   IconButton,
   Container,
-  Checkbox,
+  
+  // Checkbox,
   CircularProgress
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
@@ -101,8 +102,8 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         descripcion: initialData.descripcion || '',
         categoria: initialData.categoria || '',
         estado: initialData.estado || 'ACTIVO',
-        cobrarImpuestos: initialData.cobrar_Impuesto ?? true,
-        enStock: initialData.en_Stock ?? true,
+        cobrarImpuestos: initialData.cobrarImpuestos ?? initialData.cobrar_Impuesto ?? initialData.Cobrar_Impuesto ?? true,
+        enStock: initialData.enStock ?? initialData.en_Stock ?? initialData.En_Stock ?? true,
         direccion: initialData.direccion || '',
         fechaInicio: initialData.fecha_Inicio ? new Date(initialData.fecha_Inicio) : null,
         fechaFin: initialData.fecha_FiN ? new Date(initialData.fecha_FiN) : null,
@@ -459,7 +460,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                     ))}
                   </CustomTextField>
                   <Box mt={2} />
-                  <Box display="flex" alignItems="center" gap={1}>
+                  {/* <Box display="flex" alignItems="center" gap={1}>
                     <Checkbox
                       checked={form.cobrarImpuestos}
                       onChange={handleSwitch('cobrarImpuestos')}
@@ -467,10 +468,10 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                       disabled={readOnly}
                     />
                     <Typography variant="body2">Cobrar impuestos sobre este producto</Typography>
-                  </Box>
+                  </Box> */}
                   <Box display="flex" alignItems="center" gap={1}>
                     <Switch
-                      checked={form.enStock}
+                  checked={Boolean(form.enStock)}
                       onChange={handleSwitch('enStock')}
                       color="primary"
                       disabled={readOnly}

@@ -246,13 +246,17 @@ const TableEventosComponent = () => {
             columnHelper.accessor('titulo', {
                 header: 'TÍTULO',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        
+                    <div className='flex items-center gap-3'>                        
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.titulo || 'Evento'}
                             </Typography>
-                            <Typography variant='body2' color='text.secondary'>
+                            <Typography 
+                                variant='body2' 
+                                color='text.secondary'
+                                title={row.original.descripcion || 'Subtítulo'}
+                                sx={{ maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                            >
                                 {row.original.descripcion || 'Subtítulo'}
                             </Typography>
                         </div>

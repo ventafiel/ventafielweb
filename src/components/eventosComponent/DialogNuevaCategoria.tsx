@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { 
   Dialog, 
   DialogTitle, 
@@ -14,11 +14,23 @@ interface DialogNuevaCategoriaProps {
   open: boolean
   onClose: () => void
   onSubmit: (data: { nombre: string; descripcion: string }) => void
+  initialData?: { nombre: string; descripcion: string } | null
+  readOnly?: boolean
 }
 
-const DialogNuevaCategoria = ({ open, onClose, onSubmit }: DialogNuevaCategoriaProps) => {
+const DialogNuevaCategoria = ({ open, onClose, onSubmit, initialData, readOnly = false }: DialogNuevaCategoriaProps) => {
   const [nombreCategoria, setNombreCategoria] = useState('')
   const [descripcionCategoria, setDescripcionCategoria] = useState('')
+
+  useEffect(() => {
+    if (open && initialData) {
+      setNombreCategoria(initialData.nombre || '')
+      setDescripcionCategoria(initialData.descripcion || '')
+    } else if (open && !initialData) {
+      setNombreCategoria('')
+      setDescripcionCategoria('')
+    }
+  }, [open, initialData])
 
   const handleClose = () => {
     setNombreCategoria('')
@@ -43,7 +55,7 @@ const DialogNuevaCategoria = ({ open, onClose, onSubmit }: DialogNuevaCategoriaP
     >
       <DialogTitle>
         <Typography variant="h5" component="div">
-          Nueva Categoría
+          {readOnly ? 'Ver Categoría' : 'Nueva Categoría'}
         </Typography>
       </DialogTitle>
       
@@ -58,6 +70,7 @@ const DialogNuevaCategoria = ({ open, onClose, onSubmit }: DialogNuevaCategoriaP
               placeholder="Nombre de la categoría"
               value={nombreCategoria}
               onChange={(e) => setNombreCategoria(e.target.value)}
+            disabled={readOnly}
             />
           </Grid>
           <Grid item xs={12}>
@@ -71,6 +84,7 @@ const DialogNuevaCategoria = ({ open, onClose, onSubmit }: DialogNuevaCategoriaP
               placeholder="Descripción"
               value={descripcionCategoria}
               onChange={(e) => setDescripcionCategoria(e.target.value)}
+            disabled={readOnly}
             />
           </Grid>
         </Grid>
@@ -84,13 +98,15 @@ const DialogNuevaCategoria = ({ open, onClose, onSubmit }: DialogNuevaCategoriaP
         >
           Cancelar
         </Button>
-        <Button 
-          variant="contained" 
-          onClick={handleSubmit}
-          sx={{ minWidth: 100 }}
-        >
-          Guardar
-        </Button>
+        {!readOnly && (
+          <Button 
+            variant="contained" 
+            onClick={handleSubmit}
+            sx={{ minWidth: 100 }}
+          >
+            Guardar
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   )

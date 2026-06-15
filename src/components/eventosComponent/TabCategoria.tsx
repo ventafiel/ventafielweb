@@ -63,24 +63,12 @@ const TableCategoria = () => {
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            (row.original, 1)
                                             setSelectedCategoria({
                                                 nombre: row.original.titulo || '',
                                                 descripcion: row.original.descripcion || ''
                                             })
                                             setIsReadOnly(true)
                                             setCreate(true)
-                                        }
-                                    }
-                                },
-                                {
-                                    text: 'Editar',
-                                    icon: 'tabler-edit text-[22px]',
-                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
-                                    menuItemProps: {
-                                        className: 'flex items-center gap-2 text-textSecondary',
-                                        onClick: async () => {
-                                            (row.original, 1)
                                         }
                                     }
                                 },
