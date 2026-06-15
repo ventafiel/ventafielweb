@@ -809,9 +809,12 @@ function AddProductos() {
                       placeholder='Price'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PrecioBase}
                       value={value?.precio}
-                      onChange={e =>
-                        setValue({ ...value, precio: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
-                      }
+                      onChange={e => {
+                        const newPrice = isNaN(Number(e.target.value)) ? 0 : Number(e.target.value);
+                        const newItbis = Number((newPrice * 0.18).toFixed(2));
+
+                        setValue({ ...value, precio: newPrice, itbis: newItbis });
+                      }}
                     />
                   </div>
                 </div>
@@ -859,7 +862,6 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
-                      required
                       className='is-[260px]'
                       placeholder='0123-4567'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Code}
