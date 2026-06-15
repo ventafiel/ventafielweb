@@ -10,6 +10,8 @@ export const ACTION_IDS = {
   GENERAR_USUARIO: 70,
   EXPORTAR: 71,
   CREAR_CLIENTE: 116,
+  SOLICITUD_TARJETA_PROVEEDOR: 330,
+  SOLICITUD_TARJETA_CLIENTE: 331,
 
   //Línea de crédito - Reportes
   REPORTE_POR_TERMINAL: 109,
@@ -361,6 +363,10 @@ export const ACTION_IDS = {
   EDITAR_BANNER: 323,
   EXPORTAR_BANNER: 324
 } as const
+
+/** Acción de solicitud de tarjeta según tipo de usuario (330 proveedor, 331 cliente). */
+export const getSolicitudTarjetaAccionId = (isProveedor: boolean) =>
+  isProveedor ? ACTION_IDS.SOLICITUD_TARJETA_PROVEEDOR : ACTION_IDS.SOLICITUD_TARJETA_CLIENTE
 
 // IDs de submodulos comunes
 export const SUBMODULE_IDS = {

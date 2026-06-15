@@ -103,3 +103,5 @@ export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.c
 export const AzulMethodPayAPi = 'https://8e88-148-101-254-107.ngrok-free.app/api'
 
 export const ApiPortalWeb = 'https://apicloud.magycorp.com:48099'
+
+export const cardManagerApi = 'http://localhost:5072/api'
