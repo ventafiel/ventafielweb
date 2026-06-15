@@ -38,27 +38,27 @@ function Calendario() {
 
         const rentaCatalog = Array.isArray(categorias)
           ? categorias
-              .filter((item: any) => String(item?.nombre ?? item?.nombreCategoria ?? item?.categoriaName ?? '').trim())
-              .map((item: any) => ({
-                type: 'categoria',
-                Id: item.id ?? item.categoriaActivoId ?? item.categoriaServicioId,
-                Nombre: String(item.nombre ?? item.nombreCategoria ?? item.categoriaName ?? '').trim(),
-                descripcion: item.description ?? item.descripcion ?? item.descripcionCategoria ?? '',
-                estatus: item.estado ?? item.estatus ?? '',
-                empresaId: item.empresaId ?? empresaId
-              }))
+            .filter((item: any) => String(item?.nombre ?? item?.nombreCategoria ?? item?.categoriaName ?? '').trim())
+            .map((item: any) => ({
+              type: 'categoria',
+              Id: item.id ?? item.categoriaActivoId ?? item.categoriaServicioId,
+              Nombre: String(item.nombre ?? item.nombreCategoria ?? item.categoriaName ?? '').trim(),
+              descripcion: item.description ?? item.descripcion ?? item.descripcionCategoria ?? '',
+              estatus: item.estado ?? item.estatus ?? '',
+              empresaId: item.empresaId ?? empresaId
+            }))
           : []
 
         const rentaActivosCatalog = Array.isArray(activos)
           ? activos.map((item: any) => ({
-              id: Number(item.id ?? item.activoId ?? 0),
-              empresaId: item.empresaId ?? empresaId,
-              nombre: String(item.nombre ?? item.nombreActivo ?? '').trim(),
-              categoriaActivoId: Number(item.categoriaActivoId ?? item.categoriaId ?? 0),
-              categoriaName: String(item.categoriaName ?? item.categoria ?? '').trim(),
-              referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
-              codigoSerial: String(item.codigoSerial ?? '').trim()
-            }))
+            id: Number(item.id ?? item.activoId ?? 0),
+            empresaId: item.empresaId ?? empresaId,
+            nombre: String(item.nombre ?? item.nombreActivo ?? '').trim(),
+            categoriaActivoId: Number(item.categoriaActivoId ?? item.categoriaId ?? 0),
+            categoriaName: String(item.categoriaName ?? item.categoria ?? '').trim(),
+            referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
+            codigoSerial: String(item.codigoSerial ?? '').trim()
+          }))
           : []
 
         localStorage.setItem('RentaCatalog', JSON.stringify(rentaCatalog))
@@ -118,7 +118,9 @@ function Calendario() {
         tiempoRenta: Number(x.tiempoRenta ?? 0),
         factura: x.factura ?? '',
         notes: x.notes ?? '',
-        descripcion: x.description ?? x.notes ?? ''
+        descripcion: x.description ?? x.notes ?? '',
+        articulo: x.articulo ?? null,
+        eventId: x.eventId ?? null
       },
       articulo: x.articulo,
       eventId: x.eventId

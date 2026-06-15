@@ -21,6 +21,27 @@ import type { AddEventSidebarType } from '@/types/apps/Reservaciones/calendarTyp
 
 const getSwalTarget = () => document.getElementById('reservaciones-calendar-drawer') as HTMLElement | null
 
+const normalizeStr = (str: string) =>
+  String(str || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+
+const formatToLocalDateTimeString = (date: any) => {
+  if (!date) return ''
+  const d = new Date(date)
+
+  if (isNaN(d.getTime())) return ''
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  const hours = String(d.getHours()).padStart(2, '0')
+  const minutes = String(d.getMinutes()).padStart(2, '0')
+
+  return `${year}-${month}-${day}T${hours}:${minutes}`
+}
+
 const AddEventSidebarRenta = (props: AddEventSidebarType) => {
   const {
     calendars,
@@ -32,18 +53,78 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
 
   const selected = calendars.selectedEvent
 
-  const [description, setDescription] = useState(selected?.description ?? '')
-  const [start, setStart] = useState(() => (selected?.start ? new Date(selected.start).toISOString().slice(0, 16) : ''))
-  const [end, setEnd] = useState(() => (selected?.end ? new Date(selected.end).toISOString().slice(0, 16) : ''))
+  const [description, setDescription] = useState(() =>
+    selected?.description ??
+    selected?.notes ??
+    selected?.extendedProps?.description ??
+    selected?.extendedProps?.descripcion ??
+    selected?.extendedProps?.notes ??''
+  )
+
+  const [start, setStart] = useState(() => formatToLocalDateTimeString(selected?.start))
+  const [end, setEnd] = useState(() => formatToLocalDateTimeString(selected?.end))
 
   // Campos adicionales según la maqueta
-  const [categoria, setCategoria] = useState<string>(selected?.categoria ?? '')
-  const [articulo, setArticulo] = useState<string>(selected?.articulo ?? '')
-  const [usuarioReserva, setUsuarioReserva] = useState<string>(selected?.usuarioReserva ?? '')
-  const [modalidad, setModalidad] = useState<string>(selected?.modalidad ?? 'Horas')
-  const [tiempoRenta, setTiempoRenta] = useState<number | ''>(selected?.tiempoRenta ?? 2)
-  const [monto, setMonto] = useState<number | ''>(0)
-  const [descuento, setDescuento] = useState<number | ''>(0)
+  const [categoria, setCategoria] = useState<string>(() =>
+    String(
+      selected?.categoriaName ??
+      selected?.categoria ??
+      selected?.extendedProps?.categoriaName ??
+      selected?.extendedProps?.categoria ??''
+    )
+  )
+
+  const [articulo, setArticulo] = useState<string>(() => {
+    const resolvedArt = String(
+      selected?.articulo ??
+      selected?.extendedProps?.articulo ??
+      selected?.eventId ??
+      selected?.extendedProps?.eventId ??''
+    )
+
+    return resolvedArt && resolvedArt !== '0' ? resolvedArt : ''
+  })
+
+  const [usuarioReserva, setUsuarioReserva] = useState<string>(() => {
+    const resolvedUser = String(
+      selected?.usuarioReserva ??
+      selected?.extendedProps?.usuarioReserva ??
+      selected?.clienteId ??
+      selected?.extendedProps?.clienteId ??
+      selected?.usuarioId ??
+      selected?.extendedProps?.usuarioId ??
+      ''
+    )
+
+    return resolvedUser && resolvedUser !== 'null' && resolvedUser !== 'undefined' && resolvedUser !== '0' ? resolvedUser : ''
+  })
+
+  const [modalidad, setModalidad] = useState<string>(() =>
+    String(
+      selected?.modalidad ??
+      selected?.extendedProps?.modalidad ??
+      'Horas'
+    )
+  )
+
+  const [tiempoRenta, setTiempoRenta] = useState<number | ''>(() => {
+    const val = selected?.tiempoRenta ?? selected?.extendedProps?.tiempoRenta
+
+    return val != null && val !== '' ? Number(val) : 2
+  })
+
+  const [monto, setMonto] = useState<number | ''>(() => {
+    const val = selected?.monto ?? selected?.extendedProps?.monto
+
+    return val != null && val !== '' ? Number(val) : 0
+  })
+
+  const [descuento, setDescuento] = useState<number | ''>(() => {
+    const val = selected?.descuento ?? selected?.extendedProps?.descuento
+    
+    return val != null && val !== '' ? Number(val) : 0
+  })
+  
   const [activosList, setActivosList] = useState<any[]>([])
   const [categoriasList, setCategoriasList] = useState<string[]>([])
   const [articulosList, setArticulosList] = useState<any[]>([])
@@ -52,9 +133,16 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
   const [loadingError, setLoadingError] = useState<string>('')
 
   useEffect(() => {
-    setDescription(selected?.description ?? '')
-    setStart(selected?.start ? new Date(selected.start).toISOString().slice(0, 16) : '')
-    setEnd(selected?.end ? new Date(selected.end).toISOString().slice(0, 16) : '')
+    setDescription(
+      selected?.description ??
+      selected?.notes ??
+      selected?.extendedProps?.description ??
+      selected?.extendedProps?.descripcion ??
+      selected?.extendedProps?.notes ??
+      ''
+    )
+    setStart(formatToLocalDateTimeString(selected?.start))
+    setEnd(formatToLocalDateTimeString(selected?.end))
     setCategoria(
       String(
         selected?.categoriaName ??
@@ -64,12 +152,44 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
         ''
       )
     )
-    setArticulo(selected?.articulo ? String(selected.articulo) : '')
-    setUsuarioReserva(selected?.usuarioReserva ? String(selected.usuarioReserva) : '')
-    setModalidad(selected?.modalidad ?? 'Horas')
-    setTiempoRenta(selected?.tiempoRenta ?? 2)
-    setMonto(Number(selected?.monto ?? 0))
-    setDescuento(Number(selected?.descuento ?? 0))
+
+    const resolvedArt = String(
+      selected?.articulo ??
+      selected?.extendedProps?.articulo ??
+      selected?.eventId ??
+      selected?.extendedProps?.eventId ??
+      ''
+    )
+
+    setArticulo(resolvedArt && resolvedArt !== '0' ? resolvedArt : '')
+
+    const resolvedUser = String(
+      selected?.usuarioReserva ??
+      selected?.extendedProps?.usuarioReserva ??
+      selected?.clienteId ??
+      selected?.extendedProps?.clienteId ??
+      selected?.usuarioId ??
+      selected?.extendedProps?.usuarioId ??''
+    )
+
+    setUsuarioReserva(resolvedUser && resolvedUser !== 'null' && resolvedUser !== 'undefined' && resolvedUser !== '0' ? resolvedUser : '')
+    setModalidad(
+      String(
+        selected?.modalidad ??
+        selected?.extendedProps?.modalidad ??
+        'Horas'
+      )
+    )
+
+    const valTiempo = selected?.tiempoRenta ?? selected?.extendedProps?.tiempoRenta
+
+    setTiempoRenta(valTiempo != null && valTiempo !== '' ? Number(valTiempo) : 2)
+    const valMonto = selected?.monto ?? selected?.extendedProps?.monto
+
+    setMonto(valMonto != null && valMonto !== '' ? Number(valMonto) : 0)
+    const valDescuento = selected?.descuento ?? selected?.extendedProps?.descuento
+
+    setDescuento(valDescuento != null && valDescuento !== '' ? Number(valDescuento) : 0)
   }, [selected])
 
   // Cargar activos y usuarios sólo cuando se abre el sidebar
@@ -94,17 +214,31 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
         const activosArray: any[] = Array.isArray(activosData) ? activosData : []
         const usersArray: any[] = Array.isArray(usersData) ? usersData : []
 
-        setActivosList(activosArray)
+        const normalizedActivos = activosArray.map((item: any) => ({
+          id: Number(item.id ?? item.activoId ?? item.activo ?? 0),
+          empresaId: item.empresaId ?? empresaId,
+          nombre: String(item.nombre ?? item.nombreActivo ?? item.nombreArticulo ?? '').trim(),
+          categoriaActivoId: Number(item.categoriaActivoId ?? item.categoriaId ?? 0),
+          categoriaName: String(item.categoriaName ?? item.categoria ?? '').trim(),
+          referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
+          codigoSerial: String(item.codigoSerial ?? '').trim(),
+          precio: item.precio ?? item.price ?? 0,
+          marca: item.marca ?? item.brand ?? item.marcaVehiculo ?? item.nombreMarca ?? item.codigoMarca ?? item.referenciaMarca ?? '',
+          modelo: item.modelo ?? item.model ?? '',
+          descripcion: item.descripcion ?? item.description ?? ''
+        }))
+
+        setActivosList(normalizedActivos)
         setUsersList(usersArray)
 
         // derivar categorias únicas
-        const cats = Array.from(new Set(activosArray.map((a: any) => a.categoriaName ?? a.categoria).filter(Boolean)))
+        const cats = Array.from(new Set(normalizedActivos.map((a: any) => a.categoriaName).filter(Boolean)))
 
         setCategoriasList(cats as string[])
 
         // si hay categoria preseleccionada (ej. en modo edición), pre-filtrar articulos de inmediato
         if (categoria) {
-          const arts = activosArray.filter((a: any) => (a.categoriaName ?? a.categoria) === categoria)
+          const arts = normalizedActivos.filter((a: any) => normalizeStr(a.categoriaName) === normalizeStr(categoria))
 
           setArticulosList(arts)
         }
@@ -128,14 +262,14 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
     // para no perder el artículo preseleccionado por un estado transitorio vacío
     if (loading) return
 
-    const arts = activosList.filter(a => (a.categoriaName ?? a.categoria) === categoria)
+    const arts = activosList.filter(a => normalizeStr(a.categoriaName) === normalizeStr(categoria))
 
     setArticulosList(arts)
 
     // Resetear el artículo únicamente si los datos están listos, ya existe una selección
     // y el artículo preseleccionado no pertenece a la nueva categoría
     if (articulo && activosList.length > 0) {
-      const existsInCurrentCategory = arts.some((a: any) => String(a.id ?? a.nombre) === String(articulo))
+      const existsInCurrentCategory = arts.some((a: any) => String(a.id) === String(articulo))
 
       if (!existsInCurrentCategory) {
         setArticulo('')
@@ -268,34 +402,58 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
       }
     }
 
+    const selectedActivo =
+      activosList.find(a => String(a.id) === String(articulo)) ||
+      activosList.find(a => normalizeStr(a.categoriaName) === normalizeStr(categoria))
+
+    const resolvedCategoriaId = Number(
+      selectedActivo?.categoriaActivoId ??
+      selectedActivo?.categoriaId ??
+      selected?.categoriaId ??
+      selected?.CategoriaId ??
+      selected?.categoriaActivoId ??
+      0
+    )
+
     return {
       ActivoId: Number(articulo || 0),
+      activoId: Number(articulo || 0),
       ClienteId: Number(usuarioReserva || 0),
+      clienteId: Number(usuarioReserva || 0),
       EmpresaId: empresaId,
+      empresaId: empresaId,
       Fecha: start ? new Date(start).toISOString() : nowIso,
+      fecha: start ? new Date(start).toISOString() : nowIso,
       Monto: Number(monto || 0),
+      monto: Number(monto || 0),
       Descuento: Number(descuento || 0),
+      descuento: Number(descuento || 0),
       Desde: toDateOnly(start),
+      DesdeRaw: start ? new Date(start).toISOString() : nowIso,
+      desde: toDateOnly(start),
       Hasta: toDateOnly(end),
-      CategoriaId: Number(
-        selected?.categoriaId ??
-        selected?.CategoriaId ??
-        selected?.categoriaActivoId ??
-        0
-      ),
-      categoriaActivoId: Number(
-        selected?.categoriaId ??
-        selected?.CategoriaId ??
-        selected?.categoriaActivoId ??
-        0
-      ),
+      HastaRaw: end ? new Date(end).toISOString() : nowIso,
+      hasta: toDateOnly(end),
+      CategoriaId: resolvedCategoriaId,
+      categoriaId: resolvedCategoriaId,
+      categoriaActivoId: resolvedCategoriaId,
       categoriaName: String(categoria || ''),
+      categoria: String(categoria || ''),
       Factura: buildRentaTitle(),
+      factura: buildRentaTitle(),
       Status: 1,
+      status: 1,
       title: buildRentaTitle(),
       activoNombre: buildRentaTitle(),
       nombre: buildRentaTitle(),
-      Notes: description || buildRentaSubtitle() || buildRentaTitle()
+      Modalidad: modalidad,
+      modalidad: modalidad,
+      TiempoRenta: Number(tiempoRenta || 0),
+      tiempoRenta: Number(tiempoRenta || 0),
+      Notes: description || buildRentaSubtitle() || buildRentaTitle(),
+      notes: description || buildRentaSubtitle() || buildRentaTitle(),
+      description: description || buildRentaSubtitle() || buildRentaTitle(),
+      descripcion: description || buildRentaSubtitle() || buildRentaTitle()
     }
   }
 
@@ -423,7 +581,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
             fontFamily: 'inherit'
           }}
         >
-          {selected?.id ? 'Editar Renta' : 'Agregar Renta'}
+          {selected?.id ? `Editar Renta: ${selected?.title || selected?.extendedProps?.factura || ''}` : 'Agregar Renta'}
         </Typography>
         <IconButton
           size='small'
@@ -525,8 +683,8 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
               ) : articulosList.length ? [
                 <MenuItem key='empty-art' value=''>Seleccionar</MenuItem>,
                 ...articulosList.map(a => (
-                  <MenuItem key={a.id ?? a.nombre ?? JSON.stringify(a)} value={a.id != null ? String(a.id) : String(a.nombre ?? a.modelo ?? a)}>
-                    {typeof a === 'object' ? (a.nombre ?? a.nombreArticulo ?? a.modelo ?? a.descripcion ?? JSON.stringify(a)) : String(a)}
+                  <MenuItem key={a.id} value={String(a.id)}>
+                    {a.nombre}
                   </MenuItem>
                 ))
               ] : (
@@ -719,6 +877,39 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
           />
         </Box>
 
+        {/* Descripción Input */}
+        <Box>
+          <Typography
+            variant='body2'
+            sx={{
+              mb: 1.5,
+              fontWeight: 500,
+              color: '#4B5563',
+              fontSize: '0.875rem'
+            }}
+          >
+            Descripción
+          </Typography>
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            sx={{
+              ...textFieldStyles,
+              '& .MuiOutlinedInput-root': {
+                ...textFieldStyles['& .MuiOutlinedInput-root'],
+                height: 'auto',
+                '& textarea': {
+                  color: '#1F2937',
+                  fontSize: '0.9375rem'
+                }
+              }
+            }}
+          />
+        </Box>
+
         {/* Buttons Action Section */}
         <Box sx={{ display: 'flex', gap: 3, mt: 4, mb: 2 }}>
           {selected?.id ? (
@@ -764,7 +955,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
               Agregar
             </Button>
           )}
-          
+
           <Button
             variant='contained'
             disableElevation

@@ -60,7 +60,7 @@ export const GetBusinessReport = async (params) => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}`,
+      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}&sellerId=${params.sellerId}`,
       {
         method: 'GET',
         headers: {
@@ -87,7 +87,7 @@ export const GetCalls = async (params) => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${CrmApi}/CRM/Negociaciones/GetCalls?year=${params.year}`,
+      `${CrmApi}/CRM/Negociaciones/GetCalls?year=${params.year}&sellerId=${params.sellerId}`,
       {
         method: 'GET',
         headers: {
@@ -910,6 +910,58 @@ export const addNewInternalServiceRequest = async (requestData) => {
     return result;
   } catch (error) {
     console.error('Error adding internal request:', error);
+    throw error;
+  }
+}
+
+export const AgendarPresentacion = async (payload) => {
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/AgendarPresentacion`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error agendando presentación:', error);
+    throw error;
+  }
+}
+
+export const ActualizarConclusionPresentacion = async (payload) => {
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/ActualizarConclusionPresentacion`;
+
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error actualizando conclusión:', error);
     throw error;
   }
 }
