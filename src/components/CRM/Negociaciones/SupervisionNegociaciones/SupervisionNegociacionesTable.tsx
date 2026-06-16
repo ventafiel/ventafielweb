@@ -208,7 +208,7 @@ const SupervisionNegociacionesTable = () => {
   const [loadingNegotiation, setLoadingNegotiation] = useState(false)
   const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
   const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests' }>({ id: 0, description: '' })
-  const [selectedYear, setSelectedYear] = useState<number>(0)
+  const [selectedYear, setSelectedYear] = useState<number>(0) 
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
   const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
@@ -226,7 +226,7 @@ const SupervisionNegociacionesTable = () => {
     (() => {
       try {
         const v = JSON.parse(localStorage.getItem('Values')!)
-
+        
         return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
       } catch (e) {
         return ''
@@ -234,7 +234,6 @@ const SupervisionNegociacionesTable = () => {
     })()
   )
 
-  const [, setSellerList] = useAtom(sellerListAtom)
   const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
   const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
   const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState<boolean>(false)
@@ -302,29 +301,6 @@ const SupervisionNegociacionesTable = () => {
         phaseIDParam
       )
 
-      // Usar los sellers pasados como parámetro o los del estado
-      const currentSellers = sellersData || sellers
-
-      // Mapear sellerId usando el nombre del vendedor
-      const sellerMap = response.map((item: any) => {
-        // Buscar el sellerId en el array de sellers usando el nombre
-        const seller = currentSellers.find((s: any) =>
-          s.nombre?.toLowerCase() === item.sellerName?.toLowerCase()
-        )
-
-        return {
-          dealId: Number(item.number),
-          sellerId: seller?.sellerId || null
-        }
-      })
-
-      setSellerList(sellerMap)
-
-      try {
-        localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
-      } catch { }
-
-
       setData(response)
     } catch (error) {
 
@@ -354,6 +330,7 @@ const SupervisionNegociacionesTable = () => {
           const { GetNegotiationbyId } = await import('@/libs/CRMApi/NegotiationsRequests')
           const response = await GetNegotiationbyId(dealId)
 
+          console.log('Response from GetNegotiationbyId:', response)
 
           if (response) {
             negotiation = response
@@ -370,7 +347,7 @@ const SupervisionNegociacionesTable = () => {
       }
 
       if (negotiation) {
-
+        console.log('Setting current negotiation:', negotiation)
         setCurrentNegotiation(negotiation)
 
         const task: TaskType = {
@@ -451,54 +428,12 @@ const SupervisionNegociacionesTable = () => {
       setAgendarLlamadaOpen(true)
   }*/
 
-  const fetchSellers = async () => {
-    try {
-      let supervisorParam = valor.sellerId
-
-      if (valor.sellerId === '4') {
-        supervisorParam = 0
-      }
-
-      const response = await GetFilterVendedorBySupervisorId(supervisorParam)
-
-      if (Array.isArray(response)) {
-        setSellers(response)
-
-        return response
-      }
-    } catch (error) {
-
-
-      return []
-    }
-  }
-
-
-
   const handleSellerSelected = (sellerId: string) => {
     setSelectedSellerId(sellerId)
-
-    if (sellerId === '0' || sellerId === '00' || !sellerId) {
-      // Cuando selecciona "Todos", setear cadena vacía para que el API cargue todas
-      setSelectedSellerName('')
-
-      return
-    }
-
-    const seller = sellers.find(s =>
-      String(s.sellerId) === sellerId ||
-      String(s.sellerId).padStart(2, '0') === sellerId
-    )
-
-    if (seller) {
-      setSelectedSellerName(seller.nombre)
-    }
   }
 
   const filteredData = useMemo(() => {
     return data.filter(item => {
-
-
       const productoMatch = !selectedProducto || item.product === selectedProducto
       const tipoMatch = !selectedTipo || item.tipo === selectedTipo
 
