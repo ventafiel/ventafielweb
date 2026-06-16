@@ -43,6 +43,12 @@ import type { TaskType } from '../../../types/apps/kanbanTypes';
 import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
 import { sellerListAtom } from '@/atoms/sellerAtom'
 import {PhasesAtom} from '@/components/CRM/Negociaciones/Navigation'
+import {
+  isSupervisorUser,
+  isOverdueCloseDate,
+  OVERDUE_CREATE_MSG
+} from '@/utils/negotiationPermissions'
+import Alert from '@mui/material/Alert'
 import type {Phases} from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
 import {PhasesColumnsAtom} from '@/components/CRM/Negociaciones/Navigation'
 
@@ -61,6 +67,7 @@ const KanbanBoard = () => {
 
   // State
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
   const [negotiationsToTasks, setNegotiationsToTasks] = useState<TaskType[]>([])
 
   // const [negotiationsToTasksFixed, setNegotiationsToTasksFixed] = useState<TaskType[]>([])
@@ -406,8 +413,17 @@ const KanbanBoard = () => {
   }
 
   const onDrawerOpened = (isOpen: boolean) => {
+    if (isOpen && !isSupervisorUser()) {
+      const hasOverdue = negotiationList.some(n => isOverdueCloseDate(n.finalDate))
 
-    // console.log("Drawer Opened:", isOpen);
+      if (hasOverdue) {
+        setAlert({ message: OVERDUE_CREATE_MSG, severity: 'warning' })
+        setTimeout(() => setAlert(null), 4000)
+
+        return
+      }
+    }
+
     setDrawerOpen(isOpen);
   }
 
@@ -430,6 +446,25 @@ const KanbanBoard = () => {
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Card>
         <CardContent>
           <KanbanCards columns={columns} tasks={KanbanData?.tasks} />
