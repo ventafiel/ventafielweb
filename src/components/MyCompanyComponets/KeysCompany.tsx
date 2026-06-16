@@ -20,6 +20,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
   const theme = useTheme()
   const dictionary = TraduccionPages(params) as any
   const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
+  const cashPaymentMethodName = 'Pago Efectivo'
 
   /// El parámetro 'params' se recibe desde el componente padre, aunque la lógica principal 
   /// consume los datos desde localStorage y hooks específicos.
@@ -89,6 +90,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
   /// Gestiona la activación/desactivación de un método de pago principal (Azul o Cardnet).
   /// Guarda el cambio inmediatamente en el servidor.
+  const isCashPaymentIntegration = (integration: any) => {
+    return integration?.name === cashPaymentMethodName
+  }
+
   const handleTogglePaymentMethod = async (methodName: string, isActivating: boolean) => {
     if (!valor?.empresaId) return
     const newMethod = isActivating ? methodName : ''
@@ -114,9 +119,14 @@ const KeysCompany = ({ params }: { params?: any }) => {
   /// Persiste las llaves configuradas en el servidor y sincroniza el estado local.
   const handleSaveKeys = async () => {
     try {
-      await CreateNewKeyCompany(tempKeys)
+      const updatedData = selectedIntegration && isCashPaymentIntegration(selectedIntegration)
+        ? { ...tempKeys, Cashpayment: true }
+        : tempKeys
+
+      await CreateNewKeyCompany(updatedData)
       setAlert({ message: 'Configuración guardada', severity: 'success' })
-      setinfoEmpresa(tempKeys) // Actualizamos el estado "guardado"
+      setinfoEmpresa(updatedData) // Actualizamos el estado "guardado"
+      setTempKeys(updatedData)
       DataRequest.refresh()
       handleCloseDialog()
     } catch (error) {
@@ -129,11 +139,15 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
     const updatedData = { ...infoEmpresa }
 
+    if (isCashPaymentIntegration(selectedIntegration)) {
+      updatedData.Cashpayment = false
+    } else {
       ; (updatedData as any)[selectedIntegration.clientKey] = ''
       ; (updatedData as any)[selectedIntegration.supplierKey] = ''
 
-    if (selectedIntegration.extraKey) {
-      ; (updatedData as any)[selectedIntegration.extraKey] = ''
+      if (selectedIntegration.extraKey) {
+        ; (updatedData as any)[selectedIntegration.extraKey] = ''
+      }
     }
 
     try {
@@ -186,6 +200,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
   /// Valida si una integración tiene datos guardados en el servidor para considerarla activa.
   const isIntegrationSaved = (int: any) => {
+    if (isCashPaymentIntegration(int)) {
+      return infoEmpresa.Cashpayment === true
+    }
+
     const val1 = infoEmpresa[int.clientKey as keyof AddGeneralsData]
     const val2 = infoEmpresa[int.supplierKey as keyof AddGeneralsData]
     const val3 = int.extraKey ? infoEmpresa[int.extraKey as keyof AddGeneralsData] : null
@@ -368,11 +386,13 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 )}
               </Box>
 
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <i className="tabler-key" style={{ color: theme.palette.text.secondary }} />
-                  <Typography sx={{ fontWeight: 600, color: theme.palette.text.primary }}>{keysDict.credentials || 'Credenciales API'}</Typography>
-                </Box>
+              {!isCashPaymentIntegration(selectedIntegration) && (
+                <>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <i className="tabler-key" style={{ color: theme.palette.text.secondary }} />
+                      <Typography sx={{ fontWeight: 600, color: theme.palette.text.primary }}>{keysDict.credentials || 'Credenciales API'}</Typography>
+                    </Box>
 
                 {/* CHECKBOX SOLO PARA AZUL Y CARDNET */}
                 {(selectedIntegration.name === 'AZUL' || selectedIntegration.name === 'Cardnet') && (
@@ -393,36 +413,38 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     label={<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: theme.palette.text.primary }}>{keysDict.mainPaymentMethod || 'Metodo De Pago Principal'}</Typography>}
                   />
                 )}
-              </Box>
+                  </Box>
 
-              <Grid container spacing={4}>
-                <Grid item xs={12}>
-                  <CustomTextField
-                    fullWidth
-                    label={selectedIntegration.name === 'AZUL' ? 'Merchant ID' : 'Client Key'}
-                    value={tempKeys[selectedIntegration.clientKey as keyof AddGeneralsData]}
-                    onChange={e => handleInputChange(selectedIntegration.clientKey as keyof AddGeneralsData, e.target.value)}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <CustomTextField
-                    fullWidth
-                    label={selectedIntegration.name === 'AZUL' ? 'Auth 1' : 'Supplier Key'}
-                    value={tempKeys[selectedIntegration.supplierKey as keyof AddGeneralsData]}
-                    onChange={e => handleInputChange(selectedIntegration.supplierKey as keyof AddGeneralsData, e.target.value)}
-                  />
-                </Grid>
-                {selectedIntegration.extraKey && (
-                  <Grid item xs={12}>
-                    <CustomTextField
-                      fullWidth
-                      label='Auth 2'
-                      value={tempKeys[selectedIntegration.extraKey as keyof AddGeneralsData]}
-                      onChange={e => handleInputChange(selectedIntegration.extraKey as keyof AddGeneralsData, e.target.value)}
-                    />
+                  <Grid container spacing={4}>
+                    <Grid item xs={12}>
+                      <CustomTextField
+                        fullWidth
+                        label={selectedIntegration.name === 'AZUL' ? 'Merchant ID' : 'Client Key'}
+                        value={tempKeys[selectedIntegration.clientKey as keyof AddGeneralsData]}
+                        onChange={e => handleInputChange(selectedIntegration.clientKey as keyof AddGeneralsData, e.target.value)}
+                      />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <CustomTextField
+                        fullWidth
+                        label={selectedIntegration.name === 'AZUL' ? 'Auth 1' : 'Supplier Key'}
+                        value={tempKeys[selectedIntegration.supplierKey as keyof AddGeneralsData]}
+                        onChange={e => handleInputChange(selectedIntegration.supplierKey as keyof AddGeneralsData, e.target.value)}
+                      />
+                    </Grid>
+                    {selectedIntegration.extraKey && (
+                      <Grid item xs={12}>
+                        <CustomTextField
+                          fullWidth
+                          label='Auth 2'
+                          value={tempKeys[selectedIntegration.extraKey as keyof AddGeneralsData]}
+                          onChange={e => handleInputChange(selectedIntegration.extraKey as keyof AddGeneralsData, e.target.value)}
+                        />
+                      </Grid>
+                    )}
                   </Grid>
-                )}
-              </Grid>
+                </>
+              )}
 
               <Box sx={{ mt: 8, display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <Box sx={{ display: 'flex', gap: 2 }}>

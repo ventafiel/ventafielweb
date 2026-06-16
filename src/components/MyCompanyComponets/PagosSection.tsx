@@ -18,6 +18,10 @@ const PagosSection = ({ infoEmpresa, onConfig, dictionary }: PagosSectionProps) 
 
   /// Filtra las integraciones que tienen llaves válidas o Merchant ID en el servidor.
   const activeIntegrations = integrations.filter(int => {
+    if (int.name === 'Pago Efectivo') {
+      return infoEmpresa.Cashpayment === true
+    }
+
     const val1 = infoEmpresa[int.clientKey as keyof AddGeneralsData]
     const val2 = infoEmpresa[int.supplierKey as keyof AddGeneralsData]
     const val3 = int.extraKey ? infoEmpresa[int.extraKey as keyof AddGeneralsData] : null

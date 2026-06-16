@@ -5,7 +5,7 @@ import { GetInfoKeys } from '@/libs/MiEmpresaApi/UserTerminales'
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js'
 import React, { useEffect, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { Alert, Snackbar } from '@mui/material'
+import { Alert, Box, Button, Snackbar } from '@mui/material'
 
 type Props = {
   callback: () => void
@@ -14,6 +14,7 @@ type Props = {
 interface PayPalInfo {
   PayPalClientKey: string;
   PayPalSupplierKey: string;
+  ActivePaymentMethod: string;
 }
 
 const PaymentsButton = ({ callback }: Props) => {
@@ -22,6 +23,7 @@ const PaymentsButton = ({ callback }: Props) => {
 
   const [paypalClientKey, setPaypalClientKey] = useState<string>('')
   const [paypalSupplierKey, setPaypalSupplierKey] = useState<string>('')
+  const [activePaymentMethod, setActivePaymentMethod] = useState<string>('')
   const [responsepayment, setresponsepayment] = useState<any>()
   const [openSnackbar, setOpenSnackbar] = useState<boolean>(false)
   const facturas = useFacturasSelecionadasStore(useShallow(state => state.facturas))
@@ -32,6 +34,7 @@ const PaymentsButton = ({ callback }: Props) => {
 
       setPaypalClientKey(info.PayPalClientKey || '')
       setPaypalSupplierKey(info.PayPalSupplierKey || '')
+      setActivePaymentMethod(info.ActivePaymentMethod || '')
     }
   }, [DataRequest.data])
 
@@ -61,8 +64,51 @@ const PaymentsButton = ({ callback }: Props) => {
     callback()
   }
 
+  const handleCashPayment = () => {
+    const facturas = getInvoices()
+
+    if (!facturas || facturas.length === 0) {
+      setOpenSnackbar(true)
+
+      return
+    }
+
+    const paymentResponse = {
+      method: 'Pago Efectivo',
+      status: 'pending',
+      facturas
+    }
+
+    window.localStorage.setItem('paymentMethod', 'Pago Efectivo')
+    window.localStorage.setItem('paymentResponse', JSON.stringify(paymentResponse))
+    setresponsepayment(paymentResponse)
+    callback()
+  }
+
+  const isCashPaymentActive = activePaymentMethod === 'Pago Efectivo' || activePaymentMethod === 'Efectivo'
+
   return (
     <>
+      {isCashPaymentActive && (
+        <Box sx={{ width: '100%', mb: paypalClientKey ? 3 : 0 }}>
+          <Button
+            fullWidth
+            variant='outlined'
+            color='success'
+            startIcon={<i className='tabler-cash' />}
+            onClick={handleCashPayment}
+            sx={{
+              height: 52,
+              justifyContent: 'center',
+              textTransform: 'none',
+              fontWeight: 600
+            }}
+          >
+            Pago en efectivo
+          </Button>
+        </Box>
+      )}
+
       {paypalClientKey && (
         <PayPalScriptProvider
           options={{
