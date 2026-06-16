@@ -41,7 +41,7 @@ const ReportProspectDeatils = ({ openDialog, onClose }: Props) => {
 
   const handleClose = () => {
     setOpen(false);
-    onClose(false);
+    onClose();
   };
 
   return (
