@@ -9,7 +9,7 @@ import Alert from '@mui/material/Alert'
 import CloseIcon from '@mui/icons-material/Close'
 import dayjs from 'dayjs'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { addTaskGantt, getAllEmployees } from '@/libs/CRMApi/NegotiationsRequests'
+import { addTaskGantt, getAllEmployees, GetAllEmployeesBySupervisor } from '@/libs/CRMApi/NegotiationsRequests'
 
 interface CreateTaskFormProps {
     newTask: boolean
@@ -89,7 +89,15 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
         setLoadingEmployees(true)
 
         try {
-            const employeesData = await getAllEmployees("TB", "ACT")
+            const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+            const supervisorID = valor.sellerId
+
+            // sellerId === '4' es el rol "supervisor general" — debe ver a todos los empleados.
+            const isSupervisorGeneral = String(supervisorID) === '4'
+
+            const employeesData = supervisorID && !isSupervisorGeneral
+                ? await GetAllEmployeesBySupervisor("TB", "ACT", supervisorID)
+                : await getAllEmployees("TB", "ACT")
 
             setEmployees(employeesData)
         } catch (error) {

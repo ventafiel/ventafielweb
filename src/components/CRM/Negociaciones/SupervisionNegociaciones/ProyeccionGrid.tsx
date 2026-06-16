@@ -53,7 +53,7 @@ const buildRangos = (today: Date): Rango[] => {
     semana(0, 'Semana Actual', 'actual'),
     semana(1, 'S +1', 's1'),
     semana(2, 'S +2', 's2'),
-    semana(3, 'S +3', 's3'),
+    mes(0, 'Mes Actual', 'mes_actual'),
     mes(1, 'M +1', 'm1'),
     mes(2, 'M +2', 'm2')
   ]
@@ -124,13 +124,15 @@ type Props = {
   selectedProducto: string
   selectedSellerId: number
   selectedOpenOrClosed: number
+  buildDealActions?: (deal: SupervidorNegociacionDTO) => any[]
 }
 
 const ProyeccionGrid = ({
   selectedEtapa,
   selectedProducto,
   selectedSellerId,
-  selectedOpenOrClosed
+  selectedOpenOrClosed,
+  buildDealActions
 }: Props) => {
   const [deals, setDeals] = useState<SupervidorNegociacionDTO[]>([])
   const [presentaciones, setPresentaciones] = useState<PresentacionCalendarDTO[]>([])
@@ -296,6 +298,7 @@ const ProyeccionGrid = ({
         onClose={() => setDialogOpen(false)}
         titulo={selectedTitulo}
         presentaciones={selectedPresentaciones}
+        deals={deals}
       />
 
       <CierresProyeccionDialog
@@ -303,6 +306,7 @@ const ProyeccionGrid = ({
         onClose={() => setCierresDialogOpen(false)}
         titulo={selectedCierresTitulo}
         cierres={selectedCierres}
+        buildDealActions={buildDealActions}
       />
     </Box>
   )

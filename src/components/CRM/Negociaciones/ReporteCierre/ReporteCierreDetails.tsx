@@ -50,11 +50,32 @@ import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import { GetUserIDBySeller, GetNegotiationbyId } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetUserIDBySeller, GetNegotiationbyId, DisableDealNegociaciones } from '@/libs/CRMApi/NegotiationsRequests'
+
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
+import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
+import Chip from '@mui/material/Chip'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
+import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
+import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
+import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
+import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
+import {
+    getPhaseHexColor,
+    getProductColor,
+    type SupervidorNegociacionDTO,
+    type Phases
+} from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
+import { useAtom } from 'jotai'
+import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
 import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanTypes'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
@@ -148,6 +169,24 @@ const formatDate = (value?: string | null) => {
     return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('es-DO')
 }
 
+const ExpandableText = ({ text, max = 150 }: { text: string; max?: number }) => {
+    const [expanded, setExpanded] = useState(false)
+
+    if (!text || text.length <= max) return <>{text || '-'}</>
+
+    return (
+        <>
+            {expanded ? text : `${text.slice(0, max).trimEnd()}… `}
+            <span
+                className='text-primary cursor-pointer underline ml-1'
+                onClick={() => setExpanded(e => !e)}
+            >
+                {expanded ? 'Ver menos' : 'Ver más'}
+            </span>
+        </>
+    )
+}
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -172,6 +211,30 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
     const [kanbanColumns, setKanbanColumns] = useState<ColumnType[]>([])
     const [loadingNegotiation, setLoadingNegotiation] = useState(false)
 
+    // States para las acciones replicadas desde SupervisionNegociacionesTable.
+    const [openInteractionDialog, setOpenInteractionDialog] = useState(false)
+    const [selectedInteractionDealId, setSelectedInteractionDealId] = useState<number>(0)
+    const [interactionType, setInteractionType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
+
+    const [openAgendarCita, setOpenAgendarCita] = useState(false)
+    const [typeAgenda, setTypeAgenda] = useState<number>(1)
+    const [selectedDealForCita, setSelectedDealForCita] = useState({ id: 0, title: '', description: '' })
+
+    const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
+    const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState({ id: 0, title: '', description: '' })
+
+    const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
+    const [handleNewTask, setHandleNewTask] = useState(false)
+    const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState(false)
+
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+    const [deleteDealId, setDeleteDealId] = useState<number | null>(null)
+    const [deleteReason, setDeleteReason] = useState('')
+    const [deleting, setDeleting] = useState(false)
+    const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
+    const [nPhases] = useAtom<Phases[]>(PhasesAtom)
+
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const handleClose = () => {
@@ -179,9 +242,9 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const handleViewNegotiation = async (dealId: number, description: string) => {
-       
-        setIsReadOnly(true)
+    const handleViewNegotiation = async (dealId: number, description: string, readOnly: boolean = true) => {
+
+        setIsReadOnly(readOnly)
         setDrawerOpen(true)
         setLoadingNegotiation(true)
 
@@ -277,10 +340,161 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
         }
     }, [open, month])
 
-    const getAvatar = (params: Pick<any, 'avatar'>) => {
+   /* const getAvatar = (params: Pick<any, 'avatar'>) => {
         const { avatar } = params
 
         return <CustomAvatar src={avatar} size={34} />
+    }*/
+
+    const handleConfirmDelete = async () => {
+        if (!deleteDealId) return
+
+        if (!deleteReason.trim()) {
+            setAlert({ message: 'Debe indicar el motivo', severity: 'warning' })
+            setTimeout(() => setAlert(null), 3000)
+
+            return
+        }
+
+        try {
+            setDeleting(true)
+            await DisableDealNegociaciones(deleteDealId, deleteReason)
+            setAlert({ message: 'Negociación eliminada correctamente', severity: 'success' })
+            setTimeout(() => setAlert(null), 3000)
+            setDeleteDialogOpen(false)
+            setDeleteDealId(null)
+            setDeleteReason('')
+            fetchData()
+        } catch (error) {
+            console.error('Error eliminando negociación:', error)
+            setAlert({ message: 'Error al eliminar la negociación', severity: 'error' })
+            setTimeout(() => setAlert(null), 3000)
+        } finally {
+            setDeleting(false)
+        }
+    }
+
+    // Construye las opciones del OptionMenu para una negociación cerrada.
+    // Mismo conjunto de acciones que SupervisionNegociacionesTable, adaptado al shape NegotiationType2.
+    const buildDealActionMenuOptions = (deal: NegotiationType2) => {
+        const titleForDialogs = deal.CompanyName || deal.ContactName || ''
+        const description = deal.DealDescription || ''
+
+        return [
+            {
+                text: 'Ver Negociación',
+                icon: 'tabler-eye text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => handleViewNegotiation(deal.DealsId, description, true)
+                }
+            },
+            {
+                text: 'Editar Negociación',
+                icon: 'tabler-edit text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => handleViewNegotiation(deal.DealsId, description, false)
+                }
+            },
+            {
+                text: 'Agendar Cita',
+                icon: 'tabler-calendar-plus text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                        setSelectedDealForCita({ id: deal.DealsId, title: titleForDialogs, description })
+                        setTypeAgenda(1)
+                        setOpenAgendarCita(true)
+                    }
+                }
+            },
+            {
+                text: 'Agendar Llamada',
+                icon: 'tabler-phone-plus text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                        setSelectedDealForCita({ id: deal.DealsId, title: titleForDialogs, description })
+                        setTypeAgenda(3)
+                        setOpenAgendarCita(true)
+                    }
+                }
+            },
+            {
+                text: 'Agendar Presentación',
+                icon: 'tabler-presentation text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                        setSelectedDealForPresentacion({ id: deal.DealsId, title: titleForDialogs, description })
+                        setOpenAgendarPresentacion(true)
+                    }
+                }
+            },
+            {
+                text: '+ Llamadas',
+                icon: 'tabler-phone text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                        setSelectedInteractionDealId(deal.DealsId)
+                        setInteractionType('LLAMADA')
+                        setOpenInteractionDialog(true)
+                    }
+                }
+            },
+            {
+                text: '+ Visitas',
+                icon: 'tabler-user-check text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                        setSelectedInteractionDealId(deal.DealsId)
+                        setInteractionType('VISITA')
+                        setOpenInteractionDialog(true)
+                    }
+                }
+            },
+            {
+                text: '+ Tareas',
+                icon: 'tabler-checkbox text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                        setActualDealId(deal.DealsId)
+                        setHandleNewTask(true)
+                    }
+                }
+            },
+            {
+                text: '+ Solicitudes',
+                icon: 'tabler-ticket text-[22px]',
+                menuItemProps: {
+                    className: 'flex items-center gap-2 text-textSecondary',
+                    onClick: () => {
+                        setActualDealId(deal.DealsId)
+                        setInternalServiceRequestsDialogOpen(true)
+                    }
+                }
+            },
+            ...(
+                String(valor.sellerId) === '4' && Number(valor.usuarioid) === 3077
+                    ? [{
+                        text: 'Eliminar',
+                        icon: 'tabler-trash text-[22px] text-error',
+                        menuItemProps: {
+                            className: 'flex items-center gap-2 text-error',
+                            onClick: () => {
+                                setDeleteDealId(deal.DealsId)
+                                setDeleteReason('')
+                                setDeleteDialogOpen(true)
+                            }
+                        }
+                    }]
+                    : []
+            )
+        ]
     }
 
     const columns = useMemo<ColumnDef<NegotiationType2, any>[]>(
@@ -291,27 +505,65 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                     <OptionMenu
                         iconClassName='text-[22px] text-textSecondary'
                         disablePortal={false}
-                        options={[
-                            {
-                                text: 'Ver Negociación',
-                                icon: 'tabler-eye text-[22px]',
-                                menuItemProps: {
-                                    className: 'flex items-center gap-2 text-textSecondary',
-                                    onClick: () => {
-                                        handleViewNegotiation(row.original.DealsId, row.original.DealDescription || '')
-                                    }
-                                }
-                            }
-                        ]}
+                        options={buildDealActionMenuOptions(row.original)}
                     />
                 )
             }),
             columnHelper.accessor('DealDescription', {
                 header: 'Descripción de Oportunidad',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.DealDescription}
+                    <Typography
+                        className='font-medium'
+                        color='text.primary'
+                        sx={{ maxWidth: 320, whiteSpace: 'normal', wordBreak: 'break-word', overflowWrap: 'break-word' }}
+                    >
+                        <ExpandableText text={row.original.DealDescription} max={150} />
                     </Typography>
+                )
+            }),
+            columnHelper.accessor('PhaseName', {
+                header: () => <div className='text-center w-full'>Etapa</div>,
+                cell: ({ row }) => {
+                    const phase =
+                        row.original.PhaseName ||
+                        row.original.PhaseDescription ||
+                        nPhases.find(p => p.Id === row.original.PhaseId)?.Name ||
+                        ''
+
+                    return (
+                        <div className='flex justify-center'>
+                            {phase ? (
+                                <Chip
+                                    label={phase}
+                                    size='small'
+                                    style={{
+                                        backgroundColor: getPhaseHexColor(phase),
+                                        color: '#fff',
+                                        fontWeight: 500
+                                    }}
+                                />
+                            ) : (
+                                <Typography color='text.secondary'>-</Typography>
+                            )}
+                        </div>
+                    )
+                }
+            }),
+            columnHelper.accessor('ProductName', {
+                header: () => <div className='text-center w-full'>Producto</div>,
+                cell: ({ row }) => (
+                    <div className='flex justify-center'>
+                        {row.original.ProductName ? (
+                            <Chip
+                                label={row.original.ProductName}
+                                color={getProductColor(row.original.ProductName)}
+                                variant='tonal'
+                                size='small'
+                            />
+                        ) : (
+                            <Typography color='text.secondary'>-</Typography>
+                        )}
+                    </div>
                 )
             }),
             columnHelper.accessor('Quantity', {
@@ -333,7 +585,16 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('ContactName', {
                 header: 'Contacto',
                 cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
+                    <Typography
+                        className='font-medium'
+                        color='text.primary'
+                        sx={{
+                            maxWidth: 180,
+                            whiteSpace: 'normal',
+                            overflowWrap: 'break-word',
+                            fontSize: '0.8125rem'
+                        }}
+                    >
                         {row.original.ContactName}
                     </Typography>
                 )
@@ -357,13 +618,20 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             columnHelper.accessor('SalesPersonName', {
                 header: 'Vendedor',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-4'>
-                        {getAvatar({ avatar: row.original.SalesPersonPhoto })}
-                        <div className='flex flex-col'>
-                            <Typography className='font-medium' color='text.primary'>
-                                {row.original.SalesPersonName}
-                            </Typography>
-                        </div>
+                    <div className='flex items-center gap-2' style={{ maxWidth: 180 }}>
+                        <CustomAvatar src={row.original.SalesPersonPhoto} size={28} />
+                        <Typography
+                            className='font-medium'
+                            color='text.primary'
+                            sx={{
+                                whiteSpace: 'normal',
+                                overflowWrap: 'break-word',
+                                fontSize: '0.8125rem',
+                                minWidth: 0
+                            }}
+                        >
+                            {row.original.SalesPersonName}
+                        </Typography>
                     </div>
                 )
             }),
@@ -371,13 +639,20 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 header: 'Soporte de Venta',
                 cell: ({ row }) => (
                     row.original.SupportSellerName && row.original.SupportSellerName !== 'null' ? (
-                        <div className='flex items-center gap-4'>
-                            {getAvatar({ avatar: row.original.SupportSellerPhoto })}
-                            <div className='flex flex-col'>
-                                <Typography className='font-medium' color='text.primary'>
-                                    {row.original.SupportSellerName}
-                                </Typography>
-                            </div>
+                        <div className='flex items-center gap-2' style={{ maxWidth: 180 }}>
+                            <CustomAvatar src={row.original.SupportSellerPhoto} size={28} />
+                            <Typography
+                                className='font-medium'
+                                color='text.primary'
+                                sx={{
+                                    whiteSpace: 'normal',
+                                    overflowWrap: 'break-word',
+                                    fontSize: '0.8125rem',
+                                    minWidth: 0
+                                }}
+                            >
+                                {row.original.SupportSellerName}
+                            </Typography>
                         </div>
                     ) : (
                         <Typography className='font-medium' color='text.secondary'>
@@ -387,7 +662,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 )
             }),
         ],
-        [handleViewNegotiation]
+        [handleViewNegotiation, nPhases]
     )
 
     const table = useReactTable({
@@ -421,6 +696,26 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
 
     return (
         <div>
+            {alert && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        zIndex: 9999,
+                        padding: '10px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        pointerEvents: 'none'
+                    }}
+                >
+                    <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+                        {alert.message}
+                    </Alert>
+                </div>
+            )}
+
             <Drawer
                 open={open}
                 anchor='right'
@@ -533,6 +828,73 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                     </Card>
                 </div>
             </Drawer>
+
+            {/* Dialogs disparados por las opciones del OptionMenu */}
+            <NewInteractionDialog
+                open={openInteractionDialog}
+                onClose={() => setOpenInteractionDialog(false)}
+                dealId={selectedInteractionDealId}
+                type={interactionType}
+            />
+
+            <AgendarCita
+                type={typeAgenda}
+                open={openAgendarCita}
+                onClose={() => setOpenAgendarCita(false)}
+                title={selectedDealForCita.title}
+                dealId={selectedDealForCita.id}
+                description={selectedDealForCita.description}
+            />
+
+            <NewTaskDialog
+                open={handleNewTask}
+                onClose={() => setHandleNewTask(false)}
+                negotiationId={actualDealId}
+            />
+
+            <InternalServiceRequestsTable
+                dealId={actualDealId}
+                internalRequestDialogOpen={internalRequestDialogOpen}
+                setInternalServiceRequestsDialogOpen={setInternalServiceRequestsDialogOpen}
+            />
+
+            <AgendarPresentacionDialog
+                open={openAgendarPresentacion}
+                onClose={() => setOpenAgendarPresentacion(false)}
+                deals={[{
+                    number: selectedDealForPresentacion.id,
+                    clientProspectName: selectedDealForPresentacion.title,
+                    description: selectedDealForPresentacion.description
+                } as SupervidorNegociacionDTO]}
+                defaultDealId={selectedDealForPresentacion.id}
+            />
+
+            <Dialog
+                open={deleteDialogOpen}
+                onClose={() => !deleting && setDeleteDialogOpen(false)}
+                maxWidth='sm'
+                fullWidth
+            >
+                <DialogTitle>Segura/o que desea eliminar este registro?</DialogTitle>
+                <DialogContent>
+                    <Typography variant='body2' className='mb-2'>Indicar el porque</Typography>
+                    <CustomTextField
+                        fullWidth
+                        multiline
+                        rows={4}
+                        value={deleteReason}
+                        onChange={e => setDeleteReason(e.target.value)}
+                        disabled={deleting}
+                        autoFocus
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setDeleteDialogOpen(false)} disabled={deleting}>Cancel</Button>
+                    <Button onClick={handleConfirmDelete} color='primary' variant='contained' disabled={deleting}>
+                        {deleting ? 'Eliminando...' : 'OK'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
             {/* full negotiation edit/view drawer */}
             {drawerOpen && (
