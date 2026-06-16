@@ -122,6 +122,7 @@ export default function ReportProspects() {
                             className='min-is-[100px]'
                             disabled={loading}
                         >
+                          <MenuItem key={0} value={0}>{'Todos'}</MenuItem>
                             {Array.from({ length: 5 }, (_, i) => currentYear - i).map(year => (
                                 <MenuItem key={year} value={year}>{year}</MenuItem>
                             ))}

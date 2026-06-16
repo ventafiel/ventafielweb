@@ -15,9 +15,8 @@ import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
-import type {TextFieldProps} from '@mui/material/TextField'
 import CreateEventForm from '@/components/Eventos/CreateEventoForm'
-import { GetEventos } from '@/libs/EventoApi/eventoApiRequest'
+import { DeleteEvento, GetCategorias, GetEventos, UpdateEstado } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -28,6 +27,16 @@ type TerminalsTypeWithAction = Eventos & {
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
+
+const formatDateKey = (value: string | Date) => {
+    const date = new Date(value)
+
+    if (Number.isNaN(date.getTime())) {
+        return ''
+    }
+
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
 
 
 
@@ -41,12 +50,61 @@ const TableEventosComponent = () => {
     const [data, setData] = useState<Eventos[]>([])
 
     const [loading, setLoading] = useState(false)
+    const [categorias, setCategorias] = useState<{ value: string; label: string }[]>([])
     
     // const [error, setError] = useState<string | null>(null)
 
     useEffect(() => { }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
+
+    const params = useMemo(() => JSON.parse(localStorage.getItem('Values')!), [])
+
+    useEffect(() => {
+        const loadCategorias = async () => {
+            try {
+                const response = await GetCategorias(params.empresaId)
+
+                const categoriasMapeadas = (response || [])
+                    .map((categoria: any) => {
+                        const value = categoria.titulo || categoria.nombre || categoria.categoria || ''
+
+                        return value ? { value, label: value } : null
+                    })
+                    .filter(Boolean)
+
+                setCategorias(categoriasMapeadas as { value: string; label: string }[])
+            } catch (error) {
+                console.error('Error cargando categorias:', error)
+                setCategorias([])
+            }
+        }
+
+        loadCategorias()
+    }, [params.empresaId])
+
+    const fetchData = useCallback(async () => {
+        try {
+            setLoading(true)
+
+            const response = await GetEventos(params.empresaId) 
+
+
+            if (response.length === 0) {
+                setData([]);
+
+                return;
+
+            }
+
+            setData(response as Eventos[]);
+        } catch (err) {
+            console.error("Error fetching data:", err)
+            setData([])
+        } finally {
+            setLoading(false)
+        }
+    }, [params.empresaId])
 
     const onSubmit = useCallback(async (formData: any) => {
         try {
@@ -58,7 +116,62 @@ const TableEventosComponent = () => {
         } catch (error) {
             console.error('Error in onSubmit:', error)
         }
-    }, [])
+    }, [fetchData])
+
+    const toggleEventoEstado = useCallback(async (eventoId: number | string, currentEstado: string) => {
+        try {
+            setLoading(true)
+
+            const nuevoEstado = currentEstado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO'
+
+            await UpdateEstado(eventoId, nuevoEstado)
+
+            await fetchData()
+        } catch (err) {
+            console.error('Error updating estado:', err)
+        } finally {
+            setLoading(false)
+        }
+    }, [fetchData])
+
+    const deleteEvento = useCallback(async (eventoId: number | string) => {
+        const shouldDelete = window.confirm('¿Seguro que deseas eliminar este evento?')
+
+        if (!shouldDelete) {
+            return
+        }
+
+        try {
+            setLoading(true)
+
+            await DeleteEvento(eventoId)
+
+            await fetchData()
+        } catch (err) {
+            console.error('Error deleting evento:', err)
+        } finally {
+            setLoading(false)
+        }
+    }, [fetchData])
+
+    const [filtros, setFiltros] = useState({
+        categoria: 'ALL',
+        fecha: null as Date | null,
+        estado: 'ALL',
+        busqueda: '',
+        rows: 10,
+        page: 1
+    })
+
+    const filteredData = useMemo(() => {
+        return data.filter(item => {
+            const categoriaMatch = filtros.categoria === 'ALL' || item.categoria?.toString().toUpperCase() === filtros.categoria.toUpperCase()
+            const estadoMatch = filtros.estado === 'ALL' || item.estado?.toString().toUpperCase() === filtros.estado.toUpperCase()
+            const fechaMatch = !filtros.fecha || formatDateKey(item.fecha_Inicio) === formatDateKey(filtros.fecha)
+
+            return categoriaMatch && estadoMatch && fechaMatch
+        })
+    }, [data, filtros.categoria, filtros.estado, filtros.fecha])
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -69,17 +182,55 @@ const TableEventosComponent = () => {
                         <PermisosAcciones
                             options={[
                                 {
-                                    text: 'Ver detalles',
+                                    text: 'Ver',
                                     icon: 'tabler-eye text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            (row.original, 1)
+                                            setSelectedEvent(row.original);
+                                            setFormMode('view');
+                                            setShowForm(true);
+                                        }
+                                    }
+                                },
+                                {
+                                    text: 'Modificar',
+                                        icon: 'tabler-edit text-[22px]',
+                                        accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            setSelectedEvent(row.original);
+                                            setFormMode('edit');
+                                            setShowForm(true);
+                                        }
+                                    }
+                                },
+                                ({
+                                    text: row.original.estado === 'ACTIVO' ? 'Desactivar' : 'Activar',
+                                    icon: 'tabler-switch text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            await toggleEventoEstado(row.original.id, row.original.estado)
+                                        }
+                                    }
+                                }),
+                                {
+                                    text: 'Eliminar',
+                                    icon: 'tabler-trash text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            await deleteEvento(row.original.id)
                                         }
                                     }
                                 },
                             ]}
+                            
                         >
                             {(filteredOptions) => (
                                 <OptionMenu
@@ -118,11 +269,19 @@ const TableEventosComponent = () => {
             }),
             columnHelper.accessor('cantidad', {
                 header: 'CUPOS DISPONIBLES',
-                cell: ({ row }) => (
-                    <Typography className='font-medium' color='text.primary'>
-                        {row.original.cantidad ?? 0}
-                    </Typography>
-                )
+                cell: ({ row }) => {
+                    const tipos = row.original.tipos
+                    
+                    const totalDisponible = Array.isArray(tipos)
+                        ? tipos.reduce((sum: number, tipo) => sum + Number(tipo.cantidadDisponible ?? 0), 0)
+                        : (row.original.cantidadDisponible ?? row.original.cantidad ?? 0)
+
+                    return (
+                        <Typography className='font-medium' color='text.primary'>
+                            {totalDisponible}
+                        </Typography>
+                    )
+                }
             }),
             columnHelper.accessor('fecha_Inicio', {
                 header: 'FECHA DE INICIO',
@@ -136,23 +295,30 @@ const TableEventosComponent = () => {
                 header: 'ESTADO',
                 cell: ({ row }) => (
                     <span style={{
-                        background: row.original.estado === 'ACTIVO' ? '#E6F9F0' : '#2F2B3D14',
-                        color: row.original.estado === 'ACTIVO' ? '#1BC58D' : '#000000',
+                        display: 'inline-flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        width: '92px',
+                        boxSizing: 'border-box',
+                        background: row.original.estado === 'ACTIVO' ? '#E6F9F0' : '#F3F4F6',
+                        color: row.original.estado === 'ACTIVO' ? '#1BC58D' : '#6B7280',
+                        border: 'none',
                         borderRadius: 4,
-                        padding: '6px 12px',
+                        padding: '6px 0',
                         fontWeight: 600,
-                        fontSize: 13
+                        fontSize: 13,
+                        textTransform: 'uppercase'
                     }}>
                         {row.original.estado}
                     </span>
                 )
             })
         ],
-        []
+        [toggleEventoEstado, deleteEvento]
     )
 
     const table = useReactTable({
-        data: data as Eventos[],
+        data: filteredData as Eventos[],
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -179,103 +345,39 @@ const TableEventosComponent = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
-    const params = JSON.parse(localStorage.getItem('Values')!)
-
-
     const [rows, setRows] = useState(10)
     const [page] = useState(1)
 
-    const [total, setTotal] = useState(0)
-
-
-
-
-    const fetchData = async () => {
-        try {
-            setLoading(true)
-
-            const response = await GetEventos(params.empresaId) 
-
-
-            if (response.length === 0) {
-                setData([]);
-                setTotal(0);
-
-                return;
-
-            }
-
-            setData(response as Eventos[]);
-            setTotal(Number(response.numberOfPages));
-        } catch (err) {
-            console.error("Error fetching data:", err)
-            setData([])
-            setTotal(0)
-        } finally {
-            setLoading(false)
-        }
-    };
-
-    const DebouncedInput = ({
-      value: initialValue,
-      onChange,
-      debounce = 500,
-      ...props
-    }: {
-      value: string | number
-      onChange: (value: string | number) => void
-      debounce?: number
-    } & Omit<TextFieldProps, 'onChange'>) => {
-      // States
-      const [value, setValue] = useState(initialValue)
-    
-      useEffect(() => {
-        setValue(initialValue)
-      }, [initialValue])
-    
-      useEffect(() => {
-        const timeout = setTimeout(() => {
-          onChange(value)
-        }, debounce)
-    
-        return () => clearTimeout(timeout)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [value])
-    
-      return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-    }
-
-
-
-    const [filtros, setFiltros] = useState({
-        fecha_desde: '',
-        fecha_hasta: '',
-        busqueda: '',
-        status: '0',
-        rows: 10,
-        page: 1
-    })
-
-    const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
+    useEffect(() => {
+        table.setPageIndex(0)
+        setFiltros(prev => (prev.page === 1 ? prev : { ...prev, page: 1 }))
+    }, [table, filtros.categoria, filtros.estado, filtros.fecha, filtros.busqueda, rows])
 
 
     useEffect(() => {
         fetchData();
-    }, [page, rows]);
+    }, [fetchData, page, rows]);
 
     const [showForm, setShowForm] = useState(false);
+    const [formMode, setFormMode] = useState<'create' | 'view' | 'edit'>('create');
+    const [selectedEvent, setSelectedEvent] = useState<any>(null);
     
 
     return (
         <div>
             {showForm ? (
-                <CreateEventForm onSubmit={onSubmit} onBack={() => setShowForm(false)} />
+                <CreateEventForm 
+                    onSubmit={onSubmit} 
+                    onBack={() => setShowForm(false)} 
+                    initialData={selectedEvent}
+                    readOnly={formMode === 'view'}
+                />
             ) : (
                 <>
                     <Card className='mt-5'>
                         <CardContent>
                             <Typography variant='h2' component='h2'>
-                                Lista de Eventos y Cursos
+                                Lista de Eventos 
                             </Typography>
                            
                         </CardContent>
@@ -285,60 +387,78 @@ const TableEventosComponent = () => {
 
                                 <Grid item xs={12} sm={6} md={3}>
                                     <AppReactDatepicker
-                                        placeholderText='Fecha'
-                                        selected={fecha_desde}
+                                        placeholderText='Todos los eventos'
+                                        selected={filtros.fecha}
                                         boxProps={{ className: 'is-full' }}
                                         id='payment-date'
-                                        onChange={(e) => setfecha_desde(e as Date)}
+                                        isClearable
+                                        onChange={(e) => {
+                                            setFiltros((prevValue) => ({
+                                                ...prevValue,
+                                                fecha: (e as Date) ?? null
+                                            }))
+                                        }}
                                         customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
                                     />
+                                    <Button
+                                        variant='text'
+                                        size='small'
+                                        onClick={() => {
+                                            setFiltros(prevValue => ({
+                                                ...prevValue,
+                                                fecha: null
+                                            }))
+                                        }}
+                                        sx={{ mt: 1, px: 0 }}
+                                    >
+                                        Ver todos
+                                    </Button>
                                 </Grid>
 
                                 <Grid item xs={12} sm={6} md={3}>
                                     <CustomTextField
                                         select
-                                        value={filtros.status}
+                                        value={filtros.categoria}
                                         fullWidth
                                         label='Tipo'
                                         onChange={(e) => {
                                             setFiltros((prevValue) => ({
                                                 ...prevValue,
-                                                status: e.target.value
+                                                categoria: e.target.value
                                             }))
                                         }}
                                     >
-                                        <MenuItem key={0} value={'0'}>
+                                        <MenuItem key={0} value='ALL'>
                                             Todos
                                         </MenuItem>
-                                        <MenuItem key={2} value={'CUR'}>
-                                            Cursos
-                                        </MenuItem>
-                                        <MenuItem key={3} value={'EVEN'}>
-                                            Evento
-                                        </MenuItem>
+                                        {categorias.map((categoria) => (
+                                            <MenuItem key={categoria.value} value={categoria.value}>
+                                                {categoria.label}
+                                            </MenuItem>
+                                        ))}
 
                                     </CustomTextField>
                                 </Grid>
                                 <Grid item xs={12} sm={6} md={3}>
                                     <CustomTextField
                                         select
-                                        value={filtros.status}
+                                        value={filtros.estado}
                                         fullWidth
                                         label='Estado'
                                         onChange={(e) => {
                                             setFiltros((prevValue) => ({
                                                 ...prevValue,
-                                                status: e.target.value
+                                                estado: e.target.value
                                             }))
                                         }}
                                     >
-                                        <MenuItem key={0} value={'0'}>
+                                        <MenuItem key={0} value='ALL'>
                                             Todos
                                         </MenuItem>
-                                        <MenuItem key={2} value={'ACT'}>
+                                        <MenuItem key={2} value={'ACTIVO'}>
                                             Activo
                                         </MenuItem>
-                                        <MenuItem key={3} value={'INA'}>
+                                        <MenuItem key={3} value={'INACTIVO'}>
                                             Inactivo
                                         </MenuItem>
 
@@ -369,14 +489,20 @@ const TableEventosComponent = () => {
                                 </div>
                             </div>
                             <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                                <DebouncedInput
+                                <CustomTextField
                                     value={filtros.busqueda}
-                                    onChange={value => setGlobalFilter(String(value))}
+                                    onChange={e => {
+                                        setFiltros(prevValue => ({
+                                            ...prevValue,
+                                            busqueda: e.target.value
+                                        }))
+                                        setGlobalFilter(e.target.value)
+                                    }}
                                     placeholder='Buscar '
                                     className='is-[250px]'
                                 />
                                 <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
-                                    <Buttonexport data={data} />
+                                    <Buttonexport data={filteredData} />
                                 </AccionPermisoWrapper>
 
                                 <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_REFERIDO_MIS}>
@@ -384,7 +510,11 @@ const TableEventosComponent = () => {
                                         variant='contained'
                                         startIcon={<i className='tabler-plus' />}
                                         className='is-full sm:is-auto step-26'
-                                        onClick={() => setShowForm(true)}
+                                        onClick={() => {
+                                            setSelectedEvent(null);
+                                            setFormMode('create');
+                                            setShowForm(true);
+                                        }}
                                     >
                                         Crear
                                     </Button>
@@ -458,7 +588,7 @@ const TableEventosComponent = () => {
 
                                 <TablePaginationComponentv2
                                     table={table}
-                                    total={total}
+                                    total={filteredData.length}
                                     onChange={(e) => {
                                         setFiltros((prev) => ({
                                             ...prev,

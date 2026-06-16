@@ -43,21 +43,18 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import CustomSelectVendedores from '../../CustomSelectVendedores'
-import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
-import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import ProyeccionGrid from './ProyeccionGrid'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
 import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
 import type { ThemeColor } from '@core/types'
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
-import { sellerListAtom } from '@/atoms/sellerAtom'
-
 import { useAtom } from 'jotai'
 import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
 
@@ -166,7 +163,7 @@ const getPhaseConfig = (phaseId: number): { color: ThemeColor; icon: string } =>
 }
 
 // Función para obtener el color de cada producto
-const getProductColor = (product: string): ThemeColor => {
+export const getProductColor = (product: string): ThemeColor => {
   const productColorMap: Record<string, ThemeColor> = {
     'VentaFiel': 'success',           // Verde
     'CRM': 'primary',                 // Morado
@@ -196,10 +193,8 @@ const SupervisionNegociacionesTable = () => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [selectedEtapa, setSelectedEtapa] = useState<string | number>(0)
   const [selectedProducto, setSelectedProducto] = useState<string>('')
-  const [selectedSellerName, setSelectedSellerName] = useState<string>('')
   const [selectedTipo, setSelectedTipo] = useState<string>('')
   const [data, setData] = useState<SupervidorNegociacionDTO[]>([])
-  const [sellers, setSellers] = useState<SellerType[]>([])
   const [loading, setLoading] = useState(true)
   const [openInteractionDialog, setOpenInteractionDialog] = useState(false)
   const [selectedDealId, setSelectedDealId] = useState<number>(0)
@@ -216,6 +211,8 @@ const SupervisionNegociacionesTable = () => {
   const [selectedYear, setSelectedYear] = useState<number>(0) 
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
   const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
+  const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
+  const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
   const [phaseUpdateSuccess, setPhaseUpdateSuccess] = useState<{ [key: number]: boolean }>({})
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
@@ -237,7 +234,6 @@ const SupervisionNegociacionesTable = () => {
     })()
   )
 
-  const [, setSellerList] = useAtom(sellerListAtom)
   const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
   const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
   const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState<boolean>(false)
@@ -251,34 +247,12 @@ const SupervisionNegociacionesTable = () => {
    ]*/
 
   useEffect(() => {
-    // GetPhases()
-    const initData = async () => {
-      const sellersData = await fetchSellers()
-
-      if (sellersData && sellersData.length > 0) {
-        const seller = sellersData.find(s =>
-          String(s.sellerId) === selectedSellerId ||
-          String(s.sellerId).padStart(2, '0') === selectedSellerId
-        )
-
-        if (seller) {
-          setSelectedSellerName(seller.nombre)
-
-          await fetchData(sellersData)
-
-          return
-        }
-      }
-
-      await fetchData(sellersData)
-    }
-
-    initData()
+    // Initialize table data on mount
+    fetchData()
   }, [])
 
   useEffect(() => {
     // Ejecutar cuando cambia el vendedor o el año
-    // Si selectedSellerName es vacío, significa "Todos"
     fetchData()
 
     // return()=> {
@@ -306,7 +280,7 @@ const SupervisionNegociacionesTable = () => {
   //   setnPhases(resp);
   // }
 
-  const fetchData = async (sellersData?: SellerType[]) => {
+  const fetchData = async () => {
     try {
       setLoading(true)
 
@@ -326,28 +300,6 @@ const SupervisionNegociacionesTable = () => {
         selectedOpenOrClosed,
         phaseIDParam
       )
-
-      // Usar los sellers pasados como parámetro o los del estado
-      const currentSellers = sellersData || sellers
-
-      // Mapear sellerId usando el nombre del vendedor
-      const sellerMap = response.map((item: any) => {
-        // Buscar el sellerId en el array de sellers usando el nombre
-        const seller = currentSellers.find((s: any) => 
-          s.nombre?.toLowerCase() === item.sellerName?.toLowerCase()
-        )
-        
-        return {
-          dealId: Number(item.number),
-          sellerId: seller?.sellerId || null
-        }
-      })
-
-      setSellerList(sellerMap)
-
-      try {
-        localStorage.setItem('sellerListByDeal', JSON.stringify(sellerMap))
-      } catch { }
 
       setData(response)
     } catch (error) {
@@ -476,65 +428,18 @@ const SupervisionNegociacionesTable = () => {
       setAgendarLlamadaOpen(true)
   }*/
 
-  const fetchSellers = async () => {
-    try {
-      let supervisorParam = valor.sellerId
-
-      if (valor.sellerId === '4') {
-        supervisorParam = 0
-      }
-
-      const response = await GetFilterVendedorBySupervisorId(supervisorParam)
-
-      if (Array.isArray(response)) {
-        setSellers(response)
-
-        return response
-      }
-    } catch (error) {
-
-      
-      return []
-    }
-  }
-
-
-  
   const handleSellerSelected = (sellerId: string) => {
     setSelectedSellerId(sellerId)
-    
-    if (sellerId === '0' || sellerId === '00' || !sellerId) {
-      // Cuando selecciona "Todos", setear cadena vacía para que el API cargue todas
-      setSelectedSellerName('')
-      
-      return
-    }
-
-    const seller = sellers.find(s =>
-      String(s.sellerId) === sellerId ||
-      String(s.sellerId).padStart(2, '0') === sellerId
-    )
-
-    if (seller) {
-      setSelectedSellerName(seller.nombre)
-    }
   }
 
   const filteredData = useMemo(() => {
-
     return data.filter(item => {
-
-     
       const productoMatch = !selectedProducto || item.product === selectedProducto
-
-      const vendedorMatch = !selectedSellerName ||
-        item.sellerName.toLowerCase().includes(selectedSellerName.toLowerCase())
-
       const tipoMatch = !selectedTipo || item.tipo === selectedTipo
 
-      return productoMatch && vendedorMatch && tipoMatch
+      return productoMatch && tipoMatch
     })
-  }, [data, selectedProducto, selectedSellerName, selectedTipo])
+  }, [data, selectedProducto, selectedTipo])
 
   const getAvatar = (params: { avatar: string; name: string }) => {
     const { avatar } = params
@@ -641,6 +546,137 @@ const SupervisionNegociacionesTable = () => {
     }
   }
 
+  // Construye las opciones del menú de acciones para un deal.
+  // Se usa tanto en la tabla principal como en `CierresProyeccionDialog`
+  // (pasado vía ProyeccionGrid) para no duplicar estado ni handlers tener en cuenta eso.
+  const buildDealActionMenuOptions = (deal: SupervidorNegociacionDTO) => [
+    {
+      text: 'Ver Negociación',
+      icon: 'tabler-eye text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => handleEditNegotiation(deal.number, true, deal.description)
+      }
+    },
+    {
+      text: 'Editar Negociación',
+      icon: 'tabler-edit text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => handleEditNegotiation(deal.number, false, deal.description)
+      }
+    },
+    {
+      text: 'Agendar Cita',
+      icon: 'tabler-calendar-plus text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealForCita({
+            id: deal.number,
+            title: deal.clientProspectName,
+            description: deal.description
+          })
+          setTypeAgenda(1)
+          setOpenAgendarCita(true)
+        }
+      }
+    },
+    {
+      text: 'Agendar Llamada',
+      icon: 'tabler-phone-plus text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealForCita({
+            id: deal.number,
+            title: deal.clientProspectName,
+            description: deal.description
+          })
+          setTypeAgenda(3)
+          setOpenAgendarCita(true)
+        }
+      }
+    },
+    {
+      text: 'Agendar Presentación',
+      icon: 'tabler-presentation text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealForPresentacion({
+            id: deal.number,
+            title: deal.clientProspectName,
+            description: deal.description
+          })
+          setOpenAgendarPresentacion(true)
+        }
+      }
+    },
+    {
+      text: '+ Llamadas',
+      icon: 'tabler-phone text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealId(deal.number)
+          setInteractionType('LLAMADA')
+          setOpenInteractionDialog(true)
+        }
+      }
+    },
+    {
+      text: '+ Visitas',
+      icon: 'tabler-user-check text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setSelectedDealId(deal.number)
+          setInteractionType('VISITA')
+          setOpenInteractionDialog(true)
+        }
+      }
+    },
+    {
+      text: '+ Tareas',
+      icon: 'tabler-checkbox text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setActualDealId(deal.number)
+          setHandleNewTask(true)
+        }
+      }
+    },
+    {
+      text: '+ Solicitudes',
+      icon: 'tabler-ticket text-[22px]',
+      menuItemProps: {
+        className: 'flex items-center gap-2 text-textSecondary',
+        onClick: () => {
+          setActualDealId(deal.number)
+          setInternalServiceRequestsDialogOpen(true)
+        }
+      }
+    },
+    ...(
+      String(valor.sellerId) === '4' && Number(valor.usuarioid) === 3077
+        ? [{
+            text: 'Eliminar',
+            icon: 'tabler-trash text-[22px] text-error',
+            menuItemProps: {
+              className: 'flex items-center gap-2 text-error',
+              onClick: () => {
+                setDeleteDealId(deal.number)
+                setDeleteReason('')
+                setDeleteDialogOpen(true)
+              }
+            }
+          }]
+        : []
+    )
+  ]
+
   const columns = useMemo<ColumnDef<SupervidorNegociacionDTO, any>[]>
     (
       () => [
@@ -651,144 +687,7 @@ const SupervisionNegociacionesTable = () => {
             <OptionMenu
               iconClassName='text-[22px] text-textSecondary'
               disablePortal={false}
-              options={[
-                {
-                  text: 'Ver Negociación',
-                  icon: 'tabler-eye text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                    handleEditNegotiation(row.original.number, true, row.original.description)
-
-                    }
-                  }
-                },
-
-                {
-                  text: 'Editar Negociación',
-                  icon: 'tabler-edit text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      handleEditNegotiation(row.original.number, false, row.original.description)
-                      handleEditNegotiation(row.original.number, false, row.original.description)
-                    }
-                  }
-                },
-                {
-                  text: 'Agendar Cita',
-                  icon: 'tabler-calendar-plus text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealForCita({
-                        id: row.original.number,
-                        title: row.original.clientProspectName,
-                        description: row.original.description
-                      })
-                      setTypeAgenda(1)
-                      setOpenAgendarCita(true)
-                    }
-                  }
-                },
-                {
-                  text: 'Agendar Llamada',
-                  icon: 'tabler-phone-plus text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealForCita({
-                        id: row.original.number,
-                        title: row.original.clientProspectName,
-                        description: row.original.description
-                      })
-                      setTypeAgenda(3)
-                      setOpenAgendarCita(true)
-                    }
-                  }
-                },
-                {
-                  text: '+ Llamadas',
-                  icon: 'tabler-phone text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealId(row.original.number)
-                      setInteractionType('LLAMADA')
-                      setOpenInteractionDialog(true)
-                    }
-                  }
-                },
-                {
-                  text: '+ Visitas',
-                  icon: 'tabler-user-check text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      setSelectedDealId(row.original.number)
-                      setInteractionType('VISITA')
-                      setOpenInteractionDialog(true)
-                    }
-                  }
-                },
-
-                /* {
-                     text: 'Agendar Llamada',
-                     icon: 'tabler-calendar-event text-[22px]',
-                     menuItemProps: {
-                         className: 'flex items-center gap-2 text-textSecondary',
-                         onClick: () => {
-                             handleOpenAgendarLlamada(
-                                 row.original.number,
-                                 row.original.clientProspectName,
-                                 row.original.description
-                             )
-                         }
-                     }
-                 },*/
-                {
-                  text: '+ Tareas',
-                  icon: 'tabler-checkbox text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      //console.log('Agregar tarea:', row.original)
-                      // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
-                      setActualDealId(row.original.number)
-                      setHandleNewTask(true)
-                    }
-                  }
-                },
-                {
-                  text: '+ Solicitudes',
-                  icon: 'tabler-ticket text-[22px]',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => {
-                      //console.log('Agregar tarea:', row.original)
-                      // Aquí puedes abrir un diálogo o redirigir a otra página para agregar una tarea
-                      setActualDealId(row.original.number)
-                      setInternalServiceRequestsDialogOpen(true)
-                    }
-                  }
-                },
-                ...(
-                  String(valor.sellerId) === '4' && Number(valor.usuarioid) === 3077
-                    ? [{
-                        text: 'Eliminar',
-                        icon: 'tabler-trash text-[22px] text-error',
-                        menuItemProps: {
-                          className: 'flex items-center gap-2 text-error',
-                          onClick: () => {
-                            setDeleteDealId(row.original.number)
-                            setDeleteReason('')
-                            setDeleteDialogOpen(true)
-                          }
-                        }
-                      }]
-                    : []
-                )
-              ]}
+              options={buildDealActionMenuOptions(row.original)}
             />
           ),
           enableSorting: false
@@ -1139,6 +1038,18 @@ const SupervisionNegociacionesTable = () => {
         description={selectedDealForCita.description}
       />
 
+      <AgendarPresentacionDialog
+        open={openAgendarPresentacion}
+        onClose={() => setOpenAgendarPresentacion(false)}
+        deals={[{
+          number: selectedDealForPresentacion.id,
+          clientProspectName: selectedDealForPresentacion.title,
+          description: selectedDealForPresentacion.description
+        } as SupervidorNegociacionDTO]}
+        defaultDealId={selectedDealForPresentacion.id}
+        onCreated={() => fetchData()}
+      />
+
       <NewTaskDialog
         open={handleNewTask}
         onClose={() => { setHandleNewTask(false) }}
@@ -1200,6 +1111,7 @@ const SupervisionNegociacionesTable = () => {
           selectedProducto={selectedProducto}
           selectedSellerId={Number(selectedSellerId) || 0}
           selectedOpenOrClosed={selectedOpenOrClosed}
+          buildDealActions={buildDealActionMenuOptions}
         />
       </div>
 

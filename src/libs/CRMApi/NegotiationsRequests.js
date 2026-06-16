@@ -60,7 +60,7 @@ export const GetBusinessReport = async (params) => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}`,
+      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}&sellerId=${params.sellerId}`,
       {
         method: 'GET',
         headers: {
@@ -87,7 +87,7 @@ export const GetCalls = async (params) => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${CrmApi}/CRM/Negociaciones/GetCalls?year=${params.year}`,
+      `${CrmApi}/CRM/Negociaciones/GetCalls?year=${params.year}&sellerId=${params.sellerId}`,
       {
         method: 'GET',
         headers: {
@@ -605,7 +605,36 @@ export const getAllEmployees = async (companyID = "TB", estado = "ACT") => {
   }
 }
 
+export const GetAllEmployeesBySupervisor = async (companyID = "TB", estado = "ACT", supervisorID) => {
+  const queryParams = new URLSearchParams({
+    companyID,
+    estado
+  });
 
+  if (supervisorID) queryParams.append('supervisorID', String(supervisorID));
+
+  const url = `${CrmApi}/CRM/Negociaciones/GetAllEmployees?${queryParams}`;
+
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    });
+
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching employees by supervisor:', error);
+    throw error;
+  }
+}
 
 
 export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100, year = 2025, sellerId = 0, openOrClosed, phaseID) => {
@@ -910,6 +939,58 @@ export const addNewInternalServiceRequest = async (requestData) => {
     return result;
   } catch (error) {
     console.error('Error adding internal request:', error);
+    throw error;
+  }
+}
+
+export const AgendarPresentacion = async (payload) => {
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/AgendarPresentacion`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error agendando presentación:', error);
+    throw error;
+  }
+}
+
+export const ActualizarConclusionPresentacion = async (payload) => {
+  try {
+    const token = localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/ActualizarConclusionPresentacion`;
+
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error actualizando conclusión:', error);
     throw error;
   }
 }

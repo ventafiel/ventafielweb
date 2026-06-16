@@ -18,6 +18,7 @@ import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 
 import tableStyles from '@core/styles/table.module.css'
 import PresentacionDetailDialog from './PresentacionDetailDialog'
+import CustomSelectVendedores from '../CustomSelectVendedores';
 
 const months = [
   { key: 'january', label: 'Enero' },
@@ -60,6 +61,18 @@ const PresentacionesTable = () => {
   const [sellerDetailId, setSellerDetailId] = useState<string>('')
   const [selectedMonth, setSelectedMonth] = useState<number>(0)
 
+  const [selectedSellerId, setSelectedSellerId] = useState<string>(
+        (() => {
+            try {
+                const v = JSON.parse(localStorage.getItem('Values')!)
+
+                return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
+            } catch (e) {
+                return ''
+            }
+        })()
+    )
+
   useEffect(() => {
     const fetchUserId = async () => {
       try {
@@ -84,6 +97,7 @@ const PresentacionesTable = () => {
 
       const result = await GetPresentationsReport({
         year: selectedYear,
+        sellerId: selectedSellerId,
         department: '',
         currentUserId: currentUserId || 0,
         companySelected: 'TB'
@@ -97,7 +111,7 @@ const PresentacionesTable = () => {
     } finally {
       setLoading(false)
     }
-  }, [selectedYear, currentUserId])
+  }, [selectedYear, selectedSellerId, currentUserId])
 
   useEffect(() => {
     fetchData()
@@ -163,6 +177,10 @@ const PresentacionesTable = () => {
 
   const totalPages = Math.ceil(processedData.length / pageSize)
 
+  const handleSellerSelected = (selectedSellerId: string) => {
+        setSelectedSellerId(selectedSellerId);
+    }
+
   return (
     <div className='flex flex-col gap-4'>
       <PresentacionDetailDialog
@@ -185,14 +203,15 @@ const PresentacionesTable = () => {
               className='min-is-[100px]'
               disabled={loading}
             >
+              <MenuItem value={0}>Todos</MenuItem>
               {Array.from({ length: 5 }, (_, i) => currentYear - i).map(year => (
                 <MenuItem key={year} value={year}>{year}</MenuItem>
               ))}
             </CustomTextField>
-
-            <CustomTextField 
-              select 
-              value={pageSize} 
+              <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+            <CustomTextField
+              select
+              value={pageSize}
               onChange={e => setPageSize(Number(e.target.value))}
               className='min-is-[80px]'
             >

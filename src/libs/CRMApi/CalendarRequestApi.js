@@ -5,7 +5,10 @@ export const GetCalendarList = async params => {
     const token = await getToken()
 
     const response = await fetch(
-      `https://apicloud.magycorp.com:48028/api/Calendar/getAll?year=${params.year}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}`,
+
+      `https://apicloud.magycorp.com:48028/api/Calendar/getAll?year=${params.year}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}&sellerId=${params.sellerId}`,
+
+      // `http://localhost:44308/api/Calendar/getAll?year=${params.year}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}&sellerId=${params.sellerId}`,
       {
         method: 'GET',
         headers: {
