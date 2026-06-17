@@ -55,6 +55,33 @@ export const GetNewProspectsReport = async (params) => {
   }
 }
 
+export const GetNewProspectsReportDetails = async (params) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+     const response = await fetch(
+      `${CrmApi}/CRM/Negociaciones/NewProspectsReportDetails?year=${params.year}&userID=${params.userID}&month=${params.month}`,
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    );
+
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  }
+  catch (error) {
+    throw error;
+  }
+}
+
 export const GetBusinessReport = async (params) => {
   try {
     const token = localStorage.getItem('Token');
