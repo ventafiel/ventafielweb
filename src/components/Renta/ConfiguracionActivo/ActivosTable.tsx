@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState, useEffect } from 'react'
+import React, { useCallback, useMemo, useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import Card from '@mui/material/Card'
@@ -50,6 +50,7 @@ const columnHelper = createColumnHelper<Activo>()
 interface ActivosTableProps {
   data: Activo[]
   searchTerm: string
+  rowsPerPage: number
   loading: boolean
   error: string | null
   onDelete: (id: number) => Promise<void>
@@ -59,25 +60,18 @@ interface ActivosTableProps {
   onToggleStatus: (activo: Activo) => void
 }
 
-const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, error, onDelete, onEdit, onView, onCalendar, onToggleStatus }) => {
+const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, rowsPerPage, loading, error, onDelete, onEdit, onView, onCalendar, onToggleStatus }) => {
   const [globalFilter, setGlobalFilter] = useState(searchTerm)
 
-  const [menuState, setMenuState] = useState<{
-    anchorEl: HTMLElement | null
-    rowId: number | null
-  }>({
-    anchorEl: null,
-    rowId: null,
-  })
-
   const [params, setParams] = useState({
-    rows: 10,
-    page: 0,
+    rows: rowsPerPage,
+    page: 1,
     total: '0',
   })
 
   useEffect(() => {
     setGlobalFilter(searchTerm)
+    setParams((prev) => ({ ...prev, page: 1 }))
   }, [searchTerm])
 
   useEffect(() => {
@@ -87,14 +81,9 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     }))
   }, [data])
 
-  const handleMenuClose = () => {
-    setMenuState({
-      anchorEl: null,
-      rowId: null,
-    })
-  }
+  const handleMenuClose = useCallback(() => {}, [])
 
-  const handleMenuSelect = (option: string, rowId: number, rowData: Activo) => {
+  const handleMenuSelect = useCallback((option: string, rowId: number, rowData: Activo) => {
     switch (option) {
       case 'Ver':
         onView(rowId)
@@ -118,7 +107,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     }
     
     handleMenuClose()
-  }
+  }, [handleMenuClose, onCalendar, onDelete, onEdit, onToggleStatus, onView])
 
   const columns = useMemo(
     () => [
@@ -213,7 +202,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
         ),
       }),
     ],
-    [menuState.anchorEl, menuState.rowId, handleMenuSelect]
+    [handleMenuSelect]
   )
 
   const table = useReactTable({
@@ -225,7 +214,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     },
     initialState: {
       pagination: {
-        pageSize: params.rows,
+        pageSize: rowsPerPage,
       },
     },
     globalFilterFn: fuzzyFilter,
@@ -238,6 +227,12 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues(),
   })
+
+  useEffect(() => {
+    table.setPageSize(rowsPerPage)
+    table.setPageIndex(0)
+    setParams((prev) => ({ ...prev, rows: rowsPerPage, page: 1 }))
+  }, [rowsPerPage, table])
 
   return (
     <Card>
@@ -290,7 +285,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
             ) : (
               table
                 .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
+                .rows
                 .map((row) => (
                   <tr key={row.id}>
                     {row.getVisibleCells().map((cell) => (
@@ -307,23 +302,24 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
         component={() => (
           <TablePaginationComponentv2
             table={table as unknown as Table<unknown>}
-            total={Number(params.total)}
+            total={table.getFilteredRowModel().rows.length}
             onChange={(newPage) => setParams((prev) => ({ ...prev, page: newPage }))}
             selectedPage={params.page}
           />
         )}
-        count={data.length}
+        count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => {
           table.setPageIndex(page)
-          setParams((prev) => ({ ...prev, page }))
+          setParams((prev) => ({ ...prev, page: page + 1 }))
         }}
         onRowsPerPageChange={(e) => {
           const newSize = Number(e.target.value)
           
           table.setPageSize(newSize)
-          setParams((prev) => ({ ...prev, rows: newSize }))
+          table.setPageIndex(0)
+          setParams((prev) => ({ ...prev, rows: newSize, page: 1 }))
         }}
       />
     </Card>

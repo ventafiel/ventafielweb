@@ -497,6 +497,7 @@ const CategoriasPage: React.FC = () => {
       <CategoriaTable
         data={filteredCategorias}
         searchTerm={searchTerm}
+        rowsPerPage={rowsPerPage}
         loading={loading}
         error={error}
         onDeleteSuccess={handleDeleteSuccess}
