@@ -1,11 +1,23 @@
 'use client'
+
+/* eslint-disable lines-around-comment */
 import { useEffect, useState } from 'react'
 import { GetInfoKeys, CreateNewKeyCompany, ActivatePaymentMethod } from '@/libs/MiEmpresaApi/UserTerminales'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import {
-  Button, Box, Alert, Drawer, Typography, IconButton,
-  Card, CardContent, Chip, Checkbox, FormControlLabel,
-  Grid, useTheme
+  Button,
+  Box,
+  Alert,
+  Drawer,
+  Typography,
+  IconButton,
+  Card,
+  CardContent,
+  Chip,
+  Checkbox,
+  FormControlLabel,
+  Grid,
+  useTheme
 } from '@mui/material'
 import type { AddGeneralsData } from '@/types/apps/MiEmpresa/KeysType'
 import { initialData } from '@/types/apps/MiEmpresa/KeysType'
@@ -15,14 +27,14 @@ import CustomTextField from '@core/components/mui/TextField'
 import { deliveryIntegrations, paymentIntegrations } from '@/data/integrationsData'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
-
 const KeysCompany = ({ params }: { params?: any }) => {
   const theme = useTheme()
   const dictionary = TraduccionPages(params) as any
   const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
   const cashPaymentMethodName = 'Pago Efectivo'
+  const cashPaymentMethodApiValue = 'Efectivo'
 
-  /// El parámetro 'params' se recibe desde el componente padre, aunque la lógica principal 
+  /// El parámetro 'params' se recibe desde el componente padre, aunque la lógica principal
   /// consume los datos desde localStorage y hooks específicos.
   console.log('KeysCompany params:', params)
 
@@ -41,7 +53,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
   const [activeTab, setActiveTab] = useState(0)
 
   /// Manejo de notificaciones/alertas visuales.
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
 
   /// Control de visibilidad del Drawer lateral derecho.
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -94,6 +108,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
     return integration?.name === cashPaymentMethodName
   }
 
+  const isCashPaymentEnabled = (data: any) => {
+    return data?.Cashpayment === true || data?.cashpayment === true || data?.CashPayment === true
+  }
+
   const handleTogglePaymentMethod = async (methodName: string, isActivating: boolean) => {
     if (!valor?.empresaId) return
     const newMethod = isActivating ? methodName : ''
@@ -119,11 +137,18 @@ const KeysCompany = ({ params }: { params?: any }) => {
   /// Persiste las llaves configuradas en el servidor y sincroniza el estado local.
   const handleSaveKeys = async () => {
     try {
-      const updatedData = selectedIntegration && isCashPaymentIntegration(selectedIntegration)
-        ? { ...tempKeys, Cashpayment: true }
-        : tempKeys
+      // Efectivo no tiene llaves: se guarda como bandera y como método activo para que aparezca al pagar.
+      const updatedData =
+        selectedIntegration && isCashPaymentIntegration(selectedIntegration)
+          ? { ...tempKeys, Cashpayment: true, ActivePaymentMethod: cashPaymentMethodApiValue }
+          : tempKeys
 
       await CreateNewKeyCompany(updatedData)
+
+      if (selectedIntegration && isCashPaymentIntegration(selectedIntegration)) {
+        await ActivatePaymentMethod(valor.empresaId, cashPaymentMethodApiValue)
+      }
+
       setAlert({ message: 'Configuración guardada', severity: 'success' })
       setinfoEmpresa(updatedData) // Actualizamos el estado "guardado"
       setTempKeys(updatedData)
@@ -141,17 +166,25 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
     if (isCashPaymentIntegration(selectedIntegration)) {
       updatedData.Cashpayment = false
+
+      if (updatedData.ActivePaymentMethod === cashPaymentMethodName || updatedData.ActivePaymentMethod === 'Efectivo') {
+        updatedData.ActivePaymentMethod = ''
+      }
     } else {
-      ; (updatedData as any)[selectedIntegration.clientKey] = ''
-      ; (updatedData as any)[selectedIntegration.supplierKey] = ''
+      ;(updatedData as any)[selectedIntegration.clientKey] = ''
+      ;(updatedData as any)[selectedIntegration.supplierKey] = ''
 
       if (selectedIntegration.extraKey) {
-        ; (updatedData as any)[selectedIntegration.extraKey] = ''
+        ;(updatedData as any)[selectedIntegration.extraKey] = ''
       }
     }
 
     try {
       await CreateNewKeyCompany(updatedData)
+
+      if (isCashPaymentIntegration(selectedIntegration)) {
+        await ActivatePaymentMethod(valor.empresaId, '')
+      }
 
       setinfoEmpresa(updatedData)
       setTempKeys(updatedData)
@@ -201,29 +234,41 @@ const KeysCompany = ({ params }: { params?: any }) => {
   /// Valida si una integración tiene datos guardados en el servidor para considerarla activa.
   const isIntegrationSaved = (int: any) => {
     if (isCashPaymentIntegration(int)) {
-      return infoEmpresa.Cashpayment === true
+      return isCashPaymentEnabled(infoEmpresa)
     }
 
     const val1 = infoEmpresa[int.clientKey as keyof AddGeneralsData]
     const val2 = infoEmpresa[int.supplierKey as keyof AddGeneralsData]
     const val3 = int.extraKey ? infoEmpresa[int.extraKey as keyof AddGeneralsData] : null
 
-    return (typeof val1 === 'string' && val1.trim() !== '') ||
+    return (
+      (typeof val1 === 'string' && val1.trim() !== '') ||
       (typeof val2 === 'string' && val2.trim() !== '') ||
       (typeof val3 === 'string' && val3.trim() !== '')
+    )
   }
 
   return (
     <>
       {alert && (
         <Box sx={{ position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 9999 }}>
-          <Alert variant='filled' severity={alert.severity}>{alert.message}</Alert>
+          <Alert variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
         </Box>
       )}
 
       <Box sx={{ width: '100%', p: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-          <Box sx={{ display: 'flex', backgroundColor: theme.palette.action.hover, borderRadius: '12px', p: '4px', gap: 0 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              backgroundColor: theme.palette.action.hover,
+              borderRadius: '12px',
+              p: '4px',
+              gap: 0
+            }}
+          >
             <Button
               onClick={() => setActiveTab(0)}
               sx={{
@@ -233,7 +278,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 py: 2,
                 backgroundColor: activeTab === 0 ? theme.palette.primary.main : 'transparent',
                 color: activeTab === 0 ? theme.palette.primary.contrastText : theme.palette.text.secondary,
-                '&:hover': { backgroundColor: activeTab === 0 ? theme.palette.primary.dark : theme.palette.action.selected },
+                '&:hover': {
+                  backgroundColor: activeTab === 0 ? theme.palette.primary.dark : theme.palette.action.selected
+                },
                 boxShadow: activeTab === 0 ? theme.shadows[2] : 'none'
               }}
               startIcon={<i className='tabler-truck' />}
@@ -249,7 +296,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 py: 2,
                 backgroundColor: activeTab === 1 ? theme.palette.primary.main : 'transparent',
                 color: activeTab === 1 ? theme.palette.primary.contrastText : theme.palette.text.secondary,
-                '&:hover': { backgroundColor: activeTab === 1 ? theme.palette.primary.dark : theme.palette.action.selected },
+                '&:hover': {
+                  backgroundColor: activeTab === 1 ? theme.palette.primary.dark : theme.palette.action.selected
+                },
                 boxShadow: activeTab === 1 ? theme.shadows[2] : 'none'
               }}
               startIcon={<i className='tabler-credit-card' />}
@@ -260,7 +309,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
           <Button
             variant='contained'
-            size="large"
+            size='large'
             startIcon={<i className='tabler-plus' />}
             onClick={() => handleOpenDialog()}
             sx={{
@@ -279,8 +328,16 @@ const KeysCompany = ({ params }: { params?: any }) => {
         </Box>
 
         <Box sx={{ mb: 6, display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box sx={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: theme.palette.success.main, boxShadow: `0 0 0 4px ${theme.palette.success.lightOpacity}` }} />
-          <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
+          <Box
+            sx={{
+              width: 10,
+              height: 10,
+              borderRadius: '50%',
+              backgroundColor: theme.palette.success.main,
+              boxShadow: `0 0 0 4px ${theme.palette.success.lightOpacity}`
+            }}
+          />
+          <Typography variant='h5' sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
             {keysDict.activeIntegrations || 'Integraciones Activas'}
           </Typography>
           <Box sx={{ flexGrow: 1, height: '1px', backgroundColor: theme.palette.divider, ml: 2 }} />
@@ -297,30 +354,44 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
       {/* DRAWER (RIGHT SIDE PANEL) */}
       <Drawer
-        anchor="right"
+        anchor='right'
         open={isDialogOpen}
         onClose={handleCloseDialog}
         PaperProps={{
-          sx: { width: { xs: '100%', sm: 480 }, p: 0, borderRadius: '6px 0 0 16px', backgroundColor: theme.palette.background.paper }
+          sx: {
+            width: { xs: '100%', sm: 480 },
+            p: 0,
+            borderRadius: '6px 0 0 16px',
+            backgroundColor: theme.palette.background.paper
+          }
         }}
       >
-        <Box sx={{ p: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.palette.divider}` }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
-            {selectedIntegration ? (keysDict.configTitle || 'Configuración de Integración') : (keysDict.addTitle || 'Añadir Integración')}
+        <Box
+          sx={{
+            p: 4,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            borderBottom: `1px solid ${theme.palette.divider}`
+          }}
+        >
+          <Typography variant='h6' sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
+            {selectedIntegration
+              ? keysDict.configTitle || 'Configuración de Integración'
+              : keysDict.addTitle || 'Añadir Integración'}
           </Typography>
-          <IconButton onClick={handleCloseDialog} size="small" sx={{ color: theme.palette.text.secondary }}>
-            <i className="tabler-x" />
+          <IconButton onClick={handleCloseDialog} size='small' sx={{ color: theme.palette.text.secondary }}>
+            <i className='tabler-x' />
           </IconButton>
         </Box>
 
         <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
           {!selectedIntegration ? (
-
             // PANTALLA 1: SELECCIÓN
             <Box sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
               {currentIntegrations
                 .filter(item => !isIntegrationSaved(item))
-                .map((item) => (
+                .map(item => (
                   <Card
                     key={item.name}
                     sx={{
@@ -332,19 +403,23 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     }}
                   >
                     <CardContent sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <Box sx={{ height: 40, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', mb: 1 }}>
+                      <Box
+                        sx={{ height: 40, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', mb: 1 }}
+                      >
                         {item.logo ? (
                           <img src={item.logo} alt={item.name} style={{ maxHeight: '100%', objectFit: 'contain' }} />
                         ) : (
-                          <Typography variant="h6" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>{item.name}</Typography>
+                          <Typography variant='h6' sx={{ fontWeight: 800, color: theme.palette.primary.main }}>
+                            {item.name}
+                          </Typography>
                         )}
                       </Box>
-                      <Typography variant="body2" sx={{ color: theme.palette.text.secondary, lineHeight: 1.4, mb: 2 }}>
+                      <Typography variant='body2' sx={{ color: theme.palette.text.secondary, lineHeight: 1.4, mb: 2 }}>
                         {item.description}
                       </Typography>
                       <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                         <Button
-                          variant="contained"
+                          variant='contained'
                           onClick={() => setSelectedIntegration(item)}
                           sx={{
                             textTransform: 'none',
@@ -355,7 +430,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                             boxShadow: 'none',
                             '&:hover': { backgroundColor: theme.palette.primary.mainOpacity, boxShadow: 'none' }
                           }}
-                          endIcon={<i className="tabler-plus" style={{ fontSize: '1rem' }} />}
+                          endIcon={<i className='tabler-plus' style={{ fontSize: '1rem' }} />}
                         >
                           {keysDict.add || 'Añadir'}
                         </Button>
@@ -365,54 +440,89 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 ))}
             </Box>
           ) : (
-
             // PANTALLA 2: CONFIGURACIÓN
             <Box sx={{ p: 6 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 6 }}>
                 <Box>
                   <Box sx={{ mb: 2 }}>
                     {selectedIntegration.logo ? (
-                      <img src={selectedIntegration.logo} alt={selectedIntegration.name} style={{ height: 40, maxWidth: 150, objectFit: 'contain' }} />
+                      <img
+                        src={selectedIntegration.logo}
+                        alt={selectedIntegration.name}
+                        style={{ height: 40, maxWidth: 150, objectFit: 'contain' }}
+                      />
                     ) : (
-                      <Typography variant="h4" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>{selectedIntegration.name}</Typography>
+                      <Typography variant='h4' sx={{ fontWeight: 800, color: theme.palette.primary.main }}>
+                        {selectedIntegration.name}
+                      </Typography>
                     )}
                   </Box>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>{selectedIntegration.name}</Typography>
-                  <Typography variant="body2" sx={{ color: theme.palette.text.secondary }}>{selectedIntegration.description}</Typography>
+                  <Typography variant='h6' sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
+                    {selectedIntegration.name}
+                  </Typography>
+                  <Typography variant='body2' sx={{ color: theme.palette.text.secondary }}>
+                    {selectedIntegration.description}
+                  </Typography>
                 </Box>
                 {/* Badge Activo SOLO si ya está guardado en infoEmpresa */}
                 {isIntegrationSaved(selectedIntegration) && (
-                  <Chip label={keysDict.active || 'Activo'} size="small" sx={{ backgroundColor: theme.palette.success.lightOpacity, color: theme.palette.success.main, fontWeight: 600 }} />
+                  <Chip
+                    label={keysDict.active || 'Activo'}
+                    size='small'
+                    sx={{
+                      backgroundColor: theme.palette.success.lightOpacity,
+                      color: theme.palette.success.main,
+                      fontWeight: 600
+                    }}
+                  />
                 )}
               </Box>
 
               {!isCashPaymentIntegration(selectedIntegration) && (
                 <>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      mb: 4,
+                      flexWrap: 'wrap',
+                      gap: 2
+                    }}
+                  >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <i className="tabler-key" style={{ color: theme.palette.text.secondary }} />
-                      <Typography sx={{ fontWeight: 600, color: theme.palette.text.primary }}>{keysDict.credentials || 'Credenciales API'}</Typography>
+                      <i className='tabler-key' style={{ color: theme.palette.text.secondary }} />
+                      <Typography sx={{ fontWeight: 600, color: theme.palette.text.primary }}>
+                        {keysDict.credentials || 'Credenciales API'}
+                      </Typography>
                     </Box>
 
-                {/* CHECKBOX SOLO PARA AZUL Y CARDNET */}
-                {(selectedIntegration.name === 'AZUL' || selectedIntegration.name === 'Cardnet') && (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={tempKeys.ActivePaymentMethod === selectedIntegration.name}
-                        onChange={async (e) => {
-                          try {
-                            await handleTogglePaymentMethod(selectedIntegration.name, e.target.checked)
-                          } catch (err) {
-                            setAlert({ message: 'Error al cambiar el método de pago', severity: 'error' })
-                          }
-                        }}
-                        sx={{ color: theme.palette.primary.main, '&.Mui-checked': { color: theme.palette.primary.main } }}
+                    {/* CHECKBOX SOLO PARA AZUL Y CARDNET */}
+                    {(selectedIntegration.name === 'AZUL' || selectedIntegration.name === 'Cardnet') && (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={tempKeys.ActivePaymentMethod === selectedIntegration.name}
+                            onChange={async e => {
+                              try {
+                                await handleTogglePaymentMethod(selectedIntegration.name, e.target.checked)
+                              } catch (err) {
+                                setAlert({ message: 'Error al cambiar el método de pago', severity: 'error' })
+                              }
+                            }}
+                            sx={{
+                              color: theme.palette.primary.main,
+                              '&.Mui-checked': { color: theme.palette.primary.main }
+                            }}
+                          />
+                        }
+                        label={
+                          <Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: theme.palette.text.primary }}>
+                            {keysDict.mainPaymentMethod || 'Metodo De Pago Principal'}
+                          </Typography>
+                        }
                       />
-                    }
-                    label={<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: theme.palette.text.primary }}>{keysDict.mainPaymentMethod || 'Metodo De Pago Principal'}</Typography>}
-                  />
-                )}
+                    )}
                   </Box>
 
                   <Grid container spacing={4}>
@@ -421,7 +531,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
                         fullWidth
                         label={selectedIntegration.name === 'AZUL' ? 'Merchant ID' : 'Client Key'}
                         value={tempKeys[selectedIntegration.clientKey as keyof AddGeneralsData]}
-                        onChange={e => handleInputChange(selectedIntegration.clientKey as keyof AddGeneralsData, e.target.value)}
+                        onChange={e =>
+                          handleInputChange(selectedIntegration.clientKey as keyof AddGeneralsData, e.target.value)
+                        }
                       />
                     </Grid>
                     <Grid item xs={12}>
@@ -429,7 +541,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
                         fullWidth
                         label={selectedIntegration.name === 'AZUL' ? 'Auth 1' : 'Supplier Key'}
                         value={tempKeys[selectedIntegration.supplierKey as keyof AddGeneralsData]}
-                        onChange={e => handleInputChange(selectedIntegration.supplierKey as keyof AddGeneralsData, e.target.value)}
+                        onChange={e =>
+                          handleInputChange(selectedIntegration.supplierKey as keyof AddGeneralsData, e.target.value)
+                        }
                       />
                     </Grid>
                     {selectedIntegration.extraKey && (
@@ -438,7 +552,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
                           fullWidth
                           label='Auth 2'
                           value={tempKeys[selectedIntegration.extraKey as keyof AddGeneralsData]}
-                          onChange={e => handleInputChange(selectedIntegration.extraKey as keyof AddGeneralsData, e.target.value)}
+                          onChange={e =>
+                            handleInputChange(selectedIntegration.extraKey as keyof AddGeneralsData, e.target.value)
+                          }
                         />
                       </Grid>
                     )}
@@ -450,9 +566,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
                 <Box sx={{ display: 'flex', gap: 2 }}>
                   <Button
                     fullWidth
-                    variant="contained"
+                    variant='contained'
                     onClick={handleSaveKeys}
-                    startIcon={<i className="tabler-device-floppy" />}
+                    startIcon={<i className='tabler-device-floppy' />}
                     sx={{
                       backgroundColor: theme.palette.primary.main,
                       color: theme.palette.primary.contrastText,
@@ -485,9 +601,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
                   </Button>
                   <Button
                     fullWidth
-                    variant="contained"
+                    variant='contained'
                     onClick={handleDeleteIntegration}
-                    startIcon={<i className="tabler-trash" />}
+                    startIcon={<i className='tabler-trash' />}
                     sx={{
                       backgroundColor: theme.palette.error.lightOpacity,
                       color: theme.palette.error.main,

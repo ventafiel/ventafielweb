@@ -12,14 +12,21 @@ type Props = {
 }
 
 interface PayPalInfo {
-  PayPalClientKey: string;
-  PayPalSupplierKey: string;
-  ActivePaymentMethod: string;
+  PayPalClientKey: string
+  PayPalSupplierKey: string
+  ActivePaymentMethod: string
+  Cashpayment?: boolean
+  cashpayment?: boolean
 }
+
+const normalizePaymentMethod = (value?: string) =>
+  String(value ?? '')
+    .trim()
+    .toLowerCase()
 
 const PaymentsButton = ({ callback }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const DataRequest = UseFidelizacionHook(GetInfoKeys, valor.empresaId);
+  const DataRequest = UseFidelizacionHook(GetInfoKeys, valor.empresaId)
 
   const [paypalClientKey, setPaypalClientKey] = useState<string>('')
   const [paypalSupplierKey, setPaypalSupplierKey] = useState<string>('')
@@ -27,14 +34,18 @@ const PaymentsButton = ({ callback }: Props) => {
   const [responsepayment, setresponsepayment] = useState<any>()
   const [openSnackbar, setOpenSnackbar] = useState<boolean>(false)
   const facturas = useFacturasSelecionadasStore(useShallow(state => state.facturas))
-  
+
   useEffect(() => {
     if (DataRequest.data && DataRequest.data.length > 0) {
-      const info = DataRequest.data[0] as PayPalInfo;
+      const info = DataRequest.data[0] as PayPalInfo
 
       setPaypalClientKey(info.PayPalClientKey || '')
       setPaypalSupplierKey(info.PayPalSupplierKey || '')
-      setActivePaymentMethod(info.ActivePaymentMethod || '')
+
+      // Efectivo puede venir como bandera del backend aunque ActivePaymentMethod no venga lleno.
+      const hasCashPayment = info.Cashpayment === true || info.cashpayment === true
+
+      setActivePaymentMethod(hasCashPayment ? 'Efectivo' : info.ActivePaymentMethod || '')
     }
   }, [DataRequest.data])
 
@@ -44,7 +55,7 @@ const PaymentsButton = ({ callback }: Props) => {
 
   const getInvoices = () => {
     const data = JSON.parse(window.localStorage.getItem('facturas') ?? '')
-    
+
     return data
   }
 
@@ -74,18 +85,19 @@ const PaymentsButton = ({ callback }: Props) => {
     }
 
     const paymentResponse = {
-      method: 'Pago Efectivo',
+      method: 'Efectivo',
       status: 'pending',
       facturas
     }
 
-    window.localStorage.setItem('paymentMethod', 'Pago Efectivo')
+    window.localStorage.setItem('paymentMethod', 'Efectivo')
     window.localStorage.setItem('paymentResponse', JSON.stringify(paymentResponse))
     setresponsepayment(paymentResponse)
     callback()
   }
 
-  const isCashPaymentActive = activePaymentMethod === 'Pago Efectivo' || activePaymentMethod === 'Efectivo'
+  const normalizedPaymentMethod = normalizePaymentMethod(activePaymentMethod)
+  const isCashPaymentActive = normalizedPaymentMethod === 'pago efectivo' || normalizedPaymentMethod === 'efectivo'
 
   return (
     <>
@@ -120,7 +132,7 @@ const PaymentsButton = ({ callback }: Props) => {
             style={{ layout: 'horizontal', color: 'white' }}
             createOrder={async () => {
               const facturas = getInvoices()
-              
+
               if (facturas && facturas.length == 0) {
                 setOpenSnackbar(true)
 
@@ -129,7 +141,7 @@ const PaymentsButton = ({ callback }: Props) => {
 
               const res = await fetch('/api/pagos', {
                 method: 'POST',
-                body: JSON.stringify({facturas, paypalClientKey, paypalSupplierKey})
+                body: JSON.stringify({ facturas, paypalClientKey, paypalSupplierKey })
               })
 
               const data = await res.json()
@@ -153,12 +165,12 @@ const PaymentsButton = ({ callback }: Props) => {
       >
         <Alert
           onClose={handleCloseSnackbar}
-          severity="warning"
-          sx={{ 
+          severity='warning'
+          sx={{
             width: '100%',
-            backgroundColor: '#ed6c02', 
+            backgroundColor: '#ed6c02',
             color: '#fff',
-            '& .MuiAlert-icon': { color: '#fff' } 
+            '& .MuiAlert-icon': { color: '#fff' }
           }}
         >
           No hay facturas seleccionadas
