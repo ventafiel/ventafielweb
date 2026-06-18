@@ -28,6 +28,52 @@ const normalizeStr = (str: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 
+const getStoredArray = (key: string) => {
+  try {
+    const raw = localStorage.getItem(key)
+
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
+}
+
+const getSelectedCategoriaText = (selected: any) =>
+  String(
+    selected?.categoriaName ??
+    selected?.categoria ??
+    selected?.extendedProps?.categoriaName ??
+    selected?.extendedProps?.categoria ??
+    ''
+  ).trim()
+
+const getSelectedCategoriaId = (selected: any) =>
+  Number(
+    selected?.categoriaId ??
+    selected?.CategoriaId ??
+    selected?.categoriaActivoId ??
+    selected?.extendedProps?.categoriaId ??
+    selected?.extendedProps?.CategoriaId ??
+    selected?.extendedProps?.categoriaActivoId ??
+    0
+  )
+
+const getSelectedArticuloId = (selected: any) => {
+  const resolvedArt = String(
+    selected?.articulo ??
+    selected?.extendedProps?.articulo ??
+    selected?.activoId ??
+    selected?.extendedProps?.activoId ??
+    selected?.ActivoId ??
+    selected?.extendedProps?.ActivoId ??
+    selected?.eventId ??
+    selected?.extendedProps?.eventId ??
+    ''
+  )
+
+  return resolvedArt && resolvedArt !== '0' && resolvedArt !== 'null' && resolvedArt !== 'undefined' ? resolvedArt : ''
+}
+
 const formatToLocalDateTimeString = (date: any) => {
   if (!date) return ''
   const d = new Date(date)
@@ -64,25 +110,13 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
   const [start, setStart] = useState(() => formatToLocalDateTimeString(selected?.start))
   const [end, setEnd] = useState(() => formatToLocalDateTimeString(selected?.end))
 
-  // Campos adicionales según la maqueta
+  // Campos adicionales según la estructura de eventos de renta, con lógica de pre-selección basada en el evento seleccionado (para edición)
   const [categoria, setCategoria] = useState<string>(() =>
-    String(
-      selected?.categoriaName ??
-      selected?.categoria ??
-      selected?.extendedProps?.categoriaName ??
-      selected?.extendedProps?.categoria ??''
-    )
+    getSelectedCategoriaText(selected)
   )
 
   const [articulo, setArticulo] = useState<string>(() => {
-    const resolvedArt = String(
-      selected?.articulo ??
-      selected?.extendedProps?.articulo ??
-      selected?.eventId ??
-      selected?.extendedProps?.eventId ??''
-    )
-
-    return resolvedArt && resolvedArt !== '0' ? resolvedArt : ''
+    return getSelectedArticuloId(selected)
   })
 
   const [usuarioReserva, setUsuarioReserva] = useState<string>(() => {
@@ -143,25 +177,8 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
     )
     setStart(formatToLocalDateTimeString(selected?.start))
     setEnd(formatToLocalDateTimeString(selected?.end))
-    setCategoria(
-      String(
-        selected?.categoriaName ??
-        selected?.categoria ??
-        selected?.extendedProps?.categoriaName ??
-        selected?.extendedProps?.categoria ??
-        ''
-      )
-    )
-
-    const resolvedArt = String(
-      selected?.articulo ??
-      selected?.extendedProps?.articulo ??
-      selected?.eventId ??
-      selected?.extendedProps?.eventId ??
-      ''
-    )
-
-    setArticulo(resolvedArt && resolvedArt !== '0' ? resolvedArt : '')
+    setCategoria(getSelectedCategoriaText(selected))
+    setArticulo(getSelectedArticuloId(selected))
 
     const resolvedUser = String(
       selected?.usuarioReserva ??
@@ -213,32 +230,63 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
 
         const activosArray: any[] = Array.isArray(activosData) ? activosData : []
         const usersArray: any[] = Array.isArray(usersData) ? usersData : []
+        const categoriaCatalog = getStoredArray('RentaCatalog').filter((item: any) => String(item?.type ?? '') === 'categoria')
+        const selectedArticuloId = getSelectedArticuloId(selected)
+        const selectedCategoriaId = getSelectedCategoriaId(selected)
+        const selectedCategoriaText = getSelectedCategoriaText(selected)
 
-        const normalizedActivos = activosArray.map((item: any) => ({
-          id: Number(item.id ?? item.activoId ?? item.activo ?? 0),
-          empresaId: item.empresaId ?? empresaId,
-          nombre: String(item.nombre ?? item.nombreActivo ?? item.nombreArticulo ?? '').trim(),
-          categoriaActivoId: Number(item.categoriaActivoId ?? item.categoriaId ?? 0),
-          categoriaName: String(item.categoriaName ?? item.categoria ?? '').trim(),
-          referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
-          codigoSerial: String(item.codigoSerial ?? '').trim(),
-          precio: item.precio ?? item.price ?? 0,
-          marca: item.marca ?? item.brand ?? item.marcaVehiculo ?? item.nombreMarca ?? item.codigoMarca ?? item.referenciaMarca ?? '',
-          modelo: item.modelo ?? item.model ?? '',
-          descripcion: item.descripcion ?? item.description ?? ''
-        }))
+        const resolveCategoriaNameById = (categoriaId: any) => {
+          const normalizedId = Number(categoriaId)
+
+          if (!Number.isFinite(normalizedId) || normalizedId <= 0) return ''
+
+          const match = categoriaCatalog.find((item: any) =>
+            Number(item?.Id ?? item?.id ?? item?.categoriaActivoId ?? item?.categoriaId ?? 0) === normalizedId
+          )
+
+          return String(match?.Nombre ?? match?.nombre ?? match?.categoriaName ?? '').trim()
+        }
+
+        const normalizedActivos = activosArray.map((item: any) => {
+          const categoriaActivoId = Number(item.categoriaActivoId ?? item.categoriaId ?? 0)
+
+          return {
+            id: Number(item.id ?? item.activoId ?? item.activo ?? 0),
+            empresaId: item.empresaId ?? empresaId,
+            nombre: String(item.nombre ?? item.nombreActivo ?? item.nombreArticulo ?? '').trim(),
+            categoriaActivoId,
+            categoriaName: String(item.categoriaName ?? item.categoria ?? resolveCategoriaNameById(categoriaActivoId)).trim(),
+            referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
+            codigoSerial: String(item.codigoSerial ?? '').trim(),
+            precio: item.precio ?? item.price ?? 0,
+            marca: item.marca ?? item.brand ?? item.marcaVehiculo ?? item.nombreMarca ?? item.codigoMarca ?? item.referenciaMarca ?? '',
+            modelo: item.modelo ?? item.model ?? '',
+            descripcion: item.descripcion ?? item.description ?? ''
+          }
+        })
 
         setActivosList(normalizedActivos)
         setUsersList(usersArray)
+        const selectedActivo = normalizedActivos.find((a: any) => String(a.id) === String(selectedArticuloId))
+        const selectedCategoriaFromId = resolveCategoriaNameById(selectedCategoriaId)
+        const selectedCategoriaFromEvent = normalizeStr(selectedCategoriaText) !== 'renta' ? selectedCategoriaText : ''
+        const effectiveCategoria = selectedCategoriaFromEvent || selectedCategoriaFromId || selectedActivo?.categoriaName || selectedCategoriaText || ''
+
+        if (selectedArticuloId) setArticulo(selectedArticuloId)
+        if (effectiveCategoria) setCategoria(effectiveCategoria)
 
         // derivar categorias únicas
-        const cats = Array.from(new Set(normalizedActivos.map((a: any) => a.categoriaName).filter(Boolean)))
+        const cats = Array.from(new Set([
+          ...categoriaCatalog.map((item: any) => String(item?.Nombre ?? item?.nombre ?? item?.categoriaName ?? '').trim()),
+          ...normalizedActivos.map((a: any) => a.categoriaName),
+          effectiveCategoria
+        ].filter(Boolean)))
 
         setCategoriasList(cats as string[])
 
         // si hay categoria preseleccionada (ej. en modo edición), pre-filtrar articulos de inmediato
-        if (categoria) {
-          const arts = normalizedActivos.filter((a: any) => normalizeStr(a.categoriaName) === normalizeStr(categoria))
+        if (effectiveCategoria) {
+          const arts = normalizedActivos.filter((a: any) => normalizeStr(a.categoriaName) === normalizeStr(effectiveCategoria))
 
           setArticulosList(arts)
         }
@@ -255,7 +303,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
     if (addEventSidebarOpen) load()
 
     return () => { mounted = false }
-  }, [addEventSidebarOpen])
+  }, [addEventSidebarOpen, selected])
 
   useEffect(() => {
     // Si los datos se están cargando en segundo plano, evitamos recalcular y resetear
@@ -878,7 +926,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
         </Box>
 
         {/* Descripción Input */}
-        <Box>
+        {/* <Box>
           <Typography
             variant='body2'
             sx={{
@@ -908,7 +956,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
               }
             }}
           />
-        </Box>
+        </Box> */}
 
         {/* Buttons Action Section */}
         <Box sx={{ display: 'flex', gap: 3, mt: 4, mb: 2 }}>
