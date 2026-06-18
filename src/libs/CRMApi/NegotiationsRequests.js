@@ -33,7 +33,7 @@ export const GetNewProspectsReport = async (params) => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${CrmApi}/CRM/Negociaciones/NewProspectsReport?year=${params.year}&sellerid=${params.sellerid}`,
+      `${CrmApi}/CRM/Negociaciones/NewProspectsReport?year=${params.year}&sellerid=${params.sellerid}&productid=${params.productid}`,
       {
         method: 'GET',
         headers: {
@@ -55,12 +55,39 @@ export const GetNewProspectsReport = async (params) => {
   }
 }
 
+export const GetNewProspectsReportDetails = async (params) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+     const response = await fetch(
+      `${CrmApi}/CRM/Negociaciones/NewProspectsReportDetails?year=${params.year}&userID=${params.userID}&month=${params.month}`,
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    );
+
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  }
+  catch (error) {
+    throw error;
+  }
+}
+
 export const GetBusinessReport = async (params) => {
   try {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(
-      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}&sellerId=${params.sellerId}`,
+      `${CrmApi}/CRM/Negociaciones/GetBusinessRepor?year=${params.year}&sellerId=${params.sellerId}&productId=${params.productId}`,
       {
         method: 'GET',
         headers: {
@@ -939,6 +966,30 @@ export const addNewInternalServiceRequest = async (requestData) => {
     return result;
   } catch (error) {
     console.error('Error adding internal request:', error);
+    throw error;
+  }
+}
+
+export const GetProductsFromMagynet = async () => {
+  try {
+    const token = await localStorage.getItem('Token');
+    const url = `${CrmApi}/CRM/Negociaciones/GetProductsFromMagynet`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    });
+
+    const data = await response.json();
+
+    return data;
+  }
+  catch (error) {
+    console.error('Error fetching products from Magynet:', error);
     throw error;
   }
 }

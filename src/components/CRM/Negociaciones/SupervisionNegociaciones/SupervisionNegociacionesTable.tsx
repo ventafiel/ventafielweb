@@ -57,6 +57,11 @@ import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
 import { useAtom } from 'jotai'
 import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
+import {
+  isSupervisorUser,
+  isOverdueCloseDate,
+  OVERDUE_EDIT_MSG
+} from '@/utils/negotiationPermissions'
 
 
 
@@ -563,7 +568,17 @@ const SupervisionNegociacionesTable = () => {
       icon: 'tabler-edit text-[22px]',
       menuItemProps: {
         className: 'flex items-center gap-2 text-textSecondary',
-        onClick: () => handleEditNegotiation(deal.number, false, deal.description)
+        onClick: () => {
+          if (!isSupervisorUser() && isOverdueCloseDate(deal.closeDate)) {
+            setAlert({ message: OVERDUE_EDIT_MSG, severity: 'warning' })
+            setTimeout(() => setAlert(null), 4000)
+            handleEditNegotiation(deal.number, true, deal.description)
+
+            return
+          }
+
+          handleEditNegotiation(deal.number, false, deal.description)
+        }
       }
     },
     {

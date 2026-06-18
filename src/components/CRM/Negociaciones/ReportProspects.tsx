@@ -16,20 +16,23 @@ import { GetNewProspectsReport } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores'
 
 import tableStyles from '@core/styles/table.module.css'
+import ReportProspectDeatils from './ReportProspects/ReportProspectDeatils';
+
+// import ProductsSelectorFromMagynet from './ProductsSelectorFromMagynet';
 
 const months = [
-    { key: 'january', label: 'Enero' },
-    { key: 'february', label: 'Febrero' },
-    { key: 'march', label: 'Marzo' },
-    { key: 'april', label: 'Abril' },
-    { key: 'may', label: 'Mayo' },
-    { key: 'june', label: 'Junio' },
-    { key: 'july', label: 'Julio' },
-    { key: 'august', label: 'Agosto' },
-    { key: 'september', label: 'Septiembre' },
-    { key: 'october', label: 'Octubre' },
-    { key: 'november', label: 'Noviembre' },
-    { key: 'december', label: 'Diciembre' }
+    {No: 1, key: 'january', label: 'Enero' },
+    {No: 2, key: 'february', label: 'Febrero' },
+    {No: 3, key: 'march', label: 'Marzo' },
+    {No: 4, key: 'april', label: 'Abril' },
+    {No: 5, key: 'may', label: 'Mayo' },
+    {No: 6, key: 'june', label: 'Junio' },
+    {No: 7, key: 'july', label: 'Julio' },
+    {No: 8, key: 'august', label: 'Agosto' },
+    {No: 9, key: 'september', label: 'Septiembre' },
+    {No: 10, key: 'october', label: 'Octubre' },
+    {No: 11, key: 'november', label: 'Noviembre' },
+    {No: 12, key: 'december', label: 'Diciembre' }
 ]
 
 export default function ReportProspects() {
@@ -38,11 +41,19 @@ export default function ReportProspects() {
     const [loading, setLoading] = useState<boolean>(false)
     const [selectedSeller, setSelectedSeller] = useState<string>('0')
     const [data, setData] = useState<any[]>([])
+    const [open, setOpen] = useState(false);
+    const [MonthNo, SetMonthNo] = useState<number>(0);
+    const [SellerCodeFromRow, SetSellerCodeFroomRow] = useState<number>(0);
+    const [SellerNameFromRow, SetSellerNameFromRow] = useState<string>('');
+    const [UserIdFromRow, SetUserIdFromRow] = useState<number>(0);
+
+    // const [selectedProduct, setSelectedProduct] = useState<number | null>(0);
 
     const normalizeReportRows = (rows: any[]) => {
         return rows.map(row => ({
             vendorName: String(row.vendorName ?? 'Sin nombre'),
             vendorImageUrl: String(row.vendorImageUrl ?? ''),
+            sellerCode: String(row.sellerCode ?? ''),
             totals: Number(row.totals ?? 0),
             january: Number(row.january ?? 0),
             february: Number(row.february ?? 0),
@@ -68,7 +79,9 @@ export default function ReportProspects() {
             try {
                 const result = await GetNewProspectsReport({
                     year: selectedYear,
-                    sellerid: selectedSeller
+                    sellerid: selectedSeller,
+
+                    // productid: selectedProduct
                 })
 
                 const rows = Array.isArray(result) ? result : (result?.data ?? result?.rows ?? [])
@@ -83,7 +96,7 @@ export default function ReportProspects() {
         }
 
         load()
-    }, [selectedYear, selectedSeller])
+    }, [selectedYear, selectedSeller/*, selectedProduct*/])
 
     const totals = useMemo(() => {
         const t: any = { Totals: 0 }
@@ -110,6 +123,25 @@ export default function ReportProspects() {
         }))
     }, [data])
 
+    const handleProspectDetail = (monthKey: number, sellerCode: number, sellerName: string, userId: number) => {
+        // Aquí puedes implementar la lógica para mostrar el detalle de los prospectos del mes seleccionado
+        // Por ejemplo, podrías abrir un modal o navegar a otra página con la información detallada
+        SetMonthNo(monthKey);
+        SetSellerCodeFroomRow(sellerCode);
+        SetSellerNameFromRow(sellerName);
+        SetUserIdFromRow(userId);
+
+        setOpen(true);
+    }
+
+      const handleDetailsClose = () => {
+        setOpen(false);
+      }
+
+      // const OnSelectedProduct = (productCode: number) => {
+      //   setSelectedProduct(productCode);
+      // }
+
     return (
         <div className='flex flex-col gap-4'>
             <Card>
@@ -134,6 +166,8 @@ export default function ReportProspects() {
                             onSellerSelect={setSelectedSeller}
                             label=""
                         />
+
+                        {/* <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} /> */}
                     </div>
 
                     <div className='flex gap-2'>
@@ -176,7 +210,7 @@ export default function ReportProspects() {
                                                 </div>
                                             </td>
                                             {months.map(m => (
-                                                <td key={m.key} className={`text-center text-sm ${row[m.key] > 0 ? 'text-primary font-bold' : 'text-muted opacity-30'}`}>
+                                                <td key={m.key}  onClick={() => handleProspectDetail(m.No, row.sellerCode, row.vendorName, row.userId)} className={`text-center cursor-pointer text-sm ${row[m.key] > 0 ? 'text-primary font-bold' : 'text-muted opacity-30'}`}>
                                                     {row[m.key] || ''}
                                                 </td>
                                             ))}
@@ -199,6 +233,7 @@ export default function ReportProspects() {
                     </table>
                 </div>
             </Card>
+            <ReportProspectDeatils openDialog={open} YearNumber={selectedYear} MonthNumber={MonthNo} SellerCode={SellerCodeFromRow} SellerName={SellerNameFromRow} UserId={UserIdFromRow} onClose={handleDetailsClose} />
         </div>
     )
 }

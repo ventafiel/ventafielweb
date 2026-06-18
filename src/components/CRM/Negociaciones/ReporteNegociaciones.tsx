@@ -17,6 +17,7 @@ import { GetBusinessReport } from '@/libs/CRMApi/NegotiationsRequests'
 
 import tableStyles from '@core/styles/table.module.css'
 import CustomSelectVendedores from '../CustomSelectVendedores';
+import ProductsSelectorFromMagynet from './ProductsSelectorFromMagynet';
 
 const months = [
     { key: 'january', label: 'Enero' },
@@ -38,7 +39,8 @@ export default function ReporteNegociaciones() {
     const [selectedYear, setSelectedYear] = useState<number>(currentYear)
     const [loading, setLoading] = useState<boolean>(false)
     const [data, setData] = useState<any[]>([])
-    
+    const [selectedProduct, setSelectedProduct] = useState<number | null>(0);
+
     const [selectedSellerId, setSelectedSellerId] = useState<string>(
         (() => {
             try {
@@ -76,7 +78,7 @@ export default function ReporteNegociaciones() {
             setLoading(true)
 
             try {
-                const result = await GetBusinessReport({ year: selectedYear, sellerId: selectedSellerId, })
+                const result = await GetBusinessReport({ year: selectedYear, sellerId: selectedSellerId, productId: selectedProduct })
                 const rows = Array.isArray(result) ? result : (result?.data ?? result?.rows ?? [])
 
                 setData(normalizeReportRows(rows))
@@ -89,7 +91,7 @@ export default function ReporteNegociaciones() {
         }
 
         load()
-    }, [selectedYear, selectedSellerId])
+    }, [selectedYear, selectedSellerId, selectedProduct])
 
     const totals = useMemo(() => {
         const t: any = { Totals: 0 }
@@ -121,6 +123,11 @@ export default function ReporteNegociaciones() {
         setSelectedSellerId(selectedSellerId);
     }
 
+
+      const OnSelectedProduct = (productCode: number) => {
+        setSelectedProduct(productCode);
+      }
+
     return (
         <div className='flex flex-col gap-4'>
             <Card>
@@ -139,6 +146,7 @@ export default function ReporteNegociaciones() {
                             ))}
                         </CustomTextField>
                         <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                        <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} />
                     </div>
 
                     <div className='flex gap-2'>
