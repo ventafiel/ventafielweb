@@ -102,9 +102,7 @@ const TableSupport = () => {
 
     // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
     // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-    const [rows, setRows] = useState(10)
     const [page, setPage] = useState(1)
-    const [total, setTotal] = useState(0)
     const [create, setCreate] = useState<boolean>(false)
     const [globalFilter, setGlobalFilter] = useState('')
     const [editOpen, setEditOpen] = useState<boolean>(false)
@@ -125,13 +123,13 @@ const TableSupport = () => {
         fecha_hasta: new Date().toISOString().split('T')[0],
         tarjetaid: '0',
         offSet: page,
-        pageSize: rows
+        pageSize: 10
     });
 
-    const paramsCard = {
+    const paramsCard = useMemo(() => ({
         clienteid: clienteId,
         empresaid: valor.empresaId
-    }
+    }), [clienteId, valor.empresaId])
 
 
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
@@ -149,13 +147,26 @@ const TableSupport = () => {
         setEditOpen(true)
     }, [])
 
+    const fetchData = useCallback(async () => {
+        try {
+
+            const res = await GetOrdenes(empresaId);
+            const ordenes = Array.isArray(res) ? res : [];
+
+            setData(ordenes as OrdenRenta[]);
+
+        } catch (err) {
+            console.error("Error fetching data:", err);
+            setData([]);
+        }
+    }, [empresaId])
+
     const handleDeleteClick = useCallback(async (id: any) => {
 
         try {
             await DeleteActivoRenta({ id, usuarioid: valor.usuarioid, empresaid: valor.empresaId })
 
             setData(prev => prev.filter(item => item.id !== id))
-            setTotal(prev => Math.max(prev - 1, 0))
 
             setSnackbar({
                 open: true,
@@ -174,7 +185,7 @@ const TableSupport = () => {
                 severity: 'error'
             })
         }
-    }, [])
+    }, [fetchData, valor.empresaId, valor.usuarioid])
 
     const handleCloseSnackbar = () => {
         setSnackbar(prev => ({ ...prev, open: false }))
@@ -401,20 +412,6 @@ const TableSupport = () => {
         ticketCard: number
     }
 
-    const fetchData = async () => {
-        try {
-
-            const res = await GetOrdenes(empresaId);
-
-            setData(res as OrdenRenta[]);
-
-        } catch (err) {
-            console.error("Error fetching data:", err);
-            setData([]);
-            setTotal(0);
-        }
-    };
-
     const refreshData = async () => {
         await fetchData();
         setCreate(false);
@@ -439,7 +436,7 @@ const TableSupport = () => {
 
 
 
-    const fetchdatacard = async () => {
+    const fetchdatacard = useCallback(async () => {
         try {
             const response = await ReporteConsumosTarjetasCards(paramsCard);
 
@@ -452,15 +449,15 @@ const TableSupport = () => {
         } catch (err) {
             console.error("Error fetching data:", err);
         }
-    }
+    }, [paramsCard])
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
 
     useEffect(() => {
         fetchdatacard();
-    }, [])
+    }, [fetchdatacard])
 
     type DataType = {
         stats: string
@@ -553,10 +550,17 @@ const TableSupport = () => {
                             placeholder='Ingrese su busqueda'
                             fullWidth
                             label='Busqueda'
-                            onChange={(e) => setFiltros((prevValue) => ({
-                                ...prevValue,
-                                busqueda: e.target.value
-                            }))}
+                            onChange={(e) => {
+                                const value = e.target.value
+
+                                setFiltros((prevValue) => ({
+                                    ...prevValue,
+                                    busqueda: value
+                                }))
+                                setGlobalFilter(value)
+                                table.setPageIndex(0)
+                                setPage(1)
+                            }}
                         />
                     </Grid>
                 </CardContent>
@@ -569,9 +573,11 @@ const TableSupport = () => {
                                 select
                                 value={table.getState().pagination.pageSize}
                                 onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
+                                    const pageSize = Number(e.target.value)
+
+                                    table.setPageSize(pageSize)
+                                    table.setPageIndex(0)
                                     setPage(1)
-                                    setRows(Number(e.target.value))
                                 }
                                 }
                                 className='is-[70px]'
@@ -668,7 +674,7 @@ const TableSupport = () => {
                     component={() =>
                         <TablePaginationComponentv2
                             table={table}
-                            total={total}
+                            total={table.getFilteredRowModel().rows.length}
                             onChange={(e) => {
                                 setPage(Number(e))
                             }}
@@ -679,9 +685,13 @@ const TableSupport = () => {
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setPage(page)
+                        setPage(page + 1)
                     }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                    onRowsPerPageChange={e => {
+                        table.setPageSize(Number(e.target.value))
+                        table.setPageIndex(0)
+                        setPage(1)
+                    }}
                 />
             </Card>
 
