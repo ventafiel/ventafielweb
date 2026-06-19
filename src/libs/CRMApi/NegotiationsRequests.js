@@ -55,6 +55,32 @@ export const GetNewProspectsReport = async (params) => {
   }
 }
 
+export const GetNewProspectsReportDetails = async (params) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+     const response = await fetch(
+      `${CrmApi}/CRM/Negociaciones/NewProspectsReportDetails?year=${params.year}&userID=${params.userID}&month=${params.month}`,
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  }
+  catch (error) {
+    throw error;
+  }
+}
+
 export const GetBusinessReport = async (params) => {
   try {
     const token = localStorage.getItem('Token');
@@ -645,6 +671,36 @@ export const GetSupervisionNegociaciones = async (pageNumber = 1, pageSize = 100
     const yearParam = year === undefined || year === null ? 0 : year;
     const openOrClosedParam = openOrClosed === undefined || openOrClosed === null ? 1 : openOrClosed;
     const url = `${CrmApi}/CRM/Negociaciones/GetSupervisionNegociaciones?pageNumber=${pageNumber}&pageSize=${pageSize}&year=${yearParam}&sellerId=${sellerIdParam}&OpenOrClosed=${openOrClosedParam}${phaseParam}`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return data;
+  } catch (error) {
+    console.error('Error al obtener negociaciones:', error);
+    throw error;
+  }
+};
+
+export const GetListNegociacionesForReportPerMonthDetail = async (pageNumber = 1, pageSize = 100, year, monthNumber, sellerId, openOrClosed, phaseID) => {
+  try {
+    const token = localStorage.getItem('Token');
+    const phaseParam = phaseID !== null && phaseID !== undefined && phaseID !== '' && Number(phaseID) !== 0 ? `&phaseID=${phaseID}` : '';
+    const sellerIdParam = Number(sellerId) || 0;
+    const yearParam = year === undefined || year === null ? 0 : year;
+    const openOrClosedParam = openOrClosed === undefined || openOrClosed === null ? 1 : openOrClosed;
+    const url = `${CrmApi}/CRM/Negociaciones/GetListNegociacionesForReportPerMonthDetail?pageNumber=${pageNumber}&pageSize=${pageSize}&year=${yearParam}&month=${monthNumber}&sellerId=${sellerIdParam}&OpenOrClosed=${openOrClosedParam}${phaseParam}`;
 
     const response = await fetch(url, {
       method: 'GET',
