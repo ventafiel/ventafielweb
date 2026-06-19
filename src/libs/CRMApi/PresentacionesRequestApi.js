@@ -39,7 +39,7 @@ export const GetPresentationsDetails = async (params) => {
 
     const url = `https://apicloud.magycorp.com:48028/api/deals/DealReportByCotizacionesDetals?CompanyId=TB&year=${params.year}&Deteals=Presentaciones&month=${params.month}&deparmentId=null&SalesCode=${params.sellerId || 0}&currentUserId=${params.currentUserId || 0}&CompanySelected=TB`
 
-    // const url = `http://localhost:44308/api/deals/DealReportByCotizacionesDetals?CompanyId=TB&year=${params.year}&Deteals=Presentaciones&month=${params.month}&deparmentId=null&SalesCode=${params.sellerId || 0}&currentUserId=${params.currentUserId || 0}&CompanySelected=TB`
+     //const url = `http://localhost:44308/api/deals/DealReportByCotizacionesDetals?CompanyId=TB&year=${params.year}&Deteals=Presentaciones&month=${params.month}&deparmentId=null&SalesCode=${params.sellerId || 0}&currentUserId=${params.currentUserId || 0}&CompanySelected=TB`
 
     const response = await fetch(url, {
       method: 'GET',
