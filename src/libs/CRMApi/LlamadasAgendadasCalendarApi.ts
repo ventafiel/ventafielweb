@@ -58,7 +58,8 @@ const fetchReport = async (year: number, sellerId: number | string, currentUserI
   if (Number(sellerId) !== 0) params.append('SalesCode', String(sellerId))
 
     const url = `https://apicloud.magycorp.com:48028/api/deals/DealReportByCotizaciones?${params.toString()}`
-  //const url = `http://localhost:44308/api/deals/DealReportByCotizaciones?${params.toString()}`
+  
+    //const url = `http://localhost:44308/api/deals/DealReportByCotizaciones?${params.toString()}`
 
   const response = await fetch(url, {
     method: 'GET',
@@ -91,7 +92,8 @@ const fetchDetails = async (
   })
 
    const url = `https://apicloud.magycorp.com:48028/api/deals/DealReportByCotizacionesDetals?${params.toString()}`
-  //const url = `http://localhost:44308/api/deals/DealReportByCotizacionesDetals?${params.toString()}`
+  
+   //const url = `http://localhost:44308/api/deals/DealReportByCotizacionesDetals?${params.toString()}`
 
   const response = await fetch(url, {
     method: 'GET',
