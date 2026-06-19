@@ -132,16 +132,9 @@ type Ratings = {
 }
 
 const normalizeReview = (review: any) => {
-  const clienteId = review.ClienteID ?? review.clienteID ?? review.clienteId ?? review.clienteid
+  const clienteId = review.clienteid
 
   const orderId =
-    review.OrderID ??
-    review.OrderId ??
-    review.orderID ??
-    review.orderId ??
-    review.orderid ??
-    review.OrdenID ??
-    review.ordenId ??
     review.ordenid
 
   return {
@@ -149,8 +142,6 @@ const normalizeReview = (review: any) => {
     orderId,
     nombreCliente:
       review.nombreCliente ??
-      review.NombreCliente ??
-      review.nombrecliente ??
       (clienteId ? `Cliente #${clienteId}` : 'Cliente no disponible'),
     imagenProducto: review.imagenProducto ?? review.ImagenProducto,
     imagenCliente: review.imagenCliente ?? review.ImagenCliente,
