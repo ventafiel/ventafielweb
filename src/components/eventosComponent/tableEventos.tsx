@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -53,6 +53,10 @@ const TableEventosComponent = () => {
     const [categorias, setCategorias] = useState<{ value: string; label: string }[]>([])
     
     // const [error, setError] = useState<string | null>(null)
+    
+    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+    const [dialogInfo, setDialogInfo] = useState({ title: '', description: '', onConfirm: () => {}, isError: false })
+    const [isDeleting, setIsDeleting] = useState(false)
 
     useEffect(() => { }, [])
 
@@ -135,23 +139,30 @@ const TableEventosComponent = () => {
     }, [fetchData])
 
     const deleteEvento = useCallback(async (eventoId: number | string) => {
-        const shouldDelete = window.confirm('¿Seguro que deseas eliminar este evento?')
-
-        if (!shouldDelete) {
-            return
-        }
-
-        try {
-            setLoading(true)
-
-            await DeleteEvento(eventoId)
-
-            await fetchData()
-        } catch (err) {
-            console.error('Error deleting evento:', err)
-        } finally {
-            setLoading(false)
-        }
+        setDialogInfo({
+            title: 'Eliminar Evento',
+            description: '¿Seguro que deseas eliminar este evento?',
+            isError: false,
+            onConfirm: async () => {
+                setIsDeleting(true);
+                
+                try {
+                    await DeleteEvento(eventoId)
+                    await fetchData()
+                    setConfirmDialogOpen(false);
+                } catch (err: any) {
+                    setDialogInfo({
+                        title: 'No se pudo eliminar',
+                        description: err.message || 'Ocurrió un error al eliminar el evento.',
+                        isError: true,
+                        onConfirm: () => setConfirmDialogOpen(false)
+                    });
+                } finally {
+                    setIsDeleting(false);
+                }
+            }
+        });
+        setConfirmDialogOpen(true);
     }, [fetchData])
 
     const [filtros, setFiltros] = useState({
@@ -246,13 +257,17 @@ const TableEventosComponent = () => {
             columnHelper.accessor('titulo', {
                 header: 'TÍTULO',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        
+                    <div className='flex items-center gap-3'>                        
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.titulo || 'Evento'}
                             </Typography>
-                            <Typography variant='body2' color='text.secondary'>
+                            <Typography 
+                                variant='body2' 
+                                color='text.secondary'
+                                title={row.original.descripcion || 'Subtítulo'}
+                                sx={{ maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                            >
                                 {row.original.descripcion || 'Subtítulo'}
                             </Typography>
                         </div>
@@ -342,11 +357,11 @@ const TableEventosComponent = () => {
         getPaginationRowModel: getPaginationRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedMinMaxValues: getFacetedMinMaxValues()
+        getFacetedMinMaxValues: getFacetedMinMaxValues(),
+        autoResetPageIndex: false
     })
 
     const [rows, setRows] = useState(10)
-    const [page] = useState(1)
 
     useEffect(() => {
         table.setPageIndex(0)
@@ -356,7 +371,7 @@ const TableEventosComponent = () => {
 
     useEffect(() => {
         fetchData();
-    }, [fetchData, page, rows]);
+    }, [fetchData, rows]);
 
     const [showForm, setShowForm] = useState(false);
     const [formMode, setFormMode] = useState<'create' | 'view' | 'edit'>('create');
@@ -588,14 +603,15 @@ const TableEventosComponent = () => {
 
                                 <TablePaginationComponentv2
                                     table={table}
-                                    total={filteredData.length}
+                                    total={table.getFilteredRowModel().rows.length}
                                     onChange={(e) => {
+                                        table.setPageIndex(e - 1)
                                         setFiltros((prev) => ({
                                             ...prev,
                                             page: e
                                         }))
                                     }}
-                                    selectedPage={filtros.page}
+                                    selectedPage={table.getState().pagination.pageIndex + 1}
                                 />}
                             count={table.getFilteredRowModel().rows.length}
                             rowsPerPage={table.getState().pagination.pageSize}
@@ -604,15 +620,41 @@ const TableEventosComponent = () => {
                                 table.setPageIndex(page)
                                 setFiltros((prev) => ({
                                     ...prev,
-                                    page: page
+                                    page: page + 1
                                 }))
                             }}
-                            onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                            onRowsPerPageChange={e => {
+                                table.setPageSize(Number(e.target.value))
+                                setRows(Number(e.target.value))
+                            }}
                         />
                     </Card>
                     
                 </>
             )}
+
+            {/* Diálogo de Confirmación / Error */}
+            <Dialog
+                open={confirmDialogOpen}
+                onClose={() => !isDeleting && setConfirmDialogOpen(false)}
+            >
+                <DialogTitle>{dialogInfo.title}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        {dialogInfo.description}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    {!dialogInfo.isError && (
+                        <Button onClick={() => setConfirmDialogOpen(false)} disabled={isDeleting} color="inherit">
+                            Cancelar
+                        </Button>
+                    )}
+                    <Button onClick={dialogInfo.onConfirm} disabled={isDeleting} color={dialogInfo.isError ? "primary" : "error"} variant="contained">
+                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? 'Entendido' : 'Eliminar')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     )
 }
