@@ -32,29 +32,30 @@ const normalizeBooleanFlag = (value: any) => {
 }
 
 const isCashPaymentFlagEnabled = (data: any) => {
-  return (
-    normalizeBooleanFlag(data?.Cashpayment) ||
-    normalizeBooleanFlag(data?.cashpayment) ||
-    normalizeBooleanFlag(data?.CashPayment)
-  )
+  if (data?.Efectivo !== undefined && data?.Efectivo !== null) return normalizeBooleanFlag(data.Efectivo)
+  if (data?.efectivo !== undefined && data?.efectivo !== null) return normalizeBooleanFlag(data.efectivo)
+
+
+  return false
 }
 
 const normalizeCashPaymentData = (data: any): AddGeneralsData => {
   const normalizedData = { ...data }
 
-  delete normalizedData.Cashpayment
-  delete normalizedData.cashpayment
-  delete normalizedData.CashPayment
+  delete normalizedData.Efectivo
+  delete normalizedData.efectivo
+
 
   return {
     ...normalizedData,
-    Cashpayment: isCashPaymentFlagEnabled(data)
+    Efectivo: isCashPaymentFlagEnabled(data),
+
   } as AddGeneralsData
 }
 
 const setCashPaymentState = (data: AddGeneralsData, enabled: boolean): AddGeneralsData => ({
   ...normalizeCashPaymentData(data),
-  Cashpayment: enabled
+  Efectivo: enabled,
 })
 
 const KeysCompany = ({ params }: { params?: any }) => {

@@ -38,7 +38,7 @@ export type AddGeneralsData = {
   DHLClientKey: string
   DHLSupplierKey: string
   ActivePaymentMethod: string
-  Cashpayment: boolean
+  Efectivo: boolean
   EmpresaId: number
 }
 
@@ -80,6 +80,6 @@ export const initialData: AddGeneralsData = {
     DHLClientKey: '',
     DHLSupplierKey: '',
     ActivePaymentMethod: '',
-    Cashpayment: false,
+    Efectivo: false,
     EmpresaId: valor.empresaId
   }
