@@ -4,22 +4,6 @@ import { Ecommerce, AzulMethodPayAPi } from '../ApiConfi'
 
 const restriccionesVentaEndpoint = `${Ecommerce}/Ecommerce/RestrincionVenta`
 
-const getAuthorizationHeaders = () => {
-  const storedToken = localStorage.getItem('Token') ?? localStorage.getItem('token')
-
-  if (!storedToken) return {}
-
-  let token = storedToken
-
-  try {
-    token = JSON.parse(storedToken)
-  } catch {
-    // El token también puede estar almacenado como texto plano.
-  }
-
-  return token ? { Authorization: `Bearer ${token}` } : {}
-}
-
 const fetchRestriccionesVenta = async (path, options = {}) => {
   const response = await fetch(`${restriccionesVentaEndpoint}${path}`, options)
 
@@ -163,9 +147,13 @@ export const GetProductReviewsByEmpresa = async params => {
 
 export const CountReviews = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviews?empresaid=${params.empresaid}`, {
       method: 'GET',
-      headers: getAuthorizationHeaders()
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -176,9 +164,13 @@ export const CountReviews = async params => {
 
 export const CountReviewsByWeek = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByWeek?empresaid=${params.empresaid}`, {
       method: 'GET',
-      headers: getAuthorizationHeaders()
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -189,9 +181,13 @@ export const CountReviewsByWeek = async params => {
 
 export const CountReviewsByStars = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStars?empresaid=${params.empresaid}`, {
       method: 'GET',
-      headers: getAuthorizationHeaders()
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
@@ -202,11 +198,15 @@ export const CountReviewsByStars = async params => {
 
 export const CountReviewsByStarsFromCurrentWeek = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(
       `${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStarsFromCurrentWeek?empresaid=${params.empresaid}`,
       {
         method: 'GET',
-        headers: getAuthorizationHeaders()
+        headers: {
+          Authorization: `Bearer ${token.slice(1, -1)}`
+        }
       }
     )
 
@@ -218,9 +218,13 @@ export const CountReviewsByStarsFromCurrentWeek = async params => {
 
 export const CountReviewsByDay = async params => {
   try {
+    const token = localStorage.getItem('token');
+
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByDay?empresaid=${params.empresaid}`, {
       method: 'GET',
-      headers: getAuthorizationHeaders()
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
     })
 
     return response.json()
