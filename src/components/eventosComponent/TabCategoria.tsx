@@ -57,7 +57,6 @@ const getCategoriaEstado = (categoria: TerminalsTypeWithAction) => {
 
 const TableCategoria = () => {
 
-    // const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [rowSelection, setRowSelection] = useState({})
 
@@ -316,9 +315,6 @@ const TableCategoria = () => {
     })
 
     // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
-
-    // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-
 
 
 

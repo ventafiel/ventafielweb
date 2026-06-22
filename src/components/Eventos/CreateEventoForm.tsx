@@ -13,8 +13,6 @@ import {
   Box,
   IconButton,
   Container,
-  
-  // Checkbox,
   CircularProgress
 } from '@mui/material';
 import CustomTextField from '@/@core/components/mui/TextField';
