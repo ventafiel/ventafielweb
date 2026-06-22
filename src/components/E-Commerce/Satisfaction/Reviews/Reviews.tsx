@@ -13,6 +13,7 @@ interface StarCount {
   review_count: number
 }
 
+// Convierte las distintas respuestas de los contadores del API en un número.
 const getCount = (result: any): number => {
   const value = Array.isArray(result) ? result[0] : result
 
@@ -107,6 +108,7 @@ const getCount = (result: any): number => {
       .then((result: StarCount[]) => {
         // Especifica que result es un array de StarCount
         // Usar reduce con tipos especificados
+        // Agrupa las reseñas por estrellas sin depender de la capitalización del API.
         const starCounts = result.reduce(
           (acc: { [key: number]: number }, item: StarCount) => {
             const stars = Number(item.review ?? (item as any).Review)

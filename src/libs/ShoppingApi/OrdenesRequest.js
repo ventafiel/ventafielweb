@@ -139,6 +139,7 @@ export const GetSatisfaccion = async params => {
   }
 }
 
+// Obtiene las reseñas asociadas a la empresa para la pantalla de satisfacción.
 export const GetProductReviewsByEmpresa = async params => {
   try {
     const query = new URLSearchParams({

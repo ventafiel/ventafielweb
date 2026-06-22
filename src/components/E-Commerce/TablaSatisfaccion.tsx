@@ -131,6 +131,7 @@ type Ratings = {
   orderId: number
 }
 
+// Adapta los nombres devueltos por Dapper al modelo utilizado por la tabla.
 const normalizeReview = (review: any) => {
   const clienteId = review.clienteid
 
@@ -185,6 +186,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
       empresaid: valor.empresaId
     }
 
+    // Carga las reseñas de la empresa activa y normaliza sus propiedades.
     GetProductReviewsByEmpresa(params)
       .then(result => {
         setData(Array.isArray(result) ? result.map(normalizeReview) : [])
@@ -197,6 +199,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, Ratings>[]>(
     () => [
+      // Una reseña representa la orden completa, que puede contener varios productos.
       columnHelper.accessor('orderId', {
         header: 'Orden',
         cell: ({ row }) => (

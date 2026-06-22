@@ -40,6 +40,7 @@ interface StarCount {
   review_count: number
 }
 
+// Normaliza el total semanal aunque el API devuelva un escalar o un objeto.
 const getCount = (result: any): number => {
   const value = Array.isArray(result) ? result[0] : result
 
@@ -171,6 +172,7 @@ const ChartReview = () => {
       .then((result: ReviewByDay[]) => {
         const dailyReviews = [0, 0, 0, 0, 0, 0, 0]
 
+        // Admite nombres de propiedades PascalCase y camelCase en la serie semanal.
         result.forEach(item => {
           const dayOfWeek = Number(item.DayOfWeek ?? (item as any).dayOfWeek)
           const reviewCount = Number(item.ReviewCount ?? (item as any).reviewCount ?? (item as any).review_count ?? 0)

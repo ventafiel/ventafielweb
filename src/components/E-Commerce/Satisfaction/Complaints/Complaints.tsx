@@ -271,6 +271,7 @@ const Complaints = () => {
 
       const statusName = invoiceStatusObj[newStatusId]?.label ?? 'Actualizado'
 
+      // Notifica al cliente de la app después de actualizar la reclamación.
       try {
         await NotificationSendUser({
           empresaId: valor.empresaId,
@@ -282,6 +283,7 @@ const Complaints = () => {
           orderId: selectedComplaint.orderId
         })
       } catch (notificationError) {
+        // Un fallo de notificación no revierte el cambio de estado ya guardado.
         console.error('El estado cambió, pero no se pudo enviar la notificación:', notificationError)
       }
 
