@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -15,8 +15,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
-import type {TextFieldProps} from '@mui/material/TextField'
-import { GetCategorias, CreateCategoria } from '@/libs/EventoApi/eventoApiRequest'
+import { GetCategorias, CreateCategoria, DeleteCategoria, CategoriaUpdateEstado } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -29,52 +28,94 @@ type TerminalsTypeWithAction = Eventos & {
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
+const isCategoriaActiva = (estado: unknown) => {
+    if (typeof estado === 'boolean') return estado
+    if (typeof estado === 'number') return estado === 1
+
+    const estadoNormalizado = String(estado ?? '').trim().toUpperCase()
+
+    return ['ACTIVO', 'ACTIVA', 'ACT', '1', 'TRUE'].includes(estadoNormalizado)
+}
+
+const getCategoriaEstado = (categoria: TerminalsTypeWithAction) => {
+    const rawCategoria = categoria as any
+
+    return rawCategoria.estado
+        ?? rawCategoria.Estado
+        ?? rawCategoria.activo
+        ?? rawCategoria.Activo
+        ?? rawCategoria.isActive
+        ?? rawCategoria.IsActive
+        ?? rawCategoria.status
+        ?? rawCategoria.Status
+        ?? rawCategoria.estatus
+        ?? rawCategoria.Estatus
+        ?? rawCategoria.estadoId
+        ?? rawCategoria.EstadoId
+}
+
 
 const TableCategoria = () => {
 
-    // const valor = JSON.parse(localStorage.getItem('Values')!)
 
     const [rowSelection, setRowSelection] = useState({})
 
     const [data, setData] = useState<TerminalsTypeWithAction[]>([])
 
-    const DebouncedInput = ({
-    value: initialValue,
-    onChange,
-    debounce = 500,
-    ...props
-    }: {
-    value: string | number
-    onChange: (value: string | number) => void
-    debounce?: number
-    } & Omit<TextFieldProps, 'onChange'>) => {
-    // States
-    const [value, setValue] = useState(initialValue)
-
-    useEffect(() => {
-        setValue(initialValue)
-    }, [initialValue])
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-        onChange(value)
-        }, debounce)
-
-        return () => clearTimeout(timeout)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value])
-
-    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-    }
-
     const [loading, setLoading] = useState(false)
     const [create, setCreate] = useState<boolean>(false)
+    const [selectedCategoria, setSelectedCategoria] = useState<{ nombre: string; descripcion: string } | null>(null)
+    const [isReadOnly, setIsReadOnly] = useState<boolean>(false)
+
+    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+    const [dialogInfo, setDialogInfo] = useState({ title: '', description: '', onConfirm: () => {}, isError: false })
+    const [isDeleting, setIsDeleting] = useState(false)
     
 
 
     useEffect(() => { }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
+
+    const params = useMemo(() => JSON.parse(localStorage.getItem('Values')!), [])
+
+    const fetchData = useCallback(async () => {
+        try {
+            setLoading(true)
+
+            const response = await GetCategorias(params.empresaId)
+
+
+            if (response.length === 0) {
+                setData([]);
+
+                return;
+
+            }
+
+            setData(response as Eventos[]);
+        } catch (err) {
+            console.error("Error fetching data:", err)
+            setData([])
+        } finally {
+            setLoading(false)
+        }
+    }, [params.empresaId])
+    
+    const toggleCategoriaEstado = useCallback(async (categoriaId: number | string, currentEstado: unknown) => {
+        try {
+            setLoading(true)
+
+            const nuevoEstado = isCategoriaActiva(currentEstado) ? 0 : 1
+
+            await CategoriaUpdateEstado(categoriaId, nuevoEstado)
+            await fetchData()
+        } catch (err) {
+            console.error('Error updating categoria estado:', err)
+        } finally {
+            setLoading(false)
+        }
+    }, [fetchData])
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
@@ -91,21 +132,35 @@ const TableCategoria = () => {
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            (row.original, 1)
+                                            setSelectedCategoria({
+                                                nombre: row.original.titulo || '',
+                                                descripcion: row.original.descripcion || ''
+                                            })
+                                            setIsReadOnly(true)
+                                            setCreate(true)
                                         }
                                     }
                                 },
-                                {
-                                    text: 'Editar',
-                                    icon: 'tabler-edit text-[22px]',
+                                ({
+                                    text: isCategoriaActiva(getCategoriaEstado(row.original)) ? 'Desactivar' : 'Activar',
+                                    icon: 'tabler-switch text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            (row.original, 1)
+                                            const categoryId = row.original.id ?? (row.original as any).Id ?? (row.original as any).categoriaId ?? (row.original as any).CategoriaId ?? (row.original as any).idCategoria;
+
+                                            if (categoryId === undefined || categoryId === null) {
+                                                console.error('No se pudo encontrar el ID de la categorÃ­a', row.original);
+
+                                                return;
+                                            }
+
+                                            await toggleCategoriaEstado(categoryId, getCategoriaEstado(row.original))
                                         }
                                     }
-                                },
+                                }),
+
                                 {
                                     text: 'Borrar',
                                     icon: 'tabler-trash text-[22px]',
@@ -113,7 +168,44 @@ const TableCategoria = () => {
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            (row.original, 1)
+                                            const categoryId = row.original.id ?? (row.original as any).Id ?? (row.original as any).categoriaId ?? (row.original as any).CategoriaId ?? (row.original as any).idCategoria;
+                                            
+                                            if (categoryId === undefined || categoryId === null) {
+                                                console.error('No se pudo encontrar el ID de la categoría', row.original);
+                                                
+                                                return;
+                                            }
+
+                                            setDialogInfo({
+                                                title: 'Eliminar Categoría',
+                                                description: '¿Está seguro de que desea eliminar esta categoría?',
+                                                isError: false,
+                                                onConfirm: async () => {
+                                                    setIsDeleting(true);
+
+                                                    try {
+                                                        await DeleteCategoria(categoryId)
+                                                        setData(prev => prev.filter(item => 
+                                                            item.id !== categoryId && 
+                                                            (item as any).Id !== categoryId && 
+                                                            (item as any).categoriaId !== categoryId && 
+                                                            (item as any).CategoriaId !== categoryId &&
+                                                            (item as any).idCategoria !== categoryId
+                                                        ))
+                                                        setConfirmDialogOpen(false);
+                                                    } catch (error: any) {
+                                                        setDialogInfo({
+                                                            title: 'No se pudo eliminar',
+                                                            description: error.message || 'Ocurrió un error al eliminar la categoría.',
+                                                            isError: true,
+                                                            onConfirm: () => setConfirmDialogOpen(false)
+                                                        });
+                                                    } finally {
+                                                        setIsDeleting(false);
+                                                    }
+                                                }
+                                            });
+                                            setConfirmDialogOpen(true);
                                         }
                                     }
                                 },
@@ -147,7 +239,7 @@ const TableCategoria = () => {
             }),
             
         ],
-        []
+        [toggleCategoriaEstado]
     )
 
     const table = useReactTable({
@@ -175,19 +267,16 @@ const TableCategoria = () => {
         getPaginationRowModel: getPaginationRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedMinMaxValues: getFacetedMinMaxValues()
+        getFacetedMinMaxValues: getFacetedMinMaxValues(),
+        autoResetPageIndex: false
     })
 
-    const params = JSON.parse(localStorage.getItem('Values')!)
-
-
         const [rows, setRows] = useState(10)
-        const [page] = useState(1)
-
-        const [total, setTotal] = useState(0)
 
 
     const handleOnClick = () => {
+        setSelectedCategoria(null)
+        setIsReadOnly(false)
         setCreate(true)
     }
 
@@ -217,37 +306,6 @@ const TableCategoria = () => {
         }
     }
 
-
-
-    const fetchData = async () => {
-        try {
-            setLoading(true)
-            
-
-            const response = await GetCategorias(params.empresaId)
-
-
-            if (response.length === 0) {
-                setData([]);
-                setTotal(0);
-
-                return;
-
-            }
-
-            setData(response as Eventos[]);
-            setTotal(Number(response.numberOfPages));
-        } catch (err) {
-            console.error("Error fetching data:", err)
-            setData([])
-            setTotal(0)
-        } finally {
-            setLoading(false)
-        }
-    };
-
-
-
     const [filtros, setFiltros] = useState({
         fecha_desde: '',
         fecha_hasta: '',
@@ -258,14 +316,16 @@ const TableCategoria = () => {
 
     // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
 
-    // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-
-
 
 
     useEffect(() => {
+        table.setPageIndex(0)
+        setFiltros(prev => (prev.page === 1 ? prev : { ...prev, page: 1 }))
+    }, [table, filtros.busqueda, rows])
+
+    useEffect(() => {
         fetchData();
-    }, [page, rows]);
+    }, [fetchData, rows]);
 
     return (
         <div>
@@ -312,9 +372,15 @@ const TableCategoria = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <DebouncedInput
+                        <CustomTextField
                             value={filtros.busqueda}
-                            onChange={value => setGlobalFilter(String(value))}
+                            onChange={e => {
+                                setFiltros(prevValue => ({
+                                    ...prevValue,
+                                    busqueda: e.target.value
+                                }))
+                                setGlobalFilter(e.target.value)
+                            }}
                             placeholder='Buscar '
                             className='is-[250px]'
                         />
@@ -400,14 +466,15 @@ const TableCategoria = () => {
 
                         <TablePaginationComponentv2
                             table={table}
-                            total={total}
+                            total={table.getFilteredRowModel().rows.length}
                             onChange={(e) => {
+                                table.setPageIndex(e - 1)
                                 setFiltros((prev) => ({
                                     ...prev,
                                     page: e
                                 }))
                             }}
-                            selectedPage={filtros.page}
+                            selectedPage={table.getState().pagination.pageIndex + 1}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
@@ -416,10 +483,13 @@ const TableCategoria = () => {
                         table.setPageIndex(page)
                         setFiltros((prev) => ({
                             ...prev,
-                            page: page
+                            page: page + 1
                         }))
                     }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                    onRowsPerPageChange={e => {
+                        table.setPageSize(Number(e.target.value))
+                        setRows(Number(e.target.value))
+                    }}
                 />
             </Card>
 
@@ -428,7 +498,32 @@ const TableCategoria = () => {
                 open={create}
                 onClose={handleCloseDialog}
                 onSubmit={handleSubmitCategoria}
+            initialData={selectedCategoria}
+            readOnly={isReadOnly}
             />
+
+            {/* Diálogo de Confirmación / Error */}
+            <Dialog
+                open={confirmDialogOpen}
+                onClose={() => !isDeleting && setConfirmDialogOpen(false)}
+            >
+                <DialogTitle>{dialogInfo.title}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        {dialogInfo.description}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    {!dialogInfo.isError && (
+                        <Button onClick={() => setConfirmDialogOpen(false)} disabled={isDeleting} color="inherit">
+                            Cancelar
+                        </Button>
+                    )}
+                    <Button onClick={dialogInfo.onConfirm} disabled={isDeleting} color={dialogInfo.isError ? "primary" : "error"} variant="contained">
+                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? 'Entendido' : 'Eliminar')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     )
 }
