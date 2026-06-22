@@ -36,6 +36,8 @@ interface TicketType {
   nombre: string;
   precio: number | string;
   cantidad: number | string;
+  cantidadInicial?: number;
+  cantidadDisponibleOriginal?: number;
 }
 
 interface IncomingTicketType {
@@ -43,8 +45,21 @@ interface IncomingTicketType {
   titulo?: string;
   nombre?: string;
   precio?: number | string;
+  cantidadInicial?: number | string;
+  CantidadInicial?: number | string;
+  cantidadinicial?: number | string;
+  Cantidadinicial?: number | string;
   cantidadDisponible?: number | string;
+  CantidadDisponible?: number | string;
+  cantidaddisponible?: number | string;
+  Cantidaddisponible?: number | string;
   cantidad?: number | string;
+}
+
+const toNumber = (value: unknown, fallback = 0) => {
+  const numberValue = Number(value)
+
+  return Number.isFinite(numberValue) ? numberValue : fallback
 }
 
 const parseLocalDate = (dateString: string | null | undefined) => {
@@ -67,11 +82,29 @@ const mapIncomingTickets = (tipos?: IncomingTicketType[] | null): TicketType[] =
     return [{ nombre: '', precio: 0, cantidad: 1 }]
   }
 
-  return tipos.map((ticket) => ({
-    nombre: ticket.Titulo || ticket.titulo || ticket.nombre || '',
-    precio: Number(ticket.precio ?? 0),
-    cantidad: Number(ticket.cantidadDisponible ?? ticket.cantidad ?? 0)
-  }))
+  return tipos.map((ticket) => {
+    const cantidadDisponible = toNumber(
+      ticket.cantidadDisponible ?? ticket.CantidadDisponible ?? ticket.cantidaddisponible ?? ticket.Cantidaddisponible ?? ticket.cantidad,
+      0
+    )
+
+    const cantidadInicial = toNumber(
+      ticket.cantidadInicial ?? ticket.CantidadInicial ?? ticket.cantidadinicial ?? ticket.Cantidadinicial ?? ticket.cantidad,
+      cantidadDisponible
+    )
+
+    return {
+      nombre: ticket.Titulo || ticket.titulo || ticket.nombre || '',
+      precio: Number(ticket.precio ?? 0),
+      cantidad: cantidadDisponible,
+      cantidadInicial,
+      cantidadDisponibleOriginal: cantidadDisponible
+    }
+  })
+}
+
+const ticketTieneVentas = (ticket: TicketType) => {
+  return toNumber(ticket.cantidadInicial) > toNumber(ticket.cantidadDisponibleOriginal)
 }
 
 const initialState = {
@@ -283,10 +316,18 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     setLoading(true);
 
     try {
-      const invalidTicketIndex = form.tickets.findIndex(ticket => Number(ticket.cantidad) <= 0)
+      const invalidTicketIndex = form.tickets.findIndex(ticket => {
+        const cantidad = Number(ticket.cantidad)
+
+        if (ticketTieneVentas(ticket)) {
+          return cantidad < toNumber(ticket.cantidadDisponibleOriginal)
+        }
+
+        return cantidad <= 0
+      })
 
       if (invalidTicketIndex !== -1) {
-        alert('La cantidad de cada tipo de ticket debe ser mayor a 0.')
+        alert('La cantidad de cada tipo de ticket debe ser mayor a 0 y no puede reducirse si la boleta ya tiene ventas.')
 
         return
       }
@@ -639,14 +680,18 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                         </Grid>
                       </Grid>
 
-                      {form.tickets.map((ticket, index) => (
+                      {form.tickets.map((ticket, index) => {
+                        const tieneVentas = ticketTieneVentas(ticket)
+                        const cantidadMinima = tieneVentas ? toNumber(ticket.cantidadDisponibleOriginal, 1) : 1
+
+                        return (
                         <Grid item xs={12} container spacing={2} key={index} alignItems="center">
                           <Grid item xs={12} sm={3}>
                             <CustomTextField
                               value={ticket.nombre}
                               onChange={(e) => handleTicketChange(index, 'nombre', e.target.value)}
                               fullWidth
-                              disabled={readOnly}
+                              disabled={readOnly || tieneVentas}
                               placeholder="Estándar"
                             />
                           </Grid>
@@ -659,7 +704,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                                 handleTicketChange(index, 'precio', val === '' ? '' : Number(val));
                               }}
                               fullWidth
-                              disabled={readOnly}
+                              disabled={readOnly || tieneVentas}
                               type="number"
                               inputProps={{ min: 0 }}
                               placeholder="0"
@@ -676,7 +721,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                               fullWidth
                               disabled={readOnly}
                               type="number"
-                              inputProps={{ min: 1 }}
+                              inputProps={{ min: cantidadMinima }}
                               placeholder="0"
                             />
                           </Grid>
@@ -684,6 +729,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                             <Grid item xs={12} sm={3} sx={{ display: 'flex', justifyContent: { xs: 'flex-start', sm: 'center' } }}>
                               <IconButton
                                 onClick={() => removeTicketType(index)}
+                                disabled={tieneVentas}
                                 sx={{
                                   backgroundColor: '#ffecec',
                                   color: '#ff4d4f',
@@ -699,7 +745,8 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                             </Grid>
                           )}
                         </Grid>
-                      ))}
+                        )
+                      })}
 
                       <Grid item xs={12}>
                         <Button

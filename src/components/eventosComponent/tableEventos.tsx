@@ -145,6 +145,7 @@ const TableEventosComponent = () => {
             isError: false,
             onConfirm: async () => {
                 setIsDeleting(true);
+                
                 try {
                     await DeleteEvento(eventoId)
                     await fetchData()

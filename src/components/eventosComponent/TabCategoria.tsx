@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
 import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -15,7 +15,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
-import { GetCategorias, CreateCategoria, DeleteCategoria } from '@/libs/EventoApi/eventoApiRequest'
+import { GetCategorias, CreateCategoria, DeleteCategoria, CategoriaUpdateEstado } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -27,6 +27,32 @@ type TerminalsTypeWithAction = Eventos & {
 }
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
+
+const isCategoriaActiva = (estado: unknown) => {
+    if (typeof estado === 'boolean') return estado
+    if (typeof estado === 'number') return estado === 1
+
+    const estadoNormalizado = String(estado ?? '').trim().toUpperCase()
+
+    return ['ACTIVO', 'ACTIVA', 'ACT', '1', 'TRUE'].includes(estadoNormalizado)
+}
+
+const getCategoriaEstado = (categoria: TerminalsTypeWithAction) => {
+    const rawCategoria = categoria as any
+
+    return rawCategoria.estado
+        ?? rawCategoria.Estado
+        ?? rawCategoria.activo
+        ?? rawCategoria.Activo
+        ?? rawCategoria.isActive
+        ?? rawCategoria.IsActive
+        ?? rawCategoria.status
+        ?? rawCategoria.Status
+        ?? rawCategoria.estatus
+        ?? rawCategoria.Estatus
+        ?? rawCategoria.estadoId
+        ?? rawCategoria.EstadoId
+}
 
 
 const TableCategoria = () => {
@@ -52,6 +78,46 @@ const TableCategoria = () => {
 
     const [globalFilter, setGlobalFilter] = useState('')
 
+    const params = useMemo(() => JSON.parse(localStorage.getItem('Values')!), [])
+
+    const fetchData = useCallback(async () => {
+        try {
+            setLoading(true)
+
+            const response = await GetCategorias(params.empresaId)
+
+
+            if (response.length === 0) {
+                setData([]);
+
+                return;
+
+            }
+
+            setData(response as Eventos[]);
+        } catch (err) {
+            console.error("Error fetching data:", err)
+            setData([])
+        } finally {
+            setLoading(false)
+        }
+    }, [params.empresaId])
+    
+    const toggleCategoriaEstado = useCallback(async (categoriaId: number | string, currentEstado: unknown) => {
+        try {
+            setLoading(true)
+
+            const nuevoEstado = isCategoriaActiva(currentEstado) ? 0 : 1
+
+            await CategoriaUpdateEstado(categoriaId, nuevoEstado)
+            await fetchData()
+        } catch (err) {
+            console.error('Error updating categoria estado:', err)
+        } finally {
+            setLoading(false)
+        }
+    }, [fetchData])
+
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
             columnHelper.accessor('action', {
@@ -76,6 +142,26 @@ const TableCategoria = () => {
                                         }
                                     }
                                 },
+                                ({
+                                    text: isCategoriaActiva(getCategoriaEstado(row.original)) ? 'Desactivar' : 'Activar',
+                                    icon: 'tabler-switch text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            const categoryId = row.original.id ?? (row.original as any).Id ?? (row.original as any).categoriaId ?? (row.original as any).CategoriaId ?? (row.original as any).idCategoria;
+
+                                            if (categoryId === undefined || categoryId === null) {
+                                                console.error('No se pudo encontrar el ID de la categorÃ­a', row.original);
+
+                                                return;
+                                            }
+
+                                            await toggleCategoriaEstado(categoryId, getCategoriaEstado(row.original))
+                                        }
+                                    }
+                                }),
+
                                 {
                                     text: 'Borrar',
                                     icon: 'tabler-trash text-[22px]',
@@ -87,6 +173,7 @@ const TableCategoria = () => {
                                             
                                             if (categoryId === undefined || categoryId === null) {
                                                 console.error('No se pudo encontrar el ID de la categoría', row.original);
+                                                
                                                 return;
                                             }
 
@@ -96,6 +183,7 @@ const TableCategoria = () => {
                                                 isError: false,
                                                 onConfirm: async () => {
                                                     setIsDeleting(true);
+
                                                     try {
                                                         await DeleteCategoria(categoryId)
                                                         setData(prev => prev.filter(item => 
@@ -152,7 +240,7 @@ const TableCategoria = () => {
             }),
             
         ],
-        []
+        [toggleCategoriaEstado]
     )
 
     const table = useReactTable({
@@ -183,9 +271,6 @@ const TableCategoria = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues(),
         autoResetPageIndex: false
     })
-
-    const params = JSON.parse(localStorage.getItem('Values')!)
-
 
         const [rows, setRows] = useState(10)
 
@@ -222,34 +307,6 @@ const TableCategoria = () => {
         }
     }
 
-
-
-    const fetchData = async () => {
-        try {
-            setLoading(true)
-            
-
-            const response = await GetCategorias(params.empresaId)
-
-
-            if (response.length === 0) {
-                setData([]);
-
-                return;
-
-            }
-
-            setData(response as Eventos[]);
-        } catch (err) {
-            console.error("Error fetching data:", err)
-            setData([])
-        } finally {
-            setLoading(false)
-        }
-    };
-
-
-
     const [filtros, setFiltros] = useState({
         fecha_desde: '',
         fecha_hasta: '',
@@ -272,7 +329,7 @@ const TableCategoria = () => {
 
     useEffect(() => {
         fetchData();
-    }, [rows]);
+    }, [fetchData, rows]);
 
     return (
         <div>

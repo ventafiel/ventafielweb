@@ -372,3 +372,29 @@ export const EnStock = async (eventoId, empresaid, status) => {
     throw error;
   }
 }
+
+export const CategoriaUpdateEstado = async (id, estado) => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${evento}/Categorias/CategoriaUpdateEstado?id=${id}&estado=${estado}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
+    const result = await response.json();
+
+    return result;
+  } catch (error) {
+    throw error;
+  }
+}
