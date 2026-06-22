@@ -123,6 +123,28 @@ export const GetSatisfaccion = async params => {
   }
 }
 
+// Obtiene las reseñas asociadas a la empresa para la pantalla de satisfacción.
+export const GetProductReviewsByEmpresa = async params => {
+  try {
+    const query = new URLSearchParams({
+      empresaid: String(params.empresaid)
+    })
+
+    const response = await fetch(
+      `${Ecommerce}/Ecommerce/Ordenes/GetProductReviewsByEmpresa?${query.toString()}`,
+      { method: 'GET' }
+    )
+
+    if (!response.ok) {
+      throw new Error(`Error al obtener las reseñas. Estado: ${response.status}`)
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const CountReviews = async params => {
   try {
     const token = localStorage.getItem('token');
