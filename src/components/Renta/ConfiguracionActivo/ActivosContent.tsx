@@ -103,7 +103,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setCategorias([])
       setError('Error al cargar las categorías. Por favor, intenta de nuevo.')
     }
-  }, [])
+  }, [empresaId])
 
   const handleDeleteActivo = async (id: number) => {
     try {
@@ -361,6 +361,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         <ActivosTable
           data={filteredActivos}
           searchTerm={searchTerm}
+          rowsPerPage={rowsPerPage}
           loading={loading}
           error={error}
           onDelete={handleDeleteActivo}
