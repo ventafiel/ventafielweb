@@ -15,14 +15,27 @@ interface PayPalInfo {
   PayPalClientKey: string
   PayPalSupplierKey: string
   ActivePaymentMethod: string
-  Cashpayment?: boolean
-  cashpayment?: boolean
+  Cashpayment?: boolean | number | string
+  cashpayment?: boolean | number | string
+  CashPayment?: boolean | number | string
 }
 
 const normalizePaymentMethod = (value?: string) =>
   String(value ?? '')
     .trim()
     .toLowerCase()
+
+const normalizeBooleanFlag = (value: any) => {
+  return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
+}
+
+const isCashPaymentFlagEnabled = (data: any) => {
+  return (
+    normalizeBooleanFlag(data?.Cashpayment) ||
+    normalizeBooleanFlag(data?.cashpayment) ||
+    normalizeBooleanFlag(data?.CashPayment)
+  )
+}
 
 const PaymentsButton = ({ callback }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -43,7 +56,7 @@ const PaymentsButton = ({ callback }: Props) => {
       setPaypalSupplierKey(info.PayPalSupplierKey || '')
 
       // Efectivo puede venir como bandera del backend aunque ActivePaymentMethod no venga lleno.
-      const hasCashPayment = info.Cashpayment === true || info.cashpayment === true
+      const hasCashPayment = isCashPaymentFlagEnabled(info)
 
       setActivePaymentMethod(hasCashPayment ? 'Efectivo' : info.ActivePaymentMethod || '')
     }
