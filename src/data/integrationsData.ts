@@ -82,7 +82,7 @@ export const paymentIntegrations = [
   },
   {
     name: 'Pago Efectivo',
-    logo: '',
+    logo: '/images/cash.svg',
     description: 'Integra Pago Efectivo para aceptar pagos en efectivo.'
 
     // clientKey: '',
