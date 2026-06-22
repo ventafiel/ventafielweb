@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -53,6 +53,10 @@ const TableEventosComponent = () => {
     const [categorias, setCategorias] = useState<{ value: string; label: string }[]>([])
     
     // const [error, setError] = useState<string | null>(null)
+    
+    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+    const [dialogInfo, setDialogInfo] = useState({ title: '', description: '', onConfirm: () => {}, isError: false })
+    const [isDeleting, setIsDeleting] = useState(false)
 
     useEffect(() => { }, [])
 
@@ -135,23 +139,29 @@ const TableEventosComponent = () => {
     }, [fetchData])
 
     const deleteEvento = useCallback(async (eventoId: number | string) => {
-        const shouldDelete = window.confirm('¿Seguro que deseas eliminar este evento?')
-
-        if (!shouldDelete) {
-            return
-        }
-
-        try {
-            setLoading(true)
-
-            await DeleteEvento(eventoId)
-
-            await fetchData()
-        } catch (err) {
-            console.error('Error deleting evento:', err)
-        } finally {
-            setLoading(false)
-        }
+        setDialogInfo({
+            title: 'Eliminar Evento',
+            description: '¿Seguro que deseas eliminar este evento?',
+            isError: false,
+            onConfirm: async () => {
+                setIsDeleting(true);
+                try {
+                    await DeleteEvento(eventoId)
+                    await fetchData()
+                    setConfirmDialogOpen(false);
+                } catch (err: any) {
+                    setDialogInfo({
+                        title: 'No se pudo eliminar',
+                        description: err.message || 'Ocurrió un error al eliminar el evento.',
+                        isError: true,
+                        onConfirm: () => setConfirmDialogOpen(false)
+                    });
+                } finally {
+                    setIsDeleting(false);
+                }
+            }
+        });
+        setConfirmDialogOpen(true);
     }, [fetchData])
 
     const [filtros, setFiltros] = useState({
@@ -346,7 +356,8 @@ const TableEventosComponent = () => {
         getPaginationRowModel: getPaginationRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedMinMaxValues: getFacetedMinMaxValues()
+        getFacetedMinMaxValues: getFacetedMinMaxValues(),
+        autoResetPageIndex: false
     })
 
     const [rows, setRows] = useState(10)
@@ -599,7 +610,7 @@ const TableEventosComponent = () => {
                                             page: e
                                         }))
                                     }}
-                                    selectedPage={filtros.page}
+                                    selectedPage={table.getState().pagination.pageIndex + 1}
                                 />}
                             count={table.getFilteredRowModel().rows.length}
                             rowsPerPage={table.getState().pagination.pageSize}
@@ -620,6 +631,29 @@ const TableEventosComponent = () => {
                     
                 </>
             )}
+
+            {/* Diálogo de Confirmación / Error */}
+            <Dialog
+                open={confirmDialogOpen}
+                onClose={() => !isDeleting && setConfirmDialogOpen(false)}
+            >
+                <DialogTitle>{dialogInfo.title}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        {dialogInfo.description}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    {!dialogInfo.isError && (
+                        <Button onClick={() => setConfirmDialogOpen(false)} disabled={isDeleting} color="inherit">
+                            Cancelar
+                        </Button>
+                    )}
+                    <Button onClick={dialogInfo.onConfirm} disabled={isDeleting} color={dialogInfo.isError ? "primary" : "error"} variant="contained">
+                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? 'Entendido' : 'Eliminar')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     )
 }

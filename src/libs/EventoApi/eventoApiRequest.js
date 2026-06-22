@@ -148,7 +148,7 @@ export const DeleteCategoria = async (id) => {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(`${evento}/Categorias/CategoriaDelete?id=${id}`, {
-      method: 'POST',
+      method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
@@ -156,9 +156,11 @@ export const DeleteCategoria = async (id) => {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-
-      throw new Error(`Error ${response.status}: ${errorText}`);
+      if (response.status === 422) {
+        throw new Error('La categoria no puede ser eliminada porque ya tiene eventos asociados.');
+      } else {
+        throw new Error('No se pudo eliminar la categoria en ese momento.');
+      }
     }
 
     return response.json();
@@ -243,9 +245,11 @@ export const DeleteEvento = async (id) => {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-
-      throw new Error(`Error ${response.status}: ${errorText}`);
+      if (response.status === 422) {
+        throw new Error('El evento no puede ser eliminado porque ya tiene ventas asociadas.');
+      } else {
+        throw new Error('No se pudo eliminar el evento en ese momento.');
+      }
     }
 
     return response.json();
@@ -368,4 +372,3 @@ export const EnStock = async (eventoId, empresaid, status) => {
     throw error;
   }
 }
-

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -41,6 +41,10 @@ const TableCategoria = () => {
     const [create, setCreate] = useState<boolean>(false)
     const [selectedCategoria, setSelectedCategoria] = useState<{ nombre: string; descripcion: string } | null>(null)
     const [isReadOnly, setIsReadOnly] = useState<boolean>(false)
+
+    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+    const [dialogInfo, setDialogInfo] = useState({ title: '', description: '', onConfirm: () => {}, isError: false })
+    const [isDeleting, setIsDeleting] = useState(false)
     
 
 
@@ -83,25 +87,38 @@ const TableCategoria = () => {
                                             
                                             if (categoryId === undefined || categoryId === null) {
                                                 console.error('No se pudo encontrar el ID de la categoría', row.original);
-                                                alert('Error: No se pudo encontrar el ID de la categoría.');
-                                                
                                                 return;
                                             }
 
-                                            if (window.confirm('¿Está seguro de que desea eliminar esta categoría?')) {
-                                                try {
-                                                    await DeleteCategoria(categoryId)
-                                                    setData(prev => prev.filter(item => 
-                                                        item.id !== categoryId && 
-                                                        (item as any).Id !== categoryId && 
-                                                        (item as any).categoriaId !== categoryId && 
-                                                        (item as any).CategoriaId !== categoryId &&
-                                                        (item as any).idCategoria !== categoryId
-                                                    ))
-                                                } catch (error) {
-                                                    console.error('Error al eliminar la categoría:', error)
+                                            setDialogInfo({
+                                                title: 'Eliminar Categoría',
+                                                description: '¿Está seguro de que desea eliminar esta categoría?',
+                                                isError: false,
+                                                onConfirm: async () => {
+                                                    setIsDeleting(true);
+                                                    try {
+                                                        await DeleteCategoria(categoryId)
+                                                        setData(prev => prev.filter(item => 
+                                                            item.id !== categoryId && 
+                                                            (item as any).Id !== categoryId && 
+                                                            (item as any).categoriaId !== categoryId && 
+                                                            (item as any).CategoriaId !== categoryId &&
+                                                            (item as any).idCategoria !== categoryId
+                                                        ))
+                                                        setConfirmDialogOpen(false);
+                                                    } catch (error: any) {
+                                                        setDialogInfo({
+                                                            title: 'No se pudo eliminar',
+                                                            description: error.message || 'Ocurrió un error al eliminar la categoría.',
+                                                            isError: true,
+                                                            onConfirm: () => setConfirmDialogOpen(false)
+                                                        });
+                                                    } finally {
+                                                        setIsDeleting(false);
+                                                    }
                                                 }
-                                            }
+                                            });
+                                            setConfirmDialogOpen(true);
                                         }
                                     }
                                 },
@@ -163,7 +180,8 @@ const TableCategoria = () => {
         getPaginationRowModel: getPaginationRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedMinMaxValues: getFacetedMinMaxValues()
+        getFacetedMinMaxValues: getFacetedMinMaxValues(),
+        autoResetPageIndex: false
     })
 
     const params = JSON.parse(localStorage.getItem('Values')!)
@@ -246,6 +264,11 @@ const TableCategoria = () => {
 
 
 
+
+    useEffect(() => {
+        table.setPageIndex(0)
+        setFiltros(prev => (prev.page === 1 ? prev : { ...prev, page: 1 }))
+    }, [table, filtros.busqueda, rows])
 
     useEffect(() => {
         fetchData();
@@ -398,7 +421,7 @@ const TableCategoria = () => {
                                     page: e
                                 }))
                             }}
-                            selectedPage={filtros.page}
+                            selectedPage={table.getState().pagination.pageIndex + 1}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
@@ -425,6 +448,29 @@ const TableCategoria = () => {
             initialData={selectedCategoria}
             readOnly={isReadOnly}
             />
+
+            {/* Diálogo de Confirmación / Error */}
+            <Dialog
+                open={confirmDialogOpen}
+                onClose={() => !isDeleting && setConfirmDialogOpen(false)}
+            >
+                <DialogTitle>{dialogInfo.title}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        {dialogInfo.description}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    {!dialogInfo.isError && (
+                        <Button onClick={() => setConfirmDialogOpen(false)} disabled={isDeleting} color="inherit">
+                            Cancelar
+                        </Button>
+                    )}
+                    <Button onClick={dialogInfo.onConfirm} disabled={isDeleting} color={dialogInfo.isError ? "primary" : "error"} variant="contained">
+                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? 'Entendido' : 'Eliminar')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     )
 }

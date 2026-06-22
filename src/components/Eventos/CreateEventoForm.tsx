@@ -34,8 +34,8 @@ interface CreateReferidoFormProps {
 
 interface TicketType {
   nombre: string;
-  precio: number;
-  cantidad: number;
+  precio: number | string;
+  cantidad: number | string;
 }
 
 interface IncomingTicketType {
@@ -46,6 +46,21 @@ interface IncomingTicketType {
   cantidadDisponible?: number | string;
   cantidad?: number | string;
 }
+
+const parseLocalDate = (dateString: string | null | undefined) => {
+  if (!dateString) return null;
+
+  // Eliminamos la 'Z' al final si existe para que JavaScript lo interprete como hora local y no UTC
+  const cleanDateString = dateString.endsWith('Z') ? dateString.slice(0, -1) : dateString;
+
+  return new Date(cleanDateString);
+};
+
+const toLocalISOString = (date: Date) => {
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+};
 
 const mapIncomingTickets = (tipos?: IncomingTicketType[] | null): TicketType[] => {
   if (!Array.isArray(tipos) || tipos.length === 0) {
@@ -72,7 +87,7 @@ const initialState = {
   fechaFin: null as Date | null,
   imagen: null as File | null,
   tickets: [
-    { nombre: '', precio: 0, cantidad: 1 },
+    { nombre: '', precio: '', cantidad: '' },
 
   ] as TicketType[]
 };
@@ -105,8 +120,8 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         cobrarImpuestos: initialData.cobrarImpuestos ?? initialData.cobrar_Impuesto ?? initialData.Cobrar_Impuesto ?? true,
         enStock: initialData.enStock ?? initialData.en_Stock ?? initialData.En_Stock ?? true,
         direccion: initialData.direccion || '',
-        fechaInicio: initialData.fecha_Inicio ? new Date(initialData.fecha_Inicio) : null,
-        fechaFin: initialData.fecha_FiN ? new Date(initialData.fecha_FiN) : null,
+        fechaInicio: parseLocalDate(initialData.fecha_Inicio),
+        fechaFin: parseLocalDate(initialData.fecha_FiN),
         imagen: null,
         tickets: tipos.length > 0 ? tipos : [
           {
@@ -225,7 +240,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
   const addTicketType = () => {
     setForm(prev => ({
       ...prev,
-      tickets: [...prev.tickets, { nombre: '', precio: 0, cantidad: 1 }]
+      tickets: [...prev.tickets, { nombre: '', precio: '', cantidad: '' }]
     }));
   };
 
@@ -292,10 +307,10 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         Cliente_Id: parsedUserInfo.clienteId,
         Titulo: form.Titulo,
         Categoria: form.categoria,
-        Cantidad: form.tickets.reduce((total, ticket) => total + ticket.cantidad, 0),
-        Cantidad_Faltantes: form.tickets.reduce((total, ticket) => total + ticket.cantidad, 0),
-        Fecha_Inicio: form.fechaInicio ? form.fechaInicio.toISOString() : new Date().toISOString(),
-        Fecha_Fin: form.fechaFin ? form.fechaFin.toISOString() : new Date().toISOString(),
+        Cantidad: form.tickets.reduce((total, ticket) => total + Number(ticket.cantidad || 0), 0),
+        Cantidad_Faltantes: form.tickets.reduce((total, ticket) => total + Number(ticket.cantidad || 0), 0),
+        Fecha_Inicio: form.fechaInicio ? toLocalISOString(form.fechaInicio) : toLocalISOString(new Date()),
+        Fecha_Fin: form.fechaFin ? toLocalISOString(form.fechaFin) : toLocalISOString(new Date()),
         Estado: form.estado,
         Codigo_Barras: form.codigoDeBarra,
         Descripcion: form.descripcion,
@@ -638,16 +653,26 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                           <Grid item xs={12} sm={3}>
                             <CustomTextField
                               value={ticket.precio}
-                              onChange={(e) => handleTicketChange(index, 'precio', Number(e.target.value))}
+                              onChange={(e) => {
+                                const val = e.target.value;
+
+                                handleTicketChange(index, 'precio', val === '' ? '' : Number(val));
+                              }}
                               fullWidth
                               disabled={readOnly}
+                              type="number"
+                              inputProps={{ min: 0 }}
                               placeholder="0"
                             />
                           </Grid>
                           <Grid item xs={12} sm={3}>
                             <CustomTextField
                               value={ticket.cantidad}
-                              onChange={(e) => handleTicketChange(index, 'cantidad', Number(e.target.value))}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                
+                                handleTicketChange(index, 'cantidad', val === '' ? '' : Number(val));
+                              }}
                               fullWidth
                               disabled={readOnly}
                               type="number"
