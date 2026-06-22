@@ -357,6 +357,28 @@ const ReporteDeCierre = () => {
         []
     )
 
+    const totals = useMemo(() => {
+        const monthKeys = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December', 'Total'
+        ] as const
+
+        const acc: Record<typeof monthKeys[number], number> = {
+            January: 0, February: 0, March: 0, April: 0, May: 0, June: 0,
+            July: 0, August: 0, September: 0, October: 0, November: 0, December: 0, Total: 0
+        }
+
+        data.forEach(row => {
+            monthKeys.forEach(key => {
+                const raw = String(row[key] ?? '0')
+
+                acc[key] += parseFloat(raw.replace(/,/g, '')) || 0
+            })
+        })
+
+        return acc
+    }, [data])
+
     const table = useReactTable({
         data: data,
         columns,
@@ -522,6 +544,20 @@ const ReporteDeCierre = () => {
                                             </tr>
                                         )
                                     })}
+
+                                <tr className='font-bold bg-actionHover'>
+                                    <td className='pli-4 plb-3'>Total</td>
+                                    <td></td>
+                                    {(['January','February','March','April','May','June','July','August','September','October','November','December','Total'] as const).map(k => {
+                                        const val = totals[k]
+
+                                        const display = val > 0
+                                            ? val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                                            : '-'
+
+                                        return <td key={k} className='text-center'>{display}</td>
+                                    })}
+                                </tr>
                             </tbody>
                         )}
                     </table>

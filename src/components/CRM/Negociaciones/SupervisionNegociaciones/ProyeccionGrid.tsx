@@ -12,9 +12,14 @@ import {
   GetAllPresentacionesForYear,
   type PresentacionCalendarDTO
 } from '@/libs/CRMApi/PresentacionesCalendarApi'
+import {
+  GetAllLlamadasAgendadasForYear,
+  type LlamadaAgendadaDTO
+} from '@/libs/CRMApi/LlamadasAgendadasCalendarApi'
 import type { SupervidorNegociacionDTO } from './SupervisionNegociacionesTable'
 import PresentacionesProyeccionDialog from './PresentacionesProyeccionDialog'
 import CierresProyeccionDialog from './CierresProyeccionDialog'
+import LlamadasAgendadasProyeccionDialog from './LlamadasAgendadasProyeccionDialog'
 
 dayjs.extend(isoWeek)
 
@@ -53,7 +58,7 @@ const buildRangos = (today: Date): Rango[] => {
     semana(0, 'Semana Actual', 'actual'),
     semana(1, 'S +1', 's1'),
     semana(2, 'S +2', 's2'),
-    semana(3, 'S +3', 's3'),
+    mes(0, 'Mes Actual', 'mes_actual'),
     mes(1, 'M +1', 'm1'),
     mes(2, 'M +2', 'm2')
   ]
@@ -116,6 +121,29 @@ const contarPresentaciones = (
   end: Date
 ): number => filtrarPresentaciones(presentaciones, start, end).length
 
+const filtrarLlamadas = (
+  llamadas: LlamadaAgendadaDTO[],
+  start: Date,
+  end: Date
+): LlamadaAgendadaDTO[] => {
+  const startYMD = toYMD(start)
+  const endYMD = toYMD(end)
+
+  return llamadas.filter(l => {
+    if (!l.StarDate) return false
+
+    const ymd = toYMD(l.StarDate)
+
+    return ymd >= startYMD && ymd <= endYMD
+  })
+}
+
+const contarLlamadas = (
+  llamadas: LlamadaAgendadaDTO[],
+  start: Date,
+  end: Date
+): number => filtrarLlamadas(llamadas, start, end).length
+
 const formatUSD = (value: number) =>
   `USD ${value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
 
@@ -124,16 +152,19 @@ type Props = {
   selectedProducto: string
   selectedSellerId: number
   selectedOpenOrClosed: number
+  buildDealActions?: (deal: SupervidorNegociacionDTO) => any[]
 }
 
 const ProyeccionGrid = ({
   selectedEtapa,
   selectedProducto,
   selectedSellerId,
-  selectedOpenOrClosed
+  selectedOpenOrClosed,
+  buildDealActions
 }: Props) => {
   const [deals, setDeals] = useState<SupervidorNegociacionDTO[]>([])
   const [presentaciones, setPresentaciones] = useState<PresentacionCalendarDTO[]>([])
+  const [llamadas, setLlamadas] = useState<LlamadaAgendadaDTO[]>([])
   const [loading, setLoading] = useState(true)
 
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -143,6 +174,10 @@ const ProyeccionGrid = ({
   const [cierresDialogOpen, setCierresDialogOpen] = useState(false)
   const [selectedCierresTitulo, setSelectedCierresTitulo] = useState<string>('')
   const [selectedCierres, setSelectedCierres] = useState<SupervidorNegociacionDTO[]>([])
+
+  const [llamadasDialogOpen, setLlamadasDialogOpen] = useState(false)
+  const [selectedLlamadasTitulo, setSelectedLlamadasTitulo] = useState<string>('')
+  const [selectedLlamadas, setSelectedLlamadas] = useState<LlamadaAgendadaDTO[]>([])
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -164,15 +199,23 @@ const ProyeccionGrid = ({
         const phaseIDParam = selectedEtapa && Number(selectedEtapa) !== 0 ? Number(selectedEtapa) : null
 
         // year=0 fijo: el grid ancla a hoy, ignora el filtro de Año de la tabla
-        const [dealsResp, ...presentacionesByYear] = await Promise.all([
+        const [dealsResp, presentacionesByYear, llamadasByYear] = await Promise.all([
           GetSupervisionNegociaciones(1, 5000, 0, selectedSellerId, selectedOpenOrClosed, phaseIDParam),
-          ...years.map(y =>
-            GetAllPresentacionesForYear(y, selectedSellerId, currentUserId).catch(() => [] as PresentacionCalendarDTO[])
+          Promise.all(
+            years.map(y =>
+              GetAllPresentacionesForYear(y, selectedSellerId, currentUserId).catch(() => [] as PresentacionCalendarDTO[])
+            )
+          ),
+          Promise.all(
+            years.map(y =>
+              GetAllLlamadasAgendadasForYear(y, selectedSellerId, currentUserId).catch(() => [] as LlamadaAgendadaDTO[])
+            )
           )
         ])
 
         if (Array.isArray(dealsResp)) setDeals(dealsResp)
         setPresentaciones(presentacionesByYear.flat())
+        setLlamadas(llamadasByYear.flat())
       } catch (err) {
         console.error('Error cargando datos para ProyeccionGrid:', err)
       } finally {
@@ -195,9 +238,10 @@ const ProyeccionGrid = ({
     return rangos.map(r => ({
       ...r,
       ...contarEnRango(filteredDeals, r.start, r.end),
-      presentaciones: contarPresentaciones(presentaciones, r.start, r.end)
+      presentaciones: contarPresentaciones(presentaciones, r.start, r.end),
+      llamadas: contarLlamadas(llamadas, r.start, r.end)
     }))
-  }, [filteredDeals, presentaciones])
+  }, [filteredDeals, presentaciones, llamadas])
 
   const handlePresentacionesClick = (p: typeof periodos[number]) => {
     if (p.presentaciones === 0) return
@@ -217,6 +261,16 @@ const ProyeccionGrid = ({
     setSelectedCierresTitulo(p.titulo)
     setSelectedCierres(lista)
     setCierresDialogOpen(true)
+  }
+
+  const handleLlamadasClick = (p: typeof periodos[number]) => {
+    if (p.llamadas === 0) return
+
+    const lista = filtrarLlamadas(llamadas, p.start, p.end)
+
+    setSelectedLlamadasTitulo(p.titulo)
+    setSelectedLlamadas(lista)
+    setLlamadasDialogOpen(true)
   }
 
   if (loading) {
@@ -280,6 +334,27 @@ const ProyeccionGrid = ({
                   </Typography>
                 </div>
 
+                <div className='flex items-center justify-between'>
+                  <Typography variant='caption' color='text.secondary'>
+                    Llamadas Agendadas
+                  </Typography>
+                  <Typography
+                    variant='body2'
+                    fontWeight={600}
+                    color={p.llamadas > 0 ? 'primary' : 'text.primary'}
+                    sx={p.llamadas > 0
+                      ? {
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                          '&:hover': { opacity: 0.8 }
+                        }
+                      : {}}
+                    onClick={() => handleLlamadasClick(p)}
+                  >
+                    {p.llamadas}
+                  </Typography>
+                </div>
+
                 {p.monto > 0 && (
                   <Typography variant='caption' color='success.main' align='right' fontWeight={600}>
                     ({formatUSD(p.monto)})
@@ -296,6 +371,7 @@ const ProyeccionGrid = ({
         onClose={() => setDialogOpen(false)}
         titulo={selectedTitulo}
         presentaciones={selectedPresentaciones}
+        deals={deals}
       />
 
       <CierresProyeccionDialog
@@ -303,6 +379,14 @@ const ProyeccionGrid = ({
         onClose={() => setCierresDialogOpen(false)}
         titulo={selectedCierresTitulo}
         cierres={selectedCierres}
+        buildDealActions={buildDealActions}
+      />
+
+      <LlamadasAgendadasProyeccionDialog
+        open={llamadasDialogOpen}
+        onClose={() => setLlamadasDialogOpen(false)}
+        titulo={selectedLlamadasTitulo}
+        llamadas={selectedLlamadas}
       />
     </Box>
   )

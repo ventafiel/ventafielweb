@@ -1,5 +1,7 @@
 'use client'
 
+import { forwardRef } from 'react'
+
 import FullCalendar from '@fullcalendar/react'
 import type { EventInput, EventClickArg } from '@fullcalendar/core'
 import dayGridPlugin from '@fullcalendar/daygrid'
@@ -11,20 +13,18 @@ import esLocale from '@fullcalendar/core/locales/es'
 type Props = {
   events: EventInput[]
   onEventClick: (info: EventClickArg) => void
+  onDatesSet?: (info: { start: Date; end: Date; view: string; title: string }) => void
 }
 
-const CalendarNegociaciones = ({ events, onEventClick }: Props) => {
+const CalendarNegociaciones = forwardRef<FullCalendar, Props>(({ events, onEventClick, onDatesSet }, ref) => {
   return (
     <FullCalendar
+      ref={ref}
       plugins={[interactionPlugin, dayGridPlugin, timeGridPlugin, listPlugin]}
       initialView='dayGridMonth'
       locales={[esLocale]}
       locale='es'
-      headerToolbar={{
-        start: 'prev, next, title',
-        end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
-      }}
-      buttonText={{ month: 'Mes', week: 'Semana', day: 'Dia', list: 'Lista' }}
+      headerToolbar={false}
       events={events}
       editable
       eventResizableFromStart
@@ -35,8 +35,13 @@ const CalendarNegociaciones = ({ events, onEventClick }: Props) => {
         info.jsEvent.preventDefault()
         onEventClick(info)
       }}
+      datesSet={arg =>
+        onDatesSet?.({ start: arg.start, end: arg.end, view: arg.view.type, title: arg.view.title })
+      }
     />
   )
-}
+})
+
+CalendarNegociaciones.displayName = 'CalendarNegociaciones'
 
 export default CalendarNegociaciones

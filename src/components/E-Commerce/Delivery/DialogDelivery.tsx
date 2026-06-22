@@ -282,9 +282,11 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
         Tipo: "d"
       }
 
+      console.log('Modelo creado: ', createModel)
+
       CreateNewDelivery(createModel).then((resp) => {
         handleClose()
-        setAlert({ message: resp.message, severity: 'success' })
+        setAlert({ message: resp, severity: 'success' })
         Refrescardata()
       }).catch((error) => {
         console.log(error)
