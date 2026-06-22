@@ -27,6 +27,36 @@ import CustomTextField from '@core/components/mui/TextField'
 import { deliveryIntegrations, paymentIntegrations } from '@/data/integrationsData'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
+const normalizeBooleanFlag = (value: any) => {
+  return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
+}
+
+const isCashPaymentFlagEnabled = (data: any) => {
+  return (
+    normalizeBooleanFlag(data?.Cashpayment) ||
+    normalizeBooleanFlag(data?.cashpayment) ||
+    normalizeBooleanFlag(data?.CashPayment)
+  )
+}
+
+const normalizeCashPaymentData = (data: any): AddGeneralsData => {
+  const normalizedData = { ...data }
+
+  delete normalizedData.Cashpayment
+  delete normalizedData.cashpayment
+  delete normalizedData.CashPayment
+
+  return {
+    ...normalizedData,
+    Cashpayment: isCashPaymentFlagEnabled(data)
+  } as AddGeneralsData
+}
+
+const setCashPaymentState = (data: AddGeneralsData, enabled: boolean): AddGeneralsData => ({
+  ...normalizeCashPaymentData(data),
+  Cashpayment: enabled
+})
+
 const KeysCompany = ({ params }: { params?: any }) => {
   const theme = useTheme()
   const dictionary = TraduccionPages(params) as any
@@ -62,6 +92,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
   /// Integración actualmente seleccionada para configurar/añadir.
   const [selectedIntegration, setSelectedIntegration] = useState<any>(null)
+  const [cashPaymentOverride, setCashPaymentOverride] = useState<boolean | null>(null)
 
   useEffect(() => {
     const savedValues = localStorage.getItem('Values')
@@ -82,17 +113,24 @@ const KeysCompany = ({ params }: { params?: any }) => {
       const fetchedData = DataRequest.data[0] as AddGeneralsData
 
       if (fetchedData) {
-        const fullData = {
+        const fetchedCashPaymentData = normalizeCashPaymentData({
           ...initialData,
           ...fetchedData,
           EmpresaId: valor?.empresaId || initialData.EmpresaId
-        }
+        })
+
+        const fullData =
+          cashPaymentOverride === null ? fetchedCashPaymentData : setCashPaymentState(fetchedCashPaymentData, cashPaymentOverride)
 
         setinfoEmpresa(fullData)
         setTempKeys(fullData)
+
+        if (cashPaymentOverride !== null && isCashPaymentFlagEnabled(fetchedCashPaymentData) === cashPaymentOverride) {
+          setCashPaymentOverride(null)
+        }
       }
     }
-  }, [DataRequest.data, valor?.empresaId])
+  }, [DataRequest.data, valor?.empresaId, cashPaymentOverride])
 
   /// Actualiza los campos de texto en el estado temporal (tempKeys).
   const handleInputChange = (field: keyof AddGeneralsData, value: any) => {
@@ -109,7 +147,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
   }
 
   const isCashPaymentEnabled = (data: any) => {
-    return data?.Cashpayment === true || data?.cashpayment === true || data?.CashPayment === true
+    return isCashPaymentFlagEnabled(data)
   }
 
   const handleTogglePaymentMethod = async (methodName: string, isActivating: boolean) => {
@@ -137,22 +175,27 @@ const KeysCompany = ({ params }: { params?: any }) => {
   /// Persiste las llaves configuradas en el servidor y sincroniza el estado local.
   const handleSaveKeys = async () => {
     try {
-      // Efectivo no tiene llaves: se guarda como bandera y como método activo para que aparezca al pagar.
-      const updatedData =
-        selectedIntegration && isCashPaymentIntegration(selectedIntegration)
-          ? { ...tempKeys, Cashpayment: true, ActivePaymentMethod: cashPaymentMethodApiValue }
-          : tempKeys
-
-      await CreateNewKeyCompany(updatedData)
-
       if (selectedIntegration && isCashPaymentIntegration(selectedIntegration)) {
+        const updatedData = { ...setCashPaymentState(tempKeys, true), ActivePaymentMethod: cashPaymentMethodApiValue }
+
         await ActivatePaymentMethod(valor.empresaId, cashPaymentMethodApiValue)
+        setCashPaymentOverride(true)
+        setAlert({ message: 'Configuración guardada', severity: 'success' })
+        setinfoEmpresa(updatedData)
+        setTempKeys(updatedData)
+        await DataRequest.refresh()
+        handleCloseDialog()
+
+        return
       }
 
+      const updatedData = tempKeys
+
+      await CreateNewKeyCompany(updatedData)
       setAlert({ message: 'Configuración guardada', severity: 'success' })
       setinfoEmpresa(updatedData) // Actualizamos el estado "guardado"
       setTempKeys(updatedData)
-      DataRequest.refresh()
+      await DataRequest.refresh()
       handleCloseDialog()
     } catch (error) {
       setAlert({ message: 'Error al guardar las llaves', severity: 'error' })
@@ -162,10 +205,10 @@ const KeysCompany = ({ params }: { params?: any }) => {
   const handleDeleteIntegration = async () => {
     if (!selectedIntegration) return
 
-    const updatedData = { ...infoEmpresa }
+    let updatedData = { ...infoEmpresa }
 
     if (isCashPaymentIntegration(selectedIntegration)) {
-      updatedData.Cashpayment = false
+      updatedData = setCashPaymentState(updatedData, false)
 
       if (updatedData.ActivePaymentMethod === cashPaymentMethodName || updatedData.ActivePaymentMethod === 'Efectivo') {
         updatedData.ActivePaymentMethod = ''
@@ -180,16 +223,17 @@ const KeysCompany = ({ params }: { params?: any }) => {
     }
 
     try {
-      await CreateNewKeyCompany(updatedData)
-
       if (isCashPaymentIntegration(selectedIntegration)) {
         await ActivatePaymentMethod(valor.empresaId, '')
+        setCashPaymentOverride(false)
+      } else {
+        await CreateNewKeyCompany(updatedData)
       }
 
       setinfoEmpresa(updatedData)
       setTempKeys(updatedData)
       setAlert({ message: 'Integración eliminada correctamente', severity: 'success' })
-      DataRequest.refresh()
+      await DataRequest.refresh()
       handleCloseDialog()
     } catch (error) {
       setAlert({ message: 'Error al eliminar integración', severity: 'error' })
