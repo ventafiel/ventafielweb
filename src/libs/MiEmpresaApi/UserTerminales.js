@@ -120,7 +120,17 @@ export const ActivatePaymentMethod = async (empresaId, paymentMethod) => {
       body: JSON.stringify({ empresaId, paymentMethod })
     })
 
-    return response.json()
+    const responseText = await response.text()
+
+    if (!response.ok) {
+      throw new Error(responseText || 'Error al actualizar el método de pago')
+    }
+
+    try {
+      return responseText ? JSON.parse(responseText) : null
+    } catch {
+      return responseText
+    }
   } catch (error) {
     throw new Error(error)
   }

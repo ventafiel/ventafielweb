@@ -87,6 +87,7 @@ import SucursalSelector from './Filters/SucursalSelector'
 import ComplaintMotiveSelector from './Filters/ComplaintMotiveSelector'
 import { FormatDates } from '@/components/DateFormatter/DateFormatter'
 import GenerateGiftCouponDrawer from './GenerateGiftCouponDrawer'
+import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 
 
 declare module '@tanstack/table-core' {
@@ -266,10 +267,27 @@ const Complaints = () => {
         statusId: newStatusId
       }
 
-      await ChangeComplaintStatus(params).then(() => {
+      await ChangeComplaintStatus(params)
 
-        GetComplaintsData()
-      })
+      const statusName = invoiceStatusObj[newStatusId]?.label ?? 'Actualizado'
+
+      // Notifica al cliente de la app después de actualizar la reclamación.
+      try {
+        await NotificationSendUser({
+          empresaId: valor.empresaId,
+          usuarioId: selectedComplaint.usuarioId,
+          title: `Reclamación #${selectedComplaint.id} - ${statusName}`,
+          body: `El estado de tu reclamación #${selectedComplaint.id} ha cambiado a: ${statusName}`,
+          imageUrl: '',
+          actionType: 'ComplaintStatus',
+          orderId: selectedComplaint.orderId
+        })
+      } catch (notificationError) {
+        // Un fallo de notificación no revierte el cambio de estado ya guardado.
+        console.error('El estado cambió, pero no se pudo enviar la notificación:', notificationError)
+      }
+
+      await GetComplaintsData()
       CloseStatusDialog()
     } catch (error) {
       console.error('Failed to change status', error)

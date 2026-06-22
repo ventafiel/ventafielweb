@@ -11,15 +11,24 @@ type PagosSectionProps = {
 
 import { paymentIntegrations as integrations } from '@/data/integrationsData'
 
+const normalizeBooleanFlag = (value: any) => {
+  return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
+}
+
+const isCashPaymentFlagEnabled = (data: any) => {
+  return (
+    normalizeBooleanFlag(data?.Cashpayment) ||
+    normalizeBooleanFlag(data?.cashpayment) ||
+    normalizeBooleanFlag(data?.CashPayment)
+  )
+}
+
 /// Componente que renderiza las integraciones de pago activas.
 const PagosSection = ({ infoEmpresa, onConfig, dictionary }: PagosSectionProps) => {
   const theme = useTheme()
   const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
 
-  const isCashPaymentEnabled =
-    infoEmpresa.Cashpayment === true ||
-    (infoEmpresa as any).cashpayment === true ||
-    (infoEmpresa as any).CashPayment === true
+  const isCashPaymentEnabled = isCashPaymentFlagEnabled(infoEmpresa)
 
   /// Filtra las integraciones que tienen llaves válidas o Merchant ID en el servidor.
   const activeIntegrations = integrations.filter(int => {
