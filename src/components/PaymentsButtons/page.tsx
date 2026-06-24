@@ -15,9 +15,9 @@ interface PayPalInfo {
   PayPalClientKey: string
   PayPalSupplierKey: string
   ActivePaymentMethod: string
-  Cashpayment?: boolean | number | string
-  cashpayment?: boolean | number | string
-  CashPayment?: boolean | number | string
+  Efectivo?: boolean | number | string
+  efectivo?: boolean | number | string
+
 }
 
 const normalizePaymentMethod = (value?: string) =>
@@ -30,11 +30,11 @@ const normalizeBooleanFlag = (value: any) => {
 }
 
 const isCashPaymentFlagEnabled = (data: any) => {
-  return (
-    normalizeBooleanFlag(data?.Cashpayment) ||
-    normalizeBooleanFlag(data?.cashpayment) ||
-    normalizeBooleanFlag(data?.CashPayment)
-  )
+  if (data?.Efectivo !== undefined && data?.Efectivo !== null) return normalizeBooleanFlag(data.Efectivo)
+  if (data?.efectivo !== undefined && data?.efectivo !== null) return normalizeBooleanFlag(data.efectivo)
+
+
+  return false
 }
 
 const PaymentsButton = ({ callback }: Props) => {

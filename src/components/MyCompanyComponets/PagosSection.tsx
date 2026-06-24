@@ -16,11 +16,10 @@ const normalizeBooleanFlag = (value: any) => {
 }
 
 const isCashPaymentFlagEnabled = (data: any) => {
-  return (
-    normalizeBooleanFlag(data?.Cashpayment) ||
-    normalizeBooleanFlag(data?.cashpayment) ||
-    normalizeBooleanFlag(data?.CashPayment)
-  )
+  if (data?.Efectivo !== undefined && data?.Efectivo !== null) return normalizeBooleanFlag(data.Efectivo)
+  if (data?.efectivo !== undefined && data?.efectivo !== null) return normalizeBooleanFlag(data.efectivo)
+
+  return false
 }
 
 /// Componente que renderiza las integraciones de pago activas.
