@@ -32,6 +32,7 @@ import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { EntrenamientosCrm } from '@/app/AppSubMenus/EntrenamientosCrm'
 import { CRM } from '@/app/AppSubMenus/CRM'
+import { App } from '@/app/AppSubMenus/App'
 import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -140,6 +141,9 @@ const NavbarContent: React.FC = () => {
           break
         case pathname.includes('/CRM'):
           data = await CRM(locale)
+          break
+        case pathname.includes('/AppModule'):
+          data = await App(locale)
           break
         case pathname.includes('/TarjetaHabiente'):
           data = await TarjetaHabiente(locale)

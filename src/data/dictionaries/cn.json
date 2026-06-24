@@ -1,4 +1,10 @@
 {
+  "AppModule": {
+    "Submenu": {
+      "App": "应用",
+      "Implementacion": "实施"
+    }
+  },
   "navigation": {
     "Puntos": "积分",
     "Consumos": "消费",
