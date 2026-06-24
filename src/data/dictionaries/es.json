@@ -1845,6 +1845,10 @@
     }
   },
   "AppModule": {
+    "Submenu": {
+      "App": "App",
+      "Implementacion": "Implementación"
+    },
     "Tabla": {
       "Encabezados": [
         "Acciones",
