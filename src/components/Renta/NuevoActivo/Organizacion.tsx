@@ -20,6 +20,8 @@ import CustomTextField from '@core/components/mui/TextField';
 import { GetAllActivoCategoriaByEmpresaId } from '@/libs/Renta/Activo';
 
 interface Props {
+  initialCategoriaId?: number;
+  initialCategoriaName?: string;
   onCategoriaChange: (value: number) => void;
   onCategoriaName: (value: string) => void;
   readOnly?: boolean;
@@ -32,8 +34,14 @@ interface Categoria {
   description?: string;
 }
 
-const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: Props) => {
-  const [categoriaId, setCategoriaId] = useState<number>(0); // ID de la categoría seleccionada
+const Organizacion = ({
+  initialCategoriaId = 0,
+  initialCategoriaName = '',
+  onCategoriaChange,
+  onCategoriaName,
+  readOnly = false
+}: Props) => {
+  const [categoriaId, setCategoriaId] = useState<number>(initialCategoriaId); // ID de la categoría seleccionada
   const [categorias, setCategorias] = useState<Categoria[]>([]); // Lista de categorías
   const Values = JSON.parse(localStorage.getItem('Values')!);
 
@@ -46,6 +54,26 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: 
       setCategorias(fetchedCategorias);
 
       // Establecer la primera categoría como predeterminada si existe
+      if (initialCategoriaId) {
+        setCategoriaId(initialCategoriaId);
+        onCategoriaChange(initialCategoriaId);
+        onCategoriaName(initialCategoriaName);
+
+        return;
+      }
+
+      if (initialCategoriaName) {
+        const matchedCategoria = fetchedCategorias.find((cat) => cat.nombre === initialCategoriaName);
+
+        if (matchedCategoria) {
+          setCategoriaId(matchedCategoria.id);
+          onCategoriaChange(matchedCategoria.id);
+          onCategoriaName(matchedCategoria.nombre || '');
+        }
+
+        return;
+      }
+
       if (fetchedCategorias.length > 0) {
         const firstCategoria = fetchedCategorias[0];
 
@@ -53,12 +81,14 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: 
         onCategoriaChange(firstCategoria.id);
         onCategoriaName(firstCategoria.nombre || '');
         console.log('Categoría inicial:', { id: firstCategoria.id, nombre: firstCategoria.nombre });
-      } else {
-        setCategoriaId(0);
-        onCategoriaChange(0);
-        onCategoriaName('');
-        console.log('No hay categorías disponibles');
+
+        return;
       }
+
+      setCategoriaId(0);
+      onCategoriaChange(0);
+      onCategoriaName('');
+      console.log('No hay categorías disponibles');
     } catch (error) {
       console.error('Error al obtener categorías:', error);
     }
@@ -67,7 +97,17 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: 
   // Cargar categorías al montar el componente
   useEffect(() => {
     getCategorias();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (initialCategoriaId) {
+      setCategoriaId(initialCategoriaId);
+      onCategoriaChange(initialCategoriaId);
+      onCategoriaName(initialCategoriaName);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCategoriaId, initialCategoriaName]);
 
   // Manejar cambio de categoría
   const handleCategoriaChange = (newCategoriaId: number) => {
@@ -77,7 +117,7 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: 
     // Buscar la categoría seleccionada por ID
     const selectedCategoria = categorias.find((cat) => cat.id === newCategoriaId);
     const nombre = selectedCategoria?.nombre || '';
-    
+
     onCategoriaName(nombre);
     console.log('Categoría seleccionada:', { id: newCategoriaId, nombre });
   };

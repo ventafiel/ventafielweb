@@ -20,14 +20,120 @@ import EditarActivo from '../EditarActivo';
 import type { Activo, Categoria } from '@/libs/Renta/RentaConfiguraciones';
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
-
-// Interfaces
-
+import { RentaApi } from '@/libs/ApiConfi'
 
 interface ActivosContentProps {
   onCreateActivo: () => void
 }
 
+const normalizeImageUrl = (url: string): string => {
+  if (!url || url.startsWith('http') || url.startsWith('data:')) return url
+
+  const rentaBaseUrl = RentaApi.replace(/\/api\/?$/, '')
+
+  return `${rentaBaseUrl}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
+const getImageKey = (url: string): string => url.trim().replace(/\/$/, '').toLowerCase()
+
+const isRemoteImageUrl = (url: string): boolean => url.startsWith('http://') || url.startsWith('https://')
+
+// El backend puede devolver la imagen principal en imagenUrl y tambien en imagenes[].
+// Se normaliza y deduplica para no mostrar la misma foto dos veces.
+const getUniqueImageUrls = (urls: string[]): string[] => {
+  const seenUrls = new Set<string>()
+
+  return urls.filter(url => {
+    const imageKey = getImageKey(url)
+
+    if (!imageKey || seenUrls.has(imageKey)) return false
+
+    seenUrls.add(imageKey)
+
+    return true
+  })
+}
+
+const getImageUrls = (item: any): string[] => {
+  const imagenes = item.imagenes || item.Imagenes || item.imagen || item.Imagen || item.images || item.Images
+  const imageList = Array.isArray(imagenes) ? imagenes : imagenes ? [imagenes] : []
+
+  const urls = imageList
+    .map((imagen: any) => (
+      imagen?.url ||
+      imagen?.Url ||
+      imagen?.URL ||
+      imagen?.imageUrl ||
+      imagen?.ImageUrl ||
+      imagen?.ruta ||
+      imagen?.Ruta ||
+      ''
+    ))
+    .filter(Boolean)
+    .map(normalizeImageUrl)
+
+  const fallbackUrl = normalizeImageUrl(
+    item.imagenUrl ||
+    item.ImagenUrl ||
+    item.imageUrl ||
+    item.ImageUrl ||
+    item.urlImagen ||
+    item.UrlImagen ||
+    item.urlimagen ||
+    item.avatar ||
+    ''
+  )
+
+  return getUniqueImageUrls(fallbackUrl ? [fallbackUrl, ...urls] : urls)
+}
+
+// Mapea el detalle/listado del API a la forma que usan la tabla y el formulario de editar/ver.
+const mapActivo = (item: any): Activo => {
+  const imageUrls = getImageUrls(item)
+  const imagenUrl = imageUrls[0] || ''
+  const precio = Number(item.precio || 0)
+
+  return {
+    id: item.id,
+    numero: item.codigoSerial || item.referenciaPlaca || 'N/A',
+    nombre: item.nombre || 'Sin nombre',
+    categoria: item.categoriaName || item.categoria || 'Sin categoria',
+    precio: `$${precio.toLocaleString()}`,
+    estado: item.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
+    descripcion: item.descripcion || 'Sin descripcion',
+    avatar: imagenUrl || undefined,
+    codigoSerial: item.codigoSerial || '',
+    referenciaPlaca: item.referenciaPlaca || '',
+    modalidadRenta: item.modalidadRenta || '',
+    minimoRenta: Number(item.minimoRenta || 0),
+    categoriaActivoId: Number(item.categoriaActivoId || item.categoriaId || item.activoCategoriaId || 0),
+    imagenUrl,
+    imageUrls,
+    montoDeposito: Number(
+      item.montoDeposito ||
+      item.monto_deposito ||
+      item.MontoDeposito ||
+      item.Monto_Deposito ||
+      item.montoDepósito ||
+      item.deposito ||
+      item.Deposito ||
+      0
+    ),
+    politicas:
+      item.politicas ||
+      item.politica ||
+      item.Politicas ||
+      item.Politica ||
+      item.politicaRentaCancelacionDevolucion ||
+      item.politicasRentaCancelacionDevolucion ||
+      item.politica_renta_cancelacion_devolucion ||
+      item.politicas_renta_cancelacion_devolucion ||
+      item.politicasRenta ||
+      item.politicaRenta ||
+      '',
+    inStock: Boolean(item.inStock)
+  }
+}
 
 const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   const router = useRouter()
@@ -50,6 +156,23 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   const valor = JSON.parse(localStorage.getItem('Values') || '{}')
   const empresaId = valor.empresaId
 
+  const uploadImageFile = async (file: File): Promise<string | null> => {
+    const formulario = new FormData()
+
+    formulario.append('file', file)
+
+    const response = await fetch('/api/Empresa', {
+      body: formulario,
+      method: 'POST'
+    })
+
+    if (!response.ok) return null
+
+    const result = await response.json()
+
+    return result?.url || null
+  }
+
   const fetchActivos = useCallback(async () => {
     if (!empresaId) {
       setError('No se encontró el ID de la empresa.')
@@ -63,17 +186,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setError(null)
       const data = await GetAllActivosByEmpresaId(empresaId)
 
-      const formattedActivos: Activo[] = data.map((item: any) => ({
-        id: item.id,
-        numero: item.codigoSerial || item.referenciaPlaca || 'N/A',
-        nombre: item.nombre || 'Sin nombre',
-        categoria: item.categoriaName || item.categoria || 'Sin categoría',
-        precio: `$${(item.precio || 0).toLocaleString()}`,
-        estado: item.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
-        descripcion: item.descripcion || 'Sin descripción',
-        avatar: item.imagen?.url || item.imagenUrl || undefined,
-      }))
-
+      const formattedActivos: Activo[] = data.map(mapActivo)
 
       setActivos(formattedActivos)
       setTotalActivos(formattedActivos.length)
@@ -115,47 +228,86 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     }
   }
 
+  const handleEditActivo = async (activo: Activo) => {
+    try {
+      setViewLoading(true)
+      setViewError(null)
 
+      // Se consulta el detalle para cargar campos que no vienen completos en el listado.
+      const data = await GetActivoById(activo.id)
 
-  const handleEditActivo = (activo: Activo) => {
-    setSelectedActivo(activo)
-    setOpenEditDialog(true)
+      setSelectedActivo(mapActivo(data))
+      setOpenEditDialog(true)
+    } catch (err) {
+      setSelectedActivo(activo)
+      setOpenEditDialog(true)
+      setViewError('No se pudo cargar el detalle del activo.')
+    } finally {
+      setViewLoading(false)
+    }
   }
 
-
-  // esta funcion cambia el estado del activo
   const handleToggleStatus = async (activo: Activo) => {
     setSelectedActivo(activo)
 
-    // verifica si esta activo o inactivo ,si esta activo envia H para que el backend entienda que es inactivo
-    const modalidadRenta = activo.estado === 'Activo' ? 'H' : 'Disponible' //TODO: puse una H porque eso espera el backend ,HAY QUE ARREGLARLO
-
-    const updateParams = {
-      id: activo.id,
-      empresaId: empresaId,
-      nombre: activo.nombre,
-      codigoSerial: activo.numero,
-      referenciaPlaca: '',
-      descripcion: activo.descripcion,
-      precio: Number(activo.precio?.replace('$', '').replace(/,/g, '')) || 0,
-      modalidadRenta: modalidadRenta,
-      minimoRenta: 0,
-      categoriaActivoId: 2,
-      categoriaName: activo.categoria,
-      imagenUrl: activo.avatar || '',
-    }
+    const modalidadRenta = activo.estado === 'Activo' ? 'H' : 'Disponible'
 
     try {
+      const isActivating = modalidadRenta === 'Disponible'
+
+      let updateParams
+
+      if (isActivating) {
+        const activoDetalle = mapActivo(await GetActivoById(activo.id))
+
+        const categoriaByName = categorias.find(
+          categoria => categoria.nombre?.trim().toLowerCase() === activoDetalle.categoria.trim().toLowerCase()
+        )
+
+        const minimoRenta = Number(activoDetalle.minimoRenta || 0)
+
+        updateParams = {
+          id: activoDetalle.id,
+          empresaId: empresaId,
+          nombre: activoDetalle.nombre,
+          codigoSerial: activoDetalle.codigoSerial || activoDetalle.numero,
+          referenciaPlaca: activoDetalle.referenciaPlaca || '',
+          descripcion: activoDetalle.descripcion,
+          precio: Number(activoDetalle.precio?.replace('$', '').replace(/,/g, '')) || 0,
+          modalidadRenta: modalidadRenta,
+          minimoRenta: minimoRenta > 0 ? minimoRenta : 1,
+          categoriaActivoId: categoriaByName?.id || activoDetalle.categoriaActivoId || 0,
+          categoriaName: categoriaByName?.nombre || activoDetalle.categoria,
+          imagenUrl: activoDetalle.imagenUrl || activoDetalle.avatar || '',
+        }
+      } else {
+        updateParams = {
+          id: activo.id,
+          empresaId: empresaId,
+          nombre: activo.nombre,
+          codigoSerial: activo.numero,
+          referenciaPlaca: '',
+          descripcion: activo.descripcion,
+          precio: Number(activo.precio?.replace('$', '').replace(/,/g, '')) || 0,
+          modalidadRenta: modalidadRenta,
+          minimoRenta: 0,
+          categoriaActivoId: 2,
+          categoriaName: activo.categoria,
+          imagenUrl: activo.avatar || '',
+        }
+      }
+
       await PutActivoUpdate({ ...updateParams, usuarioid: valor.usuarioid })
+      const refreshedActivo = mapActivo(await GetActivoById(activo.id))
 
       const updatedActivo: Activo = {
-        ...activo,
-        estado: modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
+        ...refreshedActivo,
       }
 
       setActivos((prev) =>
         prev.map((a) => (a.id === updatedActivo.id ? updatedActivo : a))
       )
+      await fetchActivos()
     } catch (error) {
       console.error('Error al cambiar el estado del activo:', error)
     }
@@ -170,19 +322,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     try {
       const data = await GetActivoById(id);
 
-      // Mapear los datos recibidos a la estructura Activo
-      const activo: Activo = {
-        id: data.id,
-        numero: data.codigoSerial || data.referenciaPlaca || 'N/A',
-        nombre: data.nombre,
-        categoria: data.categoriaName,
-        precio: `$${data.precio?.toLocaleString()}`,
-        estado: data.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
-        descripcion: data.descripcion,
-        avatar: data.imagen?.url || undefined,
-      };
-
-      setSelectedActivo(activo);
+      setSelectedActivo(mapActivo(data));
     } catch (err) {
       setViewError('No se pudo cargar el detalle del activo.');
       setSelectedActivo(null);
@@ -206,6 +346,15 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     setIsEditing(true)
 
     try {
+      const uploadedImageUrl = params.imageFiles?.[0] ? await uploadImageFile(params.imageFiles[0]) : null
+
+      if ((params.imageFiles || []).length > 0 && !uploadedImageUrl) {
+        throw new Error('No se pudo subir la imagen del activo.')
+      }
+
+      // La edicion vuelve a manejar una sola imagen en imagenUrl para no crear relaciones extra con SaveImage.
+      const finalImageUrl = uploadedImageUrl || (isRemoteImageUrl(params.imagenUrl || '') ? params.imagenUrl : '')
+
       const updateParams = {
         id: params.id,
         empresaId: empresaId,
@@ -218,7 +367,15 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         minimoRenta: params.minimoRenta,
         categoriaActivoId: params.categoriaActivoId,
         categoriaName: params.categoriaName,
-        imagenUrl: params.imagenUrl,
+        imagenUrl: finalImageUrl,
+        impuestos: false,
+        inStock: Boolean(params.inStock),
+        montoDeposito: params.montoDeposito,
+        monto_deposito: params.montoDeposito,
+        politicas: params.politicas,
+        politica: params.politicas,
+        politicaRentaCancelacionDevolucion: params.politicas,
+        politicasRentaCancelacionDevolucion: params.politicas,
       }
 
       await PutActivoUpdate({ ...updateParams, usuarioid: valor.usuarioid })
@@ -231,7 +388,11 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         precio: `$${params.precio.toLocaleString()}`,
         estado: params.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
         descripcion: params.descripcion,
-        avatar: params.imagenUrl || undefined,
+        avatar: finalImageUrl || undefined,
+        imagenUrl: finalImageUrl,
+        imageUrls: finalImageUrl ? [finalImageUrl] : [],
+        montoDeposito: params.montoDeposito,
+        politicas: params.politicas,
       }
 
       setActivos((prev) => prev.map((activo) => (activo.id === updatedActivo.id ? updatedActivo : activo)))
@@ -295,16 +456,16 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
             <Grid item xs={12} sm={6} >
               <CustomTextField
-              label='Buscar Categoria'
+                label='Buscar Categoria'
                 placeholder="Buscar Activo"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                sx={{ width: '100%', maxWidth: 300}}
+                sx={{ width: '100%', maxWidth: 300 }}
                 InputProps={{ endAdornment: <IconButton edge="end" size="small"><SearchIcon /></IconButton> }}
               />
             </Grid>
 
-            <Grid item xs={12} sm="auto" sx={{ ml: { sm: 'auto' }}}>
+            <Grid item xs={12} sm="auto" sx={{ ml: { sm: 'auto' } }}>
               <CustomTextField select value={rowsPerPage.toString()} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))} sx={{ width: 70 }}>
                 <MenuItem value="10">10</MenuItem>
                 <MenuItem value="25">25</MenuItem>
