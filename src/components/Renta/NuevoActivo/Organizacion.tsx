@@ -8,8 +8,9 @@ import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
 import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent';
-import IconButton from '@mui/material/IconButton';
-import AddIcon from '@mui/icons-material/Add';
+
+// import IconButton from '@mui/material/IconButton';
+// import AddIcon from '@mui/icons-material/Add';
 import { MenuItem, Typography } from '@mui/material';
 
 // Components Imports
@@ -108,9 +109,9 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: 
               ))}
             </CustomTextField>
           </Grid>
-          <Grid item xs={2} sm={2} display="flex" justifyContent="center" alignItems="center">
-            <IconButton
-              sx={{
+          {/* <Grid item xs={2} sm={2} display="flex" justifyContent="center" alignItems="center"> */}
+            {/* <IconButton */}
+              {/* sx={{
                 backgroundColor: '#E3E7FF',
                 color: '#6371F7',
                 '&:hover': { backgroundColor: '#D0D8FF' },
@@ -121,12 +122,13 @@ const Organizacion = ({ onCategoriaChange, onCategoriaName, readOnly = false }: 
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-              disabled={readOnly}
-            >
-              <AddIcon />
-            </IconButton>
+              disabled={readOnly} */}
+            {/* > */}
+              {/* <AddIcon /> */}
+            {/* </IconButton> */}
           </Grid>
-        </Grid>
+        {/* </Grid> */}
+
       </CardContent>
     </Card>
   );

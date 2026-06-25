@@ -9,6 +9,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
@@ -75,6 +76,69 @@ declare module '@tanstack/table-core' {
 
 type TerminalsTypeWithAction = OrdenRenta & {
     action?: string
+}
+
+const orderStatusStyles: Record<string, { label: string; backgroundColor: string; color: string }> = {
+    '1': {
+        label: 'RESERVADA',
+        backgroundColor: '#d6f4f7',
+        color: '#00bad1'
+    },
+    RESERVADA: {
+        label: 'RESERVADA',
+        backgroundColor: '#d6f4f7',
+        color: '#00bad1'
+    },
+    '2': {
+        label: 'PENDIENTE',
+        backgroundColor: '#d2dcff',
+        color: '#436cff'
+    },
+    PENDIENTE: {
+        label: 'PENDIENTE',
+        backgroundColor: '#d2dcff',
+        color: '#436cff'
+    },
+    '3': {
+        label: 'PROCESO',
+        backgroundColor: '#ffefe1',
+        color: '#ff9f43'
+    },
+    PROCESO: {
+        label: 'PROCESO',
+        backgroundColor: '#ffefe1',
+        color: '#ff9f43'
+    },
+    '4': {
+        label: 'CANCELADA',
+        backgroundColor: '#f0f0f0',
+        color: '#888888'
+    },
+    CANCELADA: {
+        label: 'CANCELADA',
+        backgroundColor: '#f0f0f0',
+        color: '#888888'
+    },
+    '5': {
+        label: 'TERMINADA',
+        backgroundColor: '#dcf6e8',
+        color: '#28c76f'
+    },
+    TERMINADA: {
+        label: 'TERMINADA',
+        backgroundColor: '#dcf6e8',
+        color: '#28c76f'
+    }
+}
+
+const getOrderStatusStyle = (status: OrdenRenta['status'] | string | null | undefined) => {
+    const statusKey = String(status ?? '').trim().toUpperCase()
+
+    return orderStatusStyles[statusKey] ?? {
+        label: statusKey || 'SIN ESTADO',
+        backgroundColor: '#f0f0f0',
+        color: '#888888'
+    }
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -277,15 +341,23 @@ const TableSupport = () => {
         }),
         columnHelper.accessor('status', {
             header: 'Estado',
-            cell: ({ row }) => (
-                <div className='flex items-center gap-3'>
-                    <div className='flex flex-col'>
-                        <Typography className='font-medium' color='text.primary'>
-                            {row.original.status}
-                        </Typography>
+            cell: ({ row }) => {
+                const statusStyle = getOrderStatusStyle(row.original.status)
+
+                return (
+                    <div className='flex items-center gap-3'>
+                        <Chip
+                            label={statusStyle.label}
+                            size='small'
+                            sx={{
+                                backgroundColor: statusStyle.backgroundColor,
+                                color: statusStyle.color,
+                                fontWeight: 500
+                            }}
+                        />
                     </div>
-                </div>
-            )
+                )
+            }
         }),
         columnHelper.accessor('activoId', {
             header: 'Activo id',

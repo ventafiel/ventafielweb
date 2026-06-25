@@ -187,9 +187,9 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
             <Button variant="tonal" color="secondary" onClick={onBack}>
               Descartar
             </Button>
-            <Button variant="tonal" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
+            {/* <Button variant="tonal" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
               Guardar Activo
-            </Button>
+            </Button> */}
             <Button variant="contained" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
               Publicar Activo
             </Button>

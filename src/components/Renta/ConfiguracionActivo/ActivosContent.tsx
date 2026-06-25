@@ -273,7 +273,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
   return (
     <div>
 
-      {!openEditDialog && (
+      {!openEditDialog && !openViewDialog && (
 
         <Box sx={{ mb: 4 }}>
           <Grid container spacing={3} alignItems="center" sx={{ mb: 2 }}>
@@ -285,33 +285,32 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
           </Grid>
 
           <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-            <Grid item xs={12} sm={3} md={2}>
+            <Grid item xs={12} sm={6} md={2}>
               <CustomTextField select label="Estado" value={estadoFilter} onChange={handleEstadoChange} fullWidth>
                 <MenuItem value="Todos">Todos</MenuItem>
                 <MenuItem value="Activo">Activo</MenuItem>
                 <MenuItem value="Inactivo">Inactivo</MenuItem>
               </CustomTextField>
             </Grid>
-          </Grid>
 
-          <Grid container spacing={2} alignItems="center">
-            <Grid item>
+            <Grid item xs={12} sm={6} >
+              <CustomTextField
+              label='Buscar Categoria'
+                placeholder="Buscar Activo"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                sx={{ width: '100%', maxWidth: 300}}
+                InputProps={{ endAdornment: <IconButton edge="end" size="small"><SearchIcon /></IconButton> }}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm="auto" sx={{ ml: { sm: 'auto' }}}>
               <CustomTextField select value={rowsPerPage.toString()} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))} sx={{ width: 70 }}>
                 <MenuItem value="10">10</MenuItem>
                 <MenuItem value="25">25</MenuItem>
                 <MenuItem value="50">50</MenuItem>
                 <MenuItem value="100">100</MenuItem>
               </CustomTextField>
-            </Grid>
-
-            <Grid item xs>
-              <CustomTextField
-                placeholder="Buscar Activo"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                sx={{ width: '100%', maxWidth: 300 }}
-                InputProps={{ endAdornment: <IconButton edge="end" size="small"><SearchIcon /></IconButton> }}
-              />
             </Grid>
 
             <Grid item>
