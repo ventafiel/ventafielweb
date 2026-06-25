@@ -577,7 +577,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                             return CaptureHoldAZulPayment({
                               customOrderId: row.original.ID.toString(),
                               amount: row.original.Total,
-                              itbis: 0.18,
+                              itbis: Number((row.original.Total - row.original.Subtotal).toFixed(2)),
                               userId: row.original.ClienteID
                             }).then((result) => {
                               if (result.success) {
