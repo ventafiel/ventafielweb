@@ -16,6 +16,18 @@ export type Activo = {
   estado: string
   descripcion: string
   avatar?: string
+  codigoSerial?: string
+  referenciaPlaca?: string
+  modalidadRenta?: string
+  minimoRenta?: number
+  categoriaActivoId?: number
+  imagenUrl?: string
+  imageUrls?: string[]
+  montoDeposito?: number
+  MontoDeposito?: number
+  politicas?: string
+  PoliticaRenta?: string
+  inStock?: boolean
 }
 
 export interface RentaActivos {
@@ -28,6 +40,8 @@ export interface RentaActivos {
   precio: number
   modalidadRenta: string
   minimoRenta: number
+  MontoDeposito?: number
+  PoliticaRenta?: string
   categoriaActivoId: number
   categoriaName: string
   imagen: { id: number; empresaId: number; activoId: number; url: string }

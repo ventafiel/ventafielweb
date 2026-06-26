@@ -21,6 +21,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [minimoRenta, setMinimoRenta] = useState(0);
   const [montoDeposito, setMontoDeposito] = useState(0);
+  const [politicas, setPoliticas] = useState('');
   const [categoriaActivoId, setCategoriaActivoId] = useState(0);
   const [inStock, setInStock] = useState(false);
   const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(false);
@@ -46,14 +47,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   }, [alert]);
 
   // Función para subir archivo
-  const UploadFile = async (files: File[]): Promise<string | null> => {
-    if (files.length !== 1) {
-      setAlert({ message: 'Por favor sube exactamente una imagen', severity: 'warning' });
-
-      return null;
-    }
-
-    const file = files[0];
+  const UploadFile = async (file: File): Promise<string | null> => {
     const formulario = new FormData();
 
     formulario.append('file', file);
@@ -84,7 +78,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
-    try {
+  try {
       // Validaciones
       if (!nombre) {
         setAlert({ message: 'El nombre del activo es obligatorio', severity: 'warning' });
@@ -104,19 +98,14 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         return;
       }
 
-      // Subir imagen y obtener URL
-      let finalImageUrl = imageUrl;
+      // La imagen vuelve a guardarse solo en imagenUrl para no crear relaciones extra con SaveImage.
+      const uploadedImageUrl = imageFiles[0] ? await UploadFile(imageFiles[0]) : null
+      const finalImageUrl = uploadedImageUrl || imageUrl || ''
 
-      if (imageFiles.length > 0) {
-        const uploadedUrl = await UploadFile(imageFiles);
+      if (imageFiles.length > 0 && !uploadedImageUrl) {
+        setAlert({ message: 'Error al subir la imagen', severity: 'error' });
 
-        if (uploadedUrl) {
-          finalImageUrl = uploadedUrl;
-        } else {
-          setAlert({ message: 'Error al subir la imagen', severity: 'error' });
-
-          return;
-        }
+        return;
       }
 
       const activo = {
@@ -133,7 +122,8 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         imagenUrl: finalImageUrl || '',
         InStock: inStock,
         Impuesto: precioIncluyeImpuesto,
-        monto_deposito: montoDeposito,
+        MontoDeposito: montoDeposito,
+        PoliticaRenta: politicas,
       };
 
       const resp = await CreateActivo(activo);
@@ -187,9 +177,9 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
             <Button variant="tonal" color="secondary" onClick={onBack}>
               Descartar
             </Button>
-            <Button variant="tonal" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
+            {/* <Button variant="tonal" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
               Guardar Activo
-            </Button>
+            </Button> */}
             <Button variant="contained" color="primary" onClick={CrearActivoHandler} disabled={isSubmitting}>
               Publicar Activo
             </Button>
@@ -210,12 +200,13 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
             </Grid>
             <Grid item xs={12}>
               <SubirImagen
+                initialImageUrl={imageUrl || ''}
                 onImageUrl={(value) => setImageUrl(value)}
                 onImageUploaded={(files) => setImageFiles(files)}
               />
             </Grid>
             <Grid item xs={12}>
-              <Politicas onPoliticasChange={() => {}} />
+              <Politicas onPoliticasChange={(value) => setPoliticas(value)} />
             </Grid>
           </Grid>
         </Grid>

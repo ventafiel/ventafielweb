@@ -22,7 +22,7 @@ import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { Box, Chip } from '@mui/material'
+import { Box, Chip, Tooltip } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
 
 
@@ -127,7 +127,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, rowsPerPa
             { text: 'Editar', icon: <i className='tabler-edit text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
             { text: 'Eliminar', icon: <i className='tabler-trash text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
             { text: 'Calendario', icon: <i className='tabler-calendar text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
-            { text: toggleText, icon: icon , menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
+            { text: toggleText, icon: icon, menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
           ]
 
           return (
@@ -193,12 +193,25 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, rowsPerPa
           />
         ),
       }),
+
+      // Mantiene compacta la tabla y deja la descripcion completa en hover.
       columnHelper.accessor('descripcion', {
         header: 'DESCRIPCIÓN',
         cell: ({ row }) => (
-          <Typography className="font-medium" color="text.primary">
-            {row.original.descripcion}
-          </Typography>
+          <Tooltip title={row.original.descripcion || ''}>
+            <Typography
+              className="font-medium"
+              color="text.primary"
+              sx={{
+                maxWidth: 280,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {row.original.descripcion}
+            </Typography>
+          </Tooltip>
         ),
       }),
     ],
