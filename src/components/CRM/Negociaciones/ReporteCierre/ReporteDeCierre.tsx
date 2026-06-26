@@ -60,7 +60,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
-import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import ReporteCierreDetails from './ReporteCierreDetails'
 
@@ -427,7 +427,7 @@ const ReporteDeCierre = () => {
                                 className='is-[180px]'
                                 disabled={loading}
                             />
-                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
                                 value={selectedPhaseId}

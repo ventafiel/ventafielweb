@@ -42,7 +42,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
-import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
@@ -1244,7 +1244,7 @@ const SupervisionNegociacionesTable = () => {
               <MenuItem value='APP'>APP</MenuItem>
             </CustomTextField>
 
-            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+            <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
             <CustomTextField
               select
               value={selectedOpenOrClosed}
