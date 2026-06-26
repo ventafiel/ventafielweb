@@ -31,6 +31,7 @@ type EditarActivoFormData = {
   categoriaName: string
   imagenUrl: string
   montoDeposito: number
+  politicas: string
   inStock: boolean
   imageFiles: File[]
 }
@@ -49,6 +50,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
     categoriaName: activo?.categoria || '',
     imagenUrl: activo?.imagenUrl || activo?.avatar || '',
     montoDeposito: activo?.montoDeposito || 0,
+    politicas: activo?.politicas || '',
     inStock: activo?.inStock || false,
     imageFiles: [],
   })
@@ -71,6 +73,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
         categoriaName: activo.categoria || '',
         imagenUrl: activo.imagenUrl || activo.avatar || '',
         montoDeposito: activo.montoDeposito || 0,
+        politicas: activo.politicas || '',
         inStock: activo.inStock || false,
         imageFiles: [],
       })
@@ -110,6 +113,10 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
     updateFormField('montoDeposito', value)
   }, [updateFormField])
 
+  const handlePoliticasChange = useCallback((value: string) => {
+    updateFormField('politicas', value)
+  }, [updateFormField])
+
   const handleInStockChange = useCallback((value: boolean) => {
     updateFormField('inStock', value)
   }, [updateFormField])
@@ -144,6 +151,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
       categoriaName: '',
       imagenUrl: '',
       montoDeposito: 0,
+      politicas: '',
       inStock: false,
       imageFiles: [],
     })
@@ -207,7 +215,11 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
               />
             </Grid>
             <Grid item xs={12}>
-              <Politicas onPoliticasChange={() => {}} readOnly={readOnly} />
+              <Politicas
+                initialPoliticas={formData.politicas}
+                onPoliticasChange={handlePoliticasChange}
+                readOnly={readOnly}
+              />
             </Grid>
           </Grid>
         </Grid>

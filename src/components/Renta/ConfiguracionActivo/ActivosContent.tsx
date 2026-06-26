@@ -87,6 +87,10 @@ const getImageUrls = (item: any): string[] => {
   return getUniqueImageUrls(fallbackUrl ? [fallbackUrl, ...urls] : urls)
 }
 
+const getPoliticaRenta = (item: any): string => {
+  return String(item.PoliticaRenta || item.politicaRenta || item.politica_renta || '')
+}
+
 // Mapea el detalle/listado del API a la forma que usan la tabla y el formulario de editar/ver.
 const mapActivo = (item: any): Activo => {
   const imageUrls = getImageUrls(item)
@@ -109,28 +113,8 @@ const mapActivo = (item: any): Activo => {
     categoriaActivoId: Number(item.categoriaActivoId || item.categoriaId || item.activoCategoriaId || 0),
     imagenUrl,
     imageUrls,
-    montoDeposito: Number(
-      item.montoDeposito ||
-      item.monto_deposito ||
-      item.MontoDeposito ||
-      item.Monto_Deposito ||
-      item.montoDepósito ||
-      item.deposito ||
-      item.Deposito ||
-      0
-    ),
-    politicas:
-      item.politicas ||
-      item.politica ||
-      item.Politicas ||
-      item.Politica ||
-      item.politicaRentaCancelacionDevolucion ||
-      item.politicasRentaCancelacionDevolucion ||
-      item.politica_renta_cancelacion_devolucion ||
-      item.politicas_renta_cancelacion_devolucion ||
-      item.politicasRenta ||
-      item.politicaRenta ||
-      '',
+    montoDeposito: Number(item.MontoDeposito ?? item.montoDeposito ?? item.monto_deposito ?? 0),
+    politicas: getPoliticaRenta(item),
     inStock: Boolean(item.inStock)
   }
 }
@@ -279,6 +263,8 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
           categoriaActivoId: categoriaByName?.id || activoDetalle.categoriaActivoId || 0,
           categoriaName: categoriaByName?.nombre || activoDetalle.categoria,
           imagenUrl: activoDetalle.imagenUrl || activoDetalle.avatar || '',
+          MontoDeposito: activoDetalle.montoDeposito || 0,
+          PoliticaRenta: activoDetalle.politicas || '',
         }
       } else {
         updateParams = {
@@ -294,6 +280,8 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
           categoriaActivoId: 2,
           categoriaName: activo.categoria,
           imagenUrl: activo.avatar || '',
+          MontoDeposito: activo.montoDeposito || 0,
+          PoliticaRenta: activo.politicas || '',
         }
       }
 
@@ -370,12 +358,8 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         imagenUrl: finalImageUrl,
         impuestos: false,
         inStock: Boolean(params.inStock),
-        montoDeposito: params.montoDeposito,
-        monto_deposito: params.montoDeposito,
-        politicas: params.politicas,
-        politica: params.politicas,
-        politicaRentaCancelacionDevolucion: params.politicas,
-        politicasRentaCancelacionDevolucion: params.politicas,
+        MontoDeposito: params.montoDeposito,
+        PoliticaRenta: params.politicas,
       }
 
       await PutActivoUpdate({ ...updateParams, usuarioid: valor.usuarioid })

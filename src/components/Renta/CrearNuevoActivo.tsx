@@ -122,12 +122,8 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         imagenUrl: finalImageUrl || '',
         InStock: inStock,
         Impuesto: precioIncluyeImpuesto,
-        montoDeposito,
-        monto_deposito: montoDeposito,
-        politicas,
-        politica: politicas,
-        politicaRentaCancelacionDevolucion: politicas,
-        politicasRentaCancelacionDevolucion: politicas,
+        MontoDeposito: montoDeposito,
+        PoliticaRenta: politicas,
       };
 
       const resp = await CreateActivo(activo);
