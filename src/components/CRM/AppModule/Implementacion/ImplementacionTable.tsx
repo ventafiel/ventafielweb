@@ -35,7 +35,7 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import Buttonexport from '@/components/utils/Buttonexport'
 import OptionMenu from '@/@core/components/option-menu'
 import CambiarAccion from './CambiarAccion'
-import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 
 // API Imports
 import { GetSupervisionImplementacion } from '@/libs/CRMApi/ImplementacionRequests'
@@ -375,7 +375,7 @@ const ImplementacionTable = () => {
               onChange={e => setGlobalFilter(e.target.value)}
               className='is-[250px]'
             />
-            <CustomSelectVendedores label='' supervisor={0} onSellerSelect={handleSellerSelected} />
+            <CustomSelectVendedoresVF label='' onSellerSelect={handleSellerSelected} />
           </div>
 
           <div className='flex items-center gap-2'>
