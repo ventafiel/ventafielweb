@@ -582,7 +582,7 @@ const Complaints = () => {
             <ComplainsStatusSelector setStatus={statusSelected} />
           </div>
           <div className='flex items-center gap-2'>
-            <SucursalSelector setSucursal={setSucursalId} />
+            <SucursalSelector setSucursal={setSucursalId} rnc={valor.rnc} />
           </div>
         </div>
         <Divider />

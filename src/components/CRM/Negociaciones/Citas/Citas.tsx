@@ -45,7 +45,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
-import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores';
+import CustomSelectVendedoresVF from '@/components/CRM/CustomSelectVendedoresVF';
 
 // API Imports
 import { GetAllAgendaDetails, GetCalendarList } from '@/libs/CRMApi/CalendarRequestApi.js'
@@ -524,7 +524,7 @@ const Citas = () => {
                             <MenuItem key={year} value={year}>{year}</MenuItem>
                         ))}
                     </CustomTextField>
-                    <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                    <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
                     <CustomTextField
                         select
                         value={table.getState().pagination.pageSize}

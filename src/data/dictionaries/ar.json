@@ -1689,6 +1689,10 @@
       }
     },
  "AppModule": {
+  "Submenu": {
+   "App": "تطبيق",
+   "Implementacion": "التنفيذ"
+  },
   "Tabla": {
         "Encabezados": [
           "الإجراءات",

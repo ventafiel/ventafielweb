@@ -21,7 +21,7 @@ import {
   type CitaCalendarioDTO
 } from '@/libs/CRMApi/CalendarNegociacionesApi'
 import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
-import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores'
+import CustomSelectVendedoresVF from '@/components/CRM/CustomSelectVendedoresVF'
 import CalendarNegociaciones from './CalendarNegociaciones'
 import NegociacionDetailsDialog from './NegociacionDetailsDialog'
 import PresentacionEventDialog from './PresentacionEventDialog'
@@ -332,9 +332,8 @@ const CalendarWrapperNegociaciones = () => {
         </ToggleButtonGroup>
 
         <div className='min-w-[220px]'>
-          <CustomSelectVendedores
+          <CustomSelectVendedoresVF
             label=''
-            supervisor={supervisorId}
             onSellerSelect={sellerId => setSelectedSellerId(Number(sellerId) || 0)}
           />
         </div>
