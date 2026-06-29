@@ -88,6 +88,33 @@ const formatToLocalDateTimeString = (date: any) => {
   return `${year}-${month}-${day}T${hours}:${minutes}`
 }
 
+const formatToLocalDateTimeSeconds = (date: any) => {
+  if (!date) return ''
+  const d = new Date(date)
+
+  if (isNaN(d.getTime())) return ''
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  const hours = String(d.getHours()).padStart(2, '0')
+  const minutes = String(d.getMinutes()).padStart(2, '0')
+  const seconds = String(d.getSeconds()).padStart(2, '0')
+
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`
+}
+
+const formatToLocalDateOnly = (date: any) => {
+  if (!date) return ''
+  const d = new Date(date)
+
+  if (isNaN(d.getTime())) return ''
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
 const AddEventSidebarRenta = (props: AddEventSidebarType) => {
   const {
     calendars,
@@ -437,18 +464,17 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
   }
 
   const buildRentaDto = () => {
-    const nowIso = new Date().toISOString()
+    const nowLocal = formatToLocalDateTimeSeconds(new Date())
     const empresaId = Number(JSON.parse(localStorage.getItem('Values') ?? '{}')?.empresaId ?? 0)
 
     const toDateOnly = (value: string) => {
-      if (!value) return nowIso
+      if (!value) return formatToLocalDateOnly(new Date())
 
-      try {
-        return new Date(value).toISOString().slice(0, 10)
-      } catch {
-        return nowIso.slice(0, 10)
-      }
+      return formatToLocalDateOnly(value) || formatToLocalDateOnly(new Date())
     }
+
+    const startLocal = start ? formatToLocalDateTimeSeconds(start) : nowLocal
+    const endLocal = end ? formatToLocalDateTimeSeconds(end) : nowLocal
 
     const selectedActivo =
       activosList.find(a => String(a.id) === String(articulo)) ||
@@ -470,17 +496,17 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
       clienteId: Number(usuarioReserva || 0),
       EmpresaId: empresaId,
       empresaId: empresaId,
-      Fecha: start ? new Date(start).toISOString() : nowIso,
-      fecha: start ? new Date(start).toISOString() : nowIso,
+      Fecha: startLocal,
+      fecha: startLocal,
       Monto: Number(monto || 0),
       monto: Number(monto || 0),
       Descuento: Number(descuento || 0),
       descuento: Number(descuento || 0),
       Desde: toDateOnly(start),
-      DesdeRaw: start ? new Date(start).toISOString() : nowIso,
+      DesdeRaw: startLocal,
       desde: toDateOnly(start),
       Hasta: toDateOnly(end),
-      HastaRaw: end ? new Date(end).toISOString() : nowIso,
+      HastaRaw: endLocal,
       hasta: toDateOnly(end),
       CategoriaId: resolvedCategoriaId,
       categoriaId: resolvedCategoriaId,

@@ -1,12 +1,35 @@
 import { GetOrdenes } from './ordenes'
 
-const parseDate = value => {
-    
+const padDatePart = value => String(value).padStart(2, '0')
+
+const formatLocalDateTime = date => {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return null
+
+  return [
+    date.getFullYear(),
+    padDatePart(date.getMonth() + 1),
+    padDatePart(date.getDate())
+  ].join('-') + `T${padDatePart(date.getHours())}:${padDatePart(date.getMinutes())}:${padDatePart(date.getSeconds())}`
+}
+
+const normalizeCalendarDate = value => {
   if (!value) return null
 
-  const d = value instanceof Date ? value : new Date(value)
+  if (value instanceof Date) return formatLocalDateTime(value)
 
-  return Number.isNaN(d.getTime()) ? null : d
+  const raw = String(value).trim()
+
+  if (!raw) return null
+
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)
+
+  if (hasTimezone) {
+    const parsed = new Date(raw)
+
+    return formatLocalDateTime(parsed) ?? raw
+  }
+
+  return raw.replace(' ', 'T')
 }
 
 /**
@@ -28,14 +51,11 @@ export const GetOrdenesEvents = async empresaId => {
 
       const endDateRaw = o.endDate ?? o.EndDate ?? o.fechaFin ?? o.FechaFin ?? o.fin ?? o.end ?? o.Hasta ?? o.hasta
 
-      const startDate = parseDate(startDateRaw)
-      const endDate = parseDate(endDateRaw)
-
       return {
         id: o.id ?? o.Id ?? o.ordenId ?? o.OrdenId ?? null,
         title: o.factura ?? o.Factura ?? o.notes ?? o.Notes ?? o.activoNombre ?? o.nombreActivo ?? o.title ?? o.nombre ?? o.Nombre ?? '',
-        startDate: startDate ? startDate.toISOString() : startDateRaw ?? null,
-        endDate: endDate ? endDate.toISOString() : endDateRaw ?? null,
+        startDate: normalizeCalendarDate(startDateRaw),
+        endDate: normalizeCalendarDate(endDateRaw),
         allDay: o.allDay ?? o.AllDay ?? false,
         eventType: o.eventType ?? o.categoriaName ?? o.categoria ?? o.estado ?? '',
         categoriaName: o.categoriaName ?? o.categoria ?? o.eventType ?? o.estado ?? '',
