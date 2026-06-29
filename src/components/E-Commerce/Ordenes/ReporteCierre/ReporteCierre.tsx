@@ -9,6 +9,7 @@ import { Box, Tab, Tabs } from '@mui/material'
 
 import Delivery from './Delivery'
 import Cajeras from './Cajeras'
+import IsCaribbeanSignSupply from '@/utils/conditionales'
 
 const ReporteCierre = () => {
   const [value, setValue] = useState('delivery')
@@ -17,12 +18,14 @@ const ReporteCierre = () => {
     setValue(newValue)
   }
 
+  const Values = JSON.parse(localStorage.getItem('Values')!)
+
   return (
     <TabContext value={value}>
       <Box sx={{ width: '100%' }}>
         <Tabs value={value} onChange={handleChange} textColor='primary' indicatorColor='primary'>
           <Tab value='delivery' label='Delivery' />
-          <Tab value='cajeras' label='Cajeras' />
+          <Tab value='cajeras' label={IsCaribbeanSignSupply(Values.empresaId) ? 'Tineda' : 'Cajeras'} />
         </Tabs>
         <TabPanel value='delivery'>
           <Delivery />
