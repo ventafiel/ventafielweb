@@ -12,6 +12,7 @@ import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import AddIcon from '@mui/icons-material/Add'
+import Swal from 'sweetalert2'
 import { useRouter } from 'next/navigation'
 import { GetAllActivosByEmpresaId, DeleteActivosById, PutActivoUpdate, GetActivoById } from '@/libs/RentaApi/ActivosRequest'
 import { getAllActivoCategoriaByEmpresaId } from '@/libs/RentaApi/CategoriasRequest'
@@ -208,7 +209,16 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setActivos((prev) => prev.filter((activo) => activo.id !== id))
       setTotalActivos((prev) => prev - 1)
     } catch (err) {
-      setError(`No se pudo eliminar el activo: ${err instanceof Error ? err.message : String(err)}`)
+      console.error('No se pudo eliminar el activo:', err)
+      setError(null)
+
+      await Swal.fire({
+        icon: 'info',
+        title: 'Este activo no se puede eliminar',
+        text: 'El activo tiene rentas o información relacionada. Para conservar el historial, puedes desactivarlo desde el menú de opciones.',
+        confirmButtonText: 'Entendido',
+        heightAuto: false
+      })
     }
   }
 
