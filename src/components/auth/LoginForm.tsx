@@ -122,9 +122,8 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
           localStorage.setItem('LoginType', Type)
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
-          console.log('modulos', modulos)
 
-         const primerLink = modulos?.[0]?.link;
+          const primerLink = modulos?.[0]?.link;
 
           if (Type === 'p') {
             router.push(primerLink)
