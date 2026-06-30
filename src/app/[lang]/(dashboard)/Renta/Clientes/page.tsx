@@ -23,15 +23,17 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import Buttonexport from '@/components/utils/Buttonexport'
+
+// import Buttonexport from '@/components/utils/Buttonexport'
 import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { CardHeader, CircularProgress } from '@mui/material'
 import type { Clientes } from '@/types/apps/Renta/Clientes'
 import { GetClientesRenta } from '@/libs/Renta/ordenes'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
-import { ACTION_IDS } from '@/const/actionIds'
+
+// import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+// import { ACTION_IDS } from '@/const/actionIds'
 import OrdenCliente from '@/components/E-Commerce/Clientes/OrdenCliente'
 
 declare module '@tanstack/table-core' {
@@ -211,9 +213,9 @@ const TableClients = () => {
                             />
 
                             <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
-                            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_RENTA}>
+                            {/* <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_RENTA}>
                                 <Buttonexport data={{ ...data }} />
-                            </AccionPermisoWrapper>
+                            </AccionPermisoWrapper> */}
                         </div>
                     </CardContent>
                     <div className='overflow-x-auto'>

@@ -1,6 +1,7 @@
 'use client';
 
 import { Box, Button, CardHeader, Grid } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import React, { useState, useEffect, useCallback } from 'react';
 import ActivoInfo from './NuevoActivo/ActivoInfo';
 import Precio from './NuevoActivo/Precio';
@@ -30,6 +31,7 @@ type EditarActivoFormData = {
   categoriaActivoId: number
   categoriaName: string
   imagenUrl: string
+  imageUrls: string[]
   montoDeposito: number
   politicas: string
   inStock: boolean
@@ -49,6 +51,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
     categoriaActivoId: activo?.categoriaActivoId || 0,
     categoriaName: activo?.categoria || '',
     imagenUrl: activo?.imagenUrl || activo?.avatar || '',
+    imageUrls: activo?.imageUrls || [],
     montoDeposito: activo?.montoDeposito || 0,
     politicas: activo?.politicas || '',
     inStock: activo?.inStock || false,
@@ -72,6 +75,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
         categoriaActivoId: activo.categoriaActivoId || 0,
         categoriaName: activo.categoria || '',
         imagenUrl: activo.imagenUrl || activo.avatar || '',
+        imageUrls: activo.imageUrls || [],
         montoDeposito: activo.montoDeposito || 0,
         politicas: activo.politicas || '',
         inStock: activo.inStock || false,
@@ -137,6 +141,10 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
     updateFormField('imageFiles', files)
   }, [updateFormField])
 
+  const handleImageUrlsChange = useCallback((urls: string[]) => {
+    updateFormField('imageUrls', urls)
+  }, [updateFormField])
+
   const handleClose = () => {
     setFormData({
       id: 0,
@@ -150,6 +158,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
       categoriaActivoId: 0,
       categoriaName: '',
       imagenUrl: '',
+      imageUrls: [],
       montoDeposito: 0,
       politicas: '',
       inStock: false,
@@ -171,11 +180,23 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
           />
         </Grid>
 
-        {!readOnly && (
+        {readOnly ? (
+          <Grid item>
+            {/* En la vista de detalle, regresa al listado de activos cerrando el detalle actual. */}
+            <Button
+              variant="tonal"
+              color="primary"
+              startIcon={<ArrowBackIcon />}
+              onClick={handleClose}
+            >
+              Volver atrás
+            </Button>
+          </Grid>
+        ) : (
           <Grid item>
             <Box display="flex" gap={2}>
               <Button variant="tonal" color="primary" onClick={handleClose}>
-                Volver
+                Volver atrás
               </Button>
 
               <Button variant="tonal" color="secondary" onClick={handleClose}>
@@ -209,8 +230,10 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
             <Grid item xs={12}>
               <SubirImagen
                 initialImageUrl={formData.imagenUrl}
+                initialImageUrls={formData.imageUrls}
                 onImageUrl={handleImageUrlChange}
                 onImageUploaded={handleImageUploaded}
+                onImageUrlsChange={handleImageUrlsChange}
                 readOnly={readOnly}
               />
             </Grid>

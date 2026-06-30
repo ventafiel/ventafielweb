@@ -10,7 +10,8 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 import IconButton from '@mui/material/IconButton'
 import SearchIcon from '@mui/icons-material/Search'
-import FileDownloadIcon from '@mui/icons-material/FileDownload'
+
+// import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import AddIcon from '@mui/icons-material/Add'
 import Swal from 'sweetalert2'
 import { useRouter } from 'next/navigation'
@@ -22,6 +23,7 @@ import type { Activo, Categoria } from '@/libs/Renta/RentaConfiguraciones';
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
 import { RentaApi } from '@/libs/ApiConfi'
+import { DeleteImage, SaveImage } from '@/libs/Renta/Activo'
 
 interface ActivosContentProps {
   onCreateActivo: () => void
@@ -56,11 +58,21 @@ const getUniqueImageUrls = (urls: string[]): string[] => {
 }
 
 const getImageUrls = (item: any): string[] => {
-  const imagenes = item.imagenes || item.Imagenes || item.imagen || item.Imagen || item.images || item.Images
+  const imagenes =
+    item.imagenesUrl ||
+    item.ImagenesUrl ||
+    item.imagenes ||
+    item.Imagenes ||
+    item.imagen ||
+    item.Imagen ||
+    item.images ||
+    item.Images
+
   const imageList = Array.isArray(imagenes) ? imagenes : imagenes ? [imagenes] : []
 
   const urls = imageList
     .map((imagen: any) => (
+      (typeof imagen === 'string' ? imagen : '') ||
       imagen?.url ||
       imagen?.Url ||
       imagen?.URL ||
@@ -344,14 +356,31 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     setIsEditing(true)
 
     try {
-      const uploadedImageUrl = params.imageFiles?.[0] ? await uploadImageFile(params.imageFiles[0]) : null
+      const uploadedImageUrls = (await Promise.all(
+        (params.imageFiles || []).map((file: File) => uploadImageFile(file))
+      ))
 
-      if ((params.imageFiles || []).length > 0 && !uploadedImageUrl) {
-        throw new Error('No se pudo subir la imagen del activo.')
+      const failedUpload = uploadedImageUrls.some(url => !url)
+
+      if (failedUpload) {
+        throw new Error('No se pudieron subir todas las imágenes del activo.')
       }
 
-      // La edicion vuelve a manejar una sola imagen en imagenUrl para no crear relaciones extra con SaveImage.
-      const finalImageUrl = uploadedImageUrl || (isRemoteImageUrl(params.imagenUrl || '') ? params.imagenUrl : '')
+      const existingImageUrls = (params.imageUrls || []).filter((url: string) => isRemoteImageUrl(url))
+      const originalImageUrls = selectedActivo?.imageUrls || []
+
+      const removedImageUrls = originalImageUrls.filter(
+        url => !existingImageUrls.some((currentUrl: string) => getImageKey(currentUrl) === getImageKey(url))
+      )
+
+      const allImageUrls = getUniqueImageUrls([
+        ...existingImageUrls,
+        ...uploadedImageUrls.filter((url): url is string => Boolean(url))
+      ])
+
+      const finalImageUrl = allImageUrls[0] || ''
+      const originalMainImageUrl = selectedActivo?.imagenUrl || selectedActivo?.avatar || ''
+      const mainImageChanged = getImageKey(finalImageUrl) !== getImageKey(originalMainImageUrl)
 
       const updateParams = {
         id: params.id,
@@ -365,7 +394,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         minimoRenta: params.minimoRenta,
         categoriaActivoId: params.categoriaActivoId,
         categoriaName: params.categoriaName,
-        imagenUrl: finalImageUrl,
+        ...(mainImageChanged ? { imagenUrl: finalImageUrl } : {}),
         impuestos: false,
         inStock: Boolean(params.inStock),
         MontoDeposito: params.montoDeposito,
@@ -373,6 +402,15 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       }
 
       await PutActivoUpdate({ ...updateParams, usuarioid: valor.usuarioid })
+      await Promise.all(
+        removedImageUrls.map(imageUrl => DeleteImage({ activoId: params.id, imageUrl }))
+      )
+      await Promise.all(
+        uploadedImageUrls
+          .filter((url): url is string => Boolean(url))
+          .filter(url => getImageKey(url) !== getImageKey(finalImageUrl))
+          .map(url => SaveImage({ activoId: params.id, imageUrl: url }))
+      )
 
       const updatedActivo: Activo = {
         id: params.id,
@@ -384,7 +422,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         descripcion: params.descripcion,
         avatar: finalImageUrl || undefined,
         imagenUrl: finalImageUrl,
-        imageUrls: finalImageUrl ? [finalImageUrl] : [],
+        imageUrls: allImageUrls,
         montoDeposito: params.montoDeposito,
         politicas: params.politicas,
       }
@@ -392,6 +430,15 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       setActivos((prev) => prev.map((activo) => (activo.id === updatedActivo.id ? updatedActivo : activo)))
       setOpenEditDialog(false)
       setError(null)
+
+      // Confirma al usuario que la edición y los cambios de imágenes finalizaron correctamente.
+      await Swal.fire({
+        icon: 'success',
+        title: 'Activo editado exitosamente',
+        text: 'Los cambios del activo se guardaron correctamente.',
+        confirmButtonText: 'Aceptar',
+        heightAuto: false
+      })
     } catch (err) {
       setError(`No se pudo actualizar el activo: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
@@ -404,20 +451,6 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
     fetchCategorias()
   }, [empresaId, fetchActivos, fetchCategorias])
 
-  const handleExport = () => {
-    const headers = ['NUMERO', 'NOMBRE', 'CATEGORIA', 'PRECIO', 'ESTADO', 'DESCRIPCION']
-    const csvContent = [headers.join(','), ...activos.map((row) => [row.numero, row.nombre, row.categoria, row.precio, row.estado, row.descripcion].join(','))].join('\n')
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-
-    link.setAttribute('href', url)
-    link.setAttribute('download', 'activos.csv')
-    link.style.visibility = 'hidden'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
 
   const handleEstadoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setEstadoFilter(event.target.value)
@@ -468,11 +501,11 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
               </CustomTextField>
             </Grid>
 
-            <Grid item>
-              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ACTIVO_RENTA}>
-                <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={handleExport}>Exportar</Button>
-              </AccionPermisoWrapper>
-            </Grid>
+            {/* <Grid item> */}
+              {/* <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ACTIVO_RENTA}> */}
+                {/* <Button variant="outlined" startIcon={<FileDownloadIcon />} onClick={handleExport}>Exportar</Button> */}
+              {/* </AccionPermisoWrapper> */}
+            {/* </Grid> */}
 
             <Grid item>
               <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_ACTIVO_RENTA}>
