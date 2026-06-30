@@ -7,6 +7,8 @@ interface SubirImagenProps {
     onImageUrl: (url: string | null) => void
     onImageUploaded: (files: File[]) => void
     initialImageUrl?: string
+    initialImageUrls?: string[]
+    onImageUrlsChange?: (urls: string[]) => void
     readOnly?: boolean
 }
 
@@ -23,64 +25,86 @@ const getValidImageUrl = (url: string): string => {
     }
 }
 
+const getFileKey = (file: File) => `${file.name}:${file.size}:${file.lastModified}:${file.type}`
+
 const SubirImagen = ({
     onImageUrl,
     onImageUploaded,
     initialImageUrl = '',
+    initialImageUrls = [],
+    onImageUrlsChange,
     readOnly = false
 }: SubirImagenProps) => {
-    const [imagePreview, setImagePreview] = useState<string | null>(initialImageUrl || null)
-    const [imageError, setImageError] = useState(false)
+    const initialUrls = Array.from(new Set([initialImageUrl, ...initialImageUrls].filter(Boolean)))
+    const initialImagesKey = JSON.stringify(initialUrls)
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+    const [imagePreviews, setImagePreviews] = useState<string[]>(initialUrls)
+    const [imageErrors, setImageErrors] = useState<Set<number>>(new Set())
     const [open, setOpenCreate] = useState(false)
     const syncedImageRef = useRef<string | null>(null)
+    const onImageUploadedRef = useRef(onImageUploaded)
 
-    // Este componente maneja una sola imagen para guardarla en imagenUrl y evitar relaciones extra con SaveImage.
     useEffect(() => {
-        const nextImage = initialImageUrl || null
+        onImageUploadedRef.current = onImageUploaded
+    }, [onImageUploaded])
 
-        if (syncedImageRef.current === nextImage) return
+    useEffect(() => {
+        if (syncedImageRef.current === initialImagesKey) return
 
-        setImagePreview(nextImage)
-        setImageError(false)
-        onImageUploaded([])
-        syncedImageRef.current = nextImage
-    }, [initialImageUrl, onImageUploaded])
+        setSelectedFiles([])
+        setImagePreviews(JSON.parse(initialImagesKey))
+        setImageErrors(new Set())
+        onImageUploadedRef.current([])
+        syncedImageRef.current = initialImagesKey
+    }, [initialImagesKey])
 
-    const notifyImage = (url: string | null, files: File[]) => {
+    const notifyImage = (url: string | null, files: File[], urls: string[]) => {
         syncedImageRef.current = url
         onImageUrl(url)
         onImageUploaded(files)
+        onImageUrlsChange?.(urls)
     }
 
-    const readFile = (file: File) => {
-        const reader = new FileReader()
+    const addFiles = (incomingFiles: File[]) => {
+        const imageFiles = incomingFiles.filter(file => file.type.startsWith('image/'))
+        const existingKeys = new Set(selectedFiles.map(getFileKey))
 
-        reader.onload = () => {
-            const preview = reader.result as string
+        const uniqueFiles = imageFiles.filter(file => {
+            const key = getFileKey(file)
 
-            setImagePreview(preview)
-            setImageError(false)
-            notifyImage(null, [file])
-        }
+            if (existingKeys.has(key)) return false
 
-        reader.readAsDataURL(file)
+            existingKeys.add(key)
+
+            return true
+        })
+
+        if (uniqueFiles.length === 0) return
+
+        const nextFiles = [...selectedFiles, ...uniqueFiles]
+        const remoteImageCount = imagePreviews.length - selectedFiles.length
+        const remoteUrls = imagePreviews.slice(0, remoteImageCount)
+        const nextPreviews = [...imagePreviews, ...uniqueFiles.map(file => URL.createObjectURL(file))]
+
+        setSelectedFiles(nextFiles)
+        setImagePreviews(nextPreviews)
+        setImageErrors(new Set())
+        notifyImage(remoteUrls[0] ?? null, nextFiles, remoteUrls)
     }
 
     const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (readOnly) return
 
-        const file = event.target.files?.[0]
+        addFiles(Array.from(event.target.files ?? []))
 
-        if (file) readFile(file)
+        event.target.value = ''
     }
 
     const dropImage = (event: React.DragEvent<HTMLDivElement>) => {
         if (readOnly) return
         event.preventDefault()
 
-        const file = event.dataTransfer.files?.[0]
-
-        if (file) readFile(file)
+        addFiles(Array.from(event.dataTransfer.files ?? []))
     }
 
     const handleOpen = () => {
@@ -94,18 +118,29 @@ const SubirImagen = ({
         // Evita guardar rutas sin host, que rompen la app al renderizar la imagen.
         if (!validUrl) return
 
-        setImagePreview(validUrl)
-        setImageError(false)
-        notifyImage(validUrl, [])
+        setSelectedFiles([])
+        setImagePreviews([validUrl])
+        setImageErrors(new Set())
+        notifyImage(validUrl, [], [validUrl])
         setOpenCreate(false)
     }
 
-    const handleRemoveImage = () => {
+    const handleRemoveImage = (index: number) => {
         if (readOnly) return
 
-        setImagePreview(null)
-        setImageError(false)
-        notifyImage(null, [])
+        const remoteImageCount = imagePreviews.length - selectedFiles.length
+        const nextPreviews = imagePreviews.filter((_, previewIndex) => previewIndex !== index)
+
+        const nextFiles = index < remoteImageCount
+            ? selectedFiles
+            : selectedFiles.filter((_, fileIndex) => fileIndex !== index - remoteImageCount)
+
+        const nextRemoteUrls = nextPreviews.slice(0, nextPreviews.length - nextFiles.length)
+
+        setImagePreviews(nextPreviews)
+        setSelectedFiles(nextFiles)
+        setImageErrors(new Set())
+        notifyImage(nextRemoteUrls[0] ?? null, nextFiles, nextRemoteUrls)
     }
 
     return (
@@ -138,28 +173,35 @@ const SubirImagen = ({
                     onDragOver={readOnly ? undefined : e => e.preventDefault()}
                     onDrop={readOnly ? undefined : dropImage}
                 >
-                    {imagePreview ? (
-                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, m: 2 }}>
-                            {imageError ? (
-                                <>
-                                    <Typography variant='body2' color='text.secondary'>
-                                        No se pudo previsualizar la imagen.
-                                    </Typography>
-                                    <Link href={imagePreview} target='_blank' rel='noopener noreferrer'>
-                                        Ver imagen
-                                    </Link>
-                                </>
-                            ) : (
-                                <img
-                                    src={imagePreview}
-                                    alt='Preview'
-                                    style={{ width: '100%', maxWidth: 260, height: 160, objectFit: 'cover', borderRadius: 8 }}
-                                    onError={() => setImageError(true)}
-                                />
-                            )}
+                    {imagePreviews.length > 0 ? (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, m: 2 }}>
+                            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 2 }}>
+                                {imagePreviews.map((preview, index) => (
+                                    <Box key={`${preview}-${index}`} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                                        {imageErrors.has(index) ? (
+                                            <Link href={preview} target='_blank' rel='noopener noreferrer'>
+                                                Ver imagen
+                                            </Link>
+                                        ) : (
+                                            <img
+                                                src={preview}
+                                                alt={`Vista previa ${index + 1}`}
+                                                style={{ width: '100%', height: 160, objectFit: 'cover', borderRadius: 8 }}
+                                                onError={() => setImageErrors(previous => new Set(previous).add(index))}
+                                            />
+                                        )}
+                                        {!readOnly && (
+                                            <Button variant='outlined' color='secondary' onClick={() => handleRemoveImage(index)}>
+                                                Quitar
+                                            </Button>
+                                        )}
+                                    </Box>
+                                ))}
+                            </Box>
                             {!readOnly && (
-                                <Button variant='outlined' color='secondary' onClick={handleRemoveImage}>
-                                    Quitar imagen
+                                <Button variant='tonal' component='label' color='primary' sx={{ alignSelf: 'center' }}>
+                                    Agregar más imágenes
+                                    <input type='file' accept='image/*' multiple hidden onChange={handleBrowseImage} />
                                 </Button>
                             )}
                         </Box>
@@ -180,7 +222,7 @@ const SubirImagen = ({
                             </Typography>
                             <Button variant='tonal' component='label' color='primary'>
                                 Browse Image
-                                <input type='file' accept='image/*' hidden onChange={handleBrowseImage} />
+                                <input type='file' accept='image/*' multiple hidden onChange={handleBrowseImage} />
                             </Button>
                         </>
                     )}

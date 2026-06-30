@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
@@ -23,15 +23,17 @@ import {
 } from '@tanstack/react-table'
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import Buttonexport from '@/components/utils/Buttonexport'
+
+// import Buttonexport from '@/components/utils/Buttonexport'
 import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { CardHeader, CircularProgress } from '@mui/material'
-import type { OrdersByClientsType } from '@/types/apps/Shopping/ClientesTypes'
-import { GetOrdersByClients } from '@/libs/Ecommerce/UsersPurchasesApi'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
-import { ACTION_IDS } from '@/const/actionIds'
+import type { Clientes } from '@/types/apps/Renta/Clientes'
+import { GetClientesRenta } from '@/libs/Renta/ordenes'
+
+// import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+// import { ACTION_IDS } from '@/const/actionIds'
 import OrdenCliente from '@/components/E-Commerce/Clientes/OrdenCliente'
 
 declare module '@tanstack/table-core' {
@@ -43,7 +45,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-type TerminalsTypeWithAction = OrdersByClientsType & {
+type TerminalsTypeWithAction = Clientes & {
     action?: string
 }
 
@@ -64,48 +66,42 @@ const TableClients = () => {
     const [openOrden, setOpenOrden] = useState(false)
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const [data, setData] = useState<OrdersByClientsType[]>([])
+    const [data, setData] = useState<Clientes[]>([])
     const [page, setPage] = useState(1)
-    const [rows, setRows] = useState(10)
     const [isLoading, setIsLoading] = useState(false)
-    const [search, setSearch] = useState('')
     const [total, setTotal] = useState(0)
     const [globalFilter, setGlobalFilter] = useState('')
 
-    const getData = async () => {
+    const getData = useCallback(async () => {
         try {
             setIsLoading(true)
 
-            const res = await GetOrdersByClients({
-                empresaid: valor.empresaId,
-                search,
-                rows,
-                page
-            })
+            const response = await GetClientesRenta(valor.empresaId)
+            const clientes = Array.isArray(response) ? response : []
 
-            setData(res.clientes as OrdersByClientsType[])
-            setTotal(res.total || 0)
+            setData(clientes as Clientes[])
+            setTotal(clientes.length)
         } catch (error) {
             console.error(error)
             setData([])
         } finally {
             setIsLoading(false)
         }
-    }
+    }, [valor.empresaId])
 
     useEffect(() => {
         getData()
-    }, [page, rows])
+    }, [getData])
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
-            columnHelper.accessor('nombreCliente', {
+            columnHelper.accessor('nombre', {
                 header: 'NOMBRE',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.nombreCliente}
+                                {row.original.nombre}
                             </Typography>
                         </div>
                     </div>
@@ -135,13 +131,13 @@ const TableClients = () => {
                     </div>
                 )
             }),
-            columnHelper.accessor('ultimaCompra', {
-                header: 'ULTIMA COMPRA',
+            columnHelper.accessor('ultimaFecha', {
+                header: 'ÚLTIMA RENTA',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
-                                {row.original.ultimaCompra}
+                                {row.original.ultimaFecha}
                             </Typography>
                         </div>
                     </div>
@@ -152,7 +148,7 @@ const TableClients = () => {
     )
 
     const table = useReactTable({
-        data: data as OrdersByClientsType[],
+        data,
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -196,7 +192,6 @@ const TableClients = () => {
                                     onChange={e => {
                                         table.setPageSize(Number(e.target.value))
                                         setPage(1)
-                                        setRows(Number(e.target.value))
                                     }}
                                     className='is-[70px]'
                                 >
@@ -211,15 +206,16 @@ const TableClients = () => {
                                 variant='outlined'
                                 placeholder='Buscar'
                                 className='is-[250px]'
+                                value={globalFilter}
                                 onChange={e => {
-                                    setSearch(e.target.value)
+                                    setGlobalFilter(e.target.value)
                                 }}
                             />
 
                             <Button variant='contained' onClick={() => { getData() }}>Buscar</Button>
-                            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_ECOMMERCE}>
+                            {/* <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CLIENTES_RENTA}>
                                 <Buttonexport data={{ ...data }} />
-                            </AccionPermisoWrapper>
+                            </AccionPermisoWrapper> */}
                         </div>
                     </CardContent>
                     <div className='overflow-x-auto'>
