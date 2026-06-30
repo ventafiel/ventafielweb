@@ -7,7 +7,7 @@ import SubirImagen from './NuevoActivo/SubirImagen';
 import Politicas from './NuevoActivo/Politicas';
 import InfoRenta from './NuevoActivo/InfoRenta';
 import Organizacion from './NuevoActivo/Organizacion';
-import { CreateActivo } from '@/libs/Renta/Activo';
+import { CreateActivo, SaveImage } from '@/libs/Renta/Activo';
 
 const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   // Estados
@@ -73,6 +73,8 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
     }
   };
 
+  const getFileKey = (file: File) => `${file.name}:${file.size}:${file.lastModified}:${file.type}`;
+
   // Función para crear activo
   const CrearActivoHandler = async () => {
     if (isSubmitting) return;
@@ -98,12 +100,20 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         return;
       }
 
-      // La imagen vuelve a guardarse solo en imagenUrl para no crear relaciones extra con SaveImage.
-      const uploadedImageUrl = imageFiles[0] ? await UploadFile(imageFiles[0]) : null
-      const finalImageUrl = uploadedImageUrl || imageUrl || ''
+      const uniqueImageFiles = imageFiles.filter((file, index, files) =>
+        files.findIndex(candidate => getFileKey(candidate) === getFileKey(file)) === index
+      );
 
-      if (imageFiles.length > 0 && !uploadedImageUrl) {
-        setAlert({ message: 'Error al subir la imagen', severity: 'error' });
+      const uploadedImageUrls = uniqueImageFiles.length > 0
+        ? await Promise.all(uniqueImageFiles.map(UploadFile))
+        : [];
+
+      const failedUpload = uploadedImageUrls.some(url => !url);
+      const validUploadedUrls = uploadedImageUrls.filter((url): url is string => Boolean(url));
+      const finalImageUrl = validUploadedUrls[0] || imageUrl || '';
+
+      if (failedUpload) {
+        setAlert({ message: 'No se pudieron subir todas las imágenes', severity: 'error' });
 
         return;
       }
@@ -133,6 +143,23 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
 
         return;
       }
+
+      const activoId = Number(
+        resp?.id ??
+        resp?.Id ??
+        resp?.activoId ??
+        resp?.ActivoId ??
+        resp?.data?.id ??
+        (typeof resp === 'number' || typeof resp === 'string' ? resp : 0)
+      );
+
+      if (validUploadedUrls.length > 0 && activoId <= 0) {
+        throw new Error('El servidor no devolvió el ID del activo para asociar las imágenes');
+      }
+
+      await Promise.all(
+        validUploadedUrls.slice(1).map(url => SaveImage({ activoId, imageUrl: url }))
+      );
 
       setAlert({ message: 'Activo creado correctamente', severity: 'success' });
       setTimeout(onBack, 2000);

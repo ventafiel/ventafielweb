@@ -14,6 +14,38 @@ import { GetAllActivosByEmpresaId } from '@/libs/RentaApi/ActivosRequest'
 import { useEffect, useState } from 'react'
 import type { EventType } from '@/types/apps/Reservaciones/calendarTypes'
 
+/**
+ * Interpreta la fecha como hora local del negocio. Las fechas de renta representan
+ * la hora elegida en el calendario y no deben desplazarse al convertirlas a UTC.
+ */
+const parseRentalCalendarDate = (value: unknown) => {
+  if (!value) return null
+
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value
+
+  const raw = String(value).trim()
+
+  const dateTimeMatch = raw.match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/
+  )
+
+  if (dateTimeMatch) {
+    const [, year, month, day, hour = '0', minute = '0', second = '0'] = dateTimeMatch
+
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second)
+    )
+  }
+
+  const parsed = new Date(raw)
+
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
 
 function Calendario() {
 
@@ -89,8 +121,8 @@ function Calendario() {
       id: x.id,
       url: '',
       title: x.factura ?? x.notes ?? activoNombre ?? x.title ?? x.nombre ?? '',
-      start: x.startDate ? new Date(x.startDate) : null,
-      end: x.endDate ? new Date(x.endDate) : null,
+      start: parseRentalCalendarDate(x.startDate),
+      end: parseRentalCalendarDate(x.endDate),
       allDay: x.allDay,
       categoria: categoriaNombre,
       categoriaName: categoriaNombre,
