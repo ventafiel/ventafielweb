@@ -182,13 +182,8 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
 
         {readOnly ? (
           <Grid item>
-            {/* En la vista de detalle, regresa al listado de activos cerrando el detalle actual. */}
             <Button
-              variant="tonal"
-              color="primary"
-              startIcon={<ArrowBackIcon />}
-              onClick={handleClose}
-            >
+              variant="tonal"color="primary"startIcon={<ArrowBackIcon />}onClick={handleClose}>
               Volver atrás
             </Button>
           </Grid>
