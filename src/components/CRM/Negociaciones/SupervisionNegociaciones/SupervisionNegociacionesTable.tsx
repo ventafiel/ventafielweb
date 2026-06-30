@@ -755,6 +755,64 @@ const SupervisionNegociacionesTable = () => {
             </div>
           )
         }),
+        columnHelper.display({
+          id: 'tasksRequests',
+          header: () => <div className='text-center w-full'>TAR. / SOL.</div>,
+          cell: ({ row }) => (
+            <div className='flex items-center justify-center gap-2'>
+              <Tooltip title='Tareas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
+                  sx={row.original.tasks > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.tasks > 0 ? row.original.tasks : '-'}
+                </Typography>
+              </Tooltip>
+              <span className='text-textSecondary'>/</span>
+              <Tooltip title='Solicitudes' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.requests > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
+                  sx={row.original.requests > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.requests > 0 ? row.original.requests : '-'}
+                </Typography>
+              </Tooltip>
+            </div>
+          )
+        }),
+        columnHelper.display({
+          id: 'callingsVisits',
+          header: () => <div className='text-center w-full'>LLAM. / VIS.</div>,
+          cell: ({ row }) => (
+            <div className='flex items-center justify-center gap-2'>
+              <Tooltip title='Llamadas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.callings > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
+                  sx={row.original.callings > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.callings > 0 ? row.original.callings : '-'}
+                </Typography>
+              </Tooltip>
+              <span className='text-textSecondary'>/</span>
+              <Tooltip title='Visitas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.visits > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
+                  sx={row.original.visits > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.visits > 0 ? row.original.visits : '-'}
+                </Typography>
+              </Tooltip>
+            </div>
+          )
+        }),
         columnHelper.accessor('phase', {
           header: () => <div className='text-center w-full'>ETAPA</div>,
           cell: ({ row }) => {
@@ -823,7 +881,7 @@ const SupervisionNegociacionesTable = () => {
           }
         }),
         columnHelper.accessor('sellerName', {
-          header: 'RESPONSABLE',
+          header: 'VENDEDOR',
           cell: ({ row }) => {
             const name = row.original.sellerName || ''
             const email = row.original.sellerEmail || ''
@@ -858,6 +916,19 @@ const SupervisionNegociacionesTable = () => {
               </div>
             )
           }
+        }),
+        columnHelper.accessor('product', {
+          header: () => <div className='text-center w-full'>PRODUCTO</div>,
+          cell: ({ row }) => (
+            <div className='flex justify-center'>
+              <Chip
+                label={row.original.product}
+                color={getProductColor(row.original.product)}
+                variant='tonal'
+                size='small'
+              />
+            </div>
+          )
         }),
         columnHelper.accessor('closeDate', {
           header: 'FECHA DE CIERRE',
@@ -904,77 +975,6 @@ const SupervisionNegociacionesTable = () => {
             )
           }
         }),
-        columnHelper.accessor('product', {
-          header: () => <div className='text-center w-full'>PRODUCTO</div>,
-          cell: ({ row }) => (
-            <div className='flex justify-center'>
-              <Chip
-                label={row.original.product}
-                color={getProductColor(row.original.product)}
-                variant='tonal'
-                size='small'
-              />
-            </div>
-          )
-        }),
-        columnHelper.display({
-          id: 'tasksRequests',
-          header: () => <div className='text-center w-full'>TAR. / SOL.</div>,
-          cell: ({ row }) => (
-            <div className='flex items-center justify-center gap-2'>
-              <Tooltip title='Tareas' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
-                  sx={row.original.tasks > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.tasks > 0 ? row.original.tasks : '-'}
-                </Typography>
-              </Tooltip>
-              <span className='text-textSecondary'>/</span>
-              <Tooltip title='Solicitudes' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.requests > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
-                  sx={row.original.requests > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.requests > 0 ? row.original.requests : '-'}
-                </Typography>
-              </Tooltip>
-            </div>
-          )
-        }),
-        columnHelper.display({
-          id: 'callingsVisits',
-          header: () => <div className='text-center w-full'>LLAM. / VIS.</div>,
-          cell: ({ row }) => (
-            <div className='flex items-center justify-center gap-2'>
-              <Tooltip title='Llamadas' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.callings > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
-                  sx={row.original.callings > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.callings > 0 ? row.original.callings : '-'}
-                </Typography>
-              </Tooltip>
-              <span className='text-textSecondary'>/</span>
-              <Tooltip title='Visitas' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.visits > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
-                  sx={row.original.visits > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.visits > 0 ? row.original.visits : '-'}
-                </Typography>
-              </Tooltip>
-            </div>
-          )
-        })
       ],
       [updatingPhase, phaseUpdateSuccess]
     )
