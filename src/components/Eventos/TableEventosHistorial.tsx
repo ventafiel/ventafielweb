@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useMemo } from 'react'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
 import { Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -48,6 +50,8 @@ const columnHelper = createColumnHelper<BoletoHistorial>()
 
 
 const TableEventosHistorial = () => {
+    const paramsRoute = useParams()
+    const dictionary = useMemo(() => TraduccionPages(paramsRoute)?.Eventos || {}, [paramsRoute])
 
     // const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -90,7 +94,7 @@ const TableEventosHistorial = () => {
     const columns = useMemo<ColumnDef<BoletoHistorial, any>[]>(
         () => [
             columnHelper.accessor('clienteNombre', {
-                header: 'COMPRADOR',
+                header: dictionary.Historial?.Comprador || 'COMPRADOR',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <span onClick={() => { setImgSrc('/images/avatars/1.png'); setOpenImg(true); }} style={{ cursor: 'pointer' }}>
@@ -108,7 +112,7 @@ const TableEventosHistorial = () => {
                 )
             }),
             columnHelper.accessor('boletoStatusNombre', {
-                header: 'ESTADO DEL TICKET',
+                header: dictionary.Historial?.EstadoTicket || 'ESTADO DEL TICKET',
                 cell: ({ row }) => {
                     const statusId = row.original.boletoStatusId;
                     let bg = '#FF9F4329';
@@ -117,27 +121,27 @@ const TableEventosHistorial = () => {
 
                     switch(statusId) {
                         case 1:
-                            statusLabel = 'Activo';
+                            statusLabel = dictionary.Activo || 'Activo';
                             bg = '#E0F2FE';
                             text = '#0284C7';
                             break;
                         case 2:
-                            statusLabel = 'Usado';
+                            statusLabel = dictionary.Historial?.Usado || 'Usado';
                             bg = '#E6F9F0';
                             text = '#1BC58D';
                             break;
                         case 3:
-                            statusLabel = 'Cancelado';
+                            statusLabel = dictionary.Historial?.Cancelado || 'Cancelado';
                             bg = '#FFE5E5';
                             text = '#EA5455';
                             break;
                         case 4:
-                            statusLabel = 'Vencido';
+                            statusLabel = dictionary.Historial?.Vencido || 'Vencido';
                             bg = '#FFE5E5';
                             text = '#EA5455';
                             break;
                         default:
-                            statusLabel = row.original.boletoStatusNombre || 'Desconocido';
+                            statusLabel = row.original.boletoStatusNombre || dictionary.Historial?.Desconocido || 'Desconocido';
                             break;
                     }
 
@@ -156,7 +160,7 @@ const TableEventosHistorial = () => {
                 }
             }),
             columnHelper.accessor('ordenFechaCompra', {
-                header: 'FECHA DE COMPRA',
+                header: dictionary.Historial?.FechaCompra || 'FECHA DE COMPRA',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.ordenFechaCompra ? new Date(row.original.ordenFechaCompra).toLocaleDateString() : '-'}
@@ -164,7 +168,7 @@ const TableEventosHistorial = () => {
                 )
             }),
             columnHelper.accessor('fechaUsoBoleto', {
-                header: 'FECHA VALIDACION',
+                header: dictionary.Historial?.FechaValidacion || 'FECHA VALIDACION',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.fechaUsoBoleto ? new Date(row.original.fechaUsoBoleto).toLocaleDateString() : '-'}
@@ -172,7 +176,7 @@ const TableEventosHistorial = () => {
                 )
             }),
             columnHelper.accessor('conciertoNombre', {
-                header: 'EVENTO',
+                header: dictionary.Historial?.Evento || 'EVENTO',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.conciertoNombre || '-'}
@@ -180,7 +184,7 @@ const TableEventosHistorial = () => {
                 )
             }),
             columnHelper.accessor('tipoBoletoNombre', {
-                header: 'Nombre de Boleto',
+                header: dictionary.Historial?.NombreBoleto || 'Nombre de Boleto',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.tipoBoletoNombre || '-'}
@@ -189,7 +193,7 @@ const TableEventosHistorial = () => {
             }),
 
         ],
-        []
+        [dictionary]
     )
 
     const [filtros, setFiltros] = useState({
@@ -372,7 +376,7 @@ const TableEventosHistorial = () => {
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Lista de Boletos
+                        {dictionary.Historial?.ListaBoletos || 'Lista de Boletos'}
                     </Typography>
 
                 </CardContent>
@@ -387,7 +391,7 @@ const TableEventosHistorial = () => {
                                 select
                                 value={filtros.eventoId}
                                 fullWidth
-                                label='Evento'
+                                label={dictionary.Historial?.Evento || 'Evento'}
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
@@ -398,7 +402,7 @@ const TableEventosHistorial = () => {
                                 }}
                             >
                                 <MenuItem key='todos' value='0'>
-                                    Todos
+                                    {dictionary.Todos || 'Todos'}
                                 </MenuItem>
                                  {eventos.map((evt) => {
                                     const id = evt.id !== undefined ? evt.id : evt.eventoId;
@@ -417,7 +421,7 @@ const TableEventosHistorial = () => {
                                 select
                                 value={filtros.tipoBoleto}
                                 fullWidth
-                                label='Tipo de Boleto'
+                                label={dictionary.Historial?.TipoBoleto || 'Tipo de Boleto'}
                                 disabled={filtros.eventoId === '0'}
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
@@ -428,7 +432,7 @@ const TableEventosHistorial = () => {
                                 }}
                             >
                                 <MenuItem key='todos' value='0'>
-                                    Todos
+                                    {dictionary.Todos || 'Todos'}
                                 </MenuItem>
                                 {tiposBoletosDisponibles.map((tipo) => (
                                     <MenuItem key={tipo} value={tipo}>
@@ -442,7 +446,7 @@ const TableEventosHistorial = () => {
                                 select
                                 value={filtros.status}
                                 fullWidth
-                                label='Estado'
+                                label={dictionary.Estado || 'Estado'}
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
@@ -452,19 +456,19 @@ const TableEventosHistorial = () => {
                                 }}
                             >
                                 <MenuItem key={0} value={'0'}>
-                                    Todos
+                                    {dictionary.Todos || 'Todos'}
                                 </MenuItem>
                                 <MenuItem key={1} value={'1'}>
-                                    Activo
+                                    {dictionary.Activo || 'Activo'}
                                 </MenuItem>
                                 <MenuItem key={2} value={'2'}>
-                                    Usado
+                                    {dictionary.Historial?.Usado || 'Usado'}
                                 </MenuItem>
                                 <MenuItem key={3} value={'3'}>
-                                    Cancelado
+                                    {dictionary.Historial?.Cancelado || 'Cancelado'}
                                 </MenuItem>
                                 <MenuItem key={4} value={'4'}>
-                                    Vencido
+                                    {dictionary.Historial?.Vencido || 'Vencido'}
                                 </MenuItem>
                             </CustomTextField>
                         </Grid>
@@ -475,7 +479,7 @@ const TableEventosHistorial = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
+                            <Typography className='hidden sm:block'>{dictionary.Show || 'Show'}</Typography>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
@@ -496,7 +500,7 @@ const TableEventosHistorial = () => {
                         <DebouncedInput
                             value={globalFilter ?? ''}
                             onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Buscar '
+                            placeholder={dictionary.Buscar || 'Buscar'}
                             className='is-[250px]'
                         />
                         <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
@@ -544,7 +548,7 @@ const TableEventosHistorial = () => {
                                             <CircularProgress disableShrink />
                                         ) : data.length === 0 ? (
                                             <Typography variant='h6' color='textSecondary'>
-                                                NO DATA FOUND
+                                                {dictionary.Historial?.NoBoletos || 'No se encontraron boletos'}
                                             </Typography>
                                         ) : null}
                                     </td>

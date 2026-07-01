@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
 import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -56,7 +58,8 @@ const getCategoriaEstado = (categoria: TerminalsTypeWithAction) => {
 
 
 const TableCategoria = () => {
-
+    const paramsRoute = useParams()
+    const dictionary = useMemo(() => TraduccionPages(paramsRoute)?.Eventos || {}, [paramsRoute])
 
     const [rowSelection, setRowSelection] = useState({})
 
@@ -120,13 +123,13 @@ const TableCategoria = () => {
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
             columnHelper.accessor('action', {
-                header: 'Action',
+                header: dictionary.Tablas?.Accion || 'Action',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <PermisosAcciones
                             options={[
                                 {
-                                    text: 'Ver detalles',
+                                    text: dictionary.Ver || 'Ver detalles',
                                     icon: 'tabler-eye text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
@@ -142,7 +145,7 @@ const TableCategoria = () => {
                                     }
                                 },
                                 ({
-                                    text: isCategoriaActiva(getCategoriaEstado(row.original)) ? 'Desactivar' : 'Activar',
+                                    text: isCategoriaActiva(getCategoriaEstado(row.original)) ? (dictionary.Desactivar || 'Desactivar') : (dictionary.Activar || 'Activar'),
                                     icon: 'tabler-switch text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
@@ -162,7 +165,7 @@ const TableCategoria = () => {
                                 }),
 
                                 {
-                                    text: 'Borrar',
+                                    text: dictionary.Eliminar || 'Borrar',
                                     icon: 'tabler-trash text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
@@ -177,8 +180,8 @@ const TableCategoria = () => {
                                             }
 
                                             setDialogInfo({
-                                                title: 'Eliminar Categoría',
-                                                description: '¿Está seguro de que desea eliminar esta categoría?',
+                                                title: dictionary.ConfirmacionEliminarTitulo || 'Eliminar Categoría',
+                                                description: dictionary.Categorias?.ConfirmarEliminar || '¿Está seguro de que desea eliminar esta categoría?',
                                                 isError: false,
                                                 onConfirm: async () => {
                                                     setIsDeleting(true);
@@ -195,8 +198,8 @@ const TableCategoria = () => {
                                                         setConfirmDialogOpen(false);
                                                     } catch (error: any) {
                                                         setDialogInfo({
-                                                            title: 'No se pudo eliminar',
-                                                            description: error.message || 'Ocurrió un error al eliminar la categoría.',
+                                                            title: dictionary.NoSePudoEliminar || 'No se pudo eliminar',
+                                                            description: error.message || dictionary.Categorias?.NoSePudoEliminar || 'Ocurrió un error al eliminar la categoría.',
                                                             isError: true,
                                                             onConfirm: () => setConfirmDialogOpen(false)
                                                         });
@@ -223,7 +226,7 @@ const TableCategoria = () => {
                 enableSorting: false
             }),
             columnHelper.accessor('titulo', {
-                header: 'TÍTULO',
+                header: dictionary.Tablas?.Titulo || 'TÍTULO',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -239,7 +242,7 @@ const TableCategoria = () => {
             }),
             
         ],
-        [toggleCategoriaEstado]
+        [toggleCategoriaEstado, dictionary]
     )
 
     const table = useReactTable({
@@ -340,7 +343,7 @@ const TableCategoria = () => {
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Listado de categorias
+                        {dictionary.Categorias?.ListaCategorias || 'Listado de categorias'}
                     </Typography>
                     
                 </CardContent>
@@ -354,7 +357,7 @@ const TableCategoria = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
+                            <Typography className='hidden sm:block'>{dictionary.Show || 'Show'}</Typography>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
@@ -381,7 +384,7 @@ const TableCategoria = () => {
                                 }))
                                 setGlobalFilter(e.target.value)
                             }}
-                            placeholder='Buscar '
+                            placeholder={dictionary.Buscar || 'Buscar'}
                             className='is-[250px]'
                         />
 
@@ -394,7 +397,7 @@ const TableCategoria = () => {
                                 variant='contained'
                                 onClick={handleOnClick}
                             >
-                                + Crear 
+                                + {dictionary.Crear || 'Crear'} 
                             </Button>
                         </AccionPermisoWrapper>
 
@@ -437,7 +440,7 @@ const TableCategoria = () => {
                                              <CircularProgress disableShrink />
                                          ) : data.length === 0 ? (
                                              <Typography variant='h6' color='textSecondary'>
-                                                 No hay categorías en el momento
+                                                 {dictionary.Categorias?.NoHayCategorias || 'No hay categorías en el momento'}
                                              </Typography>
                                          ) : null}
                                      </td>
@@ -516,11 +519,11 @@ const TableCategoria = () => {
                 <DialogActions>
                     {!dialogInfo.isError && (
                         <Button onClick={() => setConfirmDialogOpen(false)} disabled={isDeleting} color="inherit">
-                            Cancelar
+                            {dictionary.Buttons?.Cancelar || 'Cancelar'}
                         </Button>
                     )}
                     <Button onClick={dialogInfo.onConfirm} disabled={isDeleting} color={dialogInfo.isError ? "primary" : "error"} variant="contained">
-                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? 'Entendido' : 'Eliminar')}
+                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? (paramsRoute.lang === 'es' ? 'Entendido' : 'OK') : (dictionary.Eliminar || 'Eliminar'))}
                     </Button>
                 </DialogActions>
             </Dialog>
