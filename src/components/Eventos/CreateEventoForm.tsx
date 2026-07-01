@@ -190,7 +190,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
         const response = await GetCategorias(empresaId);
 
         // Mapear las categorías al formato esperado
-        const categoriasMapeadas = (response || []).map((cat: any) => ({
+        const categoriasMapeadas = (Array.isArray(response) ? response : []).map((cat: any) => ({
           value: cat.titulo || cat.nombre || cat.categoria || '',
           label: cat.titulo || cat.nombre || cat.categoria || ''
         }));
@@ -316,12 +316,10 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     try {
       const invalidTicketIndex = form.tickets.findIndex(ticket => {
         const cantidad = Number(ticket.cantidad)
+        const tieneVentas = ticketTieneVentas(ticket)
+        const minQty = tieneVentas ? toNumber(ticket.cantidadDisponibleOriginal, 1) : 1
 
-        if (ticketTieneVentas(ticket)) {
-          return cantidad < toNumber(ticket.cantidadDisponibleOriginal)
-        }
-
-        return cantidad <= 0
+        return cantidad < minQty
       })
 
       if (invalidTicketIndex !== -1) {
@@ -713,8 +711,15 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
                               value={ticket.cantidad}
                               onChange={(e) => {
                                 const val = e.target.value;
-                                
+
                                 handleTicketChange(index, 'cantidad', val === '' ? '' : Number(val));
+                              }}
+                              onBlur={(e) => {
+                                const val = e.target.value === '' ? 0 : Number(e.target.value);
+
+                                if (val < cantidadMinima) {
+                                  handleTicketChange(index, 'cantidad', cantidadMinima);
+                                }
                               }}
                               fullWidth
                               disabled={readOnly}

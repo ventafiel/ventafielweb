@@ -86,7 +86,7 @@ const TableCategoria = () => {
             const response = await GetCategorias(params.empresaId)
 
 
-            if (response.length === 0) {
+            if (!Array.isArray(response) || response.length === 0) {
                 setData([]);
 
                 return;
@@ -432,15 +432,15 @@ const TableCategoria = () => {
                         {table.getFilteredRowModel().rows.length === 0 ? (
                             <tbody>
                                 <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {loading ? (
-                                            <CircularProgress disableShrink />
-                                        ) : data.length === 0 ? (
-                                            <Typography variant='h6' color='textSecondary'>
-                                                NO DATA FOUND
-                                            </Typography>
-                                        ) : null}
-                                    </td>
+                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                         {loading ? (
+                                             <CircularProgress disableShrink />
+                                         ) : data.length === 0 ? (
+                                             <Typography variant='h6' color='textSecondary'>
+                                                 No hay categorías en el momento
+                                             </Typography>
+                                         ) : null}
+                                     </td>
                                 </tr>
                             </tbody>
                         ) : (

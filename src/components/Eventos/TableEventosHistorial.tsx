@@ -15,7 +15,7 @@ import { fuzzyFilter } from '@/components/GiftCards/GiftcardsTable/ConsumoGiftca
 import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import classnames from 'classnames'
-import { GetHistorialComprasEmpresa } from '@/libs/EventoApi/eventoApiRequest'
+import { GetHistorialComprasEmpresa, GetEventosNombres } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -57,8 +57,33 @@ const TableEventosHistorial = () => {
 
     const [loading, setLoading] = useState(false)
 
+    const [eventos, setEventos] = useState<{ id?: any; eventoId?: any; nombre?: string; conciertoNombre?: string; titulo?: string }[]>([])
 
-    useEffect(() => { }, [])
+    useEffect(() => {
+        const fetchEventos = async () => {
+            try {
+                const storedValues = localStorage.getItem('Values')
+
+                if (storedValues) {
+                    const parsed = JSON.parse(storedValues)
+
+                    if (parsed?.empresaId) {
+                        const response = await GetEventosNombres({ empresaId: parsed.empresaId })
+
+                        if (Array.isArray(response)) {
+                            setEventos(response)
+                        } else if (response && Array.isArray(response.data)) {
+                            setEventos(response.data)
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching eventos:', error)
+            }
+        }
+
+        fetchEventos()
+    }, [])
 
     const [globalFilter, setGlobalFilter] = useState('')
 
@@ -172,15 +197,40 @@ const TableEventosHistorial = () => {
         fecha_hasta: '',
         busqueda: '',
         status: '0',
+        eventoId: '0',
+        tipoBoleto: '0',
         rows: 10,
         page: 1
     })
 
     const tableData = useMemo(() => {
-        if (!filtros.status || filtros.status === '0') return data;
+        let filtered = data;
 
-        return data.filter(item => item.boletoStatusId.toString() === filtros.status);
-    }, [data, filtros.status]);
+        if (filtros.status && filtros.status !== '0') {
+            filtered = filtered.filter(item => item.boletoStatusId.toString() === filtros.status);
+        }
+
+        if (filtros.eventoId && filtros.eventoId !== '0') {
+            filtered = filtered.filter(item => item.eventoId.toString() === filtros.eventoId);
+
+            if (filtros.tipoBoleto && filtros.tipoBoleto !== '0') {
+                filtered = filtered.filter(item => item.tipoBoletoNombre === filtros.tipoBoleto);
+            }
+        }
+
+        return filtered;
+    }, [data, filtros.status, filtros.eventoId, filtros.tipoBoleto]);
+
+    const tiposBoletosDisponibles = useMemo(() => {
+        if (filtros.eventoId === '0') {
+            return [];
+        }
+
+        const filteredTickets = data.filter(item => item.eventoId.toString() === filtros.eventoId);
+        const uniqueTipos = Array.from(new Set(filteredTickets.map(item => item.tipoBoletoNombre).filter(Boolean)));
+
+        return uniqueTipos;
+    }, [data, filtros.eventoId]);
 
     const table = useReactTable({
         data: tableData,
@@ -332,6 +382,61 @@ const TableEventosHistorial = () => {
 
 
 
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.eventoId}
+                                fullWidth
+                                label='Evento'
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        eventoId: e.target.value,
+                                        tipoBoleto: '0',
+                                        page: 1
+                                    }))
+                                }}
+                            >
+                                <MenuItem key='todos' value='0'>
+                                    Todos
+                                </MenuItem>
+                                 {eventos.map((evt) => {
+                                    const id = evt.id !== undefined ? evt.id : evt.eventoId;
+                                    const name = evt.titulo || evt.nombre || evt.conciertoNombre || 'Evento sin nombre';
+
+                                    return (
+                                        <MenuItem key={id} value={String(id)}>
+                                            {name}
+                                        </MenuItem>
+                                    );
+                                })}
+                            </CustomTextField>
+                        </Grid>
+                        <Grid item xs={12} sm={6} md={3}>
+                            <CustomTextField
+                                select
+                                value={filtros.tipoBoleto}
+                                fullWidth
+                                label='Tipo de Boleto'
+                                disabled={filtros.eventoId === '0'}
+                                onChange={(e) => {
+                                    setFiltros((prevValue) => ({
+                                        ...prevValue,
+                                        tipoBoleto: e.target.value,
+                                        page: 1
+                                    }))
+                                }}
+                            >
+                                <MenuItem key='todos' value='0'>
+                                    Todos
+                                </MenuItem>
+                                {tiposBoletosDisponibles.map((tipo) => (
+                                    <MenuItem key={tipo} value={tipo}>
+                                        {tipo}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                        </Grid>
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select

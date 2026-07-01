@@ -69,7 +69,7 @@ const TableEventosComponent = () => {
             try {
                 const response = await GetCategorias(params.empresaId)
 
-                const categoriasMapeadas = (response || [])
+                const categoriasMapeadas = (Array.isArray(response) ? response : [])
                     .map((categoria: any) => {
                         const value = categoria.titulo || categoria.nombre || categoria.categoria || ''
 
@@ -94,7 +94,7 @@ const TableEventosComponent = () => {
             const response = await GetEventos(params.empresaId) 
 
 
-            if (response.length === 0) {
+            if (!Array.isArray(response) || response.length === 0) {
                 setData([]);
 
                 return;
@@ -574,7 +574,7 @@ const TableEventosComponent = () => {
                                                     <CircularProgress disableShrink />
                                                 ) : data.length === 0 ? (
                                                     <Typography variant='h6' color='textSecondary'>
-                                                        NO DATA FOUND
+                                                        No hay eventos en el momento
                                                     </Typography>
                                                 ) : null}
                                             </td>
