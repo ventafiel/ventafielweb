@@ -1,5 +1,5 @@
 
-import { Ecommerce } from '../ApiConfi'
+import { Ecommerce, EmpresaApI } from '../ApiConfi'
 
 
 export const GetComplaints = async params => {
@@ -285,17 +285,13 @@ export async function DeleteReasonsForComplaints(params) {
 }
 
 
-export const GetSucursalesForComplaints = async () => {
+export const GetSucursalesForComplaints = async params => {
   try {
     const token = localStorage.getItem('Token');
 
-    let url = `/palapizza/Sucursall/all`
-
-
-    const response = await fetch(`${Ecommerce}${url}`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${params.rnc}&status=${params.status}`, {
       method: 'GET',
       headers: {
-           'Content-Type': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`,
       },
     })

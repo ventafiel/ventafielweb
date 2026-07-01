@@ -13,7 +13,7 @@ import CustomAvatar from '@/@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetNewProspectsReport } from '@/libs/CRMApi/NegotiationsRequests'
-import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores'
+import CustomSelectVendedoresVF from '@/components/CRM/CustomSelectVendedoresVF'
 
 import tableStyles from '@core/styles/table.module.css'
 import ReportProspectDeatils from './ReportProspects/ReportProspectDeatils';
@@ -160,8 +160,7 @@ export default function ReportProspects() {
                             ))}
                         </CustomTextField>
 
-                        <CustomSelectVendedores
-                            supervisor={0}
+                        <CustomSelectVendedoresVF
                             selectedSeller={selectedSeller}
                             onSellerSelect={setSelectedSeller}
                             label=""
