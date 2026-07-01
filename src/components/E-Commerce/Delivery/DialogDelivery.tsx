@@ -44,6 +44,19 @@ type Prop = {
 
 }
 
+const getResponseMessage = (response: unknown, fallback: string) => {
+  if (typeof response === 'string') return response
+
+  if (response && typeof response === 'object') {
+    const result = response as Record<string, unknown>
+    const message = result.message ?? result.mensaje ?? result.title
+
+    if (typeof message === 'string') return message
+  }
+
+  return fallback
+}
+
 export default function DialogDelivery({ open, onClose, params, Refrescardata, dataupdate }: Prop) {
 
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
@@ -66,6 +79,14 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
+  useEffect(() => {
+    if (!alert) return
+
+    const timeoutId = window.setTimeout(() => setAlert(null), 3000)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [alert])
 
   // Inicializa el estado con los datos de `dataupdate`
   const [Data, SetData] = useState<Delivery>({
@@ -258,7 +279,10 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
     if (dataupdate.id != 0) {
       UpdateDelivery(datos).then((resp) => {
-        setAlert({ message: resp, severity: 'success' })
+        setAlert({
+          message: getResponseMessage(resp, 'Delivery actualizado correctamente'),
+          severity: 'success'
+        })
         handleClose()
         Refrescardata()
       }).catch((error) => {
@@ -286,7 +310,10 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
 
       CreateNewDelivery(createModel).then((resp) => {
         handleClose()
-        setAlert({ message: resp, severity: 'success' })
+        setAlert({
+          message: getResponseMessage(resp, 'Delivery creado correctamente'),
+          severity: 'success'
+        })
         Refrescardata()
       }).catch((error) => {
         console.log(error)
@@ -295,10 +322,6 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       })
     }
   }
-
-  setTimeout(() => {
-    setAlert(null)
-  }, 1000)
 
   return (
     <>
