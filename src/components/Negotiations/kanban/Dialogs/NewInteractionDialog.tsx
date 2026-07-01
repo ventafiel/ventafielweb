@@ -10,8 +10,9 @@ import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import Alert from '@mui/material/Alert'
 import { useAtomValue } from 'jotai'
-import { negotiationsAtom } from '@/atoms/negotiationsAtom'
+import { negotiationsAtom, type NegotiationType } from '@/atoms/negotiationsAtom'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
+import { GetNegotiationbyId } from '@/libs/CRMApi/NegotiationsRequests'
 
 /*interface InteractionType {
     InteractionTemplateCode: string;
@@ -33,7 +34,7 @@ type Prop = {
 const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
     const negotiations = useAtomValue(negotiationsAtom)
 
-    const currentNegotiation = negotiations.find(n => n.dealsId === dealId)
+    const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
 
     const initialData = {
         tipoInteraccion: '',
@@ -118,12 +119,30 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
     }
 
     useEffect(() => {
-        if (open) {
-            setData(initialData)
-            setContacts([])
-            setAlert(null)
-            if (currentNegotiation) fetchData()
+        if (!open) return
+
+        setData(initialData)
+        setContacts([])
+        setAlert(null)
+
+        const fromAtom = negotiations.find(n => n.dealsId === dealId)
+
+        if (fromAtom) {
+            setCurrentNegotiation(fromAtom)
+
+            return
         }
+
+        GetNegotiationbyId(dealId)
+            .then((negotiation: NegotiationType) => setCurrentNegotiation(negotiation))
+            .catch(() => {
+                setCurrentNegotiation(undefined)
+                setAlert({ message: 'No se pudo cargar la negociación', severity: 'error' })
+            })
+    }, [open, dealId])
+
+    useEffect(() => {
+        if (open && currentNegotiation) fetchData()
     }, [open, currentNegotiation?.contactDocument])
 
     const createInteraction = async () => {
@@ -149,7 +168,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                 CustomerServiceExec_: currentNegotiation.customerServiceExecContact,
                 SalesPersonCode: currentNegotiation.sellerId.toString(),
                 CompanyId: 'TB',
-                DealId: currentNegotiation.dealsId
+                DealId: currentNegotiation.dealsId || dealId
             }
 
             // await fetch('http://localhost:44308/api/interactions', {
