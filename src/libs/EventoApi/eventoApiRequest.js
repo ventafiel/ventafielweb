@@ -20,6 +20,7 @@ export const GetEventos = async params => {
 
     if (!response.ok) {
       const errorText = await response.text();
+
       throw new Error(`Error ${response.status}: ${errorText}`);
     }
 
@@ -47,6 +48,7 @@ export const GetEventosbyId = async params => {
 
     if (!response.ok) {
       const errorText = await response.text();
+
       throw new Error(`Error ${response.status}: ${errorText}`);
     }
 
@@ -130,6 +132,7 @@ export const GetCategorias = async (params) => {
 
     if (!response.ok) {
       const errorText = await response.text();
+
       throw new Error(`Error ${response.status}: ${errorText}`);
     }
 
@@ -158,6 +161,7 @@ export const CreateCategoria = async (params) => {
 
     if (!response.ok) {
       const errorText = await response.text();
+
       throw new Error(`Error ${response.status}: ${errorText}`);
     }
 
@@ -212,6 +216,7 @@ export const GetBoletos = async (params) => {
 
     if (!response.ok) {
       const errorText = await response.text();
+
       throw new Error(`Error ${response.status}: ${errorText}`);
     }
 
@@ -239,6 +244,7 @@ export const GetHistorialComprasEmpresa = async (empresaId, pageNumber, pageSize
 
     if (!response.ok) {
       const errorText = await response.text();
+
       throw new Error(`Error ${response.status}: ${errorText}`);
     }
 
@@ -459,6 +465,7 @@ export const GetEventosNombres = async params => {
 
     if (!response.ok) {
       const errorText = await response.text();
+      
       throw new Error(`Error ${response.status}: ${errorText}`);
     }
 
