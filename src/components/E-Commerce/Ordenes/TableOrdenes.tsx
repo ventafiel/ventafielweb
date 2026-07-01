@@ -520,25 +520,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       },
                     },
                   },
-                  {
-                    text: 'Despachado',
-                    icon: 'tabler-check text-[22px]',
-                    menuItemProps: {
-                      className: 'flex items-center gap-5 text-textSecondary',
-                      style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
-                      onClick: () => {
-                        if (row.original.StatusID == 17) {
-                          handlerClickEvent([row.original.ID], 18, 'Despachado', row.original.ClienteID);
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
-                        }
-                      }
-                    }
-                  },
+                 
                   {
                     text: 'Asignar delivery',
                     icon: 'tabler-user-check text-[22px]',
@@ -552,6 +534,25 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar o regresar el estatus de una orden',
+                            icon: 'error',
+                            preConfirm: () => location.reload()
+                          });
+                        }
+                      }
+                    }
+                  },
+                   {
+                    text: 'Despachado',
+                    icon: 'tabler-check text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
+                      onClick: () => {
+                        if (row.original.StatusID == 17) {
+                          handlerClickEvent([row.original.ID], 18, 'Despachado', row.original.ClienteID);
+                        } else {
+                          sweealert.fire({
+                            text: 'No puedes saltar estados en tus órdenes',
                             icon: 'error',
                             preConfirm: () => location.reload()
                           });
