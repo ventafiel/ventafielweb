@@ -254,6 +254,7 @@
           "ConfigurarPermisos": "配置权限",
           "AsignarRol": "分配角色",
           "Restablecer": "重置密码",
+          "CambiarPasswordDirecto": "直接更改密码",
           "Guardar": "保存",
           "Cancelar": "取消",
           "ActivarTerminal": "激活终端",
@@ -291,8 +292,10 @@
           "texto3": "电话",
           "boton1": "保存",
           "boton2": "取消"
-        },
-          "Support": {
+        }
+      }
+    },
+    "Support": {
           "Soporte": "支持",
           "Contactos": "联系方式",
           "carts": {
@@ -1646,8 +1649,67 @@
     "name": "礼品卡",
     "Boletos": "票",
     "Consumos": "消费"
-  }
-  }
+  },
+  "Eventos": {
+    "MenuEventos": "活动",
+    "MenuBoletos": "门票",
+    "MenuTutorial": "教程",
+    "Historial": {
+      "ListaBoletos": "门票列表",
+      "Comprador": "购买人",
+      "EstadoTicket": "门票状态",
+      "FechaCompra": "购买日期",
+      "FechaValidacion": "验证日期",
+      "Evento": "活动",
+      "TipoBoleto": "门票类型",
+      "NombreBoleto": "门票名称",
+      "Usado": "已使用",
+      "Cancelado": "已取消",
+      "Vencido": "已过期",
+      "Desconocido": "未知",
+      "NoBoletos": "未找到门票"
+    },
+    "ListaEventos": "活动列表",
+    "FechaInicio": "开始日期",
+    "TodosLosEventos": "所有活动",
+    "VerTodos": "查看全部",
+    "Tipo": "类型",
+    "Todos": "全部",
+    "Estado": "状态",
+    "Activo": "启用",
+    "Inactivo": "禁用",
+    "Show": "显示",
+    "Buscar": "搜索",
+    "Crear": "创建",
+    "NoHayEventos": "目前暂无活动",
+    "ConfirmacionEliminarTitulo": "删除活动",
+    "ConfirmacionEliminarMensaje": "您确定要删除此活动吗？",
+    "Eliminar": "删除",
+    "Ver": "查看",
+    "Modificar": "修改",
+    "Desactivar": "停用",
+    "Activar": "启用",
+    "NoSePudoEliminar": "无法删除",
+    "ErrorEliminarEvento": "删除活动时出错。",
+    "Tablas": {
+      "Titulo": "标题",
+      "Categoria": "类别",
+      "CuposDisponibles": "可用名额",
+      "FechaInicio": "开始日期",
+      "Estado": "状态",
+      "Accion": "操作"
+    },
+    "Categorias": {
+      "ListaCategorias": "类别列表",
+      "NoHayCategorias": "目前暂无类别",
+      "NuevaCategoria": "新类别",
+      "CrearCategoria": "创建类别",
+      "Nombre": "名称",
+      "Descripcion": "描述",
+      "ConfirmarEliminar": "您确定要删除此类别吗？",
+      "NoSePudoEliminar": "目前无法删除此类别。",
+      "EliminadaExito": "类别删除成功。"
+    }
   }
 }
 

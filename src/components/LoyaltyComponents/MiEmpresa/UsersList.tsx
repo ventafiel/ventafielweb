@@ -19,7 +19,6 @@ export default function UsersList() {
     }
   }, [DataRequest.data])
 
-  console.log(Data)
 
   const Refrescardata = () => {
     GetUserList(Values.empresaId).then(res => {

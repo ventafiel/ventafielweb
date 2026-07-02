@@ -245,6 +245,7 @@
         "ConfigurarPermisos": "إعداد الصلاحيات",
         "AsignarRol": "تعيين دور",
         "Restablecer": "إعادة تعيين كلمة المرور",
+        "CambiarPasswordDirecto": "تغيير كلمة المرور مباشرة",
         "Guardar": "حفظ",
         "Cancelar": "إلغاء",
         "NuevoCliente": "عميل جديد",
@@ -981,8 +982,9 @@
         "VentasporPaises": "المبيعات حسب الدول",
         "Resumenventasmensuales": "ملخص المبيعات الشهرية",
         "Resumengananciasانuales": "ملخص الأرباح السنوية"
-      },
-        "Referimiento": {
+      }
+    },
+    "Referimiento": {
           "Referidos": "الإحالات",
           "ReferidosCards": {
             "UsuariosReferidos": {
@@ -1687,7 +1689,8 @@
           "answer": "نعم. في قسم \"الأمان\"، ادخل إلى \"المستخدمين\"، ومن عجلة الإجراءات اختر \"إنشاء\". ستظهر شاشة تحتوي على البيانات والأدوار اللازمة لإنشاء المستخدم."
         }
       }
-    },
+    }
+  },
  "AppModule": {
   "Submenu": {
    "App": "تطبيق",
@@ -1823,6 +1826,67 @@
   "name": "بطاقات الهدايا",
   "Boletos": "البطاقات",
   "Consumos": "الاستهلاك"
-}}
- }}
+},
+"Eventos": {
+  "MenuEventos": "الفعاليات",
+  "MenuBoletos": "التذاكر",
+  "MenuTutorial": "التعليمي",
+  "Historial": {
+    "ListaBoletos": "قائمة التذاكر",
+    "Comprador": "المشتري",
+    "EstadoTicket": "حالة التذكرة",
+    "FechaCompra": "تاريخ الشراء",
+    "FechaValidacion": "تاريخ التحقق",
+    "Evento": "الفعالية",
+    "TipoBoleto": "نوع التذكرة",
+    "NombreBoleto": "اسم التذكرة",
+    "Usado": "مستخدم",
+    "Cancelado": "ملغي",
+    "Vencido": "منتهي الصلاحية",
+    "Desconocido": "غير معروف",
+    "NoBoletos": "لم يتم العثور على تذاكر"
+  },
+  "ListaEventos": "قائمة الفعاليات",
+  "FechaInicio": "تاريخ البدء",
+  "TodosLosEventos": "جميع الفعاليات",
+  "VerTodos": "عرض الكل",
+  "Tipo": "النوع",
+  "Todos": "الكل",
+  "Estado": "الحالة",
+  "Activo": "نشط",
+  "Inactivo": "غير نشط",
+  "Show": "عرض",
+  "Buscar": "بحث",
+  "Crear": "إنشاء",
+  "NoHayEventos": "لا توجد فعاليات في الوقت الحالي",
+  "ConfirmacionEliminarTitulo": "حذف الفعالية",
+  "ConfirmacionEliminarMensaje": "هل أنت متأكد أنك تريد حذف هذه الفعالية؟",
+  "Eliminar": "حذف",
+  "Ver": "عرض",
+  "Modificar": "تعديل",
+  "Desactivar": "تعطيل",
+  "Activar": "تنشيط",
+  "NoSePudoEliminar": "تعذر الحذف",
+  "ErrorEliminarEvento": "حدث خطأ أثناء حذف الفعالية.",
+  "Tablas": {
+    "Titulo": "العنوان",
+    "Categoria": "الفئة",
+    "CuposDisponibles": "الأماكن المتاحة",
+    "FechaInicio": "تاريخ البدء",
+    "Estado": "الحالة",
+    "Accion": "الإجراء"
+  },
+  "Categorias": {
+    "ListaCategorias": "قائمة الفئات",
+    "NoHayCategorias": "لا توجد فئات في الوقت الحالي",
+    "NuevaCategoria": "فئة جديدة",
+    "CrearCategoria": "إنشاء فئة",
+    "Nombre": "الاسم",
+    "Descripcion": "الوصف",
+    "ConfirmarEliminar": "هل أنت متأكد أنك تريد حذف هذه الفئة؟",
+    "NoSePudoEliminar": "تعذر حذف الفئة في الوقت الحالي.",
+    "EliminadaExito": "تم حذف الفئة بنجاح."
+  }
+}
+}
 

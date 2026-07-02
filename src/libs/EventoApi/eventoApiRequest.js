@@ -10,8 +10,6 @@ export const GetEventos = async params => {
       throw new Error('Token no encontrado en localStorage');
     }
 
-
-
     const response = await fetch(`${evento}/Eventos/GetEventos?empresaId=${params}`, {
       method: 'GET',
       headers: {
@@ -20,9 +18,15 @@ export const GetEventos = async params => {
       }
     })
 
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error;
   }
 }
 
@@ -34,8 +38,6 @@ export const GetEventosbyId = async params => {
       throw new Error('Token no encontrado en localStorage');
     }
 
-
-
     const response = await fetch(`${evento}/Eventos/GetEventos?empresaId=${params}`, {
       method: 'GET',
       headers: {
@@ -44,9 +46,15 @@ export const GetEventosbyId = async params => {
       }
     })
 
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error;
   }
 }
 
@@ -110,6 +118,10 @@ export const GetCategorias = async (params) => {
   try {
     const token = localStorage.getItem('Token');
 
+    if (!token) {
+      throw new Error('Token no encontrado en localStorage');
+    }
+
     const response = await fetch(`${evento}/Categorias/GetCategorias?empresaId=${params}`, {
       method: 'GET',
       headers: {
@@ -118,15 +130,25 @@ export const GetCategorias = async (params) => {
       }
     })
 
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error;
   }
 }
 
 export const CreateCategoria = async (params) => {
   try {
     const token = localStorage.getItem('Token');
+
+    if (!token) {
+      throw new Error('Token no encontrado en localStorage');
+    }
 
     const response = await fetch(`${evento}/Categorias/CreateCategoria`, {
       method: 'POST',
@@ -137,9 +159,15 @@ export const CreateCategoria = async (params) => {
       body: JSON.stringify(params)
     })
 
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error;
   }
 }
 
@@ -173,6 +201,10 @@ export const GetBoletos = async (params) => {
   try {
     const token = localStorage.getItem('Token');
 
+    if (!token) {
+      throw new Error('Token no encontrado en localStorage');
+    }
+
     const response = await fetch(`${evento}/Eventos/GetBoletos?empresaId=${params}`, {
       method: 'GET',
 
@@ -182,15 +214,25 @@ export const GetBoletos = async (params) => {
       }
     })
 
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error;
   }
 }
 
 export const GetHistorialComprasEmpresa = async (empresaId, pageNumber, pageSize) => {
   try {
     const token = localStorage.getItem('Token');
+
+    if (!token) {
+      throw new Error('Token no encontrado en localStorage');
+    }
 
     const response = await fetch(`${evento}/orders/GetHistorialComprasEmpresa?empresaId=${empresaId}&pageNumber=${pageNumber}&pageSize=${pageSize}`, {
       method: 'GET',
@@ -200,9 +242,15 @@ export const GetHistorialComprasEmpresa = async (empresaId, pageNumber, pageSize
       }
     })
 
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error;
   }
 }
 
@@ -394,6 +442,34 @@ export const CategoriaUpdateEstado = async (id, estado) => {
     const result = await response.json();
 
     return result;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export const GetEventosNombres = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    if (!token) {
+      throw new Error('Token no encontrado en localStorage');
+    }
+
+    const response = await fetch(`${evento}/Orders/GetEventosNombres?empresaId=${params.empresaId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      
+      throw new Error(`Error ${response.status}: ${errorText}`);
+    }
+
+    return response.json()
   } catch (error) {
     throw error;
   }
