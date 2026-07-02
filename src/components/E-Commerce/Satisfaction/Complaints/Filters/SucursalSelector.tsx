@@ -1,49 +1,38 @@
 import CustomTextField from "@/@core/components/mui/TextField"
 import { CircularProgress, MenuItem, TextField } from "@mui/material"
-import {type ChangeEvent, useEffect, useState } from "react"
+import {type ChangeEvent, useCallback, useEffect, useState } from "react"
 import type { Sucursal } from "./Interfaces/Sucursales"
-import type { SucursalesPalapizza } from "./Interfaces/SucursalOduPalaPizza"
 import { GetSucursalesForComplaints } from "@/libs/Ecommerce/ComplaintsRequests"
 
 
 interface Props {
   setSucursal: (sucursalId: number) => void
+  rnc: string
 }
 
-export default function SucursalSelector({ setSucursal }: Props) {
+export default function SucursalSelector({ setSucursal, rnc }: Props) {
   const [sucursalSelected, setSucursalSelected] = useState<number>(0)
-  const [sucursalesPalaPizza, setSucursalesPalaPizza] = useState<SucursalesPalapizza[]>([])
   const [sucursales, setSucursales] = useState<Sucursal[]>([])
    const [searchTerm, setSearchTerm] = useState('');
    const [dataLoaded, setDataLoaded] = useState<boolean>(false)
 
-  useEffect(() => {
-    GetSucursales();
-
-  },[])
-
-  useEffect(() => {
-    MapSucursales();
-
-  },[sucursalesPalaPizza])
-
-
-  const  GetSucursales = async () => {
+  const  GetSucursales = useCallback(async () => {
     setDataLoaded(false);
-    const data: SucursalesPalapizza[] = await GetSucursalesForComplaints();
+    const data = await GetSucursalesForComplaints({ rnc, status: 'ACT' });
 
-    setDataLoaded(true);
-    setSucursalesPalaPizza(data);
-  }
-
-  const MapSucursales = () => {
-    const mappedSucursales: Sucursal[] = sucursalesPalaPizza.map(sucursal => ({
-      id: sucursal.id,
-      name: sucursal.name
+    const mappedSucursales: Sucursal[] = (Array.isArray(data) ? data : []).map(sucursal => ({
+      id: Number(sucursal.empresaid ?? sucursal.EmpresaID ?? sucursal.id ?? sucursal.SucursalID),
+      name: String(sucursal.nombre ?? sucursal.Name ?? sucursal.name ?? '')
     }))
 
     setSucursales(mappedSucursales);
-  }
+    setDataLoaded(true);
+  }, [rnc])
+
+  useEffect(() => {
+    GetSucursales();
+
+  },[GetSucursales])
 
   const onSucursalSelected = (value: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     setSucursal(Number(value.target.value));

@@ -144,8 +144,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
+          const primerLink = modulos?.[0]?.link;
+
           if (Type == 'p') {
-            router.push('/MyCompany')
+            router.push(primerLink)
           } else if (Type == 'c') {
             router.push('/Consumos/Consumos')
           } else if (Type == 'th') {

@@ -123,8 +123,10 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
+          const primerLink = modulos?.[0]?.link;
+
           if (Type === 'p') {
-            router.push('/MyCompany')
+            router.push(primerLink)
           } else if (Type === 'c') {
             router.push('/CreditLine/Cliente/Reportes')
           } else {

@@ -1,14 +1,19 @@
 import CustomTextField from '@/@core/components/mui/TextField';
 import { Card, CardContent, CardHeader } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface Props {
+    initialPoliticas?: string;
     onPoliticasChange: (value: string) => void;
     readOnly?: boolean;
 }
 
-const Politicas = ({ onPoliticasChange, readOnly = false }: Props) => {
-    const [politicas, setPoliticas] = useState<string>('');
+const Politicas = ({ initialPoliticas = '', onPoliticasChange, readOnly = false }: Props) => {
+    const [politicas, setPoliticas] = useState<string>(initialPoliticas);
+
+    useEffect(() => {
+        setPoliticas(initialPoliticas);
+    }, [initialPoliticas]);
 
     return (
         <Card>

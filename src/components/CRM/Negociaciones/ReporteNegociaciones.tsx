@@ -16,7 +16,7 @@ import Buttonexport from '@/components/utils/Buttonexport'
 import { GetBusinessReport } from '@/libs/CRMApi/NegotiationsRequests'
 
 import tableStyles from '@core/styles/table.module.css'
-import CustomSelectVendedores from '../CustomSelectVendedores';
+import CustomSelectVendedoresVF from '../CustomSelectVendedoresVF';
 import ProductsSelectorFromMagynet from './ProductsSelectorFromMagynet';
 import NegotiationsPerMonthDetails from '@/components/CRM/Negociaciones/NegotiationsPerMonth/NegotiationsPerMonthDetails'
 
@@ -166,7 +166,7 @@ export default function ReporteNegociaciones() {
                 <MenuItem key={year} value={year}>{year}</MenuItem>
               ))}
             </CustomTextField>
-            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+            <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
             <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} />
           </div>
 

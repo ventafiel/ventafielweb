@@ -1846,6 +1846,10 @@
     }
   },
   "AppModule": {
+    "Submenu": {
+      "App": "App",
+      "Implementacion": "Implementación"
+    },
     "Tabla": {
       "Encabezados": [
         "Acciones",
@@ -1978,5 +1982,66 @@
     "name": "Tarjetas de Regalo",
     "Boletos": "Boletos",
     "Consumos": "Consumos"
+  },
+  "Eventos": {
+    "MenuEventos": "Eventos",
+    "MenuBoletos": "Boletos",
+    "MenuTutorial": "Tutorial",
+    "Historial": {
+      "ListaBoletos": "Lista de Boletos",
+      "Comprador": "COMPRADOR",
+      "EstadoTicket": "ESTADO DEL TICKET",
+      "FechaCompra": "FECHA DE COMPRA",
+      "FechaValidacion": "FECHA VALIDACION",
+      "Evento": "EVENTO",
+      "TipoBoleto": "Tipo de Boleto",
+      "NombreBoleto": "Nombre de Boleto",
+      "Usado": "Usado",
+      "Cancelado": "Cancelado",
+      "Vencido": "Vencido",
+      "Desconocido": "Desconocido",
+      "NoBoletos": "No se encontraron boletos"
+    },
+    "ListaEventos": "Lista de Eventos",
+    "FechaInicio": "Fecha de Inicio",
+    "TodosLosEventos": "Todos los eventos",
+    "VerTodos": "Ver todos",
+    "Tipo": "Tipo",
+    "Todos": "Todos",
+    "Estado": "Estado",
+    "Activo": "Activo",
+    "Inactivo": "Inactivo",
+    "Show": "Mostrar",
+    "Buscar": "Buscar",
+    "Crear": "Crear",
+    "NoHayEventos": "No hay eventos en el momento",
+    "ConfirmacionEliminarTitulo": "Eliminar Evento",
+    "ConfirmacionEliminarMensaje": "¿Seguro que deseas eliminar este evento?",
+    "Eliminar": "Eliminar",
+    "Ver": "Ver",
+    "Modificar": "Modificar",
+    "Desactivar": "Desactivar",
+    "Activar": "Activar",
+    "NoSePudoEliminar": "No se pudo eliminar",
+    "ErrorEliminarEvento": "Ocurrió un error al eliminar el evento.",
+    "Tablas": {
+      "Titulo": "TÍTULO",
+      "Categoria": "Categoria",
+      "CuposDisponibles": "CUPOS DISPONIBLES",
+      "FechaInicio": "FECHA DE INICIO",
+      "Estado": "ESTADO",
+      "Accion": "Acción"
+    },
+    "Categorias": {
+      "ListaCategorias": "Lista de Categorías",
+      "NoHayCategorias": "No hay categorías en el momento",
+      "NuevaCategoria": "Nueva Categoría",
+      "CrearCategoria": "Crear Categoría",
+      "Nombre": "Nombre",
+      "Descripcion": "Descripción",
+      "ConfirmarEliminar": "¿Seguro que deseas eliminar esta categoría?",
+      "NoSePudoEliminar": "No se pudo eliminar la categoría en ese momento.",
+      "EliminadaExito": "Categoría eliminada con éxito."
+    }
   }
 }
