@@ -267,6 +267,7 @@
         "ConfigurarPermisos": "Configure Permissions",
         "AsignarRol": "Assign Role",
         "Restablecer": "Reset Password",
+        "CambiarPasswordDirecto": "Change Password Directly",
         "Guardar": "Save",
         "Cancelar": "Cancel",
         "NuevoCliente": "New Client",

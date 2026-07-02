@@ -254,6 +254,7 @@
           "ConfigurarPermisos": "配置权限",
           "AsignarRol": "分配角色",
           "Restablecer": "重置密码",
+          "CambiarPasswordDirecto": "直接更改密码",
           "Guardar": "保存",
           "Cancelar": "取消",
           "ActivarTerminal": "激活终端",
