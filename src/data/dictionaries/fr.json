@@ -247,6 +247,7 @@
         "ConfigurarPermisos": "Configurer les Permissions",
         "AsignarRol": "Assigner un Rôle",
         "Restablecer": "Réinitialiser le Mot de passe",
+        "CambiarPasswordDirecto": "Changer le mot de passe directement",
         "Guardar": "Enregistrer",
         "Cancelar": "Annuler",
         "NuevoCliente": "Nouveau Client",
