@@ -115,3 +115,28 @@ export const ChangeUserInfo = async params => {
     throw error
   }
 }
+
+export const ChangePasswordDirect = async params => {
+
+  const token = localStorage.getItem('Token')
+
+  try {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/ChangePasswordUser`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token.slice(1, -1) 
+      },
+      body: JSON.stringify(params)
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error changing password:', error)
+    throw error
+  }
+}
