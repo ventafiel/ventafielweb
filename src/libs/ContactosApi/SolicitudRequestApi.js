@@ -36,6 +36,7 @@ export const InsertSolicitud = async params => {
 
   formData.append('ClientCode', params.ClientCode)
   formData.append('productCode', params.productCode)
+  formData.append('moduleCode', params.moduleCode)
   formData.append('cantidad', params.cantidad)
   formData.append('serviceTypeId', params.serviceTypeId)
   formData.append('companyCode', params.companyCode)
