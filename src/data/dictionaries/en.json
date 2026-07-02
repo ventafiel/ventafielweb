@@ -337,6 +337,7 @@
     "creadoPor": "Created By",
     "tipo": "Type",
     "producto": "Product",
+    "modulo":"Module",
     "estado": "Status",
     "descripcion": "Description",
     "detalle": "Detail",

@@ -17,7 +17,7 @@ import { toast } from 'react-toastify' */
 import CustomTextField from '@core/components/mui/TextField'
 
 /* import { Avatar, Grid, List, ListItem } from '@mui/material' */
-import type { RequestType } from '@/types/apps/Request'
+import type { RequestType, ModuleSelector } from '@/types/apps/Request'
 import { InsertSolicitud } from '@/libs/ContactosApi/SolicitudRequestApi'
 import { Grid, InputLabel } from '@mui/material'
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
@@ -25,6 +25,8 @@ import { EditorState, convertToRaw } from 'draft-js'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+
+import { GetModules } from '@/libs/Support/SupportRequests'
 
 type Props = {
   open: boolean
@@ -88,6 +90,24 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     { id: 41, value: TraduccionPages(params).navigation.CRMModule },
   ])
 
+  const [moduloOptions, setModuloOptions] = useState<ModuleSelector[]>([])
+
+  useEffect(() => {
+    fetchModules();
+  }, []);
+
+  const fetchModules = async () => {
+    await GetModules().then((response) => {
+      const modules = response.map((module: ModuleSelector) => ({
+        moduleCode: module.moduleCode,
+        moduleName: module.moduleName
+      }));
+
+      setModuloOptions(modules);
+    });
+  }
+
+
   /* const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
@@ -131,6 +151,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     const params = {
       ClientCode: String(valor.clientcode),
       productCode: Number(formData.productCode),
+      moduleCode: Number(formData.moduleCode),
       cantidad: Number(formData.cantidad),
       serviceTypeId: Number(formData.serviceTypeId),
       companyCode: String(valor.companycode),
@@ -176,6 +197,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     setCurrentStep(10)
     setFormData({
       productCode: 0,
+      moduleCode: 0,
       serviceTypeId: 0,
       cantidad: 0,
       comentary: '',
@@ -207,7 +229,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       <div className='step-10'>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
           <Grid container spacing={2}>
-            <Grid item xs={4}>
+            <Grid item xs={3}>
               <CustomTextField
                 label={TraduccionPages(params).Support.titulo}
                 fullWidth
@@ -217,7 +239,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
                 onChange={e => setFormData({ ...formData, reference: e.target.value })}
               />
             </Grid>
-            <Grid item xs={4}>
+            <Grid item xs={3}>
               <CustomTextField
                 select
                 fullWidth
@@ -235,7 +257,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
                 ))}
               </CustomTextField>
             </Grid>
-            <Grid item xs={4}>
+            <Grid item xs={3}>
               <CustomTextField
                 select
                 fullWidth
@@ -249,6 +271,24 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
                 {productoOptions.map(option => (
                   <MenuItem key={option.id} value={option.id}>
                     {option.value}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            </Grid>
+            <Grid item xs={3}>
+              <CustomTextField
+                select
+                fullWidth
+                className='step-8'
+                id='Modulo'
+                value={formData.moduleCode}
+                onChange={e => setFormData({ ...formData, moduleCode: parseInt(e.target.value) })}
+                label={TraduccionPages(params).Support.modulo}
+                inputProps={{ placeholder: 'seleccionar modulo' }}
+              >
+                {moduloOptions.map(option => (
+                  <MenuItem key={option.moduleCode} value={option.moduleCode}>
+                    {option.moduleName}
                   </MenuItem>
                 ))}
               </CustomTextField>

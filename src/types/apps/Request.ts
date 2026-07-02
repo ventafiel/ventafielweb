@@ -4,6 +4,7 @@ export type RequestType = {
   fecha?: Date
   closeDate?: string
   productCode?: number
+  moduleCode?: number
   serviceTypeId?: number
   serviceType?: string
   statuss?: number
@@ -36,3 +37,9 @@ export type SupportRequestMappedType = {
   estado: string;
   adjunto: string;
 };
+
+
+export interface ModuleSelector {
+  moduleCode: number;
+  moduleName: string;
+}
