@@ -508,6 +508,9 @@ export const CrearSolicitudMercadeo = async params => {
   try {
     const token = await getToken()
 
+   
+    const { sellerId} = JSON.parse(localStorage.getItem('Values') || '{}')
+
     const response = await fetch(
       `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=10&CompanySelected=TB`,
       {
@@ -524,7 +527,8 @@ export const CrearSolicitudMercadeo = async params => {
           Supervisor: 37,
           Valoracion: 0,
           Company: 'TB',
-          UserCreator: 213,
+          UserCreator: Number(sellerId),
+          from: 'VF',
           Attachment: null,
           DescriptionShort: `${params.appName} - Creación de aplicación, personalización.`,
           PaymentDate: null,

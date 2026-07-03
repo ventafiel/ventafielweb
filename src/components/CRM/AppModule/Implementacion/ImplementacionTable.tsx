@@ -56,6 +56,8 @@ export interface ImplementacionRow {
   implementationResponsible: string
   seller: string
   sellerPhoto: string
+  customerServiceName: string
+  customerServicePhoto: string
   implementationPercent: number
   currentStatus: string
   commitmentDate: string | null
@@ -73,6 +75,8 @@ interface CotizacionDTO {
   closeDate: string | null
   porcentajeImplementacion: number
   product: string
+  customerServiceName: string
+  customerServicePhoto: string
 }
 
 // Calcula los días pendientes desde hoy hasta la fecha de compromiso (0 si no hay fecha).
@@ -101,6 +105,8 @@ const mapCotizacionToRow = (dto: CotizacionDTO): ImplementacionRow => ({
   implementationResponsible: '',
   seller: dto.sellerName,
   sellerPhoto: dto.sellerPhoto,
+  customerServiceName: dto.customerServiceName ?? '',
+  customerServicePhoto: dto.customerServicePhoto ?? '',
   implementationPercent: dto.porcentajeImplementacion ?? 0,
   currentStatus: dto.phase,
   commitmentDate: dto.closeDate,
@@ -174,6 +180,26 @@ const ImplementacionTable = () => {
   const [data, setData] = useState<ImplementacionRow[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedSellerId, setSelectedSellerId] = useState<string>(readDefaultSellerId)
+  const [selectedSupport, setSelectedSupport] = useState<string>('')
+
+  // Opciones del filtro "Soporte": nombre + foto únicos de customerServiceName presentes en los datos.
+  const supportOptions = useMemo(() => {
+    const map = new Map<string, string>()
+
+    data.forEach(d => {
+      if (d.customerServiceName && !map.has(d.customerServiceName)) {
+        map.set(d.customerServiceName, d.customerServicePhoto)
+      }
+    })
+
+    return Array.from(map, ([name, photo]) => ({ name, photo })).sort((a, b) => a.name.localeCompare(b.name))
+  }, [data])
+
+  // Filtro de soporte en cliente (vacío = todos).
+  const filteredData = useMemo(
+    () => data.filter(d => !selectedSupport || d.customerServiceName === selectedSupport),
+    [data, selectedSupport]
+  )
 
   const fetchData = async () => {
     try {
@@ -280,6 +306,17 @@ const ImplementacionTable = () => {
           </div>
         )
       }),
+      columnHelper.accessor('customerServiceName', {
+        header: 'Responsable',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <CustomAvatar src={row.original.customerServicePhoto} size={34} />
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.customerServiceName}
+            </Typography>
+          </div>
+        )
+      }),
       columnHelper.accessor('implementationPercent', {
         header: () => <div className='text-center w-full'>% Implementación</div>,
         cell: ({ row }) => (
@@ -337,7 +374,7 @@ const ImplementacionTable = () => {
   )
 
   const table = useReactTable({
-    data,
+    data: filteredData,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
     state: { rowSelection, globalFilter },
@@ -376,6 +413,24 @@ const ImplementacionTable = () => {
               className='is-[250px]'
             />
             <CustomSelectVendedoresVF label='' onSellerSelect={handleSellerSelected} />
+            <CustomTextField
+              select
+              value={selectedSupport}
+              onChange={e => setSelectedSupport(e.target.value)}
+              className='is-[220px]'
+              placeholder='Soporte'
+              SelectProps={{ displayEmpty: true }}
+            >
+              <MenuItem value=''>Todos los soportes</MenuItem>
+              {supportOptions.map(opt => (
+                <MenuItem key={opt.name} value={opt.name}>
+                  <div className='flex items-center gap-2'>
+                    <CustomAvatar src={opt.photo} size={22} />
+                    <span>{opt.name}</span>
+                  </div>
+                </MenuItem>
+              ))}
+            </CustomTextField>
           </div>
 
           <div className='flex items-center gap-2'>
@@ -391,7 +446,7 @@ const ImplementacionTable = () => {
               <MenuItem value='100'>100</MenuItem>
             </CustomTextField>
 
-            <Buttonexport data={data} />
+            <Buttonexport data={filteredData} />
           </div>
         </div>
       </CardContent>
