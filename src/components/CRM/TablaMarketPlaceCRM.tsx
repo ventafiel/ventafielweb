@@ -17,7 +17,18 @@ import MenuItem from '@mui/material/MenuItem';
 import TablePagination from '@mui/material/TablePagination';
 import {
   CircularProgress,/*, Grid*//*, Icon */
-  Grid
+  Grid,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  IconButton,
+  InputAdornment,
+  List,
+  ListItemButton,
+  ListItemAvatar,
+  ListItemText,
+  Skeleton
 
   // , TextField
 } from '@mui/material';
@@ -59,7 +70,7 @@ import OptionMenu from '@/@core/components/option-menu';
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
 
-// import { GetProspectosList, DeleteProspecto, GetAllSupervisor } from '@/libs/CRMApi/ProspectosRequestApi';
+import { GetProspectosList } from '@/libs/CRMApi/ProspectosRequestApi';
 import { GetAppsInfoMarketplace,  GetAppStatusStatistics } from '@/libs/CRMApi/AppsRequests'
 
 // Style Imports
@@ -83,6 +94,9 @@ import { type AppCRMTypes } from '@/types/apps/CRM/AppCRMTypes';
 
 import AddStoreDialog from './AppModule/DialogCreation/AddStoreDialog';
 import ViewStoresDialog from './AppModule/DialogCreation/ViewStoresDialog';
+import DialogCrearMarketplace from '@/components/CRM/DialogCrearMarketplace';
+
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes';
 
 
 
@@ -150,6 +164,14 @@ export const MarketplaceCRM = () => {
 
   const [appFromCRM, setAppFromCRM] = useAtom(AppFromCRM)
 
+  // Crear Marketplace desde un prospecto: selector de prospecto -> DialogCrearMarketplace
+  const [openSelectProspecto, setOpenSelectProspecto] = useState<boolean>(false)
+  const [openMarketplaceDialog, setOpenMarketplaceDialog] = useState<boolean>(false)
+  const [selectedProspectForMarketplace, setSelectedProspectForMarketplace] = useState<ProspectoResponse | null>(null)
+  const [prospectos, setProspectos] = useState<ProspectoResponse[]>([])
+  const [prospectoSearch, setProspectoSearch] = useState<string>('')
+  const [loadingProspectos, setLoadingProspectos] = useState<boolean>(false)
+
   useEffect(() => {
     if (appFromCRM.fromCRM) {
       setGlobalFilter(appFromCRM.search)
@@ -183,6 +205,61 @@ export const MarketplaceCRM = () => {
     } catch (error) {
       console.error('Error loading app status statistics:', error);
     }
+  }
+
+  // Trae los prospectos para el selector, filtrando por texto (mismo patrón que AppDialogCreation).
+  const CallGetProspectos = async (search: string = '') => {
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+
+    const param = {
+      companyCode: 'TB',
+      pageNumber: 1,
+      typePlan: '',
+      sellerId: '0',
+      supervisorId: 0,
+      currentUserEmail: valor?.correo ?? '',
+      search
+    }
+
+    try {
+      setLoadingProspectos(true)
+      const resp: ProspectoResponse[] = await GetProspectosList(param)
+
+      resp.sort((a, b) => (a.companyName && b.companyName ? a.companyName.localeCompare(b.companyName) : 0))
+      setProspectos(resp)
+    } catch (error) {
+      console.error('Error cargando prospectos:', error)
+      setProspectos([])
+    } finally {
+      setLoadingProspectos(false)
+    }
+  }
+
+  // Abre el selector de prospecto desde el botón "+ Nuevo".
+  const handleNuevoOpen = () => {
+    setProspectoSearch('')
+    CallGetProspectos('')
+    setOpenSelectProspecto(true)
+  }
+
+  // Al elegir un prospecto: si no tiene Marketplace se crea; si ya existe, se filtra en esta misma tabla.
+  const handleProspectoSelected = (prospecto: ProspectoResponse) => {
+    setOpenSelectProspecto(false)
+
+    if (prospecto.appStatus == null) {
+      setSelectedProspectForMarketplace(prospecto)
+      setOpenMarketplaceDialog(true)
+    } else {
+      // Ya existe: estamos en la tabla de Marketplace, así que filtramos por el nombre de la app.
+      setGlobalFilter(String(prospecto.appName))
+    }
+  }
+
+  // Refresca la tabla de Marketplace tras crear uno nuevo.
+  const refreshMarketplaceList = () => {
+    const MonthAndYear = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter)
+
+    CallGetAppsList(AppStatus, MonthAndYear)
   }
 
 
@@ -447,9 +524,9 @@ export const MarketplaceCRM = () => {
                   <MenuItem value={100}>100</MenuItem>
                 </CustomTextField>
                 <Buttonexport data={data} />
-                {/* <Button variant='contained' color='primary' onClick={() => handleNuevoOpen(0)}>
-                                    <i className='tabler-plus text-[24px]'></i> {TraduccionPages(params).AppModule.Btn_new}
-                                </Button> */}
+                <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+                  <i className='tabler-plus text-[24px]'></i> {TraduccionPages(params).AppModule.Btn_new}
+                </Button>
               </div>
             </Grid>
           </Grid>
@@ -546,6 +623,103 @@ export const MarketplaceCRM = () => {
         handleClose={() => setOpenViewStoresDialog(false)}
         marketplaceId={selectedMarketplaceId}
         marketplaceName={selectedMarketplaceName}
+      />
+
+      {/* Selector de prospecto para crear un Marketplace nuevo */}
+      <Dialog
+        open={openSelectProspecto}
+        onClose={() => setOpenSelectProspecto(false)}
+        maxWidth='sm'
+        fullWidth
+        PaperProps={{ sx: { minWidth: { sm: 480 } } }}
+      >
+        <DialogTitle>
+          <div className='flex items-center justify-between'>
+            <Typography variant='h5'>Seleccionar Prospecto</Typography>
+            <IconButton size='small' onClick={() => setOpenSelectProspecto(false)}>
+              <i className='tabler-x text-textPrimary' />
+            </IconButton>
+          </div>
+        </DialogTitle>
+        <DialogContent>
+          <CustomTextField
+            fullWidth
+            placeholder='Buscar por nombre o RNC...'
+            value={prospectoSearch}
+            onChange={e => {
+              setProspectoSearch(e.target.value)
+              CallGetProspectos(e.target.value)
+            }}
+            className='mb-3'
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position='start'>
+                  <i className='tabler-search text-xl text-textSecondary' />
+                </InputAdornment>
+              )
+            }}
+          />
+
+          {loadingProspectos ? (
+            <List sx={{ maxHeight: 340, overflow: 'hidden' }}>
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className='flex items-center gap-3 plb-2 pli-3'>
+                  <Skeleton variant='circular' width={38} height={38} />
+                  <div className='flex-1'>
+                    <Skeleton variant='text' width='55%' height={20} />
+                    <Skeleton variant='text' width='35%' height={16} />
+                  </div>
+                </div>
+              ))}
+            </List>
+          ) : prospectos.length === 0 ? (
+            <div className='flex flex-col items-center justify-center gap-2 plb-10'>
+              <i className='tabler-user-search text-[48px] text-textSecondary' />
+              <Typography color='text.secondary'>No se encontraron prospectos</Typography>
+            </div>
+          ) : (
+            <List sx={{ maxHeight: 340, overflow: 'auto' }}>
+              {prospectos.map(prospecto => (
+                <ListItemButton
+                  key={prospecto.contactCode ?? prospecto.id}
+                  onClick={() => handleProspectoSelected(prospecto)}
+                  sx={{
+                    borderRadius: 1,
+                    mb: 1,
+                    '&:hover': { backgroundColor: 'action.hover' }
+                  }}
+                >
+                  <ListItemAvatar>
+                    <CustomAvatar size={38}>{prospecto.companyName?.charAt(0) ?? '?'}</CustomAvatar>
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={
+                      <Typography className='font-medium' color='text.primary'>
+                        {prospecto.companyName}
+                      </Typography>
+                    }
+                    secondary={
+                      <Typography variant='body2' color='text.secondary'>
+                        {prospecto.vatRegistrationNumber}
+                      </Typography>
+                    }
+                  />
+                  {prospecto.appStatus != null && (
+                    <Chip label='Ver marketplace' size='small' variant='tonal' color='info' sx={{ mr: 2 }} />
+                  )}
+                  <i className='tabler-chevron-right text-xl text-textSecondary' />
+                </ListItemButton>
+              ))}
+            </List>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <DialogCrearMarketplace
+        open={openMarketplaceDialog}
+        onClose={() => setOpenMarketplaceDialog(false)}
+        prospectData={selectedProspectForMarketplace}
+        onSuccess={refreshMarketplaceList}
       />
     </div>
   );
