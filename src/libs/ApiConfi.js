@@ -52,6 +52,9 @@
 
 // export const ApiPortalWeb = 'http://localhost:44382'
 
+// export const cardManagerApi = 'http://localhost:5072/api'
+
+
 // Produccion
 
 export const renta = 'https://renta.api.tennosbusiness.com/api'
@@ -104,4 +107,4 @@ export const AzulMethodPayAPi = 'https://azul-ventafiel.api.tennosbusiness.com/a
 
 export const ApiPortalWeb = 'https://apicloud.magycorp.com:48099'
 
-export const cardManagerApi = 'http://localhost:5072/api'
+export const cardManagerApi = 'https://card-manager-api.api.tennosbusiness.com/api'

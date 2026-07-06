@@ -31,10 +31,13 @@ export default function CreditLine() {
   }
 
   useEffect(() => {
-    if (!canSolicitudTarjeta && activeTab === 'solicitudTarjeta') {
+    console.log('Active Tab:', activeTab);
+    if (activeTab === 'solicitudTarjeta') {
+      setActiveTab('solicitudTarjeta')
+    }else{
       setActiveTab('clientes')
     }
-  }, [canSolicitudTarjeta, activeTab])
+  }, [activeTab])
 
   if (!visible) {
     return (
@@ -53,20 +56,21 @@ export default function CreditLine() {
         <Grid item xs={12}>
           <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
             <Tab value='clientes' label='Clientes' className='mr-2' />
-            <AccionPermisoWrapper accionId={ACTION_IDS.SOLICITUD_TARJETA_PROVEEDOR}>
+            {/* <AccionPermisoWrapper accionId={ACTION_IDS.SOLICITUD_TARJETA_PROVEEDOR}> */}
               <Tab value='solicitudTarjeta' label='Solicitud de tarjeta' className='mr-2' />
-            </AccionPermisoWrapper>
+            {/* </AccionPermisoWrapper> */}
           </CustomTabList>
         </Grid>
         <Grid item xs={12}>
           <TabPanel value='clientes' className='p-0'>
             <ClientsTable isTickets={false} setTable={setTable} setClienteId={setClienteId} />
           </TabPanel>
-          {canSolicitudTarjeta && (
             <TabPanel value='solicitudTarjeta' className='p-0'>
               <SolicitudTarjetaTab filterByCliente={false} />
             </TabPanel>
-          )}
+          {/* {canSolicitudTarjeta && (
+          
+          )} */}
         </Grid>
       </Grid>
     </TabContext>

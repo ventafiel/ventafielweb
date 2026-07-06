@@ -43,9 +43,9 @@ export default function ButtonNavigation({ tabContentList }: props) {
             <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
               <Tab value='tarjetaHabiente' label='Tarjeta Habiente' className='mr-2' />
               <Tab value='tarjeta' label='Tarjeta' className='mr-2' />
-              <AccionPermisoWrapper accionId={ACTION_IDS.SOLICITUD_TARJETA_PROVEEDOR}>
+              {/* <AccionPermisoWrapper accionId={ACTION_IDS.SOLICITUD_TARJETA_PROVEEDOR}> */}
                 <Tab value='solicitudTarjeta' label='Solicitud de tarjeta' className='mr-2' />
-              </AccionPermisoWrapper>
+              {/* </AccionPermisoWrapper> */}
               <Tab value='recargas' label='Recargas' className='mr-2' />
               <Tab value='consumo' label='Consumos' className='mr-2' />
               <Tab value='ResumenConsumos' label='Resumen de Consumos' className='mr-2' />
@@ -56,9 +56,7 @@ export default function ButtonNavigation({ tabContentList }: props) {
           </Grid>
           <Grid item xs={12}>
             <TabPanel value={activeTab} className='p-0'>
-              {activeTab === 'solicitudTarjeta' && !canSolicitudTarjeta
-                ? null
-                : tabContentList[activeTab]}
+              {tabContentList[activeTab]}
             </TabPanel>
           </Grid>
         </Grid>

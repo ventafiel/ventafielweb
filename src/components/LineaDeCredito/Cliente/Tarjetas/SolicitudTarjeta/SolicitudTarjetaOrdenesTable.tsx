@@ -53,8 +53,6 @@ import {
   getTipoConsumoLabel,
   normalizeEstatusCatalog
 } from './constants'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
-import PermisosAcciones from '@/components/PermisosAcciones'
 import { getSolicitudTarjetaAccionId } from '@/const/actionIds'
 import DialogNuevaSolicitudTarjeta from './DialogNuevaSolicitudTarjeta'
 import DialogEditarSolicitudTarjeta from './DialogEditarSolicitudTarjeta'
@@ -289,36 +287,32 @@ const SolicitudTarjetaOrdenesTable = ({ clienteIdFilter }: Props) => {
       }
     }
 
-    if (isProveedor) {
-      return [
-        verOption,
-        {
-          text: 'Aprobar',
-          icon: 'tabler-check text-[20px]',
-          accionId: solicitudAccionId,
-          linkProps: {
-            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-          },
-          menuItemProps: {
-            onClick: () => handleAprobar(row)
-          }
+    const providerActions = [
+      {
+        text: 'Aprobar',
+        icon: 'tabler-check text-[20px]',
+        accionId: solicitudAccionId,
+        linkProps: {
+          className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
         },
-        {
-          text: 'Rechazar',
-          icon: 'tabler-x text-[20px]',
-          accionId: solicitudAccionId,
-          linkProps: {
-            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-          },
-          menuItemProps: {
-            onClick: () => handleRechazar(row)
-          }
+        menuItemProps: {
+          onClick: () => handleAprobar(row)
         }
-      ]
-    }
+      },
+      {
+        text: 'Rechazar',
+        icon: 'tabler-x text-[20px]',
+        accionId: solicitudAccionId,
+        linkProps: {
+          className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+        },
+        menuItemProps: {
+          onClick: () => handleRechazar(row)
+        }
+      }
+    ]
 
-    return [
-      verOption,
+    const clientActions = [
       {
         text: 'Editar',
         icon: 'tabler-edit text-[20px]',
@@ -342,6 +336,8 @@ const SolicitudTarjetaOrdenesTable = ({ clienteIdFilter }: Props) => {
         }
       }
     ]
+
+    return [verOption, ...(isProveedor ? providerActions : clientActions)]
   }
 
   const columns = useMemo<ColumnDef<OrdenRow, any>[]>(
@@ -352,14 +348,10 @@ const SolicitudTarjetaOrdenesTable = ({ clienteIdFilter }: Props) => {
         cell: ({ row }) => (
           <div>
             <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <PermisosAcciones options={actionOptions(row.original)}>
-                {filteredOptions => (
-                  <OptionMenu
-                    iconClassName='text-[22px] text-textSecondary'
-                    options={filteredOptions}
-                  />
-                )}
-              </PermisosAcciones>
+              <OptionMenu
+                iconClassName='text-[22px] text-textSecondary'
+                options={actionOptions(row.original)}
+              />
             </div>
           </div>
         )
@@ -537,7 +529,7 @@ const SolicitudTarjetaOrdenesTable = ({ clienteIdFilter }: Props) => {
         <Card className='mt-5'>
           <CardContent className='mt-5 flex items-center justify-between'>
             <Typography variant='h2' component='h2'>
-              {isProveedor ? 'Solicitudes de tarjetas (Proveedor)' : 'Solicitudes de tarjetas (Cliente)'}
+             {'Solicitudes de tarjetas'}
             </Typography>
           </CardContent>
 
@@ -633,11 +625,9 @@ const SolicitudTarjetaOrdenesTable = ({ clienteIdFilter }: Props) => {
 
               {!isProveedor && (
                 <Grid item xs={6} sm={3} md={2}>
-                  <AccionPermisoWrapper accionId={solicitudAccionId}>
-                    <Button variant='contained' fullWidth onClick={() => setOpenNueva(true)}>
-                      + Nueva solicitud
-                    </Button>
-                  </AccionPermisoWrapper>
+                  <Button variant='contained' fullWidth onClick={() => setOpenNueva(true)}>
+                    + Nueva solicitud
+                  </Button>
                 </Grid>
               )}
             </Grid>

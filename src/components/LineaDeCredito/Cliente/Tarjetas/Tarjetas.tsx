@@ -28,7 +28,7 @@ const Tarjetas = ({ serverMode }: { serverMode: SystemMode }) => {
   const [visible, setVisible] = useState<boolean>(true)
 
   const [activeTab, setActiveTab] = useState(
-    isProveedor && canSolicitudTarjeta ? 'solicitudTarjeta' : 'misTarjetas'
+    isProveedor ? 'solicitudTarjeta' : 'misTarjetas'
   )
 
   const handleChange = (_event: SyntheticEvent, value: string) => {
@@ -36,7 +36,9 @@ const Tarjetas = ({ serverMode }: { serverMode: SystemMode }) => {
   }
 
   useEffect(() => {
-    if (!canSolicitudTarjeta && activeTab === 'solicitudTarjeta') {
+    if (activeTab === 'solicitudTarjeta') {
+      setActiveTab('solicitudTarjeta')
+    }else{
       setActiveTab('misTarjetas')
     }
   }, [canSolicitudTarjeta, activeTab])
@@ -55,9 +57,9 @@ const Tarjetas = ({ serverMode }: { serverMode: SystemMode }) => {
         <Grid item xs={12}>
           <CustomTabList onChange={handleChange} variant='scrollable' pill='true'>
             {!isProveedor && <Tab value='misTarjetas' label='Mis tarjetas' className='mr-2' />}
-            <AccionPermisoWrapper accionId={solicitudAccionId}>
+            {/* <AccionPermisoWrapper accionId={solicitudAccionId}> */}
               <Tab value='solicitudTarjeta' label='Solicitud de tarjeta' className='mr-2' />
-            </AccionPermisoWrapper>
+            {/* </AccionPermisoWrapper> */}
           </CustomTabList>
         </Grid>
         <Grid item xs={12}>
@@ -67,11 +69,11 @@ const Tarjetas = ({ serverMode }: { serverMode: SystemMode }) => {
               <TarjetaTable visible={setVisible} />
             </TabPanel>
           )}
-          {canSolicitudTarjeta && (
+          {/* {canSolicitudTarjeta && ( */}
             <TabPanel value='solicitudTarjeta' className='p-0'>
               <SolicitudTarjetaTab />
             </TabPanel>
-          )}
+          {/* )} */}
         </Grid>
       </Grid>
     </TabContext>

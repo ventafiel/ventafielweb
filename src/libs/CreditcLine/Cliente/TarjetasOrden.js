@@ -74,7 +74,7 @@ export const actualizarOrdenTarjetaCompleta = async (ordenId, body) => {
 
 export const actualizarOrdenTarjeta = async (ordenId, body) => {
   const response = await fetch(`${baseUrl}/orden/${ordenId}`, {
-    method: 'PATCH',
+    method: 'PUT',
     headers: authHeaders(),
     body: JSON.stringify(body)
   })
