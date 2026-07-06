@@ -674,12 +674,22 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           }
         }
 
-        await CrearSolicitudMercadeo({
-          creadoPor: valor.empresaName,
-          vendedor: clientInformationForm.ContactName,
-          prospecto: clientInformationForm.BusinessName,
-          appName: clientInformationForm.AppName
-        })
+        // La App ya se creó; si la solicitud de mercadeo falla, avisar en vez de tragarse el error.
+        try {
+          await CrearSolicitudMercadeo({
+            creadoPor: valor.empresaName,
+            vendedor: clientInformationForm.ContactName,
+            prospecto: clientInformationForm.BusinessName,
+            appName: clientInformationForm.AppName
+          })
+        } catch (error) {
+          console.error('Error creando la solicitud de mercadeo:', error)
+          Swal.fire({
+            icon: 'warning',
+            title: 'Solicitud de mercadeo no registrada',
+            text: 'La aplicación se creó, pero la solicitud de mercadeo no se pudo registrar.'
+          })
+        }
 
         if (whatIsThisFor === 2) {
           await UpdateAppInfo(formData).then(() => {

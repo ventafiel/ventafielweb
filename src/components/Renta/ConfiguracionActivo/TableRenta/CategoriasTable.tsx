@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState, useEffect } from 'react'
+import React, { useCallback, useMemo, useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import Card from '@mui/material/Card'
@@ -47,6 +47,7 @@ interface Categoria {
 interface CategoriaTableProps {
   data: Categoria[]
   searchTerm: string
+  rowsPerPage: number
   loading: boolean
   error: string | null
   onDeleteSuccess?: (id: number) => void
@@ -56,31 +57,24 @@ interface CategoriaTableProps {
 
 const columnHelper = createColumnHelper<Categoria>()
 
-const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loading, error, onDeleteSuccess, onEdit, onView }) => {
+const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, rowsPerPage, loading, error, onDeleteSuccess, onEdit, onView }) => {
   const [globalFilter, setGlobalFilter] = useState<string>(searchTerm)
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const [menuState, setMenuState] = useState<{
-    anchorEl: null | HTMLElement
-    rowId: null | number
-  }>({
-    anchorEl: null,
-    rowId: null
-  })
 
   const [params, setParams] = useState<{
     rows: number
     page: number
     total: string
   }>({
-    rows: 10,
-    page: 0,
+    rows: rowsPerPage,
+    page: 1,
     total: '0'
   })
 
   useEffect(() => {
     setGlobalFilter(searchTerm)
+    setParams(prev => ({ ...prev, page: 1 }))
   }, [searchTerm])
 
   useEffect(() => {
@@ -98,14 +92,9 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
   //   })
   // }
 
-  const handleMenuClose = (): void => {
-    setMenuState({
-      anchorEl: null,
-      rowId: null
-    })
-  }
+  const handleMenuClose = useCallback((): void => {}, [])
 
-  const handleMenuSelect = async (option: string, rowId: number, row: Categoria): Promise<void> => {
+  const handleMenuSelect = useCallback(async (option: string, rowId: number, row: Categoria): Promise<void> => {
     if (option === 'delete') {
       try {
         const response = await DeleteActivosCategoriaById({ id: rowId, usuarioid: valor.usuarioid, empresaid: valor.empresaId })
@@ -131,7 +120,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
     }
 
     handleMenuClose()
-  }
+  }, [handleMenuClose, onDeleteSuccess, onEdit, onView, valor.empresaId, valor.usuarioid])
 
   const columns = useMemo<ColumnDef<Categoria, any>[]>(() => [
     {
@@ -218,7 +207,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         </Typography>
       )
     })
-  ], [menuState.anchorEl, menuState.rowId, onEdit])
+  ], [handleMenuSelect])
 
   const table = useReactTable({
     data,
@@ -228,7 +217,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
     },
     initialState: {
       pagination: {
-        pageSize: params.rows
+        pageSize: rowsPerPage
       }
     },
     globalFilterFn: (row, columnId, value) => {
@@ -254,6 +243,12 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
       }
     }
   })
+
+  useEffect(() => {
+    table.setPageSize(rowsPerPage)
+    table.setPageIndex(0)
+    setParams(prev => ({ ...prev, rows: rowsPerPage, page: 1 }))
+  }, [rowsPerPage, table])
 
   return (
     <Card>
@@ -306,7 +301,7 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
             ) : (
               table
                 .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
+                .rows
                 .map(row => (
                   <tr key={row.id}>
                     {row.getVisibleCells().map(cell => (
@@ -324,23 +319,24 @@ const CategoriaTable: React.FC<CategoriaTableProps> = ({ data, searchTerm, loadi
         component={() => (
           <TablePaginationComponentv2
             table={table as unknown as Table<unknown>}
-            total={Number(params.total)}
+            total={table.getFilteredRowModel().rows.length}
             onChange={(newPage: number) => setParams(prev => ({ ...prev, page: newPage }))}
             selectedPage={params.page}
           />
         )}
-        count={data.length}
+        count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page: number) => {
           table.setPageIndex(page)
-          setParams(prev => ({ ...prev, page }))
+          setParams(prev => ({ ...prev, page: page + 1 }))
         }}
         onRowsPerPageChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           const newSize = Number(e.target.value)
 
           table.setPageSize(newSize)
-          setParams(prev => ({ ...prev, rows: newSize }))
+          table.setPageIndex(0)
+          setParams(prev => ({ ...prev, rows: newSize, page: 1 }))
         }}
       />
     </Card>

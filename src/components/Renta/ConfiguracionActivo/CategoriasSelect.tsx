@@ -403,38 +403,20 @@ const CategoriasPage: React.FC = () => {
         <Typography variant='h5' component='h1' sx={{ mb: 4 }}>
           Lista de Categorías
         </Typography>
+
         <Grid container spacing={2} alignItems='center' sx={{ mb: 4 }}>
-          <Grid item xs={12} sm={3} md={2}>
-            <CustomTextField
-              select
-              value={estadoFilter}
-              onChange={handleEstadoChange}
-              fullWidth
-              sx={{ '& .MuiSelect-select': { py: 2 } }}
-            >
+          <Grid item xs={12} sm={6} md={2}>
+            <CustomTextField select label='Estado' value={estadoFilter} onChange={handleEstadoChange} fullWidth>
               <MenuItem value='Estado'>Estado</MenuItem>
               <MenuItem value='Activo'>Activo</MenuItem>
               <MenuItem value='Inactivo'>Inactivo</MenuItem>
             </CustomTextField>
           </Grid>
-        </Grid>
-        <Grid container spacing={2} alignItems='center'>
-          <Grid item>
+
+          <Grid item xs={12} sm={6} md>
             <CustomTextField
-              select
-              value={rowsPerPage.toString()}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))}
-              sx={{ width: 70 }}
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-              <MenuItem value='100'>100</MenuItem>
-            </CustomTextField>
-          </Grid>
-          <Grid item xs>
-            <CustomTextField
-              placeholder='Buscar Categoría'
+              label='Buscar Categoria'
+              placeholder='Buscar Categoria'
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
               sx={{ width: '100%', maxWidth: 300 }}
@@ -447,6 +429,21 @@ const CategoriasPage: React.FC = () => {
               }}
             />
           </Grid>
+
+          <Grid item xs={12} sm='auto'>
+            <CustomTextField
+              select
+              value={rowsPerPage.toString()}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))}
+              sx={{ width: 70 }}
+            >
+              <MenuItem value='10'>10</MenuItem>
+              <MenuItem value='25'>25</MenuItem>
+              <MenuItem value='50'>50</MenuItem>
+              <MenuItem value='100'>100</MenuItem>
+            </CustomTextField>
+          </Grid>
+
           <Grid item>
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CATEGORIA_RENTA}>
               <Button variant='outlined' startIcon={<FileDownloadIcon />} onClick={handleExport}>
@@ -463,7 +460,7 @@ const CategoriasPage: React.FC = () => {
                 onClick={handleCreateCategoria}
                 disabled={loading}
               >
-                Crear Categoría
+                Crear Categoria
               </Button>
             </AccionPermisoWrapper>
           </Grid>
@@ -497,6 +494,7 @@ const CategoriasPage: React.FC = () => {
       <CategoriaTable
         data={filteredCategorias}
         searchTerm={searchTerm}
+        rowsPerPage={rowsPerPage}
         loading={loading}
         error={error}
         onDeleteSuccess={handleDeleteSuccess}

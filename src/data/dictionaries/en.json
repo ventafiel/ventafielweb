@@ -267,6 +267,7 @@
         "ConfigurarPermisos": "Configure Permissions",
         "AsignarRol": "Assign Role",
         "Restablecer": "Reset Password",
+        "CambiarPasswordDirecto": "Change Password Directly",
         "Guardar": "Save",
         "Cancelar": "Cancel",
         "NuevoCliente": "New Client",
@@ -337,6 +338,7 @@
     "creadoPor": "Created By",
     "tipo": "Type",
     "producto": "Product",
+    "modulo":"Module",
     "estado": "Status",
     "descripcion": "Description",
     "detalle": "Detail",
@@ -1849,6 +1851,10 @@
     }
   },
   "AppModule": {
+    "Submenu": {
+      "App": "App",
+      "Implementacion": "Implementation"
+    },
     "Tabla": {
       "Encabezados": [
         "Actions",
@@ -1981,5 +1987,66 @@
     "name": "Tarjetas de Regalo",
     "Boletos": "Boletos",
     "Consumos": "Consumos"
+  },
+  "Eventos": {
+    "MenuEventos": "Events",
+    "MenuBoletos": "Tickets",
+    "MenuTutorial": "Tutorial",
+    "Historial": {
+      "ListaBoletos": "List of Tickets",
+      "Comprador": "BUYER",
+      "EstadoTicket": "TICKET STATUS",
+      "FechaCompra": "PURCHASE DATE",
+      "FechaValidacion": "VALIDATION DATE",
+      "Evento": "EVENT",
+      "TipoBoleto": "Ticket Type",
+      "NombreBoleto": "Ticket Name",
+      "Usado": "Used",
+      "Cancelado": "Cancelled",
+      "Vencido": "Expired",
+      "Desconocido": "Unknown",
+      "NoBoletos": "No tickets found"
+    },
+    "ListaEventos": "List of Events",
+    "FechaInicio": "Start Date",
+    "TodosLosEventos": "All events",
+    "VerTodos": "View all",
+    "Tipo": "Type",
+    "Todos": "All",
+    "Estado": "Status",
+    "Activo": "Active",
+    "Inactivo": "Inactive",
+    "Show": "Show",
+    "Buscar": "Search",
+    "Crear": "Create",
+    "NoHayEventos": "No events at the moment",
+    "ConfirmacionEliminarTitulo": "Delete Event",
+    "ConfirmacionEliminarMensaje": "Are you sure you want to delete this event?",
+    "Eliminar": "Delete",
+    "Ver": "View",
+    "Modificar": "Modify",
+    "Desactivar": "Deactivate",
+    "Activar": "Activate",
+    "NoSePudoEliminar": "Could not delete",
+    "ErrorEliminarEvento": "An error occurred while deleting the event.",
+    "Tablas": {
+      "Titulo": "TITLE",
+      "Categoria": "Category",
+      "CuposDisponibles": "AVAILABLE SPOTS",
+      "FechaInicio": "START DATE",
+      "Estado": "STATUS",
+      "Accion": "Action"
+    },
+    "Categorias": {
+      "ListaCategorias": "List of Categories",
+      "NoHayCategorias": "No categories at the moment",
+      "NuevaCategoria": "New Category",
+      "CrearCategoria": "Create Category",
+      "Nombre": "Name",
+      "Descripcion": "Description",
+      "ConfirmarEliminar": "Are you sure you want to delete this category?",
+      "NoSePudoEliminar": "Could not delete category at this time.",
+      "EliminadaExito": "Category deleted successfully."
+    }
   }
 }

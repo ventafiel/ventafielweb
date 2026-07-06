@@ -3,9 +3,9 @@
 import { Card, CardContent, Typography, TextField, Button, Box } from '@mui/material'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
-import { ChangePassword } from '@/libs/LoginApi/LoginRequestApi'
+import { ChangePassword, ChangePasswordapp } from '@/libs/LoginApi/LoginRequestApi'
 import Alert from '@mui/material/Alert'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 const LoginPage = () => {
   const params = useSearchParams()
@@ -14,6 +14,7 @@ const LoginPage = () => {
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [btnVisible, setBtnVisible] = useState(true)
   const Token = params.get('Token')
+  const tipo = params.get('tipo')
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -40,23 +41,36 @@ const LoginPage = () => {
   const handleOnclick = () => {
     if (!validatePasswords()) return
 
-    ChangePassword(Token, clave)
+    const changePasswordRequest = tipo === 'app'
+      ? ChangePasswordapp(Token, clave)
+      : ChangePassword(Token, clave,)
+
+    changePasswordRequest
       .then(rep => {
         if (rep == '0') {
-          setAlert({ message: 'Tiempo de restauracion de contraseña se a agotado', severity: 'warning' })
+          setAlert({ message: 'Tiempo de restauración de contraseña se ha agotado', severity: 'warning' })
         } else {
-          setAlert({ message: rep, severity: 'success' })
+          const messageStr = typeof rep === 'string' ? rep : 'Contraseña cambiada con éxito'
+          
+          setAlert({ message: messageStr, severity: 'success' })
           setBtnVisible(false)
         }
       })
       .catch(error => {
-        setAlert({ message: error, severity: 'error' })
+        console.error('Error al cambiar la contraseña:', error)
+        setAlert({ message: 'No se ha podido cambiar la contraseña. Intente más tarde.', severity: 'warning' })
       })
   }
 
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
+  useEffect(() => {
+    if (alert) {
+      const timer = setTimeout(() => {
+        setAlert(null)
+      }, 5000)
+
+      return () => clearTimeout(timer)
+    }
+  }, [alert])
 
   return (
     <>

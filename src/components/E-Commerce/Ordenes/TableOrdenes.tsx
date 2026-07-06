@@ -227,7 +227,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const palaPizzaStatusLabels: Record<number, string> = {
     15: 'Nuevo Pedido',
-    16: 'Llegó la orden',
+    16: 'Llegó la orden al restaurante',
     17: 'Preparando',
     18: 'Asignar delivery',
     19: 'En espera del delivery',
@@ -390,16 +390,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     GetOrders(params)
       .then(result => {
         // Sort data by date in descending order (newest first)
-        let sortedData = [...result].sort((a, b) => {
+        const sortedData = [...result].sort((a, b) => {
           return new Date(b.Fecha).getTime() - new Date(a.Fecha).getTime()
         });
 
         // Filtrar por sucursal si está seleccionada
-        if (showSucursalFilter && filterSucursal !== '0') {
-          const selectedSucursal = Number(filterSucursal)
+        // if (showSucursalFilter && filterSucursal !== '0') {
+        //   const selectedSucursal = Number(filterSucursal)
 
-          sortedData = sortedData.filter(order => Number(order.EmpresaID ?? order.userSucursal) === selectedSucursal)
-        }
+        //   sortedData = sortedData.filter(order => Number(order.EmpresaID ?? order.userSucursal) === selectedSucursal)
+        // }
 
         setData(sortedData)
       })
@@ -471,24 +471,36 @@ const TableOrdenes = ({ params, tableData }: Props) => {
               <PermisosAcciones
                 options={isPalaPizzaCompany ? [
                   {
-                    text: 'Llegó la orden',
-                    icon: 'tabler-package text-[22px]',
+                    text: 'Detalle de la orden',
+                    icon: 'tabler-file-text text-[22px]',
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#9E9E9E29', color: '#9E9E9E', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 15 || row.original.StatusID == 17) {
-                          handlerClickEvent([row.original.ID], 16, 'Llegó la orden', row.original.ClienteID)
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
-                        }
-                      }
-                    }
+                        window.location.href = getLocalizedUrl(`Shopping/Ordenes/OrdensDetails?ordenId=${row.original.ID}`, locale as Locale);
+                      },
+                    },
                   },
+
+                  // {
+                  //   text: 'Llegó la orden',
+                  //   icon: 'tabler-package text-[22px]',
+                  //   menuItemProps: {
+                  //     className: 'flex items-center gap-5 text-textSecondary',
+                  //     style: { backgroundColor: '#9E9E9E29', color: '#9E9E9E', marginBottom: '10px' },
+                  //     onClick: () => {
+                  //       if (row.original.StatusID == 15 || row.original.StatusID == 17) {
+                  //         handlerClickEvent([row.original.ID], 16, 'Llegó la orden', row.original.ClienteID)
+                  //       } else {
+                  //         sweealert.fire({
+                  //           text: 'No puedes saltar estados en tus órdenes',
+                  //           icon: 'error',
+                  //           preConfirm: () => location.reload()
+                  //         });
+                  //       }
+                  //     }
+                  //   }
+                  // },
                   {
                     text: 'Preparando',
                     icon: 'tabler-package text-[22px]',
@@ -508,6 +520,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       },
                     },
                   },
+                 
                   {
                     text: 'Asignar delivery',
                     icon: 'tabler-user-check text-[22px]',
@@ -516,11 +529,30 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                       onClick: () => {
                         // Validaciones para Pala Pizza (empresaId 1339)
-                        if (row.original.StatusID == 17 || row.original.StatusID == 18) {
+                        if (row.original.StatusID == 17 || row.original.StatusID == 18 || row.original.StatusID == 19) {
                           OpenDelivey([row.original.ID])
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar o regresar el estatus de una orden',
+                            icon: 'error',
+                            preConfirm: () => location.reload()
+                          });
+                        }
+                      }
+                    }
+                  },
+                   {
+                    text: 'Despachado',
+                    icon: 'tabler-check text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
+                      onClick: () => {
+                        if (row.original.StatusID == 17) {
+                          handlerClickEvent([row.original.ID], 18, 'Despachado', row.original.ClienteID);
+                        } else {
+                          sweealert.fire({
+                            text: 'No puedes saltar estados en tus órdenes',
                             icon: 'error',
                             preConfirm: () => location.reload()
                           });
@@ -577,7 +609,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                             return CaptureHoldAZulPayment({
                               customOrderId: row.original.ID.toString(),
                               amount: row.original.Total,
-                              itbis: 0.18,
+                              itbis: Number((row.original.Total - row.original.Subtotal).toFixed(2)),
                               userId: row.original.ClienteID
                             }).then((result) => {
                               if (result.success) {

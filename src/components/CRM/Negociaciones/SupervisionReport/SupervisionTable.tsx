@@ -59,7 +59,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import SupervisionDetailByMonth from './SupervisionDetailByMonth'
-import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -449,7 +449,7 @@ const SupervisionTable = () => {
                                     <MenuItem key={year} value={year}>{year}</MenuItem>
                                 ))}
                             </CustomTextField>
-                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}

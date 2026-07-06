@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination,  Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -42,8 +44,8 @@ const formatDateKey = (value: string | Date) => {
 
 
 const TableEventosComponent = () => {
-
-
+    const paramsRoute = useParams()
+    const dictionary = useMemo(() => TraduccionPages(paramsRoute)?.Eventos || {}, [paramsRoute])
 
     const [rowSelection, setRowSelection] = useState({})
 
@@ -53,6 +55,10 @@ const TableEventosComponent = () => {
     const [categorias, setCategorias] = useState<{ value: string; label: string }[]>([])
     
     // const [error, setError] = useState<string | null>(null)
+    
+    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+    const [dialogInfo, setDialogInfo] = useState({ title: '', description: '', onConfirm: () => {}, isError: false })
+    const [isDeleting, setIsDeleting] = useState(false)
 
     useEffect(() => { }, [])
 
@@ -65,7 +71,7 @@ const TableEventosComponent = () => {
             try {
                 const response = await GetCategorias(params.empresaId)
 
-                const categoriasMapeadas = (response || [])
+                const categoriasMapeadas = (Array.isArray(response) ? response : [])
                     .map((categoria: any) => {
                         const value = categoria.titulo || categoria.nombre || categoria.categoria || ''
 
@@ -90,7 +96,7 @@ const TableEventosComponent = () => {
             const response = await GetEventos(params.empresaId) 
 
 
-            if (response.length === 0) {
+            if (!Array.isArray(response) || response.length === 0) {
                 setData([]);
 
                 return;
@@ -135,24 +141,31 @@ const TableEventosComponent = () => {
     }, [fetchData])
 
     const deleteEvento = useCallback(async (eventoId: number | string) => {
-        const shouldDelete = window.confirm('¿Seguro que deseas eliminar este evento?')
-
-        if (!shouldDelete) {
-            return
-        }
-
-        try {
-            setLoading(true)
-
-            await DeleteEvento(eventoId)
-
-            await fetchData()
-        } catch (err) {
-            console.error('Error deleting evento:', err)
-        } finally {
-            setLoading(false)
-        }
-    }, [fetchData])
+        setDialogInfo({
+            title: dictionary.ConfirmacionEliminarTitulo || 'Eliminar Evento',
+            description: dictionary.ConfirmacionEliminarMensaje || '¿Seguro que deseas eliminar este evento?',
+            isError: false,
+            onConfirm: async () => {
+                setIsDeleting(true);
+                
+                try {
+                    await DeleteEvento(eventoId)
+                    await fetchData()
+                    setConfirmDialogOpen(false);
+                } catch (err: any) {
+                    setDialogInfo({
+                        title: dictionary.NoSePudoEliminar || 'No se pudo eliminar',
+                        description: err.message || dictionary.ErrorEliminarEvento || 'Ocurrió un error al eliminar el evento.',
+                        isError: true,
+                        onConfirm: () => setConfirmDialogOpen(false)
+                    });
+                } finally {
+                    setIsDeleting(false);
+                }
+            }
+        });
+        setConfirmDialogOpen(true);
+    }, [fetchData, dictionary])
 
     const [filtros, setFiltros] = useState({
         categoria: 'ALL',
@@ -176,13 +189,13 @@ const TableEventosComponent = () => {
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
             columnHelper.accessor('action', {
-                header: 'Action',
+                header: dictionary.Tablas?.Accion || 'Action',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <PermisosAcciones
                             options={[
                                 {
-                                    text: 'Ver',
+                                    text: dictionary.Ver || 'Ver',
                                     icon: 'tabler-eye text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
@@ -195,7 +208,7 @@ const TableEventosComponent = () => {
                                     }
                                 },
                                 {
-                                    text: 'Modificar',
+                                    text: dictionary.Modificar || 'Modificar',
                                         icon: 'tabler-edit text-[22px]',
                                         accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
@@ -208,7 +221,7 @@ const TableEventosComponent = () => {
                                     }
                                 },
                                 ({
-                                    text: row.original.estado === 'ACTIVO' ? 'Desactivar' : 'Activar',
+                                    text: row.original.estado === 'ACTIVO' ? (dictionary.Desactivar || 'Desactivar') : (dictionary.Activar || 'Activar'),
                                     icon: 'tabler-switch text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
@@ -219,7 +232,7 @@ const TableEventosComponent = () => {
                                     }
                                 }),
                                 {
-                                    text: 'Eliminar',
+                                    text: dictionary.Eliminar || 'Eliminar',
                                     icon: 'tabler-trash text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
@@ -244,15 +257,19 @@ const TableEventosComponent = () => {
                 enableSorting: false
             }),
             columnHelper.accessor('titulo', {
-                header: 'TÍTULO',
+                header: dictionary.Tablas?.Titulo || 'TÍTULO',
                 cell: ({ row }) => (
-                    <div className='flex items-center gap-3'>
-                        
-                        <div className='flex flex-col'>
+                    <div className='flex items-center gap-3'>                        
+                    <div className='flex flex-col'>
                             <Typography className='font-medium' color='text.primary'>
                                 {row.original.titulo || 'Evento'}
                             </Typography>
-                            <Typography variant='body2' color='text.secondary'>
+                            <Typography 
+                                variant='body2' 
+                                color='text.secondary'
+                                title={row.original.descripcion || 'Subtítulo'}
+                                sx={{ maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                            >
                                 {row.original.descripcion || 'Subtítulo'}
                             </Typography>
                         </div>
@@ -260,7 +277,7 @@ const TableEventosComponent = () => {
                 )
             }),
             columnHelper.accessor('categoria', {
-                header: 'Categoria',
+                header: dictionary.Tablas?.Categoria || 'Categoria',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.categoria}
@@ -268,7 +285,7 @@ const TableEventosComponent = () => {
                 )
             }),
             columnHelper.accessor('cantidad', {
-                header: 'CUPOS DISPONIBLES',
+                header: dictionary.Tablas?.CuposDisponibles || 'CUPOS DISPONIBLES',
                 cell: ({ row }) => {
                     const tipos = row.original.tipos
                     
@@ -284,7 +301,7 @@ const TableEventosComponent = () => {
                 }
             }),
             columnHelper.accessor('fecha_Inicio', {
-                header: 'FECHA DE INICIO',
+                header: dictionary.Tablas?.FechaInicio || 'FECHA DE INICIO',
                 cell: ({ row }) => (
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.fecha_Inicio ? new Date(row.original.fecha_Inicio).toLocaleDateString() : '-'}
@@ -292,7 +309,7 @@ const TableEventosComponent = () => {
                 )
             }),
             columnHelper.accessor('estado', {
-                header: 'ESTADO',
+                header: dictionary.Tablas?.Estado || 'ESTADO',
                 cell: ({ row }) => (
                     <span style={{
                         display: 'inline-flex',
@@ -314,7 +331,7 @@ const TableEventosComponent = () => {
                 )
             })
         ],
-        [toggleEventoEstado, deleteEvento]
+        [toggleEventoEstado, deleteEvento, dictionary]
     )
 
     const table = useReactTable({
@@ -342,11 +359,11 @@ const TableEventosComponent = () => {
         getPaginationRowModel: getPaginationRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedMinMaxValues: getFacetedMinMaxValues()
+        getFacetedMinMaxValues: getFacetedMinMaxValues(),
+        autoResetPageIndex: false
     })
 
     const [rows, setRows] = useState(10)
-    const [page] = useState(1)
 
     useEffect(() => {
         table.setPageIndex(0)
@@ -356,7 +373,7 @@ const TableEventosComponent = () => {
 
     useEffect(() => {
         fetchData();
-    }, [fetchData, page, rows]);
+    }, [fetchData, rows]);
 
     const [showForm, setShowForm] = useState(false);
     const [formMode, setFormMode] = useState<'create' | 'view' | 'edit'>('create');
@@ -377,7 +394,7 @@ const TableEventosComponent = () => {
                     <Card className='mt-5'>
                         <CardContent>
                             <Typography variant='h2' component='h2'>
-                                Lista de Eventos 
+                                {dictionary.ListaEventos || 'Lista de Eventos'}
                             </Typography>
                            
                         </CardContent>
@@ -387,7 +404,7 @@ const TableEventosComponent = () => {
 
                                 <Grid item xs={12} sm={6} md={3}>
                                     <AppReactDatepicker
-                                        placeholderText='Todos los eventos'
+                                        placeholderText={dictionary.TodosLosEventos || 'Todos los eventos'}
                                         selected={filtros.fecha}
                                         boxProps={{ className: 'is-full' }}
                                         id='payment-date'
@@ -398,7 +415,7 @@ const TableEventosComponent = () => {
                                                 fecha: (e as Date) ?? null
                                             }))
                                         }}
-                                        customInput={<CustomTextField fullWidth label='Fecha de Inicio' />}
+                                        customInput={<CustomTextField fullWidth label={dictionary.FechaInicio || 'Fecha de Inicio'} />}
                                     />
                                     <Button
                                         variant='text'
@@ -411,7 +428,7 @@ const TableEventosComponent = () => {
                                         }}
                                         sx={{ mt: 1, px: 0 }}
                                     >
-                                        Ver todos
+                                        {dictionary.VerTodos || 'Ver todos'}
                                     </Button>
                                 </Grid>
 
@@ -420,7 +437,7 @@ const TableEventosComponent = () => {
                                         select
                                         value={filtros.categoria}
                                         fullWidth
-                                        label='Tipo'
+                                        label={dictionary.Tipo || 'Tipo'}
                                         onChange={(e) => {
                                             setFiltros((prevValue) => ({
                                                 ...prevValue,
@@ -429,7 +446,7 @@ const TableEventosComponent = () => {
                                         }}
                                     >
                                         <MenuItem key={0} value='ALL'>
-                                            Todos
+                                            {dictionary.Todos || 'Todos'}
                                         </MenuItem>
                                         {categorias.map((categoria) => (
                                             <MenuItem key={categoria.value} value={categoria.value}>
@@ -444,7 +461,7 @@ const TableEventosComponent = () => {
                                         select
                                         value={filtros.estado}
                                         fullWidth
-                                        label='Estado'
+                                        label={dictionary.Estado || 'Estado'}
                                         onChange={(e) => {
                                             setFiltros((prevValue) => ({
                                                 ...prevValue,
@@ -453,25 +470,25 @@ const TableEventosComponent = () => {
                                         }}
                                     >
                                         <MenuItem key={0} value='ALL'>
-                                            Todos
+                                            {dictionary.Todos || 'Todos'}
                                         </MenuItem>
                                         <MenuItem key={2} value={'ACTIVO'}>
-                                            Activo
+                                            {dictionary.Activo || 'Activo'}
                                         </MenuItem>
                                         <MenuItem key={3} value={'INACTIVO'}>
-                                            Inactivo
+                                            {dictionary.Inactivo || 'Inactivo'}
                                         </MenuItem>
 
                                     </CustomTextField>
                                 </Grid>
 
-                            </Grid>
+                             </Grid>
                         </CardContent>
 
                         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                             <div className='flex items-center justify-between gap-4'>
                                 <div className='flex items-center gap-2'>
-                                    <Typography className='hidden sm:block'>Show</Typography>
+                                    <Typography className='hidden sm:block'>{dictionary.Show || 'Show'}</Typography>
                                     <CustomTextField
                                         select
                                         value={table.getState().pagination.pageSize}
@@ -498,7 +515,7 @@ const TableEventosComponent = () => {
                                         }))
                                         setGlobalFilter(e.target.value)
                                     }}
-                                    placeholder='Buscar '
+                                    placeholder={dictionary.Buscar || 'Buscar'}
                                     className='is-[250px]'
                                 />
                                 <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_REFERIDOS_MIS}>
@@ -516,7 +533,7 @@ const TableEventosComponent = () => {
                                             setShowForm(true);
                                         }}
                                     >
-                                        Crear
+                                        {dictionary.Crear || 'Crear'}
                                     </Button>
                                 </AccionPermisoWrapper>
 
@@ -559,7 +576,7 @@ const TableEventosComponent = () => {
                                                     <CircularProgress disableShrink />
                                                 ) : data.length === 0 ? (
                                                     <Typography variant='h6' color='textSecondary'>
-                                                        NO DATA FOUND
+                                                        {dictionary.NoHayEventos || 'No hay eventos en el momento'}
                                                     </Typography>
                                                 ) : null}
                                             </td>
@@ -588,14 +605,15 @@ const TableEventosComponent = () => {
 
                                 <TablePaginationComponentv2
                                     table={table}
-                                    total={filteredData.length}
+                                    total={table.getFilteredRowModel().rows.length}
                                     onChange={(e) => {
+                                        table.setPageIndex(e - 1)
                                         setFiltros((prev) => ({
                                             ...prev,
                                             page: e
                                         }))
                                     }}
-                                    selectedPage={filtros.page}
+                                    selectedPage={table.getState().pagination.pageIndex + 1}
                                 />}
                             count={table.getFilteredRowModel().rows.length}
                             rowsPerPage={table.getState().pagination.pageSize}
@@ -604,15 +622,41 @@ const TableEventosComponent = () => {
                                 table.setPageIndex(page)
                                 setFiltros((prev) => ({
                                     ...prev,
-                                    page: page
+                                    page: page + 1
                                 }))
                             }}
-                            onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                            onRowsPerPageChange={e => {
+                                table.setPageSize(Number(e.target.value))
+                                setRows(Number(e.target.value))
+                            }}
                         />
                     </Card>
                     
                 </>
             )}
+
+            {/* Diálogo de Confirmación / Error */}
+            <Dialog
+                open={confirmDialogOpen}
+                onClose={() => !isDeleting && setConfirmDialogOpen(false)}
+            >
+                <DialogTitle>{dialogInfo.title}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        {dialogInfo.description}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    {!dialogInfo.isError && (
+                        <Button onClick={() => setConfirmDialogOpen(false)} disabled={isDeleting} color="inherit">
+                            {dictionary.Buttons?.Cancelar || 'Cancelar'}
+                        </Button>
+                    )}
+                    <Button onClick={dialogInfo.onConfirm} disabled={isDeleting} color={dialogInfo.isError ? "primary" : "error"} variant="contained">
+                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? (paramsRoute.lang === 'es' ? 'Entendido' : 'OK') : (dictionary.Eliminar || 'Eliminar'))}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     )
 }

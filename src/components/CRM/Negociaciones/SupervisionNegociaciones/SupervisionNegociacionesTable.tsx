@@ -42,7 +42,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
-import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewInteractionDialog'
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
@@ -57,6 +57,11 @@ import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
 import { useAtom } from 'jotai'
 import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
+import {
+  isSupervisorUser,
+  isOverdueCloseDate,
+  OVERDUE_EDIT_MSG
+} from '@/utils/negotiationPermissions'
 
 
 
@@ -458,7 +463,7 @@ const SupervisionNegociacionesTable = () => {
     { name: 'Propuesta', id: 4, active: true },
     { name: 'Desactivada', id: 5, active: false },
     { name: 'Ganadas', id: 6, active: true },
-    { name: 'Desactivada', id: 7, active: false },
+    { name: 'Firmado y Cerrado', id: 7, active: true },
     { name: 'Perdida', id: 8, active: true },
     { name: 'Creación de app', id: 9, active: true },
     { name: 'Logística', id: 10, active: true },
@@ -563,7 +568,17 @@ const SupervisionNegociacionesTable = () => {
       icon: 'tabler-edit text-[22px]',
       menuItemProps: {
         className: 'flex items-center gap-2 text-textSecondary',
-        onClick: () => handleEditNegotiation(deal.number, false, deal.description)
+        onClick: () => {
+          if (!isSupervisorUser() && isOverdueCloseDate(deal.closeDate)) {
+            setAlert({ message: OVERDUE_EDIT_MSG, severity: 'warning' })
+            setTimeout(() => setAlert(null), 4000)
+            handleEditNegotiation(deal.number, true, deal.description)
+
+            return
+          }
+
+          handleEditNegotiation(deal.number, false, deal.description)
+        }
       }
     },
     {
@@ -740,6 +755,64 @@ const SupervisionNegociacionesTable = () => {
             </div>
           )
         }),
+        columnHelper.display({
+          id: 'tasksRequests',
+          header: () => <div className='text-center w-full'>TAR. / SOL.</div>,
+          cell: ({ row }) => (
+            <div className='flex items-center justify-center gap-2'>
+              <Tooltip title='Tareas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
+                  sx={row.original.tasks > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.tasks > 0 ? row.original.tasks : '-'}
+                </Typography>
+              </Tooltip>
+              <span className='text-textSecondary'>/</span>
+              <Tooltip title='Solicitudes' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.requests > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
+                  sx={row.original.requests > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.requests > 0 ? row.original.requests : '-'}
+                </Typography>
+              </Tooltip>
+            </div>
+          )
+        }),
+        columnHelper.display({
+          id: 'callingsVisits',
+          header: () => <div className='text-center w-full'>LLAM. / VIS.</div>,
+          cell: ({ row }) => (
+            <div className='flex items-center justify-center gap-2'>
+              <Tooltip title='Llamadas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.callings > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
+                  sx={row.original.callings > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.callings > 0 ? row.original.callings : '-'}
+                </Typography>
+              </Tooltip>
+              <span className='text-textSecondary'>/</span>
+              <Tooltip title='Visitas' arrow placement='top'>
+                <Typography
+                  className={`font-medium ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
+                  color={row.original.visits > 0 ? 'primary' : 'text.primary'}
+                  onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
+                  sx={row.original.visits > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
+                >
+                  {row.original.visits > 0 ? row.original.visits : '-'}
+                </Typography>
+              </Tooltip>
+            </div>
+          )
+        }),
         columnHelper.accessor('phase', {
           header: () => <div className='text-center w-full'>ETAPA</div>,
           cell: ({ row }) => {
@@ -808,7 +881,7 @@ const SupervisionNegociacionesTable = () => {
           }
         }),
         columnHelper.accessor('sellerName', {
-          header: 'RESPONSABLE',
+          header: 'VENDEDOR',
           cell: ({ row }) => {
             const name = row.original.sellerName || ''
             const email = row.original.sellerEmail || ''
@@ -843,6 +916,19 @@ const SupervisionNegociacionesTable = () => {
               </div>
             )
           }
+        }),
+        columnHelper.accessor('product', {
+          header: () => <div className='text-center w-full'>PRODUCTO</div>,
+          cell: ({ row }) => (
+            <div className='flex justify-center'>
+              <Chip
+                label={row.original.product}
+                color={getProductColor(row.original.product)}
+                variant='tonal'
+                size='small'
+              />
+            </div>
+          )
         }),
         columnHelper.accessor('closeDate', {
           header: 'FECHA DE CIERRE',
@@ -889,77 +975,6 @@ const SupervisionNegociacionesTable = () => {
             )
           }
         }),
-        columnHelper.accessor('product', {
-          header: () => <div className='text-center w-full'>PRODUCTO</div>,
-          cell: ({ row }) => (
-            <div className='flex justify-center'>
-              <Chip
-                label={row.original.product}
-                color={getProductColor(row.original.product)}
-                variant='tonal'
-                size='small'
-              />
-            </div>
-          )
-        }),
-        columnHelper.display({
-          id: 'tasksRequests',
-          header: () => <div className='text-center w-full'>TAR. / SOL.</div>,
-          cell: ({ row }) => (
-            <div className='flex items-center justify-center gap-2'>
-              <Tooltip title='Tareas' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.tasks > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.tasks > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.tasks > 0 && handleOpenDetalle(row.original.number, row.original.description, 'TAREA')}
-                  sx={row.original.tasks > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.tasks > 0 ? row.original.tasks : '-'}
-                </Typography>
-              </Tooltip>
-              <span className='text-textSecondary'>/</span>
-              <Tooltip title='Solicitudes' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.requests > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.requests > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.requests > 0 && handleOpenDetalle(row.original.number, row.original.description, 'requests')}
-                  sx={row.original.requests > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.requests > 0 ? row.original.requests : '-'}
-                </Typography>
-              </Tooltip>
-            </div>
-          )
-        }),
-        columnHelper.display({
-          id: 'callingsVisits',
-          header: () => <div className='text-center w-full'>LLAM. / VIS.</div>,
-          cell: ({ row }) => (
-            <div className='flex items-center justify-center gap-2'>
-              <Tooltip title='Llamadas' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.callings > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.callings > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.callings > 0 && handleOpenDetalle(row.original.number, row.original.description, 'LLAMADA')}
-                  sx={row.original.callings > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.callings > 0 ? row.original.callings : '-'}
-                </Typography>
-              </Tooltip>
-              <span className='text-textSecondary'>/</span>
-              <Tooltip title='Visitas' arrow placement='top'>
-                <Typography
-                  className={`font-medium ${row.original.visits > 0 ? 'cursor-pointer hover:text-primary' : ''}`}
-                  color={row.original.visits > 0 ? 'primary' : 'text.primary'}
-                  onClick={() => row.original.visits > 0 && handleOpenDetalle(row.original.number, row.original.description, 'VISITA')}
-                  sx={row.original.visits > 0 ? { textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } } : {}}
-                >
-                  {row.original.visits > 0 ? row.original.visits : '-'}
-                </Typography>
-              </Tooltip>
-            </div>
-          )
-        })
       ],
       [updatingPhase, phaseUpdateSuccess]
     )
@@ -1229,7 +1244,7 @@ const SupervisionNegociacionesTable = () => {
               <MenuItem value='APP'>APP</MenuItem>
             </CustomTextField>
 
-            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+            <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
             <CustomTextField
               select
               value={selectedOpenOrClosed}

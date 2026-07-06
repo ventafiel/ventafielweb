@@ -81,6 +81,14 @@ export const paymentIntegrations = [
     supplierKey: 'StriperClientKey'
   },
   {
+    name: 'Pago Efectivo',
+    logo: '/images/cash.svg',
+    description: 'Integra Pago Efectivo para aceptar pagos en efectivo.'
+
+    // clientKey: '',
+    // supplierKey: ''
+  },
+  {
     name: 'MagyPago',
     logo: '',
     description: 'Habilita MagyPago para procesar transacciones locales.',

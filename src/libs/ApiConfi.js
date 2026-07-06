@@ -20,7 +20,7 @@
 
 // export const OffertsApi = 'https://localhost:7192/api'
 
-//export const Ecommerce = 'https://localhost:7061/api'
+// export const Ecommerce = 'https://localhost:7061/api'
 
 //export const AzulMethodPayAPi = 'https://localhost:7003/api'
 
@@ -42,7 +42,7 @@
 
 //export const lineacredito = 'https://localhost:7144/api'
 
-//export const RentaApi = 'https://localhost:7051/api'
+// export const RentaApi = 'https://localhost:7051/api'
 
 // export const SoporteApI = 'https://localhost:7028/api'
 
@@ -100,7 +100,7 @@ export const evento = 'https://eventos.api.tennosbusiness.com/api'
 
 export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
 
-export const AzulMethodPayAPi = 'https://8e88-148-101-254-107.ngrok-free.app/api'
+export const AzulMethodPayAPi = 'https://azul-ventafiel.api.tennosbusiness.com/api'
 
 export const ApiPortalWeb = 'https://apicloud.magycorp.com:48099'
 

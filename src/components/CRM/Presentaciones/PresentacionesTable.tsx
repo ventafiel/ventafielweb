@@ -18,7 +18,8 @@ import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 
 import tableStyles from '@core/styles/table.module.css'
 import PresentacionDetailDialog from './PresentacionDetailDialog'
-import CustomSelectVendedores from '../CustomSelectVendedores';
+import CustomSelectVendedoresVF from '../CustomSelectVendedoresVF';
+import ProductsSelectorFromMagynet from '../Negociaciones/ProductsSelectorFromMagynet';
 
 const months = [
   { key: 'january', label: 'Enero' },
@@ -61,6 +62,8 @@ const PresentacionesTable = () => {
   const [sellerDetailId, setSellerDetailId] = useState<string>('')
   const [selectedMonth, setSelectedMonth] = useState<number>(0)
 
+  const [selectedProduct, setSelectedProduct] = useState<number | null>(0);
+
   const [selectedSellerId, setSelectedSellerId] = useState<string>(
         (() => {
             try {
@@ -98,6 +101,7 @@ const PresentacionesTable = () => {
       const result = await GetPresentationsReport({
         year: selectedYear,
         sellerId: selectedSellerId,
+        productId: selectedProduct,
         department: '',
         currentUserId: currentUserId || 0,
         companySelected: 'TB'
@@ -111,7 +115,7 @@ const PresentacionesTable = () => {
     } finally {
       setLoading(false)
     }
-  }, [selectedYear, selectedSellerId, currentUserId])
+  }, [selectedYear, selectedSellerId, selectedProduct, currentUserId])
 
   useEffect(() => {
     fetchData()
@@ -181,6 +185,10 @@ const PresentacionesTable = () => {
         setSelectedSellerId(selectedSellerId);
     }
 
+    const OnSelectedProduct = (productCode: number) => {
+        setSelectedProduct(productCode);
+      }
+
   return (
     <div className='flex flex-col gap-4'>
       <PresentacionDetailDialog
@@ -208,7 +216,8 @@ const PresentacionesTable = () => {
                 <MenuItem key={year} value={year}>{year}</MenuItem>
               ))}
             </CustomTextField>
-              <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+              <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
+              <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} />
             <CustomTextField
               select
               value={pageSize}
