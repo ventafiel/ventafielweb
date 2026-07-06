@@ -463,7 +463,7 @@ const SupervisionNegociacionesTable = () => {
     { name: 'Propuesta', id: 4, active: true },
     { name: 'Desactivada', id: 5, active: false },
     { name: 'Ganadas', id: 6, active: true },
-    { name: 'Desactivada', id: 7, active: false },
+    { name: 'Firmado y Cerrado', id: 7, active: true },
     { name: 'Perdida', id: 8, active: true },
     { name: 'Creación de app', id: 9, active: true },
     { name: 'Logística', id: 10, active: true },

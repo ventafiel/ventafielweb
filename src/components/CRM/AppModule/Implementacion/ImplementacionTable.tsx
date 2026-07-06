@@ -181,6 +181,7 @@ const ImplementacionTable = () => {
   const [loading, setLoading] = useState(true)
   const [selectedSellerId, setSelectedSellerId] = useState<string>(readDefaultSellerId)
   const [selectedSupport, setSelectedSupport] = useState<string>('')
+  const [selectedProduct, setSelectedProduct] = useState<string>('')
 
   // Opciones del filtro "Soporte": nombre + foto únicos de customerServiceName presentes en los datos.
   const supportOptions = useMemo(() => {
@@ -195,10 +196,26 @@ const ImplementacionTable = () => {
     return Array.from(map, ([name, photo]) => ({ name, photo })).sort((a, b) => a.name.localeCompare(b.name))
   }, [data])
 
-  // Filtro de soporte en cliente (vacío = todos).
+  // Opciones del filtro "Producto": valores únicos de product presentes en los datos.
+  const productOptions = useMemo(() => {
+    const set = new Set<string>()
+
+    data.forEach(d => {
+      if (d.product) set.add(d.product)
+    })
+
+    return Array.from(set).sort((a, b) => a.localeCompare(b))
+  }, [data])
+
+  // Filtro de soporte y producto en cliente (vacío = todos).
   const filteredData = useMemo(
-    () => data.filter(d => !selectedSupport || d.customerServiceName === selectedSupport),
-    [data, selectedSupport]
+    () =>
+      data.filter(
+        d =>
+          (!selectedSupport || d.customerServiceName === selectedSupport) &&
+          (!selectedProduct || d.product === selectedProduct)
+      ),
+    [data, selectedSupport, selectedProduct]
   )
 
   const fetchData = async () => {
@@ -307,7 +324,7 @@ const ImplementacionTable = () => {
         )
       }),
       columnHelper.accessor('customerServiceName', {
-        header: 'Responsable',
+        header: 'Soporte',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <CustomAvatar src={row.original.customerServicePhoto} size={34} />
@@ -428,6 +445,21 @@ const ImplementacionTable = () => {
                     <CustomAvatar src={opt.photo} size={22} />
                     <span>{opt.name}</span>
                   </div>
+                </MenuItem>
+              ))}
+            </CustomTextField>
+            <CustomTextField
+              select
+              value={selectedProduct}
+              onChange={e => setSelectedProduct(e.target.value)}
+              className='is-[220px]'
+              placeholder='Producto'
+              SelectProps={{ displayEmpty: true }}
+            >
+              <MenuItem value=''>Todos los productos</MenuItem>
+              {productOptions.map(product => (
+                <MenuItem key={product} value={product}>
+                  {product}
                 </MenuItem>
               ))}
             </CustomTextField>

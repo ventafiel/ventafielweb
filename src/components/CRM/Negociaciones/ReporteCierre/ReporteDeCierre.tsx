@@ -152,6 +152,7 @@ const ReporteDeCierre = () => {
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
     const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
     const [selectedStatus, setSelectedStatus] = useState<number | null>(null)
+    const [selectedTipo, setSelectedTipo] = useState<string>('')
 
     /// Estado para el filtro de año, inicializado con el año actual
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
@@ -185,8 +186,8 @@ const ReporteDeCierre = () => {
 
         const response = await fetch(
 
-          /// Se usa selectedYear para filtrar los datos del reporte por año
-            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}`,
+  
+            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}&Tipo=${selectedTipo}`,
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -205,11 +206,12 @@ const ReporteDeCierre = () => {
     /// Refetch de datos cuando cambia el vendedor, fase, año o estado
     useEffect(() => {
         fetchSupervisionData()
-    }, [selectedSellerId, selectedPhaseId, selectedYear, selectedStatus])
+    }, [selectedSellerId, selectedPhaseId, selectedYear, selectedStatus, selectedTipo])
 
     /// Reset del filtro de estado cuando cambian los filtros principales
     useEffect(() => {
         setSelectedStatus(null)
+        setSelectedTipo('')
     }, [selectedYear, selectedSellerId, selectedPhaseId])
 
     const getAvatar = (params: Pick<any, 'avatar'>) => {
@@ -443,6 +445,17 @@ const ReporteDeCierre = () => {
                                 <MenuItem value='6'>Ganadas</MenuItem>
                                 <MenuItem value='8'>Perdida</MenuItem>
 
+                            </CustomTextField>
+                            <CustomTextField
+                                select
+                                value={selectedTipo}
+                                onChange={e => setSelectedTipo(e.target.value)}
+                                className='is-[180px]'
+                                SelectProps={{ displayEmpty: true }}
+                            >
+                                <MenuItem value=''>Todos</MenuItem>
+                                <MenuItem value='P'>Prospecto</MenuItem>
+                                <MenuItem value='C'>Cliente</MenuItem>
                             </CustomTextField>
                             <CustomTextField
                                 select
