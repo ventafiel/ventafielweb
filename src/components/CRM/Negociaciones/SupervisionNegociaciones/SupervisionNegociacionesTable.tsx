@@ -85,6 +85,8 @@ export interface SupervidorNegociacionDTO {
   requests: number
   LastUpdatedAt: string
   closeDate: string | null
+  phaseChangedAt?: string
+  daysInPhase?: number
 }
 
 export interface InteractionDTO {
@@ -876,6 +878,33 @@ const SupervisionNegociacionesTable = () => {
                 >
                   <i className='tabler-chevron-right text-sm' />
                 </IconButton>
+              </div>
+            )
+          }
+        }),
+        columnHelper.display({
+          id: 'daysInPhase',
+          header: () => <div className='text-center w-full'>TIEMPO EN ETAPA</div>,
+          enableSorting: false,
+          cell: ({ row }) => {
+            const days = row.original.daysInPhase
+
+            if (days == null) {
+              return (
+                <div className='flex justify-center'>
+                  <Typography className='font-medium' color='text.primary'>-</Typography>
+                </div>
+              )
+            }
+
+            // Verde <=30, naranja 31-60, rojo >60
+            const color = days <= 30 ? '#4CAF50' : days <= 60 ? '#FF9800' : '#F44336'
+
+            return (
+              <div className='flex justify-center'>
+                <Typography className='font-medium' sx={{ color, fontWeight: 600 }}>
+                  {days} {days === 1 ? 'día' : 'días'}
+                </Typography>
               </div>
             )
           }
