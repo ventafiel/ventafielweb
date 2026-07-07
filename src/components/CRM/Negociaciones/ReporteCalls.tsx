@@ -36,6 +36,7 @@ export default function ReporteCalls() {
     const [selectedYear, setSelectedYear] = useState<number>(currentYear)
     const [loading, setLoading] = useState<boolean>(false)
     const [data, setData] = useState<any[]>([])
+    const hiddenCallRowName = 'Clientes sin Asignar'
 
     const [outSelectedSellerId, setOutSelectedSellerId] = useState<string>(
         (() => {
@@ -79,8 +80,9 @@ export default function ReporteCalls() {
             try {
                 const result = await GetCalls({ year: selectedYear, sellerId: outSelectedSellerId })
                 const rows = Array.isArray(result) ? result : (result?.items ?? result?.data ?? result?.rows ?? [])
+                const filteredRows = rows.filter((row: { name?: unknown }) => String(row?.name ?? '').trim() !== hiddenCallRowName)
 
-                setData(normalizeReportRows(rows))
+                setData(normalizeReportRows(filteredRows))
             } catch (error) {
                 console.error(error)
                 setData([])
