@@ -19,7 +19,7 @@ import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import tableStyles from '@core/styles/table.module.css'
 import PresentacionDetailDialog from './PresentacionDetailDialog'
 import CustomSelectVendedoresVF from '../CustomSelectVendedoresVF';
-import ProductsSelectorFromMagynet from '../Negociaciones/ProductsSelectorFromMagynet';
+import ProductsSelectorFromMagynet, { PRODUCTOS_SUPERVISION } from '../Negociaciones/ProductsSelectorFromMagynet';
 
 const months = [
   { key: 'january', label: 'Enero' },
@@ -217,7 +217,7 @@ const PresentacionesTable = () => {
               ))}
             </CustomTextField>
               <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
-              <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} />
+              <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} allowedProducts={PRODUCTOS_SUPERVISION} />
             <CustomTextField
               select
               value={pageSize}
