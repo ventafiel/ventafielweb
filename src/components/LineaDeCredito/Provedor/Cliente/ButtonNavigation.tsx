@@ -12,7 +12,8 @@ import Grid from '@mui/material/Grid'
 
 // Component Imports
 import CustomTabList from '@/components/LineaDeCredito/Provedor/Cliente/TabList'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
+// import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
 import { usePermissions } from '@/hooks/usePermissions'
 
