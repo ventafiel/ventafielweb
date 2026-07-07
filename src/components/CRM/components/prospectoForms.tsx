@@ -560,7 +560,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
             </Grid>
 
             {
-              valor.sellerId === '4' || valor.sellerId === '281' && (
+              (valor.sellerId === '4'|| valor.sellerId === '281' ) && (
                 <><Grid item xs={12} sm={4} md={4} lg={4}>
                   <Typography>Vendedor Asignado</Typography>
                   <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} selectedSeller={String(prospeInfo?.sellerId) || String(SupV)} />
