@@ -56,6 +56,8 @@ export interface ImplementacionRow {
   implementationResponsible: string
   seller: string
   sellerPhoto: string
+  customerServiceName: string
+  customerServicePhoto: string
   implementationPercent: number
   currentStatus: string
   commitmentDate: string | null
@@ -73,6 +75,8 @@ interface CotizacionDTO {
   closeDate: string | null
   porcentajeImplementacion: number
   product: string
+  customerServiceName: string
+  customerServicePhoto: string
 }
 
 // Calcula los días pendientes desde hoy hasta la fecha de compromiso (0 si no hay fecha).
@@ -101,6 +105,8 @@ const mapCotizacionToRow = (dto: CotizacionDTO): ImplementacionRow => ({
   implementationResponsible: '',
   seller: dto.sellerName,
   sellerPhoto: dto.sellerPhoto,
+  customerServiceName: dto.customerServiceName ?? '',
+  customerServicePhoto: dto.customerServicePhoto ?? '',
   implementationPercent: dto.porcentajeImplementacion ?? 0,
   currentStatus: dto.phase,
   commitmentDate: dto.closeDate,
@@ -174,6 +180,43 @@ const ImplementacionTable = () => {
   const [data, setData] = useState<ImplementacionRow[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedSellerId, setSelectedSellerId] = useState<string>(readDefaultSellerId)
+  const [selectedSupport, setSelectedSupport] = useState<string>('')
+  const [selectedProduct, setSelectedProduct] = useState<string>('')
+
+  // Opciones del filtro "Soporte": nombre + foto únicos de customerServiceName presentes en los datos.
+  const supportOptions = useMemo(() => {
+    const map = new Map<string, string>()
+
+    data.forEach(d => {
+      if (d.customerServiceName && !map.has(d.customerServiceName)) {
+        map.set(d.customerServiceName, d.customerServicePhoto)
+      }
+    })
+
+    return Array.from(map, ([name, photo]) => ({ name, photo })).sort((a, b) => a.name.localeCompare(b.name))
+  }, [data])
+
+  // Opciones del filtro "Producto": valores únicos de product presentes en los datos.
+  const productOptions = useMemo(() => {
+    const set = new Set<string>()
+
+    data.forEach(d => {
+      if (d.product) set.add(d.product)
+    })
+
+    return Array.from(set).sort((a, b) => a.localeCompare(b))
+  }, [data])
+
+  // Filtro de soporte y producto en cliente (vacío = todos).
+  const filteredData = useMemo(
+    () =>
+      data.filter(
+        d =>
+          (!selectedSupport || d.customerServiceName === selectedSupport) &&
+          (!selectedProduct || d.product === selectedProduct)
+      ),
+    [data, selectedSupport, selectedProduct]
+  )
 
   const fetchData = async () => {
     try {
@@ -280,6 +323,17 @@ const ImplementacionTable = () => {
           </div>
         )
       }),
+      columnHelper.accessor('customerServiceName', {
+        header: 'Soporte',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <CustomAvatar src={row.original.customerServicePhoto} size={34} />
+            <Typography className='font-medium' color='text.primary'>
+              {row.original.customerServiceName}
+            </Typography>
+          </div>
+        )
+      }),
       columnHelper.accessor('implementationPercent', {
         header: () => <div className='text-center w-full'>% Implementación</div>,
         cell: ({ row }) => (
@@ -337,7 +391,7 @@ const ImplementacionTable = () => {
   )
 
   const table = useReactTable({
-    data,
+    data: filteredData,
     columns,
     filterFns: { fuzzy: fuzzyFilter },
     state: { rowSelection, globalFilter },
@@ -376,6 +430,39 @@ const ImplementacionTable = () => {
               className='is-[250px]'
             />
             <CustomSelectVendedoresVF label='' onSellerSelect={handleSellerSelected} />
+            <CustomTextField
+              select
+              value={selectedSupport}
+              onChange={e => setSelectedSupport(e.target.value)}
+              className='is-[220px]'
+              placeholder='Soporte'
+              SelectProps={{ displayEmpty: true }}
+            >
+              <MenuItem value=''>Todos los soportes</MenuItem>
+              {supportOptions.map(opt => (
+                <MenuItem key={opt.name} value={opt.name}>
+                  <div className='flex items-center gap-2'>
+                    <CustomAvatar src={opt.photo} size={22} />
+                    <span>{opt.name}</span>
+                  </div>
+                </MenuItem>
+              ))}
+            </CustomTextField>
+            <CustomTextField
+              select
+              value={selectedProduct}
+              onChange={e => setSelectedProduct(e.target.value)}
+              className='is-[220px]'
+              placeholder='Producto'
+              SelectProps={{ displayEmpty: true }}
+            >
+              <MenuItem value=''>Todos los productos</MenuItem>
+              {productOptions.map(product => (
+                <MenuItem key={product} value={product}>
+                  {product}
+                </MenuItem>
+              ))}
+            </CustomTextField>
           </div>
 
           <div className='flex items-center gap-2'>
@@ -391,7 +478,7 @@ const ImplementacionTable = () => {
               <MenuItem value='100'>100</MenuItem>
             </CustomTextField>
 
-            <Buttonexport data={data} />
+            <Buttonexport data={filteredData} />
           </div>
         </div>
       </CardContent>

@@ -32,6 +32,7 @@ import { CardHeader, CircularProgress } from '@mui/material'
 import type { Clientes } from '@/types/apps/Renta/Clientes'
 import { GetClientesRenta } from '@/libs/Renta/ordenes'
 
+
 // import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 // import { ACTION_IDS } from '@/const/actionIds'
 import OrdenCliente from '@/components/E-Commerce/Clientes/OrdenCliente'
