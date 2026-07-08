@@ -31,13 +31,14 @@ export type productosType = {
   Monto: number
   empresaid: number
   revenue: number
-  nombreproduct: string
+  nombreproduct?: string
   descriptionproduct: string
   variantId: number
   TarifaEnvio: number
   DireccionEntrega: string
   Total: number
-  NombreProducto: string
+  NombreProducto?: string
+  image?: string
 }
 export type ActivityOption ={
   ID: number;

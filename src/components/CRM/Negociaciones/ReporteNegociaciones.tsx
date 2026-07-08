@@ -17,7 +17,7 @@ import { GetBusinessReport } from '@/libs/CRMApi/NegotiationsRequests'
 
 import tableStyles from '@core/styles/table.module.css'
 import CustomSelectVendedoresVF from '../CustomSelectVendedoresVF';
-import ProductsSelectorFromMagynet from './ProductsSelectorFromMagynet';
+import ProductsSelectorFromMagynet, { PRODUCTOS_SUPERVISION } from './ProductsSelectorFromMagynet';
 import NegotiationsPerMonthDetails from '@/components/CRM/Negociaciones/NegotiationsPerMonth/NegotiationsPerMonthDetails'
 
 const months = [
@@ -167,7 +167,7 @@ export default function ReporteNegociaciones() {
               ))}
             </CustomTextField>
             <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
-            <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} />
+            <ProductsSelectorFromMagynet ProductSelected={OnSelectedProduct} allowedProducts={PRODUCTOS_SUPERVISION} />
           </div>
 
           <div className='flex gap-2'>
