@@ -19,6 +19,7 @@ interface props {
 
 function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, isProgramerOrDesigner = false, onSellerSelect, label = "" }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
+  const hasAllSellersAccess = ['4', '281'].includes(String(valor.sellerId))
 
 
   const [data, setData] = useState<Array<SellerType>>([])
@@ -39,7 +40,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
   useEffect(() => {
     let supervisorParam = supervisor
 
-    if (supervisor == 0 && valor.sellerId !== '4') {
+    if (supervisor == 0 && !hasAllSellersAccess) {
 
       supervisorParam = valor.sellerId
 
@@ -161,7 +162,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
 
         {/*"Todos los Vendedores" solo para supervisores (sellerId=='4') o módulo App */}
         {
-          (valor.sellerId === '4' || moduleFrom === "App") && (
+          (hasAllSellersAccess || moduleFrom === "App") && (
             moduleFrom === "App" ?
               <MenuItem value="todos">
                 Todos
