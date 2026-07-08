@@ -143,7 +143,8 @@ type Props = {
 type OrdersStatusType = {
   ID: number,
   StatusID: number,
-  ClienteID: number
+  ClienteID: number,
+  NombreDelivery?: string
 }
 
 
@@ -229,8 +230,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     15: 'Nuevo Pedido',
     16: 'Llegó la orden al restaurante',
     17: 'Preparando',
-    18: 'Asignar delivery',
-    19: 'En espera del delivery',
+    18: 'En Espera del Delivery',
+    19: 'Despachado',
     20: 'En ruta',
     21: 'Entregado'
   }
@@ -335,13 +336,13 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setdatosparams(params)
   }
 
-  const OpenDeliveys = () => {
+  const OpenDeliveys = (selectedOrderIds = orders.map(x => x.ID)) => {
     setDialogOpen(true)
 
     const params = {
       Empresaid: valor.empresaId,
       usuarioID: valor.usuarioid,
-      orders: orders.map(x => x.ID)
+      orders: selectedOrderIds
     }
 
     setdatosparams(params)
@@ -520,7 +521,6 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       },
                     },
                   },
-                 
                   {
                     text: 'Asignar delivery',
                     icon: 'tabler-user-check text-[22px]',
@@ -529,7 +529,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                       onClick: () => {
                         // Validaciones para Pala Pizza (empresaId 1339)
-                        if (row.original.StatusID == 17 || row.original.StatusID == 18 || row.original.StatusID == 19) {
+                        if (row.original.StatusID == 17 || row.original.StatusID == 18) {
                           OpenDelivey([row.original.ID])
                         } else {
                           sweealert.fire({
@@ -548,8 +548,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 17) {
-                          handlerClickEvent([row.original.ID], 18, 'Despachado', row.original.ClienteID);
+                        if (row.original.StatusID == 18) {
+                          handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar estados en tus órdenes',
@@ -567,7 +567,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 19 || row.original.StatusID == 20) {
+                        if (row.original.StatusID == 19) {
                           handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
                         } else {
                           sweealert.fire({
@@ -691,27 +691,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         }
                       }
                     }
-                  }] : []),
-                   ...(valor.empresaId !== 1267 ? [{
-                    text: 'Despachado',
-                    icon: 'tabler-check text-[22px]',
-                    menuItemProps: {
-                      className: 'flex items-center gap-5 text-textSecondary',
-                      style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
-                      onClick: () => {
-                        if (row.original.StatusID == 17) {
-
-                          handlerClickEvent([row.original.ID], 18, 'Despachado', row.original.ClienteID);
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
-                        }
-                      }
-                    }
-                  }] : []),
+                      }] : []),
                     ...(valor.empresaId !== 1267 ? [{
                     text: 'Asignacion de Delivery',
                     icon: 'tabler-user-check text-[22px]',
@@ -724,6 +704,25 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         } else {
                           sweealert.fire({
                             text: 'No puedes saltar o regresar el estatus de una orden',
+                            icon: 'error',
+                            preConfirm: () => location.reload()
+                          });
+                        }
+                      }
+                    }
+                  }] : []),
+                   ...(valor.empresaId !== 1267 ? [{
+                    text: 'Despachado',
+                    icon: 'tabler-check text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
+                      onClick: () => {
+                        if (row.original.StatusID == 18) {
+                          handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
+                        } else {
+                          sweealert.fire({
+                            text: 'No puedes saltar estados en tus órdenes',
                             icon: 'error',
                             preConfirm: () => location.reload()
                           });
@@ -963,6 +962,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  const getSelectedOrderIds = () => table.getSelectedRowModel().rows.map(row => row.original.ID)
+
   const getAvatar = (params: Pick<OrdenType, 'imagenCliente' | 'Cliente'>) => {
     const { imagenCliente } = params
 
@@ -1132,6 +1133,72 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         'aria-labelledby': 'basic-button',
                       }}
                     >
+                      {isPalaPizzaCompany ? (
+                        <>
+                          <MenuItem
+                            onClick={() => {
+                              if (Number(orders[0].StatusID) === 16) {
+                                handlerClickEvent(getSelectedOrderIds(), 17, 'Preparando', orders[0].ClienteID)
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar estados en tus órdenes',
+                                  icon: 'error'
+                                })
+                              }
+                            }}
+                            style={{ backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-package'></i> Preparando
+                          </MenuItem>
+                          <MenuItem
+                            onClick={() => {
+                              if ([17, 18].includes(Number(orders[0].StatusID))) {
+                                OpenDeliveys(getSelectedOrderIds())
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar o regresar el estatus de una orden',
+                                  icon: 'error'
+                                })
+                              }
+                            }}
+                            style={{ marginBottom: '10px', background: '#CBCED2' }}
+                          >
+                            <i className='tabler-user-check'></i>{' '}
+                            {orders[0]?.NombreDelivery ? 'Cambiar Delivery' : 'Asignar Delivery'}
+                          </MenuItem>
+                          <MenuItem
+                            onClick={() => {
+                              if (Number(orders[0].StatusID) === 18) {
+                                handlerClickEvent(getSelectedOrderIds(), 19, 'Despachado', orders[0].ClienteID)
+                              } else {
+                                sweealert.fire({
+                                  text: 'La orden debe tener un delivery asignado',
+                                  icon: 'error'
+                                })
+                              }
+                            }}
+                            style={{ backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-check'></i> Despachado
+                          </MenuItem>
+                          <MenuItem
+                            onClick={() => {
+                              if (Number(orders[0].StatusID) === 19) {
+                                handlerClickEvent(getSelectedOrderIds(), 21, 'Entregado', orders[0].ClienteID)
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar estados en tus órdenes',
+                                  icon: 'error'
+                                })
+                              }
+                            }}
+                            style={{ backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-home-check'></i> Entregado
+                          </MenuItem>
+                        </>
+                      ) : (
+                        <>
                       <MenuItem
                         onClick={async () => {
                           if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
@@ -1378,6 +1445,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       >
                         <i className='tabler-home-check'></i> Entregado
                       </MenuItem>
+                        </>
+                      )}
                     </Menu>
                   </>
                 </AccionPermisoWrapper>
