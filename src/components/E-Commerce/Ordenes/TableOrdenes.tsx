@@ -160,6 +160,22 @@ const statusMap: StatusMap = {
   21: { label: '#28C76F', color: '#28C76F29' }
 }
 
+type ChipStyle = {
+  textColor: string
+  backgroundColor: string
+}
+
+const paymentTypeStyles: Record<number, ChipStyle> = {
+  1: { textColor: '#F4B400', backgroundColor: '#F4B40029' },
+  2: { textColor: '#28C76F', backgroundColor: '#28C76F29' },
+  3: { textColor: '#00BAD1', backgroundColor: '#00BAD129' }
+}
+
+const purchaseTypeStyles: Record<string, ChipStyle> = {
+  'En tienda': { textColor: '#00BAD1', backgroundColor: '#00BAD129' },
+  Delivery: { textColor: '#FF9F43', backgroundColor: '#FF9F4329' }
+}
+
 const TableOrdenes = ({ params, tableData }: Props) => {
   const { lang: locale } = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -921,7 +937,59 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           </div>
         ),
         enableSorting: true
-      })
+      }),
+      columnHelper.accessor('Tipo de pago', {
+        header: 'Tipo de pago',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              {(() => {
+                const paymentLabel = row.original.PaymentID === 1 ? 'Efectivo' : row.original.PaymentID === 2 ? 'Tarjeta' : row.original.PaymentID === 3 ? 'Paypal' : 'Otro'
+                const paymentStyle = paymentTypeStyles[row.original.PaymentID] || { textColor: '#6B7280', backgroundColor: '#F3F4F6' }
+
+                return (
+                  <Chip
+                    label={paymentLabel}
+                    size='small'
+                    variant='filled'
+                    sx={{
+                      backgroundColor: paymentStyle.backgroundColor,
+                      color: paymentStyle.textColor,
+                      fontWeight: 600
+                    }}
+                  />
+                )
+              })()}
+            </div>
+          </div>
+        ),
+        enableSorting: true
+      }),
+      columnHelper.accessor('Tipo de compra', {
+        header: 'Tipo de compra',
+        cell: ({ row }) => (
+          <div className='flex flex-col'>
+            {(() => {
+              const purchaseLabel = row.original.IsInStoreSales ? 'En tienda' : 'Delivery'
+              const purchaseStyle = purchaseTypeStyles[purchaseLabel] || { textColor: '#6B7280', backgroundColor: '#F3F4F6' }
+
+              return (
+                <Chip
+                  label={purchaseLabel}
+                  size='small'
+                  variant='filled'
+                  sx={{
+                    backgroundColor: purchaseStyle.backgroundColor,
+                    color: purchaseStyle.textColor,
+                    fontWeight: 600
+                  }}
+                />
+              )
+            })()}
+          </div>
+        ),
+        enableSorting: true
+      }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
