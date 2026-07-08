@@ -922,7 +922,31 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           </div>
         ),
         enableSorting: true
-      })
+      }),
+      columnHelper.accessor('Tipo de pago', {
+        header: 'Tipo de pago',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.PaymentID === 1 ? 'Efectivo' : row.original.PaymentID === 2 ? 'Tarjeta' : row.original.PaymentID === 3 ? 'Paypal' : 'otro'}
+              </Typography>
+            </div>
+          </div>
+        ),
+        enableSorting: true
+      }),
+      columnHelper.accessor('Tipo de compra', {
+        header: 'Tipo de compra',
+        cell: ({ row }) => (
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.IsInStoreSales ? 'En tienda' : 'Delivery'}
+              </Typography>
+            </div>
+        ),
+        enableSorting: true
+      }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
