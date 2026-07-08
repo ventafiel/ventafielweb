@@ -847,6 +847,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
             >
               <MenuItem value='Horas'>Horas</MenuItem>
               <MenuItem value='Días'>Días</MenuItem>
+              <MenuItem value='Ambas'>Ambas</MenuItem>
             </Select>
           </FormControl>
         </Box>

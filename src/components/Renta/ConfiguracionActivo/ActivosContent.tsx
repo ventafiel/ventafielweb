@@ -391,6 +391,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         descripcion: params.descripcion,
         precio: params.precio,
         modalidadRenta: params.modalidadRenta,
+        ModalidadRenta: params.modalidadRenta,
         minimoRenta: params.minimoRenta,
         categoriaActivoId: params.categoriaActivoId,
         categoriaName: params.categoriaName,

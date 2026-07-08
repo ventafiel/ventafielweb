@@ -55,6 +55,7 @@ const InfoRenta = ({ initialModalidadRenta = 'H', initialTiempoMinimoRenta = 1, 
                         >
                             <MenuItem value="H">Horas</MenuItem>
                             <MenuItem value="D">Días</MenuItem>
+                            <MenuItem value='DH'>Ambas</MenuItem>
                         </CustomTextField>
                     </Grid>
                     <Grid item xs={12} sm={6}>

@@ -17,7 +17,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const [descripcion, setDescripcion] = useState('');
   const [categoriaName, setCategoriaName] = useState('');
   const [precio, setPrecio] = useState(0);
-  const [, setModalidadRenta] = useState('');
+  const [modalidadRenta, setModalidadRenta] = useState('H');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [minimoRenta, setMinimoRenta] = useState(0);
   const [montoDeposito, setMontoDeposito] = useState(0);
@@ -125,7 +125,8 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         referenciaPlaca,
         descripcion,
         precio: precio || 2,
-        modalidadRenta: 'Disponible', //TODO: FIX
+        modalidadRenta,
+        ModalidadRenta: modalidadRenta,
         minimoRenta: minimoRenta || 2,
         categoriaActivoId: categoriaActivoId || 2,
         categoriaName: categoriaName || '',

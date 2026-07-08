@@ -26,6 +26,7 @@ import { GetAllRentaActivoSastifacionByActivoId } from '@/libs/Renta/satisfaccio
 
 type SatisfaccionRow = {
   id: string
+  sortId: number
   activoId: number
   rentaId: number
   usuarioId: number
@@ -76,17 +77,38 @@ const getActivoImage = (activo: any) =>
     ''
   )
 
+const getSatisfaccionTime = (row: SatisfaccionRow) => {
+  const time = row.fecha ? new Date(row.fecha).getTime() : 0
+
+  return Number.isNaN(time) ? 0 : time
+}
+
+const sortRecentSatisfaccion = (rows: SatisfaccionRow[]) =>
+  [...rows].sort((a, b) => {
+    const idDifference = b.sortId - a.sortId
+
+    if (idDifference !== 0) return idDifference
+
+    return getSatisfaccionTime(b) - getSatisfaccionTime(a)
+  })
+
 const normalizeSatisfaccionRow = (item: any, activo: any, index: number): SatisfaccionRow => {
   const activoId = toNumber(getValue(item, ['activoId', 'ActivoId', 'ActivoID'], getActivoId(activo)))
   const rentaId = toNumber(getValue(item, ['rentaId', 'RentaId', 'rentaID']))
   const usuarioId = toNumber(getValue(item, ['usuarioId', 'UsuarioId', 'usuarioID', 'clienteId', 'ClienteId']))
+  const id = getValue(item, ['id', 'Id', 'ID'], `${activoId}-${rentaId}-${usuarioId}-${index}`)
+
+  const sortId = toNumber(
+    getValue(item, ['satisfaccionId', 'SatisfaccionId', 'calificacionId', 'CalificacionId', 'id', 'Id', 'ID'])
+  )
 
   const review = toNumber(
     getValue(item, ['calificacion', 'Calificacion', 'review', 'Review', 'rating', 'Rating', 'star', 'Star'])
   )
 
   return {
-    id: String(getValue(item, ['id', 'Id', 'ID'], `${activoId}-${rentaId}-${usuarioId}-${index}`)),
+    id: String(id),
+    sortId,
     activoId,
     rentaId,
     usuarioId,
@@ -205,7 +227,7 @@ function Satisfaccion() {
           })
         )
 
-        setData(satisfaccionByActivo.flat().filter(hasSatisfaccion))
+        setData(sortRecentSatisfaccion(satisfaccionByActivo.flat().filter(hasSatisfaccion)))
       } catch (error) {
         console.error('Error fetching renta satisfaccion:', error)
         setData([])
@@ -221,7 +243,7 @@ function Satisfaccion() {
   const filteredData = useMemo(() => {
     const search = globalFilter.trim().toLowerCase()
 
-    return data.filter(item => {
+    const filteredRows = data.filter(item => {
       const matchesReview = reviewFilter === '' || Math.round(item.review) === Number(reviewFilter)
 
       const matchesSearch =
@@ -232,6 +254,8 @@ function Satisfaccion() {
 
       return matchesReview && matchesSearch
     })
+
+    return sortRecentSatisfaccion(filteredRows)
   }, [data, globalFilter, reviewFilter])
 
   const opinionesPorEstrella = useMemo(
