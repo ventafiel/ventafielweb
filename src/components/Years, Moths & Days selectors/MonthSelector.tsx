@@ -9,6 +9,7 @@ type props = {
     setMonth: (month: number) => void,
     month?: string[]
     selectAll?: boolean
+    disabled?: boolean
 }
 
 type monthObject = {
@@ -17,7 +18,7 @@ type monthObject = {
 }
 
 
-const MonthSelector = ({ label, selectAll = false, setMonth, month = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"] }: props) => {
+const MonthSelector = ({ label, selectAll = false, setMonth, month = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"], disabled = false }: props) => {
     const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth())
     const [, setThisMonthLabel] = useState<string>(month[new Date().getMonth()])
     const [searchTerm, setSearchTerm] = useState('');
@@ -49,7 +50,7 @@ const MonthSelector = ({ label, selectAll = false, setMonth, month = ["Enero", "
     const filteredMonths = getMonths().filter(month => month.month.toLowerCase().includes(searchTerm.toLowerCase()))
 
     return (
-        <CustomTextField select label={label} fullWidth value={ThisMonth} onChange={e => setActualMonth(e.target.value)}
+        <CustomTextField select label={label} fullWidth value={ThisMonth} onChange={e => setActualMonth(e.target.value)} disabled={disabled}
             onInput={e => e.stopPropagation()}
             onKeyDown={e => e.stopPropagation()}
             onKeyDownCapture={e => e.stopPropagation()}
