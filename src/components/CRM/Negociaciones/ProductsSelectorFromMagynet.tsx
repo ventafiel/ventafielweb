@@ -11,14 +11,34 @@ interface Product {
   producName: string;
 }
 
+// Productos de Supervisión de ventas (Negociaciones y Presentaciones).
+// Se usa como whitelist para mostrar solo estos en el selector de esas pantallas.
+export const PRODUCTOS_SUPERVISION = [
+  'VentaFiel',
+  'CRM',
+  'MagyTrack',
+  'NCF Movil',
+  'Fuel Manager',
+  'NCF Movil Electronica',
+  'APP'
+];
+
 interface Props {
   ProductSelected: (productCode: number) => void;
+
+  // Si se define, solo se muestran los productos cuyo nombre esté en esta lista.
+  allowedProducts?: string[];
 }
 
-const ProductsSelectorFromMagynet = ({ ProductSelected }: Props) => {
+const ProductsSelectorFromMagynet = ({ ProductSelected, allowedProducts }: Props) => {
   const [selectedProducto, setSelectedProducto] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [productsToselect, setProductsToSelect] = useState<Product[]>([]);
+
+  // Lista final a mostrar: si hay whitelist, se filtra por nombre; si no, se muestran todos.
+  const productsToShow = allowedProducts
+    ? productsToselect.filter(product => allowedProducts.includes(product.producName))
+    : productsToselect;
 
   useEffect(() => {
     GetProductsForSelect();
@@ -72,7 +92,7 @@ const ProductsSelectorFromMagynet = ({ ProductSelected }: Props) => {
                     Todos los productos
                   </MenuItem>
               {
-                productsToselect.map(product => (
+                productsToShow.map(product => (
                   <MenuItem key={product.productCode} value={product.productCode}>
                     {product.producName}
                   </MenuItem>

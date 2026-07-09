@@ -9,7 +9,8 @@ import TabPanel from '@mui/lab/TabPanel'
 import Grid from '@mui/material/Grid'
 
 import CustomTabList from '@/components/LineaDeCredito/Provedor/Cliente/TabList'
-import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
+// import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { getSolicitudTarjetaAccionId } from '@/const/actionIds'
 import { usePermissions } from '@/hooks/usePermissions'
 import TarjetaCards from './TarjetaCards'
