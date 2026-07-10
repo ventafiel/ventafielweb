@@ -158,6 +158,7 @@ const TableCRM = () => {
 
   const [total, setTotal] = useState(0)
   const [search, setSearch] = useState('')
+  const hasAllSellersAccess = ['4', '281'].includes(String(valor.sellerId))
 
 
   const LoadData = async () => {
@@ -176,7 +177,7 @@ const TableCRM = () => {
         limit: rows,
         typePlan: typePlanFilter,
         sellerId: vendorCode,
-        supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId,
+        supervisorId: hasAllSellersAccess ? supervisorId : valor.sellerId,
         currentUserEmail: valor.correo,
         search: search
       };
@@ -184,33 +185,33 @@ const TableCRM = () => {
       // aplicando algunas validaciones de campos
 
       /* if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
- 
+
          param.sellerId = '0';
          vendorCode = '0';
- 
+
        }
- 
+
        if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
- 
+
          setIsLoading(false)
- 
+
          return;
        }
- 
+
        /* if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
          setIsLoading(false);
- 
+
          return;
        } */
 
       /* if (param.sellerId === '') {
- 
+
          param.sellerId = '0';
        }
- 
+
        if (param.sellerId === '') {
          setData([]);
- 
+
          return;
        }*/
 
@@ -369,13 +370,13 @@ const TableCRM = () => {
   //Solo establecer supervisorId al montar, no sobrescribir seller
   useEffect(() => {
 
-    if (valor.sellerId === 4 && supervisorId === 4) {
+    if (hasAllSellersAccess && supervisorId === 4) {
       setSupervisorId(0)
 
     }
 
 
-    if (valor.sellerId !== '4') {
+    if (!hasAllSellersAccess) {
 
       setSupervisorId(valor.sellerId)
 
@@ -1091,7 +1092,7 @@ const TableCRM = () => {
               {/* Fila de filtros */}
               <div className='flex items-center gap-2 flex-wrap'>
                 {
-                  valor.sellerId == '4' ? (
+                  hasAllSellersAccess ? (
                     <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'
                       onInput={e => e.stopPropagation()}
                       onKeyDown={e => e.stopPropagation()}
