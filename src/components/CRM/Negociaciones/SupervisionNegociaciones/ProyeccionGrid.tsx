@@ -167,6 +167,10 @@ const ProyeccionGrid = ({
   const [llamadas, setLlamadas] = useState<LlamadaAgendadaDTO[]>([])
   const [loading, setLoading] = useState(true)
 
+  // Meta acumulativa de llamadas al día de hoy: 10 por día (lun=1 … vie=5). Fin de semana se topa en 5.
+  const diaSemana = Math.min(dayjs().isoWeekday(), 5)
+  const metaLlamadas = diaSemana * 10
+
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedTitulo, setSelectedTitulo] = useState<string>('')
   const [selectedPresentaciones, setSelectedPresentaciones] = useState<PresentacionCalendarDTO[]>([])
@@ -239,7 +243,10 @@ const ProyeccionGrid = ({
       ...r,
       ...contarEnRango(filteredDeals, r.start, r.end),
       presentaciones: contarPresentaciones(presentaciones, r.start, r.end),
-      llamadas: contarLlamadas(llamadas, r.start, r.end)
+      llamadas: contarLlamadas(llamadas, r.start, r.end),
+      llamadasRealizadas: r.id === 'actual'
+        ? filteredDeals.reduce((acc, d) => acc + Number(d.callings ?? 0), 0)
+        : 0
     }))
   }, [filteredDeals, presentaciones, llamadas])
 
@@ -354,6 +361,21 @@ const ProyeccionGrid = ({
                     {p.llamadas}
                   </Typography>
                 </div>
+
+                {p.id === 'actual' && (
+                  <div className='flex items-center justify-between'>
+                    <Typography variant='caption' color='text.secondary'>
+                      Llamadas realizadas
+                    </Typography>
+                    <Typography
+                      variant='body2'
+                      fontWeight={600}
+                      color={p.llamadasRealizadas >= metaLlamadas ? 'info.main' : 'error.main'}
+                    >
+                      {p.llamadasRealizadas} / Meta: {metaLlamadas}
+                    </Typography>
+                  </div>
+                )}
 
                 {p.monto > 0 && (
                   <Typography variant='caption' color='success.main' align='right' fontWeight={600}>
