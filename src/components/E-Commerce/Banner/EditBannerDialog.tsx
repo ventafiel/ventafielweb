@@ -92,7 +92,7 @@ function toTimeHHmmss(timeStr: string): string {
   return `${timeStr.padStart(2, '0')}:00:00`
 }
 
-const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, onSave }: EditBannerDialogProps) => {
+const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: EditBannerDialogProps) => {
   const params = useParams()
   const lang = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
   const [saving, setSaving] = useState(false)
@@ -175,6 +175,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
     if (!open || !empresaId) return
 
     setLoadingOptions(true)
+    
     const sucursalPromise = rnc
       ? GetSucursales({ rnc, status: 'ACT' })
           .then((list: any[]) =>
@@ -182,6 +183,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
           )
           .catch(err => {
             console.error('Error al obtener sucursales:', err)
+            
             return []
           })
       : Promise.resolve([])
@@ -200,6 +202,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
   useEffect(() => {
     if (!open || !empresaId || !editForm.sucursal) {
       setProducts([])
+
       return
     }
 
@@ -214,6 +217,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
         const mappedProds = Array.isArray(list)
           ? list.map((p: any) => ({ id: p.id, nombre: p.nombre || `Producto ${p.id}` }))
           : []
+          
         setProducts(mappedProds)
       })
       .catch(err => {
