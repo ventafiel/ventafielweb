@@ -10,13 +10,10 @@ import Grid from '@mui/material/Grid'
 import { useAtom } from 'jotai'
 
 import CustomTabList from '@/components/LineaDeCredito/Provedor/Cliente/TabList'
-<<<<<<< HEAD
-=======
 
 // import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 // import { ACTION_IDS } from '@/const/actionIds'
 // import { usePermissions } from '@/hooks/usePermissions'
->>>>>>> master
 import ClientsTable from '@/components/LineaDeCredito/Provedor/Cliente/ClientsTable'
 import FormValidationBasic from '@/components/LineaDeCredito/Provedor/Cliente/FormValidationBasic'
 import Navigation from '@/components/LineaDeCredito/Provedor/Cliente/Navigation'
@@ -27,13 +24,6 @@ export default function CreditLine() {
   const [visible, setTable] = useState<boolean>(true)
   const [activeTab, setActiveTab] = useState('clientes')
   const [params, setClienteId] = useAtom(paramsNavigationLc)
-<<<<<<< HEAD
-=======
-  
-  // const { hasPermission } = usePermissions()
-  
-  // const canSolicitudTarjeta = hasPermission(ACTION_IDS.SOLICITUD_TARJETA_PROVEEDOR)
->>>>>>> master
 
   const handleChange = (_event: SyntheticEvent, value: string) => {
     setActiveTab(value)
