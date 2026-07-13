@@ -64,10 +64,9 @@ export const FindCredenciales = async params => {
 
 export const PostFactura = async params => {
   try {
-    
-const token = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token')
 
-    const Response = await fetch(`${ComprobantesApI}/comprobante/GenerateFactura`, {
+    const response = await fetch(`${ComprobantesApI}/comprobante/GenerateFactura`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -75,21 +74,42 @@ const token = localStorage.getItem('Token');
       },
       body: JSON.stringify({
         rnc: params.rnc,
+        empresaid: params.empresaid ?? null,
         tipoFactura: params.tipoFactura,
         monto: params.monto,
         itbis: params.itbis,
         rnc_cliente: params.rnc_cliente,
+        date: params.date ?? null,
         codigoProducto: params.codigoProducto,
         terminal: params.terminal,
         operario: params.operario,
         concepto: params.concepto,
-        formapago: params.formapago
+        formapago: params.formapago,
+        fechaEmision: params.fechaEmision ?? null,
+        tipoMoneda: params.tipoMoneda ?? 'RD',
+        tipoCambio: params.tipoCambio ?? null,
+        NCFModificado: params.NCFModificado ?? null,
+        FechaNCFModificado: params.FechaNCFModificado ?? null,
+        CodigoModificacion: params.CodigoModificacion ?? null
       })
     })
 
-    return Response.json()
+    const data = await response.json()
+
+    if (!response.ok) {
+      const errorMessage =
+        data?.response?.Message || data?.Message || data?.message || data?.error || JSON.stringify(data)
+      throw new Error(errorMessage)
+    }
+
+    if (data?.response?.Message && (data?.status === false || data?.success === false || data?.error)) {
+      const errorMessage = data.response.Message || data.Message || data.message || 'Error al generar factura'
+      throw new Error(errorMessage)
+    }
+
+    return data
   } catch (error) {
-    throw new error(error)
+    throw new Error(error instanceof Error ? error.message : String(error))
   }
 }
 
