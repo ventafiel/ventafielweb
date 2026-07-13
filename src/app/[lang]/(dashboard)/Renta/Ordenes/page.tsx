@@ -157,6 +157,23 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
+const getOrderDateTime = (order: OrdenRenta) => {
+    const rawDate = order.fecha || order.desde || order.hasta
+    const time = rawDate ? new Date(rawDate).getTime() : Number.NaN
+
+    return Number.isNaN(time) ? 0 : time
+}
+
+const sortOrdersByMostRecent = (orders: OrdenRenta[]) => {
+    return [...orders].sort((a, b) => {
+        const dateDiff = getOrderDateTime(b) - getOrderDateTime(a)
+
+        if (dateDiff !== 0) return dateDiff
+
+        return (b.id ?? 0) - (a.id ?? 0)
+    })
+}
+
 const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
     const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -217,7 +234,7 @@ const TableSupport = () => {
             const res = await GetOrdenes(empresaId);
             const ordenes = Array.isArray(res) ? res : [];
 
-            setData(ordenes as OrdenRenta[]);
+            setData(sortOrdersByMostRecent(ordenes as OrdenRenta[]));
 
         } catch (err) {
             console.error("Error fetching data:", err);

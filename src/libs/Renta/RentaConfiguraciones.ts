@@ -19,6 +19,8 @@ export type Activo = {
   codigoSerial?: string
   referenciaPlaca?: string
   modalidadRenta?: string
+  modalidadEstado?: string
+  modalidadDeDisponibilidad?: string
   minimoRenta?: number
   categoriaActivoId?: number
   imagenUrl?: string
@@ -39,6 +41,7 @@ export interface RentaActivos {
   descripcion: string
   precio: number
   modalidadRenta: string
+  modalidadDeDisponibilidad?: string
   minimoRenta: number
   MontoDeposito?: number
   PoliticaRenta?: string
