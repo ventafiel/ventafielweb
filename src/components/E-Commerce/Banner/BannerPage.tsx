@@ -40,6 +40,7 @@ import { GetBanners, DeleteBanner } from '@/libs/ShoppingApi/BannersRequest'
 import type { BannerApi, BannerRow, BannerStatus } from '@/types/apps/Shopping/BannerTypes'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -165,6 +166,15 @@ const BannerTable = () => {
   const [selectedBanner, setSelectedBanner] = useState<BannerRow | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const [sucursales, setSucursales] = useState<{ empresaid: number; nombre: string }[]>([])
+  const [selectedSucursalFilter, setSelectedSucursalFilter] = useState<string>('all')
+
+  const filteredBanners = useMemo(() => {
+    if (selectedSucursalFilter === 'all') return data
+
+    return data.filter(b => String(b.raw.sucursalId) === selectedSucursalFilter)
+  }, [data, selectedSucursalFilter])
+
   const loadBanners = useCallback(async () => {
     if (!empresaId) return
     setLoading(true)
@@ -185,6 +195,21 @@ const BannerTable = () => {
   useEffect(() => {
     loadBanners()
   }, [loadBanners])
+
+  useEffect(() => {
+    if (!valor?.rnc) return
+    GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+      .then((list: any[]) => {
+        const mapped = Array.isArray(list)
+          ? list.map((s: any) => ({ empresaid: s.empresaid ?? s.id, nombre: s.nombre || '' }))
+          : []
+          
+        setSucursales(mapped)
+      })
+      .catch(err => {
+        console.error('Error al obtener sucursales para el filtro:', err)
+      })
+  }, [valor?.rnc])
 
   const handleGlobalFilterChange = useCallback((value: string | number) => {
     setGlobalFilter(String(value))
@@ -211,6 +236,8 @@ const BannerTable = () => {
     },
     [empresaId]
   )
+
+
 
   const columns = useMemo<ColumnDef<BannerRow, any>[]>(
     () => [
@@ -361,7 +388,7 @@ const BannerTable = () => {
   )
 
   const table = useReactTable({
-    data,
+    data: filteredBanners,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -391,6 +418,7 @@ const BannerTable = () => {
   return (
     <Card className='mt-5'>
       <CardHeader title={uiText.cardTitle} />
+
       <CardContent className='flex justify-between flex-col items-start md:flex-row md:items-center gap-4'>
         <DebouncedInput
           value={globalFilter ?? ''}
@@ -400,6 +428,22 @@ const BannerTable = () => {
         />
 
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+          <CustomTextField
+            select
+            value={selectedSucursalFilter}
+            onChange={e => setSelectedSucursalFilter(e.target.value)}
+            className='min-w-[180px]'
+          >
+            <MenuItem value='all'>
+              {lang === 'es' ? 'Todas las Sucursales' : 'All Branches'}
+            </MenuItem>
+            {sucursales.map(s => (
+              <MenuItem key={s.empresaid} value={String(s.empresaid)}>
+                {s.nombre}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
