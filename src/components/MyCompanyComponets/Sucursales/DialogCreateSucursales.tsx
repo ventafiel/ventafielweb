@@ -1,7 +1,7 @@
 import Typography from '@mui/material/Typography'
 import { Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -17,6 +17,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
 import { useTour } from '@reactour/tour'
+import Swal from 'sweetalert2'
 
 type Prop = {
   open: boolean
@@ -59,8 +60,36 @@ type MiObjeto = {
   datospais: DatosPais[]
 }
 
+const SUCURSAL_COORDINATES_STORAGE_KEY = 'sucursalCoordinates'
+
+const saveStoredSucursalCoordinates = (data: Partial<Sucursales>) => {
+  const key = String(data.nuevornc || '')
+
+  if (!key) return
+
+  try {
+    const storedCoordinates = JSON.parse(localStorage.getItem(SUCURSAL_COORDINATES_STORAGE_KEY) || '{}')
+
+    localStorage.setItem(
+      SUCURSAL_COORDINATES_STORAGE_KEY,
+      JSON.stringify({
+        ...storedCoordinates,
+        [key]: {
+          latitud: String(data.latitud || ''),
+          longitud: String(data.longitud || '')
+        }
+      })
+    )
+  } catch {
+    // Mantiene el guardado normal aunque localStorage no este disponible.
+  }
+}
+
 const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
   const { setCurrentStep, currentStep } = useTour()
+  const params = useParams()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSubmittingRef = useRef(false)
 
   useEffect(() => {
     if (open && currentStep < 16) {
@@ -71,6 +100,8 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
   const Values = JSON.parse(localStorage.getItem('Values')!)
 
   const handleClose = () => {
+    if (isSubmittingRef.current) return
+
     onClose()
     setCurrentStep(17)
   }
@@ -190,21 +221,37 @@ useEffect(() => {
  
 
 
-  const InsertarData = () => {
-    InsertNewSucursal(data)
-      .then(response => {
-        setAlert({ message: response, severity: 'success' })
+  const InsertarData = async () => {
+    if (isSubmittingRef.current) return
 
-        Refrescardata()
-        
-        window.location.reload()
-
-        onClose()
-      })
-      .catch(error => {
-        setAlert({ message: error, severity: 'error' })
-      })
+    isSubmittingRef.current = true
     setCurrentStep(17)
+    setIsSubmitting(true)
+
+    try {
+      saveStoredSucursalCoordinates(data)
+
+      const response = await InsertNewSucursal(data)
+
+      setAlert({ message: response, severity: 'success' })
+
+      Refrescardata()
+      onClose()
+
+      await Swal.fire({
+        title: 'Confirmacion',
+        text: response || 'Sucursal creada correctamente',
+        icon: 'success',
+        confirmButtonText: 'Aceptar',
+        heightAuto: false
+      })
+
+      window.location.reload()
+    } catch (error) {
+      setAlert({ message: String(error), severity: 'error' })
+      isSubmittingRef.current = false
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -242,7 +289,7 @@ useEffect(() => {
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.tituloCrear}
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.tituloCrear}
           </Typography>
 
           <DialogCloseButton
@@ -260,7 +307,7 @@ useEffect(() => {
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField
                   disabled
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
                   fullWidth
                   value={data.nuevornc}
                   onChange={e => handleInputChange('nuevornc', e.target.value)}
@@ -268,7 +315,7 @@ useEffect(() => {
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={8}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.nombre}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.nombre}
                   fullWidth
                   value={data.nombre}
                   onChange={e => handleInputChange('nombre', e.target.value)}
@@ -276,7 +323,7 @@ useEffect(() => {
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto1}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.texto1}
                   fullWidth
                   value={data.direccion1}
                   onChange={e => handleInputChange('direccion1', e.target.value)}
@@ -284,7 +331,7 @@ useEffect(() => {
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto2}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.texto2}
                   fullWidth
                   value={data.direccion2}
                   onChange={e => handleInputChange('direccion2', e.target.value)}
@@ -292,7 +339,7 @@ useEffect(() => {
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto3}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.texto3}
                   fullWidth
                   value={data.direccion3}
                   onChange={e => handleInputChange('direccion3', e.target.value)}
@@ -300,7 +347,7 @@ useEffect(() => {
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.pais}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.pais}
                   select
                   fullWidth
                   id='select-country'
@@ -318,7 +365,7 @@ useEffect(() => {
               </Grid>
                             <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
                   select
                   fullWidth
                   name='state'
@@ -336,7 +383,7 @@ useEffect(() => {
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
                   select
                   fullWidth
                   name='City'
@@ -391,11 +438,11 @@ useEffect(() => {
               </Grid>
                 
               <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
-                <Button onClick={handleClose} variant='tonal' color='secondary'>
-                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
+                <Button onClick={handleClose} variant='tonal' color='secondary' disabled={isSubmitting}>
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
                 </Button>
-                <Button onClick={InsertarData} variant='tonal'>
-                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
+                <Button onClick={InsertarData} variant='tonal' disabled={isSubmitting}>
+                  {isSubmitting ? 'Guardando...' : TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
                 </Button>
               </Grid>
             </Grid>
