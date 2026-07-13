@@ -104,11 +104,48 @@ const getPoliticaRenta = (item: any): string => {
   return String(item.PoliticaRenta || item.politicaRenta || item.politica_renta || '')
 }
 
+// Tipo de renta separado del estado legacy: H = horas, D = dias, DH = ambas.
+// No se debe usar ModalidadRenta para esto porque ese campo aun controla Disponible/Inactivo.
+const normalizeTipoRenta = (value: any): string => {
+  const normalizedValue = String(value || '').trim().toUpperCase()
+
+  if (normalizedValue === 'D') return 'D'
+  if (normalizedValue === 'DH' || normalizedValue === 'HD') return 'DH'
+  if (normalizedValue === 'H') return 'H'
+
+  return 'H'
+}
+
+const getTipoRenta = (item: any): string => {
+  return normalizeTipoRenta(
+    item.ModalidadDeDisponibilidad ??
+    item.modalidadDeDisponibilidad ??
+    item.modalidad_de_disponibilidad ??
+    item.disponibilidad_renta ??
+    item.Disponibilidad_Renta ??
+    item.disponibilidadRenta ??
+    item.DisponibilidadRenta
+  )
+}
+
+// Enviamos aliases temporales para cubrir las variantes usadas entre frontend, backend y DB.
+// Cuando el backend estabilice un solo contrato, se puede dejar solo ModalidadDeDisponibilidad.
+const getTipoRentaPayload = (tipoRenta: string) => ({
+  modalidadDeDisponibilidad: tipoRenta,
+  ModalidadDeDisponibilidad: tipoRenta,
+  modalidad_de_disponibilidad: tipoRenta,
+  disponibilidad_renta: tipoRenta,
+  Disponibilidad_Renta: tipoRenta,
+  disponibilidadRenta: tipoRenta,
+  DisponibilidadRenta: tipoRenta
+})
+
 // Mapea el detalle/listado del API a la forma que usan la tabla y el formulario de editar/ver.
 const mapActivo = (item: any): Activo => {
   const imageUrls = getImageUrls(item)
   const imagenUrl = imageUrls[0] || ''
   const precio = Number(item.precio || 0)
+  const tipoRenta = getTipoRenta(item)
 
   return {
     id: item.id,
@@ -121,7 +158,11 @@ const mapActivo = (item: any): Activo => {
     avatar: imagenUrl || undefined,
     codigoSerial: item.codigoSerial || '',
     referenciaPlaca: item.referenciaPlaca || '',
-    modalidadRenta: item.modalidadRenta || '',
+
+    // El formulario usa modalidadRenta para mostrar H/D/DH, pero el estado real legacy se guarda aparte.
+    modalidadRenta: tipoRenta,
+    modalidadDeDisponibilidad: tipoRenta,
+    modalidadEstado: item.modalidadRenta || item.ModalidadRenta || '',
     minimoRenta: Number(item.minimoRenta || 0),
     categoriaActivoId: Number(item.categoriaActivoId || item.categoriaId || item.activoCategoriaId || 0),
     imagenUrl,
@@ -258,6 +299,9 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
     const modalidadRenta = activo.estado === 'Activo' ? 'H' : 'Disponible'
 
+    // Al activar/desactivar se conserva H/D/DH en ModalidadDeDisponibilidad.
+    const tipoRenta = normalizeTipoRenta(activo.modalidadDeDisponibilidad || activo.modalidadRenta)
+
     try {
       const isActivating = modalidadRenta === 'Disponible'
 
@@ -281,6 +325,8 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
           descripcion: activoDetalle.descripcion,
           precio: Number(activoDetalle.precio?.replace('$', '').replace(/,/g, '')) || 0,
           modalidadRenta: modalidadRenta,
+          ModalidadRenta: modalidadRenta,
+          ...getTipoRentaPayload(tipoRenta),
           minimoRenta: minimoRenta > 0 ? minimoRenta : 1,
           categoriaActivoId: categoriaByName?.id || activoDetalle.categoriaActivoId || 0,
           categoriaName: categoriaByName?.nombre || activoDetalle.categoria,
@@ -298,6 +344,8 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
           descripcion: activo.descripcion,
           precio: Number(activo.precio?.replace('$', '').replace(/,/g, '')) || 0,
           modalidadRenta: modalidadRenta,
+          ModalidadRenta: modalidadRenta,
+          ...getTipoRentaPayload(tipoRenta),
           minimoRenta: 0,
           categoriaActivoId: 2,
           categoriaName: activo.categoria,
@@ -382,6 +430,10 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
       const originalMainImageUrl = selectedActivo?.imagenUrl || selectedActivo?.avatar || ''
       const mainImageChanged = getImageKey(finalImageUrl) !== getImageKey(originalMainImageUrl)
 
+      // Editar la modalidad no debe cambiar el estado legacy Disponible/Inactivo.
+      const modalidadEstado = selectedActivo?.modalidadEstado || (selectedActivo?.estado === 'Activo' ? 'Disponible' : 'H')
+      const tipoRenta = normalizeTipoRenta(params.modalidadRenta)
+
       const updateParams = {
         id: params.id,
         empresaId: empresaId,
@@ -390,8 +442,9 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         referenciaPlaca: params.referenciaPlaca,
         descripcion: params.descripcion,
         precio: params.precio,
-        modalidadRenta: params.modalidadRenta,
-        ModalidadRenta: params.modalidadRenta,
+        modalidadRenta: modalidadEstado,
+        ModalidadRenta: modalidadEstado,
+        ...getTipoRentaPayload(tipoRenta),
         minimoRenta: params.minimoRenta,
         categoriaActivoId: params.categoriaActivoId,
         categoriaName: params.categoriaName,
@@ -419,11 +472,14 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
         nombre: params.nombre,
         categoria: params.categoriaName,
         precio: `$${params.precio.toLocaleString()}`,
-        estado: params.modalidadRenta === 'Disponible' ? 'Activo' : 'Inactivo',
+        estado: modalidadEstado === 'Disponible' ? 'Activo' : 'Inactivo',
         descripcion: params.descripcion,
         avatar: finalImageUrl || undefined,
         imagenUrl: finalImageUrl,
         imageUrls: allImageUrls,
+        modalidadRenta: tipoRenta,
+        modalidadDeDisponibilidad: tipoRenta,
+        modalidadEstado,
         montoDeposito: params.montoDeposito,
         politicas: params.politicas,
       }

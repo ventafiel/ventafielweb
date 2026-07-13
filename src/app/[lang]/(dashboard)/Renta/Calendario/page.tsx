@@ -47,6 +47,29 @@ const parseRentalCalendarDate = (value: unknown) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed
 }
 
+const normalizeTipoRenta = (value: unknown) => {
+  const normalizedValue = String(value || '').trim().toUpperCase()
+
+  if (normalizedValue === 'D') return 'D'
+  if (normalizedValue === 'DH' || normalizedValue === 'HD') return 'DH'
+  if (normalizedValue === 'H') return 'H'
+
+  return ''
+}
+
+// Guarda H/D/DH del activo en el catalogo local para que el drawer active la modalidad correcta.
+const getTipoRenta = (item: any) => {
+  return normalizeTipoRenta(
+    item?.ModalidadDeDisponibilidad ??
+    item?.modalidadDeDisponibilidad ??
+    item?.modalidad_de_disponibilidad ??
+    item?.disponibilidad_renta ??
+    item?.Disponibilidad_Renta ??
+    item?.disponibilidadRenta ??
+    item?.DisponibilidadRenta
+  )
+}
+
 function Calendario() {
 
   const UserInfo = JSON.parse(localStorage.getItem('Values')!)
@@ -82,15 +105,20 @@ function Calendario() {
           : []
 
         const rentaActivosCatalog = Array.isArray(activos)
-          ? activos.map((item: any) => ({
-            id: Number(item.id ?? item.activoId ?? 0),
-            empresaId: item.empresaId ?? empresaId,
-            nombre: String(item.nombre ?? item.nombreActivo ?? '').trim(),
-            categoriaActivoId: Number(item.categoriaActivoId ?? item.categoriaId ?? 0),
-            categoriaName: String(item.categoriaName ?? item.categoria ?? '').trim(),
-            referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
-            codigoSerial: String(item.codigoSerial ?? '').trim()
-          }))
+          ? activos.map((item: any) => {
+            const tipoRenta = getTipoRenta(item)
+
+            return {
+              id: Number(item.id ?? item.activoId ?? 0),
+              empresaId: item.empresaId ?? empresaId,
+              nombre: String(item.nombre ?? item.nombreActivo ?? '').trim(),
+              categoriaActivoId: Number(item.categoriaActivoId ?? item.categoriaId ?? 0),
+              categoriaName: String(item.categoriaName ?? item.categoria ?? '').trim(),
+              referenciaPlaca: String(item.referenciaPlaca ?? '').trim(),
+              codigoSerial: String(item.codigoSerial ?? '').trim(),
+              modalidadDeDisponibilidad: tipoRenta
+            }
+          })
           : []
 
         localStorage.setItem('RentaCatalog', JSON.stringify(rentaCatalog))
