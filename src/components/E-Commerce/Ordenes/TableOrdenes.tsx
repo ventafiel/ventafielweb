@@ -144,6 +144,7 @@ type OrdersStatusType = {
   ID: number,
   StatusID: number,
   ClienteID: number,
+  IsInStoreSales?: number | boolean | string,
   NombreDelivery?: string
 }
 
@@ -454,6 +455,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     }
   }, [orders.length])
 
+  const canAssignDelivery = (isInStoreSales?: number | boolean | string) => Number(isInStoreSales) === 0
+
   const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
     () => [
       {
@@ -472,7 +475,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                 {
                   ID: row.original.ID,
                   StatusID: row.original.StatusID,
-                  ClienteID: row.original.ClienteID
+                  ClienteID: row.original.ClienteID,
+                  IsInStoreSales: row.original.IsInStoreSales
                 },
                 row.getIsSelected()
               )
@@ -542,8 +546,13 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     icon: 'tabler-user-check text-[22px]',
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
+                      disabled: !canAssignDelivery(row.original.IsInStoreSales),
                       style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                       onClick: () => {
+                        if (!canAssignDelivery(row.original.IsInStoreSales)) {
+                          return
+                        }
+
                         // Validaciones para Pala Pizza (empresaId 1339)
                         if (row.original.StatusID == 17 || row.original.StatusID == 18) {
                           OpenDelivey([row.original.ID])
@@ -713,8 +722,13 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     icon: 'tabler-user-check text-[22px]',
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
+                        disabled: !canAssignDelivery(row.original.IsInStoreSales),
                       style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                       onClick: () => {
+                          if (!canAssignDelivery(row.original.IsInStoreSales)) {
+                            return
+                          }
+
                         if (row.original.StatusID == 18) {
                           OpenDelivey([row.original.ID])
                         } else {
@@ -1220,6 +1234,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           </MenuItem>
                           <MenuItem
                             onClick={() => {
+                              if (!canAssignDelivery(orders[0]?.IsInStoreSales)) {
+                                return
+                              }
+
                               if ([17, 18].includes(Number(orders[0].StatusID))) {
                                 OpenDeliveys(getSelectedOrderIds())
                               } else {
@@ -1229,6 +1247,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                 })
                               }
                             }}
+                            disabled={!canAssignDelivery(orders[0]?.IsInStoreSales)}
                             style={{ marginBottom: '10px', background: '#CBCED2' }}
                           >
                             <i className='tabler-user-check'></i>{' '}
@@ -1407,6 +1426,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       </MenuItem>
                       <MenuItem
                         onClick={() => {
+                          if (!canAssignDelivery(orders[0]?.IsInStoreSales)) {
+                            return
+                          }
+
                           if (orders[0].StatusID === 18) {
                             OpenDeliveys();
                           } else {
@@ -1417,6 +1440,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                             });
                           }
                         }}
+                        disabled={!canAssignDelivery(orders[0]?.IsInStoreSales)}
                         style={{ marginBottom: '10px', background: '#CBCED2' }}
                       >
                         <i className='tabler-user-check'></i> Asignacion de Delivery
