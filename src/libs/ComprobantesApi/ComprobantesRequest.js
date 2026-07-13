@@ -99,11 +99,13 @@ export const PostFactura = async params => {
     if (!response.ok) {
       const errorMessage =
         data?.response?.Message || data?.Message || data?.message || data?.error || JSON.stringify(data)
+
       throw new Error(errorMessage)
     }
 
     if (data?.response?.Message && (data?.status === false || data?.success === false || data?.error)) {
       const errorMessage = data.response.Message || data.Message || data.message || 'Error al generar factura'
+      
       throw new Error(errorMessage)
     }
 
