@@ -24,10 +24,6 @@ export default function CreditLine() {
   const [visible, setTable] = useState<boolean>(true)
   const [activeTab, setActiveTab] = useState('clientes')
   const [params, setClienteId] = useAtom(paramsNavigationLc)
-  
-  // const { hasPermission } = usePermissions()
-  
-  // const canSolicitudTarjeta = hasPermission(ACTION_IDS.SOLICITUD_TARJETA_PROVEEDOR)
 
   const handleChange = (_event: SyntheticEvent, value: string) => {
     setActiveTab(value)
