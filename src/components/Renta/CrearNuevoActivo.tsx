@@ -17,13 +17,13 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   const [descripcion, setDescripcion] = useState('');
   const [categoriaName, setCategoriaName] = useState('');
   const [precio, setPrecio] = useState(0);
-  const [, setModalidadRenta] = useState('');
+  const [modalidadRenta, setModalidadRenta] = useState('H');
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [minimoRenta, setMinimoRenta] = useState(0);
   const [montoDeposito, setMontoDeposito] = useState(0);
   const [politicas, setPoliticas] = useState('');
   const [categoriaActivoId, setCategoriaActivoId] = useState(0);
-  const [inStock, setInStock] = useState(false);
+  const [inStock, setInStock] = useState(true);
   const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
@@ -125,11 +125,22 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
         referenciaPlaca,
         descripcion,
         precio: precio || 2,
-        modalidadRenta: 'Disponible', //TODO: FIX
+
+        // ModalidadRenta conserva el estado legacy; ModalidadDeDisponibilidad guarda H/D/DH.
+        modalidadRenta: 'Disponible',
+        ModalidadRenta: 'Disponible',
+        modalidadDeDisponibilidad: modalidadRenta,
+        ModalidadDeDisponibilidad: modalidadRenta,
+        modalidad_de_disponibilidad: modalidadRenta,
+        disponibilidad_renta: modalidadRenta,
+        Disponibilidad_Renta: modalidadRenta,
+        disponibilidadRenta: modalidadRenta,
+        DisponibilidadRenta: modalidadRenta,
         minimoRenta: minimoRenta || 2,
         categoriaActivoId: categoriaActivoId || 2,
         categoriaName: categoriaName || '',
         imagenUrl: finalImageUrl || '',
+        inStock,
         InStock: inStock,
         Impuesto: precioIncluyeImpuesto,
         MontoDeposito: montoDeposito,
@@ -242,6 +253,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
           <Grid container spacing={4}>
             <Grid item xs={12}>
               <Precio
+                initialInStock={inStock}
                 onPrecioChange={(value) => setPrecio(value)}
                 onMontoDepositoChange={(value) => setMontoDeposito(value)}
                 onPrecioIncluyeImpuestoChange={(value) => setPrecioIncluyeImpuesto(value)}

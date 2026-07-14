@@ -38,6 +38,15 @@ type EditarActivoFormData = {
   imageFiles: File[]
 }
 
+const normalizeModalidadRenta = (value: string | undefined) => {
+  const normalizedValue = String(value || '').trim().toUpperCase()
+
+  if (normalizedValue === 'D') return 'D'
+  if (normalizedValue === 'DH' || normalizedValue === 'HD') return 'DH'
+
+  return 'H'
+}
+
 const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false }: EditarActivoProps) => {
   const [formData, setFormData] = useState<EditarActivoFormData>({
     id: activo?.id || 0,
@@ -46,7 +55,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
     referenciaPlaca: activo?.referenciaPlaca || '',
     descripcion: activo?.descripcion || '',
     precio: Number(activo?.precio?.replace('$', '').replace(/,/g, '')) || 0,
-    modalidadRenta: activo?.modalidadRenta || (activo?.estado === 'Activo' ? 'Disponible' : 'No Disponible'),
+    modalidadRenta: normalizeModalidadRenta(activo?.modalidadRenta),
     minimoRenta: activo?.minimoRenta || 0,
     categoriaActivoId: activo?.categoriaActivoId || 0,
     categoriaName: activo?.categoria || '',
@@ -70,7 +79,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
         referenciaPlaca: activo.referenciaPlaca || '',
         descripcion: activo.descripcion || '',
         precio: Number(activo.precio?.replace('$', '').replace(/,/g, '')) || 0,
-        modalidadRenta: activo.modalidadRenta || (activo.estado === 'Activo' ? 'Disponible' : 'No Disponible'),
+        modalidadRenta: normalizeModalidadRenta(activo.modalidadRenta),
         minimoRenta: activo.minimoRenta || 0,
         categoriaActivoId: activo.categoriaActivoId || 0,
         categoriaName: activo.categoria || '',
@@ -153,7 +162,7 @@ const EditarActivo = ({ onClose, onSubmit, categorias, activo, readOnly = false 
       referenciaPlaca: '',
       descripcion: '',
       precio: 0,
-      modalidadRenta: 'Disponible',
+      modalidadRenta: 'H',
       minimoRenta: 0,
       categoriaActivoId: 0,
       categoriaName: '',

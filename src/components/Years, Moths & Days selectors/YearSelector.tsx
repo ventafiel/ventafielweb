@@ -7,9 +7,10 @@ import { MenuItem, TextField } from '@mui/material';
 type props = {
     label?: string
     setYear: (year: number) => void
+    disabled?: boolean
 }
 
-const YearSelector = ({ label, setYear }: props) => {
+const YearSelector = ({ label, setYear, disabled = false }: props) => {
     const [ThisYear, setThisYear] = useState<number>(new Date().getFullYear())
     const [searchTerm, setSearchTerm] = useState('');
 
@@ -34,7 +35,7 @@ const YearSelector = ({ label, setYear }: props) => {
     const filteredYears = getYears().filter(year => year.toString().includes(searchTerm))
 
     return (
-        <CustomTextField select label={label} fullWidth value={ThisYear} onChange={e => setActualYear(e.target.value)}
+        <CustomTextField select label={label} fullWidth value={ThisYear} onChange={e => setActualYear(e.target.value)} disabled={disabled}
             onInput={e => e.stopPropagation()}
             onKeyDown={e => e.stopPropagation()}
             onKeyDownCapture={e => e.stopPropagation()}

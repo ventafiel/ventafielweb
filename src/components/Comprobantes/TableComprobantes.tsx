@@ -13,7 +13,6 @@ import CardContent from '@mui/material/CardContent'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 
@@ -81,6 +80,7 @@ import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 import { useRouter } from 'next/navigation'
 import AnularComprobanteModal from './DialogAnularNcf'
+import type { FormDataType } from './DialogAnularNcf'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../PermisosAcciones'
 import AccionPermisoWrapper from '../AccionPermisoWrapper'
@@ -183,9 +183,6 @@ const yearsList = getYearsList()
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
 const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: { FiltroData: FiltroType; handleAnioState: (state: string) => void; handleMesState: (state: string) => void }) => {
-  const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-
   const [ValoresFiltro, setValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -210,7 +207,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const [openAnular, setOpenAnular] = useState<boolean>(false)
 
   // const [dialogType, setDialogType] = useState<number>(0)
-  const [dataCustomer, setDataCustomer] = useState<number | undefined>()
+  const [selectedFactura, setSelectedFactura] = useState<Partial<FacturaType> | undefined>()
 
 
 
@@ -250,15 +247,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
   //TODO: traer comprobantes
 
-  const handleClickOpen = (rowdata: string) => {
-    // setDialogType(type)
-
-    if (dataCustomer === undefined) {
-      GetComprobantes()
-    } else {
-      setDataCustomer(Number(rowdata))
-    }
-
+  const handleClickOpen = (factura: FacturaType) => {
+    setSelectedFactura(factura)
     setOpenAnular(true)
   }
 
@@ -328,86 +318,67 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
       {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            {...{
-              checked: table.getIsAllRowsSelected(),
-              indeterminate: table.getIsSomeRowsSelected(),
-              onChange: table.getToggleAllRowsSelectedHandler()
-            }}
-          />
-        ),
+        id: 'actions',
+        header: () => null,
         cell: ({ row }) => (
-          <>
-            <Checkbox
-              {...{
-                checked: row.getIsSelected(),
-                disabled: !row.getCanSelect(),
-                indeterminate: row.getIsSomeSelected(),
-                onChange: row.getToggleSelectedHandler()
-              }}
-            />
-            <div style={{ display: 'inline-block', marginRight: '10px' }}>
-              <PermisosAcciones
-                submoduloId={SUBMODULE_IDS.VOUCHERS}
-                options={[
-                  {
-                    text: 'Imprimir factura pequeña',
-                    icon: 'tabler-file-type-pdf text-[22px]',
-                    accionId: ACTION_IDS.IMPRIMIR_FACTURA_PEQUENA,
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
-                        router.push('/Vouchers/Prints/FacturaPequena');
-                        setFactura(row.original as FacturaType);
-                      }
-                    }
+          <div style={{ display: 'inline-block', marginRight: '10px' }}>
+            <PermisosAcciones
+              submoduloId={SUBMODULE_IDS.VOUCHERS}
+              options={[
+                {
+                  text: 'Imprimir factura pequeña',
+                  icon: 'tabler-file-type-pdf text-[22px]',
+                  accionId: ACTION_IDS.IMPRIMIR_FACTURA_PEQUENA,
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
-                  {
-                    text: 'Imprimir factura grande',
-                    icon: 'tabler-file-type-pdf text-[22px]',
-                    accionId: ACTION_IDS.IMPRIMIR_FACTURA_GRANDE,
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
-                        router.push('/Vouchers/Prints/FacturaGrande');
-                        setFactura(row.original as FacturaType);
-                      }
-                    }
-                  },
-                  {
-                    text: 'Anular comprobante',
-                    icon: 'tabler-ban text-[22px]',
-                    accionId: ACTION_IDS.ANULAR_COMPROBANTE,
-                    linkProps: {
-                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                    },
-                    menuItemProps: {
-                      disabled: false,
-                      onClick: () => {
-                        handleClickOpen(row.original.numero)
-                      }
+                  menuItemProps: {
+                    disabled: false,
+                    onClick: () => {
+                      router.push('/Vouchers/Prints/FacturaPequena');
+                      setFactura(row.original as FacturaType);
                     }
                   }
-                ]}
-              >
-                {(filteredOptions) => (
-                  <OptionMenu
-                    iconClassName='text-[22px] text-textSecondary'
-                    options={filteredOptions}
-                  />
-                )}
-              </PermisosAcciones>
-            </div>
-
-          </>
+                },
+                {
+                  text: 'Imprimir factura grande',
+                  icon: 'tabler-file-type-pdf text-[22px]',
+                  accionId: ACTION_IDS.IMPRIMIR_FACTURA_GRANDE,
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    disabled: false,
+                    onClick: () => {
+                      router.push('/Vouchers/Prints/FacturaGrande');
+                      setFactura(row.original as FacturaType);
+                    }
+                  }
+                },
+                {
+                  text: 'Anular comprobante',
+                  icon: 'tabler-ban text-[22px]',
+                  accionId: ACTION_IDS.ANULAR_COMPROBANTE,
+                  linkProps: {
+                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                  },
+                  menuItemProps: {
+                    disabled: false,
+                    onClick: () => {
+                      handleClickOpen(row.original as FacturaType)
+                    }
+                  }
+                }
+              ]}
+            >
+              {(filteredOptions) => (
+                <OptionMenu
+                  iconClassName='text-[22px] text-textSecondary'
+                  options={filteredOptions}
+                />
+              )}
+            </PermisosAcciones>
+          </div>
         )
       },
       columnHelper.accessor('rnc', {
@@ -603,6 +574,50 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             </div>
           </div>
         )
+      }),columnHelper.accessor('StatusDgii', {
+        header: 'Estatus DGII',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.StatusDgii}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),columnHelper.accessor('encfTracker', {
+        header: 'Codigo QR',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.encfTracker}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),columnHelper.accessor('ncfModificado', {
+        header: 'Encf Modificado',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.ncfModificado}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),columnHelper.accessor('fechaModificado', {
+        header: 'Fecha Modificado',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-3'>
+            <div className='flex flex-col'>
+              <Typography className='font-medium' color='text.primary'>
+                {row.original.fechaModificado}
+              </Typography>
+            </div>
+          </div>
+        )
       })
     ],
     []
@@ -615,7 +630,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
       fuzzy: fuzzyFilter
     },
     state: {
-      rowSelection,
       globalFilter
     },
     initialState: {
@@ -623,10 +637,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
         pageSize: 10
       }
     },
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
@@ -652,13 +663,36 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
         <AnularComprobanteModal
           open={openAnular}
           onClose={OncloseHandler2}
+          data={selectedFactura ? ({
+            ncf: '34',
+            rnc_empresa: selectedFactura.rnc || '',
+            rnc_cliente: selectedFactura.rnc_cliente || '',
+            razon_social: selectedFactura.nombre_cliente || '',
+            monto: selectedFactura.monto,
+            itbis: selectedFactura.impuesto,
+            formapago: selectedFactura.formapago,
+            operario: selectedFactura.operario,
+            terminal: selectedFactura.terminal,
+            producto: selectedFactura.producto,
+            date: selectedFactura.fecha,
+            InformacionReferencia: {
+              NCFModificado: selectedFactura.ncf || '',
+              FechaNCFModificado: (() => {
+                const targetDate = selectedFactura.fecha_vence || selectedFactura.fecha;
 
+                if (!targetDate) return '';
+                const d = new Date(targetDate);
+                
+                return isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0];
+              })(),
+              CodigoModificacion: '',
+              RazonModificacion: ''
+            }
+          } as Partial<FormDataType>) : undefined}
           onConfirm={(data) => {
-
             console.log('Anulación enviada:', data)
+            GetComprobantes()
           }}
-
-        // data={dataParaAnularModal}
         />
       </div>
       <Card>

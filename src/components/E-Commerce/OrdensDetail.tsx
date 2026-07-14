@@ -48,18 +48,22 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: productos
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, productosType>[]>(
     () => [
-      columnHelper.accessor('producto', {
+      columnHelper.accessor('nombreproduct', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Producto,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {getAvatar({ imageUrl: row.original.image, nombre: row.original.NombreProducto })}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.NombreProducto}
-              </Typography>
+        cell: ({ row }) => {
+          const productName = row.original.nombreproduct || row.original.NombreProducto || 'Producto sin nombre'
+
+          return (
+            <div className='flex items-center gap-4'>
+              {getAvatar({ imageUrl: row.original.image, nombre: productName })}
+              <div className='flex flex-col'>
+                <Typography color='text.primary' className='font-medium'>
+                  {productName}
+                </Typography>
+              </div>
             </div>
-          </div>
-        )
+          )
+        }
       }),
       columnHelper.accessor('Monto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Precio,
