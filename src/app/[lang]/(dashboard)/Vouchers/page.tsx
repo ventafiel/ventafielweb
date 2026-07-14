@@ -105,7 +105,6 @@ export default function Vouchers() {
 
   useEffect(() => {
     GetAllComprobantesCards(params).then(response => {
-      console.log(response)
       SetDataCards(prevent => ({ ...prevent, ...response }))
     })
   }, [año, mes])
