@@ -148,7 +148,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-
+      
       setAlert({ message, severity: 'error' })
     } finally {
       setTimeout(() => {

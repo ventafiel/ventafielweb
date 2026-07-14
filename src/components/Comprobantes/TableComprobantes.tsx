@@ -683,7 +683,6 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
                 if (!targetDate) return '';
                 const d = new Date(targetDate);
-
                 return isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0];
               })(),
               CodigoModificacion: '',
