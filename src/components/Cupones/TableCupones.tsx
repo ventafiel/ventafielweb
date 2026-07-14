@@ -9,7 +9,6 @@ import {
   CardHeader,
   Chip,
   CircularProgress,
-  IconButton,
   LinearProgress,
   MenuItem,
   Select,
@@ -23,9 +22,11 @@ import {
   Pagination
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
+import OptionMenu from '@/@core/components/option-menu'
 import { GetCuponesPlantilla } from '@/libs/Cupones/CuponesRequest'
+import CuponDetailDialog from './CuponDetailDialog'
 
-type CuponRow = {
+export type CuponRow = {
   id: number
   codigoCupon: string
   tipoCupon: string
@@ -35,14 +36,14 @@ type CuponRow = {
   estado: string
 }
 
-const TIPO_CUPON_LABEL: Record<string, string> = {
+export const TIPO_CUPON_LABEL: Record<string, string> = {
   PROMOCION: 'Promoción',
   CORTESIA: 'Cortesía',
   QUEJA: 'Queja',
   COMPENSACION: 'Compensación'
 }
 
-const estadoChip = (estado: string) => {
+export const estadoChip = (estado: string) => {
   const styles: Record<string, { bgcolor: string; color: string }> = {
     Activo:     { bgcolor: '#e8f5e9', color: '#388e3c' },
     Agotado:    { bgcolor: '#fce4ec', color: '#d32f2f' },
@@ -70,6 +71,8 @@ const TableCupones = ({ onCreateNew }: Props) => {
   const [tipoCuponFilter, setTipoCuponFilter] = useState('')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(false)
+  const [detailCupon, setDetailCupon] = useState<CuponRow | null>(null)
+  const [detailOpen, setDetailOpen] = useState(false)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const fetchData = async (searchValue: string) => {
@@ -207,9 +210,18 @@ const TableCupones = ({ onCreateNew }: Props) => {
                 data.map(row => (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <IconButton size='small'>
-                        <i className='tabler-dots-vertical' />
-                      </IconButton>
+                      <OptionMenu
+                        iconClassName='text-textSecondary'
+                        options={[
+                          {
+                            text: 'Ver detalles',
+                            icon: 'tabler-eye',
+                            menuItemProps: {
+                              onClick: () => { setDetailCupon(row); setDetailOpen(true) }
+                            }
+                          }
+                        ]}
+                      />
                     </TableCell>
                     <TableCell>{row.codigoCupon}</TableCell>
                     <TableCell>{TIPO_CUPON_LABEL[row.tipoCupon] ?? row.tipoCupon}</TableCell>
@@ -249,6 +261,12 @@ const TableCupones = ({ onCreateNew }: Props) => {
           />
         </div>
       </CardContent>
+
+      <CuponDetailDialog
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        cupon={detailCupon}
+      />
     </Card>
   )
 }
