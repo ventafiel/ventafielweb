@@ -541,31 +541,28 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       },
                     },
                   },
-                  {
-                    text: 'Asignar delivery',
-                    icon: 'tabler-user-check text-[22px]',
-                    menuItemProps: {
-                      className: 'flex items-center gap-5 text-textSecondary',
-                      disabled: !canAssignDelivery(row.original.IsInStoreSales),
-                      style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
-                      onClick: () => {
-                        if (!canAssignDelivery(row.original.IsInStoreSales)) {
-                          return
-                        }
-
-                        // Validaciones para Pala Pizza (empresaId 1339)
-                        if (row.original.StatusID == 17 || row.original.StatusID == 18) {
-                          OpenDelivey([row.original.ID])
-                        } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar o regresar el estatus de una orden',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                  ...(canAssignDelivery(row.original.IsInStoreSales) ? [
+                    {
+                      text: 'Asignar delivery',
+                      icon: 'tabler-user-check text-[22px]',
+                      menuItemProps: {
+                        className: 'flex items-center gap-5 text-textSecondary',
+                        style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
+                        onClick: () => {
+                          // Validaciones para Pala Pizza (empresaId 1339)
+                          if (row.original.StatusID == 17 || row.original.StatusID == 18) {
+                            OpenDelivey([row.original.ID])
+                          } else {
+                            sweealert.fire({
+                              text: 'No puedes saltar o regresar el estatus de una orden',
+                              icon: 'error',
+                              preConfirm: () => location.reload()
+                            });
+                          }
                         }
                       }
                     }
-                  },
+                  ] : []),
                    {
                     text: 'Despachado',
                     icon: 'tabler-check text-[22px]',
@@ -573,7 +570,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 18) {
+                        if (row.original.StatusID == 18 || (!canAssignDelivery(row.original.IsInStoreSales) && row.original.StatusID == 17)) {
                           handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
                         } else {
                           sweealert.fire({
@@ -717,18 +714,13 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                       }] : []),
-                    ...(valor.empresaId !== 1267 ? [{
+                    ...(valor.empresaId !== 1267 && canAssignDelivery(row.original.IsInStoreSales) ? [{
                     text: 'Asignacion de Delivery',
                     icon: 'tabler-user-check text-[22px]',
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
-                        disabled: !canAssignDelivery(row.original.IsInStoreSales),
                       style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                       onClick: () => {
-                          if (!canAssignDelivery(row.original.IsInStoreSales)) {
-                            return
-                          }
-
                         if (row.original.StatusID == 18) {
                           OpenDelivey([row.original.ID])
                         } else {
@@ -748,7 +740,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 18) {
+                        if (row.original.StatusID == 18 || (!canAssignDelivery(row.original.IsInStoreSales) && row.original.StatusID == 17)) {
                           handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
                         } else {
                           sweealert.fire({
@@ -1232,34 +1224,34 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           >
                             <i className='tabler-package'></i> Preparando
                           </MenuItem>
+                          {canAssignDelivery(orders[0]?.IsInStoreSales) && (
+                            <MenuItem
+                              onClick={() => {
+                                if ([17, 18].includes(Number(orders[0].StatusID))) {
+                                  OpenDeliveys(getSelectedOrderIds())
+                                } else {
+                                  sweealert.fire({
+                                    text: 'No puedes saltar o regresar el estatus de una orden',
+                                    icon: 'error'
+                                  })
+                                }
+                              }}
+                              style={{ marginBottom: '10px', background: '#CBCED2' }}
+                            >
+                              <i className='tabler-user-check'></i>{' '}
+                              {orders[0]?.NombreDelivery ? 'Cambiar Delivery' : 'Asignar Delivery'}
+                            </MenuItem>
+                          )}
                           <MenuItem
                             onClick={() => {
-                              if (!canAssignDelivery(orders[0]?.IsInStoreSales)) {
-                                return
-                              }
+                              const isStorePurchase = !canAssignDelivery(orders[0]?.IsInStoreSales)
+                              const isValidStatus = Number(orders[0].StatusID) === 18 || (isStorePurchase && Number(orders[0].StatusID) === 17)
 
-                              if ([17, 18].includes(Number(orders[0].StatusID))) {
-                                OpenDeliveys(getSelectedOrderIds())
-                              } else {
-                                sweealert.fire({
-                                  text: 'No puedes saltar o regresar el estatus de una orden',
-                                  icon: 'error'
-                                })
-                              }
-                            }}
-                            disabled={!canAssignDelivery(orders[0]?.IsInStoreSales)}
-                            style={{ marginBottom: '10px', background: '#CBCED2' }}
-                          >
-                            <i className='tabler-user-check'></i>{' '}
-                            {orders[0]?.NombreDelivery ? 'Cambiar Delivery' : 'Asignar Delivery'}
-                          </MenuItem>
-                          <MenuItem
-                            onClick={() => {
-                              if (Number(orders[0].StatusID) === 18) {
+                              if (isValidStatus) {
                                 handlerClickEvent(getSelectedOrderIds(), 19, 'Despachado', orders[0].ClienteID)
                               } else {
                                 sweealert.fire({
-                                  text: 'La orden debe tener un delivery asignado',
+                                  text: isStorePurchase ? 'No puedes saltar estados en tus órdenes' : 'La orden debe tener un delivery asignado',
                                   icon: 'error'
                                 })
                               }
@@ -1380,10 +1372,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       </MenuItem>
                       <MenuItem
                         onClick={async () => {
+                          const isStorePurchase = !canAssignDelivery(orders[0]?.IsInStoreSales);
+                          
                           if (orders[0].StatusID === 17) {
                             const result = await UpdateStatusOrden({
                               Empresaid: valor.empresaId,
-                              StatusId: 18,
+                              StatusId: isStorePurchase ? 19 : 18,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'Despachado',
                               orders: orders.map(x => x.ID)
@@ -1424,27 +1418,24 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       >
                         <i className='tabler-check'></i> Despachado
                       </MenuItem>
-                      <MenuItem
-                        onClick={() => {
-                          if (!canAssignDelivery(orders[0]?.IsInStoreSales)) {
-                            return
-                          }
-
-                          if (orders[0].StatusID === 18) {
-                            OpenDeliveys();
-                          } else {
-                            sweealert.fire({
-                              text: 'No puedes saltar estados en tus órdenes',
-                              icon: 'error',
-                              preConfirm: () => location.reload(),
-                            });
-                          }
-                        }}
-                        disabled={!canAssignDelivery(orders[0]?.IsInStoreSales)}
-                        style={{ marginBottom: '10px', background: '#CBCED2' }}
-                      >
-                        <i className='tabler-user-check'></i> Asignacion de Delivery
-                      </MenuItem>
+                      {canAssignDelivery(orders[0]?.IsInStoreSales) && (
+                        <MenuItem
+                          onClick={() => {
+                            if (orders[0].StatusID === 18) {
+                              OpenDeliveys();
+                            } else {
+                              sweealert.fire({
+                                text: 'No puedes saltar estados en tus órdenes',
+                                icon: 'error',
+                                preConfirm: () => location.reload(),
+                              });
+                            }
+                          }}
+                          style={{ marginBottom: '10px', background: '#CBCED2' }}
+                        >
+                          <i className='tabler-user-check'></i> Asignacion de Delivery
+                        </MenuItem>
+                      )}
                       <MenuItem
                         onClick={async () => {
                           if (orders[0].StatusID === 19) {
