@@ -111,14 +111,14 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
     const params = {
       // string RNC (company identifier)
       rnc: String(postData.rncEmpresa || ''),
-      
+
       // empresaid: integer if available (may be null)
       empresaid: Number(empresaId),
       tipoFactura: Number(postData.idTiposFacturas || 0),
       monto: Number(postData.monto || 0),
       itbis: Number((postData as any).itbis || 0),
       rnc_cliente: String(postData.rncCliente || ''),
-      
+
       // optional date fields - send ISO strings
       date: fecha_emision ? fecha_emision.toISOString() : new Date().toISOString(),
       codigoProducto: String(postData.codigoProductos || ''),

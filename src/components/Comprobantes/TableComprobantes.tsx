@@ -207,7 +207,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const [openAnular, setOpenAnular] = useState<boolean>(false)
 
   // const [dialogType, setDialogType] = useState<number>(0)
-  const [selectedFactura, setSelectedFactura] = useState<Partial<FacturaType> | undefined>()
+  // eslint-disable-next-line @typescript-eslint/consistent-type-imports
+  const [selectedFactura, setSelectedFactura] = useState<Partial<import('@/types/apps/Comprobantes/ComprobantesTypes').FacturaType> | undefined>()
 
 
 
@@ -682,7 +683,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
                 if (!targetDate) return '';
                 const d = new Date(targetDate);
-                
+
                 return isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0];
               })(),
               CodigoModificacion: '',

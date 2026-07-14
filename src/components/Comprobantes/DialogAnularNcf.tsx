@@ -80,7 +80,7 @@ const getFormaPagoIdString = (fp: string | null | undefined): string => {
   if (lower.includes('nota')) return '5'
   if (lower.includes('mixto')) return '6'
   if (!isNaN(Number(fp))) return fp
-
+  
   return '1'
 }
 
@@ -173,7 +173,7 @@ const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, o
 
       const apiMessage =
         response?.response?.Message || response?.message || response?.Message || response?.error || response?.errors?.[0]?.message || 'Comprobante anulado correctamente'
-        
+
       const isError = response?.status === false || response?.success === false || !!response?.response?.Message || !!response?.error
 
       setAlert({ message: apiMessage, severity: isError ? 'error' : 'success' })
@@ -187,7 +187,7 @@ const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, o
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-
+      
       setAlert({ message, severity: 'error' })
     } finally {
       setLoading(false)
