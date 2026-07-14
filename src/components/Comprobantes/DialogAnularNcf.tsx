@@ -72,6 +72,7 @@ const defaultData: FormDataType = {
 const getFormaPagoIdString = (fp: string | null | undefined): string => {
   if (!fp) return '1'
   const lower = fp.toLowerCase()
+
   if (lower.includes('efectivo')) return '1'
   if (lower.includes('cheque') || lower.includes('transferencia') || lower.includes('depósito') || lower.includes('deposito')) return '2'
   if (lower.includes('tarjeta')) return '3'
@@ -79,6 +80,7 @@ const getFormaPagoIdString = (fp: string | null | undefined): string => {
   if (lower.includes('nota')) return '5'
   if (lower.includes('mixto')) return '6'
   if (!isNaN(Number(fp))) return fp
+
   return '1'
 }
 
@@ -130,8 +132,10 @@ const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, o
     setAlert(null)
 
     let formattedFechaMod = formData.InformacionReferencia.FechaNCFModificado
+
     if (formattedFechaMod && formattedFechaMod.includes('-')) {
       const parts = formattedFechaMod.split('-')
+
       if (parts.length === 3 && parts[0].length === 4) {
         formattedFechaMod = `${parts[2]}-${parts[1]}-${parts[0]}`
       }
@@ -166,8 +170,10 @@ const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, o
 
     try {
       const response = await PostFactura(params)
+
       const apiMessage =
         response?.response?.Message || response?.message || response?.Message || response?.error || response?.errors?.[0]?.message || 'Comprobante anulado correctamente'
+        
       const isError = response?.status === false || response?.success === false || !!response?.response?.Message || !!response?.error
 
       setAlert({ message: apiMessage, severity: isError ? 'error' : 'success' })
@@ -181,6 +187,7 @@ const AnularComprobanteModal: React.FC<AnularComprobanteModalProps> = ({ open, o
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
+
       setAlert({ message, severity: 'error' })
     } finally {
       setLoading(false)

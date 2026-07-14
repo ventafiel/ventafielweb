@@ -111,12 +111,14 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
     const params = {
       // string RNC (company identifier)
       rnc: String(postData.rncEmpresa || ''),
+      
       // empresaid: integer if available (may be null)
       empresaid: Number(empresaId),
       tipoFactura: Number(postData.idTiposFacturas || 0),
       monto: Number(postData.monto || 0),
       itbis: Number((postData as any).itbis || 0),
       rnc_cliente: String(postData.rncCliente || ''),
+      
       // optional date fields - send ISO strings
       date: fecha_emision ? fecha_emision.toISOString() : new Date().toISOString(),
       codigoProducto: String(postData.codigoProductos || ''),
@@ -131,8 +133,10 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
     try {
       const response = await PostFactura(params)
+
       const apiMessage =
         response?.response?.Message || response?.message || response?.Message || response?.error || response?.errors?.[0]?.message || 'Factura creada correctamente'
+
       const isError = response?.status === false || response?.success === false || !!response?.response?.Message  || !!response?.error
 
       setAlert({ message: apiMessage, severity: isError ? 'error' : 'success' })
@@ -144,6 +148,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
+      
       setAlert({ message, severity: 'error' })
     } finally {
       setTimeout(() => {
