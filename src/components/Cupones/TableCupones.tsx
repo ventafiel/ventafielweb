@@ -23,6 +23,8 @@ import {
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import OptionMenu from '@/@core/components/option-menu'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'                         
 import { GetCuponesPlantilla } from '@/libs/Cupones/CuponesRequest'
 import CuponDetailDialog from './CuponDetailDialog'
 
@@ -169,14 +171,16 @@ const TableCupones = ({ onCreateNew }: Props) => {
             <Button variant='outlined' startIcon={<i className='tabler-upload' />}>
               Export
             </Button>
-            <Button
-              variant='contained'
-              color='primary'
-              startIcon={<i className='tabler-plus' />}
-              onClick={onCreateNew}
-            >
-              Crear Nuevo Cupón
-            </Button>
+            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CUPON}>
+              <Button
+                variant='contained'
+                color='primary'
+                startIcon={<i className='tabler-plus' />}
+                onClick={onCreateNew}
+              >
+                Crear Nuevo Cupón
+              </Button>
+            </AccionPermisoWrapper>
           </Box>
         </Box>
 
@@ -210,18 +214,20 @@ const TableCupones = ({ onCreateNew }: Props) => {
                 data.map(row => (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <OptionMenu
-                        iconClassName='text-textSecondary'
-                        options={[
-                          {
-                            text: 'Ver detalles',
-                            icon: 'tabler-eye',
-                            menuItemProps: {
-                              onClick: () => { setDetailCupon(row); setDetailOpen(true) }
+                      <AccionPermisoWrapper accionId={ACTION_IDS.Detalles_CUPON}>
+                        <OptionMenu
+                          iconClassName='text-textSecondary'
+                          options={[
+                            {
+                              text: 'Ver detalles',
+                              icon: 'tabler-eye',
+                              menuItemProps: {
+                                onClick: () => { setDetailCupon(row); setDetailOpen(true) }
+                              }
                             }
-                          }
-                        ]}
-                      />
+                          ]}
+                        />
+                      </AccionPermisoWrapper>
                     </TableCell>
                     <TableCell>{row.codigoCupon}</TableCell>
                     <TableCell>{TIPO_CUPON_LABEL[row.tipoCupon] ?? row.tipoCupon}</TableCell>
