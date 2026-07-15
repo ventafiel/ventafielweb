@@ -72,6 +72,28 @@ type NotificacionForm = {
     redirectLink: string
 }
 
+const PENDING_NOTIFICATION_JOBS_KEY = 'pendingNotificationJobs'
+
+const rememberPendingNotificationJob = (jobId: string | number | null | undefined) => {
+    if (!jobId) return
+
+    const normalizedJobId = String(jobId)
+    let pendingJobs: string[] = []
+
+    try {
+        const storedJobs = sessionStorage.getItem(PENDING_NOTIFICATION_JOBS_KEY)
+        const parsedJobs = storedJobs ? JSON.parse(storedJobs) : []
+
+        pendingJobs = Array.isArray(parsedJobs) ? parsedJobs.map(String).filter(Boolean) : []
+    } catch {
+        pendingJobs = []
+    }
+
+    const nextJobs = Array.from(new Set([...pendingJobs, normalizedJobId]))
+
+    sessionStorage.setItem(PENDING_NOTIFICATION_JOBS_KEY, JSON.stringify(nextJobs))
+}
+
 /**
  * Formulario para crear notificaciones push con segmentacion por audiencia,
  * sucursal, medios opcionales y envio programado.
@@ -388,8 +410,10 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
             }
 
             try {
-                if (formData.programacion === 'inmediata' && !isSinCompraAudience) {
-                    await NotificationFirebaseApps(payload)
+                if (formData.programacion === 'inmediata') {
+                    const response = await NotificationFirebaseApps(payload)
+
+                    rememberPendingNotificationJob(response?.jobId)
                 } else {
                     await NotificationScheduleMassive({
                         ...payload,
@@ -402,6 +426,8 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
                 }
             } catch (error) {
                 console.error('Error al enviar la notificación:', error)
+
+                return
             }
 
             // Reset form and image state
