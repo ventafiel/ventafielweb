@@ -133,6 +133,11 @@ export const ACTION_IDS = {
   EDITAR_USUARIO_ECOMMERCE: 133,
   DESHABILITAR_USUARIO_ECOMMERCE: 134,
 
+  // *****Cupones*****
+  CREAR_CUPON: 335,
+  Detalles_CUPON: 336,
+
+
   // ***** Editar Zona *****
   EDITAR_ZONA: 135,
 

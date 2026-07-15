@@ -166,3 +166,25 @@ export const ChangePasswordDirect = async params => {
     throw error
   }
 }
+
+export const GetMultipleUsers = async (email, password) => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const valid = await fetch(`${AuthApI}/Ncfmovil/auth/CounterPerfils`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token.slice(1, -1)
+      },
+      body: JSON.stringify({ email, password })
+    })
+
+    const responseBody = await valid.json()
+
+    return responseBody
+  } catch (error) {
+    console.error('Error validating email:', error)
+    throw error
+  }
+}
