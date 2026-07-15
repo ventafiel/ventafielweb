@@ -109,6 +109,11 @@ type NotificationMetrics = {
 
 const PENDING_NOTIFICATION_JOBS_KEY = 'pendingNotificationJobs'
 
+/**
+ * Obtiene los identificadores de jobs masivos que continúan pendientes de seguimiento.
+ *
+ * @returns Lista normalizada de identificadores almacenados en la sesión actual.
+ */
 const getPendingNotificationJobs = (): string[] => {
     try {
         const storedJobs = sessionStorage.getItem(PENDING_NOTIFICATION_JOBS_KEY)
@@ -120,6 +125,11 @@ const getPendingNotificationJobs = (): string[] => {
     }
 }
 
+/**
+ * Persiste los jobs masivos pendientes y elimina la clave cuando no quedan procesos por consultar.
+ *
+ * @param jobIds - Identificadores de jobs que deben continuar bajo polling.
+ */
 const setPendingNotificationJobs = (jobIds: string[]) => {
     if (jobIds.length === 0) {
         sessionStorage.removeItem(PENDING_NOTIFICATION_JOBS_KEY)
@@ -263,7 +273,11 @@ const getAudienciaLabel = (
  * Callbacks de tabla para crear y refrescar desde el exterior.
  */
 type NotificacionesTableProps = {
+
+    /** Callback opcional ejecutado cuando el usuario solicita crear una notificación. */
     onCreateClick?: () => void
+
+    /** Valor externo que fuerza una nueva consulta de la tabla cuando cambia. */
     refreshTable?: number
 }
 
@@ -360,6 +374,15 @@ const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTabl
     }, [fetchNotificaciones, refreshTable])
 
     useEffect(() => {
+        /**
+         * Consulta el estado de los envíos masivos almacenados en la sesión.
+         *
+         * Los estados `succeeded` y `partial` recargan la tabla sin mostrar errores;
+         * `failed` utiliza la alerta existente, mientras que `deleted` y las respuestas
+         * HTTP 404 detienen el seguimiento para evitar polling indefinido.
+         *
+         * @returns Promesa que finaliza cuando todos los jobs pendientes fueron consultados.
+         */
         const pollPendingJobs = async () => {
             const pendingJobs = getPendingNotificationJobs()
 
@@ -374,7 +397,7 @@ const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTabl
                         const job = await GetNotificationJobStatus(jobId)
                         const status = String(job?.status ?? '').toLowerCase()
 
-                        if (status === 'succeeded') {
+                        if (status === 'succeeded' || status === 'partial') {
                             completedJobs.push(jobId)
                             shouldRefreshTable = true
                         }
