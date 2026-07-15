@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 import { useEffect, useState } from 'react'
 
@@ -24,7 +24,7 @@ type RestriccionFormType = {
 }
 
 const initialFormValues: RestriccionFormType = {
-  montoMinimo: 'RD$350',
+  montoMinimo: '',
   estado: 'ACT',
   mensajePersonalizado: ''
 }
@@ -54,38 +54,11 @@ export default function RestriccionesDeVenta() {
         const data = Array.isArray(responseData) ? responseData[0] || {} : responseData || {}
         const dataId = data.id ?? data.ID ?? data.restriccionId ?? data.RestriccionId
 
-        const montoRaw =
-          data.montoMinimo ??
-          data.MontoMinimo ??
-          data.montoMinimoConsumo ??
-          data.MontoMinimoConsumo ??
-          initialFormValues.montoMinimo
-
-        const estadoRaw = String(data.estado ?? data.Estado ?? initialFormValues.estado)
-
-        const mensajeRaw =
-          data.mesensaje ??
-          data.Mesensaje ??
-          data.mensajePersonalizado ??
-          data.MensajePersonalizado ??
-          data.mensaje ??
-          data.Mensaje ??
-          initialFormValues.mensajePersonalizado
-
-        const mappedValues: RestriccionFormType = {
-          montoMinimo:
-            typeof montoRaw === 'number'
-              ? `RD$${montoRaw}`
-              : String(montoRaw || initialFormValues.montoMinimo),
-          estado: estadoRaw,
-          mensajePersonalizado: String(mensajeRaw || '')
-        }
-
-        setMontoMinimo(mappedValues.montoMinimo)
-        setEstado(mappedValues.estado)
-        setMensajePersonalizado(mappedValues.mensajePersonalizado)
-        setInitialValues(mappedValues)
         setRestriccionId(dataId ?? null)
+        setMontoMinimo(initialFormValues.montoMinimo)
+        setEstado(initialFormValues.estado)
+        setMensajePersonalizado(initialFormValues.mensajePersonalizado)
+        setInitialValues(initialFormValues)
       } catch (error) {
         sweealert.fire({
           icon: 'error',
@@ -109,7 +82,7 @@ export default function RestriccionesDeVenta() {
     try {
       setIsSaving(true)
       const valores = JSON.parse(localStorage.getItem('Values') || '{}')
-      const montoNormalizado = Number(String(montoMinimo).replace(/[^\d.]/g, ''))
+      const montoNormalizado = Number(String(montoMinimo || '350').replace(/[^\d.]/g, ''))
 
       const payload = {
         id: restriccionId,
@@ -120,9 +93,7 @@ export default function RestriccionesDeVenta() {
         mesensaje: mensajePersonalizado
       }
 
-      const response = restriccionId
-        ? await UpdateRestrincionVenta(payload)
-        : await AddRestrincionVenta(payload)
+      const response = restriccionId ? await UpdateRestrincionVenta(payload) : await AddRestrincionVenta(payload)
 
       if (response?.success === false) {
         throw new Error(response?.message || 'No se pudo guardar')
@@ -135,12 +106,11 @@ export default function RestriccionesDeVenta() {
         setRestriccionId(newId)
       }
 
-      const newInitialValues = {
-        montoMinimo,
-        estado,
-        mensajePersonalizado
-      }
+      const newInitialValues = initialFormValues
 
+      setMontoMinimo(newInitialValues.montoMinimo)
+      setEstado(newInitialValues.estado)
+      setMensajePersonalizado(newInitialValues.mensajePersonalizado)
       setInitialValues(newInitialValues)
 
       sweealert.fire({
@@ -168,7 +138,8 @@ export default function RestriccionesDeVenta() {
           <Grid item xs={12} md={6}>
             <CustomTextField
               fullWidth
-              label='Monto mínimo para consumo'
+              label='Monto minimo para consumo'
+              placeholder='RD$350'
               value={montoMinimo}
               disabled={isLoading || isSaving}
               onChange={e => setMontoMinimo(e.target.value)}
