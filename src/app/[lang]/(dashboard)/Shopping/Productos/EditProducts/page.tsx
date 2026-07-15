@@ -73,8 +73,8 @@ import Paper from '@mui/material/Paper'
 import { ProductsDataAtom } from '@/components/E-Commerce/Products/ProductsAtoms'
 import { useAtom } from 'jotai'
 import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 
-//import EditIcon from '@mui/icons-material/Edit';
 import { IsPalaPizza } from '@/utils/palapizza'
 
 const paginationModel = { page: 0, pageSize: 5 }
@@ -187,6 +187,7 @@ function EditProductos() {
   const [variantCounter, setVariantCounter] = useState(0)
   const [, setVariantList] = useState<productConfg[]>([])
   const [, setFoodVariantList] = useState<productConfgFood[]>([])
+  const [editingVariant, setEditingVariant] = useState<{ id: number; category: 1 | 2 } | null>(null)
 
   //const [/*variantIdsToDelete,*/ setvariantIdsToDelete] = useState<number[]>([])
 
@@ -455,6 +456,139 @@ function EditProductos() {
     // setvariantcantidad(newVariant.quantity + 1)
   }
 
+  const clearVariantInputs = () => {
+    setsize('')
+    setsizeid(0)
+    setcolor('')
+    setcolorid(0)
+    setquantity('')
+    setProdOpt('')
+    setAddedPrice('')
+    setEditingVariant(null)
+  }
+
+  // Edicion de variantes:
+  // 1. El icono de editar carga la variante seleccionada en los mismos campos usados para agregar.
+  // 2. El boton principal cambia de agregar a guardar mientras hay una variante en edicion.
+  // 3. Como la API actual solo expone insertar y eliminar variantes, guardar crea la variante actualizada
+  //    y luego elimina la variante anterior para mantener el producto con una sola version vigente.
+  const handleEditClothesClick = (variant: productConfg) => {
+    const selectedSize = productSizes.find(s => s.size === variant.size)
+    const selectedColor = productColors.find(c => c.color === variant.color)
+
+    setsize(variant.size || '')
+    setsizeid(variant.sizeid || selectedSize?.size_id || 0)
+    setcolor(variant.color || '')
+    setcolorid(variant.colorid || selectedColor?.color_id || 0)
+    setquantity(String(variant.quantity || 0))
+    setEditingVariant({ id: variant.config_id || 0, category: 1 })
+  }
+
+  const handleEditFoodClick = (variant: productConfgFood) => {
+    setProdOpt(variant.productOption || '')
+    setAddedPrice(String(variant.priceAdded || 0))
+    setquantity(String(variant.quantity || 0))
+    setEditingVariant({ id: variant.config_id || 0, category: 2 })
+  }
+
+  const handleSaveClothesVariant = async () => {
+    if (!editingVariant || editingVariant.category !== 1) return
+
+    if (size === '' || color === '') {
+      setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+      setTimeout(() => setAlert(null), 8000)
+
+      return
+    }
+
+    const updatedVariant: productConfg = {
+      config_id: editingVariant.id,
+      product_id: value.id,
+      size,
+      sizeid,
+      color,
+      colorid,
+      quantity: isNaN(Number(quantity)) ? 0 : Number(quantity),
+      eneable: true
+    }
+
+    const paramsClothes = {
+      variantCategory: 1,
+      produConfigClothes: {
+        ...updatedVariant,
+        config_id: 0
+      },
+      productConfigFood: null
+    }
+
+    try {
+      const newConfigId = await InsertVariants(paramsClothes)
+
+      await DeleteVariants({ VariantsId: editingVariant.id, VariantsCategory: 1 })
+
+      const variantWithNewId = { ...updatedVariant, config_id: newConfigId }
+      const productConfg = value.productConfg.map(row => row.config_id === editingVariant.id ? variantWithNewId : row)
+
+      setVariantList(prevValue => prevValue.map(row => row.config_id === editingVariant.id ? variantWithNewId : row))
+      setValue({
+        ...value,
+        productConfg
+      })
+      clearVariantInputs()
+    } catch (error) {
+      setAlert({ severity: 'error', message: 'No se pudo editar la variante' })
+      setTimeout(() => setAlert(null), 8000)
+    }
+  }
+
+  const handleSaveFoodVariant = async () => {
+    if (!editingVariant || editingVariant.category !== 2) return
+
+    if (ProdOpt == '' || AddedPrice == '' || Number(quantity) == 0) {
+      setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+      setTimeout(() => setAlert(null), 8000)
+
+      return
+    }
+
+    const updatedVariant: productConfgFood = {
+      config_id: editingVariant.id,
+      product_id: value.id,
+      productOption: ProdOpt,
+      priceAdded: isNaN(Number(AddedPrice)) ? 0 : Number(AddedPrice),
+      quantity: isNaN(Number(quantity)) ? 0 : Number(quantity),
+      eneable: true
+    }
+
+    const paramsFood = {
+      variantCategory: 2,
+      produConfigClothes: null,
+      productConfigFood: {
+        ...updatedVariant,
+        config_id: 0
+      }
+    }
+
+    try {
+      const newConfigId = await InsertVariants(paramsFood)
+
+      await DeleteVariants({ VariantsId: editingVariant.id, VariantsCategory: 2 })
+
+      const variantWithNewId = { ...updatedVariant, config_id: newConfigId }
+      const productConfgFood = value.productConfgFood.map(row => row.config_id === editingVariant.id ? variantWithNewId : row)
+
+      setFoodVariantList(prevValue => prevValue.map(row => row.config_id === editingVariant.id ? variantWithNewId : row))
+      setValue({
+        ...value,
+        productConfgFood
+      })
+      clearVariantInputs()
+    } catch (error) {
+      setAlert({ severity: 'error', message: 'No se pudo editar la variante' })
+      setTimeout(() => setAlert(null), 8000)
+    }
+  }
+
 
   //TODO: hacer funcionales los metodos de editar y eliminar variantes
 
@@ -520,13 +654,13 @@ function EditProductos() {
       renderCell: (params) => (
 
         <>
-          {/* <IconButton
-            onClick={() => handleEditClick(params.row.config_id)}
+          <IconButton
+            onClick={() => handleEditClothesClick(params.row)}
             color="primary"
             aria-label="edit"
           >
             <EditIcon />
-          </IconButton> */}
+          </IconButton>
           <IconButton
             onClick={() => handleDeleteClick(params.row.config_id)}
             color="secondary"
@@ -555,13 +689,13 @@ function EditProductos() {
       width: 150,
       renderCell: (params: any) => (
         <>
-          {/* <IconButton
-            onClick={() => handleEditClick(params.row.config_id)}
+          <IconButton
+            onClick={() => handleEditFoodClick(params.row)}
             color="primary"
             aria-label="edit"
           >
             <EditIcon />
-          </IconButton> */}
+          </IconButton>
           <IconButton
             onClick={() => handleDeleteFoodClick(params.row.config_id)}
             color="secondary"
@@ -1167,7 +1301,13 @@ function EditProductos() {
                       <Button
                         variant='contained'
                         size='small'
-                        onClick={() =>
+                        onClick={() => {
+                          if (editingVariant?.category === 1) {
+                            handleSaveClothesVariant()
+
+                            return
+                          }
+
                           AddVariantToList({
                             config_id: variantCounter,
                             size: size,
@@ -1177,10 +1317,15 @@ function EditProductos() {
                             quantity: Number(quantity),
                             eneable: true
                           })
-                        }
+                        }}
                       >
-                        <i className='tabler-plus' />
+                        <i className={editingVariant?.category === 1 ? 'tabler-check' : 'tabler-plus'} />
                       </Button>
+                      {editingVariant?.category === 1 && (
+                        <Button variant='tonal' size='small' color='secondary' onClick={clearVariantInputs}>
+                          <i className='tabler-x' />
+                        </Button>
+                      )}
                     </FormControl>
                   </Grid>
                 </Grid>
@@ -1247,6 +1392,11 @@ function EditProductos() {
                         variant='contained'
                         size='small'
                         onClick={() => {
+                          if (editingVariant?.category === 2) {
+                            handleSaveFoodVariant()
+
+                            return
+                          }
 
                           if (ProdOpt == '' || AddedPrice == '' || Number(quantity) == 0) {
 
@@ -1267,8 +1417,13 @@ function EditProductos() {
 
                         }}
                       >
-                        <i className='tabler-plus' />
+                        <i className={editingVariant?.category === 2 ? 'tabler-check' : 'tabler-plus'} />
                       </Button>
+                      {editingVariant?.category === 2 && (
+                        <Button variant='tonal' size='small' color='secondary' onClick={clearVariantInputs}>
+                          <i className='tabler-x' />
+                        </Button>
+                      )}
                     </FormControl>
                   </Grid>
                 </Grid>
