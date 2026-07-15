@@ -42,7 +42,13 @@ import TablePaginationComponent from '@components/TablePaginationComponent'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // API Imports
-import { GetNotificacionesTable, GetNotificationMetrics, UpdateNotificationStatus, NotificationDelete } from '@/libs/Notifications/NotificationMain'
+import {
+    GetNotificacionesTable,
+    GetNotificationMetrics,
+    GetNotificationJobStatus,
+    UpdateNotificationStatus,
+    NotificationDelete
+} from '@/libs/Notifications/NotificationMain'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
@@ -99,6 +105,29 @@ type NotificationMetrics = {
         fecha: string
         visualizaciones: number
     }>
+}
+
+const PENDING_NOTIFICATION_JOBS_KEY = 'pendingNotificationJobs'
+
+const getPendingNotificationJobs = (): string[] => {
+    try {
+        const storedJobs = sessionStorage.getItem(PENDING_NOTIFICATION_JOBS_KEY)
+        const pendingJobs = storedJobs ? JSON.parse(storedJobs) : []
+
+        return Array.isArray(pendingJobs) ? pendingJobs.map(String).filter(Boolean) : []
+    } catch {
+        return []
+    }
+}
+
+const setPendingNotificationJobs = (jobIds: string[]) => {
+    if (jobIds.length === 0) {
+        sessionStorage.removeItem(PENDING_NOTIFICATION_JOBS_KEY)
+
+        return
+    }
+
+    sessionStorage.setItem(PENDING_NOTIFICATION_JOBS_KEY, JSON.stringify(Array.from(new Set(jobIds))))
 }
 
 /**
@@ -329,6 +358,65 @@ const NotificacionesTable = ({ onCreateClick, refreshTable }: NotificacionesTabl
     useEffect(() => {
         fetchNotificaciones()
     }, [fetchNotificaciones, refreshTable])
+
+    useEffect(() => {
+        const pollPendingJobs = async () => {
+            const pendingJobs = getPendingNotificationJobs()
+
+            if (pendingJobs.length === 0) return
+
+            const completedJobs: string[] = []
+            let shouldRefreshTable = false
+
+            await Promise.all(
+                pendingJobs.map(async jobId => {
+                    try {
+                        const job = await GetNotificationJobStatus(jobId)
+                        const status = String(job?.status ?? '').toLowerCase()
+
+                        if (status === 'succeeded') {
+                            completedJobs.push(jobId)
+                            shouldRefreshTable = true
+                        }
+
+                        if (status === 'failed') {
+                            completedJobs.push(jobId)
+                            setAlert({
+                                message: job?.error || dictionary?.ErrorLoadingNotifications || 'No se pudo completar el envio de la notificacion',
+                                severity: 'error'
+                            })
+                        }
+
+                        if (status === 'deleted') {
+                            completedJobs.push(jobId)
+                        }
+                    } catch (error) {
+                        console.error('Error al consultar el job de notificacion:', error)
+
+                        if ((error as { status?: number })?.status === 404) {
+                            completedJobs.push(jobId)
+                        }
+                    }
+                })
+            )
+
+            if (completedJobs.length > 0) {
+                const nextPendingJobs = getPendingNotificationJobs().filter(jobId => !completedJobs.includes(jobId))
+
+                setPendingNotificationJobs(nextPendingJobs)
+            }
+
+            if (shouldRefreshTable) {
+                await fetchNotificaciones()
+            }
+        }
+
+        pollPendingJobs()
+
+        const interval = window.setInterval(pollPendingJobs, 3000)
+
+        return () => window.clearInterval(interval)
+    }, [dictionary?.ErrorLoadingNotifications, fetchNotificaciones])
 
     const getStatusColor = useCallback((status: string): 'success' | 'info' | 'warning' | 'error' | 'primary' | 'secondary' => {
         switch (status) {
