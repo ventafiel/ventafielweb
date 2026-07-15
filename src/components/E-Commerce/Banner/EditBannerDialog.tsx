@@ -175,17 +175,17 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
     if (!open || !empresaId) return
 
     setLoadingOptions(true)
-    
+
     const sucursalPromise = rnc
       ? GetSucursales({ rnc, status: 'ACT' })
-          .then((list: any[]) =>
-            Array.isArray(list) ? list.map((s: any) => ({ empresaid: s.empresaid ?? s.id, nombre: s.nombre || '' })) : []
-          )
-          .catch(err => {
-            console.error('Error al obtener sucursales:', err)
-            
-            return []
-          })
+        .then((list: any[]) =>
+          Array.isArray(list) ? list.map((s: any) => ({ empresaid: s.empresaid ?? s.id, nombre: s.nombre || '' })) : []
+        )
+        .catch(err => {
+          console.error('Error al obtener sucursales:', err)
+
+          return []
+        })
       : Promise.resolve([])
 
     sucursalPromise
@@ -200,28 +200,47 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
   }, [open, empresaId, rnc])
 
   useEffect(() => {
-    if (!open || !empresaId || !editForm.sucursal) {
+    if (!open || !empresaId || (empresaId === 1339 && !editForm.sucursal)) {
       setProducts([])
 
       return
     }
 
     setLoadingProducts(true)
+    const targetSucursal = empresaId === 1339 ? Number(editForm.sucursal) : 0
+
     GetProducts({
       empresaid: empresaId,
       status: '0',
       statusCategoria: '0',
-      sucursalID: Number(editForm.sucursal)
+      sucursalID: targetSucursal
     })
+
+      .catch(err => {
+        console.error('Error temporal en primera consulta de productos:', err)
+
+        if (targetSucursal !== 0) {
+          return GetProducts({
+            empresaid: empresaId,
+            status: '0',
+            statusCategoria: '0',
+            sucursalID: 0
+          })
+        }
+
+        throw err
+      })
+      
+      // FIN CONDICION TEMPORAL
       .then((list: any[]) => {
         const mappedProds = Array.isArray(list)
           ? list.map((p: any) => ({ id: p.id, nombre: p.nombre || `Producto ${p.id}` }))
           : []
-          
+
         setProducts(mappedProds)
       })
       .catch(err => {
-        console.error('Error al obtener productos por sucursal:', err)
+        console.error('Error al obtener productos:', err)
         setProducts([])
       })
       .finally(() => setLoadingProducts(false))
@@ -291,7 +310,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
     try {
       const productoId = editForm.producto === '' ? null : Number(editForm.producto) || null
-      const sucursalId = Number(editForm.sucursal) || sucursales[0]?.empresaid || 1
+      const sucursalId = empresaId === 1339 ? (Number(editForm.sucursal) || sucursales[0]?.empresaid || 1) : 0
 
       const body = {
         empresaId,
@@ -415,7 +434,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
               value={editForm.producto}
               onChange={event => setEditForm(previous => ({ ...previous, producto: event.target.value }))}
               fullWidth
-              disabled={loadingOptions || loadingProducts || !editForm.sucursal}
+              disabled={loadingOptions || loadingProducts || (!editForm.sucursal && empresaId === 1339)}
               InputProps={{
                 endAdornment: loadingProducts ? (
                   <InputAdornment position='end' sx={{ marginRight: 6 }}>
@@ -427,7 +446,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
             >
               {loadingProducts ? (
                 <MenuItem value=''>Cargando productos...</MenuItem>
-              ) : !editForm.sucursal ? (
+              ) : !editForm.sucursal && empresaId === 1339 ? (
                 <MenuItem value=''>Seleccione una sucursal</MenuItem>
               ) : (
                 <MenuItem value=''>{uiText.noneOption}</MenuItem>
