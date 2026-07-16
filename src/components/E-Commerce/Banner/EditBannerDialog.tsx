@@ -113,13 +113,16 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         setEditForm(prev => ({ ...prev, producto: '' }))
       } else {
         const allIds = sucursales.map(s => String(s.empresaid))
+
         setSelectedSucursales(allIds)
         setEditForm(prev => ({ ...prev, producto: '' }))
       }
+
       return
     }
 
     setSelectedSucursales(value)
+
     if (value[0] !== selectedSucursales[0]) {
       setEditForm(prev => ({ ...prev, producto: '' }))
     }
@@ -300,7 +303,9 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
       const initialSucs = r.sucursales && r.sucursales.length > 0
         ? r.sucursales.map(s => String(s.sucursalid))
         : (r.sucursalId != null && r.sucursalId !== 0 ? [String(r.sucursalId)] : [])
+
       setSelectedSucursales(initialSucs)
+
       return
     }
 
@@ -439,8 +444,10 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
                 multiple: true,
                 renderValue: (selected) => {
                   const selArray = selected as string[]
+
                   if (selArray.length === 0) return lang === 'es' ? 'Seleccionar sucursales' : 'Select branches'
                   if (selArray.length === sucursales.length) return lang === 'es' ? 'Todas las sucursales' : 'All branches'
+                  
                   return selArray
                     .map(id => sucursales.find(s => String(s.empresaid) === id)?.nombre || '')
                     .filter(Boolean)
