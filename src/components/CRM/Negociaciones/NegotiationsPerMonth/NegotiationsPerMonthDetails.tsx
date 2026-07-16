@@ -64,11 +64,13 @@ import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
 import { useAtom } from 'jotai'
 import { PhasesAtom } from '@/components/CRM/Negociaciones/Navigation'
-import {
-  isSupervisorUser,
-  isOverdueCloseDate,
-  OVERDUE_EDIT_MSG
-} from '@/utils/negotiationPermissions'
+
+// Regla de permiso de edición por fecha vencida (comentada, ver onClick de "Editar Negociación"):
+// import {
+//   isSupervisorUser,
+//   isOverdueCloseDate,
+//   OVERDUE_EDIT_MSG
+// } from '@/utils/negotiationPermissions'
 import SupervisionDetalleDrawer from '../SupervisionNegociaciones/SupervisionDetalleDrawer';
 
 // import ProyeccionGrid from '../SupervisionNegociaciones/ProyeccionGrid';
@@ -613,13 +615,15 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
       menuItemProps: {
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
-          if (!isSupervisorUser() && isOverdueCloseDate(deal.closeDate)) {
-            setAlert({ message: OVERDUE_EDIT_MSG, severity: 'warning' })
-            setTimeout(() => setAlert(null), 4000)
-            handleEditNegotiation(deal.number, true, deal.description)
-
-            return
-          }
+          // Regla anterior (comentada por si se necesita de nuevo): solo el supervisor
+          // podía editar negociaciones con fecha de cierre vencida; el resto abría en solo lectura.
+          // if (!isSupervisorUser() && isOverdueCloseDate(deal.closeDate)) {
+          //   setAlert({ message: OVERDUE_EDIT_MSG, severity: 'warning' })
+          //   setTimeout(() => setAlert(null), 4000)
+          //   handleEditNegotiation(deal.number, true, deal.description)
+          //
+          //   return
+          // }
 
           handleEditNegotiation(deal.number, false, deal.description)
         }
