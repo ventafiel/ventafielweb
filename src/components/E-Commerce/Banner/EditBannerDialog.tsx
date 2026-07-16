@@ -13,6 +13,8 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 import CircularProgress from '@mui/material/CircularProgress'
 import InputAdornment from '@mui/material/InputAdornment'
+import Checkbox from '@mui/material/Checkbox'
+import ListItemText from '@mui/material/ListItemText'
 import { useParams } from 'next/navigation'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -100,6 +102,31 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
   const [loadingOptions, setLoadingOptions] = useState(false)
   const [loadingProducts, setLoadingProducts] = useState(false)
+  const [selectedSucursales, setSelectedSucursales] = useState<string[]>([])
+
+  const handleSucursalesChange = (event: any) => {
+    const value = event.target.value as string[]
+
+    if (value.includes('all')) {
+      if (selectedSucursales.length === sucursales.length) {
+        setSelectedSucursales([])
+        setEditForm(prev => ({ ...prev, producto: '' }))
+      } else {
+        const allIds = sucursales.map(s => String(s.empresaid))
+
+        setSelectedSucursales(allIds)
+        setEditForm(prev => ({ ...prev, producto: '' }))
+      }
+
+      return
+    }
+
+    setSelectedSucursales(value)
+
+    if (value[0] !== selectedSucursales[0]) {
+      setEditForm(prev => ({ ...prev, producto: '' }))
+    }
+  }
 
   const uiText =
     lang === 'es'
@@ -200,14 +227,16 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
   }, [open, empresaId, rnc])
 
   useEffect(() => {
-    if (!open || !empresaId || (empresaId === 1339 && !editForm.sucursal)) {
+    const activeSucursal = selectedSucursales[0] || ''
+
+    if (!open || !empresaId || (empresaId === 1339 && !activeSucursal)) {
       setProducts([])
 
       return
     }
 
     setLoadingProducts(true)
-    const targetSucursal = empresaId === 1339 ? Number(editForm.sucursal) : 0
+    const targetSucursal = empresaId === 1339 ? Number(activeSucursal) : 0
 
     GetProducts({
       empresaid: empresaId,
@@ -215,7 +244,6 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
       statusCategoria: '0',
       sucursalID: targetSucursal
     })
-
       .catch(err => {
         console.error('Error temporal en primera consulta de productos:', err)
 
@@ -230,8 +258,6 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
         throw err
       })
-      
-      // FIN CONDICION TEMPORAL
       .then((list: any[]) => {
         const mappedProds = Array.isArray(list)
           ? list.map((p: any) => ({ id: p.id, nombre: p.nombre || `Producto ${p.id}` }))
@@ -244,7 +270,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         setProducts([])
       })
       .finally(() => setLoadingProducts(false))
-  }, [open, empresaId, editForm.sucursal])
+  }, [open, empresaId, selectedSucursales])
 
   useEffect(() => {
     if (!open) {
@@ -273,11 +299,19 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         descripcion: r.descripcion || ''
       })
 
+      // Mapeamos las sucursales devueltas por el API relacional
+      const initialSucs = r.sucursales && r.sucursales.length > 0
+        ? r.sucursales.map(s => String(s.sucursalid))
+        : (r.sucursalId != null && r.sucursalId !== 0 ? [String(r.sucursalId)] : [])
+
+      setSelectedSucursales(initialSucs)
+
       return
     }
 
     setBannerImage('')
     setEditForm(prev => ({ ...initialForm, sucursal: prev.sucursal || '' }))
+    setSelectedSucursales([])
   }, [open, banner])
 
   const handleToggleDay = (day: string) => {
@@ -310,12 +344,23 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
     try {
       const productoId = editForm.producto === '' ? null : Number(editForm.producto) || null
-      const sucursalId = empresaId === 1339 ? (Number(editForm.sucursal) || sucursales[0]?.empresaid || 1) : 0
+
+      // La sucursalID principal (para retrocompatibilidad)
+      const primarySucursalId = empresaId === 1339
+        ? (Number(selectedSucursales[0]) || sucursales[0]?.empresaid || 1)
+        : 0
+
+      // Mapeamos el arreglo sucursales al formato relacional del backend
+      const mappedSucursales = selectedSucursales.map(id => ({
+        sucursalid: Number(id),
+        bannerid: banner?.id ?? 0
+      }))
 
       const body = {
+        id: banner?.id ?? 0,
         empresaId,
         productoId: productoId ?? 0,
-        sucursalId,
+        sucursalId: primarySucursalId,
         notificarApp: editForm.notificar,
         fechaDesde: toDateISO(editForm.desdeFecha),
         fechaHasta: toDateISO(editForm.hastaFecha),
@@ -325,27 +370,13 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         descripcion: editForm.descripcion,
         titulo: editForm.titulo || '',
         imagenUrl: bannerImage || '',
-        estado: editForm.estado
+        estado: editForm.estado,
+        fechaCreacion: banner?.raw?.fechaCreacion || new Date().toISOString(),
+        sucursales: mappedSucursales
       }
 
       if (banner?.raw) {
-        await UpdateBanner({
-          id: banner.id,
-          empresaId: banner.raw.empresaId,
-          productoId: body.productoId,
-          sucursalId: body.sucursalId,
-          notificarApp: body.notificarApp,
-          fechaDesde: body.fechaDesde,
-          fechaHasta: body.fechaHasta,
-          diasActivos: body.diasActivos,
-          horaInicio: body.horaInicio,
-          horaFin: body.horaFin,
-          descripcion: body.descripcion,
-          titulo: body.titulo,
-          imagenUrl: body.imagenUrl,
-          estado: body.estado,
-          fechaCreacion: banner.raw.fechaCreacion || new Date().toISOString()
-        })
+        await UpdateBanner(body)
       } else {
         await AddBanner(body)
       }
@@ -397,15 +428,9 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
           <Grid item xs={12} sm={6}>
             <CustomTextField
               select
-              label={uiText.branchLabel}
-              value={editForm.sucursal}
-              onChange={event =>
-                setEditForm(previous => ({
-                  ...previous,
-                  sucursal: event.target.value,
-                  producto: '' // Limpiar producto al cambiar la sucursal
-                }))
-              }
+              label={lang === 'es' ? 'Sucursales' : 'Branches'}
+              value={selectedSucursales}
+              onChange={handleSucursalesChange}
               fullWidth
               disabled={loadingOptions}
               InputProps={{
@@ -415,14 +440,31 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
                   </InputAdornment>
                 ) : null
               }}
-              SelectProps={{ displayEmpty: true }}
+              SelectProps={{
+                multiple: true,
+                renderValue: (selected) => {
+                  const selArray = selected as string[]
+
+                  if (selArray.length === 0) return lang === 'es' ? 'Seleccionar sucursales' : 'Select branches'
+                  if (selArray.length === sucursales.length) return lang === 'es' ? 'Todas las sucursales' : 'All branches'
+                  
+                  return selArray
+                    .map(id => sucursales.find(s => String(s.empresaid) === id)?.nombre || '')
+                    .filter(Boolean)
+                    .join(', ')
+                }
+              }}
             >
-              <MenuItem value=''>
-                {sucursales.length === 0 && !loadingOptions ? 'Sin sucursales' : 'Seleccionar'}
-              </MenuItem>
+              {sucursales.length > 0 && (
+                <MenuItem value='all'>
+                  <Checkbox checked={selectedSucursales.length === sucursales.length} indeterminate={selectedSucursales.length > 0 && selectedSucursales.length < sucursales.length} />
+                  <ListItemText primary={lang === 'es' ? 'Seleccionar todas' : 'Select all'} />
+                </MenuItem>
+              )}
               {sucursales.map(s => (
                 <MenuItem key={s.empresaid} value={String(s.empresaid)}>
-                  {s.nombre}
+                  <Checkbox checked={selectedSucursales.includes(String(s.empresaid))} />
+                  <ListItemText primary={s.nombre} />
                 </MenuItem>
               ))}
             </CustomTextField>
@@ -434,7 +476,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
               value={editForm.producto}
               onChange={event => setEditForm(previous => ({ ...previous, producto: event.target.value }))}
               fullWidth
-              disabled={loadingOptions || loadingProducts || (!editForm.sucursal && empresaId === 1339)}
+              disabled={loadingOptions || loadingProducts || (!selectedSucursales.length && empresaId === 1339)}
               InputProps={{
                 endAdornment: loadingProducts ? (
                   <InputAdornment position='end' sx={{ marginRight: 6 }}>
@@ -446,8 +488,8 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
             >
               {loadingProducts ? (
                 <MenuItem value=''>Cargando productos...</MenuItem>
-              ) : !editForm.sucursal && empresaId === 1339 ? (
-                <MenuItem value=''>Seleccione una sucursal</MenuItem>
+              ) : !selectedSucursales.length && empresaId === 1339 ? (
+                <MenuItem value=''>{lang === 'es' ? 'Seleccione una sucursal' : 'Select a branch'}</MenuItem>
               ) : (
                 <MenuItem value=''>{uiText.noneOption}</MenuItem>
               )}

@@ -19,6 +19,7 @@ export type BannerApi = {
   /** @deprecated Usar estado. Se mantiene por compatibilidad. */
   activo?: boolean
   fechaCreacion?: string
+  sucursales?: { sucursalid: number; bannerid: number }[]
 }
 
 export type BannerStatus = 'Activo' | 'Programado' | 'Inactivo'
