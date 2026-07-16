@@ -172,7 +172,13 @@ const BannerTable = () => {
   const filteredBanners = useMemo(() => {
     if (selectedSucursalFilter === 'all') return data
 
-    return data.filter(b => String(b.raw.sucursalId) === selectedSucursalFilter)
+    return data.filter(b => {
+      if (b.raw.sucursales && b.raw.sucursales.length > 0) {
+        return b.raw.sucursales.some(s => String(s.sucursalid) === selectedSucursalFilter)
+      }
+
+      return String(b.raw.sucursalId) === selectedSucursalFilter
+    })
   }, [data, selectedSucursalFilter])
 
   const loadBanners = useCallback(async () => {
