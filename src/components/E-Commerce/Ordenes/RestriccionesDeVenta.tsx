@@ -85,7 +85,6 @@ export default function RestriccionesDeVenta() {
       const montoNormalizado = Number(String(montoMinimo || '350').replace(/[^\d.]/g, ''))
 
       const payload = {
-        id: restriccionId,
         empresaId: valores.empresaId,
         usuarioId: valores.usuarioid,
         montoMinimo: Number.isNaN(montoNormalizado) ? 0 : montoNormalizado,
@@ -93,7 +92,9 @@ export default function RestriccionesDeVenta() {
         mesensaje: mensajePersonalizado
       }
 
-      const response = restriccionId ? await UpdateRestrincionVenta(payload) : await AddRestrincionVenta(payload)
+      const response = restriccionId
+        ? await UpdateRestrincionVenta({ id: restriccionId, ...payload })
+        : await AddRestrincionVenta(payload)
 
       if (response?.success === false) {
         throw new Error(response?.message || 'No se pudo guardar')
@@ -120,7 +121,7 @@ export default function RestriccionesDeVenta() {
     } catch (error) {
       sweealert.fire({
         icon: 'error',
-        text: 'No se pudieron guardar las restricciones de venta.'
+        text: error instanceof Error ? error.message : 'No se pudieron guardar las restricciones de venta.'
       })
     } finally {
       setIsSaving(false)
