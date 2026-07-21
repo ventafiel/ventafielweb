@@ -260,6 +260,42 @@ export const InsertVariants = async params => {
   }
 }
 
+// Edita una variante existente sin crear una nueva.
+// Usa el mismo DTO de InsertVariants, pero el backend debe actualizar por config_id.
+export const EditVariants = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${Ecommerce}/Products/EditVariants`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify({
+        // 1 = ropa, 2 = comida. El backend decide que rama editar usando esta categoria.
+        variantCategory: params.variantCategory,
+
+        // Variante de ropa: se envia cuando variantCategory es 1.
+        produConfigClothes: params.produConfigClothes,
+
+        // Variante de comida: se envia cuando variantCategory es 2.
+        productConfigFood: params.productConfigFood
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudo editar la variante')
+    }
+
+    if (response.status === 204) return true
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const DeleteVariants = async params => {
   const token = localStorage.getItem('Token');
 

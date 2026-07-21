@@ -42,7 +42,8 @@ import {
   GetProductsColors,
   UpdateProductos,
   DeleteVariants,
-  InsertVariants
+  InsertVariants,
+  EditVariants
   
   // InsertImageProductPalaPizza,
   // DeleteImageProductPalaPizza
@@ -468,10 +469,9 @@ function EditProductos() {
   }
 
   // Edicion de variantes:
-  // 1. El icono de editar carga la variante seleccionada en los mismos campos usados para agregar.
-  // 2. El boton principal cambia de agregar a guardar mientras hay una variante en edicion.
-  // 3. Como la API actual solo expone insertar y eliminar variantes, guardar crea la variante actualizada
-  //    y luego elimina la variante anterior para mantener el producto con una sola version vigente.
+  // El boton editar carga la fila en los inputs y guarda id/categoria en editingVariant.
+  // Al guardar se usa EditVariants para actualizar por config_id, evitando delete + insert.
+  // Esto mantiene estable el id de la variante y evita duplicados.
   const handleEditClothesClick = (variant: productConfg) => {
     const selectedSize = productSizes.find(s => s.size === variant.size)
     const selectedColor = productColors.find(c => c.color === variant.color)
@@ -502,6 +502,7 @@ function EditProductos() {
     }
 
     const updatedVariant: productConfg = {
+      // Mantener este id es clave: el backend lo usa para editar la variante existente.
       config_id: editingVariant.id,
       product_id: value.id,
       size,
@@ -513,23 +514,20 @@ function EditProductos() {
     }
 
     const paramsClothes = {
+      // 1 = ropa. Solo enviamos produConfigClothes en esta rama.
       variantCategory: 1,
-      produConfigClothes: {
-        ...updatedVariant,
-        config_id: 0
-      },
+      produConfigClothes: updatedVariant,
       productConfigFood: null
     }
 
     try {
-      const newConfigId = await InsertVariants(paramsClothes)
+      // No se inserta ni se elimina: el endpoint nuevo edita la variante actual.
+      await EditVariants(paramsClothes)
 
-      await DeleteVariants({ VariantsId: editingVariant.id, VariantsCategory: 1 })
+      // Refleja en la tabla el resultado de la edicion sin cambiar config_id.
+      const productConfg = value.productConfg.map(row => row.config_id === editingVariant.id ? updatedVariant : row)
 
-      const variantWithNewId = { ...updatedVariant, config_id: newConfigId }
-      const productConfg = value.productConfg.map(row => row.config_id === editingVariant.id ? variantWithNewId : row)
-
-      setVariantList(prevValue => prevValue.map(row => row.config_id === editingVariant.id ? variantWithNewId : row))
+      setVariantList(prevValue => prevValue.map(row => row.config_id === editingVariant.id ? updatedVariant : row))
       setValue({
         ...value,
         productConfg
@@ -552,6 +550,7 @@ function EditProductos() {
     }
 
     const updatedVariant: productConfgFood = {
+      // Mantener este id es clave: el backend lo usa para editar la variante existente.
       config_id: editingVariant.id,
       product_id: value.id,
       productOption: ProdOpt,
@@ -561,23 +560,20 @@ function EditProductos() {
     }
 
     const paramsFood = {
+      // 2 = comida. Solo enviamos productConfigFood en esta rama.
       variantCategory: 2,
       produConfigClothes: null,
-      productConfigFood: {
-        ...updatedVariant,
-        config_id: 0
-      }
+      productConfigFood: updatedVariant
     }
 
     try {
-      const newConfigId = await InsertVariants(paramsFood)
+      // No se inserta ni se elimina: el endpoint nuevo edita la variante actual.
+      await EditVariants(paramsFood)
 
-      await DeleteVariants({ VariantsId: editingVariant.id, VariantsCategory: 2 })
+      // Refleja en la tabla el resultado de la edicion sin cambiar config_id.
+      const productConfgFood = value.productConfgFood.map(row => row.config_id === editingVariant.id ? updatedVariant : row)
 
-      const variantWithNewId = { ...updatedVariant, config_id: newConfigId }
-      const productConfgFood = value.productConfgFood.map(row => row.config_id === editingVariant.id ? variantWithNewId : row)
-
-      setFoodVariantList(prevValue => prevValue.map(row => row.config_id === editingVariant.id ? variantWithNewId : row))
+      setFoodVariantList(prevValue => prevValue.map(row => row.config_id === editingVariant.id ? updatedVariant : row))
       setValue({
         ...value,
         productConfgFood
@@ -598,12 +594,14 @@ function EditProductos() {
   // };
 
   // Función para manejar la eliminación
+  // Eliminacion de variantes de ropa.
+  // Se fija VariantsCategory en 1 para no depender del selector actual de categoria.
   const handleDeleteClick = (id: number) => {
 
 
     const params = {
       VariantsId: id,
-      VariantsCategory: value.variantCategory
+      VariantsCategory: 1
     }
 
     DeleteVariants(params).then(() => {
@@ -620,10 +618,12 @@ function EditProductos() {
 
   };
 
+  // Eliminacion de variantes de comida.
+  // Se fija VariantsCategory en 2 para no borrar usando la categoria equivocada.
   const handleDeleteFoodClick = (id: any) => {
     const params = {
       VariantsId: id,
-      VariantsCategory: value.variantCategory
+      VariantsCategory: 2
     }
 
     DeleteVariants(params).then(() => {
