@@ -39,11 +39,17 @@ const SeleccionarEmpresasTab = ({
   const [visibleCount, setVisibleCount] = useState(EMPRESAS_PER_PAGE)
   const normalizedSearchTerm = (searchTerm || '').toLowerCase().trim()
 
-  const filteredEmpresas = empresas.filter(empresa =>
-    empresa.appName?.toLowerCase().includes(normalizedSearchTerm) ||
-    empresa.clientName?.toLowerCase().includes(normalizedSearchTerm) ||
-    empresa.empresaUserEmail?.toLowerCase().includes(normalizedSearchTerm)
-  )
+  const filteredEmpresas = empresas
+    .filter(empresa =>
+      empresa.appName?.toLowerCase().includes(normalizedSearchTerm) ||
+      empresa.clientName?.toLowerCase().includes(normalizedSearchTerm) ||
+      empresa.empresaUserEmail?.toLowerCase().includes(normalizedSearchTerm)
+    )
+    .sort((a, b) =>
+      (a.appName || a.clientName || '').localeCompare(b.appName || b.clientName || '', 'es', {
+        sensitivity: 'base'
+      })
+    )
 
   const visibleEmpresas = filteredEmpresas.slice(0, visibleCount)
 
@@ -138,8 +144,13 @@ const SeleccionarEmpresasTab = ({
                   )}
                 </Avatar>
                 <div className="inline-flex flex-col">
-                  <div className="text-base font-medium leading-snug">
-                    {empresa.appName || 'Sin nombre'}
+                  <div className="text-base font-medium leading-snug inline-flex items-center gap-2">
+                    <span>{empresa.appName || 'Sin nombre'}</span>
+                    {empresa.empresaid !== undefined && (
+                      <span className="text-xs font-normal text-gray-500">
+                        ID: {empresa.empresaid}
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs leading-tight text-gray-600">
                     {empresa.empresaUserEmail || 'Sin email'}
