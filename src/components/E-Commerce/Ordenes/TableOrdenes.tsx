@@ -619,6 +619,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
+                      disabled: row.original.PaymentID !== 2,
                       onClick: () => {
                         sweealert.fire({
                           title: 'Confirmar Orden',
@@ -798,6 +799,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#FF4C5129', color: '#FF4C51', marginBottom: '10px' },
+                      disabled: row.original.PaymentID !== 2,
                       onClick: () => {
                         sweealert.fire({
                           title: 'Cancelar Orden',
