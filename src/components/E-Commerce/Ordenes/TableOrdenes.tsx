@@ -42,6 +42,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
 import { GetOrders, UpdateStatusOrden, CaptureHoldAZulPayment, CancelHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetInfoKeys } from '@/libs/MiEmpresaApi/UserTerminales'
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import OptionMenu from '@/@core/components/option-menu'
@@ -196,6 +197,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
+  const [isAzulActive, setIsAzulActive] = useState(false)
   const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
 
   const handleSucursalChange = (value: string) => {
@@ -450,6 +452,20 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   }, [showSucursalFilter, filterSucursal, valor.rnc])
 
   useEffect(() => {
+    if (!valor.empresaId) return
+
+    GetInfoKeys(valor.empresaId)
+      .then(result => {
+        const keys = Array.isArray(result) ? result[0] : result
+
+        setIsAzulActive(keys?.ActivePaymentMethod === 'AZUL')
+      })
+      .catch(error => {
+        console.error('Error fetching info keys:', error)
+      })
+  }, [valor.empresaId])
+
+  useEffect(() => {
     if (orders.length == 0) {
       setverboton(false)
     }
@@ -619,6 +635,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
+                      disabled: row.original.PaymentID !== 2 || !isAzulActive,
                       onClick: () => {
                         sweealert.fire({
                           title: 'Confirmar Orden',
@@ -798,6 +815,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                     menuItemProps: {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#FF4C5129', color: '#FF4C51', marginBottom: '10px' },
+                      disabled: row.original.PaymentID !== 2 || !isAzulActive,
                       onClick: () => {
                         sweealert.fire({
                           title: 'Cancelar Orden',
@@ -998,7 +1016,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [isAzulActive]
   )
 
   const table = useReactTable({
