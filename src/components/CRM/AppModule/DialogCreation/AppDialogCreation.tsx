@@ -122,6 +122,7 @@ const initialFormDataAtom = atomWithReset(initialFormData)
     2 = modify
 */
 
+/** Propiedades del diálogo utilizado para crear, consultar o modificar aplicaciones del CRM. */
 type props = {
   OpenDialog: boolean
   CloseDialog: (isopen: boolean) => void
@@ -133,6 +134,24 @@ type props = {
   isClient?: boolean
 }
 
+/**
+ * Obtiene el nombre que se enviará en la solicitud interna de Mercadeo.
+ * Prioriza el formulario detallado y usa como respaldo el formulario general de la aplicación.
+ *
+ * @param clientAppName Nombre registrado en la información detallada de la aplicación.
+ * @param formAppName Nombre registrado en el formulario general del CRM.
+ * @returns El nombre normalizado o una cadena vacía si ninguno está disponible.
+ */
+const getSolicitudMercadeoAppName = (clientAppName?: string, formAppName?: string): string =>
+  clientAppName?.trim() || formAppName?.trim() || ''
+
+/**
+ * Administra el formulario y las operaciones disponibles sobre una aplicación del CRM.
+ * La solicitud de Mercadeo se genera una sola vez y únicamente durante una creación.
+ *
+ * @param props Configuración, datos iniciales y controladores del diálogo.
+ * @returns El diálogo de gestión de aplicaciones.
+ */
 export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient, RowDataToEdit, isClient = false }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
   const [open, setOpen] = useState(false);
@@ -607,7 +626,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                   DepartmentFor: "Contabilidad",
                   Motivo: "Creacion Cliente"
               }
-            
+
               await CreateMagynetNotification(NewNoticficationParams)*/
 
               await fn_CreateEmpresaInVentafiel(clientParams)
@@ -622,12 +641,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 }
               })
 
-              await CrearSolicitudMercadeo({
-                creadoPor: valor.empresaName,
-                vendedor: clientInformationForm.ContactName,
-                prospecto: clientInformationForm.BusinessName,
-                appName: clientInformationForm.AppName
-              })
 
             }).catch(async (client) => {
               let oldClientCode = ''
@@ -649,7 +662,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                   DepartmentFor: "Contabilidad",
                   Motivo: "Creacion Cliente"
               }
-            
+
               await CreateMagynetNotification(NewNoticficationParams)*/
 
               try {
@@ -674,21 +687,23 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           }
         }
 
-        // La App ya se creó; si la solicitud de mercadeo falla, avisar en vez de tragarse el error.
-        try {
-          await CrearSolicitudMercadeo({
-            creadoPor: valor.empresaName,
-            vendedor: clientInformationForm.ContactName,
-            prospecto: clientInformationForm.BusinessName,
-            appName: clientInformationForm.AppName
-          })
-        } catch (error) {
-          console.error('Error creando la solicitud de mercadeo:', error)
-          Swal.fire({
-            icon: 'warning',
-            title: 'Solicitud de mercadeo no registrada',
-            text: 'La aplicación se creó, pero la solicitud de mercadeo no se pudo registrar.'
-          })
+        // La solicitud de mercadeo solo corresponde a la creación de una nueva aplicación.
+        if (whatIsThisFor === 0) {
+          try {
+            await CrearSolicitudMercadeo({
+              creadoPor: valor.empresaName,
+              vendedor: clientInformationForm.ContactName,
+              prospecto: clientInformationForm.BusinessName,
+              appName: getSolicitudMercadeoAppName(clientInformationForm.AppName, formData.appName)
+            })
+          } catch (error) {
+            console.error('Error creando la solicitud de mercadeo:', error)
+            Swal.fire({
+              icon: 'warning',
+              title: 'Solicitud de mercadeo no registrada',
+              text: 'La aplicación se creó, pero la solicitud de mercadeo no se pudo registrar.'
+            })
+          }
         }
 
         if (whatIsThisFor === 2) {
