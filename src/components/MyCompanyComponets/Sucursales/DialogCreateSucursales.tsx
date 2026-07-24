@@ -17,7 +17,6 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import Alert from '@mui/material/Alert'
 import { useTour } from '@reactour/tour'
-import Swal from 'sweetalert2'
 
 type Prop = {
   open: boolean
@@ -238,15 +237,18 @@ useEffect(() => {
       Refrescardata()
       onClose()
 
-      await Swal.fire({
-        title: 'Confirmacion',
-        text: response || 'Sucursal creada correctamente',
-        icon: 'success',
-        confirmButtonText: 'Aceptar',
-        heightAuto: false
-      })
+      // Popup grande de confirmacion comentado a solicitud del usuario.
+      // await Swal.fire({
+      //   title: 'Confirmacion',
+      //   text: response || 'Sucursal creada correctamente',
+      //   icon: 'success',
+      //   confirmButtonText: 'Aceptar',
+      //   heightAuto: false
+      // })
 
-      window.location.reload()
+      setTimeout(() => {
+        window.location.reload()
+      }, 1200)
     } catch (error) {
       setAlert({ message: String(error), severity: 'error' })
       isSubmittingRef.current = false
