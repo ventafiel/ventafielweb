@@ -477,6 +477,13 @@ export const CreateRenglonTienda = async params => {
       throw new Error('NombreRenglon es requerido')
     }
 
+    const iconoUrl = params.iconoUrl || null
+    const iconoTipo = params.iconoTipo || null
+
+    if ((iconoUrl === null) !== (iconoTipo === null)) {
+      throw new Error('iconoUrl e iconoTipo deben enviarse juntos')
+    }
+
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/CreateRenglonTienda`, {
       method: 'POST',
       headers: {
@@ -484,7 +491,9 @@ export const CreateRenglonTienda = async params => {
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
-        NombreRenglon: params.NombreRenglon
+        NombreRenglon: params.NombreRenglon.trim(),
+        iconoUrl,
+        iconoTipo
       })
     })
 
@@ -539,6 +548,13 @@ export const UpdateRenglonTienda = async params => {
       throw new Error('nombreRenglon es requerido')
     }
 
+    const iconoUrl = params.iconoUrl || null
+    const iconoTipo = params.iconoTipo || null
+
+    if ((iconoUrl === null) !== (iconoTipo === null)) {
+      throw new Error('iconoUrl e iconoTipo deben enviarse juntos')
+    }
+
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateRenglonTienda?renglonId=${params.renglonId}`, {
       method: 'PUT',
       headers: {
@@ -546,7 +562,9 @@ export const UpdateRenglonTienda = async params => {
       },
       body: JSON.stringify({
         empresaid: params.empresaid,
-        nombreRenglon: params.nombreRenglon.trim()
+        nombreRenglon: params.nombreRenglon.trim(),
+        iconoUrl,
+        iconoTipo
       })
     })
 
