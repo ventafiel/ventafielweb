@@ -11,6 +11,8 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import CircularProgress from '@mui/material/CircularProgress'
+import Avatar from '@mui/material/Avatar'
+import Chip from '@mui/material/Chip'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
@@ -59,6 +61,10 @@ type RenglonType = {
   renglonId: number
   empresaid: number
   nombreRenglon: string
+  iconoUrl?: string | null
+  iconoTipo?: string | null
+  tieneTiendasActivas?: boolean
+  cantidadTiendasActivas?: number
 }
 
 type RenglonesTypeWithAction = RenglonType & {
@@ -240,6 +246,14 @@ const RenglonesPage = () => {
         header: 'CATEGORÍA',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <Avatar
+              src={row.original.iconoUrl || undefined}
+              alt={`Ícono de ${row.original.nombreRenglon}`}
+              variant='rounded'
+              sx={{ width: 40, height: 40 }}
+            >
+              <i className='tabler-category' />
+            </Avatar>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary' style={{ textAlign: 'left' }}>
                 {row.original.nombreRenglon}
@@ -247,6 +261,21 @@ const RenglonesPage = () => {
             </div>
           </div>
         )
+      }),
+      columnHelper.accessor('tieneTiendasActivas', {
+        header: 'ESTADO',
+        cell: ({ row }) => {
+          const tieneTiendas = Boolean(row.original.tieneTiendasActivas)
+
+          return (
+            <Chip
+              size='small'
+              variant='tonal'
+              color={tieneTiendas ? 'success' : 'secondary'}
+              label={tieneTiendas ? 'Con tiendas' : 'Sin tiendas'}
+            />
+          )
+        }
       })
     ],
     [handleDeleteRenglon]

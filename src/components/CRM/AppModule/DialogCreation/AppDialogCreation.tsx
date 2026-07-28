@@ -125,7 +125,7 @@ const initialFormDataAtom = atomWithReset(initialFormData)
 /** Propiedades del diálogo utilizado para crear, consultar o modificar aplicaciones del CRM. */
 type props = {
   OpenDialog: boolean
-  CloseDialog: (isopen: boolean) => void
+  CloseDialog: (isopen: boolean, shouldRefresh?: boolean) => void
   whatIsThisFor: number
   dataForForm?: AppCRMTypes | undefined
   dataForClient?: ProspectosTableTypes | undefined
@@ -461,10 +461,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     // getfilterdatos(selectedSellerId, typePlanFilter)
   }
 
-  const handleClose = () => {
+  const handleClose = (shouldRefresh = false) => {
     resetFormData();
     resetFormValidation()
-    CloseDialog(false);
+    CloseDialog(false, shouldRefresh);
 
     //setOpen(false);
 
@@ -713,7 +713,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
               title: TraduccionPages(params).Messages.Creado.Titulo,
               text: TraduccionPages(params).Messages.Creado.Mensaje
             })
-            handleClose();
+            handleClose(true);
           }).catch(() => {
             Swal.fire({
               icon: 'error',
@@ -730,7 +730,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
               title: TraduccionPages(params).Messages.Eliminado.Titulo,
               text: TraduccionPages(params).Messages.Eliminado.Mensaje
             })
-            handleClose();
+            handleClose(true);
           }).catch(() => {
             Swal.fire({
               icon: 'error',
@@ -758,7 +758,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
               title: TraduccionPages(params).Messages.CambioEstado.Titulo,
               text: TraduccionPages(params).Messages.CambioEstado.Mensaje
             })
-            handleClose();
+            handleClose(true);
           }).catch(() => {
             Swal.fire({
               icon: 'error',
@@ -949,7 +949,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           }
         }
 
-        handleClose();
+        handleClose(true);
       } finally {
         setIsLoading(false);
         setLoadingMessage('');
@@ -1058,7 +1058,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           title: 'Aplicación creada',
           text: 'La aplicación se ha creado correctamente'
         })
-        handleClose();
+        handleClose(true);
       }).catch(() => {
         Swal.fire({
           icon: 'error',
@@ -1146,7 +1146,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 Open dialog
             </Button> */}
       <BootstrapDialog
-        onClose={handleClose}
+        onClose={() => handleClose()}
         aria-labelledby="customized-dialog-title"
         open={open}
         fullWidth
@@ -1164,7 +1164,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         </DialogTitle>
         <IconButton
           aria-label="close"
-          onClick={handleClose}
+          onClick={() => handleClose()}
           disabled={isLoading}
           sx={(theme) => ({
             position: 'absolute',
@@ -1598,7 +1598,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           )}
         </DialogContent>
         <DialogActions style={{ display: 'flex', justifyContent: 'center' }} sx={{ mb: 5, pb: 5 }}>
-          <Button variant='contained' color='inherit' autoFocus onClick={handleClose} disabled={isLoading}>
+          <Button variant='contained' color='inherit' autoFocus onClick={() => handleClose()} disabled={isLoading}>
             {TraduccionPages(params).AppModule.Buttons.Cancelar}
           </Button>
           <Button autoFocus variant='contained' onClick={SaveForm} disabled={whatIsThisFor === 1 || isLoading}>
