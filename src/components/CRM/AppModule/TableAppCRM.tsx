@@ -315,10 +315,12 @@ const TableAppCRM = () => {
 
   const onAppCreationDialogClose = (isOpen: boolean, shouldRefresh = false) => {
     resetDataToEdit();
+
     if (shouldRefresh) {
       CallGetAppsList(AppStatus, getMonthAndYearFilter());
       CallGetAppStatusStatistics();
     }
+
     setOpenNuevo(isOpen)
 
   }
@@ -1282,7 +1284,7 @@ const TableAppCRM = () => {
 
 
       <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
-      
+
       <UploadPhotoDialog
         open={openUploadPhotoDialog}
         onClose={() => setOpenUploadPhotoDialog(false)}
@@ -1291,7 +1293,7 @@ const TableAppCRM = () => {
         appName={selectedAppForPhoto.name}
         onSuccess={() => {
           setOpenUploadPhotoDialog(false);
-          
+
           CallGetAppsList(AppStatus, getMonthAndYearFilter());
         }}
       />
