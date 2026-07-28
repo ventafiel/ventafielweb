@@ -235,14 +235,22 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
     const multipleUser = await GetMultipleUsers(trimmedEmail, trimmedPass)
 
-    if (multipleUser && multipleUser.length > 1) {
+    if (!Array.isArray(multipleUser)) {
+      if (multipleUser) {
+        setAlert({ message: multipleUser, severity: 'warning' })
+      }
+
+      return
+    }
+
+    if (multipleUser.length > 1) {
       setMultipleUsers(Array.from(new Set(multipleUser)))
       setSelectedMultipleUserType('')
       setVisibleMultipleUser(true)
       return // Detener la ejecución si hay múltiples usuarios
     }
 
-    if (multipleUser && multipleUser.length === 1) {
+    if (multipleUser.length === 1) {
       await handlerClick(multipleUser[0])
       return
     }
