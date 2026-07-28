@@ -47,7 +47,8 @@ import {
   UpdateProductos,
   EditIsSugerido,
   InsertRegaloAutomaticoProducto,
-  DeleteRegaloAutomaticoProducto
+  DeleteRegaloAutomaticoProducto,
+  GetVariantesProducto
 } from '@/libs/ShoppingApi/ProductosRequest'
 
 // Style Imports
@@ -462,7 +463,18 @@ const TableProducts = ({ tableData, params }: Props) => {
                     onClick: async () => {
                       setCurrentStep(34)
 
-                      setProductsData(row.original)
+                      let productWithVariants = { ...row.original }
+                      try {
+                        const targetId = row.original.id || row.original.ID
+                        if (targetId) {
+                          const variants = await GetVariantesProducto(targetId)
+                          productWithVariants.VariantesCategorias = variants
+                        }
+                      } catch (error) {
+                        console.error('Error al obtener variantes:', error)
+                      }
+
+                      setProductsData(productWithVariants)
 
                       router.push(`/Shopping/Productos/ViewProducts`)
 
@@ -478,7 +490,19 @@ const TableProducts = ({ tableData, params }: Props) => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       setCurrentStep(34)
-                      setProductsData(row.original)
+                      
+                      let productWithVariants = { ...row.original }
+                      try {
+                        const targetId = row.original.id || row.original.ID
+                        if (targetId) {
+                          const variants = await GetVariantesProducto(targetId)
+                          productWithVariants.VariantesCategorias = variants
+                        }
+                      } catch (error) {
+                        console.error('Error al obtener variantes:', error)
+                      }
+
+                      setProductsData(productWithVariants)
 
                       router.push(`/Shopping/Productos/EditProducts`)
 

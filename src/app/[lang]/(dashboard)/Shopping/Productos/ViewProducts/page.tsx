@@ -12,7 +12,10 @@ import {
   CardHeader,
   Grid,
   InputLabel,
-  MenuItem
+  MenuItem,
+  Chip,
+  Divider,
+  Typography
 
   //Switch
 } from '@mui/material'
@@ -131,7 +134,8 @@ function ViewProducts() {
         variantCategory: data.variantCategory || 0,
         productConfgFood: data.productConfgFood,
         productConfg: data.productConfg,
-        productImages: data.productImages || []
+        productImages: data.productImages || [],
+        VariantesCategorias: data.VariantesCategorias || []
       })
     }
   }, [data])
@@ -214,7 +218,8 @@ function ViewProducts() {
     variantCategory: data.variantCategory,
     productConfgFood: data.productConfgFood,
     productConfg: data.productConfg,
-    productOdooName: data.productOdooName
+    productOdooName: data.productOdooName,
+    VariantesCategorias: data.VariantesCategorias || []
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
@@ -472,82 +477,122 @@ function ViewProducts() {
           </Card>
         </Grid>
         <Grid item xs={12} sm={4} md={5} lg={5}>
-          <Card style={{ height: '600px' }}>
+          <Card style={{ height: '600px', display: 'flex', flexDirection: 'column' }}>
             <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.variants}></CardHeader>
-            <CardContent>
-              <Grid container spacing={1}>
-                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                    <InputLabel id='demo-select-small-label'>Tamaño</InputLabel>
-                    <Select
-                      labelId='demo-select-small-label'
-                      id='demo-select-small'
-                      value={size /*value?.productConfg.size*/}
-                      label='Tamaño'
-                      onChange={handleSizeChange}
-                      disabled
-                    >
-                      <MenuItem value=''>
-                        <em>None</em>
-                      </MenuItem>
-                      {productSizes.map(ps => (
-                        <MenuItem key={ps.size_id} value={ps.size}>
-                          {ps.size}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                    <InputLabel id='demo-select-small-label'>Color</InputLabel>
-                    <Select
-                      labelId='demo-select-small-label'
-                      id='demo-select-small'
-                      value={color /*value?.productConfg.color*/}
-                      label='Color'
-                      onChange={handleColorChange}
-                      disabled
-                    >
-                      <MenuItem value=''>
-                        <em>None</em>
-                      </MenuItem>
-                      {productColors.map(pc => (
-                        <MenuItem key={pc.color_id} value={pc.color}>
-                          {pc.color}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
+            <CardContent style={{ overflowY: 'auto', flex: 1 }}>
+              {Number(value.variantCategory) === 4 ? (
+                <Box>
+                  {value.VariantesCategorias && value.VariantesCategorias.length > 0 ? (
+                    value.VariantesCategorias.map((cat, catIdx) => (
+                      <Paper key={catIdx} sx={{ p: 4, mb: 3, border: '1px solid rgba(50, 71, 92, 0.12)' }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                          <Box>
+                            <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
+                              {cat.name}
+                            </Typography>
+                            <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+                              <Chip size='small' label={cat.selectionType === 'single' || cat.selectionType === 'SINGLE' ? 'Simple' : 'Múltiple'} color='primary' variant='outlined' />
+                              {cat.isRequired && <Chip size='small' label='Requerido' color='warning' variant='outlined' />}
+                              <Chip size='small' label={cat.isActive ? 'Activo' : 'Inactivo'} color={cat.isActive ? 'success' : 'default'} variant='outlined' />
+                            </Box>
+                          </Box>
+                        </Box>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, pl: 2, borderLeft: '2px solid rgba(50, 71, 92, 0.12)' }}>
+                          {cat.opciones?.map((opt: any, optIdx: number) => (
+                            <Chip
+                              key={optIdx}
+                              size='small'
+                              label={`${opt.name} ${Number(opt.additionalPrice) > 0 ? `(+$${Number(opt.additionalPrice).toFixed(2)})` : ''}`}
+                              color={opt.isActive ? 'default' : 'secondary'}
+                              sx={{ opacity: opt.isActive ? 1 : 0.6 }}
+                            />
+                          ))}
+                        </Box>
+                      </Paper>
+                    ))
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">
+                      No hay variantes personalizadas configuradas para este producto.
+                    </Typography>
+                  )}
+                </Box>
+              ) : (
+                <>
+                  <Grid container spacing={1}>
+                    <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                        <InputLabel id='demo-select-small-label'>Tamaño</InputLabel>
+                        <Select
+                          labelId='demo-select-small-label'
+                          id='demo-select-small'
+                          value={size /*value?.productConfg.size*/}
+                          label='Tamaño'
+                          onChange={handleSizeChange}
+                          disabled
+                        >
+                          <MenuItem value=''>
+                            <em>None</em>
+                          </MenuItem>
+                          {productSizes.map(ps => (
+                            <MenuItem key={ps.size_id} value={ps.size}>
+                              {ps.size}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                        <InputLabel id='demo-select-small-label'>Color</InputLabel>
+                        <Select
+                          labelId='demo-select-small-label'
+                          id='demo-select-small'
+                          value={color /*value?.productConfg.color*/}
+                          label='Color'
+                          onChange={handleColorChange}
+                          disabled
+                        >
+                          <MenuItem value=''>
+                            <em>None</em>
+                          </MenuItem>
+                          {productColors.map(pc => (
+                            <MenuItem key={pc.color_id} value={pc.color}>
+                              {pc.color}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                    </Grid>
 
-                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                    {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
-                    <TextField
-                      label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                      id='outlined-size-small'
-                      value={quantity /*value?.productConfg.quantity*/}
-                      onChange={handlequantityChange}
-                      size='small'
-                      style={{ width: '100px' }}
-                      disabled
+                    <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                        {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
+                        <TextField
+                          label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
+                          id='outlined-size-small'
+                          value={quantity /*value?.productConfg.quantity*/}
+                          onChange={handlequantityChange}
+                          size='small'
+                          style={{ width: '100px' }}
+                          disabled
+                        />
+                      </FormControl>
+                    </Grid>
+                  </Grid>
+
+                  <br></br>
+                  <Paper sx={{ height: 400, width: '100%' }}>
+                    <DataGrid
+                      rows={value?.productConfgFood}
+                      columns={columns}
+                      getRowId={row => row.config_id}
+                      initialState={{ pagination: { paginationModel } }}
+                      pageSizeOptions={[5, 10]}
+                      sx={{ border: 0 }}
                     />
-                  </FormControl>
-                </Grid>
-              </Grid>
-
-              <br></br>
-              <Paper sx={{ height: 400, width: '100%' }}>
-                <DataGrid
-                  rows={value?.productConfgFood}
-                  columns={columns}
-                  getRowId={row => row.config_id}
-                  initialState={{ pagination: { paginationModel } }}
-                  pageSizeOptions={[5, 10]}
-                  sx={{ border: 0 }}
-                />
-              </Paper>
+                  </Paper>
+                </>
+              )}
             </CardContent>
           </Card>
         </Grid>
