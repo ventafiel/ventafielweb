@@ -37,6 +37,9 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // Component Imports
 import OptionMenu from '@/@core/components/option-menu'
 import DialogCrearRenglon from '@/components/Marketplace/DialogCrearRenglon'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 
 // API Imports
 import {
@@ -275,13 +278,13 @@ const RenglonesPage = () => {
         id: 'action',
         header: 'ACCIÓN',
         cell: ({ row }) => (
-          <OptionMenu
-            iconButtonProps={{ size: 'medium' }}
-            iconClassName='text-textSecondary'
+          <PermisosAcciones
+            submoduloId={SUBMODULE_IDS.MARKETPLACE_RENGLONES}
             options={[
               {
                 text: 'Editar',
                 icon: 'tabler-edit text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_EDITAR_RENGLON,
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
                   disabled: processingRenglonId !== null,
@@ -296,6 +299,7 @@ const RenglonesPage = () => {
                 icon: row.original.activo
                   ? 'tabler-toggle-right text-[22px]'
                   : 'tabler-toggle-left text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_TOGGLE_RENGLON,
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
                   disabled: processingRenglonId !== null,
@@ -307,6 +311,7 @@ const RenglonesPage = () => {
               {
                 text: 'Eliminar',
                 icon: 'tabler-trash text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_ELIMINAR_RENGLON,
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
                   disabled: processingRenglonId !== null,
@@ -316,7 +321,15 @@ const RenglonesPage = () => {
                 }
               }
             ]}
-          />
+          >
+            {filteredOptions => filteredOptions.length > 0 ? (
+              <OptionMenu
+                iconButtonProps={{ size: 'medium' }}
+                iconClassName='text-textSecondary'
+                options={filteredOptions}
+              />
+            ) : null}
+          </PermisosAcciones>
         ),
         enableSorting: false
       },
@@ -386,7 +399,18 @@ const RenglonesPage = () => {
   })
 
   return (
-    <Card>
+    <AccionPermisoWrapper
+      submoduloId={SUBMODULE_IDS.MARKETPLACE_RENGLONES}
+      accionId={ACTION_IDS.MARKETPLACE_VER_RENGLONES}
+      defaultChildren={
+        <Card>
+          <CardContent>
+            <Typography color='text.secondary'>No tienes permiso para ver renglones.</Typography>
+          </CardContent>
+        </Card>
+      }
+    >
+      <Card>
       <CardHeader
         title='Lista de Renglones'
         action={
@@ -397,16 +421,21 @@ const RenglonesPage = () => {
               placeholder='Buscar Renglon'
               size='small'
             />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => {
-                setRenglonEditando(null)
-                setOpenCrearDialog(true)
-              }}
+            <AccionPermisoWrapper
+              submoduloId={SUBMODULE_IDS.MARKETPLACE_RENGLONES}
+              accionId={ACTION_IDS.MARKETPLACE_CREAR_RENGLON}
             >
-              Crear Renglon
-            </Button>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={() => {
+                  setRenglonEditando(null)
+                  setOpenCrearDialog(true)
+                }}
+              >
+                Crear Renglon
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         }
       />
@@ -504,7 +533,8 @@ const RenglonesPage = () => {
           setRenglonEditando(null)
         }}
       />
-    </Card>
+      </Card>
+    </AccionPermisoWrapper>
   )
 }
 

@@ -36,6 +36,9 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // Component Imports
 import OptionMenu from '@/@core/components/option-menu'
 import DialogAgregarRenglon from '@/components/Marketplace/DialogAgregarRenglon'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 
 
 // Style Imports
@@ -165,13 +168,13 @@ export const MarketplacePage = () => {
         id: 'action',
         header: 'ACCIÓN',
         cell: ({ row }) => (
-          <OptionMenu
-            iconButtonProps={{ size: 'medium' }}
-            iconClassName='text-textSecondary'
+          <PermisosAcciones
+            submoduloId={SUBMODULE_IDS.MARKETPLACE_TIENDAS}
             options={[
               {
                 text: row.original.activo ? 'Desactivar' : 'Activar',
                 icon: row.original.activo ? 'tabler-toggle-right text-[22px]' : 'tabler-toggle-left text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_TIENDAS_TOGGLE_STATUS,
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
                   onClick: async () => {
@@ -204,6 +207,7 @@ export const MarketplacePage = () => {
               {
                 text: 'Asignar Renglon',
                 icon: 'tabler-category text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_ASIGNAR_RENGLON,
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
                   onClick: () => {
@@ -213,7 +217,15 @@ export const MarketplacePage = () => {
                 }
               }
             ]}
-          />
+          >
+            {filteredOptions => filteredOptions.length > 0 ? (
+              <OptionMenu
+                iconButtonProps={{ size: 'medium' }}
+                iconClassName='text-textSecondary'
+                options={filteredOptions}
+              />
+            ) : null}
+          </PermisosAcciones>
         ),
         enableSorting: false
       },
@@ -311,7 +323,18 @@ export const MarketplacePage = () => {
   })
 
   return (
-    <>
+    <AccionPermisoWrapper
+      submoduloId={SUBMODULE_IDS.MARKETPLACE_TIENDAS}
+      accionId={ACTION_IDS.MARKETPLACE_VER_TIENDAS}
+      defaultChildren={
+        <Card>
+          <CardContent>
+            <Typography color='text.secondary'>No tienes permiso para ver tiendas.</Typography>
+          </CardContent>
+        </Card>
+      }
+    >
+      <>
       <Card>
         <CardHeader
           title='Tiendas'
@@ -427,7 +450,8 @@ export const MarketplacePage = () => {
           loadTiendas()
         }}
       />
-    </>
+      </>
+    </AccionPermisoWrapper>
   )
 }
 
