@@ -8,16 +8,16 @@ interface PermissionWrapperProps {
     /** Elementos hijos a renderizar si el usuario tiene permiso */
     children: React.ReactNode
 
-    /** ID de la accion a verificar */
+    /** ID de la acción a verificar */
     accionId?: number
 
-    /** Nombre de la accion a verificar */
+    /** ID de la acción a verificar */
     accionName?: string
 
-    /** ID del submodulo para verificar la accion */
+    /** ID del submódulo para verificar la acción */
     submoduloId?: number
 
-    /** Nombre del submodulo para verificar la accion */
+    /** ID del submódulo para verificar la acción */
     submoduloName?: string
 
     /** Elemento a mostrar si no tiene permiso (por defecto: null) */
@@ -39,9 +39,14 @@ const AccionPermisoWrapper: React.FC<PermissionWrapperProps> = ({
     defaultChildren = null,
     noPermission = false
 }) => {
+  // Hook personalizado para verificar permisos
     const { hasPermission, hasPermissionByName, hasPermissionBySubmodulo, hasPermissionBySubmoduloName } = usePermissions()
 
+    /**
+     * Determina si el usuario tiene acceso según los props proporcionados.
+     */
     const hasAccess = (): boolean => {
+      // Si no se especifica ningún permiso, mostrar por defecto
         if (!accionId && !accionName && !submoduloId && !submoduloName) {
             return true
         }
@@ -75,10 +80,12 @@ const AccionPermisoWrapper: React.FC<PermissionWrapperProps> = ({
 
     const mostrar = hasAccess()
 
+    // Si noPermission es true, invierte la lógica: muestra hijos solo si NO tiene permiso
     if (noPermission) {
         return mostrar ? defaultChildren : <>{children}</>
     }
 
+    // Por defecto, muestra hijos si tiene permiso, si no muestra el fallback
     return mostrar ? <>{children}</> : <>{defaultChildren}</>
 }
 
