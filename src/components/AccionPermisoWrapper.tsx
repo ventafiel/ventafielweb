@@ -11,13 +11,13 @@ interface PermissionWrapperProps {
     /** ID de la acción a verificar */
     accionId?: number
 
-    /** ID de la acción a verificar */
+    /** Nombre de la acción a verificar */
     accionName?: string
 
     /** ID del submódulo para verificar la acción */
     submoduloId?: number
 
-    /** ID del submódulo para verificar la acción */
+    /** Nombre del submódulo para verificar la acción */
     submoduloName?: string
 
     /** Elemento a mostrar si no tiene permiso (por defecto: null) */
@@ -51,10 +51,12 @@ const AccionPermisoWrapper: React.FC<PermissionWrapperProps> = ({
             return true
         }
 
+        // Verificar por submódulo y acción (por ID)
         if (submoduloId !== undefined && accionId !== undefined) {
             return hasPermissionBySubmodulo(submoduloId, accionId)
         }
 
+        // Verificar por submódulo y acción (por nombre)
         if (submoduloName && accionName) {
             return hasPermissionBySubmoduloName(submoduloName, accionName)
         }
@@ -63,10 +65,12 @@ const AccionPermisoWrapper: React.FC<PermissionWrapperProps> = ({
             return hasPermission(accionId)
         }
 
+        // Verificar por nombre de acción
         if (accionName) {
             return hasPermissionByName(accionName)
         }
 
+        // Si solo se especifica submódulo, se asume acceso permitido
         if (submoduloId !== undefined) {
             return true
         }
