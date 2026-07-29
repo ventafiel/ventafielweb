@@ -202,7 +202,7 @@ export const MarketplacePage = () => {
                 }
               },
               {
-                text: 'Agregar Renglon',
+                text: 'Asignar Renglon',
                 icon: 'tabler-category text-[22px]',
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',

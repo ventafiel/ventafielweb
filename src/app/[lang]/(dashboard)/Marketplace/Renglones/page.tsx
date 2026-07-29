@@ -321,7 +321,7 @@ const RenglonesPage = () => {
         enableSorting: false
       },
       columnHelper.accessor('nombreRenglon', {
-        header: 'CATEGORÍA',
+        header: 'RENGLON',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <Avatar
@@ -394,7 +394,7 @@ const RenglonesPage = () => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar Categoría'
+              placeholder='Buscar Renglon'
               size='small'
             />
             <Button
@@ -405,7 +405,7 @@ const RenglonesPage = () => {
                 setOpenCrearDialog(true)
               }}
             >
-              Crear Categoría
+              Crear Renglon
             </Button>
           </div>
         }
