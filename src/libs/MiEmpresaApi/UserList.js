@@ -402,11 +402,22 @@ export const AsignarRolUsuario = async params => {
 export const CreateUsuario = async params => {
   try {
     // const token = localStorage.getItem('token');
+    const query = new URLSearchParams({
+      usuarioid: String(params.usuarioid),
+      empresaid: String(params.empresaid),
+      nombre: String(params.nombre),
+      correo: String(params.correo),
+      password: String(params.password),
+      rol: String(params.rol),
+      tipo: String(params.tipo),
+      hereda: String(params.hereda),
+      admin: String(params.admin),
+      foto: String(params.foto || ''),
+      sucursalId: String(params.sucursalId)
+    })
 
     const response = await fetch(
-      `${EmpresaApI}/Users/CreateUser?usuarioid=${params.usuarioid}&empresaid=${params.empresaid}
-      &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
-      &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}&sucursalId=${params.sucursalId}`,
+      `${EmpresaApI}/Users/CreateUser?${query.toString()}`,
       {
         method: 'POST',
          headers: {
@@ -440,11 +451,21 @@ export const CreateUsuario = async params => {
 export const CreateUserByCliente = async params => {
   try {
     // const token = localStorage.getItem('token');
+    const query = new URLSearchParams({
+      usuarioid: String(params.usuarioid),
+      clienteid: String(params.clienteid),
+      nombre: String(params.nombre),
+      correo: String(params.correo),
+      password: String(params.password),
+      rol: String(params.rol),
+      tipo: String(params.tipo),
+      hereda: String(params.hereda),
+      admin: String(params.admin),
+      foto: String(params.foto || '')
+    })
 
     const response = await fetch(
-      `${EmpresaApI}/Users/CreateUserByCliente?usuarioid=${params.usuarioid}&clienteid=${params.clienteid}
-        &nombre=${params.nombre}&correo=${params.correo}&password=${params.password}&rol=${params.rol}
-        &tipo=${params.tipo}&hereda=${params.hereda}&admin=${params.admin}&foto=${params.foto}`,
+      `${EmpresaApI}/Users/CreateUserByCliente?${query.toString()}`,
       {
         method: 'POST',
          headers: {
@@ -494,8 +515,19 @@ export const DeleteUsuario = async params => {
 
 export const UpdateUsuario = async params => {
   try {
+    const query = new URLSearchParams({
+      nombre: String(params.nombre),
+      correo: String(params.correo),
+      usuarioid: String(params.usuarioid),
+      admin: String(params.admin),
+      foto: String(params.foto || ''),
+      empresaid: String(params.empresaid),
+      currentUser: String(params.currentUser),
+      sucursalId: String(params.sucursalId)
+    })
+
     await fetch(
-      `${EmpresaApI}/Users/UpdateUser?nombre=${params.nombre}&correo=${params.correo}&usuarioid=${params.usuarioid}&admin=${params.admin}&foto=${params.foto}&empresaid=${params.empresaid}&currentUser=${params.currentUser}&sucursalId=${params.sucursalId}`,
+      `${EmpresaApI}/Users/UpdateUser?${query.toString()}`,
       {
         method: 'PUT'
       }
