@@ -35,4 +35,6 @@ export type FormDataType = {
   typePlan?: string
   transacciones_diarias?: number
   daily_transactions?: number
+  latitud?: string
+  longitud?: string
 }

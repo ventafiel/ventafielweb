@@ -236,10 +236,11 @@ export const CreateEmpresaInVentafiel = async params => {
         email: params.bodyParams.BusinessEmail,
         colorWeb: '',
         password: '',
-        clientCode: params.bodyParams.clientCode,
-        contactCode: params.bodyParams.contactCode,
-        reservationType: params.bodyParams.ReservationType,
-        Tipo: params.bodyParams.TipoEmpresaMarketplace
+        clientCode: params.bodyParams.clientCode || '',
+        contactCode: params.bodyParams.contactCode || '',
+        prospectCode: params.bodyParams.prospectCode || '',
+        reservationType: params.bodyParams.ReservationType || '',
+        Tipo: params.bodyParams.TipoEmpresaMarketplace || ''
       })
     })
 
