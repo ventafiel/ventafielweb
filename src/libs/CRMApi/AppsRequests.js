@@ -379,6 +379,7 @@ export const GetMarketplacesByTienda = async params => {
 
         try {
           const tiendas = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: marketplaceId })
+          
           const isRelated = Array.isArray(tiendas) && tiendas.some(tienda => {
             const relatedTiendaId = Number(tienda.cliente_tiendaID ?? tienda.empresaid ?? tienda.empresaId ?? tienda.id)
 
