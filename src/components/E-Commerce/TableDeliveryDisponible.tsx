@@ -159,6 +159,7 @@ const TableDeliveryDisponible = ({ datosparams }: types) => {
   const [data, setData] = useState<DeliveryType[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [empresaNamesById, setEmpresaNamesById] = useState<Record<number, string>>({})
+
   const deliverySearchParams = {
     empresaid: valor.empresaId,
     incluirAsociadosMarketplace: true
@@ -167,6 +168,7 @@ const TableDeliveryDisponible = ({ datosparams }: types) => {
   const loadDeliveryRows = async () => {
     // Incluye deliverys propios y los de tiendas/marketplaces relacionados para mostrar la app origen.
     const ownDeliveryResponse = await GetDeliveryDisponible(deliverySearchParams)
+    
     const ownDelivery = Array.isArray(ownDeliveryResponse)
       ? ownDeliveryResponse
       : await GetDeliveryDisponible(valor.empresaId)
