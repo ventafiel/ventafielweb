@@ -238,6 +238,12 @@ const TableAppCRM = () => {
     }
   }, [appFromCRM])
 
+  const getMonthAndYearFilter = (): Date | null => {
+    if (MonthFilter === ALL_FILTER) return null
+
+    return new Date(YearFilter === ALL_FILTER ? new Date().getFullYear() : YearFilter, MonthFilter)
+  }
+
   const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
     setData([])
     setIsLoading(true);
@@ -269,11 +275,7 @@ const TableAppCRM = () => {
 
   useEffect(() => {
 
-    const MonthAndYear: Date | null = MonthFilter === ALL_FILTER
-      ? null
-      : new Date(YearFilter === ALL_FILTER ? new Date().getFullYear() : YearFilter, MonthFilter)
-
-    CallGetAppsList(AppStatus, MonthAndYear);
+    CallGetAppsList(AppStatus, getMonthAndYearFilter());
 
     // const appListFiltered = data.filter(app => app.appStatus === AppStatus)
 
@@ -311,20 +313,20 @@ const TableAppCRM = () => {
   //     setDataForEdit(rowdata);
   // };
 
-  const onAppCreationDialogClose = (isOpen: boolean) => {
+  const onAppCreationDialogClose = (isOpen: boolean, shouldRefresh = false) => {
     resetDataToEdit();
-    const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
-    CallGetAppsList(AppStatus, MonthAndYear);
-    CallGetAppStatusStatistics(); // Actualizar estadísticas también
+    if (shouldRefresh) {
+      CallGetAppsList(AppStatus, getMonthAndYearFilter());
+      CallGetAppStatusStatistics();
+    }
+
     setOpenNuevo(isOpen)
 
   }
 
   const onAppStoreInfoDialogClose = (isOpen: boolean) => {
-    const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
-
-    CallGetAppsList(AppStatus, MonthAndYear);
+    CallGetAppsList(AppStatus, getMonthAndYearFilter());
     setOpenAppStoreDialog(isOpen);
   }
 
@@ -1282,7 +1284,7 @@ const TableAppCRM = () => {
 
 
       <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
-      
+
       <UploadPhotoDialog
         open={openUploadPhotoDialog}
         onClose={() => setOpenUploadPhotoDialog(false)}
@@ -1291,11 +1293,8 @@ const TableAppCRM = () => {
         appName={selectedAppForPhoto.name}
         onSuccess={() => {
           setOpenUploadPhotoDialog(false);
-          
-          // Recargar la lista de apps
-          const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
-          
-          CallGetAppsList(AppStatus, MonthAndYear);
+
+          CallGetAppsList(AppStatus, getMonthAndYearFilter());
         }}
       />
     </div>

@@ -66,7 +66,7 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
   // Configurar z-index alto para SweetAlert2
   useEffect(() => {
     const styleId = 'swal2-high-zindex'
-    
+
     if (!document.getElementById(styleId)) {
       const style = document.createElement('style')
 
@@ -78,7 +78,7 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
 
   const loadTiendas = async () => {
     if (!marketplaceId) return
-    
+
     setIsLoading(true)
 
     try {
@@ -102,22 +102,30 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
 
   // Filtrar y paginar tiendas
   const filteredTiendas = useMemo(() => {
-    if (!searchTerm || searchTerm.trim() === '') return tiendas
     const searchLower = searchTerm.toLowerCase().trim()
-    
-    return tiendas.filter(tienda => {
-      const nameMatch = tienda.nombre?.toLowerCase().includes(searchLower)
-      const appNameMatch = tienda.appName?.toLowerCase().includes(searchLower)
-      const emailMatch = tienda.empresaUserEmail?.toLowerCase().includes(searchLower)
-      
-      return nameMatch || appNameMatch || emailMatch
-    })
+
+    return tiendas
+      .filter(tienda => {
+        if (!searchLower) return true
+
+        const nameMatch = tienda.nombre?.toLowerCase().includes(searchLower)
+        const appNameMatch = tienda.appName?.toLowerCase().includes(searchLower)
+        const emailMatch = tienda.empresaUserEmail?.toLowerCase().includes(searchLower)
+        const empresaIdMatch = String(tienda.cliente_tiendaID ?? tienda.empresaid ?? '').includes(searchLower)
+
+        return nameMatch || appNameMatch || emailMatch || empresaIdMatch
+      })
+      .sort((a, b) =>
+        (a.appName || a.nombre || '').localeCompare(b.appName || b.nombre || '', 'es', {
+          sensitivity: 'base'
+        })
+      )
   }, [tiendas, searchTerm])
 
   const paginatedTiendas = useMemo(() => {
     const startIndex = (currentPage - 1) * rowsPerPage
     const endIndex = startIndex + rowsPerPage
-    
+
     return filteredTiendas.slice(startIndex, endIndex)
   }, [filteredTiendas, currentPage, rowsPerPage])
 
@@ -133,7 +141,7 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
-    
+
     if (file) {
       setImageFile(file)
       const reader = new FileReader()
@@ -218,7 +226,7 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
         allowOutsideClick: true,
         heightAuto: false
       })
-      
+
       return
     }
 
@@ -299,7 +307,7 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
           {/* Filters */}
           <div className="p-6 border-b border-gray-200 inline-flex justify-between items-center">
             <div className="flex items-center gap-6">
-              <select 
+              <select
                 className="h-9 px-3.5 py-1.5 rounded-md border border-gray-300 text-base"
                 value={rowsPerPage}
                 onChange={(e) => {
@@ -350,6 +358,10 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                   <div className="w-0.5 h-3.5 bg-gray-200" />
                 </div>
                 <div className="w-40 pl-5 pr-4 py-4 bg-gray-50 flex items-center">
+                  <div className="flex-1 text-xs font-medium uppercase tracking-tight">EMPRESA ID</div>
+                  <div className="w-0.5 h-3.5 bg-gray-200" />
+                </div>
+                <div className="w-40 pl-5 pr-4 py-4 bg-gray-50 flex items-center">
                   <div className="flex-1 text-xs font-medium uppercase tracking-tight">ESTADO</div>
                   <div className="w-0.5 h-3.5 bg-gray-200" />
                 </div>
@@ -392,10 +404,10 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                   </div>
 
                   {/* Store Info Column */}
-                  <div className="w-64 self-stretch pl-5 pr-4 py-1 flex items-center gap-4">
-                    <img 
-                      className="w-8 h-8 rounded-md object-cover" 
-                      src={tienda.photoApp ? tienda.photoApp : 'N'} 
+                  <div className="w-72 self-stretch pl-5 pr-4 py-1 flex items-center gap-4">
+                    <img
+                      className="w-8 h-8 rounded-md object-cover"
+                      src={tienda.photoApp ? tienda.photoApp : 'N'}
                       alt={'S'}
                     />
                     <div className="inline-flex flex-col">
@@ -405,12 +417,19 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                     </div>
                   </div>
 
+                  {/* Empresa ID Column */}
+                  <div className="w-40 self-stretch pl-5 pr-4 py-1 flex items-center">
+                    <div className="text-sm text-gray-600">
+                      {tienda.cliente_tiendaID ?? tienda.empresaid ?? '—'}
+                    </div>
+                  </div>
+
                   {/* Estado Column */}
                   <div className="w-40 self-stretch pl-5 pr-4 py-1 flex items-center">
-                    <div 
+                    <div
                       className={`px-3 py-1 rounded-md text-xs font-bold ${
-                        tienda.activo 
-                          ? 'bg-[#ddf6e8] text-[#28c76f]' 
+                        tienda.activo
+                          ? 'bg-[#ddf6e8] text-[#28c76f]'
                           : 'bg-[#ffebee] text-[#f44336]'
                       }`}
                     >
@@ -428,42 +447,42 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                   </div>
                 </div>
                 <div className="flex justify-center items-center gap-1.5">
-                  <button 
+                  <button
                     className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage(1)}
                     disabled={currentPage === 1}
                   >
                     <span className={currentPage === 1 ? 'text-gray-400' : 'text-gray-900'}>«</span>
                   </button>
-                  <button 
+                  <button
                     className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                     disabled={currentPage === 1}
                   >
                     <span className={currentPage === 1 ? 'text-gray-400' : 'text-gray-900'}>‹</span>
                   </button>
-                  
+
                   {/* Page numbers */}
                   {Array.from({ length: totalPages }, (_, i) => i + 1)
                     .filter(page => {
                       // Show first page, last page, current page, and pages around current
-                      return page === 1 || 
-                             page === totalPages || 
+                      return page === 1 ||
+                             page === totalPages ||
                              Math.abs(page - currentPage) <= 1
                     })
                     .map((page, idx, arr) => {
                       // Add ellipsis if there's a gap
                       const showEllipsisBefore = idx > 0 && page - arr[idx - 1] > 1
-                      
+
                       return (
                         <React.Fragment key={page}>
                           {showEllipsisBefore && (
                             <span className="px-2 text-gray-400">...</span>
                           )}
-                          <button 
+                          <button
                             className={`min-w-9 px-2 py-2 rounded-md ${
-                              page === currentPage 
-                                ? 'bg-[#436CFF] shadow-[0px_2px_6px_0px_rgba(115,103,240,0.30)]' 
+                              page === currentPage
+                                ? 'bg-[#436CFF] shadow-[0px_2px_6px_0px_rgba(115,103,240,0.30)]'
                                 : 'bg-gray-100'
                             }`}
                             onClick={() => setCurrentPage(page)}
@@ -476,15 +495,15 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
                       )
                     })
                   }
-                  
-                  <button 
+
+                  <button
                     className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                     disabled={currentPage === totalPages}
                   >
                     <span className={currentPage === totalPages ? 'text-gray-400' : 'text-gray-900'}>›</span>
                   </button>
-                  <button 
+                  <button
                     className="p-2.5 bg-gray-100 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => setCurrentPage(totalPages)}
                     disabled={currentPage === totalPages}
@@ -576,9 +595,9 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
           <Button onClick={() => setEditDialogOpen(false)} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button 
-            onClick={handleSaveEdit} 
-            variant="contained" 
+          <Button
+            onClick={handleSaveEdit}
+            variant="contained"
             disabled={isSaving || !editNombre.trim()}
           >
             {isSaving ? 'Guardando...' : 'Guardar'}

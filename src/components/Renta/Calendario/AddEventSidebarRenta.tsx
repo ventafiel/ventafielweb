@@ -74,6 +74,37 @@ const getSelectedArticuloId = (selected: any) => {
   return resolvedArt && resolvedArt !== '0' && resolvedArt !== 'null' && resolvedArt !== 'undefined' ? resolvedArt : ''
 }
 
+// Lee el tipo de renta configurado en el activo. Este valor viene del campo nuevo
+// ModalidadDeDisponibilidad y no del estado legacy ModalidadRenta.
+const normalizeTipoRenta = (value: any): string => {
+  const normalizedValue = String(value || '').trim().toUpperCase()
+
+  if (normalizedValue === 'D') return 'D'
+  if (normalizedValue === 'DH' || normalizedValue === 'HD') return 'DH'
+  if (normalizedValue === 'H') return 'H'
+
+  return ''
+}
+
+const getTipoRenta = (item: any): string => {
+  return normalizeTipoRenta(
+    item?.ModalidadDeDisponibilidad ??
+    item?.modalidadDeDisponibilidad ??
+    item?.modalidad_de_disponibilidad ??
+    item?.disponibilidad_renta ??
+    item?.Disponibilidad_Renta ??
+    item?.disponibilidadRenta ??
+    item?.DisponibilidadRenta
+  )
+}
+
+const getModalidadFromTipoRenta = (tipoRenta: string): string => {
+  if (tipoRenta === 'D') return 'Días'
+  if (tipoRenta === 'DH') return 'Ambas'
+
+  return 'Horas'
+}
+
 const formatToLocalDateTimeString = (date: any) => {
   if (!date) return ''
   const d = new Date(date)
@@ -276,6 +307,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
 
         const normalizedActivos = activosArray.map((item: any) => {
           const categoriaActivoId = Number(item.categoriaActivoId ?? item.categoriaId ?? 0)
+          const tipoRenta = getTipoRenta(item)
 
           return {
             id: Number(item.id ?? item.activoId ?? item.activo ?? 0),
@@ -288,7 +320,11 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
             precio: item.precio ?? item.price ?? 0,
             marca: item.marca ?? item.brand ?? item.marcaVehiculo ?? item.nombreMarca ?? item.codigoMarca ?? item.referenciaMarca ?? '',
             modelo: item.modelo ?? item.model ?? '',
-            descripcion: item.descripcion ?? item.description ?? ''
+            descripcion: item.descripcion ?? item.description ?? '',
+
+            // El sidebar usa esto para activar Horas, Dias o Ambas al seleccionar el activo.
+            modalidadDeDisponibilidad: tipoRenta,
+            modalidadRentaConfigurada: getModalidadFromTipoRenta(tipoRenta)
           }
         })
 
@@ -351,6 +387,22 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
       }
     }
   }, [categoria, activosList, articulo, loading])
+
+  useEffect(() => {
+    if (!articulo || activosList.length === 0) return
+
+    const selectedHasModalidad = Boolean(selected?.modalidad ?? selected?.extendedProps?.modalidad)
+
+    // En edicion de una orden, se respeta la modalidad ya guardada en la orden.
+    if (selectedHasModalidad) return
+
+    const selectedActivo = activosList.find((a: any) => String(a.id) === String(articulo))
+    const modalidadConfigurada = selectedActivo?.modalidadRentaConfigurada
+
+    if (modalidadConfigurada) {
+      setModalidad(modalidadConfigurada)
+    }
+  }, [articulo, activosList, selected])
 
   // 1. Obtener el precio unitario real del activo seleccionado
   const unitPrice = useMemo(() => {
@@ -847,6 +899,7 @@ const AddEventSidebarRenta = (props: AddEventSidebarType) => {
             >
               <MenuItem value='Horas'>Horas</MenuItem>
               <MenuItem value='Días'>Días</MenuItem>
+              <MenuItem value='Ambas'>Ambas</MenuItem>
             </Select>
           </FormControl>
         </Box>

@@ -8,7 +8,7 @@
 
 // export const GiftCardApi = 'http://localhost:5241/api'
 
-//xport const ComprobantesApI = 'https://localhost:7143/api'
+// export const ComprobantesApI = 'https://localhost:7143/api'
 
 //export const ReferimientosApi = 'https://localhost:7210/api'
 

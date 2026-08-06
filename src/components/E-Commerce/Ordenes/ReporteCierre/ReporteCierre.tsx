@@ -25,7 +25,7 @@ const ReporteCierre = () => {
       <Box sx={{ width: '100%' }}>
         <Tabs value={value} onChange={handleChange} textColor='primary' indicatorColor='primary'>
           <Tab value='delivery' label='Delivery' />
-          <Tab value='cajeras' label={IsCaribbeanSignSupply(Values.empresaId) ? 'Tineda' : 'Cajeras'} />
+          <Tab value='cajeras' label={IsCaribbeanSignSupply(Values.empresaId) ? 'Tienda' : 'Cajeras'} />
         </Tabs>
         <TabPanel value='delivery'>
           <Delivery />
