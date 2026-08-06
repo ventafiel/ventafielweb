@@ -463,11 +463,14 @@ const TableProducts = ({ tableData, params }: Props) => {
                     onClick: async () => {
                       setCurrentStep(34)
 
-                      let productWithVariants = { ...row.original }
+                      const productWithVariants = { ...row.original }
+
                       try {
                         const targetId = row.original.id || row.original.ID
+
                         if (targetId) {
                           const variants = await GetVariantesProducto(targetId)
+
                           productWithVariants.VariantesCategorias = variants
                         }
                       } catch (error) {
@@ -491,11 +494,14 @@ const TableProducts = ({ tableData, params }: Props) => {
                     onClick: async () => {
                       setCurrentStep(34)
                       
-                      let productWithVariants = { ...row.original }
+                      const productWithVariants = { ...row.original }
+
                       try {
                         const targetId = row.original.id || row.original.ID
+
                         if (targetId) {
                           const variants = await GetVariantesProducto(targetId)
+
                           productWithVariants.VariantesCategorias = variants
                         }
                       } catch (error) {

@@ -460,7 +460,7 @@ export const GetVariantesProducto = async productoId => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Variantes/VariatesProducto${productoId}`, {
+    const response = await fetch(`${Ecommerce}/Products/GetVariantesByProductId?productId=${productoId}&includeInactive=true`, {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token.slice(1, -1)}`

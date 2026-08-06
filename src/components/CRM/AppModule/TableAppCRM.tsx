@@ -315,10 +315,12 @@ const TableAppCRM = () => {
 
   const onAppCreationDialogClose = (isOpen: boolean, shouldRefresh = false) => {
     resetDataToEdit();
+
     if (shouldRefresh) {
       CallGetAppsList(AppStatus, getMonthAndYearFilter());
       CallGetAppStatusStatistics();
     }
+
     setOpenNuevo(isOpen)
 
   }

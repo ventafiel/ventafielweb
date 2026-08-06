@@ -129,6 +129,7 @@ function AddProductos() {
   const [customOptionName, setCustomOptionName] = useState('')
   const [customOptionPrice, setCustomOptionPrice] = useState('')
   const [customOptionActive, setCustomOptionActive] = useState(true)
+  const [customOptionQuantity, setCustomOptionQuantity] = useState('')
   const [customOptionsList, setCustomOptionsList] = useState<any[]>([])
   const [editingCategoryIdx, setEditingCategoryIdx] = useState<number | null>(null)
   const [editingOptionIdx, setEditingOptionIdx] = useState<number | null>(null)
@@ -151,6 +152,7 @@ function AddProductos() {
     const newOption = {
       name: customOptionName,
       additionalPrice: isNaN(Number(customOptionPrice)) ? 0 : Number(customOptionPrice),
+      quantity: isNaN(Number(customOptionQuantity)) ? 0 : Number(customOptionQuantity),
       isActive: customOptionActive,
       sortOrder: editingOptionIdx !== null ? editingOptionIdx : customOptionsList.length
     }
@@ -166,6 +168,7 @@ function AddProductos() {
 
     setCustomOptionName('')
     setCustomOptionPrice('')
+    setCustomOptionQuantity('')
     setCustomOptionActive(true)
   }
 
@@ -174,7 +177,8 @@ function AddProductos() {
 
     setCustomOptionName(opt.name)
     setCustomOptionPrice(String(opt.additionalPrice))
-    setCustomOptionActive(opt.isActive)
+    setCustomOptionQuantity(String(opt.quantity || 0))
+    setCustomOptionActive(opt.isActive === true || opt.isActive === 'true' || opt.isActive === 1 || opt.isActive === '1' || opt.isActive === undefined)
     setEditingOptionIdx(index)
   }
 
@@ -185,6 +189,7 @@ function AddProductos() {
       setEditingOptionIdx(null)
       setCustomOptionName('')
       setCustomOptionPrice('')
+      setCustomOptionQuantity('')
       setCustomOptionActive(true)
     } else if (editingOptionIdx !== null && editingOptionIdx > index) {
       setEditingOptionIdx(editingOptionIdx - 1)
@@ -405,31 +410,49 @@ function AddProductos() {
   useEffect(() => {
     switch (Number(VariantCategory)) {
       case 1: {
-        setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
-        setProductQuantity(value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0))
+        setValue(prev => {
+          const totalQty = (prev.productConfg || []).reduce((sum, product) => sum + (product.quantity || 0), 0);
+
+          setProductQuantity(totalQty);
+
+          return { ...prev, quantity: totalQty };
+        });
         break;
       }
 
       case 2: {
-        setValue({ ...value, quantity: value?.productConfgFood.reduce((sum, product) => sum + (product.quantity || 0), 0) })
-        setProductQuantity(value?.productConfgFood.reduce((sum, product) => sum + (product.quantity || 0), 0))
+        setValue(prev => {
+          const totalQty = (prev.productConfgFood || []).reduce((sum, product) => sum + (product.quantity || 0), 0);
+
+          setProductQuantity(totalQty);
+
+          return { ...prev, quantity: totalQty };
+        });
         break;
       }
 
       case 3:
 
       case 4: {
+        const totalQty = customVariantCategories.reduce((sum, cat) => {
+          const catSum = (cat.opciones || []).reduce((s: number, opt: any) => s + (Number(opt.quantity) || 0), 0)
+
+          return sum + catSum
+        }, 0)
+
+        setValue(prev => ({ ...prev, quantity: totalQty }))
+        setProductQuantity(totalQty)
         break;
       }
 
       default: {
-        setValue({ ...value, quantity: 0 })
+        setValue(prev => ({ ...prev, quantity: 0 }))
         setProductQuantity(0)
         break;
       }
     }
 
-  }, [value.productConfg, value?.productConfgFood, VariantCategory])
+  }, [value.productConfg, value?.productConfgFood, VariantCategory, customVariantCategories])
 
   const loadSucursales = async () => {
     try {
@@ -746,7 +769,8 @@ function AddProductos() {
                   opciones: cat.opciones.map((opt: any, index: number) => ({
                     name: opt.name,
                     additionalPrice: Number(opt.additionalPrice) || 0,
-                    isActive: opt.isActive !== undefined ? opt.isActive : true,
+                    quantity: Number(opt.quantity) || 0,
+                    isActive: opt.isActive !== undefined ? (opt.isActive === true || opt.isActive === 'true' || opt.isActive === 1 || opt.isActive === '1') : true,
                     sortOrder: opt.sortOrder !== undefined ? opt.sortOrder : index
                   }))
                 }))
@@ -973,7 +997,7 @@ function AddProductos() {
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
                       required
-                      disabled={Number(VariantCategory) !== 3 && Number(VariantCategory) !== 4}
+                      disabled={Number(VariantCategory) !== 3}
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
@@ -1192,12 +1216,12 @@ function AddProductos() {
                   <MenuItem value={3}>
                     Ninguna
                   </MenuItem>
-                  <MenuItem value={1}>
+                  {/* <MenuItem value={1}>
                     Ropa
                   </MenuItem>
                   <MenuItem value={2}>
                     Comida
-                  </MenuItem>
+                  </MenuItem> */}
                   <MenuItem value={4}>
                     Personalizada
                   </MenuItem>
@@ -1484,7 +1508,7 @@ function AddProductos() {
                     {editingOptionIdx !== null ? 'Editar Opción de la Categoría' : 'Agregar Opciones a la Categoría'}
                   </Typography>
                   <Grid container spacing={4} alignItems='center'>
-                    <Grid item xs={12} sm={5}>
+                    <Grid item xs={12} sm={4}>
                       <TextField
                         fullWidth
                         label='Nombre de la Opción'
@@ -1494,7 +1518,7 @@ function AddProductos() {
                         placeholder='Ej. Queso Extra'
                       />
                     </Grid>
-                    <Grid item xs={12} sm={4}>
+                    <Grid item xs={12} sm={3}>
                       <TextField
                         fullWidth
                         type='number'
@@ -1503,6 +1527,17 @@ function AddProductos() {
                         onChange={e => setCustomOptionPrice(e.target.value)}
                         size='small'
                         placeholder='0.00'
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={3}>
+                      <TextField
+                        fullWidth
+                        type='number'
+                        label='Cantidad'
+                        value={customOptionQuantity}
+                        onChange={e => setCustomOptionQuantity(e.target.value)}
+                        size='small'
+                        placeholder='0'
                       />
                     </Grid>
                     <Grid item xs={12} sm={2} sx={{ display: 'flex', justifyContent: 'center' }}>
@@ -1526,6 +1561,7 @@ function AddProductos() {
                           onClick={() => {
                             setCustomOptionName('')
                             setCustomOptionPrice('')
+                            setCustomOptionQuantity('')
                             setCustomOptionActive(true)
                             setEditingOptionIdx(null)
                           }}
@@ -1551,7 +1587,7 @@ function AddProductos() {
                       {customOptionsList.map((opt, index) => (
                         <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1, borderBottom: index < customOptionsList.length - 1 ? '1px solid rgba(50, 71, 92, 0.08)' : 'none' }}>
                           <Typography variant='body2' sx={{ fontWeight: editingOptionIdx === index ? 600 : 400, color: editingOptionIdx === index ? 'primary.main' : 'inherit' }}>
-                            {opt.name} {opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} {!opt.isActive ? ' - [Inactivo]' : ''}
+                            {opt.name} {opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} {opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''} {!opt.isActive ? ' - [Inactivo]' : ''}
                             {editingOptionIdx === index ? ' (Editando...)' : ''}
                           </Typography>
                           <Box>
@@ -1642,7 +1678,7 @@ function AddProductos() {
                             <Chip
                               key={optIdx}
                               size='small'
-                              label={`${opt.name} ${opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''}`}
+                              label={`${opt.name} ${opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} ${opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''}`}
                               color={opt.isActive ? 'default' : 'secondary'}
                               sx={{ opacity: opt.isActive ? 1 : 0.6 }}
                             />
