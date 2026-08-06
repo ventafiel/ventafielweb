@@ -441,6 +441,38 @@ export const GetRenglonesTiendas = async empresaid => {
   }
 }
 
+export const ToggleRenglonTiendaStatus = async params => {
+  try {
+    if (!params.renglonId || params.renglonId <= 0) {
+      throw new Error('renglonId debe ser mayor a 0')
+    }
+
+    if (typeof params.activo !== 'boolean') {
+      throw new Error('activo debe ser un valor booleano')
+    }
+
+    const response = await fetch(
+      `${CrmApi}/CRM/AppsInfo/ToggleRenglonTiendaStatus?renglonId=${params.renglonId}&activo=${params.activo}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    if (!response.ok) {
+      const error = await response.json()
+
+      throw new Error(error.message || error || 'Error al cambiar el estado del renglón')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al cambiar el estado del renglón')
+  }
+}
+
 export const InsertRenglonesEmpresaTienda = async params => {
   try {
 
