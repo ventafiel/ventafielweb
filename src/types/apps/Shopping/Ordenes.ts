@@ -20,6 +20,12 @@ export type OrdenType = {
   DeliveryName: string
   NombreDelivery: string
   FotoDelivery: string
+  appName?: string
+  nombreApp?: string
+  NombreApp?: string
+  AppName?: string
+  origenApp?: string
+  OrigenApp?: string
 }
 
 export type productosType = {
