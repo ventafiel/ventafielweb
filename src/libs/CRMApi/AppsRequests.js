@@ -353,6 +353,52 @@ export const GetEmpresasTiendaByMarketplace = async params => {
   }
 }
 
+export const GetMarketplacesByTienda = async params => {
+  try {
+    const tiendaId = Number(params.tiendaId)
+
+    if (!tiendaId || tiendaId <= 0) {
+      throw new Error('tiendaId debe ser mayor a 0')
+    }
+
+    const marketplaces = await GetAppsInfoMarketplace({
+      AppStatus: params.AppStatus ?? 10,
+      MonthAndYear: params.MonthAndYear ?? null,
+      CreatorId: params.CreatorId ?? 0,
+      ResponsibleId: params.ResponsibleId ?? 0,
+      AllMonths: params.AllMonths ?? true
+    })
+
+    if (!Array.isArray(marketplaces)) return []
+
+    const marketplacesWithStores = await Promise.all(
+      marketplaces.map(async marketplace => {
+        const marketplaceId = Number(marketplace.empresaid ?? marketplace.empresaId ?? marketplace.id)
+
+        if (!marketplaceId || marketplaceId <= 0) return null
+
+        try {
+          const tiendas = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: marketplaceId })
+          
+          const isRelated = Array.isArray(tiendas) && tiendas.some(tienda => {
+            const relatedTiendaId = Number(tienda.cliente_tiendaID ?? tienda.empresaid ?? tienda.empresaId ?? tienda.id)
+
+            return relatedTiendaId === tiendaId && tienda.activo !== false
+          })
+
+          return isRelated ? marketplace : null
+        } catch {
+          return null
+        }
+      })
+    )
+
+    return marketplacesWithStores.filter(Boolean)
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const UpdateEmpresaTienda = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateEmpresaTienda?id=${params.id}`, {
