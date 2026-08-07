@@ -130,7 +130,9 @@ export const InsertProspecto = async params => {
     usuarioid: params.usuarioid,
     usuarioNombre: params.usuarioNombre,
     usuarioCorreo: params.usuarioCorreo,
-    usuarioFoto: params.usuarioFoto
+    usuarioFoto: params.usuarioFoto,
+    latitud: params.latitud,
+    longitud: params.longitud
   }
 
   try {

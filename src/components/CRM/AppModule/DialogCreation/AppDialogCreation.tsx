@@ -224,8 +224,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     // setProspectContactCode(contactCode)
-    whatIsThisFor === 0 ? setFormData((prev) => ({ ...prev, creatorId: valor.sellerId, appRNC: dataForClient?.vatRegistrationNumber, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode })) :
-      setFormData({ ...dataForForm, creatorId: valor.sellerId, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode });
+    whatIsThisFor === 0 ? setFormData((prev) => ({ ...prev, creatorId: valor.sellerId, appRNC: dataForClient?.vatRegistrationNumber, prospectCode: dataForClient?.code || (!!contactCode ? contactCode : dataForForm.prospectCode) })) :
+      setFormData({ ...dataForForm, creatorId: valor.sellerId, prospectCode: dataForClient?.code || (!!contactCode ? contactCode : dataForForm.prospectCode) });
 
     if (whatIsThisFor === 0) {
       if (OpenDialog) {
@@ -982,8 +982,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         BusinessCountry: clientInformationForm.BusinessCountry,
         ReservationType: clientInformationForm.ReservationType,
         TipoEmpresaMarketplace: clientInformationForm.TipoEmpresaMarketplace,
-        clientCode: clientParams.clientCode,
-        contactCode: clientParams.contactCode
+        clientCode: clientParams.clientCode || dataForClient?.contactCode || dataForClient?.code || '',
+        contactCode: clientParams.contactCode || dataForClient?.contactCode || '',
+        prospectCode: formData.prospectCode || dataForClient?.code || '',
       }
     }
 
@@ -1052,7 +1053,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     await CreateAppForm(paramsApp).then(async () => {
-      await PostNewApp({ ...formData, TipoMarketplace: tipoMarketplace }).then(async () => {
+      await PostNewApp({ ...formData, TipoMarketplace: tipoMarketplace, contactCode: dataForClient?.contactCode, code: dataForClient?.code }).then(async () => {
         Swal.fire({
           icon: 'success',
           title: 'Aplicación creada',
