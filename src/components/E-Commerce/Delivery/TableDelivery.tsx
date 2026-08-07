@@ -54,6 +54,7 @@ import { useParams } from 'next/navigation'
 
 // api
 import { GetDelivery, DeleteDelivery } from '@/libs/Ecommerce/DeleveryRequestApi'
+import { GetEmpresasTiendaByMarketplace, GetMarketplacesByTienda } from '@/libs/CRMApi/AppsRequests'
 import OptionMenu from '@/@core/components/option-menu'
 import DialogDelivery from './DialogDelivery'
 import { formatDate } from '@/utils/Formatter'
@@ -124,6 +125,23 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<CategoriaTypeWithAction>()
 
+const getDeliveryAppName = (delivery: DeliveryType) =>
+  delivery.appName || delivery.nombreApp || delivery.appDeliveryName || delivery.nombreAppDelivery || ''
+
+const getEmpresaId = (item: any) => Number(item?.cliente_tiendaID ?? item?.empresaid ?? item?.empresaId ?? item?.id)
+
+const getEmpresaName = (item: any) =>
+  String(item?.nombre ?? item?.appName ?? item?.clientName ?? item?.empresaName ?? item?.Nombre ?? 'Sin nombre')
+
+const uniqueDeliveryRows = (deliveryRows: DeliveryType[]) => {
+  const rowsByKey = new Map<string, DeliveryType>()
+
+  deliveryRows.forEach(row => {
+    rowsByKey.set(`${row.id}-${row.empresaid}`, row)
+  })
+
+  return Array.from(rowsByKey.values())
+}
 
 const TableDelivery = () => {
 
@@ -142,6 +160,88 @@ const TableDelivery = () => {
   const valueslocal = JSON.parse(localStorage.getItem('Values')!)
   const [data, setData] = useState<DeliveryType[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [empresaNamesById, setEmpresaNamesById] = useState<Record<number, string>>({})
+
+  const deliverySearchParams = {
+    empresaid: valor.empresaId,
+    incluirAsociadosMarketplace: true
+  }
+
+  const loadDeliveryRows = async () => {
+    // Incluye deliverys propios y los de tiendas/marketplaces relacionados para mostrar la app origen.
+    const ownDeliveryResponse = await GetDelivery(deliverySearchParams)
+    const ownDelivery = Array.isArray(ownDeliveryResponse) ? ownDeliveryResponse : await GetDelivery(valor.empresaId)
+    const currentAppName = valor.empresaName ?? valor.empresa ?? valor.nombreEmpresa ?? ''
+
+    const marketplaceStores = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: valor.empresaId }).catch(() => [])
+
+    const relatedMarketplaces =
+      Array.isArray(marketplaceStores) && marketplaceStores.length > 0
+        ? []
+        : await GetMarketplacesByTienda({ tiendaId: valor.empresaId }).catch(() => [])
+
+    const relatedMarketplaceName =
+      Array.isArray(relatedMarketplaces) && relatedMarketplaces.length > 0 ? getEmpresaName(relatedMarketplaces[0]) : ''
+
+    const namesById: Record<number, string> = {}
+
+    ;[marketplaceStores, relatedMarketplaces].forEach(group => {
+      if (!Array.isArray(group)) return
+
+      group.forEach(item => {
+        const empresaId = getEmpresaId(item)
+
+        if (empresaId > 0) namesById[empresaId] = getEmpresaName(item)
+      })
+    })
+
+    setEmpresaNamesById(namesById)
+
+    const deliveryRows = (Array.isArray(ownDelivery) ? ownDelivery : []).map((delivery: DeliveryType) => ({
+      ...delivery,
+      appName: relatedMarketplaceName || getDeliveryAppName(delivery) || currentAppName
+    }))
+
+    if (!Array.isArray(marketplaceStores) || marketplaceStores.length === 0) {
+      return uniqueDeliveryRows(deliveryRows)
+    }
+
+    const storeDeliveryGroups = await Promise.all(
+      marketplaceStores.map(async store => {
+        const storeId = getEmpresaId(store)
+
+        if (!storeId || storeId <= 0) return []
+
+        const storeName = getEmpresaName(store)
+
+        try {
+          const storeDelivery = await GetDelivery(storeId)
+
+          return Array.isArray(storeDelivery)
+            ? storeDelivery.map((delivery: DeliveryType) => ({
+                ...delivery,
+                appName: getDeliveryAppName(delivery) || storeName
+              }))
+            : []
+        } catch {
+          return []
+        }
+      })
+    )
+
+    return uniqueDeliveryRows([...deliveryRows, ...storeDeliveryGroups.flat()])
+  }
+
+  const getDeliveryDisplayAppName = (delivery: DeliveryType) => {
+    const deliveryEmpresaId = Number(delivery.empresaid)
+    const currentEmpresaId = Number(valor.empresaId)
+
+    if (deliveryEmpresaId === currentEmpresaId) {
+      return getDeliveryAppName(delivery) || (deliveryEmpresaId > 0 ? empresaNamesById[deliveryEmpresaId] : '')
+    }
+
+    return (deliveryEmpresaId > 0 ? empresaNamesById[deliveryEmpresaId] : '') || getDeliveryAppName(delivery)
+  }
 
   const [dataupdate, Setdataupdate] = useState<DeliveryType>({
     id: 0,
@@ -157,10 +257,20 @@ const TableDelivery = () => {
 
 
   useEffect(() => {
-    GetDelivery(valor.empresaId).then(response => {
-      setData(response)
-      setIsLoading(false)
-    })
+    const loadDelivery = async () => {
+      setIsLoading(true)
+
+      try {
+        setData(await loadDeliveryRows())
+      } catch (error) {
+        console.error('Error loading delivery:', error)
+        setData([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadDelivery()
   }, [])
 
 
@@ -186,15 +296,19 @@ const TableDelivery = () => {
   }
 
   const Refrescardata = () => {
-    GetDelivery(valor.empresaId).then(response => {
-      setData([])
-      setIsLoading(true)
+    setData([])
+    setIsLoading(true)
 
+    loadDeliveryRows().then(deliveryResponse => {
       setTimeout(() => {
-        setData(response)
+        setData(deliveryResponse)
         setIsLoading(false)
         setAlert(null)
       }, 300)
+    }).catch(error => {
+      console.error('Error refreshing delivery:', error)
+      setData([])
+      setIsLoading(false)
     })
 
 
@@ -243,8 +357,6 @@ const TableDelivery = () => {
                         setAlert({ message: error, severity: 'error' })
 
                       })
-
-                      console.log(row.original, 'tabla')
                     }
                   }
                 }
@@ -338,10 +450,19 @@ const TableDelivery = () => {
 
 
         )
+      }),
+      columnHelper.accessor(row => getDeliveryDisplayAppName(row), {
+        id: 'deliveryAppName',
+        header: 'Tienda/App',
+        cell: ({ row }) => (
+          <Typography className='capitalize' color='text.primary'>
+            {getDeliveryDisplayAppName(row.original) || 'N/A'}
+          </Typography>
+        )
       })
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [empresaNamesById]
   )
 
   const table = useReactTable({

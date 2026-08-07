@@ -54,6 +54,7 @@ import PermisosAcciones from '../../PermisosAcciones'
 import AccionPermisoWrapper from '../../AccionPermisoWrapper'
 import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 import { IsPalaPizza } from '@/utils/palapizza'
+import { GetEmpresasTiendaByMarketplace, GetMarketplacesByTienda } from '@/libs/CRMApi/AppsRequests'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -152,6 +153,37 @@ type OrdersStatusType = {
 
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
+const getEmpresaId = (item: any) => Number(item?.cliente_tiendaID ?? item?.EmpresaID ?? item?.empresaid ?? item?.empresaId ?? item?.id)
+
+const getEmpresaName = (item: any) =>
+  String(item?.nombre ?? item?.appName ?? item?.clientName ?? item?.empresaName ?? item?.Nombre ?? item?.AppName ?? 'Sin nombre')
+
+const getOrderDirectAppName = (order: any) =>
+  order?.appName || order?.nombreApp || order?.NombreApp || order?.AppName || order?.origenApp || order?.OrigenApp || ''
+
+const getOrderAppName = (order: any, empresaNamesById: Record<number, string>, currentAppName: string) => {
+  const directAppName = getOrderDirectAppName(order)
+
+  if (directAppName) return directAppName
+
+  const orderEmpresaId = getEmpresaId(order)
+
+  if (orderEmpresaId > 0 && empresaNamesById[orderEmpresaId]) return empresaNamesById[orderEmpresaId]
+  if (IsPalaPizza(orderEmpresaId)) return 'Pala Pizza'
+
+  return currentAppName || 'N/A'
+}
+
+const uniqueOrders = (orders: any[]) => {
+  const ordersByKey = new Map<string, any>()
+
+  orders.forEach(order => {
+    ordersByKey.set(`${order.ID}-${getEmpresaId(order) || order.EmpresaID || order.empresaid || ''}`, order)
+  })
+
+  return Array.from(ordersByKey.values())
+}
+
 const statusMap: StatusMap = {
   15: { label: '#FF4C51', color: '#FEECEB' },
   16: { label: '#00BAD1', color: '#00BAD129' },
@@ -192,13 +224,16 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const today = new Date()
-  const [filterDay, setFilterDay] = useState<string>(String(today.getDate()))
-  const [filterMonth, setFilterMonth] = useState<string>(String(today.getMonth() + 1))
+  const [filterDay, setFilterDay] = useState<string>('0')
+  const [filterMonth, setFilterMonth] = useState<string>('0')
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
+  const [empresaNamesById, setEmpresaNamesById] = useState<Record<number, string>>({})
+  const [orderEmpresaIds, setOrderEmpresaIds] = useState<number[]>([])
   const [isAzulActive, setIsAzulActive] = useState(false)
   const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
+  const currentAppName = valor.empresaName ?? valor.empresa ?? valor.nombreEmpresa ?? ''
 
   const handleSucursalChange = (value: string) => {
     setFilterSucursal(value)
@@ -382,6 +417,52 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
 
   useEffect(() => {
+    let isMounted = true
+
+    const loadEmpresaNames = async () => {
+      const currentEmpresaId = Number(valor.empresaId)
+      const namesById: Record<number, string> = {}
+      const empresaIds = new Set<number>()
+
+      if (currentEmpresaId > 0) {
+        empresaIds.add(currentEmpresaId)
+        if (currentAppName) namesById[currentEmpresaId] = currentAppName
+      }
+
+      const marketplaceStores = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: valor.empresaId }).catch(() => [])
+
+      const relatedMarketplaces =
+        Array.isArray(marketplaceStores) && marketplaceStores.length > 0
+          ? []
+          : await GetMarketplacesByTienda({ tiendaId: valor.empresaId }).catch(() => [])
+
+      ;[marketplaceStores, relatedMarketplaces].forEach(group => {
+        if (!Array.isArray(group)) return
+
+        group.forEach(item => {
+          const empresaId = getEmpresaId(item)
+
+          if (empresaId > 0) {
+            empresaIds.add(empresaId)
+            namesById[empresaId] = getEmpresaName(item)
+          }
+        })
+      })
+
+      if (isMounted) {
+        setEmpresaNamesById(namesById)
+        setOrderEmpresaIds(Array.from(empresaIds))
+      }
+    }
+
+    loadEmpresaNames()
+
+    return () => {
+      isMounted = false
+    }
+  }, [valor.empresaId, currentAppName])
+
+  useEffect(() => {
     const params: any = {
 
       empresaid: valor.empresaId
@@ -405,12 +486,40 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       params.day = filterDay === '0' ? 0 : parseInt(filterDay)
     }
 
+    const selectedEmpresaId = showSucursalFilter && filterSucursal !== '0' ? Number(filterSucursal) : 0
+    const empresaIds = selectedEmpresaId > 0 ? [selectedEmpresaId] : orderEmpresaIds.length > 0 ? orderEmpresaIds : [Number(valor.empresaId)]
+
     setIsLoading(true)
 
-    GetOrders(params)
+    Promise.all(
+      empresaIds.map(async empresaId => {
+        const orderParams = {
+          ...params,
+          empresaid: empresaId,
+          sucursalid: undefined
+        }
+
+        try {
+          const result = await GetOrders(orderParams)
+
+          return Array.isArray(result)
+            ? result.map(order => ({
+                ...order,
+                EmpresaID: getEmpresaId(order) || empresaId,
+                appName: getOrderDirectAppName(order) || empresaNamesById[empresaId] || currentAppName
+              }))
+            : []
+        } catch (error) {
+          console.error(`Error fetching orders for empresa ${empresaId}:`, error)
+
+          return []
+        }
+      })
+    )
+      .then(result => result.flat())
       .then(result => {
         // Sort data by date in descending order (newest first)
-        const sortedData = [...result].sort((a, b) => {
+        const sortedData = uniqueOrders(result).sort((a, b) => {
           return new Date(b.Fecha).getTime() - new Date(a.Fecha).getTime()
         });
 
@@ -429,7 +538,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       .finally(() => {
         setIsLoading(false)
       })
-  }, [valor.empresaId, filterDay, filterMonth, filterYear, filterSucursal, showSucursalFilter])
+  }, [valor.empresaId, filterDay, filterMonth, filterYear, filterSucursal, showSucursalFilter, orderEmpresaIds, empresaNamesById, currentAppName])
 
   useEffect(() => {
     if (!showSucursalFilter && filterSucursal !== '0') {
@@ -1014,9 +1123,30 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         ),
         enableSorting: true
       }),
+      columnHelper.accessor(row => getOrderAppName(row, empresaNamesById, currentAppName), {
+        id: 'appName',
+        header: 'App',
+        cell: ({ row }) => {
+          const appName = getOrderAppName(row.original, empresaNamesById, currentAppName)
+
+          return (
+            <Chip
+              label={appName}
+              size='small'
+              variant='filled'
+              sx={{
+                backgroundColor: '#F3F4F6',
+                color: '#374151',
+                fontWeight: 600
+              }}
+            />
+          )
+        },
+        enableSorting: true
+      }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAzulActive]
+    [isAzulActive, empresaNamesById, currentAppName]
   )
 
   const table = useReactTable({
