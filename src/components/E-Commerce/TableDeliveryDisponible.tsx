@@ -57,7 +57,7 @@ import { GetEmpresasTiendaByMarketplace, GetMarketplacesByTienda } from '@/libs/
 import Alert from '@mui/material/Alert'
 
 import Chip from '@mui/material/Chip'
-import { UpdateDeliveryOrder } from '@/libs/ShoppingApi/OrdenesRequest'
+import { UpdateDeliveryOrder, UpdateStatusOrden } from '@/libs/ShoppingApi/OrdenesRequest'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -273,6 +273,32 @@ const TableDeliveryDisponible = ({ datosparams }: types) => {
     return <CustomAvatar src={avatar} size={34} />
   }
 
+  const assignDeliveryToOrder = async (deliveryId: number) => {
+    try {
+      const deliveryUpdated = await UpdateDeliveryOrder(datosparams, deliveryId)
+
+      if (!deliveryUpdated) throw new Error('No se pudo asignar el delivery')
+
+      const statusUpdated = await UpdateStatusOrden({
+        ...datosparams,
+        StatusId: 18,
+        Descripcion: 'En Espera del Delivery'
+      })
+
+      if (!statusUpdated) throw new Error('No se pudo cambiar el estatus de la orden')
+
+      setAlert({ severity: 'success', message: 'Delivery asignado correctamente' })
+      window.location.reload()
+    } catch (error) {
+      console.error('Error assigning delivery to order:', error)
+      setAlert({ severity: 'error', message: 'No se pudo asignar el delivery a la orden' })
+    }
+
+    setTimeout(() => {
+      setAlert(null)
+    }, 5000)
+  }
+
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
@@ -282,17 +308,7 @@ const TableDeliveryDisponible = ({ datosparams }: types) => {
         cell: ({ row }) => (
           <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
             <Button 
-              onClick={() => {
-
-                UpdateDeliveryOrder(datosparams, row.original.id).then(() => {
-
-                  setAlert({ severity: 'success', message: 'Delivery asignado correctamente' })
-                  window.location.reload()
-                  setTimeout(() => {
-                    setAlert(null)
-                  }, 5000)
-                })
-              }}
+              onClick={() => assignDeliveryToOrder(row.original.id)}
               disabled={row.original.status === 'No está Disponible'}
             >
               <i className="tabler-user-check"></i>
