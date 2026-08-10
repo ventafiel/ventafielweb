@@ -224,8 +224,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const today = new Date()
-  const [filterDay, setFilterDay] = useState<string>('0')
-  const [filterMonth, setFilterMonth] = useState<string>('0')
+  const [filterDay, setFilterDay] = useState<string>(String(today.getDate()))
+  const [filterMonth, setFilterMonth] = useState<string>(String(today.getMonth() + 1))
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
@@ -262,7 +262,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   // Función para generar array de días válidos
   const getValidDays = () => {
 
-    if (!filterMonth || !filterYear) return []
+    if (!filterMonth || !filterYear || filterMonth === '0' || filterYear === '0') return []
 
     const daysInMonth = getDaysInMonth(parseInt(filterMonth), parseInt(filterYear))
 
@@ -288,6 +288,43 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     19: 'Despachado',
     20: 'En ruta',
     21: 'Entregado'
+  }
+
+  const showInvalidStatusAlert = (text = 'No puedes saltar estados en tus órdenes') => {
+    sweealert.fire({
+      text,
+      icon: 'error'
+    })
+  }
+
+  const canMoveToPreparing = (statusId: number) => [15, 16, 17].includes(Number(statusId))
+
+  const canMoveToReady = (statusId: number) => Number(statusId) === 16
+
+  const canOpenDeliveryAssignment = (order?: Partial<OrdersStatusType>) =>
+    Boolean(order && canAssignDelivery(order.IsInStoreSales) && [17, 18].includes(Number(order.StatusID)))
+
+  const canMoveToDispatched = (order?: Partial<OrdersStatusType>) => {
+    if (!order) return false
+
+    const isStorePurchase = !canAssignDelivery(order.IsInStoreSales)
+
+    return Number(order.StatusID) === 18 || (isStorePurchase && Number(order.StatusID) === 17)
+  }
+  
+  const canMoveToOnRoute = (statusId: number) => Number(statusId) === 19
+
+  const canMoveToDelivered = (order?: Partial<OrdersStatusType>) => {
+    if (!order) return false
+
+    const statusId = Number(order.StatusID)
+    const isStorePurchase = !canAssignDelivery(order.IsInStoreSales)
+
+    if (statusId === 20) return true
+    if (isPalaPizzaCompany && statusId === 19) return true
+    if (valor.empresaId === 1267 && statusId === 17) return true
+
+    return isStorePurchase && statusId === 19
   }
 
   //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
@@ -654,14 +691,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 16) {
+                        if (canMoveToPreparing(row.original.StatusID)) {
                           handlerClickEvent([row.original.ID], 17, 'Preparando', row.original.ClienteID)
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       },
                     },
@@ -674,15 +707,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         className: 'flex items-center gap-5 text-textSecondary',
                         style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                         onClick: () => {
-                          // Validaciones para Pala Pizza (empresaId 1339)
-                          if (row.original.StatusID == 17 || row.original.StatusID == 18) {
+                          if (canOpenDeliveryAssignment(row.original)) {
                             OpenDelivey([row.original.ID])
                           } else {
-                            sweealert.fire({
-                              text: 'No puedes saltar o regresar el estatus de una orden',
-                              icon: 'error',
-                              preConfirm: () => location.reload()
-                            });
+                            showInvalidStatusAlert('La orden debe estar lista para asignar delivery')
                           }
                         }
                       }
@@ -695,14 +723,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 18 || (!canAssignDelivery(row.original.IsInStoreSales) && row.original.StatusID == 17)) {
+                        if (canMoveToDispatched(row.original)) {
                           handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       }
                     }
@@ -714,14 +738,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 19) {
+                        if (canMoveToDelivered(row.original)) {
                           handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       }
                     }
@@ -795,15 +815,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 17 || row.original.StatusID == 15) {
+                        if (canMoveToPreparing(row.original.StatusID)) {
 
                           handlerClickEvent([row.original.ID], 16, 'Preparando', row.original.ClienteID)
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       },
                     },
@@ -827,15 +843,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         //   })
                         // }
 
-                        if (row.original.StatusID == 16) {
+                        if (canMoveToReady(row.original.StatusID)) {
 
                           handlerClickEvent([row.original.ID], 17, 'Listo para Entregar', row.original.ClienteID)
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       }
                     }
@@ -847,14 +859,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#CBCED2', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 18) {
+                        if (canOpenDeliveryAssignment(row.original)) {
                           OpenDelivey([row.original.ID])
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar o regresar el estatus de una orden',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert('La orden debe estar lista para asignar delivery')
                         }
                       }
                     }
@@ -866,14 +874,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 18 || (!canAssignDelivery(row.original.IsInStoreSales) && row.original.StatusID == 17)) {
+                        if (canMoveToDispatched(row.original)) {
                           handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       }
                     }
@@ -885,15 +889,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 19) {
+                        if (canMoveToOnRoute(row.original.StatusID)) {
 
                           handlerClickEvent([row.original.ID], 20, 'En ruta', row.original.ClienteID)
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       }
                     }
@@ -905,15 +905,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       className: 'flex items-center gap-5 text-textSecondary',
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                       onClick: () => {
-                        if (row.original.StatusID == 20) {
+                        if (canMoveToDelivered(row.original)) {
 
                           handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
                         } else {
-                          sweealert.fire({
-                            text: 'No puedes saltar estados en tus órdenes',
-                            icon: 'error',
-                            preConfirm: () => location.reload()
-                          });
+                          showInvalidStatusAlert()
                         }
                       }
                     }

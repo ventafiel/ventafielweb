@@ -10,7 +10,6 @@ import Typography from '@mui/material/Typography'
 import { Box } from '@mui/material'
 import DialogCloseButton from '@/components/utils/DialogCloseButton'
 import TableDeliveryDisponible from './TableDeliveryDisponible'
-import { UpdateDeliveryOrder } from '@/libs/ShoppingApi/OrdenesRequest'
 
 // Type Definitions
 type DialogConfirmationProps = {
@@ -39,7 +38,6 @@ const DialogDeliveryAsing = ({
 
     setOpen(false)
     window.location.reload()
-    UpdateDeliveryOrder(datosparams, )
   }
 
   return (
