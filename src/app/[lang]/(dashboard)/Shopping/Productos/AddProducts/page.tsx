@@ -59,6 +59,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import { useTheme } from '@mui/material/styles';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
 
@@ -659,7 +660,7 @@ function AddProductos() {
     return res
   }
 
-  const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBrowseImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || [])
 
 
@@ -673,7 +674,17 @@ function AddProductos() {
     }
 
 
-    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const candidates = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const validationResults = await Promise.allSettled(candidates.map(validateProductImage))
+    const allowed = candidates.filter((_, index) => validationResults[index].status === 'fulfilled')
+    const rejection = validationResults.find(result => result.status === 'rejected')
+
+    event.target.value = ''
+    if (rejection?.status === 'rejected') {
+      setAlert({ severity: 'error', message: rejection.reason instanceof Error ? rejection.reason.message : String(rejection.reason) })
+      setTimeout(() => setAlert(null), 5000)
+    }
+    if (!allowed.length) return
 
 
     const readers = allowed.map(f => new Promise<string>(res => {
@@ -691,7 +702,7 @@ function AddProductos() {
     })
   };
 
-  const dropImage = (event: React.DragEvent<HTMLDivElement>) => {
+  const dropImage = async (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     const files = Array.from(event.dataTransfer.files || [])
 
@@ -706,7 +717,16 @@ function AddProductos() {
     }
 
 
-    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const candidates = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const validationResults = await Promise.allSettled(candidates.map(validateProductImage))
+    const allowed = candidates.filter((_, index) => validationResults[index].status === 'fulfilled')
+    const rejection = validationResults.find(result => result.status === 'rejected')
+
+    if (rejection?.status === 'rejected') {
+      setAlert({ severity: 'error', message: rejection.reason instanceof Error ? rejection.reason.message : String(rejection.reason) })
+      setTimeout(() => setAlert(null), 5000)
+    }
+    if (!allowed.length) return
 
 
     const readers = allowed.map(f => new Promise<string>(res => {
@@ -931,7 +951,7 @@ function AddProductos() {
               onDragOver={(e) => e.preventDefault()}
               onDrop={dropImage}
             >
-              <input id="hidden-input" type="file" accept="image/*" hidden multiple onChange={handleBrowseImage} />
+              <input id="hidden-input" type="file" accept="image/webp,image/jpeg,image/png" hidden multiple onChange={handleBrowseImage} />
               {imagePreviews.length === 0 ? (
                 <>
                   <Box
@@ -953,6 +973,7 @@ function AddProductos() {
                   <Typography variant='body1'>
                     Arrastre y suelte su imagen aquí
                   </Typography>
+                  <Typography variant='body2' color='text.secondary'>1080 × 1080 px · WebP, JPG o PNG</Typography>
                   <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
                     o
                   </Typography>
@@ -960,7 +981,7 @@ function AddProductos() {
                     Explorar Imagen
                     <input
                       type='file'
-                      accept='image/*'
+                      accept='image/webp,image/jpeg,image/png'
                       hidden
                       multiple
                       onChange={handleBrowseImage}
@@ -984,7 +1005,7 @@ function AddProductos() {
                       <Grid item xs={12}>
                         <Button variant='tonal' component='label' color='primary'>
                           Agregar más imágenes (máx 10)
-                          <input type='file' accept='image/*' hidden multiple onChange={handleBrowseImage} />
+                          <input type='file' accept='image/webp,image/jpeg,image/png' hidden multiple onChange={handleBrowseImage} />
                         </Button>
                       </Grid>
                     )}
