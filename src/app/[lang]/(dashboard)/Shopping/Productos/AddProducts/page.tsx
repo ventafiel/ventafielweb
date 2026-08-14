@@ -680,10 +680,12 @@ function AddProductos() {
     const rejection = validationResults.find(result => result.status === 'rejected')
 
     event.target.value = ''
+
     if (rejection?.status === 'rejected') {
       setAlert({ severity: 'error', message: rejection.reason instanceof Error ? rejection.reason.message : String(rejection.reason) })
       setTimeout(() => setAlert(null), 5000)
     }
+
     if (!allowed.length) return
 
 
@@ -726,6 +728,7 @@ function AddProductos() {
       setAlert({ severity: 'error', message: rejection.reason instanceof Error ? rejection.reason.message : String(rejection.reason) })
       setTimeout(() => setAlert(null), 5000)
     }
+
     if (!allowed.length) return
 
 
