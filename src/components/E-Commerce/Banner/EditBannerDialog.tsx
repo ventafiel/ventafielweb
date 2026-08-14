@@ -22,6 +22,7 @@ import { AddBanner, UpdateBanner } from '@/libs/ShoppingApi/BannersRequest'
 import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { BannerRow, BannerStatus } from '@/types/apps/Shopping/BannerTypes'
+import { validateBannerImage } from '@/utils/imageValidation'
 
 type ProductOption = { id: number; nombre: string }
 type SucursalOption = { empresaid: number; nombre: string; rnc?: string }
@@ -148,7 +149,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         endHourLabel: 'Hora Fin',
         descriptionLabel: 'Descripción',
         uploadTitle: 'Sube tu banner aquí',
-        uploadHint: 'PNG transparente 766 x 264 px máximo',
+        uploadHint: '16:9 · recomendado 1600 × 900 px · mínimo 1280 × 720 px · WebP, JPG o PNG',
         browseImage: 'Buscar imagen',
         discard: 'Descartar',
         publish: 'Publicar Banner'
@@ -171,7 +172,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         endHourLabel: 'End Time',
         descriptionLabel: 'Description',
         uploadTitle: 'Upload your banner here',
-        uploadHint: 'Transparent PNG 766 x 264 px maximum',
+        uploadHint: '16:9 · recommended 1600 × 900 px · minimum 1280 × 720 px · WebP, JPG or PNG',
         browseImage: 'Browse Image',
         discard: 'Discard',
         publish: 'Publish Banner'
@@ -179,6 +180,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
   const [bannerImage, setBannerImage] = useState<string>('')
   const [uploadingImage, setUploadingImage] = useState(false)
+  const [imageError, setImageError] = useState('')
   const imageInputRef = useRef<HTMLInputElement>(null)
   const [editForm, setEditForm] = useState<BannerEditForm>(initialForm)
 
@@ -326,13 +328,16 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
     if (!file) return
     setUploadingImage(true)
+    setImageError('')
 
     try {
+      await validateBannerImage(file)
       const url = await uploadImageToApi(file)
 
       setBannerImage(url)
     } catch (e) {
       console.error(e)
+      setImageError(e instanceof Error ? e.message : 'No se pudo procesar la imagen.')
     } finally {
       setUploadingImage(false)
       if (imageInputRef.current) imageInputRef.current.value = ''
@@ -620,11 +625,13 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
                 {uiText.browseImage}
               </Button>
 
+              {imageError && <Typography variant='body2' color='error'>{imageError}</Typography>}
+
               <input
                 ref={imageInputRef}
                 hidden
                 type='file'
-                accept='image/png,image/jpeg,image/jpg'
+                accept='image/webp,image/jpeg,image/png'
                 onChange={handleImageChange}
               />
             </Box>
