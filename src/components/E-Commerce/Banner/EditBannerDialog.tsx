@@ -149,7 +149,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         endHourLabel: 'Hora Fin',
         descriptionLabel: 'Descripción',
         uploadTitle: 'Sube tu banner aquí',
-        uploadHint: '16:9 · recomendado 1600 × 900 px · mínimo 1280 × 720 px · WebP, JPG o PNG',
+        uploadHint: '1600 × 900 px exactos · WebP, JPG o PNG',
         browseImage: 'Buscar imagen',
         discard: 'Descartar',
         publish: 'Publicar Banner'
@@ -172,7 +172,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         endHourLabel: 'End Time',
         descriptionLabel: 'Description',
         uploadTitle: 'Upload your banner here',
-        uploadHint: '16:9 · recommended 1600 × 900 px · minimum 1280 × 720 px · WebP, JPG or PNG',
+        uploadHint: 'Exactly 1600 × 900 px · WebP, JPG or PNG',
         browseImage: 'Browse Image',
         discard: 'Discard',
         publish: 'Publish Banner'
