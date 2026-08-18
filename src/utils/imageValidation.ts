@@ -2,7 +2,7 @@ const ALLOWED_IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png']
 
 export const PRODUCT_IMAGE_DIMENSIONS_ERROR = 'La imagen debe medir exactamente 1080 × 1080 píxeles'
 export const BANNER_IMAGE_DIMENSIONS_ERROR =
-  'El banner debe medir idealmente 1600 × 900 píxeles. La medida mínima aceptada es 1280 × 720 píxeles y siempre debe mantener la proporción 16:9.'
+  'El banner debe medir exactamente 1600 × 900 píxeles.'
 export const IMAGE_FORMAT_ERROR = 'Formato no válido. Solo se permiten imágenes WebP, JPG y PNG.'
 
 const getImageDimensions = (file: File): Promise<{ width: number; height: number }> =>
@@ -38,5 +38,5 @@ export const validateBannerImage = async (file: File): Promise<void> => {
   validateFormat(file)
   const { width, height } = await getImageDimensions(file)
 
-  if (width < 1280 || height < 720 || width * 9 !== height * 16) throw new Error(BANNER_IMAGE_DIMENSIONS_ERROR)
+  if (width !== 1600 || height !== 900) throw new Error(BANNER_IMAGE_DIMENSIONS_ERROR)
 }
