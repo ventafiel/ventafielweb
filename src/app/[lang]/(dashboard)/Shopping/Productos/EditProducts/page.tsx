@@ -7,7 +7,7 @@ import {
   AlertTitle,
   Box,
   Button,
-  Card,
+Card,
   CardContent,
   CardHeader,
   Grid,
@@ -1858,18 +1858,18 @@ function EditProductos() {
             </IconButton>
           </DialogTitle>
           <DialogContent dividers sx={{ p: 4 }}>
-            <Typography variant='body2' color='text.secondary' sx={{ mb: 4 }}>
+            {/* <Typography variant='body2' color='text.secondary' sx={{ mb: 4 }}>
               {editingCategoryIdx !== null
                 ? 'Actualiza la configuración y las opciones de esta variante.'
                 : 'Configura las opciones que estarán disponibles para este producto.'}
-            </Typography>
+            </Typography> */}
 
             <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 1 }}>
               Información general
             </Typography>
-            <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 3 }}>
+            {/* <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 3 }}>
               Define el nombre y el comportamiento de la variante.
-            </Typography>
+            </Typography> */}
 
             <Grid container spacing={4} sx={{ mb: 4 }}>
               <Grid item xs={12} sm={6}>
@@ -1909,7 +1909,7 @@ function EditProductos() {
                     label={
                       <Box>
                         <Typography variant='body2' sx={{ fontWeight: 600 }}>Variante requerida</Typography>
-                        <Typography variant='caption' color='text.secondary'>El cliente deberá seleccionar al menos una opción.</Typography>
+                        {/* <Typography variant='caption' color='text.secondary'>El cliente deberá seleccionar al menos una opción.</Typography> */}
                       </Box>
                     }
                   />
@@ -1925,7 +1925,7 @@ function EditProductos() {
                     label={
                       <Box>
                         <Typography variant='body2' sx={{ fontWeight: 600 }}>Variante activa</Typography>
-                        <Typography variant='caption' color='text.secondary'>La variante estará disponible al publicar el producto.</Typography>
+                        {/* <Typography variant='caption' color='text.secondary'>La variante estará disponible al publicar el producto.</Typography> */}
                       </Box>
                     }
                   />
