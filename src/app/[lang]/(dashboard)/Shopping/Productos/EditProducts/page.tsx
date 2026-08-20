@@ -85,6 +85,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 
 import { IsPalaPizza } from '@/utils/palapizza'
+import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
 
@@ -473,7 +474,7 @@ function EditProductos() {
     })
   }
 
-  const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBrowseImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
 
     const files = Array.from(event.target.files || [])
 
@@ -485,7 +486,19 @@ function EditProductos() {
       setTimeout(() => setAlert(null), 4000)
     }
 
-    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const candidates = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const validationResults = await Promise.allSettled(candidates.map(validateProductImage))
+    const allowed = candidates.filter((_, index) => validationResults[index].status === 'fulfilled')
+    const rejection = validationResults.find(result => result.status === 'rejected')
+
+    event.target.value = ''
+
+    if (rejection?.status === 'rejected') {
+      setAlert({ severity: 'error', message: rejection.reason instanceof Error ? rejection.reason.message : String(rejection.reason) })
+      setTimeout(() => setAlert(null), 5000)
+    }
+
+    if (!allowed.length) return
 
     const readers = allowed.map(f => new Promise<string>(res => {
       const reader = new FileReader()
@@ -1372,7 +1385,7 @@ function EditProductos() {
               }}
               onDragOver={(e) => e.preventDefault()}
             >
-              <input id="hidden-input" type="file" accept="image/*" hidden multiple onChange={handleBrowseImage} />
+              <input id="hidden-input" type="file" accept="image/webp,image/jpeg,image/png" hidden multiple onChange={handleBrowseImage} />
               {imagePreviews.length === 0 ? (
                 <>
                   <Box
@@ -1394,6 +1407,7 @@ function EditProductos() {
                   <Typography variant='body1'>
                     Arrastre y suelte su imagen aquí
                   </Typography>
+                  <Typography variant='body2' color='text.secondary'>1080 × 1080 px · WebP, JPG o PNG</Typography>
                   <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
                     o
                   </Typography>
@@ -1401,7 +1415,7 @@ function EditProductos() {
                     Explorar Imagen
                     <input
                       type='file'
-                      accept='image/*'
+                      accept='image/webp,image/jpeg,image/png'
                       hidden
                       multiple
                       onChange={handleBrowseImage}
@@ -1425,7 +1439,7 @@ function EditProductos() {
                       <Grid item xs={12}>
                         <Button variant='tonal' component='label' color='primary'>
                           Agregar más imágenes (máx 10)
-                          <input type='file' accept='image/*' hidden multiple onChange={handleBrowseImage} />
+                          <input type='file' accept='image/webp,image/jpeg,image/png' hidden multiple onChange={handleBrowseImage} />
                         </Button>
                       </Grid>
                     )}

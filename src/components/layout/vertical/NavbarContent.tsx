@@ -193,6 +193,14 @@ const NavbarContent: React.FC = () => {
       }
 
       setMenuItems(data)
+
+      const currentRoute = pathname.startsWith(`/${locale}`) ? pathname.slice(`/${locale}`.length) : pathname
+      const currentIndex = data.findIndex(item => item.route === currentRoute || currentRoute.startsWith(`${item.route}/`))
+
+      if (currentIndex >= 0) {
+        setSelectedIndex(currentIndex)
+        localStorage.setItem('selectedIndex', currentIndex.toString())
+      }
     }
 
     fetchMenuItems()

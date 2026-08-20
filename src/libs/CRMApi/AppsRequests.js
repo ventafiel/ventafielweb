@@ -353,6 +353,52 @@ export const GetEmpresasTiendaByMarketplace = async params => {
   }
 }
 
+export const GetMarketplacesByTienda = async params => {
+  try {
+    const tiendaId = Number(params.tiendaId)
+
+    if (!tiendaId || tiendaId <= 0) {
+      throw new Error('tiendaId debe ser mayor a 0')
+    }
+
+    const marketplaces = await GetAppsInfoMarketplace({
+      AppStatus: params.AppStatus ?? 10,
+      MonthAndYear: params.MonthAndYear ?? null,
+      CreatorId: params.CreatorId ?? 0,
+      ResponsibleId: params.ResponsibleId ?? 0,
+      AllMonths: params.AllMonths ?? true
+    })
+
+    if (!Array.isArray(marketplaces)) return []
+
+    const marketplacesWithStores = await Promise.all(
+      marketplaces.map(async marketplace => {
+        const marketplaceId = Number(marketplace.empresaid ?? marketplace.empresaId ?? marketplace.id)
+
+        if (!marketplaceId || marketplaceId <= 0) return null
+
+        try {
+          const tiendas = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: marketplaceId })
+          
+          const isRelated = Array.isArray(tiendas) && tiendas.some(tienda => {
+            const relatedTiendaId = Number(tienda.cliente_tiendaID ?? tienda.empresaid ?? tienda.empresaId ?? tienda.id)
+
+            return relatedTiendaId === tiendaId && tienda.activo !== false
+          })
+
+          return isRelated ? marketplace : null
+        } catch {
+          return null
+        }
+      })
+    )
+
+    return marketplacesWithStores.filter(Boolean)
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const UpdateEmpresaTienda = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/AppsInfo/UpdateEmpresaTienda?id=${params.id}`, {
@@ -438,6 +484,38 @@ export const GetRenglonesTiendas = async empresaid => {
     return response.json()
   } catch (error) {
     throw new Error(error.message || 'Error al obtener renglones de tiendas')
+  }
+}
+
+export const ToggleRenglonTiendaStatus = async params => {
+  try {
+    if (!params.renglonId || params.renglonId <= 0) {
+      throw new Error('renglonId debe ser mayor a 0')
+    }
+
+    if (typeof params.activo !== 'boolean') {
+      throw new Error('activo debe ser un valor booleano')
+    }
+
+    const response = await fetch(
+      `${CrmApi}/CRM/AppsInfo/ToggleRenglonTiendaStatus?renglonId=${params.renglonId}&activo=${params.activo}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    if (!response.ok) {
+      const error = await response.json()
+
+      throw new Error(error.message || error || 'Error al cambiar el estado del renglón')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al cambiar el estado del renglón')
   }
 }
 

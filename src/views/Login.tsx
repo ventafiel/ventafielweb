@@ -104,8 +104,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   const buildLoginParams = (tipo?: string) => ({
-    user: email,
-    password: pass,
+    user: email.trim(),
+    password: pass.trim(),
     tipo: tipo ?? Type
   })
 
@@ -215,26 +215,42 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     e.preventDefault()
     if (loading) return
 
+    const trimmedEmail = email.trim()
+    const trimmedPass = pass.trim()
+
+    if (!trimmedEmail || !trimmedPass) {
+      setAlert({ message: 'Debe completar el usuario y la contrasena.', severity: 'warning' })
+      return
+    }
+
     if (rememberMe) {
       // Guardar credenciales en localStorage si "Remember Me" está seleccionado
-      localStorage.setItem('email', email)
-      localStorage.setItem('password', pass)
+      localStorage.setItem('email', trimmedEmail)
+      localStorage.setItem('password', trimmedPass)
     } else {
       // Limpiar credenciales del localStorage si no está seleccionado
       localStorage.removeItem('email')
       localStorage.removeItem('password')
     }
 
-    const multipleUser = await GetMultipleUsers(email, pass)
+    const multipleUser = await GetMultipleUsers(trimmedEmail, trimmedPass)
 
-    if (multipleUser && multipleUser.length > 1) {
+    if (!Array.isArray(multipleUser)) {
+      if (multipleUser) {
+        setAlert({ message: multipleUser, severity: 'warning' })
+      }
+
+      return
+    }
+
+    if (multipleUser.length > 1) {
       setMultipleUsers(Array.from(new Set(multipleUser)))
       setSelectedMultipleUserType('')
       setVisibleMultipleUser(true)
       return // Detener la ejecución si hay múltiples usuarios
     }
 
-    if (multipleUser && multipleUser.length === 1) {
+    if (multipleUser.length === 1) {
       await handlerClick(multipleUser[0])
       return
     }
@@ -377,6 +393,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <CustomTextField
                 autoFocus
                 fullWidth
+                required
                 label='Email or Username'
                 placeholder='Enter your email or username'
                 value={email}
@@ -385,6 +402,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               />
               <CustomTextField
                 fullWidth
+                required
                 label='Password'
                 placeholder='············'
                 id='outlined-adornment-password'
