@@ -107,7 +107,6 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
   /// Integración actualmente seleccionada para configurar/añadir.
   const [selectedIntegration, setSelectedIntegration] = useState<any>(null)
-  const [cashPaymentOverride, setCashPaymentOverride] = useState<boolean | null>(null)
   const [isUpdatingSpeedy, setIsUpdatingSpeedy] = useState(false)
   const [isSavingKeys, setIsSavingKeys] = useState(false)
 
@@ -135,18 +134,11 @@ const KeysCompany = ({ params }: { params?: any }) => {
           EmpresaId: valor?.empresaId || initialData.EmpresaId
         })
 
-        const fullData =
-          cashPaymentOverride === null ? fetchedCashPaymentData : setCashPaymentState(fetchedCashPaymentData, cashPaymentOverride)
-
-        setinfoEmpresa(fullData)
-        setTempKeys(fullData)
-
-        if (cashPaymentOverride !== null && isCashPaymentFlagEnabled(fetchedCashPaymentData) === cashPaymentOverride) {
-          setCashPaymentOverride(null)
-        }
+        setinfoEmpresa(fetchedCashPaymentData)
+        setTempKeys(fetchedCashPaymentData)
       }
     }
-  }, [DataRequest.data, valor?.empresaId, cashPaymentOverride])
+  }, [DataRequest.data, valor?.empresaId])
 
   /// Actualiza los campos de texto en el estado temporal (tempKeys).
   const handleInputChange = (field: keyof AddGeneralsData, value: any) => {
@@ -187,22 +179,18 @@ const KeysCompany = ({ params }: { params?: any }) => {
   const handleToggleSpeedy = async (isActive: boolean) => {
     if (!valor?.empresaId || isUpdatingSpeedy) return
 
-    const previousValue = infoEmpresa.SpeedyIsActive
-
     setIsUpdatingSpeedy(true)
-    setinfoEmpresa(prev => ({ ...prev, SpeedyIsActive: isActive }))
-    setTempKeys(prev => ({ ...prev, SpeedyIsActive: isActive }))
 
     try {
       await UpdateSpeedyStatus(valor.empresaId, isActive)
+      setinfoEmpresa(prev => ({ ...prev, SpeedyIsActive: isActive }))
+      setTempKeys(prev => ({ ...prev, SpeedyIsActive: isActive }))
       await DataRequest.refresh()
       setAlert({
         message: isActive ? 'Speedy activado correctamente' : 'Speedy desactivado correctamente',
         severity: 'success'
       })
     } catch (error) {
-      setinfoEmpresa(prev => ({ ...prev, SpeedyIsActive: previousValue }))
-      setTempKeys(prev => ({ ...prev, SpeedyIsActive: previousValue }))
       setAlert({ message: getErrorMessage(error, 'Error al actualizar el servicio Speedy'), severity: 'error' })
     } finally {
       setIsUpdatingSpeedy(false)
@@ -239,14 +227,9 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
     try {
       if (selectedIntegration && isCashPaymentIntegration(selectedIntegration)) {
-        const updatedData = setCashPaymentState(tempKeys, true)
-
-        await CreateNewKeyCompany(updatedData)
-        setCashPaymentOverride(true)
-        setAlert({ message: 'Configuración guardada', severity: 'success' })
-        setinfoEmpresa(updatedData)
-        setTempKeys(updatedData)
+        await ActivatePaymentMethod(valor.empresaId, 'Efectivo')
         await DataRequest.refresh()
+        setAlert({ message: 'Configuración guardada', severity: 'success' })
         handleCloseDialog()
 
         return
@@ -261,9 +244,14 @@ const KeysCompany = ({ params }: { params?: any }) => {
         await UpdateSpeedyStatus(valor.empresaId, true)
       }
 
+      const savedData =
+        selectedIntegration && isSpeedyIntegration(selectedIntegration)
+          ? { ...updatedData, SpeedyIsActive: true }
+          : updatedData
+
       setAlert({ message: 'Configuración guardada', severity: 'success' })
-      setinfoEmpresa(updatedData) // Actualizamos el estado "guardado"
-      setTempKeys(updatedData)
+      setinfoEmpresa(savedData) // Actualizamos el estado solo después de completar todas las peticiones
+      setTempKeys(savedData)
       await DataRequest.refresh()
       handleCloseDialog()
     } catch (error) {
@@ -292,10 +280,13 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
     try {
       if (isCashPaymentIntegration(selectedIntegration)) {
-        await CreateNewKeyCompany(updatedData)
-        setCashPaymentOverride(false)
+        await ActivatePaymentMethod(valor.empresaId, '')
       } else {
         await CreateNewKeyCompany(updatedData)
+      }
+
+      if (isSpeedyIntegration(selectedIntegration)) {
+        updatedData.SpeedyIsActive = false
       }
 
       setinfoEmpresa(updatedData)
