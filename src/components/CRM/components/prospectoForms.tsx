@@ -406,6 +406,42 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
               />
             </Grid>
             <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Typography>Latitud</Typography>
+              <Controller
+                name='latitud'
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    {...(errors.latitud && {
+                      error: true,
+                      helperText: 'This field is required.'
+                    })}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Typography>Longitud</Typography>
+              <Controller
+                name='longitud'
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    {...(errors.longitud && {
+                      error: true,
+                      helperText: 'This field is required.'
+                    })}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
               <Typography>Pais</Typography>
               {loadingPais ? <CircularProgress></CircularProgress> : <Controller
                 name='paisid'

@@ -42,7 +42,7 @@ import KanbanCards from './KanbanCards'
 import type { TaskType } from '../../../types/apps/kanbanTypes';
 import { GetNegotiations, updateNegotiationPhase } from '@/libs/CRMApi/NegotiationsRequests'
 import { sellerListAtom } from '@/atoms/sellerAtom'
-import {PhasesAtom} from '@/components/CRM/Negociaciones/Navigation'
+import {PhasesAtom,PhasesColumnsAtom} from '@/components/CRM/Negociaciones/Navigation'
 import {
   isSupervisorUser,
   isOverdueCloseDate,
@@ -50,7 +50,7 @@ import {
 } from '@/utils/negotiationPermissions'
 import Alert from '@mui/material/Alert'
 import type {Phases} from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
-import {PhasesColumnsAtom} from '@/components/CRM/Negociaciones/Navigation'
+
 
 const KanbanBoard = () => {
   // Get logged-in user from localStorage

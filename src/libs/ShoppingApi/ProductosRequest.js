@@ -87,11 +87,24 @@ export const InsertProducts = async params => {
         productImages: params.productImages,
         variantCategory: params.variantCategory,
         productConfg: params.productConfg,
-        productConfgFood: params.productConfgFood
+        productConfgFood: params.productConfgFood,
+        VariantesCategorias: params.VariantesCategorias
       })
     })
 
-    if (response.status == 200) return true
+    if (response.ok || response.status === 200) {
+      try {
+        const text = await response.text();
+
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          return text || true;
+        }
+      } catch (err) {
+        return true;
+      }
+    }
 
     return null
   } catch (error) {
@@ -175,7 +188,11 @@ export const UpdateProductos = async params => {
         purchasePrice: params.purchasePrice,
         isEnable: params.isEnable,
         usuarioid: params.usuarioid,
-        productImages: params.productImages
+        productImages: params.productImages,
+        variantCategory: params.variantCategory,
+        productConfg: params.productConfg,
+        productConfgFood: params.productConfgFood,
+        VariantesCategorias: params.VariantesCategorias
       })
     })
   } catch (error) {
@@ -401,6 +418,58 @@ export const GetProductsCards = async params => {
         Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CrearVariante = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Variantes/CrearVariante`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify({
+        empresaId: params.empresaId,
+        name: params.name,
+        selectionType: params.selectionType,
+        isRequired: params.isRequired,
+        isActive: params.isActive,
+        opciones: params.opciones,
+        productIds: params.productIds
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudo crear la variante')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetVariantesProducto = async productoId => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${Ecommerce}/Products/GetVariantesByProductId?productId=${productoId}&includeInactive=true`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudo obtener las variantes del producto')
+    }
 
     return response.json()
   } catch (error) {
