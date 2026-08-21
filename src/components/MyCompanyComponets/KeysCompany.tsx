@@ -2,7 +2,12 @@
 
 /* eslint-disable lines-around-comment */
 import { useEffect, useState } from 'react'
-import { GetInfoKeys, CreateNewKeyCompany, ActivatePaymentMethod } from '@/libs/MiEmpresaApi/UserTerminales'
+import {
+  GetInfoKeys,
+  CreateNewKeyCompany,
+  ActivatePaymentMethod,
+  UpdateSpeedyStatus
+} from '@/libs/MiEmpresaApi/UserTerminales'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
 import {
   Button,
@@ -17,6 +22,7 @@ import {
   Checkbox,
   FormControlLabel,
   Grid,
+  Switch,
   useTheme
 } from '@mui/material'
 import type { AddGeneralsData } from '@/types/apps/MiEmpresa/KeysType'
@@ -58,12 +64,20 @@ const setCashPaymentState = (data: AddGeneralsData, enabled: boolean): AddGenera
   Efectivo: enabled,
 })
 
+const normalizeKeysData = (data: any): AddGeneralsData => ({
+  ...initialData,
+  ...data,
+  SpeedyClientKey: data?.SpeedyClientKey ?? data?.speedyClientKey ?? '',
+  SpeedySupplierKey: data?.SpeedySupplierKey ?? data?.speedySupplierKey ?? '',
+  SpeedyIsActive: normalizeBooleanFlag(data?.SpeedyIsActive ?? data?.speedyIsActive),
+  ActivePaymentMethod: data?.ActivePaymentMethod ?? data?.activePaymentMethod ?? ''
+})
+
 const KeysCompany = ({ params }: { params?: any }) => {
   const theme = useTheme()
   const dictionary = TraduccionPages(params) as any
   const keysDict = dictionary?.Empresa?.KeysEmpresa || {}
   const cashPaymentMethodName = 'Pago Efectivo'
-  const cashPaymentMethodApiValue = 'Efectivo'
 
   /// El parámetro 'params' se recibe desde el componente padre, aunque la lógica principal
   /// consume los datos desde localStorage y hooks específicos.
@@ -94,6 +108,8 @@ const KeysCompany = ({ params }: { params?: any }) => {
   /// Integración actualmente seleccionada para configurar/añadir.
   const [selectedIntegration, setSelectedIntegration] = useState<any>(null)
   const [cashPaymentOverride, setCashPaymentOverride] = useState<boolean | null>(null)
+  const [isUpdatingSpeedy, setIsUpdatingSpeedy] = useState(false)
+  const [isSavingKeys, setIsSavingKeys] = useState(false)
 
   useEffect(() => {
     const savedValues = localStorage.getItem('Values')
@@ -115,8 +131,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
       if (fetchedData) {
         const fetchedCashPaymentData = normalizeCashPaymentData({
-          ...initialData,
-          ...fetchedData,
+          ...normalizeKeysData(fetchedData),
           EmpresaId: valor?.empresaId || initialData.EmpresaId
         })
 
@@ -151,6 +166,49 @@ const KeysCompany = ({ params }: { params?: any }) => {
     return isCashPaymentFlagEnabled(data)
   }
 
+  const isSpeedyIntegration = (integration: any) => integration?.name === 'Speedy'
+
+  const getErrorMessage = (error: unknown, fallbackMessage: string) => {
+    return error instanceof Error && error.message ? error.message : fallbackMessage
+  }
+
+  const getSpeedyCompanyKeys = (data: AddGeneralsData): AddGeneralsData => {
+    const companyKeys = { ...data, EmpresaId: valor.empresaId } as AddGeneralsData & {
+      SucursalId?: unknown
+      sucursalId?: unknown
+    }
+
+    delete companyKeys.SucursalId
+    delete companyKeys.sucursalId
+
+    return companyKeys
+  }
+
+  const handleToggleSpeedy = async (isActive: boolean) => {
+    if (!valor?.empresaId || isUpdatingSpeedy) return
+
+    const previousValue = infoEmpresa.SpeedyIsActive
+
+    setIsUpdatingSpeedy(true)
+    setinfoEmpresa(prev => ({ ...prev, SpeedyIsActive: isActive }))
+    setTempKeys(prev => ({ ...prev, SpeedyIsActive: isActive }))
+
+    try {
+      await UpdateSpeedyStatus(valor.empresaId, isActive)
+      await DataRequest.refresh()
+      setAlert({
+        message: isActive ? 'Speedy activado correctamente' : 'Speedy desactivado correctamente',
+        severity: 'success'
+      })
+    } catch (error) {
+      setinfoEmpresa(prev => ({ ...prev, SpeedyIsActive: previousValue }))
+      setTempKeys(prev => ({ ...prev, SpeedyIsActive: previousValue }))
+      setAlert({ message: getErrorMessage(error, 'Error al actualizar el servicio Speedy'), severity: 'error' })
+    } finally {
+      setIsUpdatingSpeedy(false)
+    }
+  }
+
   const handleTogglePaymentMethod = async (methodName: string, isActivating: boolean) => {
     if (!valor?.empresaId) return
     const newMethod = isActivating ? methodName : ''
@@ -175,11 +233,15 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
   /// Persiste las llaves configuradas en el servidor y sincroniza el estado local.
   const handleSaveKeys = async () => {
+    if (isSavingKeys || isUpdatingSpeedy) return
+
+    setIsSavingKeys(true)
+
     try {
       if (selectedIntegration && isCashPaymentIntegration(selectedIntegration)) {
-        const updatedData = { ...setCashPaymentState(tempKeys, true), ActivePaymentMethod: cashPaymentMethodApiValue }
+        const updatedData = setCashPaymentState(tempKeys, true)
 
-        await ActivatePaymentMethod(valor.empresaId, cashPaymentMethodApiValue)
+        await CreateNewKeyCompany(updatedData)
         setCashPaymentOverride(true)
         setAlert({ message: 'Configuración guardada', severity: 'success' })
         setinfoEmpresa(updatedData)
@@ -190,16 +252,25 @@ const KeysCompany = ({ params }: { params?: any }) => {
         return
       }
 
-      const updatedData = tempKeys
+      const updatedData =
+        selectedIntegration && isSpeedyIntegration(selectedIntegration) ? getSpeedyCompanyKeys(tempKeys) : tempKeys
 
       await CreateNewKeyCompany(updatedData)
+
+      if (selectedIntegration && isSpeedyIntegration(selectedIntegration)) {
+        await UpdateSpeedyStatus(valor.empresaId, true)
+      }
+
       setAlert({ message: 'Configuración guardada', severity: 'success' })
       setinfoEmpresa(updatedData) // Actualizamos el estado "guardado"
       setTempKeys(updatedData)
       await DataRequest.refresh()
       handleCloseDialog()
     } catch (error) {
-      setAlert({ message: 'Error al guardar las llaves', severity: 'error' })
+      setAlert({ message: getErrorMessage(error, 'Error al guardar las llaves'), severity: 'error' })
+      await DataRequest.refresh()
+    } finally {
+      setIsSavingKeys(false)
     }
   }
 
@@ -210,10 +281,6 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
     if (isCashPaymentIntegration(selectedIntegration)) {
       updatedData = setCashPaymentState(updatedData, false)
-
-      if (updatedData.ActivePaymentMethod === cashPaymentMethodName || updatedData.ActivePaymentMethod === 'Efectivo') {
-        updatedData.ActivePaymentMethod = ''
-      }
     } else {
       ;(updatedData as any)[selectedIntegration.clientKey] = ''
       ;(updatedData as any)[selectedIntegration.supplierKey] = ''
@@ -225,7 +292,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
 
     try {
       if (isCashPaymentIntegration(selectedIntegration)) {
-        await ActivatePaymentMethod(valor.empresaId, '')
+        await CreateNewKeyCompany(updatedData)
         setCashPaymentOverride(false)
       } else {
         await CreateNewKeyCompany(updatedData)
@@ -291,6 +358,12 @@ const KeysCompany = ({ params }: { params?: any }) => {
       (typeof val2 === 'string' && val2.trim() !== '') ||
       (typeof val3 === 'string' && val3.trim() !== '')
     )
+  }
+
+  const isIntegrationActive = (int: any) => {
+    if (isSpeedyIntegration(int)) return infoEmpresa.SpeedyIsActive
+
+    return isIntegrationSaved(int)
   }
 
   return (
@@ -510,7 +583,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                   </Typography>
                 </Box>
                 {/* Badge Activo SOLO si ya está guardado en infoEmpresa */}
-                {isIntegrationSaved(selectedIntegration) && (
+                {isIntegrationActive(selectedIntegration) && (
                   <Chip
                     label={keysDict.active || 'Activo'}
                     size='small'
@@ -568,6 +641,22 @@ const KeysCompany = ({ params }: { params?: any }) => {
                         }
                       />
                     )}
+                    {isSpeedyIntegration(selectedIntegration) && (
+                      <FormControlLabel
+                        control={
+                          <Switch
+                            checked={infoEmpresa.SpeedyIsActive}
+                            disabled={isUpdatingSpeedy || isSavingKeys}
+                            onChange={e => handleToggleSpeedy(e.target.checked)}
+                          />
+                        }
+                        label={
+                          <Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: theme.palette.text.primary }}>
+                            Servicio activo
+                          </Typography>
+                        }
+                      />
+                    )}
                   </Box>
 
                   <Grid container spacing={4}>
@@ -613,6 +702,7 @@ const KeysCompany = ({ params }: { params?: any }) => {
                     fullWidth
                     variant='contained'
                     onClick={handleSaveKeys}
+                    disabled={isSavingKeys || isUpdatingSpeedy}
                     startIcon={<i className='tabler-device-floppy' />}
                     sx={{
                       backgroundColor: theme.palette.primary.main,
