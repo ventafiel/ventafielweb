@@ -24,7 +24,7 @@ import {
 import CustomTextField from '@/@core/components/mui/TextField'
 import OptionMenu from '@/@core/components/option-menu'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
-import { ACTION_IDS } from '@/const/actionIds'                         
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import { GetCuponesPlantilla } from '@/libs/Cupones/CuponesRequest'
 import CuponDetailDialog from './CuponDetailDialog'
 
@@ -171,7 +171,10 @@ const TableCupones = ({ onCreateNew }: Props) => {
             <Button variant='outlined' startIcon={<i className='tabler-upload' />}>
               Export
             </Button>
-            <AccionPermisoWrapper accionId={ACTION_IDS.CREAR_CUPON}>
+            <AccionPermisoWrapper
+              submoduloId={SUBMODULE_IDS.CUPONES}
+              accionId={ACTION_IDS.CREAR_CUPON}
+            >
               <Button
                 variant='contained'
                 color='primary'
@@ -214,7 +217,10 @@ const TableCupones = ({ onCreateNew }: Props) => {
                 data.map(row => (
                   <TableRow key={row.id}>
                     <TableCell>
-                      <AccionPermisoWrapper accionId={ACTION_IDS.Detalles_CUPON}>
+                      <AccionPermisoWrapper
+                        submoduloId={SUBMODULE_IDS.CUPONES}
+                        accionId={ACTION_IDS.ACCIONES_CUPON}
+                      >
                         <OptionMenu
                           iconClassName='text-textSecondary'
                           options={[
