@@ -195,7 +195,11 @@ const NavbarContent: React.FC = () => {
       setMenuItems(data)
 
       const currentRoute = pathname.startsWith(`/${locale}`) ? pathname.slice(`/${locale}`.length) : pathname
-      const currentIndex = data.findIndex(item => item.route === currentRoute || currentRoute.startsWith(`${item.route}/`))
+      let currentIndex = data.findIndex(item => item.route === currentRoute)
+
+      if (currentIndex < 0) {
+        currentIndex = data.findIndex(item => currentRoute.startsWith(`${item.route}/`))
+      }
 
       if (currentIndex >= 0) {
         setSelectedIndex(currentIndex)
@@ -216,15 +220,17 @@ const NavbarContent: React.FC = () => {
 
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
 
+  const normalizePermissionPath = (path: string) => (path === '/Cupons' ? '/Cupones' : path)
+
   const verificacionSubmodulo = (path: string, origenPath: string) => {
     const modulo = modulos.find((item: any) => String(item.link) === origenPath.substring(3))
 
     if (modulo) {
-      return modulo.opcionesDto.some((item: any) => String(item.link) === path)
+      return modulo.opcionesDto.some((item: any) => normalizePermissionPath(String(item.link)) === path)
     } else if (origenPath.split('/').filter(segment => segment.length > 0).length > 2) {
       const modulo = modulos.find((item: any) => path.includes(item.link))
 
-      return modulo?.opcionesDto.some((item: any) => String(item.link) === path) || false
+      return modulo?.opcionesDto.some((item: any) => normalizePermissionPath(String(item.link)) === path) || false
     } else {
       return false
     }
