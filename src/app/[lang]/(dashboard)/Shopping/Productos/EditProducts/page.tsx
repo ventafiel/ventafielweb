@@ -53,7 +53,7 @@ import {
 } from '@/libs/ShoppingApi/ProductosRequest'
 
 // import { GetStatusOrder } from '@/libs/ShoppingApi/ProductosRequest'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -88,6 +88,9 @@ import { IsPalaPizza } from '@/utils/palapizza'
 import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
+
+// Comparte con la tabla la ultima categoria usada para regresar al mismo filtro.
+const PRODUCTOS_CATEGORY_STORAGE_KEY = 'ShoppingProductosLastCategoryId'
 
 function EditProductos() {
   // const searchParams = useSearchParams()
@@ -198,6 +201,8 @@ function EditProductos() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const categoryIdParam = searchParams.get('categoryId')
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
@@ -435,6 +440,14 @@ function EditProductos() {
       setvalorCategory(DataRequest.data)
     }
   }, [DataRequest.data])
+
+  const getProductosUrl = (categoryId?: number | string | null) => {
+    // Devuelve a la lista con categoryId para que la tabla recargue en esa misma categoria.
+    const localizedUrl = getLocalizedUrl(`Shopping/Productos`, locale as Locale)
+    const normalizedCategoryId = Number(categoryId || 0)
+
+    return normalizedCategoryId > 0 ? `${localizedUrl}?categoryId=${normalizedCategoryId}` : localizedUrl
+  }
 
   const [imageFiles, setImageFiles] = useState<File[]>([])
 
@@ -947,7 +960,7 @@ function EditProductos() {
   ]
 
   const Descartar = async () => {
-    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+    router.push(getProductosUrl(value.categoryId || categoryIdParam || localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY)))
   }
 
   const UpdateProducto = async (params: ProductosTypes2) => {
@@ -1149,7 +1162,9 @@ function EditProductos() {
 
     await UpdateProductos(params)
 
-    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+    // Guarda la categoria final del producto editado antes de regresar a la lista.
+    localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, String(value.categoryId))
+    router.push(getProductosUrl(value.categoryId))
   }
 
   const UploadSingleFile = async (file: File) => {
@@ -1300,7 +1315,11 @@ function EditProductos() {
                       fullWidth
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
                       value={value?.categoryId ?? 0}
-                      onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
+                      onChange={e => {
+                        // Si el usuario cambia la categoria, ese sera el filtro de retorno.
+                        localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, e.target.value)
+                        setValue({ ...value, categoryId: Number(e.target.value) })
+                      }}
                     >
                       <MenuItem value='0'>Seleccione una Categoria</MenuItem>
                       {valorCategory.map(x => (
