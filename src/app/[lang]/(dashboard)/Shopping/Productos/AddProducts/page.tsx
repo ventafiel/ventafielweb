@@ -32,7 +32,7 @@ import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import { InsertProducts, GetProductsSizes, GetProductsColors } from '@/libs/ShoppingApi/ProductosRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -63,6 +63,9 @@ import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
+
+// Comparte con la tabla la ultima categoria usada para regresar al mismo filtro.
+const PRODUCTOS_CATEGORY_STORAGE_KEY = 'ShoppingProductosLastCategoryId'
 
 function AddProductos() {
   const { setIsOpen, setCurrentStep, currentStep } = useTour()
@@ -95,6 +98,8 @@ function AddProductos() {
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const categoryIdParam = searchParams.get('categoryId')
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
@@ -332,12 +337,26 @@ function AddProductos() {
   useEffect(() => {
     if (DataRequest.data) {
       setvalorCategory(DataRequest.data)
-      setValue({
-        ...value,
-        categoryId: Number(DataRequest.data[0]?.id)
-      })
+
+      // Al entrar desde la lista, se respeta la categoria enviada por URL o la ultima guardada.
+      const storedCategoryId = localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY)
+      const preferredCategoryId = Number(categoryIdParam || storedCategoryId || DataRequest.data[0]?.id || 0)
+      const categoryExists = DataRequest.data.some((category: CategoriaTypes) => Number(category.id) === preferredCategoryId)
+
+      setValue(prev => ({
+        ...prev,
+        categoryId: categoryExists ? preferredCategoryId : Number(DataRequest.data[0]?.id)
+      }))
     }
-  }, [DataRequest.data])
+  }, [DataRequest.data, categoryIdParam])
+
+  const getProductosUrl = (categoryId?: number | string | null) => {
+    // Devuelve a la lista con categoryId para que la tabla recargue en esa misma categoria.
+    const localizedUrl = getLocalizedUrl(`Shopping/Productos`, locale as Locale)
+    const normalizedCategoryId = Number(categoryId || 0)
+
+    return normalizedCategoryId > 0 ? `${localizedUrl}?categoryId=${normalizedCategoryId}` : localizedUrl
+  }
 
   const [data] = useState({
     id: 0,
@@ -795,8 +814,11 @@ function AddProductos() {
       // Mostrar resultado final
       if (sucessCount > 0 && errorCount === 0) {
         showAlert('success', `Producto guardado correctamente en ${sucessCount} sucursal(es)`, 800);
+
+        // Guarda la categoria del producto creado antes de regresar a la lista.
+        localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, String(value.categoryId))
         setTimeout(() => {
-          router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
+          router.push(getProductosUrl(value.categoryId));
         }, 800);
       } else if (sucessCount > 0 && errorCount > 0) {
         showAlert('error', `Producto guardado en ${sucessCount} sucursal(es), pero falló en ${errorCount}`, 800);
@@ -810,7 +832,7 @@ function AddProductos() {
   };
 
   const Descartar = async () => {
-    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+    router.push(getProductosUrl(value.categoryId || categoryIdParam || localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY)))
   }
 
   const UploadSingleFile = async (file: File) => {
@@ -1042,7 +1064,11 @@ function AddProductos() {
                       fullWidth
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
                       value={value?.categoryId ?? 0}
-                      onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
+                      onChange={e => {
+                        // Si el usuario cambia la categoria, ese sera el filtro de retorno.
+                        localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, e.target.value)
+                        setValue({ ...value, categoryId: Number(e.target.value) })
+                      }}
                     >
                       <MenuItem value='0'>Seleccione una Categoria</MenuItem>
                       {valorCategory.map(x => (
