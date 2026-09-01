@@ -134,13 +134,5 @@
   },
   "overrides": {
     "react": "18.2.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@pnpm/exe",
-      "core-js",
-      "esbuild",
-      "protobufjs"
-    ]
   }
 }
