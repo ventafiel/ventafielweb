@@ -25,7 +25,7 @@ steps:
   displayName: 'Instalar pnpm'
 
 - script: |
-    pnpm install
+    pnpm install --dangerously-allow-all-builds
   displayName: 'Instalar dependencias'
 
 - script: |
