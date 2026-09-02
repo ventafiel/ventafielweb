@@ -43,6 +43,7 @@ import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import {
   GetProductsSizes,
   GetProductsColors,
+  GetEtiquetas,
   UpdateProductos,
   DeleteVariants,
   InsertVariants,
@@ -156,6 +157,7 @@ function EditProductos() {
         estadoId: data.estadoId || 0,
         code: data.code || '',
         itbis: data.itbis,
+        etiquetaId: data.etiquetaId ?? null,
         unidad_medida: data.unidad_medida || '',
         isEnable: data.isEnable || false,
         puntos: data.puntos || 0,
@@ -216,6 +218,7 @@ function EditProductos() {
 
   const [productSizes, setProductSizes] = useState<ProductSizes[]>([])
   const [productColors, setProductColors] = useState<ProductColors[]>([])
+  const [etiquetas, setEtiquetas] = useState<Array<{ id: number; nombre: string }>>([])
 
   const [size, setsize] = React.useState('')
   const [sizeid, setsizeid] = useState(0)
@@ -429,9 +432,11 @@ function EditProductos() {
   const GetDropDownsInfo = async () => {
     const sizes = await GetProductsSizes()
     const colors = await GetProductsColors()
+    const etiquetasResponse = await GetEtiquetas()
 
     setProductSizes(sizes)
     setProductColors(colors)
+    setEtiquetas(Array.isArray(etiquetasResponse) ? etiquetasResponse : [])
   }
 
   useEffect(() => {
@@ -554,6 +559,7 @@ function EditProductos() {
     productImages: data.productImages || [],
 
     itbis: data.itbis,
+    etiquetaId: data.etiquetaId ?? null,
     nombreCategoria: data.nombreCategoria,
     nombreEstados: data.nombreEstados,
     Nombre: data.Nombre,
@@ -1131,6 +1137,7 @@ function EditProductos() {
     params.estadoId = value.estadoId
     params.code = value.code
     params.itbis = value.itbis
+    params.etiquetaId = value.etiquetaId ?? null
     params.imagenUrl = value.productImages?.[0]?.imageUrl || ""
     params.purchasePrice = value.purchasePrice
     params.productConfg = value.productConfg || []
@@ -1376,6 +1383,31 @@ function EditProductos() {
                         setValue({ ...value, itbis: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
                       }
                     />
+                  </div>
+                </div>
+              </Grid>
+              <Grid item xs={12} sm={8} md={8} lg={6} style={{ marginBottom: '16px' }}>
+                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                  <div className='flex flex-col gap-4'>
+                    <CustomTextField
+                      select
+                      className='is-[260px]'
+                      label='Etiqueta'
+                      value={value.etiquetaId ?? ''}
+                      onChange={e =>
+                        setValue({
+                          ...value,
+                          etiquetaId: e.target.value === '' ? null : Number(e.target.value)
+                        })
+                      }
+                    >
+                      <MenuItem value=''>Sin etiqueta</MenuItem>
+                      {etiquetas.map(etiqueta => (
+                        <MenuItem key={etiqueta.id} value={etiqueta.id}>
+                          {etiqueta.nombre}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
                   </div>
                 </div>
               </Grid>

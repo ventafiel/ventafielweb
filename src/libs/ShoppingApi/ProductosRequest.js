@@ -56,6 +56,26 @@ export const GetProductsColors = async () => {
   }
 }
 
+export const GetEtiquetas = async () => {
+  try {
+    const token = localStorage.getItem('Token')
+    const response = await fetch(`${Ecommerce}/Products/GetEtiquetas`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudieron obtener las etiquetas')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertProducts = async params => {
   try {
     const token = localStorage.getItem('Token');
@@ -74,6 +94,7 @@ export const InsertProducts = async params => {
         descripcion: params.descripcion,
         precio: params.precio,
         itbis: params.itbis,
+        etiquetaId: params.etiquetaId ?? null,
         quantity: params.quantity,
         sku: params.sku,
         ImagenUrl: params.imagenUrl,
@@ -182,6 +203,7 @@ export const UpdateProductos = async params => {
         quantity: params.quantity,
         sku: params.sku,
         itbis: params.itbis,
+        etiquetaId: params.etiquetaId ?? null,
         imageUrl: params.imagenUrl,
         dateCreated: new Date(),
         estadoId: params.estadoId,
