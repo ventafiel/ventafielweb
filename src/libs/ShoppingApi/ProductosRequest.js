@@ -59,6 +59,7 @@ export const GetProductsColors = async () => {
 export const GetEtiquetas = async () => {
   try {
     const token = localStorage.getItem('Token')
+
     const response = await fetch(`${Ecommerce}/Products/GetEtiquetas`, {
       method: 'GET',
       headers: {
@@ -171,12 +172,12 @@ export const DeleteImageProductPalaPizza = async params => {
     });
 
     return response.json();
-    
+
   } catch (error) {
     console.error('Error en DeleteImageProductPalaPizza:', error);
     throw error;
   }
-    
+
 }
 
 
