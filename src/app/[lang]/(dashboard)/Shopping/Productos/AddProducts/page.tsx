@@ -1035,9 +1035,8 @@ function AddProductos() {
                       value={value?.precio}
                       onChange={e => {
                         const newPrice = isNaN(Number(e.target.value)) ? 0 : Number(e.target.value);
-                        const newItbis = Number((newPrice * 0.18).toFixed(2));
 
-                        setValue({ ...value, precio: newPrice, itbis: newItbis });
+                        setValue({ ...value, precio: newPrice });
                       }}
                     />
                   </div>
