@@ -42,35 +42,40 @@ const LayoutContent = ({ children }: ChildrenType) => {
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
   const datos = JSON.parse(window.localStorage.getItem('Values')!)
 
+  // Se valida la ruta sin el prefijo de idioma para que un refresh en una pantalla interna
+  // no redirija al modulo principal si pertenece a un modulo autorizado.
+  const pathSegments = pathname.split('/').filter(segment => segment.length > 0)
+  const pathWithoutLocale = `/${pathSegments.slice(1).join('/')}`
+
   const VerificarMenu = (Path: string) => {
-    return modulos?.some((item: any) => Path.includes(item.link))
+    return modulos?.some((item: any) => Path === item.link || Path.startsWith(`${item.link}/`))
   }
 
   const verificacionSubmodulo = (path: string) => {
-    const modulo = modulos.find((item: any) => path.includes(item.link))
+    const modulo = modulos.find((item: any) => path === item.link || path.startsWith(`${item.link}/`))
 
     if (modulo) {
-      return modulo.opcionesDto.some((item: string) => String(item.link) === path)
+      return modulo.opcionesDto.some((item: any) => path === String(item.link) || path.startsWith(`${item.link}/`))
     } else {
       return false
     }
   }
 
   const verificacionAcciones = (path: string) => {
-    const modulo = modulos.find((item: any) => path.includes(item.link))
+    const modulo = modulos.find((item: any) => path === item.link || path.startsWith(`${item.link}/`))
 
     if (modulo) {
-      const submenu = modulo.opcionesDto.find((item: any) => path.includes(item.link))
+      const submenu = modulo.opcionesDto.find((item: any) => path === String(item.link) || path.startsWith(`${item.link}/`))
 
       if (submenu) {
-        return submenu.accionesDtos.some((item: string) => String(item.link) === path)
+        return submenu.accionesDtos.some((item: any) => path === String(item.link) || path.startsWith(`${item.link}/`))
       } else {
         return false
       }
     }
   }
 
-  if (!VerificarMenu(pathname.substring(3))) {
+  if (!VerificarMenu(pathWithoutLocale)) {
     if (datos.tipoUsuariO == 'v') {
       redirect('/CRM')
 
@@ -80,10 +85,8 @@ const LayoutContent = ({ children }: ChildrenType) => {
     }
   }
 
-  const path = pathname.split('/').filter(segment => segment.length > 0)
-
-  if (path.length == 3) {
-    if (!verificacionSubmodulo(pathname.substring(3))) {
+  if (pathSegments.length == 3) {
+    if (!verificacionSubmodulo(pathWithoutLocale) && !VerificarMenu(pathWithoutLocale)) {
       if (datos.tipoUsuariO == 'v') {
         redirect('/CRM')
 
@@ -94,8 +97,8 @@ const LayoutContent = ({ children }: ChildrenType) => {
     }
   }
 
-  if (path.length == 4) {
-    if (!verificacionAcciones(pathname.substring(3))) {
+  if (pathSegments.length == 4) {
+    if (!verificacionAcciones(pathWithoutLocale)) {
       //redirect('/home')
     }
   }
