@@ -19,6 +19,7 @@ import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
 import { InsertCategory, UpdateCategory, GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import { useTour } from '@reactour/tour'
+import { validateProductImage } from '@/utils/imageValidation'
 
 type Props = {
   open: boolean
@@ -118,14 +119,13 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     return imageUrl
   }
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-
-    event.target.value = ''
+  const selectImage = async (file?: File) => {
     if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      setSubmitError('Seleccione un archivo de imagen válido')
+    try {
+      await validateProductImage(file)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'La imagen debe medir exactamente 1080 × 1080 píxeles')
 
       return
     }
@@ -133,6 +133,18 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     setImageFile(file)
     setImagePreview(URL.createObjectURL(file))
     setSubmitError('')
+  }
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+
+    event.target.value = ''
+    void selectImage(file)
+  }
+
+  const handleImageDrop = (event: React.DragEvent<HTMLLabelElement>) => {
+    event.preventDefault()
+    void selectImage(event.dataTransfer.files?.[0])
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -230,36 +242,72 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             onChange={e => setFormData({ ...formData, nombre: e.target.value })}
           />
           <Box>
-            <Typography variant='body2' sx={{ mb: 2 }}>
-              Imagen de la categoría (opcional)
-            </Typography>
-            {imagePreview && (
-              <Box
-                component='img'
-                src={imagePreview}
-                alt='Vista previa de la categoría'
-                sx={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 1, mb: 2 }}
-              />
-            )}
-            <div className='flex gap-3'>
-              <Button variant='outlined' component='label'>
-                {imagePreview ? 'Cambiar imagen' : 'Seleccionar imagen'}
-                <input hidden accept='image/*' type='file' onChange={handleImageChange} />
-              </Button>
-              {imagePreview && (
-                <Button
-                  variant='tonal'
-                  color='error'
-                  onClick={() => {
-                    setImageFile(null)
-                    setImagePreview(null)
-                    setFormData(current => ({ ...current, imagenUrl: null }))
-                  }}
-                >
-                  Quitar
-                </Button>
+            <Box
+              component='label'
+              onDragOver={(event: React.DragEvent<HTMLLabelElement>) => event.preventDefault()}
+              onDrop={handleImageDrop}
+              sx={{
+                minHeight: 270,
+                border: '1px dashed',
+                borderColor: 'divider',
+                borderRadius: 1.5,
+                px: 3,
+                py: 4,
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                overflow: 'hidden'
+              }}
+            >
+              <input hidden accept='.webp,.jpg,.jpeg,.png' type='file' onChange={handleImageChange} />
+              {imagePreview ? (
+                <>
+                  <Box
+                    component='img'
+                    src={imagePreview}
+                    alt='Vista previa de la categoría'
+                    sx={{ width: 150, height: 150, objectFit: 'cover', borderRadius: 1.5, mb: 3 }}
+                  />
+                  <Typography color='primary' fontWeight={600}>
+                    Explorar otra imagen
+                  </Typography>
+                </>
+              ) : (
+                <>
+                  <Box
+                    sx={{ bgcolor: 'action.hover', borderRadius: 1.5, p: 2, mb: 3, display: 'flex' }}
+                  >
+                    <i className='tabler-upload text-2xl' />
+                  </Box>
+                  <Typography color='text.primary' sx={{ mb: 1 }}>
+                    Arrastre y suelte su imagen aquí
+                  </Typography>
+                  <Typography variant='body2'>1080 × 1080 px · WebP, JPG o PNG</Typography>
+                  <Typography variant='body2' sx={{ my: 2 }}>o</Typography>
+                  <Box sx={{ bgcolor: 'rgba(255, 159, 67, 0.16)', color: 'warning.main', px: 4, py: 2, borderRadius: 1, fontWeight: 600 }}>
+                    Explorar imagen
+                  </Box>
+                </>
               )}
-            </div>
+            </Box>
+            {imagePreview && (
+              <Button
+                fullWidth
+                variant='text'
+                color='error'
+                sx={{ mt: 1 }}
+                onClick={() => {
+                  setImageFile(null)
+                  setImagePreview(null)
+                  setFormData(current => ({ ...current, imagenUrl: null }))
+                }}
+              >
+                Quitar imagen
+              </Button>
+            )}
           </Box>
           {/* <CustomTextField
             label={TraduccionPages(params).Compras.CategoriaDrawer.slug}
