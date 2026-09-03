@@ -8,6 +8,8 @@ import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
@@ -30,6 +32,7 @@ type FormDataType = {
   id: number
   nombre: string
   descripcion: string
+  imagenUrl: string | null
   isEnable: any
   isCategoria_principal: any
   categoria_principal: number
@@ -51,7 +54,6 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const params = useParams()
 
   const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
-  const modificar = TraduccionPages(params).Compras.CategoriaDrawer.tituloModificar
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
@@ -61,6 +63,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     id: data?.id || 0,
     nombre: data?.nombre || '',
     descripcion: data?.descripcion || '',
+    imagenUrl: data?.imagenUrl || null,
     isEnable: data?.isEnable == undefined ? 1 : data?.isEnable,
     isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : data?.isCategoria_principal,
     categoria_principal: data?.categoria_principal || 0
@@ -68,6 +71,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
   // States
   const [formData, setFormData] = useState<FormDataType>(initialData)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string | null>(initialData.imagenUrl)
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleReset = () => {
     setOpen(false)
@@ -82,22 +89,67 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       id: 0,
       nombre: '',
       descripcion: '',
+      imagenUrl: null,
       isEnable: 1,
       isCategoria_principal: 0,
       categoria_principal: 0
     })
+    setImageFile(null)
+    setImagePreview(null)
+    setSubmitError('')
+  }
+
+  const uploadImage = async (file: File): Promise<string> => {
+    const formulario = new FormData()
+
+    formulario.append('file', file)
+
+    const response = await fetch('/api/Empresa', { body: formulario, method: 'POST' })
+
+    if (!response.ok) throw new Error('No se pudo subir la imagen de la categoría')
+
+    const result = await response.json()
+    const imageUrl = result?.url || result
+
+    if (!imageUrl || typeof imageUrl !== 'string') {
+      throw new Error('El storage no devolvió una URL válida para la imagen')
+    }
+
+    return imageUrl
+  }
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+
+    event.target.value = ''
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setSubmitError('Seleccione un archivo de imagen válido')
+
+      return
+    }
+
+    setImageFile(file)
+    setImagePreview(URL.createObjectURL(file))
+    setSubmitError('')
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setIsSubmitting(true)
+    setSubmitError('')
 
     try {
+      const imagenUrl = imageFile ? await uploadImage(imageFile) : formData.imagenUrl
+
       const params = {
         id: formData?.id,
         empresaId: valor.empresaId,
         usuarioid: valor.usuarioid,
         nombre: formData.nombre,
         descripcion: formData.descripcion,
+        imagenUrl,
         isEnable: formData.isEnable === 1,
         isCategoria_principal: formData.isCategoria_principal === 1,
         categoria_principal: formData.categoria_principal
@@ -105,9 +157,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
       if (titulo === agregar) {
         await InsertCategory(params)
-      } else titulo === modificar
-
-      {
+      } else {
         await UpdateCategory(params)
       }
 
@@ -124,6 +174,9 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       updateTable()
     } catch (error) {
       console.error('Error al enviar el formulario:', error)
+      setSubmitError(error instanceof Error ? error.message : 'No se pudo guardar la categoría')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -134,6 +187,9 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       }
     })
     setFormData(initialData)
+    setImageFile(null)
+    setImagePreview(initialData.imagenUrl)
+    setSubmitError('')
   }, [open])
 
   return (
@@ -173,6 +229,38 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             value={formData?.nombre || ''}
             onChange={e => setFormData({ ...formData, nombre: e.target.value })}
           />
+          <Box>
+            <Typography variant='body2' sx={{ mb: 2 }}>
+              Imagen de la categoría (opcional)
+            </Typography>
+            {imagePreview && (
+              <Box
+                component='img'
+                src={imagePreview}
+                alt='Vista previa de la categoría'
+                sx={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 1, mb: 2 }}
+              />
+            )}
+            <div className='flex gap-3'>
+              <Button variant='outlined' component='label'>
+                {imagePreview ? 'Cambiar imagen' : 'Seleccionar imagen'}
+                <input hidden accept='image/*' type='file' onChange={handleImageChange} />
+              </Button>
+              {imagePreview && (
+                <Button
+                  variant='tonal'
+                  color='error'
+                  onClick={() => {
+                    setImageFile(null)
+                    setImagePreview(null)
+                    setFormData(current => ({ ...current, imagenUrl: null }))
+                  }}
+                >
+                  Quitar
+                </Button>
+              )}
+            </div>
+          </Box>
           {/* <CustomTextField
             label={TraduccionPages(params).Compras.CategoriaDrawer.slug}
             fullWidth
@@ -237,8 +325,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             <MenuItem value={0}>Desactivo</MenuItem>
           </CustomTextField>
 
+          {submitError && <Alert severity='error'>{submitError}</Alert>}
+
           <div className='flex items-center gap-4'>
-            <Button variant='contained' type='submit'>
+            <Button variant='contained' type='submit' disabled={isSubmitting}>
               {TraduccionPages(params).Sorteo.PrimosInstaDialog.botonGuardar}
             </Button>
             <Button variant='tonal' color='error' type='reset' onClick={() => handleReset()}>

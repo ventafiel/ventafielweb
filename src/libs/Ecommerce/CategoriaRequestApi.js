@@ -61,6 +61,7 @@ export const InsertCategory = async params => {
     empresaId: params.empresaId,
     nombre: params.nombre,
     descripcion: params.descripcion,
+    imagenUrl: params.imagenUrl ?? null,
     isEnable: params.isEnable,
     isCategoria_principal: params.isCategoria_principal
   }
@@ -96,6 +97,7 @@ export const UpdateCategory = async params => {
     empresaId: params.empresaId,
     nombre: params.nombre,
     descripcion: params.descripcion,
+    imagenUrl: params.imagenUrl ?? null,
     isEnable: params.isEnable,
     isCategoria_principal: params.isCategoria_principal
   }

@@ -48,7 +48,7 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { /*Checkbox,*/ CircularProgress, Switch } from '@mui/material'
+import { /*Checkbox,*/ Avatar, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
@@ -190,6 +190,7 @@ const TablaCategoria = () => {
         empresaId: valor.empresaId,
         nombre: row.nombre,
         descripcion: row.descripcion,
+        imagenUrl: row.imagenUrl ?? null,
         isEnable: nuevoEstado,
         isCategoria_principal: isCategoriaPrincipal
       }
@@ -297,7 +298,15 @@ const TablaCategoria = () => {
         header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
         cell: ({ row }) => {
           return (
-            <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
+            <div className='flex flex-wrap items-center gap-3 is-full'>
+              <Avatar
+                src={row.original.imagenUrl || undefined}
+                alt={row.original.nombre}
+                variant='rounded'
+                sx={{ width: 44, height: 44 }}
+              >
+                {row.original.nombre?.charAt(0).toUpperCase()}
+              </Avatar>
               <div className='flex flex-col'>
                 <Typography className='font-medium' color='text.primary'>
                   {row.original.nombre}
