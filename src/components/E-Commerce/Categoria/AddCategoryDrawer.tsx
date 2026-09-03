@@ -19,7 +19,7 @@ import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
 import { InsertCategory, UpdateCategory, GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import { useTour } from '@reactour/tour'
-import { validateProductImage } from '@/utils/imageValidation'
+import { validateCategoryImage } from '@/utils/imageValidation'
 
 type Props = {
   open: boolean
@@ -38,6 +38,8 @@ type FormDataType = {
   isCategoria_principal: any
   categoria_principal: number
 }
+
+const CATEGORY_DESCRIPTION_MAX_LENGTH = 24
 
 // Vars
 
@@ -63,7 +65,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const initialData: FormDataType = {
     id: data?.id || 0,
     nombre: data?.nombre || '',
-    descripcion: data?.descripcion || '',
+    descripcion: data?.descripcion?.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH) || '',
     imagenUrl: data?.imagenUrl || null,
     isEnable: data?.isEnable == undefined ? 1 : data?.isEnable,
     isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : data?.isCategoria_principal,
@@ -123,9 +125,9 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     if (!file) return
 
     try {
-      await validateProductImage(file)
+      await validateCategoryImage(file)
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'La imagen debe medir exactamente 1080 × 1080 píxeles')
+      setSubmitError(error instanceof Error ? error.message : 'La imagen debe medir exactamente 640 × 360 píxeles')
 
       return
     }
@@ -160,7 +162,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
         empresaId: valor.empresaId,
         usuarioid: valor.usuarioid,
         nombre: formData.nombre,
-        descripcion: formData.descripcion,
+        descripcion: formData.descripcion.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH),
         imagenUrl,
         isEnable: formData.isEnable === 1,
         isCategoria_principal: formData.isCategoria_principal === 1,
@@ -222,6 +224,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       <Divider />
       <div className={data == undefined || null ? 'step-19' : 'step-22'}>
         <form onSubmit={handleSubmit} className='flex flex-col gap-6 p-6'>
+          {submitError && <Alert severity='error'>{submitError}</Alert>}
+
           {/* <CustomTextField
             select
             fullWidth
@@ -285,7 +289,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
                   <Typography color='text.primary' sx={{ mb: 1 }}>
                     Arrastre y suelte su imagen aquí
                   </Typography>
-                  <Typography variant='body2'>1080 × 1080 px · WebP, JPG o PNG</Typography>
+                  <Typography variant='body2'>640 × 360 px · WebP, JPG o PNG</Typography>
                   <Typography variant='body2' sx={{ my: 2 }}>o</Typography>
                   <Box sx={{ bgcolor: 'rgba(255, 159, 67, 0.16)', color: 'warning.main', px: 4, py: 2, borderRadius: 1, fontWeight: 600 }}>
                     Explorar imagen
@@ -357,7 +361,13 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             fullWidth
             placeholder={TraduccionPages(params).Compras.CategoriaDrawer.descripcionPlaceholder}
             value={formData?.descripcion || ''}
-            onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
+            inputProps={{ maxLength: CATEGORY_DESCRIPTION_MAX_LENGTH }}
+            onChange={e =>
+              setFormData({
+                ...formData,
+                descripcion: e.target.value.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH)
+              })
+            }
           />
 
           <CustomTextField
@@ -372,8 +382,6 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             <MenuItem value={1}>Activo</MenuItem>
             <MenuItem value={0}>Desactivo</MenuItem>
           </CustomTextField>
-
-          {submitError && <Alert severity='error'>{submitError}</Alert>}
 
           <div className='flex items-center gap-4'>
             <Button variant='contained' type='submit' disabled={isSubmitting}>
