@@ -6,6 +6,7 @@ export type CategoriaTypes = {
   id: number
   nombre: string
   descripcion: string
+  imagenUrl?: string | null
   cantidadProducto: number
   totalGanacias: number
   categoriaPrincipalNombre: string
@@ -23,6 +24,7 @@ export type subCategoryTypes = {
   id: number
   nombre: string
   descripcion: string
+  imagenUrl?: string | null
   cantidadProducto: number
   totalGanacias: number
   categoriaPrincipalNombre: string
