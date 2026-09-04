@@ -21,12 +21,11 @@ steps:
 
 
 - script: |
-    npm install -g pnpm@10.34.5
-    pnpm --version
+    npm install -g pnpm
   displayName: 'Instalar pnpm'
 
 - script: |
-    pnpm install --frozen-lockfile
+    pnpm install
   displayName: 'Instalar dependencias'
 
 - script: |

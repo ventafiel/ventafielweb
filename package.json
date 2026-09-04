@@ -1,7 +1,6 @@
 {
   "name": "VentaFiel",
   "version": "2.0.0",
-  "packageManager": "pnpm@10.34.5",
   "license": "Commercial",
   "private": true,
   "scripts": {
