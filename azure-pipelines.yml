@@ -26,7 +26,7 @@ steps:
   displayName: 'Instalar pnpm'
 
 - script: |
-    pnpm install --dangerously-allow-all-builds
+    pnpm install --frozen-lockfile
   displayName: 'Instalar dependencias'
 
 - script: |
