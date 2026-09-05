@@ -1,0 +1,5 @@
+allowBuilds:
+  '@pnpm/exe': false
+  core-js: false
+  esbuild: true
+  protobufjs: true
