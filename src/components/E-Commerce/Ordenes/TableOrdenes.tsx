@@ -184,6 +184,32 @@ const uniqueOrders = (orders: any[]) => {
   return Array.from(ordersByKey.values())
 }
 
+const isOrderMatchingDate = (fechaStr: any, yearStr: string, monthStr: string, dayStr: string) => {
+  if (!fechaStr) return false
+  const dateObj = new Date(fechaStr)
+  if (isNaN(dateObj.getTime())) return true
+
+  if (yearStr && yearStr !== '0' && dateObj.getFullYear() !== parseInt(yearStr, 10)) {
+    return false
+  }
+
+  if (monthStr && monthStr !== '0' && (dateObj.getMonth() + 1) !== parseInt(monthStr, 10)) {
+    return false
+  }
+
+  if (dayStr && dayStr !== '0' && dateObj.getDate() !== parseInt(dayStr, 10)) {
+    return false
+  }
+
+  return true
+}
+
+const isOrderMatchingSucursal = (order: any, sucursalStr: string) => {
+  if (!sucursalStr || sucursalStr === '0') return true
+  const orderSucursalId = Number(order.EmpresaID ?? order.userSucursal ?? order.empresaid ?? order.cliente_tiendaID)
+  return orderSucursalId === Number(sucursalStr)
+}
+
 const statusMap: StatusMap = {
   15: { label: '#FF4C51', color: '#FEECEB' },
   16: { label: '#00BAD1', color: '#00BAD129' },
@@ -556,16 +582,17 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       .then(result => result.flat())
       .then(result => {
         // Sort data by date in descending order (newest first)
-        const sortedData = uniqueOrders(result).sort((a, b) => {
+        let sortedData = uniqueOrders(result).sort((a, b) => {
           return new Date(b.Fecha).getTime() - new Date(a.Fecha).getTime()
         });
 
-        // Filtrar por sucursal si está seleccionada
-        // if (showSucursalFilter && filterSucursal !== '0') {
-        //   const selectedSucursal = Number(filterSucursal)
+        // Filtrar por fecha en frontend para garantizar coincidencia exacta con los filtros
+        sortedData = sortedData.filter(order => isOrderMatchingDate(order.Fecha, filterYear, filterMonth, filterDay))
 
-        //   sortedData = sortedData.filter(order => Number(order.EmpresaID ?? order.userSucursal) === selectedSucursal)
-        // }
+        // Filtrar por sucursal si está seleccionada
+        if (showSucursalFilter && filterSucursal !== '0') {
+          sortedData = sortedData.filter(order => isOrderMatchingSucursal(order, filterSucursal))
+        }
 
         setData(sortedData)
       })
@@ -1182,6 +1209,38 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const getSelectedOrderIds = () => table.getSelectedRowModel().rows.map(row => row.original.ID)
 
+  const exportData = useMemo(() => {
+    const rows = table.getFilteredRowModel().rows
+
+    return rows.map(row => {
+      const order = row.original as any
+      const fechaFormatted = order.Fecha
+        ? new Date(order.Fecha).toLocaleString('es-DO', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : ''
+
+      return {
+        'No. Orden': order.ID,
+        'Cliente': order.Cliente || 'N/A',
+        'Teléfono': order.Telefono || order.Contacto || order.TelefonoCliente || '',
+        'Fecha': fechaFormatted,
+        'Estado': order.NombreEstado || palaPizzaStatusLabels[Number(order.StatusID)] || order.StatusID || '',
+        'Método de Pago': order.Pago || 'N/A',
+        'Tipo de Entrega': Number(order.IsInStoreSales) === 1 ? 'En tienda' : 'Delivery',
+        'Delivery': order.NombreDelivery || order.DeliveryName || 'N/A',
+        'Sucursal / App': order.appName || '',
+        'Subtotal': Number(order.Subtotal || 0).toFixed(2),
+        'Tarifa Envío': Number(order.TarifaEnvio || 0).toFixed(2),
+        'Total': Number(order.Total || 0).toFixed(2)
+      }
+    })
+  }, [table.getFilteredRowModel().rows, palaPizzaStatusLabels])
+
   const getAvatar = (params: Pick<OrdenType, 'imagenCliente' | 'Cliente'>) => {
     const { imagenCliente } = params
 
@@ -1323,7 +1382,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
               <div className='step-4'>
                 <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ORDENES}>
-                  <Buttonexport data={data} />
+                  <Buttonexport data={exportData} />
                 </AccionPermisoWrapper>
               </div>
 
