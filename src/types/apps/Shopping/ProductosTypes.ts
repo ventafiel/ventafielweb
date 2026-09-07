@@ -25,6 +25,11 @@ export type ProductosTypes2 = {
   montoRegalo?: number | null
 
   itbis: number
+  etiquetaId?: number | null
+  etiqueta?: {
+    id: number
+    nombre: string
+  } | null
   nombreCategoria: string
   nombreEstados: string
   Nombre: string

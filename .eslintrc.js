@@ -56,6 +56,7 @@ module.exports = {
         count: 1
       }
     ],
+    'import/namespace': 0,
     'import/named': 0,
     'import/no-unresolved': [
       'error',

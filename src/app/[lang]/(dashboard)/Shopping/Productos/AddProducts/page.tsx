@@ -29,7 +29,7 @@ import type {
 } from '@/types/apps/Shopping/ProductosTypes'
 
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import { InsertProducts, GetProductsSizes, GetProductsColors } from '@/libs/ShoppingApi/ProductosRequest'
+import { InsertProducts, GetProductsSizes, GetProductsColors, GetEtiquetas } from '@/libs/ShoppingApi/ProductosRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
@@ -64,7 +64,11 @@ import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
 
+<<<<<<< HEAD
 // Comparte con la tabla la ultima categoria usada para regresar al mismo filtro.
+=======
+// Comparte con la tabla la ultima categoria usada para regresar al mismo filtro...
+>>>>>>> 03c28e889063e6a633ebd8b5fd05900c2fbd5185
 const PRODUCTOS_CATEGORY_STORAGE_KEY = 'ShoppingProductosLastCategoryId'
 
 function AddProductos() {
@@ -111,6 +115,7 @@ function AddProductos() {
 
   const [productSizes, setProductSizes] = useState<ProductSizes[]>([])
   const [productColors, setProductColors] = useState<ProductColors[]>([])
+  const [etiquetas, setEtiquetas] = useState<Array<{ id: number; nombre: string }>>([])
   const [, setVariantList] = useState<productConfg[]>([])
   const [, setFoodVariantList] = useState<productConfgFood[]>([])
 
@@ -326,9 +331,11 @@ function AddProductos() {
     try {
       const sizes = await GetProductsSizes()
       const colors = await GetProductsColors()
+      const etiquetasResponse = await GetEtiquetas()
 
       setProductSizes(sizes || [])
       setProductColors(colors || [])
+      setEtiquetas(Array.isArray(etiquetasResponse) ? etiquetasResponse : [])
     } catch (error) {
       console.error('Error cargando dropdown info:', error);
     }
@@ -379,6 +386,7 @@ function AddProductos() {
     puntosTotal: 0,
 
     itbis: 0,
+    etiquetaId: null,
     nombreCategoria: '',
     nombreEstados: '',
     Nombre: '',
@@ -414,6 +422,7 @@ function AddProductos() {
     unidad_medida: data.unidad_medida,
 
     itbis: data.itbis,
+    etiquetaId: data.etiquetaId,
     nombreCategoria: data.nombreCategoria,
     nombreEstados: data.nombreEstados,
     Nombre: data.Nombre,
@@ -771,6 +780,7 @@ function AddProductos() {
             estadoId: value.estadoId,
             code: value.code || '1',
             itbis: value.itbis || 0,
+            etiquetaId: value.etiquetaId ?? null,
             variantCategory: Number(VariantCategory),
             productConfg: value.productConfg.map(v => ({ ...v, config_id: 0 })),
             productConfgFood: value.productConfgFood.map(v => ({ ...v, config_id: 0 })),
@@ -1029,9 +1039,8 @@ function AddProductos() {
                       value={value?.precio}
                       onChange={e => {
                         const newPrice = isNaN(Number(e.target.value)) ? 0 : Number(e.target.value);
-                        const newItbis = Number((newPrice * 0.18).toFixed(2));
 
-                        setValue({ ...value, precio: newPrice, itbis: newItbis });
+                        setValue({ ...value, precio: newPrice });
                       }}
                     />
                   </div>
@@ -1131,6 +1140,31 @@ function AddProductos() {
                         setValue({ ...value, itbis: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
                       }
                     />
+                  </div>
+                </div>
+              </Grid>
+              <Grid item xs={12} sm={8} md={8} lg={6} style={{ marginBottom: '16px' }}>
+                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                  <div className='flex flex-col gap-4'>
+                    <CustomTextField
+                      select
+                      className='is-[260px]'
+                      label='Etiqueta'
+                      value={value.etiquetaId ?? ''}
+                      onChange={e =>
+                        setValue({
+                          ...value,
+                          etiquetaId: e.target.value === '' ? null : Number(e.target.value)
+                        })
+                      }
+                    >
+                      <MenuItem value=''>Sin etiqueta</MenuItem>
+                      {etiquetas.map(etiqueta => (
+                        <MenuItem key={etiqueta.id} value={etiqueta.id}>
+                          {etiqueta.nombre}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
                   </div>
                 </div>
               </Grid>
