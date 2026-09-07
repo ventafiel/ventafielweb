@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { SyntheticEvent } from 'react'
 
 // Next Imports
@@ -120,7 +120,7 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
     setValue(newValue)
   }
 
-  const filterDataByTime = (period: string, data: TabType[]) => {
+  const filterDataByTime = useCallback((period: string, data: TabType[]) => {
 
 
 
@@ -148,7 +148,11 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
     })
 
     return filteredData
-  }
+  }, [])
+
+  useEffect(() => {
+    setFilteredData(filterDataByTime(timeFilter, tabData))
+  }, [filterDataByTime, tabData, timeFilter])
 
   const menuOptions = [
     {

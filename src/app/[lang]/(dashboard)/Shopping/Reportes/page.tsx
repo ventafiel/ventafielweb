@@ -19,6 +19,80 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useTour } from '@reactour/tour'
 import { usDollarFormatter } from '@/utils/Formatter'
 
+const MonthMap: { [key: string]: number } = {
+  January: 0,
+  February: 1,
+  March: 2,
+  April: 3,
+  May: 4,
+  June: 5,
+  July: 6,
+  August: 7,
+  September: 8,
+  October: 9,
+  November: 10,
+  December: 11,
+  Enero: 0,
+  Febrero: 1,
+  Marzo: 2,
+  Abril: 3,
+  Mayo: 4,
+  Junio: 5,
+  Julio: 6,
+  Agosto: 7,
+  Septiembre: 8,
+  Octubre: 9,
+  Noviembre: 10,
+  Diciembre: 11
+}
+
+const defaultMonthlyData = (): number[] => Array(12).fill(0)
+
+const getMonthIndex = (item: any, fallbackIndex: number) => {
+  const rawMonth = item?.months ?? item?.month ?? item?.mes ?? item?.Month ?? item?.Mes
+
+  if (typeof rawMonth === 'number') {
+    return rawMonth >= 1 && rawMonth <= 12 ? rawMonth - 1 : fallbackIndex
+  }
+
+  if (typeof rawMonth === 'string') {
+    const monthNumber = Number(rawMonth)
+
+    if (!Number.isNaN(monthNumber) && monthNumber >= 1 && monthNumber <= 12) {
+      return monthNumber - 1
+    }
+
+    return MonthMap[rawMonth] ?? fallbackIndex
+  }
+
+  return fallbackIndex
+}
+
+const getMonthlyValue = (item: any) => {
+  const value = item?.count ?? item?.total ?? item?.monto ?? item?.amount ?? item?.value ?? item
+  const numericValue = Number(value)
+
+  return Number.isFinite(numericValue) ? numericValue : 0
+}
+
+const normalizeMonthlySeries = (data: any): number[] => {
+  const values = Array.isArray(data) ? data : []
+
+  if (values.every(item => typeof item === 'number')) {
+    return defaultMonthlyData().map((_, index) => Number(values[index] ?? 0))
+  }
+
+  return values.reduce<number[]>((months, item, index) => {
+    const monthIndex = getMonthIndex(item, index)
+
+    if (monthIndex >= 0 && monthIndex < 12) {
+      months[monthIndex] = getMonthlyValue(item)
+    }
+
+    return months
+  }, defaultMonthlyData())
+}
+
 export default function Reportes() {
   const { setIsOpen, setCurrentStep } = useTour()
 
@@ -88,15 +162,16 @@ export default function Reportes() {
 
 
       const formattedData = [{ data: resp.datosOrdensbyWeek.chartDataWeek.orderByWeek.data }];
-      const fromatterDataProfitPorYear = [{ data: resp.datosOrdensbyYear.chartData.profitYears.data }];
-      const fromatterDataSalesPorYear = [{ data: resp.datosOrdensbyYear.chartData.salesByYears.data }];
-      const fromatterDataOrderPorYear = [{ data: resp.datosOrdensbyYear.chartData.orderByYear.data }];
+      const fromatterDataProfitPorYear = [{ data: normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.profitYears.data) }];
+      const fromatterDataSalesPorYear = [{ data: normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.salesByYears.data) }];
+      const fromatterDataOrderPorYear = [{ data: normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.orderByYear.data) }];
       const sum = resp.datosOrdensbyWeek.chartDataWeek.orderByWeek.data.reduce((total:any, value:any) => total + value, 0);
+      const yearlyTransactionsData = normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.transationThisYerar.data)
 
 
       const formattedDatatransaction = [{
-        data: resp.datosOrdensbyYear.chartData.transationThisYerar.data,
-        total: resp.datosOrdensbyYear.chartData.transationThisYerar.data.reduce((total: number, value: number) => total + value, 0)
+        data: yearlyTransactionsData,
+        total: yearlyTransactionsData.reduce((total: number, value: number) => total + value, 0)
       }];
   
       const formattedDataProfit = [{
