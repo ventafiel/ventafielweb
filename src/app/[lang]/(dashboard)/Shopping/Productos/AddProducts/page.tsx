@@ -64,11 +64,7 @@ import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
 
-<<<<<<< HEAD
-// Comparte con la tabla la ultima categoria usada para regresar al mismo filtro.
-=======
 // Comparte con la tabla la ultima categoria usada para regresar al mismo filtro...
->>>>>>> 03c28e889063e6a633ebd8b5fd05900c2fbd5185
 const PRODUCTOS_CATEGORY_STORAGE_KEY = 'ShoppingProductosLastCategoryId'
 
 function AddProductos() {
