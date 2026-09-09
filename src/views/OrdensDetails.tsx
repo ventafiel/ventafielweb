@@ -21,6 +21,23 @@ import { GetAllDireccionUsuario } from '@/libs/FidelizacionApi/FidelizacionReque
 import { useEffect, useState } from 'react'
 import type { OrdenType, productosType, OrderMountsType } from '@/types/apps/Shopping/Ordenes'
 
+const getOrderCurrencyCode = (...sources: any[]) => {
+  const rawCurrency = sources.reduce<string | undefined>((currency, source) => {
+    return currency ?? source?.currency ?? source?.Currency ?? source?.moneda ?? source?.Moneda ?? source?.divisa ?? source?.Divisa
+  }, undefined)
+
+  const currencyCode = String(rawCurrency ?? 'DOP').toUpperCase()
+
+  return currencyCode === 'USD' || currencyCode === 'DOP' ? currencyCode : 'DOP'
+}
+
+const formatOrderCurrency = (value: number, currencyCode: string) => {
+  return new Intl.NumberFormat(currencyCode === 'USD' ? 'en-US' : 'es-DO', {
+    style: 'currency',
+    currency: currencyCode
+  }).format(Number(value) || 0)
+}
+
 
 export default function OrdenesDetail() {
   const params = useParams()
@@ -121,6 +138,7 @@ export default function OrdenesDetail() {
   const tarifaenvio = orderMounts?.TarifaEnvio ?? (data?.[0]?.TarifaEnvio ?? 0)
   const impuesto = orderMounts?.TotalITBIS ?? (data?.[0]?.ITBS ?? 0)
   const total = orderMounts?.Total ?? (data?.[0]?.Total ?? (Number(subtotal) + Number(tarifaenvio) + Number(impuesto)))
+  const currencyCode = getOrderCurrencyCode(orderMounts, dataClient, data?.[0])
 
   // const cliente = dataClient?.Cliente || ''
   // const clienteid = dataClient?.ClienteID || 0
@@ -270,7 +288,7 @@ export default function OrdenesDetail() {
                 {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.OrderDetails}
               </Typography>
               <br />
-              <OrdenesDetailTable dataTable={data} />
+              <OrdenesDetailTable dataTable={data} currencyCode={currencyCode} />
             </CardContent>
             <CardContent style={{ paddingTop: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}> {/* Ajusta el ancho según sea necesario */}
@@ -280,7 +298,7 @@ export default function OrdenesDetail() {
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Subtotal}
                     </Typography>
                     <Typography variant='h5'>
-                      {`$${Number(subtotal).toFixed(2)}`}
+                      {formatOrderCurrency(subtotal, currencyCode)}
                     </Typography>
                   </div>
 
@@ -289,7 +307,7 @@ export default function OrdenesDetail() {
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.TarifaEnvio}
                     </Typography>
                     <Typography variant='h5'>
-                      {`$${Number(tarifaenvio).toFixed(2)}`}
+                      {formatOrderCurrency(tarifaenvio, currencyCode)}
                     </Typography>
                   </div>
 
@@ -298,7 +316,7 @@ export default function OrdenesDetail() {
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Impuesto}
                     </Typography>
                     <Typography variant='h5'>
-                      {`$${Number(impuesto).toFixed(2)}`}
+                      {formatOrderCurrency(impuesto, currencyCode)}
                     </Typography>
                   </div>
 
@@ -307,7 +325,7 @@ export default function OrdenesDetail() {
                       {TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total}
                     </Typography>
                     <Typography variant='h5'>
-                      {`$${Number(total).toFixed(2)}`}
+                      {formatOrderCurrency(total, currencyCode)}
                     </Typography>
                   </div>
                 </div>
@@ -407,7 +425,7 @@ export default function OrdenesDetail() {
                 <CustomAvatar src='/images/avatars/1.png' size={32} />
                 <div className='flex flex-col flex-wrap'>
                   <Typography variant='h5'>{`${dataCliente[0].nombre}`}</Typography>
-                  <Typography>Custumer</Typography>
+                  <Typography>Customer</Typography>
                 </div>
               </div>
               <br />
