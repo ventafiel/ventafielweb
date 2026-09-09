@@ -34,12 +34,30 @@ type FormDataType = {
   nombre: string
   descripcion: string
   imagenUrl: string | null
-  isEnable: any
-  isCategoria_principal: any
+  isEnable: number
+  isCategoria_principal: number
   categoria_principal: number
 }
 
 const CATEGORY_DESCRIPTION_MAX_LENGTH = 24
+
+// La API puede devolver estados como boolean, numero o texto.
+// El select trabaja con 1/0, asi evitamos que true se guarde como false al editar.
+const normalizeSelectStatus = (value: unknown, defaultValue = 1) => {
+  if (value === undefined || value === null || value === '') return defaultValue
+
+  if (typeof value === 'boolean') return value ? 1 : 0
+
+  if (typeof value === 'number') return value === 1 ? 1 : 0
+
+  if (typeof value === 'string') {
+    const normalizedValue = value.trim().toLowerCase()
+
+    return normalizedValue === 'true' || normalizedValue === '1' || normalizedValue === 'activo' ? 1 : 0
+  }
+
+  return defaultValue
+}
 
 // Vars
 
@@ -67,8 +85,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     nombre: data?.nombre || '',
     descripcion: data?.descripcion?.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH) || '',
     imagenUrl: data?.imagenUrl || null,
-    isEnable: data?.isEnable == undefined ? 1 : data?.isEnable,
-    isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : data?.isCategoria_principal,
+    isEnable: normalizeSelectStatus(data?.isEnable, 1),
+    isCategoria_principal: normalizeSelectStatus(data?.isCategoria_principal, 0),
     categoria_principal: data?.categoria_principal || 0
   }
 

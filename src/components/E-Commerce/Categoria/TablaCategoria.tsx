@@ -80,6 +80,22 @@ type CategoriaTypeWithAction = CategoriaTypes & {
   action?: string
 }
 
+// La API puede devolver isEnable como boolean, numero o texto.
+// Este helper evita que valores como "false" se interpreten como activos por Boolean("false").
+const isCategoryEnabled = (value: unknown) => {
+  if (typeof value === 'boolean') return value
+
+  if (typeof value === 'number') return value === 1
+
+  if (typeof value === 'string') {
+    const normalizedValue = value.trim().toLowerCase()
+
+    return normalizedValue === 'true' || normalizedValue === '1' || normalizedValue === 'activo'
+  }
+
+  return false
+}
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -181,7 +197,7 @@ const TablaCategoria = () => {
 
   const handleEnableCategory = async (row: CategoriaTypes) => {
     try {
-      const nuevoEstado = !Boolean(row.isEnable)
+      const nuevoEstado = !isCategoryEnabled(row.isEnable)
       const isCategoriaPrincipal = Boolean(row.isCategoria_principal)
 
       const payload: any = {
@@ -286,7 +302,7 @@ const TablaCategoria = () => {
           <div className='flex items-center'>
             <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_CATEGORIA_ECOMMERCE}>
               <Switch
-                checked={Boolean(row.original.isEnable)}
+                checked={isCategoryEnabled(row.original.isEnable)}
                 onChange={() => handleEnableCategory(row.original)}
               />
             </AccionPermisoWrapper>
