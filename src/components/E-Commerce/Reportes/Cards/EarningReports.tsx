@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useCallback, useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { SyntheticEvent } from 'react'
 
 // Next Imports
@@ -42,13 +42,44 @@ type ApexChartSeriesData = Exclude<ApexChartSeries[0], number>
 
 type TabCategory = 'orders' | 'sales' | 'profit' | 'income'
 
+// Cada tab puede traer data por periodo; asi el menu no corta la serie anual.
+type TimeFilter = 'Semana Pasada' | 'Mes Pasado' | 'Año Pasado'
+type PeriodSeries = {
+  week: ApexChartSeries
+  month: ApexChartSeries
+  year: ApexChartSeries
+}
+
 type TabType = {
   type: TabCategory
   avatarIcon: string
-  series: ApexChartSeries
+  series: ApexChartSeries | PeriodSeries
 }
 
-const renderTabs = (value: TabCategory, tabData: Array<TabType>) => {
+type RenderTabType = Omit<TabType, 'series'> & { series: ApexChartSeries }
+
+const getSeriesData = (series: ApexChartSeries) => ((series[0] as ApexChartSeriesData)?.data as number[]) ?? []
+
+const isPeriodSeries = (series: TabType['series']): series is PeriodSeries => {
+  return !Array.isArray(series) && 'week' in series && 'month' in series && 'year' in series
+}
+
+const getSeriesByTimeFilter = (series: TabType['series'], timeFilter: TimeFilter): ApexChartSeries => {
+  if (!isPeriodSeries(series)) {
+    return series
+  }
+
+  switch (timeFilter) {
+    case 'Semana Pasada':
+      return series.week
+    case 'Mes Pasado':
+      return series.month
+    default:
+      return series.year
+  }
+}
+
+const renderTabs = (value: TabCategory, tabData: Array<RenderTabType>) => {
   return tabData.map((item, index) => (
     <Tab
       key={index}
@@ -78,11 +109,12 @@ const renderTabPanels = (
   theme: Theme,
   options: ApexOptions,
   colors: string[],
-  tabData: Array<TabType>
+  tabData: Array<RenderTabType>
 ) => {
   return tabData.map((item, index) => {
-    const max = Math.max(...((item.series[0] as ApexChartSeriesData).data as number[]))
-    const seriesIndex = ((item.series[0] as ApexChartSeriesData).data as number[]).indexOf(max)
+    const seriesData = getSeriesData(item.series)
+    const max = Math.max(...seriesData)
+    const seriesIndex = seriesData.indexOf(max)
 
     const finalColors = colors.map((color, i) =>
       seriesIndex === i ? rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 1)`) : color
@@ -110,8 +142,7 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
 
   // States
   const [value, setValue] = useState<TabCategory>('orders')
-  const [timeFilter, setTimeFilter] = useState('Last Year')
-  const [filteredData, setFilteredData] = useState(tabData)
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>('Año Pasado')
 
   // Hooks
   const theme = useTheme()
@@ -120,79 +151,56 @@ export const EarningReportsWithTabs = ({ tabData }: props) => {
     setValue(newValue)
   }
 
-  const filterDataByTime = useCallback((period: string, data: TabType[]) => {
+  // Selecciona la serie real del periodo elegido: semana, mes o año.
+  const filteredData = useMemo<RenderTabType[]>(
+    () =>
+      tabData.map(item => ({
+        ...item,
+        series: getSeriesByTimeFilter(item.series, timeFilter)
+      })),
+    [tabData, timeFilter]
+  )
 
+  const activeSeries = filteredData.find(item => item.type === value)?.series ?? filteredData[0]?.series ?? [{ data: [] }]
+  const activeSeriesLength = getSeriesData(activeSeries).length || 12
 
-
-    const filteredData = data.map(item => {
-      const seriesData = [...(item.series[0] as ApexChartSeriesData).data as number[]]
-
-      switch (period) {
-        case 'Last Week':
-          return {
-            ...item,
-            series: [{
-              data: seriesData.slice(-7)
-            }]
-          }
-        case 'Last Month':
-          return {
-            ...item,
-            series: [{
-              data: seriesData.slice(-30)
-            }]
-          }
-        default: 
-          return item
-      }
-    })
-
-    return filteredData
-  }, [])
-
-  useEffect(() => {
-    setFilteredData(filterDataByTime(timeFilter, tabData))
-  }, [filterDataByTime, tabData, timeFilter])
-
+  // El menu cambia el periodo visible; los datos ya llegan separados desde page.tsx.
   const menuOptions = [
     {
-      text: 'Last Week',
+      text: 'Semana Pasada',
       menuItemProps: {
         onClick: () => {
-          setTimeFilter('Last Week')
-          setFilteredData(filterDataByTime('Last Week', tabData))
+          setTimeFilter('Semana Pasada')
         }
       }
     },
     {
-      text: 'Last Month',
+      text: 'Mes Pasado',
       menuItemProps: {
         onClick: () => {
-          setTimeFilter('Last Month')
-          setFilteredData(filterDataByTime('Last Month', tabData))
+          setTimeFilter('Mes Pasado')
         }
       }
     },
     {
-      text: 'Last Year',
+      text: 'Año Pasado',
       menuItemProps: {
         onClick: () => {
-          setTimeFilter('Last Year')
-          setFilteredData(filterDataByTime('Last Year', tabData))
+          setTimeFilter('Año Pasado')
         }
       }
     }
   ]
 
-  const colors = Array(12).fill(rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 0.16)`))
+  const colors = Array(activeSeriesLength).fill(rgbaToHex(`rgb(${theme.palette.primary.mainChannel} / 0.16)`))
 
   const getAxisCategories = () => {
     switch(timeFilter) {
-      case 'Last Week':
+      case 'Semana Pasada':
         return ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom']
-      case 'Last Month':
-        return Array.from({length: 30}, (_, i) => (i + 1).toString())
-      default: // Last Year
+      case 'Mes Pasado':
+        return Array.from({length: activeSeriesLength}, (_, i) => (i + 1).toString())
+      default:
         return ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
     }
   }

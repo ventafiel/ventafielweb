@@ -68,15 +68,72 @@ const getMonthIndex = (item: any, fallbackIndex: number) => {
   return fallbackIndex
 }
 
-const getMonthlyValue = (item: any) => {
-  const value = item?.count ?? item?.total ?? item?.monto ?? item?.amount ?? item?.value ?? item
+const getMonthlyValue = (item: any, valueKeys: string[]) => {
+  const value =
+    valueKeys.reduce<any>((foundValue, key) => {
+      return foundValue ?? item?.[key]
+    }, undefined) ?? item
+
   const numericValue = Number(value)
 
   return Number.isFinite(numericValue) ? numericValue : 0
 }
 
-const normalizeMonthlySeries = (data: any): number[] => {
-  const values = Array.isArray(data) ? data : []
+const getChartData = (chartData: any, keys: string[]) => {
+  const chart = keys.reduce<any>((foundChart, key) => {
+    return foundChart ?? chartData?.[key]
+  }, undefined)
+
+  return chart?.data ?? chart ?? []
+}
+
+const getNumericSeries = (data: any, length?: number) => {
+  const values = Array.isArray(data) ? data : Object.values(data ?? {})
+  const numericValues = values.map(value => Number(value ?? 0)).map(value => (Number.isFinite(value) ? value : 0))
+
+  return typeof length === 'number'
+    ? Array.from({ length }, (_, index) => numericValues[index] ?? 0)
+    : numericValues
+}
+
+const sumSeries = (data: any) => getNumericSeries(data).reduce((total, value) => total + value, 0)
+
+const getFirstSeriesWithData = (...seriesList: any[]) => {
+  return seriesList.find(series => sumSeries(series) > 0) ?? seriesList[0] ?? []
+}
+
+// Normaliza semana/mes a una cantidad fija de puntos para que ApexCharts reciba arrays completos.
+const getFixedSeries = (data: any, valueKeys: string[], length: number) => {
+  const values = Array.isArray(data) ? data : Object.values(data ?? {})
+
+  if (values.every(item => typeof item === 'number')) {
+    return Array.from({ length }, (_, index) => Number(values[index] ?? 0))
+  }
+
+  return values.reduce<number[]>((series, item, index) => {
+    const rawIndex =
+      item?.day ??
+      item?.dia ??
+      item?.Day ??
+      item?.Dia ??
+      item?.days ??
+      item?.dias ??
+      item?.Days ??
+      item?.Dias
+
+    const parsedIndex = Number(rawIndex)
+    const seriesIndex = Number.isFinite(parsedIndex) && parsedIndex >= 1 ? parsedIndex - 1 : index
+
+    if (seriesIndex >= 0 && seriesIndex < length) {
+      series[seriesIndex] = getMonthlyValue(item, valueKeys)
+    }
+
+    return series
+  }, Array(length).fill(0))
+}
+
+const normalizeMonthlySeries = (data: any, valueKeys: string[]): number[] => {
+  const values = Array.isArray(data) ? data : Object.values(data ?? {})
 
   if (values.every(item => typeof item === 'number')) {
     return defaultMonthlyData().map((_, index) => Number(values[index] ?? 0))
@@ -86,11 +143,41 @@ const normalizeMonthlySeries = (data: any): number[] => {
     const monthIndex = getMonthIndex(item, index)
 
     if (monthIndex >= 0 && monthIndex < 12) {
-      months[monthIndex] = getMonthlyValue(item)
+      months[monthIndex] = getMonthlyValue(item, valueKeys)
     }
 
     return months
   }, defaultMonthlyData())
+}
+
+const orderValueKeys = ['count', 'orders', 'order', 'ordenes', 'orden', 'total', 'value']
+
+const salesValueKeys = [
+  'sales',
+  'sale',
+  'ventas',
+  'venta',
+  'revenue',
+  'Revenue',
+  'totalSales',
+  'totalSale',
+  'totalVentas',
+  'totalVenta',
+  'montoVentas',
+  'montoVenta',
+  'monto',
+  'total',
+  'amount',
+  'value'
+]
+
+const profitValueKeys = ['profit', 'profits', 'benefit', 'benefits', 'beneficio', 'beneficios', 'monto', 'total', 'amount', 'value']
+
+// Estado inicial del Resumen de ganancias: semana pasada, mes pasado y año pasado.
+const emptyEarningPeriodSeries = {
+  week: [{ data: Array(7).fill(0) }],
+  month: [{ data: Array(30).fill(0) }],
+  year: [{ data: Array(12).fill(0) }]
 }
 
 export default function Reportes() {
@@ -129,9 +216,10 @@ export default function Reportes() {
   const [ProfitPorSemana, SetProfitPorSemana] = useState([{ data: [0, 0, 0, 0, 0, 0, 0], total: 0 }]);
   const [totalTransaccionesAñoPasado, SetTotalTransaccionesAñoPasado] = useState([{ data: [0,0,0,0,0,0,0,0,0,0,0,0], total: 0 }])
   const [Transaccionesbycountry, SetTransaccionesbycountry] = useState([])
-  const [ProfitPorYear, SetProfitPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
-  const [SalesPorYear, SetSalesPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
-  const [OrderPorYear, SetOrderPorYear] = useState([{ data: [0, 0, 0, 0, 0, 0, 0,0,0,0,0,0]}]);
+
+  const [ProfitReportSeries, SetProfitReportSeries] = useState(emptyEarningPeriodSeries);
+  const [SalesReportSeries, SetSalesReportSeries] = useState(emptyEarningPeriodSeries);
+  const [OrderReportSeries, SetOrderReportSeries] = useState(emptyEarningPeriodSeries);
   const [, SetdatosTarjeta] = useState([])
   const [totalMonto, SetTotalMonto] = useState(0);
   const [dataT, setDataT] = useState<any[]>([]);
@@ -161,12 +249,96 @@ export default function Reportes() {
     GetReportsDataEcommerce(params.empresaId).then(resp=>{
 
 
-      const formattedData = [{ data: resp.datosOrdensbyWeek.chartDataWeek.orderByWeek.data }];
-      const fromatterDataProfitPorYear = [{ data: normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.profitYears.data) }];
-      const fromatterDataSalesPorYear = [{ data: normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.salesByYears.data) }];
-      const fromatterDataOrderPorYear = [{ data: normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.orderByYear.data) }];
-      const sum = resp.datosOrdensbyWeek.chartDataWeek.orderByWeek.data.reduce((total:any, value:any) => total + value, 0);
-      const yearlyTransactionsData = normalizeMonthlySeries(resp.datosOrdensbyYear.chartData.transationThisYerar.data)
+      const yearlyChartData = resp.datosOrdensbyYear.chartData
+
+      // El resumen anual debe usar año pasado; si backend no lo envia, queda en cero.
+      const earningYearlyChartData =
+        resp.datosOrdensbyLastYear?.chartData ??
+        resp.datosOrdenesbyLastYear?.chartData ??
+        resp.datosOrdensbyYearLast?.chartData ??
+        {}
+
+      const weeklyChartData = resp.datosOrdensbyWeek.chartDataWeek
+      
+      // Mes pasado debe llegar como bloque propio del backend para no cortarlo desde la serie anual.
+      const monthlyChartData =
+        resp.datosOrdensbyMonth?.chartDataMonth ??
+        resp.datosOrdensbyMonth?.chartData ??
+        resp.datosOrdenesbyMonth?.chartDataMonth ??
+        resp.datosOrdenesbyMonth?.chartData ??
+        {}
+
+      const profitByYearData = getChartData(earningYearlyChartData, ['profitYears', 'profitByYears', 'profitByYear', 'benefitByYears', 'beneficiosByYear'])
+      const salesByYearData = getChartData(earningYearlyChartData, ['salesByYears', 'salesByYear', 'salesYears', 'ventasByYears', 'ventasByYear', 'ventasYears'])
+      const orderByYearData = getChartData(earningYearlyChartData, ['orderByYear', 'orderByYears', 'ordersByYear', 'ordenesByYear'])
+      const currentSalesByYearData = getChartData(yearlyChartData, ['salesByYears', 'salesByYear', 'salesYears', 'ventasByYears', 'ventasByYear', 'ventasYears'])
+
+      // Semana Pasada: cada serie debe traer 7 posiciones, una por dia.
+      const orderByWeekData = getNumericSeries(
+        getChartData(weeklyChartData, ['orderByWeek', 'orderWeek', 'ordersByWeek', 'ordenesByWeek']),
+        7
+      )
+
+      const salesByWeekData = getNumericSeries(
+        getChartData(weeklyChartData, ['salesByWeek', 'salesWeek', 'salesWeeks', 'ventasByWeek', 'ventasWeek']),
+        7
+      )
+      
+      const profitByWeekData = getNumericSeries(
+        getChartData(weeklyChartData, ['profitByWeek', 'profitWeek', 'profitYears', 'benefitByWeek', 'beneficiosByWeek']),
+        7
+      )
+
+      // Mes Pasado: cada serie debe traer los dias del mes anterior.
+      const orderByMonthData = getFixedSeries(
+        getChartData(monthlyChartData, ['orderByMonth', 'orderMonth', 'ordersByMonth', 'ordenesByMonth']),
+        orderValueKeys,
+        30
+      )
+
+      const salesByMonthData = getFixedSeries(
+        getChartData(monthlyChartData, ['salesByMonth', 'salesMonth', 'ventasByMonth', 'ventasMonth']),
+        salesValueKeys,
+        30
+      )
+
+      const profitByMonthData = getFixedSeries(
+        getChartData(monthlyChartData, ['profitByMonth', 'profitMonth', 'benefitByMonth', 'beneficiosByMonth']),
+        profitValueKeys,
+        30
+      )
+
+      const formattedData = [{ data: orderByWeekData }];
+      const formattedDataProfitPorYear = [{ data: normalizeMonthlySeries(profitByYearData, profitValueKeys) }];
+      const formattedDataSalesPorYear = [{ data: normalizeMonthlySeries(salesByYearData, salesValueKeys) }];
+      const formattedDataOrderPorYear = [{ data: normalizeMonthlySeries(orderByYearData, orderValueKeys) }];
+
+      // Estas tres estructuras alimentan los tabs orders/sales/profit del informe de ganancias.
+      const formattedDataProfitReport = {
+        week: [{ data: profitByWeekData }],
+        month: [{ data: profitByMonthData }],
+        year: formattedDataProfitPorYear
+      };
+
+      const formattedDataSalesReport = {
+        week: [{ data: salesByWeekData }],
+        month: [{ data: salesByMonthData }],
+        year: formattedDataSalesPorYear
+      };
+
+      const formattedDataOrderReport = {
+        week: [{ data: orderByWeekData }],
+        month: [{ data: orderByMonthData }],
+        year: formattedDataOrderPorYear
+      };
+      
+      const sum = sumSeries(orderByWeekData);
+      const yearlyTransactionsRawData = getChartData(yearlyChartData, ['transationThisYerar', 'transactionThisYear', 'transactionsThisYear', 'transaccionesThisYear'])
+      
+      const yearlyTransactionsData = normalizeMonthlySeries(
+        getFirstSeriesWithData(yearlyTransactionsRawData, currentSalesByYearData),
+        salesValueKeys
+      )
 
 
       const formattedDatatransaction = [{
@@ -176,9 +348,9 @@ export default function Reportes() {
   
       const formattedDataProfit = [{
       
-        data: resp.datosOrdensbyWeek.chartDataWeek.profitYears.data,
+        data: profitByWeekData,
        
-        total: resp.datosOrdensbyWeek.chartDataWeek.profitYears.data.reduce((total: number, value: number) => total + value, 0)
+        total: sumSeries(profitByWeekData)
       
       }];
 
@@ -187,15 +359,18 @@ export default function Reportes() {
       SetTotalTransaccionesAñoPasado(formattedDatatransaction)
       SetProfitPorSemana(formattedDataProfit)
       SetTransaccionesbycountry(resp.datosOrdenbyCountries)
-      SetProfitPorYear(fromatterDataProfitPorYear)
-      SetSalesPorYear(fromatterDataSalesPorYear)
-      SetOrderPorYear(fromatterDataOrderPorYear)
+      
+      SetProfitReportSeries(formattedDataProfitReport)
+      SetSalesReportSeries(formattedDataSalesReport)
+      SetOrderReportSeries(formattedDataOrderReport)
       SetdatosTarjeta(resp.transationReport)
 
  
-      const totalMontoCalculado = resp.transationReport.reduce((total: number, transaccion: any) => {
-        return total + (transaccion.monto || 0); 
-      }, 0);
+      const totalMontoCalculado =
+        sumSeries(salesByWeekData) ||
+        resp.transationReport.reduce((total: number, transaccion: any) => {
+          return total + Number(transaccion.monto ?? transaccion.total ?? 0); 
+        }, 0);
 
       SetTotalMonto(totalMontoCalculado); 
       
@@ -214,19 +389,19 @@ export default function Reportes() {
 
       type: 'orders',
       avatarIcon: 'tabler-shopping-cart',
-      series: OrderPorYear
+      series: OrderReportSeries
     },
     {
 
       type: 'sales',
       avatarIcon: 'tabler-chart-bar',
-      series: SalesPorYear
+      series: SalesReportSeries
     },
     {
 
       type: 'profit',
       avatarIcon: 'tabler-currency-dollar',
-      series: ProfitPorYear
+      series: ProfitReportSeries
     }
   ]
 
@@ -250,7 +425,7 @@ export default function Reportes() {
             <DistributedBarChartOrder
               title={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.Ordenes}
               subheader={TraduccionPages(parametros)?.Compras.ComprasSubMenu.Reportes.SemanaPasada}
-              Total={String(usDollarFormatter.format(totalordenesbyweek)) }
+              Total={String(totalordenesbyweek) }
               Porcertanje=''
               series={ordenesSPasada}
               actionSelectedColor={theme.palette.action.selected}
