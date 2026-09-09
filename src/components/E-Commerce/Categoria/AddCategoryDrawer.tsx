@@ -27,6 +27,7 @@ type Props = {
   titulo: string
   data?: CategoriaTypes | null
   updateTable: () => void
+  empresaId?: number
 }
 
 type FormDataType = {
@@ -61,7 +62,7 @@ const normalizeSelectStatus = (value: unknown, defaultValue = 1) => {
 
 // Vars
 
-const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
+const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId }: Props) => {
   const { setCurrentStep, currentStep } = useTour()
 
   console.log(currentStep)
@@ -77,6 +78,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
+
+  // Cuando la tabla tiene una sucursal seleccionada, el drawer debe guardar contra esa empresa/sucursal.
+  // Si no se recibe empresaId, se usa la empresa principal del usuario como comportamiento original.
+  const empresaIdParaGuardar = empresaId || valor.empresaId
 
   //const [categorias, setCategorias] = useState<Array<FormDataType>>([])
 
@@ -177,7 +182,9 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
       const params = {
         id: formData?.id,
-        empresaId: valor.empresaId,
+
+        // Este EmpresaId define en que sucursal queda creada o actualizada la categoria.
+        empresaId: empresaIdParaGuardar,
         usuarioid: valor.usuarioid,
         nombre: formData.nombre,
         descripcion: formData.descripcion.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH),
@@ -213,7 +220,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
   }
 
   useEffect(() => {
-    GetAllPrincipalCategories(valor.empresaId).then(response => {
+    GetAllPrincipalCategories(empresaIdParaGuardar).then(response => {
       if (Array.isArray(response)) {
         //setCategorias(response)
       }

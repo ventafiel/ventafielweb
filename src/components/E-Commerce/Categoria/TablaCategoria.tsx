@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState, useMemo } from 'react'
+import { useCallback, useEffect, useState, useMemo } from 'react'
 
 // Next Imports
 // import Link from 'next/link'
@@ -52,6 +52,8 @@ import { /*Checkbox,*/ Avatar, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
 
 // api
 import { GetAllCategories, DeleteCategory, UpdateCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
@@ -155,20 +157,29 @@ const TablaCategoria = () => {
 
   const [data, setData] = useState<CategoriaTypes[]>([])
   const [updated, setUpdateTable] = useState(false)
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(false)
+  const [isSucursalesLoading, setIsSucursalesLoading] = useState(false)
+  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
+  const [selectedSucursal, setSelectedSucursal] = useState('0')
+  const showSucursalFilter = isSucursalesLoading || sucursales.length > 0
 
   const [open, setOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<CategoriaTypes | null>(null)
+
+  // Si el usuario elige una sucursal, las categorias se consultan/guardan con el empresaid de esa sucursal.
+  // "Todas las sucursales" usa la empresa principal; no combina categorias de todas las sucursales.
+  const selectedEmpresaId = selectedSucursal !== '0' ? Number(selectedSucursal) : valor.empresaId
 
   const updateTable = () => {
     setUpdateTable(updated => !updated)
   }
 
-  const handleClickOpen = (rowdata: CategoriaTypes) => {
+  const handleClickOpen = useCallback((rowdata: CategoriaTypes) => {
     setOpen(true)
 
     setSelectedCategory(rowdata)
     console.log('DATOS A EDITAR', rowdata)
-  }
+  }, [])
 
   const [deleteErroropen, setDeleteErrorOpen] = useState(false)
   const [TypeMessage, setTypeMessage] = useState<'error' | 'warning' | 'info' | 'success'>('info')
@@ -188,14 +199,73 @@ const TablaCategoria = () => {
   }
 
   useEffect(() => {
-    GetAllCategories(valor.empresaId).then(response => {
-      if (Array.isArray(response)) {
-        setData(response as CategoriaTypes[])
-      }
-    })
-  }, [updated])
+    if (!valor?.rnc) return
 
-  const handleEnableCategory = async (row: CategoriaTypes) => {
+    let isActive = true
+
+    setIsSucursalesLoading(true)
+
+    // Carga las sucursales activas de cualquier proveedor usando su RNC.
+    // Este listado puede incluir sucursales internas que la app cliente oculte con otros filtros.
+    GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+      .then(response => {
+        if (!isActive) return
+
+        const sucursalesDisponibles = Array.isArray(response) ? response : []
+
+        setSucursales(sucursalesDisponibles)
+        setSelectedSucursal('0')
+      })
+      .catch(error => {
+        if (!isActive) return
+
+        console.error('Error fetching sucursales:', error)
+        setSucursales([])
+        setSelectedSucursal('0')
+      })
+      .finally(() => {
+        if (!isActive) return
+
+        setIsSucursalesLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [valor?.rnc])
+
+  useEffect(() => {
+    if (isSucursalesLoading) return
+
+    let isActive = true
+
+    setIsCategoriesLoading(true)
+
+    // Recarga la tabla cada vez que cambia la sucursal seleccionada o se crea/edita una categoria.
+    GetAllCategories(selectedEmpresaId)
+      .then(response => {
+        if (!isActive) return
+
+        setData(Array.isArray(response) ? response as CategoriaTypes[] : [])
+      })
+      .catch(error => {
+        if (!isActive) return
+
+        console.error('Error fetching categories:', error)
+        setData([])
+      })
+      .finally(() => {
+        if (!isActive) return
+
+        setIsCategoriesLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [updated, selectedEmpresaId, isSucursalesLoading])
+
+  const handleEnableCategory = useCallback(async (row: CategoriaTypes) => {
     try {
       const nuevoEstado = !isCategoryEnabled(row.isEnable)
       const isCategoriaPrincipal = Boolean(row.isCategoria_principal)
@@ -203,7 +273,9 @@ const TablaCategoria = () => {
       const payload: any = {
         id: row.id,
         usuarioid: valor.usuarioid,
-        empresaId: valor.empresaId,
+
+        // Activar/desactivar debe apuntar a la misma sucursal que se esta viendo en el filtro.
+        empresaId: selectedEmpresaId,
         nombre: row.nombre,
         descripcion: row.descripcion,
         imagenUrl: row.imagenUrl ?? null,
@@ -225,7 +297,7 @@ const TablaCategoria = () => {
     } catch (error) {
       console.error('Error al actualizar el estado de la categoria:', error)
     }
-  }
+  }, [selectedEmpresaId, valor.usuarioid])
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
@@ -254,7 +326,7 @@ const TablaCategoria = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const respFromDeleting = DeleteCategory({ empresaId: valor.empresaId, id: row.original.id, usuarioid: valor.usuarioid })
+                      const respFromDeleting = DeleteCategory({ empresaId: selectedEmpresaId, id: row.original.id, usuarioid: valor.usuarioid })
 
                       let Respuesta: any
 
@@ -352,8 +424,7 @@ const TablaCategoria = () => {
       }),
 
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [handleClickOpen, handleEnableCategory, params, selectedEmpresaId, setCurrentStep, valor.usuarioid]
   )
 
   const table = useReactTable({
@@ -400,12 +471,36 @@ const TablaCategoria = () => {
       </Snackbar>
       <Card className='step-16'>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(params).Compras.CategoriaTabla.buscarCategoria}
-            className='is-full sm:is-auto'
-          />
+          <div className='flex flex-col sm:flex-row is-full md:is-auto items-start sm:items-center gap-4'>
+            {showSucursalFilter && (
+              <CustomTextField
+                select
+                id='select-sucursal'
+                className='is-full sm:is-[250px]'
+                SelectProps={{ displayEmpty: true }}
+                value={selectedSucursal}
+                disabled={isSucursalesLoading || isCategoriesLoading}
+                onChange={e => setSelectedSucursal(e.target.value)}
+              >
+                <MenuItem value='0'>
+                  {isSucursalesLoading ? 'Cargando sucursales...' : 'Todas las sucursales'}
+                </MenuItem>
+                {sucursales.map(sucursal => (
+                  <MenuItem key={sucursal.empresaid} value={String(sucursal.empresaid)}>
+                    {sucursal.nombre}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            )}
+
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(params).Compras.CategoriaTabla.buscarCategoria}
+              className='is-full sm:is-auto'
+              disabled={isCategoriesLoading}
+            />
+          </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField
@@ -428,6 +523,9 @@ const TablaCategoria = () => {
                   buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar}
                   Dialog={AddCategoryDrawer}
                   updateTable={updateTable}
+
+                  // El drawer de crear hereda la sucursal seleccionada para guardar en el lugar correcto.
+                  dialogProps={{ empresaId: selectedEmpresaId }}
                 />
               </AccionPermisoWrapper>
             </div>
@@ -462,11 +560,24 @@ const TablaCategoria = () => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isCategoriesLoading || isSucursalesLoading ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress disableShrink />
+                    <div className='flex items-center justify-center gap-3 py-8'>
+                      <CircularProgress size={24} />
+                      <Typography color='text.secondary'>
+                        {isSucursalesLoading ? 'Cargando sucursales...' : 'Cargando categorias...'}
+                      </Typography>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
                   </td>
                 </tr>
               </tbody>
@@ -507,6 +618,9 @@ const TablaCategoria = () => {
         titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
         setOpen={value => setOpen(value)}
         updateTable={updateTable}
+
+        // El drawer de editar tambien usa la sucursal filtrada para no actualizar la empresa principal por error.
+        empresaId={selectedEmpresaId}
       />
     </>
   )
