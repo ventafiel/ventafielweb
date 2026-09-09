@@ -82,6 +82,8 @@ type CategoriaTypeWithAction = CategoriaTypes & {
   action?: string
 }
 
+type StatusFilter = 'all' | 'active' | 'inactive'
+
 // La API puede devolver isEnable como boolean, numero o texto.
 // Este helper evita que valores como "false" se interpreten como activos por Boolean("false").
 const isCategoryEnabled = (value: unknown) => {
@@ -161,6 +163,7 @@ const TablaCategoria = () => {
   const [isSucursalesLoading, setIsSucursalesLoading] = useState(false)
   const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
   const [selectedSucursal, setSelectedSucursal] = useState('0')
+  const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('all')
   const showSucursalFilter = isSucursalesLoading || sucursales.length > 0
 
   const [open, setOpen] = useState(false)
@@ -173,6 +176,18 @@ const TablaCategoria = () => {
   const updateTable = () => {
     setUpdateTable(updated => !updated)
   }
+
+  // Filtra las categorias ya cargadas por estado sin hacer otra llamada al API.
+  // El helper isCategoryEnabled permite que funcione aunque isEnable venga como boolean, numero o texto.
+  const filteredData = useMemo(() => {
+    if (selectedStatus === 'all') return data
+
+    return data.filter(category => {
+      const isEnabled = isCategoryEnabled(category.isEnable)
+
+      return selectedStatus === 'active' ? isEnabled : !isEnabled
+    })
+  }, [data, selectedStatus])
 
   const handleClickOpen = useCallback((rowdata: CategoriaTypes) => {
     setOpen(true)
@@ -428,7 +443,7 @@ const TablaCategoria = () => {
   )
 
   const table = useReactTable({
-    data: data as any,
+    data: filteredData as any,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -493,6 +508,19 @@ const TablaCategoria = () => {
               </CustomTextField>
             )}
 
+            <CustomTextField
+              select
+              id='select-status'
+              className='is-full sm:is-[180px]'
+              value={selectedStatus}
+              disabled={isCategoriesLoading}
+              onChange={e => setSelectedStatus(e.target.value as StatusFilter)}
+            >
+              <MenuItem value='all'>Todas</MenuItem>
+              <MenuItem value='active'>Activas</MenuItem>
+              <MenuItem value='inactive'>Inactivas</MenuItem>
+            </CustomTextField>
+
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
@@ -515,7 +543,7 @@ const TablaCategoria = () => {
             </CustomTextField>
 
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CATEGORIAS_ECOMMERCE}>
-              <Buttonexport data={data} />
+              <Buttonexport data={filteredData} />
             </AccionPermisoWrapper>
             <div className='step-17'>
               <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_NUEVA_CATEGORIA}>
