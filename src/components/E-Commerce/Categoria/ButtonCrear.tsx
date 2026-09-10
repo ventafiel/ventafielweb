@@ -12,11 +12,13 @@ import OpenDialogOnElementClick from '@/components/E-Commerce/Categoria/OpenDial
 const ButtonCrearSalon = ({
   buttonTitle,
   Dialog,
-  updateTable
+  updateTable,
+  dialogProps
 }: {
   buttonTitle: string
   Dialog: any
   updateTable?: () => void
+  dialogProps?: Record<string, unknown>
 }) => {
   const CardProps: CardProps = {
     children: (
@@ -34,6 +36,9 @@ const ButtonCrearSalon = ({
         dialog={Dialog}
         titulo={buttonTitle}
         updateTable={updateTable}
+
+        // Se usa para que el drawer de categoria reciba el empresaId de la sucursal seleccionada.
+        dialogProps={dialogProps}
       />
     </>
   )
