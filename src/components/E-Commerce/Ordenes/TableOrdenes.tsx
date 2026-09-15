@@ -237,11 +237,23 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
   const currentAppName = valor.empresaName ?? valor.empresa ?? valor.nombreEmpresa ?? ''
 
+  // Las notificaciones de órdenes creadas desde un marketplace deben enviarse al marketplace.
+  // Para órdenes directas, MarketPlaceId no existe y se utiliza el EmpresaID de la tienda.
   const getNotificationEmpresaId = (marketPlaceId?: number | null, empresaId?: number | null) => {
     const parsedMarketPlaceId = Number(marketPlaceId)
 
     if (Number.isFinite(parsedMarketPlaceId) && parsedMarketPlaceId > 0) return parsedMarketPlaceId
 
+    const parsedEmpresaId = Number(empresaId)
+
+    return Number.isFinite(parsedEmpresaId) && parsedEmpresaId > 0
+      ? parsedEmpresaId
+      : Number(valor.empresaId)
+  }
+
+  // El cambio de estatus siempre pertenece a la tienda que procesará la orden.
+  // En la vista general de un marketplace, este EmpresaID debe salir del detalle de la orden y no de la sesión.
+  const getOrderEmpresaId = (empresaId?: number | null) => {
     const parsedEmpresaId = Number(empresaId)
 
     return Number.isFinite(parsedEmpresaId) && parsedEmpresaId > 0
@@ -344,7 +356,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
   const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number, marketPlaceId?: number | null, empresaId?: number | null) => {
     const params = {
-      Empresaid: valor.empresaId,
+      Empresaid: getOrderEmpresaId(empresaId),
       StatusId: StatusId,
       usuarioID: valor.usuarioid,
       Descripcion: Descripcion,
@@ -1442,7 +1454,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 16,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'Listo para Recoger',
@@ -1488,7 +1500,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 16) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 17,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'En salida para Entrega',
@@ -1536,7 +1548,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
                           if (orders[0].StatusID === 17) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: isStorePurchase ? 19 : 18,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'Despachado',
@@ -1600,7 +1612,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 19) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 20,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'En ruta',
@@ -1646,7 +1658,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 20) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 21,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'Entregado',
