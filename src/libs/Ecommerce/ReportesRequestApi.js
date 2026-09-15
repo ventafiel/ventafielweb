@@ -110,8 +110,24 @@ export const GetUltimasTransacciones = async params => {
 export const GetReportsDataEcommerce = async params => {
   try {
     const token = localStorage.getItem('Token');
+    const queryParams = new URLSearchParams()
+    const requestParams = typeof params === 'object' && params !== null ? params : { empresaId: params }
+
+    queryParams.set('empresaid', requestParams.empresaId ?? requestParams.empresaid)
+
+    if (requestParams.sucursalId && Number(requestParams.sucursalId) > 0) {
+      queryParams.set('sucursalId', requestParams.sucursalId)
+    }
+
+    if (requestParams.fechaDesde) {
+      queryParams.set('fechaDesde', requestParams.fechaDesde)
+    }
+
+    if (requestParams.fechaHasta) {
+      queryParams.set('fechaHasta', requestParams.fechaHasta)
+    }
     
-    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetReportsDataEcommerce?empresaid=${params}`, {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetReportsDataEcommerce?${queryParams.toString()}`, {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token.slice(1, -1)}`
