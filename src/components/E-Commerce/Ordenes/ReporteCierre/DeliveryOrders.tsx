@@ -1,214 +1,192 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
-import { Box, Chip, Grid, Link } from '@mui/material'
+import MenuItem from '@mui/material/MenuItem'
+import { Box, Chip, CircularProgress, Link } from '@mui/material'
 
 import classnames from 'classnames'
-import { rankItem } from '@tanstack/match-sorter-utils'
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel
-} from '@tanstack/react-table'
-import type { ColumnDef, FilterFn } from '@tanstack/react-table'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import { createColumnHelper, flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import type { ColumnDef } from '@tanstack/react-table'
 
 import CustomAvatar from '@core/components/mui/Avatar'
+import CustomTextField from '@core/components/mui/TextField'
 import Buttonexport from '@/components/utils/Buttonexport'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
+import { GetDeliveryOrders } from '@/libs/ShoppingApi/OrdenesRequest'
+import type { DeliveryOrder, PagedResponse, ReporteCierreFilters } from '@/types/apps/Shopping/ReporteCierre'
 
 import tableStyles from '@core/styles/table.module.css'
-
-declare module '@tanstack/table-core' {
-  interface FilterFns {
-    fuzzy: FilterFn<unknown>
-  }
-  interface FilterMeta {
-    itemRank: RankingInfo
-  }
-}
-
-const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  const itemRank = rankItem(row.getValue(columnId), value)
-
-  addMeta({ itemRank })
-
-  return itemRank.passed
-}
-
-type DeliveryOrderRow = {
-  orden: string
-  hora: string
-  cliente: string
-  metodoUltimos: string
-  total: number
-  estado: string
-}
+import ReportPagination from './ReportPagination'
 
 type Props = {
+  empresaId: number
+  deliveryId: number
   deliveryName: string
   imageUrl?: string
+  sucursales: Array<{ empresaid: number | string; nombre: string }>
+  filters: ReporteCierreFilters
   onBack: () => void
 }
 
-const mockOrders: DeliveryOrderRow[] = [
-  { orden: '#852', hora: '10:21', cliente: 'CRISTINE EASOM', metodoUltimos: '2356', total: 380, estado: 'Entregada' },
-  { orden: '#853', hora: '11:05', cliente: 'JAMAL WHITAKER', metodoUltimos: '4821', total: 295, estado: 'Entregada' },
-  { orden: '#854', hora: '12:47', cliente: 'LENA HOFSTADTER', metodoUltimos: '7392', total: 410, estado: 'Entregada' },
-  { orden: '#855', hora: '09:33', cliente: 'OSCAR DELANEY', metodoUltimos: '6645', total: 150, estado: 'Entregada' },
-  { orden: '#856', hora: '14:18', cliente: 'PRIYA NAMBIAR', metodoUltimos: '9017', total: 620, estado: 'Entregada' },
-  { orden: '#857', hora: '16:02', cliente: 'MARCUS LI', metodoUltimos: '1109', total: 530, estado: 'Entregada' }
-]
+const columnHelper = createColumnHelper<DeliveryOrder>()
 
-const columnHelper = createColumnHelper<DeliveryOrderRow>()
+const formatDate = (value: string) => {
+  const date = new Date(value)
 
-const DeliveryOrders = ({ deliveryName, imageUrl, onBack }: Props) => {
-  const [data] = useState<DeliveryOrderRow[]>(mockOrders)
+  return Number.isNaN(date.getTime())
+    ? 'No disponible'
+    : date.toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' })
+}
 
-  const ordenesEntregadas = data.length + 50
-  const ventasTotales = data.reduce((sum, row) => sum + row.total, 0) + 0
+const formatAmount = (value: number) =>
+  Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
-  const columns = useMemo<ColumnDef<DeliveryOrderRow, any>[]>(
+const DeliveryOrders = ({ empresaId, deliveryId, deliveryName, imageUrl, sucursales, filters, onBack }: Props) => {
+  const { anio, mes, dia, sucursalId } = filters
+  const [data, setData] = useState<DeliveryOrder[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [total, setTotal] = useState(0)
+  const [pageNumber, setPageNumber] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+
+  const sucursalNamesById = useMemo(
+    () => new Map(sucursales.map(sucursal => [Number(sucursal.empresaid), sucursal.nombre])),
+    [sucursales]
+  )
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      setLoading(true)
+      setError('')
+
+      try {
+        const response = await GetDeliveryOrders({
+          empresaid: empresaId,
+          deliveryId,
+          pageNumber,
+          pageSize,
+          anio,
+          mes,
+          dia,
+          sucursalId
+        }) as PagedResponse<DeliveryOrder>
+
+        setData(response.items)
+        setTotal(response.total)
+        setPageNumber(Math.max(1, Number(response.pageNumber) || 1))
+        setPageSize(Math.min(1000, Math.max(1, Number(response.pageSize) || pageSize)))
+      } catch (fetchError) {
+        console.error('Error fetching delivery orders:', fetchError)
+        setData([])
+        setTotal(0)
+        setError('No fue posible obtener las órdenes del delivery.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchOrders()
+  }, [deliveryId, empresaId, anio, mes, dia, sucursalId, pageNumber, pageSize])
+
+  const columns = useMemo<ColumnDef<DeliveryOrder, any>[]>(
     () => [
-      columnHelper.accessor('orden', {
+      columnHelper.accessor('ordenId', {
         header: 'ORDEN',
-        cell: ({ row }) => (
-          <Typography color='primary.main' className='font-medium'>
-            {row.original.orden}
-          </Typography>
-        )
+        cell: ({ row }) => <Typography color='primary.main' className='font-medium'>#{row.original.ordenId}</Typography>
       }),
-      columnHelper.accessor('hora', {
-        header: 'HORA',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.hora}</Typography>
+      columnHelper.accessor('fecha', {
+        header: 'FECHA',
+        cell: ({ row }) => <Typography color='text.primary'>{formatDate(row.original.fecha)}</Typography>
       }),
       columnHelper.accessor('cliente', {
         header: 'CLIENTE',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.cliente}</Typography>
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.cliente || 'Sin cliente'}</Typography>
       }),
-      columnHelper.accessor('metodoUltimos', {
-        header: 'METODO',
+      columnHelper.accessor('sucursalId', {
+        header: 'SUCURSAL',
         cell: ({ row }) => (
-          <div className='flex items-center gap-2'>
-            <i className='tabler-credit-card text-xl' style={{ color: '#FF9F43' }} />
-            <Typography color='text.primary'>...{row.original.metodoUltimos}</Typography>
-          </div>
-        )
-      }),
-      columnHelper.accessor('total', {
-        header: 'TOTAL',
-        cell: ({ row }) => (
-          <Typography className='font-medium' color='text.primary'>
-            ${row.original.total}
+          <Typography color='text.primary'>
+            {row.original.sucursalId === null
+              ? 'Sin sucursal'
+              : sucursalNamesById.get(Number(row.original.sucursalId)) ?? 'Sucursal no disponible'}
           </Typography>
         )
       }),
-      columnHelper.accessor('estado', {
+      columnHelper.accessor('subtotal', {
+        header: 'SUBTOTAL',
+        cell: ({ row }) => <Typography color='text.primary'>{formatAmount(row.original.subtotal)}</Typography>
+      }),
+      columnHelper.accessor('total', {
+        header: 'TOTAL',
+        cell: ({ row }) => <Typography className='font-medium'>{formatAmount(row.original.total)}</Typography>
+      }),
+      columnHelper.accessor('nombreEstado', {
         header: 'ESTADO',
         cell: ({ row }) => (
-          <Chip label={row.original.estado} color='success' size='small' variant='tonal' />
+          <Chip label={row.original.nombreEstado} color={row.original.statusId === 21 ? 'success' : 'warning'} size='small' variant='tonal' />
         )
       })
     ],
-    []
+    [sucursalNamesById]
   )
 
   const table = useReactTable({
     data,
     columns,
-    filterFns: { fuzzy: fuzzyFilter },
+    state: { pagination: { pageIndex: pageNumber - 1, pageSize } },
+    initialState: { pagination: { pageSize: 10 } },
+    manualPagination: true,
+    filterFns: { fuzzy: () => true },
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel()
-  })
-
-  const formattedDate = new Date().toLocaleDateString('es-DO', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
+    getSortedRowModel: getSortedRowModel()
   })
 
   return (
     <div className='flex flex-col gap-6'>
       <div className='flex justify-end'>
-        <Link
-          component='button'
-          onClick={onBack}
-          underline='hover'
-          color='error'
-          className='font-medium'
-        >
+        <Link component='button' onClick={onBack} underline='hover' color='error' className='font-medium'>
           Volver a la lista
         </Link>
       </div>
 
-      <Grid container spacing={4}>
-        <Grid item xs={12} sm={6} md={4}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar skin='light' color='success' variant='rounded' size={48}>
-                <i className='tabler-check text-2xl' />
-              </CustomAvatar>
-              <div className='flex flex-col'>
-                <Typography variant='body2' color='text.secondary'>
-                  Ordenes entregadas
-                </Typography>
-                <Typography variant='h5' color='text.primary'>
-                  {ordenesEntregadas}
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <Card>
-            <CardContent className='flex items-center gap-4'>
-              <CustomAvatar skin='light' color='success' variant='rounded' size={48}>
-                <i className='tabler-currency-dollar text-2xl' />
-              </CustomAvatar>
-              <div className='flex flex-col'>
-                <Typography variant='body2' color='text.secondary'>
-                  Ventas totales
-                </Typography>
-                <Typography variant='h5' color='text.primary'>
-                  ${ventasTotales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
       <Card>
         <CardContent className='flex justify-between flex-wrap items-center gap-4'>
           <Box className='flex items-center gap-4'>
-            {imageUrl ? (
-              <CustomAvatar src={imageUrl} skin='light' size={42} />
-            ) : (
-              <CustomAvatar skin='light' size={42} />
-            )}
+            {imageUrl ? <CustomAvatar src={imageUrl} skin='light' size={42} /> : <CustomAvatar skin='light' size={42} />}
             <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                Ordenes entregadas por {deliveryName}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                Sucursal Centro · Hoy {formattedDate}
-              </Typography>
+              <Typography color='text.primary' className='font-medium'>Órdenes asignadas a {deliveryName}</Typography>
+              <Typography variant='body2' color='text.secondary'>{total} órdenes con los filtros seleccionados</Typography>
             </div>
           </Box>
-          <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ORDENES}>
-            <Buttonexport data={data} />
-          </AccionPermisoWrapper>
+          <div className='flex items-center gap-4'>
+            <CustomTextField
+              select
+              value={pageSize}
+              onChange={event => {
+                const nextPageSize = Number(event.target.value)
+
+                setPageSize(nextPageSize)
+                setPageNumber(1)
+                table.setPageIndex(0)
+                table.setPageSize(nextPageSize)
+              }}
+              className='is-[70px]'
+            >
+              <MenuItem value='10'>10</MenuItem>
+              <MenuItem value='25'>25</MenuItem>
+              <MenuItem value='50'>50</MenuItem>
+            </CustomTextField>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ORDENES}>
+              <Buttonexport data={data} />
+            </AccionPermisoWrapper>
+          </div>
         </CardContent>
 
         <div className='overflow-x-auto'>
@@ -234,17 +212,33 @@ const DeliveryOrders = ({ deliveryName, imageUrl, onBack }: Props) => {
                 </tr>
               ))}
             </thead>
-            <tbody>
-              {table.getRowModel().rows.map(row => (
-                <tr key={row.id}>
-                  {row.getVisibleCells().map(cell => (
-                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
+            {loading ? (
+              <tbody><tr><td colSpan={columns.length} className='text-center'><CircularProgress /></td></tr></tbody>
+            ) : error ? (
+              <tbody><tr><td colSpan={columns.length} className='text-center text-error'>{error}</td></tr></tbody>
+            ) : data.length === 0 ? (
+              <tbody><tr><td colSpan={columns.length} className='text-center'>No hay órdenes para los filtros seleccionados.</td></tr></tbody>
+            ) : (
+              <tbody>
+                {table.getRowModel().rows.map(row => (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map(cell => (
+                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            )}
           </table>
         </div>
+
+        <ReportPagination
+          currentRows={data.length}
+          total={total}
+          pageNumber={pageNumber}
+          pageSize={pageSize}
+          onChange={setPageNumber}
+        />
       </Card>
     </div>
   )
