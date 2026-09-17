@@ -50,7 +50,7 @@ export type FinancialSummary = {
   descuentos: number
   itbis: number
   ventasNetas: number
-  beneficio: number
+  ingresos: number
   ticketPromedio: number
   totalOrdenes: number
   totalTransacciones: number
@@ -79,7 +79,7 @@ export const emptyFinancialSummary: FinancialSummary = {
   descuentos: 0,
   itbis: 0,
   ventasNetas: 0,
-  beneficio: 0,
+  ingresos: 0,
   ticketPromedio: 0,
   totalOrdenes: 0,
   totalTransacciones: 0

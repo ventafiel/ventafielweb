@@ -1,12 +1,24 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useTour } from '@reactour/tour'
 import type { ApexOptions } from 'apexcharts'
 import * as XLSX from 'xlsx'
 
-import { Button, Card, CardContent, Grid, LinearProgress, MenuItem, Select, TextField, Typography } from '@mui/material'
+import {
+  Backdrop,
+  Button,
+  Card,
+  CardContent,
+  CircularProgress,
+  Grid,
+  LinearProgress,
+  MenuItem,
+  Select,
+  TextField,
+  Typography
+} from '@mui/material'
 import type { SelectChangeEvent } from '@mui/material/Select'
 import { useTheme } from '@mui/material/styles'
 
@@ -87,6 +99,10 @@ export default function Reportes() {
   const [topProducts, setTopProducts] = useState<TopProductRow[]>([])
   const [profitReport, setProfitReport] = useState<ProfitReportRow[]>([])
   const [financialSummary, setFinancialSummary] = useState<FinancialSummary>(emptyFinancialSummary)
+  const [isReportLoading, setIsReportLoading] = useState(true)
+
+  // Identifica la consulta mas reciente para evitar que una respuesta anterior sobrescriba filtros nuevos.
+  const reportRequestId = useRef(0)
 
   const valor = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Values') || '{}') : {}
   const empresaId = valor?.empresaId
@@ -135,7 +151,15 @@ export default function Reportes() {
   }, [empresaId, valor?.rnc])
 
   useEffect(() => {
-    if (!empresaId) return
+    if (!empresaId) {
+      setIsReportLoading(false)
+
+      return
+    }
+
+    const requestId = ++reportRequestId.current
+
+    setIsReportLoading(true)
 
     GetReportsDataEcommerce({
       empresaId,
@@ -143,6 +167,8 @@ export default function Reportes() {
       fechaHasta: filters.hasta
     })
       .then(async resp => {
+        if (requestId !== reportRequestId.current) return
+
         // Mapeo heredado: aqui se toman exactamente las mismas series que alimentaban las cards anteriores.
         const chartDataYear = resp?.datosOrdensbyYear?.chartData ?? resp?.DatosOrdensbyYear?.ChartData ?? {}
 
@@ -155,7 +181,9 @@ export default function Reportes() {
 
         const reportProductsData = resp?.productosMasVendidos ?? resp?.ProductosMasVendidos ?? []
         const reportPaymentData = resp?.ventasPorMetodoPago ?? resp?.VentasPorMetodoPago ?? []
-        const profitReportData = resp?.reporteGanancias ?? resp?.ReporteGanancias ?? []
+
+        // Backend expone ingresos porque no existe informacion de costos suficiente para calcular utilidad.
+        const incomeReportData = resp?.reporteIngresos ?? resp?.ReporteIngresos ?? []
 
         const reportTransactions = toArray(
           resp?.transationReport ?? resp?.TransationReport ?? resp?.transactionReport ?? resp?.TransactionReport ?? []
@@ -177,7 +205,7 @@ export default function Reportes() {
         }))
 
         const productRows = mapTopProducts(reportProductsData)
-        const profitRows = mapProfitReport(profitReportData)
+        const profitRows = mapProfitReport(incomeReportData)
 
         const paymentRows = reportPaymentData.map((payment: any) => {
           const paymentView = getPaymentMethodView(
@@ -197,6 +225,8 @@ export default function Reportes() {
         const fallbackTransactions = reportTransactions.length ? [] : toArray(await GetUltimasTransacciones(empresaId))
         const transactions = reportTransactions.length ? reportTransactions : fallbackTransactions
 
+        if (requestId !== reportRequestId.current) return
+
         setReportBranches(branchRows)
         if (productosSucursal === 'todas') setTopProducts(productRows)
         setProfitReport(profitRows)
@@ -208,18 +238,23 @@ export default function Reportes() {
           descuentos: pickNumber(summary.Descuentos, summary.descuentos),
           itbis: pickNumber(summary.Itbis, summary.ITBIS, summary.itbis),
           ventasNetas: pickNumber(summary.VentasNetas, summary.ventasNetas),
-          beneficio: pickNumber(summary.Beneficio, summary.beneficio),
+          ingresos: pickNumber(summary.Ingresos, summary.ingresos),
           ticketPromedio: pickNumber(summary.TicketPromedio, summary.ticketPromedio),
           totalOrdenes: pickNumber(summary.TotalOrdenes, summary.totalOrdenes),
           totalTransacciones: pickNumber(summary.TotalTransacciones, summary.totalTransacciones, transactions.length)
         })
         setProfitPorYear([
-          { data: chartDataYear?.profitYears?.data ?? chartDataYear?.ProfitYears?.Data ?? emptyYearSeries[0].data }
+          { data: chartDataYear?.incomeYears?.data ?? chartDataYear?.IncomeYears?.Data ?? emptyYearSeries[0].data }
         ])
       })
       .catch(error => {
+        if (requestId !== reportRequestId.current) return
+
         console.error('Error fetching report data:', error)
         setDataT([])
+      })
+      .finally(() => {
+        if (requestId === reportRequestId.current) setIsReportLoading(false)
       })
   }, [empresaId, filters.desde, filters.hasta, productosSucursal])
 
@@ -387,11 +422,11 @@ export default function Reportes() {
 
   const paymentSummaryTotal = paymentChartData.reduce((total, item) => total + item.value, 0)
   const hasPaymentSales = paymentSummaryTotal > 0
-  
+
   const paymentChartSeries = (
     hasPaymentSales ? paymentChartData.map(item => item.value) : paymentChartData.map(() => 1)
   ).map(value => (Number.isFinite(value) && value > 0 ? value : 1))
-  
+
   const paymentChartLabels = paymentChartData.map(item => item.label || 'Sin datos')
   const paymentChartColors = paymentChartData.map(item => item.color || '#A8AAAE')
 
@@ -653,8 +688,8 @@ export default function Reportes() {
       color: theme.palette.info.main
     },
     {
-      title: 'Beneficio',
-      value: currency(financialSummary.beneficio),
+      title: 'Ingresos',
+      value: currency(financialSummary.ingresos),
       icon: 'tabler-trending-up',
       color: theme.palette.success.dark
     },
@@ -682,7 +717,7 @@ export default function Reportes() {
       valueColor: theme.palette.error.main
     },
     {
-      label: 'ITBIS (18%)',
+      label: 'ITBIS',
       value: currency(financialSummary.itbis),
       icon: 'tabler-percentage',
       color: theme.palette.info.main,
@@ -700,6 +735,21 @@ export default function Reportes() {
 
   return (
     <div className='step-37 flex flex-col gap-5'>
+      <Backdrop
+        open={isReportLoading}
+        role='status'
+        aria-live='polite'
+        sx={{ zIndex: currentTheme => currentTheme.zIndex.modal + 1, color: '#fff' }}
+      >
+        {/* Evita mostrar valores iniciales en cero como si fueran el resultado definitivo. */}
+        <div className='flex flex-col items-center gap-3 rounded-lg bg-black/60 px-8 py-6'>
+          <CircularProgress color='inherit' />
+          <Typography color='inherit' className='font-medium'>
+            Cargando reporte...
+          </Typography>
+        </div>
+      </Backdrop>
+
       <Card>
         <CardContent className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5'>
           {/* Estos filtros recalculan el dashboard desde el endpoint de reportes. */}
@@ -753,7 +803,7 @@ export default function Reportes() {
               <div className='mb-1 flex flex-wrap items-start justify-between gap-3'>
                 <div>
                   <Typography variant='h5' className='font-semibold'>
-                    Reporte de ganancias
+                    Reporte de ingresos
                   </Typography>
                   <Typography variant='body2' color='text.secondary' className='text-xs'>
                     Evolucion con el periodo seleccionado.
@@ -766,7 +816,7 @@ export default function Reportes() {
                   key={`profit-${profitChartCategories.join('|')}-${profitChartData.length}`}
                   type='line'
                   height='100%'
-                  series={[{ name: 'Ganancias', data: profitChartData }]}
+                  series={[{ name: 'Ingresos', data: profitChartData }]}
                   options={lineOptions}
                 />
               </div>
