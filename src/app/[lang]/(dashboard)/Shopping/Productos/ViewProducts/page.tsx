@@ -418,16 +418,25 @@ function ViewProducts() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
-                      required
-                      className='is-[260px]'
-                      placeholder='0123-4567'
-                      label='ITBIS'
-                      value={value?.itbis}
+                      select
                       disabled
-                      onChange={e =>
-                        setValue({ ...value, itbis: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
+                      className='is-[260px]'
+                      label='ITBIS'
+                      value={
+                        value?.itbis === null || value?.itbis === undefined
+                          ? ''
+                          : Number(value.itbis) === 1 || Number(value.itbis) === 0.5
+                          ? '1'
+                          : Number(value.itbis) === 0
+                          ? '0'
+                          : String(value.itbis)
                       }
-                    />
+                    >
+                      <MenuItem value='18'>18%</MenuItem>
+                      <MenuItem value='16'>16%</MenuItem>
+                      <MenuItem value='0'>0%</MenuItem>
+                      <MenuItem value='1'>0%(Exento)</MenuItem>
+                    </CustomTextField>
                   </div>
                 </div>
               </Grid>
