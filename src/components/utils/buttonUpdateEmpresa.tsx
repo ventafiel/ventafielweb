@@ -13,7 +13,8 @@ import { useParams } from 'next/navigation'
 type AddGeneralsData = {
   nombre?: string
   monto_calcular_puntos?: number
-  cantidad_punto_regalar?: number
+  puntos_genera_valor?: number
+  puntos_genera_cantidad?: number
   puntos_referimiento?: number
   puntos_valor?: number
   boletos_monto?: number

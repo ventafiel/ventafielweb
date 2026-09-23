@@ -146,6 +146,8 @@ type OrdersStatusType = {
   ID: number,
   StatusID: number,
   ClienteID: number,
+  EmpresaID?: number | null,
+  MarketPlaceId?: number | null,
   IsInStoreSales?: number | boolean | string,
   NombreDelivery?: string
 }
@@ -261,6 +263,30 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
   const currentAppName = valor.empresaName ?? valor.empresa ?? valor.nombreEmpresa ?? ''
 
+  // Las notificaciones de órdenes creadas desde un marketplace deben enviarse al marketplace.
+  // Para órdenes directas, MarketPlaceId no existe y se utiliza el EmpresaID de la tienda.
+  const getNotificationEmpresaId = (marketPlaceId?: number | null, empresaId?: number | null) => {
+    const parsedMarketPlaceId = Number(marketPlaceId)
+
+    if (Number.isFinite(parsedMarketPlaceId) && parsedMarketPlaceId > 0) return parsedMarketPlaceId
+
+    const parsedEmpresaId = Number(empresaId)
+
+    return Number.isFinite(parsedEmpresaId) && parsedEmpresaId > 0
+      ? parsedEmpresaId
+      : Number(valor.empresaId)
+  }
+
+  // El cambio de estatus siempre pertenece a la tienda que procesará la orden.
+  // En la vista general de un marketplace, este EmpresaID debe salir del detalle de la orden y no de la sesión.
+  const getOrderEmpresaId = (empresaId?: number | null) => {
+    const parsedEmpresaId = Number(empresaId)
+
+    return Number.isFinite(parsedEmpresaId) && parsedEmpresaId > 0
+      ? parsedEmpresaId
+      : Number(valor.empresaId)
+  }
+
   const handleSucursalChange = (value: string) => {
     setFilterSucursal(value)
 
@@ -270,7 +296,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     //   setFilterYear('0')
     // }
   }
-  
+
   // Función para obtener los días del mes
   const getDaysInMonth = (month: number, year: number) => {
     return new Date(year, month, 0).getDate()
@@ -337,7 +363,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
     return Number(order.StatusID) === 18 || (isStorePurchase && Number(order.StatusID) === 17)
   }
-  
+
   const canMoveToOnRoute = (statusId: number) => Number(statusId) === 19
 
   const canMoveToDelivered = (order?: Partial<OrdersStatusType>) => {
@@ -354,9 +380,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   }
 
   //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
-  const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number) => {
+  const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number, marketPlaceId?: number | null, empresaId?: number | null) => {
     const params = {
-      Empresaid: valor.empresaId,
+      Empresaid: getOrderEmpresaId(empresaId),
       StatusId: StatusId,
       usuarioID: valor.usuarioid,
       Descripcion: Descripcion,
@@ -376,7 +402,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
             // Enviar notificación al usuario sobre el cambio de estado
             try {
               const notificationData = {
-                empresaId: valor.empresaId,
+                empresaId: getNotificationEmpresaId(marketPlaceId, empresaId),
                 usuarioId: clienteId ?? 0,
                 title: `Orden #${values[0]} - ${Descripcion}`,
                 body: `El estado de la orden #${values[0]} ha cambiado a: ${Descripcion}`,
@@ -665,6 +691,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   ID: row.original.ID,
                   StatusID: row.original.StatusID,
                   ClienteID: row.original.ClienteID,
+                  EmpresaID: row.original.EmpresaID,
+                  MarketPlaceId: row.original.MarketPlaceId,
                   IsInStoreSales: row.original.IsInStoreSales
                 },
                 row.getIsSelected()
@@ -719,7 +747,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' },
                       onClick: () => {
                         if (canMoveToPreparing(row.original.StatusID)) {
-                          handlerClickEvent([row.original.ID], 17, 'Preparando', row.original.ClienteID)
+                          handlerClickEvent([row.original.ID], 17, 'Preparando', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID)
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -751,7 +779,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
                         if (canMoveToDispatched(row.original)) {
-                          handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
+                          handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID);
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -766,7 +794,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' },
                       onClick: () => {
                         if (canMoveToDelivered(row.original)) {
-                          handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
+                          handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID)
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -844,7 +872,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       onClick: () => {
                         if (canMoveToPreparing(row.original.StatusID)) {
 
-                          handlerClickEvent([row.original.ID], 16, 'Preparando', row.original.ClienteID)
+                          handlerClickEvent([row.original.ID], 16, 'Preparando', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID)
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -872,7 +900,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
                         if (canMoveToReady(row.original.StatusID)) {
 
-                          handlerClickEvent([row.original.ID], 17, 'Listo para Entregar', row.original.ClienteID)
+                          handlerClickEvent([row.original.ID], 17, 'Listo para Entregar', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID)
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -902,7 +930,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       style: { backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' },
                       onClick: () => {
                         if (canMoveToDispatched(row.original)) {
-                          handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID);
+                          handlerClickEvent([row.original.ID], 19, 'Despachado', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID);
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -918,7 +946,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       onClick: () => {
                         if (canMoveToOnRoute(row.original.StatusID)) {
 
-                          handlerClickEvent([row.original.ID], 20, 'En ruta', row.original.ClienteID)
+                          handlerClickEvent([row.original.ID], 20, 'En ruta', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID)
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -934,7 +962,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       onClick: () => {
                         if (canMoveToDelivered(row.original)) {
 
-                          handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID)
+                          handlerClickEvent([row.original.ID], 21, 'Entregado', row.original.ClienteID, row.original.MarketPlaceId, row.original.EmpresaID)
                         } else {
                           showInvalidStatusAlert()
                         }
@@ -1415,7 +1443,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           <MenuItem
                             onClick={() => {
                               if (Number(orders[0].StatusID) === 16) {
-                                handlerClickEvent(getSelectedOrderIds(), 17, 'Preparando', orders[0].ClienteID)
+                                handlerClickEvent(getSelectedOrderIds(), 17, 'Preparando', orders[0].ClienteID, orders[0].MarketPlaceId, orders[0].EmpresaID)
                               } else {
                                 sweealert.fire({
                                   text: 'No puedes saltar estados en tus órdenes',
@@ -1451,7 +1479,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                               const isValidStatus = Number(orders[0].StatusID) === 18 || (isStorePurchase && Number(orders[0].StatusID) === 17)
 
                               if (isValidStatus) {
-                                handlerClickEvent(getSelectedOrderIds(), 19, 'Despachado', orders[0].ClienteID)
+                                handlerClickEvent(getSelectedOrderIds(), 19, 'Despachado', orders[0].ClienteID, orders[0].MarketPlaceId, orders[0].EmpresaID)
                               } else {
                                 sweealert.fire({
                                   text: isStorePurchase ? 'No puedes saltar estados en tus órdenes' : 'La orden debe tener un delivery asignado',
@@ -1466,7 +1494,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                           <MenuItem
                             onClick={() => {
                               if (Number(orders[0].StatusID) === 19) {
-                                handlerClickEvent(getSelectedOrderIds(), 21, 'Entregado', orders[0].ClienteID)
+                                handlerClickEvent(getSelectedOrderIds(), 21, 'Entregado', orders[0].ClienteID, orders[0].MarketPlaceId, orders[0].EmpresaID)
                               } else {
                                 sweealert.fire({
                                   text: 'No puedes saltar estados en tus órdenes',
@@ -1485,7 +1513,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 16,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'Listo para Recoger',
@@ -1498,7 +1526,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                 for (const order of orders) {
 
                                   const notificationData = {
-                                    empresaId: valor.empresaId,
+                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Listo para Recoger`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Listo para Recoger`,
@@ -1531,7 +1559,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 16) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 17,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'En salida para Entrega',
@@ -1544,7 +1572,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                 for (const order of orders) {
 
                                   const notificationData = {
-                                    empresaId: valor.empresaId,
+                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En salida para Entrega`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En salida para Entrega`,
@@ -1576,10 +1604,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       <MenuItem
                         onClick={async () => {
                           const isStorePurchase = !canAssignDelivery(orders[0]?.IsInStoreSales);
-                          
+
                           if (orders[0].StatusID === 17) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: isStorePurchase ? 19 : 18,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'Despachado',
@@ -1592,7 +1620,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                 for (const order of orders) {
 
                                   const notificationData = {
-                                    empresaId: valor.empresaId,
+                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Despachado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Despachado`,
@@ -1643,7 +1671,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 19) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 20,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'En ruta',
@@ -1656,7 +1684,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                 for (const order of orders) {
 
                                   const notificationData = {
-                                    empresaId: valor.empresaId,
+                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - En ruta`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: En ruta`,
@@ -1689,7 +1717,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         onClick={async () => {
                           if (orders[0].StatusID === 20) {
                             const result = await UpdateStatusOrden({
-                              Empresaid: valor.empresaId,
+                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
                               StatusId: 21,
                               usuarioID: valor.usuarioid,
                               Descripcion: 'Entregado',
@@ -1702,7 +1730,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                                 for (const order of orders) {
 
                                   const notificationData = {
-                                    empresaId: valor.empresaId,
+                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
                                     usuarioId: order.ClienteID,
                                     title: `Orden #${order.ID} - Entregado`,
                                     body: `El estado de la orden #${order.ID} ha cambiado a: Entregado`,
