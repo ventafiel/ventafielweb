@@ -10,6 +10,31 @@ const CATEGORY_COLORS: Record<string, string> = {
     Extras: "#ED2127",
 };
 
+const CATEGORY_ICONS: Record<string, string> = {
+    Todos: "/images/palapizzaicons/Flatbread.png",
+    Entradas: "/images/palapizzaicons/Entradas.png",
+    Pizzas: "/images/palapizzaicons/pizza.png",
+    Pastas: "/images/palapizzaicons/Pasta 1.png",
+    Bebidas: "/images/palapizzaicons/Bebidas.png",
+    Postres: "/images/palapizzaicons/Postres.png",
+    Extras: "/images/palapizzaicons/Burger.png",
+};
+
+function CategoryImage({ category, active }: { category: string; active: boolean }) {
+    return (
+        <img
+            src={CATEGORY_ICONS[category] ?? CATEGORY_ICONS.Todos}
+            alt=""
+            width={28}
+            height={28}
+            style={{
+                objectFit: "contain",
+                filter: active ? "brightness(0) invert(1)" : "none",
+            }}
+        />
+    );
+}
+
 function CategoryIcon({ category, active }: { category: string; active: boolean }) {
     const color = active ? "#ffffff" : CATEGORY_COLORS[category] ?? "#0F7D40";
 
@@ -112,7 +137,7 @@ export default function DraweCategories({ activeCategory, setActiveCategory, cat
                         }}
                     >
                         <div className="flex justify-center">
-                            <CategoryIcon category={category.label} active={isActive} />
+                            <CategoryImage category={category.label} active={isActive} />
                         </div>
                         <div
                             style={{
