@@ -71,6 +71,13 @@ export const extractSucursalIds = (dataObj?: any): number[] => {
 
 const CATEGORY_DESCRIPTION_MAX_LENGTH = 24
 
+const normalizeIsEnable = (val: any): number => {
+  if (val === undefined || val === null) return 1
+  if (val === true || val === 1 || val === '1' || val === 'true') return 1
+
+  return 0
+}
+
 // Vars
 
 const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
@@ -97,8 +104,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     nombre: data?.nombre || '',
     descripcion: data?.descripcion?.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH) || '',
     imagenUrl: data?.imagenUrl || null,
-    isEnable: data?.isEnable == undefined ? 1 : data?.isEnable,
-    isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : data?.isCategoria_principal,
+    isEnable: normalizeIsEnable(data?.isEnable),
+    isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : Number(data?.isCategoria_principal),
     categoria_principal: data?.categoria_principal || 0
   }
 
@@ -239,7 +246,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       updateTable()
     } catch (error) {
       console.error('Error al enviar el formulario:', error)
-      setSubmitError(error instanceof Error ? error.message : 'No se pudo guardar la categoría')
+      const errorMsg =
+        TraduccionPages(params)?.Compras?.CategoriaDrawer?.errorOperacion || 'No pudo realizarse la operación'
+
+      setSubmitError(errorMsg)
     } finally {
       setIsSubmitting(false)
     }
@@ -282,10 +292,21 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
         //setCategorias(response)
       }
     })
-    setFormData(initialData)
+
+    const currentForm: FormDataType = {
+      id: data?.id || 0,
+      nombre: data?.nombre || '',
+      descripcion: data?.descripcion?.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH) || '',
+      imagenUrl: data?.imagenUrl || null,
+      isEnable: normalizeIsEnable(data?.isEnable),
+      isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : Number(data?.isCategoria_principal),
+      categoria_principal: data?.categoria_principal || 0
+    }
+
+    setFormData(currentForm)
     setSelectedSucursales(extractSucursalIds(data))
     setImageFile(null)
-    setImagePreview(initialData.imagenUrl)
+    setImagePreview(data?.imagenUrl || null)
     setSubmitError('')
   }, [open, data])
 
@@ -504,8 +525,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
             select
             fullWidth
             id='estado'
-            value={formData?.isEnable ?? 0}
-            onChange={e => setFormData({ ...formData, isEnable: parseInt(e.target.value) })}
+            value={formData?.isEnable ?? 1}
+            onChange={e => setFormData({ ...formData, isEnable: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.CategoriaDrawer.estado}
             inputProps={{ placeholder: TraduccionPages(params).Compras.CategoriaDrawer.estado }}
           >

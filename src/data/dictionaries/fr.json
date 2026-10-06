@@ -815,7 +815,8 @@
       "Completados": "Terminés",
       "Fallido": "Échoué",
       "Pagos": "Paiements en attente",
-      "Reembolsados": "Remboursés"
+      "Reembolsados": "Remboursés",
+      "errorOperacion": "L'opération n'a pas pu être effectuée"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Ajouter une nouvelle catégorie",
@@ -833,7 +834,8 @@
       "descripcionPlaceholder": "Entrez la description de la catégorie...",
       "estado": "Sélectionner l'état de la catégorie",
       "add": "Ajouter",
-      "descartar": "Annuler"
+      "descartar": "Annuler",
+      "errorOperacion": "L'opération n'a pas pu être effectuée"
     },
     "CategoriaDropDown": {
       "modificar": "Modifier",

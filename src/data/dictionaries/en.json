@@ -835,7 +835,8 @@
       "Completados": "Completed",
       "Fallido": "Failed",
       "Pagos": "Pending Payments",
-      "Reembolsados": "Refunded"
+      "Reembolsados": "Refunded",
+      "errorOperacion": "The operation could not be performed"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Add New Category",
@@ -853,7 +854,8 @@
       "descripcionPlaceholder": "Enter category description...",
       "estado": "Select category status",
       "add": "Add",
-      "descartar": "Discard"
+      "descartar": "Discard",
+      "errorOperacion": "The operation could not be performed"
     },
     "CategoriaDropDown": {
       "modificar": "Modify",
