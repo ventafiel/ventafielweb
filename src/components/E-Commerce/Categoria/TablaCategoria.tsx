@@ -12,7 +12,7 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import AddCategoryDrawer from '@/components/E-Commerce/Categoria/AddCategoryDrawer'
+import AddCategoryDrawer, { extractSucursalIds } from '@/components/E-Commerce/Categoria/AddCategoryDrawer'
 
 // Third-party Imports
 
@@ -184,6 +184,11 @@ const TablaCategoria = () => {
       const nuevoEstado = !Boolean(row.isEnable)
       const isCategoriaPrincipal = Boolean(row.isCategoria_principal)
 
+      const hasSucursalesInRow =
+        row.sucursales !== undefined ||
+        (row as any).sucursalIds !== undefined ||
+        (row as any).empresaIds !== undefined
+
       const payload: any = {
         id: row.id,
         usuarioid: valor.usuarioid,
@@ -192,7 +197,8 @@ const TablaCategoria = () => {
         descripcion: row.descripcion,
         imagenUrl: row.imagenUrl ?? null,
         isEnable: nuevoEstado,
-        isCategoria_principal: isCategoriaPrincipal
+        isCategoria_principal: isCategoriaPrincipal,
+        ...(hasSucursalesInRow ? { sucursales: extractSucursalIds(row) } : {})
       }
 
       if (!isCategoriaPrincipal) {

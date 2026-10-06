@@ -63,7 +63,8 @@ export const InsertCategory = async params => {
     descripcion: params.descripcion,
     imagenUrl: params.imagenUrl ?? null,
     isEnable: params.isEnable,
-    isCategoria_principal: params.isCategoria_principal
+    isCategoria_principal: params.isCategoria_principal,
+    sucursales: params.sucursales ?? []
   }
 
   if (params.isCategoria_principal == 0) {
@@ -100,6 +101,10 @@ export const UpdateCategory = async params => {
     imagenUrl: params.imagenUrl ?? null,
     isEnable: params.isEnable,
     isCategoria_principal: params.isCategoria_principal
+  }
+
+  if (params.sucursales !== undefined) {
+    data.sucursales = params.sucursales
   }
 
   if (params.isCategoria_principal == 0) {
