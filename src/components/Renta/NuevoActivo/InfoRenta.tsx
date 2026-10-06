@@ -16,19 +16,24 @@ import CustomTextField from '@core/components/mui/TextField'
 import { MenuItem } from '@mui/material'
 
 interface props {
+    initialModalidadRenta?: string
+    initialTiempoMinimoRenta?: number
     onModalidadRentaChange: (value: string) => void
     onTiempoMinimoRentaChange: (value: number) => void
     readOnly?: boolean
 }
 
-const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange, readOnly = false }: props) => {
-    const [modalidadRenta, setModalidadRenta] = useState('H')
-    const [tiempoMinimoRenta, setTiempoMinimoRenta] = useState(1)
+const InfoRenta = ({ initialModalidadRenta = 'H', initialTiempoMinimoRenta = 1, onModalidadRentaChange, onTiempoMinimoRentaChange, readOnly = false }: props) => {
+    const [modalidadRenta, setModalidadRenta] = useState(initialModalidadRenta || 'H')
+    const [tiempoMinimoRenta, setTiempoMinimoRenta] = useState(initialTiempoMinimoRenta || 1)
 
     useEffect(() => {
-        onModalidadRentaChange('H')
-        onTiempoMinimoRentaChange(1)
-    }, [])
+        setModalidadRenta(initialModalidadRenta || 'H')
+    }, [initialModalidadRenta])
+
+    useEffect(() => {
+        setTiempoMinimoRenta(initialTiempoMinimoRenta || 1)
+    }, [initialTiempoMinimoRenta])
 
     return (
         <Card>
@@ -50,6 +55,7 @@ const InfoRenta = ({ onModalidadRentaChange, onTiempoMinimoRentaChange, readOnly
                         >
                             <MenuItem value="H">Horas</MenuItem>
                             <MenuItem value="D">Días</MenuItem>
+                            <MenuItem value='DH'>Ambas</MenuItem>
                         </CustomTextField>
                     </Grid>
                     <Grid item xs={12} sm={6}>

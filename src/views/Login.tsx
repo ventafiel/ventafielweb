@@ -18,13 +18,13 @@ import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import { Alert, SvgIcon } from '@mui/material'
+import { Alert, SvgIcon, Dialog, DialogActions, DialogContent, DialogTitle, Button } from '@mui/material'
 import LoadingButton from '@mui/lab/LoadingButton'
 
 import classnames from 'classnames'
 
 // Type Imports
-import { AuthInfo } from '@/libs/LoginApi/LoginRequestApi'
+import { AuthInfo, GetMultipleUsers } from '@/libs/LoginApi/LoginRequestApi'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
@@ -78,6 +78,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const [Type, setType] = useState<string>('p')
 
+  const [visibleMultipleUser, setVisibleMultipleUser] = useState(false)
+  const [multipleUsers, setMultipleUsers] = useState<string[]>([])
+  const [selectedMultipleUserType, setSelectedMultipleUserType] = useState<string>('')
+
   // Vars
   const darkIllustration = '/images/illustrations/auth/v2-login-dark.png'
   const lightIllustration = '/images/illustrations/auth/v2-login-light.png'
@@ -99,26 +103,27 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
-  const params = {
-    user: email,
-    password: pass,
-    tipo: Type
-  }
+  const buildLoginParams = (tipo?: string) => ({
+    user: email.trim(),
+    password: pass.trim(),
+    tipo: tipo ?? Type
+  })
 
-  const handlerClick = async () => {
-    if (params.tipo === 'v') {
+  const handlerClick = async (tipo?: string) => {
+    const params = buildLoginParams(tipo)
+    const loginType = params.tipo
+
+    if (loginType === 'v') {
       setLoading(true)
-      const status = await ValidateStatus(params.user);
+      const status = await ValidateStatus(params.user)
       if (status !== 'Activo') {
         setLoading(false)
-        return;
+        return
       }
       await LoginUserAgaintServer()
     } else {
-      // login proveedor and cliente tooo
       await LoginUserAgaintServer()
     }
-
 
     async function LoginUserAgaintServer() {
       try {
@@ -131,42 +136,36 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
           const valueRequest = await AuthInfo(AuthRequest.responseMessage)
           updateSettings({ primaryColor: valueRequest.colorsWeb })
+
+          const isVendorType = loginType === 'v'
           let valuesData = {}
-          if (Type === 'v') {
+          if (isVendorType) {
             updateSettings({ primaryColor: '#2092EC' })
-            valuesData = { ...valueRequest, imageURL: 'https://nyc3.digitaloceanspaces.com/imagenesventalfiel/e06a6357-0559-45b7-86b3-80e7b6471869.png' };
+            valuesData = {
+              ...valueRequest,
+              imageURL: 'https://nyc3.digitaloceanspaces.com/imagenesventalfiel/e06a6357-0559-45b7-86b3-80e7b6471869.png'
+            }
           }
 
-          localStorage.setItem('Values', JSON.stringify(Type === 'v' ? valuesData : valueRequest))
+          localStorage.setItem('Values', JSON.stringify(isVendorType ? valuesData : valueRequest))
           localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
           localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
-          localStorage.setItem('LoginType', Type)
+          localStorage.setItem('LoginType', loginType)
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
-          if (Type == 'p') {
-            router.push('/MyCompany')
-          } else if (Type == 'c') {
+          const primerLink = modulos?.[0]?.link
+
+          if (loginType == 'p') {
+            router.push(primerLink)
+          } else if (loginType == 'c') {
             router.push('/Consumos/Consumos')
-          } else if (Type == 'th') {
+          } else if (loginType == 'th') {
             localStorage.setItem('tarjetaid', params.user)
             router.push('/TarjetaHabiente')
           } else {
-
-            modulos.some((mod: any) => mod.moduloid === 28) && router.push("/CRM")
-            modulos.some((mod: any) => mod.moduloid === 34) && router.push("/AppModule")
-
-
-            // if (modulos.filter((m: any) => m.moduloid === 28)[0].moduloid === 28) {
-
-            // }
-
-            // if (modulos.filter((m: any) => m.moduloid === 34)[0].moduloid === 34) {
-            //   router.push("/AppModule")
-            // }
-
-            // modulos.filter((m: any) => m.moduloid === 28)[0].moduloid === 28 ? router.push("/CRM") :
-            //   router.push("/AppModule")
+            modulos.some((mod: any) => mod.moduloid === 28) && router.push('/CRM')
+            modulos.some((mod: any) => mod.moduloid === 34) && router.push('/AppModule')
           }
         } else {
           setAlert({ message: AuthRequest.responseMessage, severity: 'error' })
@@ -216,14 +215,44 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     e.preventDefault()
     if (loading) return
 
+    const trimmedEmail = email.trim()
+    const trimmedPass = pass.trim()
+
+    if (!trimmedEmail || !trimmedPass) {
+      setAlert({ message: 'Debe completar el usuario y la contrasena.', severity: 'warning' })
+      return
+    }
+
     if (rememberMe) {
       // Guardar credenciales en localStorage si "Remember Me" está seleccionado
-      localStorage.setItem('email', email)
-      localStorage.setItem('password', pass)
+      localStorage.setItem('email', trimmedEmail)
+      localStorage.setItem('password', trimmedPass)
     } else {
       // Limpiar credenciales del localStorage si no está seleccionado
       localStorage.removeItem('email')
       localStorage.removeItem('password')
+    }
+
+    const multipleUser = await GetMultipleUsers(trimmedEmail, trimmedPass)
+
+    if (!Array.isArray(multipleUser)) {
+      if (multipleUser) {
+        setAlert({ message: multipleUser, severity: 'warning' })
+      }
+
+      return
+    }
+
+    if (multipleUser.length > 1) {
+      setMultipleUsers(Array.from(new Set(multipleUser)))
+      setSelectedMultipleUserType('')
+      setVisibleMultipleUser(true)
+      return // Detener la ejecución si hay múltiples usuarios
+    }
+
+    if (multipleUser.length === 1) {
+      await handlerClick(multipleUser[0])
+      return
     }
 
     // Ejecutar la autenticación
@@ -236,6 +265,26 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
     }
   }, [isVendor]);
 
+
+  const handleSelectMultipleUserType = async (tipo: string) => {
+    setSelectedMultipleUserType(tipo)
+    setType(tipo)
+    setVisibleMultipleUser(false)
+    await handlerClick(tipo)
+  }
+
+  const getUserTypeLabel = (tipo: string) => {
+    switch (tipo) {
+      case 'v':
+        return 'Vendedor'
+      case 'p':
+        return 'Proveedor'
+      case 'c':
+        return 'Cliente'
+      default:
+        return tipo
+    }
+  }
 
   useEffect(() => {
     if (error) {
@@ -316,7 +365,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
 
             <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
 
-              <CustomTextField
+              {/* <CustomTextField
                 autoFocus
                 fullWidth
                 select
@@ -339,11 +388,12 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 <MenuItem key={'th'} value={'th'} >
                   Tarjeta Habiente
                 </MenuItem>
-              </CustomTextField>
+              </CustomTextField> */}
 
               <CustomTextField
                 autoFocus
                 fullWidth
+                required
                 label='Email or Username'
                 placeholder='Enter your email or username'
                 value={email}
@@ -352,6 +402,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               />
               <CustomTextField
                 fullWidth
+                required
                 label='Password'
                 placeholder='············'
                 id='outlined-adornment-password'
@@ -406,6 +457,47 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           </div>
         </div>
       </div>
+
+      <Dialog
+        open={visibleMultipleUser}
+        onClose={(_, reason) => {
+          if (reason !== 'backdropClick' && reason !== 'escapeKeyDown') {
+            setVisibleMultipleUser(false)
+          }
+        }}
+        maxWidth='xs'
+        fullWidth
+        disableEscapeKeyDown
+        PaperProps={{ sx: { borderRadius: 2, minWidth: 320, minHeight: 260, width: '100%', maxWidth: 400 } }}
+      >
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, pb: 0 }}>
+          Selecciona tu tipo de usuario
+          <IconButton
+            edge='end'
+            aria-label='Cerrar'
+            onClick={() => setVisibleMultipleUser(false)}
+            size='small'
+          >
+            <SvgIcon fontSize='small'>
+              <path d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z' />
+            </SvgIcon>
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ pt: 1, pb: 3 }}>
+          <div className='flex flex-col gap-3'>
+            {multipleUsers.map(tipo => (
+              <Button
+                key={tipo}
+                variant='outlined'
+                fullWidth
+                onClick={() => handleSelectMultipleUserType(tipo)}
+              >
+                {getUserTypeLabel(tipo)}
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

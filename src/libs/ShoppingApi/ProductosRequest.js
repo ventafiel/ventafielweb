@@ -56,6 +56,27 @@ export const GetProductsColors = async () => {
   }
 }
 
+export const GetEtiquetas = async () => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const response = await fetch(`${Ecommerce}/Products/GetEtiquetas`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudieron obtener las etiquetas')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const InsertProducts = async params => {
   try {
     const token = localStorage.getItem('Token');
@@ -74,6 +95,7 @@ export const InsertProducts = async params => {
         descripcion: params.descripcion,
         precio: params.precio,
         itbis: params.itbis,
+        etiquetaId: params.etiquetaId ?? null,
         quantity: params.quantity,
         sku: params.sku,
         ImagenUrl: params.imagenUrl,
@@ -87,11 +109,24 @@ export const InsertProducts = async params => {
         productImages: params.productImages,
         variantCategory: params.variantCategory,
         productConfg: params.productConfg,
-        productConfgFood: params.productConfgFood
+        productConfgFood: params.productConfgFood,
+        VariantesCategorias: params.VariantesCategorias
       })
     })
 
-    if (response.status == 200) return true
+    if (response.ok || response.status === 200) {
+      try {
+        const text = await response.text();
+
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          return text || true;
+        }
+      } catch (err) {
+        return true;
+      }
+    }
 
     return null
   } catch (error) {
@@ -137,12 +172,12 @@ export const DeleteImageProductPalaPizza = async params => {
     });
 
     return response.json();
-    
+
   } catch (error) {
     console.error('Error en DeleteImageProductPalaPizza:', error);
     throw error;
   }
-    
+
 }
 
 
@@ -169,13 +204,18 @@ export const UpdateProductos = async params => {
         quantity: params.quantity,
         sku: params.sku,
         itbis: params.itbis,
+        etiquetaId: params.etiquetaId ?? null,
         imageUrl: params.imagenUrl,
         dateCreated: new Date(),
         estadoId: params.estadoId,
         purchasePrice: params.purchasePrice,
         isEnable: params.isEnable,
         usuarioid: params.usuarioid,
-        productImages: params.productImages
+        productImages: params.productImages,
+        variantCategory: params.variantCategory,
+        productConfg: params.productConfg,
+        productConfgFood: params.productConfgFood,
+        VariantesCategorias: params.VariantesCategorias
       })
     })
   } catch (error) {
@@ -253,6 +293,42 @@ export const InsertVariants = async params => {
         productConfigFood: params.productConfigFood
       })
     })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+// Edita una variante existente sin crear una nueva.
+// Usa el mismo DTO de InsertVariants, pero el backend debe actualizar por config_id.
+export const EditVariants = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${Ecommerce}/Products/EditVariants`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify({
+        // 1 = ropa, 2 = comida. El backend decide que rama editar usando esta categoria.
+        variantCategory: params.variantCategory,
+
+        // Variante de ropa: se envia cuando variantCategory es 1.
+        produConfigClothes: params.produConfigClothes,
+
+        // Variante de comida: se envia cuando variantCategory es 2.
+        productConfigFood: params.productConfigFood
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudo editar la variante')
+    }
+
+    if (response.status === 204) return true
 
     return response.json()
   } catch (error) {
@@ -365,6 +441,58 @@ export const GetProductsCards = async params => {
         Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const CrearVariante = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Variantes/CrearVariante`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      },
+      body: JSON.stringify({
+        empresaId: params.empresaId,
+        name: params.name,
+        selectionType: params.selectionType,
+        isRequired: params.isRequired,
+        isActive: params.isActive,
+        opciones: params.opciones,
+        productIds: params.productIds
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudo crear la variante')
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetVariantesProducto = async productoId => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(`${Ecommerce}/Products/GetVariantesByProductId?productId=${productoId}&includeInactive=true`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) {
+      throw new Error('No se pudo obtener las variantes del producto')
+    }
 
     return response.json()
   } catch (error) {

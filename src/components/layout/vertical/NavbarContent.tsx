@@ -32,6 +32,7 @@ import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { EntrenamientosCrm } from '@/app/AppSubMenus/EntrenamientosCrm'
 import { CRM } from '@/app/AppSubMenus/CRM'
+import { App } from '@/app/AppSubMenus/App'
 import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -141,6 +142,9 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/CRM'):
           data = await CRM(locale)
           break
+        case pathname.includes('/AppModule'):
+          data = await App(locale)
+          break
         case pathname.includes('/TarjetaHabiente'):
           data = await TarjetaHabiente(locale)
           break
@@ -189,6 +193,18 @@ const NavbarContent: React.FC = () => {
       }
 
       setMenuItems(data)
+
+      const currentRoute = pathname.startsWith(`/${locale}`) ? pathname.slice(`/${locale}`.length) : pathname
+      let currentIndex = data.findIndex(item => item.route === currentRoute)
+
+      if (currentIndex < 0) {
+        currentIndex = data.findIndex(item => currentRoute.startsWith(`${item.route}/`))
+      }
+
+      if (currentIndex >= 0) {
+        setSelectedIndex(currentIndex)
+        localStorage.setItem('selectedIndex', currentIndex.toString())
+      }
     }
 
     fetchMenuItems()
@@ -204,15 +220,17 @@ const NavbarContent: React.FC = () => {
 
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
 
+  const normalizePermissionPath = (path: string) => (path === '/Cupons' ? '/Cupones' : path)
+
   const verificacionSubmodulo = (path: string, origenPath: string) => {
     const modulo = modulos.find((item: any) => String(item.link) === origenPath.substring(3))
 
     if (modulo) {
-      return modulo.opcionesDto.some((item: any) => String(item.link) === path)
+      return modulo.opcionesDto.some((item: any) => normalizePermissionPath(String(item.link)) === path)
     } else if (origenPath.split('/').filter(segment => segment.length > 0).length > 2) {
       const modulo = modulos.find((item: any) => path.includes(item.link))
 
-      return modulo?.opcionesDto.some((item: any) => String(item.link) === path) || false
+      return modulo?.opcionesDto.some((item: any) => normalizePermissionPath(String(item.link)) === path) || false
     } else {
       return false
     }

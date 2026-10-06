@@ -221,7 +221,7 @@ const TableAppCRM = () => {
   const [OpenAppStoreDialog, setOpenAppStoreDialog] = useState<boolean>(false)
   const [whatIsThisFor, setwhatIsThisFor] = useState<number>(0)
   const [MonthFilter, setMonthFilter] = useState<number>(ALL_FILTER)
-  const [ResponsibleId, setResponsibleId] = useState<number>(readSellerIdFromStorage)
+  const [ResponsibleId, setResponsibleId] = useState<number>(0)
   const [CreatorId, setCreatorId] = useState<number>(readSellerIdFromStorage)
   const [YearFilter, setYearFilter] = useState<number>(new Date().getFullYear())
   const [openClientCreation, setOpenClientCreation] = useState<boolean>(false)
@@ -229,6 +229,7 @@ const TableAppCRM = () => {
   const [selectedAppForPhoto, setSelectedAppForPhoto] = useState<{ id: number | undefined; empresaId: number | undefined; name: string | undefined }>({ id: undefined, empresaId: undefined, name: undefined })
 
   const [appFromCRM, setAppFromCRM] = useAtom(AppFromCRM)
+  const filtersDisabled = isLoading
 
   useEffect(() => {
     if (appFromCRM.fromCRM) {
@@ -236,6 +237,12 @@ const TableAppCRM = () => {
       setAppFromCRM({ fromCRM: false, search: '' });
     }
   }, [appFromCRM])
+
+  const getMonthAndYearFilter = (): Date | null => {
+    if (MonthFilter === ALL_FILTER) return null
+
+    return new Date(YearFilter === ALL_FILTER ? new Date().getFullYear() : YearFilter, MonthFilter)
+  }
 
   const CallGetAppsList = async (appStatus: number = 0, date: Date | null | undefined) => {
     setData([])
@@ -268,11 +275,7 @@ const TableAppCRM = () => {
 
   useEffect(() => {
 
-    const MonthAndYear: Date | null = MonthFilter === ALL_FILTER
-      ? null
-      : new Date(YearFilter === ALL_FILTER ? new Date().getFullYear() : YearFilter, MonthFilter)
-
-    CallGetAppsList(AppStatus, MonthAndYear);
+    CallGetAppsList(AppStatus, getMonthAndYearFilter());
 
     // const appListFiltered = data.filter(app => app.appStatus === AppStatus)
 
@@ -310,20 +313,20 @@ const TableAppCRM = () => {
   //     setDataForEdit(rowdata);
   // };
 
-  const onAppCreationDialogClose = (isOpen: boolean) => {
+  const onAppCreationDialogClose = (isOpen: boolean, shouldRefresh = false) => {
     resetDataToEdit();
-    const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
 
-    CallGetAppsList(AppStatus, MonthAndYear);
-    CallGetAppStatusStatistics(); // Actualizar estadísticas también
+    if (shouldRefresh) {
+      CallGetAppsList(AppStatus, getMonthAndYearFilter());
+      CallGetAppStatusStatistics();
+    }
+
     setOpenNuevo(isOpen)
 
   }
 
   const onAppStoreInfoDialogClose = (isOpen: boolean) => {
-    const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
-
-    CallGetAppsList(AppStatus, MonthAndYear);
+    CallGetAppsList(AppStatus, getMonthAndYearFilter());
     setOpenAppStoreDialog(isOpen);
   }
 
@@ -1090,16 +1093,16 @@ const TableAppCRM = () => {
         <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
           <Grid container spacing={2} xs={12}>
             <Grid item xs={1} >
-              <MonthSelector selectAll={true} label={TraduccionPages(params).AppModule.Encabezado.Titulos[0]} month={TraduccionPages(params).MesesDelAño} setMonth={onMonthChange} />
+              <MonthSelector selectAll={true} label={TraduccionPages(params).AppModule.Encabezado.Titulos[0]} month={TraduccionPages(params).MesesDelAño} setMonth={onMonthChange} disabled={filtersDisabled} />
             </Grid>
             <Grid item xs={1}>
-              <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} />
+              <YearSelector label={TraduccionPages(params).AppModule.Encabezado.Titulos[1]} setYear={onYearChange} disabled={filtersDisabled} />
             </Grid>
             <Grid item xs={2} sx={{ mr: 10 }}>
-              <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[11]} supervisor={0} onSellerSelect={handleCreatorSellerSelect} creator={true} />
+              <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[11]} supervisor={0} onSellerSelect={handleCreatorSellerSelect} creator={true} disabled={filtersDisabled} />
             </Grid>
             <Grid item xs={2} sx={{ mr: 10 }}>
-              <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={4} onSellerSelect={handleResponsibleSellerSelect} isProgramerOrDesigner={true} />
+              <CustomSelectVendedores label={TraduccionPages(params).AppModule.Tabla.Encabezados[4]} supervisor={4} onSellerSelect={handleResponsibleSellerSelect} isProgramerOrDesigner={true} startWithAll={true} disabled={filtersDisabled} />
             </Grid>
             <Grid item xs={4} >
               <div className='flex items-center justify-between gap-4'>
@@ -1109,7 +1112,7 @@ const TableAppCRM = () => {
 
                   {/* {
                                 valor.sellerId == '4' ? ( */}
-                  <CustomTextField defaultValue={10} label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]} select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]'>
+                  <CustomTextField defaultValue={10} label={TraduccionPages(params).AppModule.Tabla.Encabezados[3]} select value={AppStatus} onChange={e => { setAppStatus(Number(e.target.value)) }} className='is-[250px]' disabled={filtersDisabled}>
 
                     <MenuItem value={10} >
                       {TraduccionPages(params).AppModule.Status_list[0]}
@@ -1159,6 +1162,7 @@ const TableAppCRM = () => {
                     label={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                     value={globalFilter ?? ''}
                     onChange={value => setGlobalFilter(String(value))}
+                    disabled={filtersDisabled}
 
                     //placeholder={TraduccionPages(params).Referimiento.ReferidosTabla.buscar}
                     className='is-[250px]'
@@ -1183,6 +1187,7 @@ const TableAppCRM = () => {
                   value={table.getState().pagination.pageSize}
                   onChange={e => table.setPageSize(Number(e.target.value))}
                   className='is-[70px]'
+                  disabled={filtersDisabled}
                 >
                   <MenuItem value={10}>10</MenuItem>
                   <MenuItem value={25}>25</MenuItem>
@@ -1279,7 +1284,7 @@ const TableAppCRM = () => {
 
 
       <AppStoresInfoDialog OpenDialog={OpenAppStoreDialog} ThisAppId={AppDetailDataToEdit?.app_Id} /*dataDetails={AppDetailDataToEdit}*/ CloseDialog={onAppStoreInfoDialogClose} StoreFrom={AppStorefrom} />
-      
+
       <UploadPhotoDialog
         open={openUploadPhotoDialog}
         onClose={() => setOpenUploadPhotoDialog(false)}
@@ -1288,11 +1293,8 @@ const TableAppCRM = () => {
         appName={selectedAppForPhoto.name}
         onSuccess={() => {
           setOpenUploadPhotoDialog(false);
-          
-          // Recargar la lista de apps
-          const MonthAndYear: Date | null | undefined = new Date(YearFilter, MonthFilter === -1 ? MonthFilter + 1 : MonthFilter) || null;
-          
-          CallGetAppsList(AppStatus, MonthAndYear);
+
+          CallGetAppsList(AppStatus, getMonthAndYearFilter());
         }}
       />
     </div>

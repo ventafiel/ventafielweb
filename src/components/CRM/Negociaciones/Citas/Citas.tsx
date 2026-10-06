@@ -45,6 +45,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import Buttonexport from '@/components/utils/Buttonexport'
 import TablePaginationComponent from '@components/TablePaginationComponent'
+import CustomSelectVendedoresVF from '@/components/CRM/CustomSelectVendedoresVF';
 
 // API Imports
 import { GetAllAgendaDetails, GetCalendarList } from '@/libs/CRMApi/CalendarRequestApi.js'
@@ -101,7 +102,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     const itemRank = rankItem(row.getValue(columnId), value)
 
     addMeta({ itemRank })
-    
+
     return itemRank.passed
 }
 
@@ -159,6 +160,19 @@ const Citas = () => {
     const currentUserId = Number(userValues.usuarioid ?? 1335)
     const companySelected = String(userValues.companycode ?? 'TB')
 
+    const [outSelectedSellerId, setOutSelectedSellerId] = useState<string>(
+        (() => {
+            try {
+                const v = JSON.parse(localStorage.getItem('Values')!)
+
+                return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
+            } catch (e) {
+                return ''
+            }
+        })()
+    )
+
+
     const normalizeCalendarRows = (rows: any[]): CitasDataType[] => {
         return rows.map((item: any, index: number) => ({
             id: Number(item.IdEmployee ?? item.id ?? item.ID ?? index),
@@ -187,6 +201,7 @@ const Citas = () => {
             try {
                 const result = await GetCalendarList({
                     year: selectedYear,
+                    sellerId: outSelectedSellerId,
                     currentUserId: 1335,
                     companySelected: 'TB'
                 })
@@ -203,7 +218,7 @@ const Citas = () => {
         }
 
         loadCalendar()
-    }, [selectedYear])
+    }, [selectedYear, outSelectedSellerId])
 
     const normalizeAgendaDetails = (rows: any[]): AgendaDetailType[] => {
         return rows.map((item: any, index: number) => ({
@@ -364,6 +379,10 @@ const Citas = () => {
         }, { January: 0, February: 0, March: 0, April: 0, May: 0, June: 0, July: 0, August: 0, September: 0, October: 0, November: 0, December: 0, Total: 0 })
     }, [data])
 
+    const handleSellerSelected = (selectedSellerId: string) => {
+        setOutSelectedSellerId(selectedSellerId);
+    }
+
     return (
         <Card>
             <Dialog
@@ -500,10 +519,12 @@ const Citas = () => {
                         onChange={e => setSelectedYear(Number(e.target.value))}
                         className='is-[100px]'
                     >
+                      <MenuItem value={0}>Todos</MenuItem>
                         {Array.from({ length: new Date().getFullYear() - 2020 + 1 }, (_, i) => 2020 + i).reverse().map(year => (
                             <MenuItem key={year} value={year}>{year}</MenuItem>
                         ))}
                     </CustomTextField>
+                    <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
                     <CustomTextField
                         select
                         value={table.getState().pagination.pageSize}

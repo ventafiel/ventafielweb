@@ -1,15 +1,7 @@
-'use client'
-
-import TableDelivery from "@/components/E-Commerce/Delivery/TableDelivery"
-
+import TableDelivery from '@/components/E-Commerce/Delivery/TableDelivery'
 
 function Delivery() {
-
-  return (
-    <div>
-      <TableDelivery />
-    </div>
-  )
+  return <TableDelivery />
 }
 
 export default Delivery

@@ -1,7 +1,7 @@
 'use client'
 
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
-import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
 import { GetLocalidades } from '@/libs/ReservacionesApi/LocalidadesRequest'
 import { GetReservaciones_Disponible } from '@/libs/ReservacionesApi/ReservacionesRequest'
 import { Grid } from '@mui/material'
@@ -79,15 +79,29 @@ const Restaurante = () => {
    */
   const [data, setData] = useState<any[]>([])
 
+  const sucursalIdParaConsulta = selectedEmpresaId
+
   /**
    * Hook encargado de obtener las zonas/localidades de la sucursal seleccionada.
    */
-  const zonasRequest = UseFidelizacionHook(GetLocalidades, selectedEmpresaId)
+  const zonasRequest = UseFidelizacionHook(GetLocalidades, {
+    empresaId: fallbackContext.empresaId,
+    ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})
+  })
 
   /**
    * Hook encargado de obtener las mesas disponibles de la sucursal seleccionada.
    */
-  const mesasRequest = UseFidelizacionHook(GetReservaciones_Disponible, selectedEmpresaId)
+  /**
+   * Observe: siempre enviamos `empresaId` (empresa raíz) al endpoint y solo
+   * añadimos `sucursalId` cuando se requiere filtrar por una sucursal concreta.
+   * Esto mantiene el contrato del backend y evita confundir `empresaid` con
+   * `sucursalId` en las consultas.
+   */
+  const mesasRequest = UseFidelizacionHook(GetReservaciones_Disponible, {
+    empresaId: fallbackContext.empresaId,
+    ...(sucursalIdParaConsulta ? { sucursalId: sucursalIdParaConsulta } : {})
+  })
 
   /**
    * Lista normalizada de zonas disponibles a partir de la respuesta del hook.
@@ -144,10 +158,7 @@ const Restaurante = () => {
      */
     const loadSucursales = async () => {
       try {
-        const response = await GetSucursales({
-          rnc: fallbackContext.rnc,
-          status: 'ACT'
-        })
+        const response = await GetSucursales({ empresaId: fallbackContext.empresaId })
 
         if (!isMounted) return
 

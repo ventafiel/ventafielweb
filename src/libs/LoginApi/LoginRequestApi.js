@@ -69,6 +69,32 @@ export const ChangePassword = async (token, clave) => {
   }
 }
 
+export const ChangePasswordapp = async (token, clave, empresaid) => {
+  try {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/ChangePasswordapp`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        token: token,
+        clave: clave,
+        empresaid: empresaid
+      })
+    })
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok')
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error changing password for app:', error)
+    throw error
+  }
+}
+
+
 export const ChangePasswordUserPlataforma = async (params, empresaid = null) => {
   try {
     const response = await fetch(`${AuthApI}/Fidelizacion/user/ChangePasswordUserPlataforma`, {
@@ -112,6 +138,53 @@ export const ChangeUserInfo = async params => {
     return await response.json()
   } catch (error) {
     console.error('Error changing password:', error)
+    throw error
+  }
+}
+
+export const ChangePasswordDirect = async params => {
+
+  const token = localStorage.getItem('Token')
+
+  try {
+    const response = await fetch(`${AuthApI}/Ncfmovil/auth/ChangePasswordUser`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token.slice(1, -1) 
+      },
+      body: JSON.stringify(params)
+    })
+
+    if (!response.ok) {
+      throw await response.json()
+    }
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error changing password:', error)
+    throw error
+  }
+}
+
+export const GetMultipleUsers = async (email, password) => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const valid = await fetch(`${AuthApI}/Ncfmovil/auth/CounterPerfils`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token.slice(1, -1)
+      },
+      body: JSON.stringify({ email, password })
+    })
+
+    const responseBody = await valid.json()
+
+    return responseBody
+  } catch (error) {
+    console.error('Error validating email:', error)
     throw error
   }
 }

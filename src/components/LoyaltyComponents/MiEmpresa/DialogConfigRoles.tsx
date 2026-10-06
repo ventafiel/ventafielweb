@@ -1033,17 +1033,15 @@ const DialogConfigRoles = ({ open, handleClose, isEdit = false, rolid }: Props) 
                     </Typography>
                   ))}
                 </Box>
-                {!isEdit && (
-                  <Box display="flex" alignItems="center" gap={1}>
-                    <Checkbox
-                      checked={isAllSelected}
-                      onChange={e => handleSelectAll(e.target.checked)}
-                    />
-                    <Typography variant="subtitle1">
-                      {isAllSelected ? 'Deseleccionar todo' : 'Seleccionar todo'}
-                    </Typography>
-                  </Box>
-                )}
+                <Box display="flex" alignItems="center" gap={1}>
+                  <Checkbox
+                    checked={isAllSelected}
+                    onChange={e => handleSelectAll(e.target.checked)}
+                  />
+                  <Typography variant="subtitle1">
+                    {isAllSelected ? 'Deseleccionar todo' : 'Seleccionar todo'}
+                  </Typography>
+                </Box>
               </Box>
 
               <Table>

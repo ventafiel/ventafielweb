@@ -122,9 +122,10 @@ const initialFormDataAtom = atomWithReset(initialFormData)
     2 = modify
 */
 
+/** Propiedades del diálogo utilizado para crear, consultar o modificar aplicaciones del CRM. */
 type props = {
   OpenDialog: boolean
-  CloseDialog: (isopen: boolean) => void
+  CloseDialog: (isopen: boolean, shouldRefresh?: boolean) => void
   whatIsThisFor: number
   dataForForm?: AppCRMTypes | undefined
   dataForClient?: ProspectosTableTypes | undefined
@@ -133,6 +134,24 @@ type props = {
   isClient?: boolean
 }
 
+/**
+ * Obtiene el nombre que se enviará en la solicitud interna de Mercadeo.
+ * Prioriza el formulario detallado y usa como respaldo el formulario general de la aplicación.
+ *
+ * @param clientAppName Nombre registrado en la información detallada de la aplicación.
+ * @param formAppName Nombre registrado en el formulario general del CRM.
+ * @returns El nombre normalizado o una cadena vacía si ninguno está disponible.
+ */
+const getSolicitudMercadeoAppName = (clientAppName?: string, formAppName?: string): string =>
+  clientAppName?.trim() || formAppName?.trim() || ''
+
+/**
+ * Administra el formulario y las operaciones disponibles sobre una aplicación del CRM.
+ * La solicitud de Mercadeo se genera una sola vez y únicamente durante una creación.
+ *
+ * @param props Configuración, datos iniciales y controladores del diálogo.
+ * @returns El diálogo de gestión de aplicaciones.
+ */
 export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 0, dataForForm = {}, disableProspectSelector = false, dataForClient, RowDataToEdit, isClient = false }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
   const [open, setOpen] = useState(false);
@@ -205,8 +224,8 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     // setProspectContactCode(contactCode)
-    whatIsThisFor === 0 ? setFormData((prev) => ({ ...prev, creatorId: valor.sellerId, appRNC: dataForClient?.vatRegistrationNumber, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode })) :
-      setFormData({ ...dataForForm, creatorId: valor.sellerId, prospectCode: !!contactCode ? contactCode : dataForForm.prospectCode });
+    whatIsThisFor === 0 ? setFormData((prev) => ({ ...prev, creatorId: valor.sellerId, appRNC: dataForClient?.vatRegistrationNumber, prospectCode: dataForClient?.code || (!!contactCode ? contactCode : dataForForm.prospectCode) })) :
+      setFormData({ ...dataForForm, creatorId: valor.sellerId, prospectCode: dataForClient?.code || (!!contactCode ? contactCode : dataForForm.prospectCode) });
 
     if (whatIsThisFor === 0) {
       if (OpenDialog) {
@@ -442,10 +461,10 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     // getfilterdatos(selectedSellerId, typePlanFilter)
   }
 
-  const handleClose = () => {
+  const handleClose = (shouldRefresh = false) => {
     resetFormData();
     resetFormValidation()
-    CloseDialog(false);
+    CloseDialog(false, shouldRefresh);
 
     //setOpen(false);
 
@@ -607,7 +626,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                   DepartmentFor: "Contabilidad",
                   Motivo: "Creacion Cliente"
               }
-            
+
               await CreateMagynetNotification(NewNoticficationParams)*/
 
               await fn_CreateEmpresaInVentafiel(clientParams)
@@ -622,12 +641,6 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 }
               })
 
-              await CrearSolicitudMercadeo({
-                creadoPor: valor.empresaName,
-                vendedor: clientInformationForm.ContactName,
-                prospecto: clientInformationForm.BusinessName,
-                appName: clientInformationForm.AppName
-              })
 
             }).catch(async (client) => {
               let oldClientCode = ''
@@ -649,7 +662,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                   DepartmentFor: "Contabilidad",
                   Motivo: "Creacion Cliente"
               }
-            
+
               await CreateMagynetNotification(NewNoticficationParams)*/
 
               try {
@@ -674,12 +687,24 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           }
         }
 
-        await CrearSolicitudMercadeo({
-          creadoPor: valor.empresaName,
-          vendedor: clientInformationForm.ContactName,
-          prospecto: clientInformationForm.BusinessName,
-          appName: clientInformationForm.AppName
-        })
+        // La solicitud de mercadeo solo corresponde a la creación de una nueva aplicación.
+        if (whatIsThisFor === 0) {
+          try {
+            await CrearSolicitudMercadeo({
+              creadoPor: valor.empresaName,
+              vendedor: clientInformationForm.ContactName,
+              prospecto: clientInformationForm.BusinessName,
+              appName: getSolicitudMercadeoAppName(clientInformationForm.AppName, formData.appName)
+            })
+          } catch (error) {
+            console.error('Error creando la solicitud de mercadeo:', error)
+            Swal.fire({
+              icon: 'warning',
+              title: 'Solicitud de mercadeo no registrada',
+              text: 'La aplicación se creó, pero la solicitud de mercadeo no se pudo registrar.'
+            })
+          }
+        }
 
         if (whatIsThisFor === 2) {
           await UpdateAppInfo(formData).then(() => {
@@ -688,7 +713,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
               title: TraduccionPages(params).Messages.Creado.Titulo,
               text: TraduccionPages(params).Messages.Creado.Mensaje
             })
-            handleClose();
+            handleClose(true);
           }).catch(() => {
             Swal.fire({
               icon: 'error',
@@ -705,7 +730,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
               title: TraduccionPages(params).Messages.Eliminado.Titulo,
               text: TraduccionPages(params).Messages.Eliminado.Mensaje
             })
-            handleClose();
+            handleClose(true);
           }).catch(() => {
             Swal.fire({
               icon: 'error',
@@ -733,7 +758,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
               title: TraduccionPages(params).Messages.CambioEstado.Titulo,
               text: TraduccionPages(params).Messages.CambioEstado.Mensaje
             })
-            handleClose();
+            handleClose(true);
           }).catch(() => {
             Swal.fire({
               icon: 'error',
@@ -924,7 +949,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           }
         }
 
-        handleClose();
+        handleClose(true);
       } finally {
         setIsLoading(false);
         setLoadingMessage('');
@@ -957,8 +982,9 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         BusinessCountry: clientInformationForm.BusinessCountry,
         ReservationType: clientInformationForm.ReservationType,
         TipoEmpresaMarketplace: clientInformationForm.TipoEmpresaMarketplace,
-        clientCode: clientParams.clientCode,
-        contactCode: clientParams.contactCode
+        clientCode: clientParams.clientCode || dataForClient?.contactCode || dataForClient?.code || '',
+        contactCode: clientParams.contactCode || dataForClient?.contactCode || '',
+        prospectCode: formData.prospectCode || dataForClient?.code || '',
       }
     }
 
@@ -1027,13 +1053,13 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
     }
 
     await CreateAppForm(paramsApp).then(async () => {
-      await PostNewApp({ ...formData, TipoMarketplace: tipoMarketplace }).then(async () => {
+      await PostNewApp({ ...formData, TipoMarketplace: tipoMarketplace, contactCode: dataForClient?.contactCode, code: dataForClient?.code }).then(async () => {
         Swal.fire({
           icon: 'success',
           title: 'Aplicación creada',
           text: 'La aplicación se ha creado correctamente'
         })
-        handleClose();
+        handleClose(true);
       }).catch(() => {
         Swal.fire({
           icon: 'error',
@@ -1121,7 +1147,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
                 Open dialog
             </Button> */}
       <BootstrapDialog
-        onClose={handleClose}
+        onClose={() => handleClose()}
         aria-labelledby="customized-dialog-title"
         open={open}
         fullWidth
@@ -1139,7 +1165,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
         </DialogTitle>
         <IconButton
           aria-label="close"
-          onClick={handleClose}
+          onClick={() => handleClose()}
           disabled={isLoading}
           sx={(theme) => ({
             position: 'absolute',
@@ -1573,7 +1599,7 @@ export default function NewAppDialog({ OpenDialog, CloseDialog, whatIsThisFor = 
           )}
         </DialogContent>
         <DialogActions style={{ display: 'flex', justifyContent: 'center' }} sx={{ mb: 5, pb: 5 }}>
-          <Button variant='contained' color='inherit' autoFocus onClick={handleClose} disabled={isLoading}>
+          <Button variant='contained' color='inherit' autoFocus onClick={() => handleClose()} disabled={isLoading}>
             {TraduccionPages(params).AppModule.Buttons.Cancelar}
           </Button>
           <Button autoFocus variant='contained' onClick={SaveForm} disabled={whatIsThisFor === 1 || isLoading}>

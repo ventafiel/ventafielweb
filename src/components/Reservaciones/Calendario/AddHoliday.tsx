@@ -225,6 +225,7 @@ const AddEventSidebar = (props: AddEventSidebarType) => {
         tipoNegocio: TipoNegocios,
         title: formData.title,
         Articulo: formData.articulo,
+      OperarioId: null,
         startDate:FormateDate(formData.StartDate),
         endDate: FormateDate(formData.EndDate),
         description: formData.description,

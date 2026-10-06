@@ -27,6 +27,8 @@ import type { productosType } from '@/types/apps/Shopping/Ordenes'
 
 type UsersTypeWithAction = any & { action?: string }
 
+const columnHelper = createColumnHelper<UsersTypeWithAction>()
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   const itemRank = rankItem(row.getValue(columnId), value)
 
@@ -44,22 +46,24 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: productos
     return <CustomAvatar skin='light' size={34} />
   }
 
-  const columnHelper = createColumnHelper<UsersTypeWithAction>()
-
   const columns = useMemo<ColumnDef<UsersTypeWithAction, productosType>[]>(
     () => [
-      columnHelper.accessor('producto', {
+      columnHelper.accessor('nombreproduct', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Producto,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {getAvatar({ imageUrl: row.original.image, nombre: row.original.NombreProducto })}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.NombreProducto}
-              </Typography>
+        cell: ({ row }) => {
+          const productName = row.original.nombreproduct || row.original.NombreProducto || 'Producto sin nombre'
+
+          return (
+            <div className='flex items-center gap-4'>
+              {getAvatar({ imageUrl: row.original.image, nombre: productName })}
+              <div className='flex flex-col'>
+                <Typography color='text.primary' className='font-medium'>
+                  {productName}
+                </Typography>
+              </div>
             </div>
-          </div>
-        )
+          )
+        }
       }),
       columnHelper.accessor('Monto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Precio,
@@ -79,11 +83,15 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: productos
       }),
       columnHelper.accessor('total', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total,
-        cell: ({ row }) => (
-          <Typography color='text.primary' className='font-medium'>
-            ${Number(row.original.Total ?? 0).toFixed(2)}
-          </Typography>
-        )
+        cell: ({ row }) => {
+          const itemTotal = Number(row.original.Monto ?? 0) * Number(row.original.QTY ?? 1)
+
+          return (
+            <Typography color='text.primary' className='font-medium'>
+              ${itemTotal.toFixed(2)}
+            </Typography>
+          )
+        }
       })
     ],
     [params]

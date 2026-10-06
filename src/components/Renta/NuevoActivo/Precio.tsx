@@ -30,16 +30,27 @@ interface Props {
     readOnly?: boolean
 }
 
-const Precio = ({ initialPrecio, initialMontoDeposito, onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange, readOnly = false }: Props) => {
-    const [precio, setPrecio] = useState(initialPrecio || 1)
-    const [montoDeposito, setMontoDeposito] = useState(initialMontoDeposito || 1)
-    const [inStock, setInStock] = useState(true)
-    const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(true)
+const Precio = ({ initialPrecio, initialMontoDeposito, initialInStock, initialPrecioIncluyeImpuesto, onPrecioChange, onMontoDepositoChange, onInStockChange, onPrecioIncluyeImpuestoChange, readOnly = false }: Props) => {
+    const [precio, setPrecio] = useState(initialPrecio || 0)
+    const [montoDeposito, setMontoDeposito] = useState(initialMontoDeposito || 0)
+    const [inStock, setInStock] = useState(initialInStock || false)
+    const [precioIncluyeImpuesto, setPrecioIncluyeImpuesto] = useState(initialPrecioIncluyeImpuesto || false)
 
     useEffect(() => {
-        onPrecioChange(1)
-        onMontoDepositoChange(1)
-    }, [])
+        setPrecio(initialPrecio || 0)
+    }, [initialPrecio])
+
+    useEffect(() => {
+        setMontoDeposito(initialMontoDeposito || 0)
+    }, [initialMontoDeposito])
+
+    useEffect(() => {
+        setInStock(initialInStock || false)
+    }, [initialInStock])
+
+    useEffect(() => {
+        setPrecioIncluyeImpuesto(initialPrecioIncluyeImpuesto || false)
+    }, [initialPrecioIncluyeImpuesto])
 
     return (
         <Card>

@@ -27,6 +27,7 @@ export function Cupones(locale: string): RouteItem[] {
   }
 
   return [
-    { name: 'Configuración', route: '/Cupones/Configuracion' }
+    { name: 'Cupones', route: '/Cupones' },
+    { name: 'Primeros usuarios', route: '/Cupones/Configuracion' }
   ]
 }

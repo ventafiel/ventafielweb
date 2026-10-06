@@ -4,7 +4,7 @@ export const GetAllCategories = async params => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Categorias/GetAllCategories?EmpresaId=${params}`, {
+    const response = await fetch(`${Ecommerce}/Ecommerce/Categorias/GetAllCategoriesWeb?EmpresaId=${params}`, {
       method: 'GET',
       headers: {
            'Content-Type': 'application/json',
@@ -61,6 +61,7 @@ export const InsertCategory = async params => {
     empresaId: params.empresaId,
     nombre: params.nombre,
     descripcion: params.descripcion,
+    imagenUrl: params.imagenUrl ?? null,
     isEnable: params.isEnable,
     isCategoria_principal: params.isCategoria_principal
   }
@@ -96,6 +97,7 @@ export const UpdateCategory = async params => {
     empresaId: params.empresaId,
     nombre: params.nombre,
     descripcion: params.descripcion,
+    imagenUrl: params.imagenUrl ?? null,
     isEnable: params.isEnable,
     isCategoria_principal: params.isCategoria_principal
   }

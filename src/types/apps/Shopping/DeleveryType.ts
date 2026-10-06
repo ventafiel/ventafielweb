@@ -10,5 +10,8 @@ export type DeliveryType = {
     placa: string
     createdDate?: string
     trackerId: string
+    appName?: string
+    nombreApp?: string
+    appDeliveryName?: string
+    nombreAppDelivery?: string
   }
-  

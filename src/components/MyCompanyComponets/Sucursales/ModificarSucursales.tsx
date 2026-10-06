@@ -1,7 +1,7 @@
 import Typography from '@mui/material/Typography'
 import { Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -18,6 +18,7 @@ import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import Swal from 'sweetalert2'
 
 interface Country {
   countryId: number
@@ -32,8 +33,91 @@ type Prop = {
   dataTable: SucursalesTypes
 }
 
+type SucursalCoordinates = {
+  latitud: string
+  longitud: string
+}
+
+const SUCURSAL_COORDINATES_STORAGE_KEY = 'sucursalCoordinates'
+
+const getValueByPossibleKeys = (source: Record<string, unknown> | undefined, keys: string[]) => {
+  if (!source) return ''
+
+  const foundKey = keys.find(key => {
+    const value = source[key]
+
+    return value !== undefined && value !== null && String(value).trim() !== ''
+  })
+
+  const value = foundKey ? source[foundKey] : ''
+
+  return value === undefined || value === null ? '' : String(value)
+}
+
+const getSucursalCoordinateKey = (dataTable: Partial<SucursalesTypes> | undefined) => {
+  if (!dataTable) return ''
+
+  return String(dataTable.rnc || dataTable.empresaid || '')
+}
+
+const getStoredSucursalCoordinates = (dataTable: Partial<SucursalesTypes> | undefined): SucursalCoordinates => {
+  const key = getSucursalCoordinateKey(dataTable)
+
+  if (!key) return { latitud: '', longitud: '' }
+
+  try {
+    const storedCoordinates = JSON.parse(localStorage.getItem(SUCURSAL_COORDINATES_STORAGE_KEY) || '{}')
+
+    return storedCoordinates[key] || { latitud: '', longitud: '' }
+  } catch {
+    return { latitud: '', longitud: '' }
+  }
+}
+
+const saveStoredSucursalCoordinates = (dataTable: Partial<SucursalesTypes>) => {
+  const key = getSucursalCoordinateKey(dataTable)
+
+  if (!key) return
+
+  try {
+    const storedCoordinates = JSON.parse(localStorage.getItem(SUCURSAL_COORDINATES_STORAGE_KEY) || '{}')
+
+    localStorage.setItem(
+      SUCURSAL_COORDINATES_STORAGE_KEY,
+      JSON.stringify({
+        ...storedCoordinates,
+        [key]: {
+          latitud: String(dataTable.latitud || ''),
+          longitud: String(dataTable.longitud || '')
+        }
+      })
+    )
+  } catch {
+    // Mantiene el guardado normal aunque localStorage no este disponible.
+  }
+}
+
+const normalizeSucursalData = (dataTable: SucursalesTypes | undefined): SucursalesTypes | undefined => {
+  if (!dataTable) return dataTable
+
+  const source = dataTable as unknown as Record<string, unknown>
+  const storedCoordinates = getStoredSucursalCoordinates(dataTable)
+
+  return {
+    ...dataTable,
+    latitud:
+      getValueByPossibleKeys(source, ['latitud', 'Latitud', 'latitude', 'Latitude', 'lat']) || storedCoordinates.latitud,
+    longitud:
+      getValueByPossibleKeys(source, ['longitud', 'Longitud', 'longitude', 'Longitude', 'lng', 'lon']) ||
+      storedCoordinates.longitud
+  }
+}
+
 const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) => {
   const { setCurrentStep, currentStep } = useTour()
+  const params = useParams()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSubmittingRef = useRef(false)
 
   useEffect(() => {
     if (open && currentStep < 19) {
@@ -42,11 +126,13 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   })
 
   const handleClose = () => {
+    if (isSubmittingRef.current) return
+
     onClose()
     setCurrentStep(20)
   }
 
-  const [data, setData] = useState<SucursalesTypes>(...[dataTable])
+  const [data, setData] = useState<SucursalesTypes>(normalizeSucursalData(dataTable) ?? ({} as SucursalesTypes))
 
   const handleInputChange = (field: keyof SucursalesTypes, value: string | number) => {
     if (field === 'paisid') {
@@ -80,7 +166,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   }
 
   useEffect(() => {
-    setData(dataTable)
+    setData(normalizeSucursalData(dataTable) ?? ({} as SucursalesTypes))
   }, [dataTable])
 
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
@@ -91,6 +177,16 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
+  useEffect(() => {
+    if (!alert) return
+
+    const timeout = setTimeout(() => {
+      setAlert(null)
+    }, 5000)
+
+    return () => clearTimeout(timeout)
+  }, [alert])
 
   useEffect(() => {
     if (!data?.paisid) {
@@ -126,24 +222,38 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
       })
   }, [data?.estadoid])
 
-  const handlesModifeSucursales = (data: any) => {
-    UpdateSucursal(data)
-      .then(response => {
-        setAlert({ message: response, severity: 'success' })
-        onClose()
-      })
-      .catch(error => {
-        setAlert({ message: error, severity: 'error' })
-      })
+  const handlesModifeSucursales = async (data: any) => {
+    if (isSubmittingRef.current) return
+
+    isSubmittingRef.current = true
     setCurrentStep(20)
+    setIsSubmitting(true)
 
-    window.location.reload()
+    try {
+      saveStoredSucursalCoordinates(data)
+
+      const response = await UpdateSucursal(data)
+
+      setAlert({ message: response, severity: 'success' })
+
+      Refrescardata()
+      onClose()
+
+      await Swal.fire({
+        title: 'Confirmacion',
+        text: response || 'Sucursal modificada correctamente',
+        icon: 'success',
+        confirmButtonText: 'Aceptar',
+        heightAuto: false
+      })
+
+      window.location.reload()
+    } catch (error) {
+      setAlert({ message: String(error), severity: 'error' })
+      isSubmittingRef.current = false
+      setIsSubmitting(false)
+    }
   }
-
-  setTimeout(() => {
-    // if (alert) window.location.reload()
-    setAlert(null)
-  }, 5000)
 
   return (
     <>
@@ -179,7 +289,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.tituloModificar}
+            {TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.tituloModificar}
           </Typography>
 
           <DialogCloseButton
@@ -196,7 +306,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
             <Grid container spacing={6}>
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
                   fullWidth
                   disabled
 
@@ -207,7 +317,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={8}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.nombre}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.nombre}
                   fullWidth
                   placeholder='Ej: Sucursal Centro'
                   value={data?.nombre}
@@ -216,7 +326,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto1}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.texto1}
                   fullWidth
                   placeholder='Ej: Calle Independencia No. 123'
                   value={data?.direccion1}
@@ -225,7 +335,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto2}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.texto2}
                   fullWidth
                   placeholder='Ej: Edif. 5, Piso 2'
                   value={data?.direccion2}
@@ -234,7 +344,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto3}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.texto3}
                   fullWidth
                   placeholder='Ej: 809-000-0000'
                   value={data?.direccion3}
@@ -243,7 +353,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.pais}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.pais}
                   select
                   fullWidth
                   id='select-country'
@@ -261,7 +371,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
                   select
                   fullWidth
                   name='state'
@@ -279,7 +389,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
+                  label={TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
                   select
                   fullWidth
                   name='City'
@@ -316,17 +426,17 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   />
                 </Grid>
               <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
-                <Button onClick={handleClose} variant='tonal' color='secondary'>
-                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
+                <Button onClick={handleClose} variant='tonal' color='secondary' disabled={isSubmitting}>
+                  {TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
                 </Button>
                 <Button
                   onClick={() => {
                     handlesModifeSucursales(data)
-                    Refrescardata()
                   }}
                   variant='tonal'
+                  disabled={isSubmitting}
                 >
-                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
+                  {isSubmitting ? 'Guardando...' : TraduccionPages(params)!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
                 </Button>
               </Grid>
             </Grid>

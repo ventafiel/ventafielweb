@@ -24,7 +24,12 @@ export type ProductosTypes2 = {
   isSugerido?: boolean | number
   montoRegalo?: number | null
 
-  itbis: number
+  itbis?: number | null
+  etiquetaId?: number | null
+  etiqueta?: {
+    id: number
+    nombre: string
+  } | null
   nombreCategoria: string
   nombreEstados: string
   Nombre: string
@@ -36,6 +41,7 @@ export type ProductosTypes2 = {
   productConfg: productConfg[]
   productConfgFood: productConfgFood[]
   productOdooName?: string
+  VariantesCategorias?: any[]
 }
 
 export type ProductImageInfo = {

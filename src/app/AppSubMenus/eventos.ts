@@ -32,9 +32,10 @@ export default function Eventos(locale: string): RouteItem[] {
 
 
   return [
-    { name: 'Eventos', route: '/eventos' },
-    { name: 'Boletos', route: '/eventos/Boletos' },
-    { name: 'Panel', route: '/eventos/Panel' },
-    { name: 'Tutorial', route: '/eventos/Tutorial' },
+    { name: translations.Eventos?.MenuEventos || 'Eventos', route: '/eventos' },
+    { name: translations.Eventos?.MenuBoletos || 'Boletos', route: '/eventos/Boletos' },
+
+    // { name: 'Panel', route: '/eventos/Panel' },
+    { name: translations.Eventos?.MenuTutorial || 'Tutorial', route: '/eventos/Tutorial' }
   ]
 }

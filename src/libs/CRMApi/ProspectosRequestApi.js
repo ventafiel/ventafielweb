@@ -31,6 +31,24 @@ export const GetProspectosList = async params => {
   }
 }
 
+export const GetProspectosListForReportDetail = async params => {
+  try {
+
+    const response = await fetch(`${CrmApi}/CRM/GetProspectosListForReportDetail?`+ new URLSearchParams(params), {
+      method: 'GET'
+
+    })
+
+    if (!response.ok) {
+      throw new Error('Error fetching prospectos list')
+    }
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error.message)
+  }
+}
+
 export const GetProspectosMarketplace = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
@@ -112,7 +130,9 @@ export const InsertProspecto = async params => {
     usuarioid: params.usuarioid,
     usuarioNombre: params.usuarioNombre,
     usuarioCorreo: params.usuarioCorreo,
-    usuarioFoto: params.usuarioFoto
+    usuarioFoto: params.usuarioFoto,
+    latitud: params.latitud,
+    longitud: params.longitud
   }
 
   try {

@@ -158,6 +158,7 @@ const TableCRM = () => {
 
   const [total, setTotal] = useState(0)
   const [search, setSearch] = useState('')
+  const hasAllSellersAccess = ['4', '281'].includes(String(valor.sellerId))
 
 
   const LoadData = async () => {
@@ -176,7 +177,7 @@ const TableCRM = () => {
         limit: rows,
         typePlan: typePlanFilter,
         sellerId: vendorCode,
-        supervisorId: valor.sellerId == '4' ? supervisorId : valor.sellerId,
+        supervisorId: hasAllSellersAccess ? supervisorId : valor.sellerId,
         currentUserEmail: valor.correo,
         search: search
       };
@@ -184,33 +185,33 @@ const TableCRM = () => {
       // aplicando algunas validaciones de campos
 
       /* if (vendorCode == '' && supervisorId == 0 && userInfo.correo === "abalaguer@tennosbusiness.com") {
- 
+
          param.sellerId = '0';
          vendorCode = '0';
- 
+
        }
- 
+
        if (vendorCode == '' && (supervisorId != 4 && supervisorId == 0 && userInfo.correo !== "abalaguer@tennosbusiness.com")) {
- 
+
          setIsLoading(false)
- 
+
          return;
        }
- 
+
        /* if (vendorCode == '0' && supervisorId != 4 && userInfo.correo !== "abalaguer@tennosbusiness.com") {
          setIsLoading(false);
- 
+
          return;
        } */
 
       /* if (param.sellerId === '') {
- 
+
          param.sellerId = '0';
        }
- 
+
        if (param.sellerId === '') {
          setData([]);
- 
+
          return;
        }*/
 
@@ -369,13 +370,13 @@ const TableCRM = () => {
   //Solo establecer supervisorId al montar, no sobrescribir seller
   useEffect(() => {
 
-    if (valor.sellerId === 4 && supervisorId === 4) {
+    if (hasAllSellersAccess && supervisorId === 4) {
       setSupervisorId(0)
 
     }
 
 
-    if (valor.sellerId !== '4') {
+    if (!hasAllSellersAccess) {
 
       setSupervisorId(valor.sellerId)
 
@@ -1076,26 +1077,22 @@ const TableCRM = () => {
 
       {/* Contenido de la Tabla */}
       <Card>
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+        <CardContent className='flex flex-col gap-4'>
+          {/* Botones Exportar y Nuevo arriba a la derecha */}
+          <div className='flex justify-end items-center gap-2'>
+            <Buttonexport data={data} />
+            <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
+              <i className='tabler-plus text-[24px]'></i>Nuevo
+            </Button>
+          </div>
           <Grid container spacing={2}>
             {/* Business Information */}
 
-            <div className='flex items-center justify-between gap-4'>
-              <div className='flex items-center gap-2'>
-                <CustomTextField
-                  placeholder='Buscar...'
-                  fullWidth
-                  className='is-full sm:is-auto'
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                />
-
-                <Button variant='contained' color='primary' onClick={() => { LoadData() }}>
-                  <i className='tabler-search text-[24px]'></i> Buscar
-                </Button>
-
+            <div className='flex flex-col gap-4'>
+              {/* Fila de filtros */}
+              <div className='flex items-center gap-2 flex-wrap'>
                 {
-                  valor.sellerId == '4' ? (
+                  hasAllSellersAccess ? (
                     <CustomTextField select value={supervisorId} onChange={e => { setSupervisorId(Number(e.target.value)) }} className='is-[250px]'
                       onInput={e => e.stopPropagation()}
                       onKeyDown={e => e.stopPropagation()}
@@ -1138,33 +1135,36 @@ const TableCRM = () => {
                 }
                 <CustomSelectVendedores label="" supervisor={supervisorId} onSellerSelect={handleSellerSelect} />
                 <FiltroTipoPlan ValorData={ValorData} size='is-[250px]' valordefecto="Todos" />
-
-                <br />
-                <br />
-                <br />
-
               </div>
-            </div>
-            <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-              <CustomTextField
-                select
-                value={table.getState().pagination.pageSize}
-                onChange={(e) => {
-                  table.setPageSize(Number(e.target.value))
-                  setPage(1)
-                  setRows(Number(e.target.value))
-                }}
-                className='is-[70px]'
-              >
-                <MenuItem value={10}>10</MenuItem>
-                <MenuItem value={25}>25</MenuItem>
-                <MenuItem value={50}>50</MenuItem>
-                <MenuItem value={100}>100</MenuItem>
-              </CustomTextField>
-              <Buttonexport data={data} />
-              <Button variant='contained' color='primary' onClick={handleNuevoOpen}>
-                <i className='tabler-plus text-[24px]'></i>Nuevo
-              </Button>
+
+              {/* Fila del buscador */}
+              <div className='flex items-center gap-2'>
+                <CustomTextField
+                  select
+                  value={table.getState().pagination.pageSize}
+                  onChange={(e) => {
+                    table.setPageSize(Number(e.target.value))
+                    setPage(1)
+                    setRows(Number(e.target.value))
+                  }}
+                  className='is-[70px]'
+                >
+                  <MenuItem value={10}>10</MenuItem>
+                  <MenuItem value={25}>25</MenuItem>
+                  <MenuItem value={50}>50</MenuItem>
+                  <MenuItem value={100}>100</MenuItem>
+                </CustomTextField>
+                <CustomTextField
+                  placeholder='Buscar...'
+                  fullWidth
+                  className='is-full sm:is-auto'
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+                <Button variant='contained' color='primary' onClick={() => { LoadData() }}>
+                  <i className='tabler-search text-[24px]'></i> Buscar
+                </Button>
+              </div>
             </div>
           </Grid>
         </CardContent>

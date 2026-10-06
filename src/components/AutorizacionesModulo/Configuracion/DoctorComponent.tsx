@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState , useEffect } from 'react'
 import moment from 'moment'
 import {
   Avatar,
@@ -10,18 +10,18 @@ import {
   Grid,
   MenuItem,
   Typography
-} from '@mui/material'
+, CircularProgress } from '@mui/material'
 import { useDropzone } from 'react-dropzone'
 import { toast } from 'react-toastify'
-import { useParams } from 'next/navigation'
+import { useParams , useRouter } from 'next/navigation'
 import CustomTextField from '@core/components/mui/TextField'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@/configs/i18n'
 import { getCategoriasDoctores, createDoctor, updateDoctor } from '@/libs/Autorizaciones/AutorizacionesApi'
-import { useRouter } from 'next/navigation'
-import { CircularProgress } from '@mui/material'
-import { useEffect } from 'react'
+
+
+
 
 type CategoriaType = {
   id: number

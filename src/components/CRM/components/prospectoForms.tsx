@@ -196,7 +196,9 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
       paisid: 0,
       ciudadid: 0,
       transacciones_diarias: 0,
-      SucursalesAmount: 0
+      SucursalesAmount: 0,
+      latitud: '',
+      longitud: ''
     },
 
 
@@ -274,7 +276,9 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
         usuarioid: valor.usuarioid,
         usuarioNombre: valor.empresaName,
         usuarioCorreo: valor.correo,
-        usuarioFoto: valor.imageURL
+        usuarioFoto: valor.imageURL,
+        latitud: data.latitud,
+        longitud: data.longitud
       }
 
       await handlerUpdateOrInsert(params)
@@ -394,6 +398,42 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
                     {...field}
                     fullWidth
                     {...(errors.address && {
+                      error: true,
+                      helperText: 'This field is required.'
+                    })}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Typography>Latitud</Typography>
+              <Controller
+                name='latitud'
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    {...(errors.latitud && {
+                      error: true,
+                      helperText: 'This field is required.'
+                    })}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Typography>Longitud</Typography>
+              <Controller
+                name='longitud'
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    {...(errors.longitud && {
                       error: true,
                       helperText: 'This field is required.'
                     })}
@@ -559,8 +599,44 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
             </Grid>
 
+            <Grid item xs={12} sm={4} md={4} lg={4}>
+              <Typography>Latitud</Typography>
+              <Controller
+                name='latitud'
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    {...(errors.latitud && {
+                      error: true,
+                      helperText: 'This field is required.'
+                    })}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12} sm={4} md={4} lg={4}>
+              <Typography>Longitud</Typography>
+              <Controller
+                name='longitud'
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    {...(errors.longitud && {
+                      error: true,
+                      helperText: 'This field is required.'
+                    })}
+                  />
+                )}
+              />
+            </Grid>
             {
-              valor.sellerId === '4' && (
+              (valor.sellerId === '4'|| valor.sellerId === '281' ) && (
                 <><Grid item xs={12} sm={4} md={4} lg={4}>
                   <Typography>Vendedor Asignado</Typography>
                   <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelect} selectedSeller={String(prospeInfo?.sellerId) || String(SupV)} />

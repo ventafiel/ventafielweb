@@ -47,7 +47,8 @@ import {
   UpdateProductos,
   EditIsSugerido,
   InsertRegaloAutomaticoProducto,
-  DeleteRegaloAutomaticoProducto
+  DeleteRegaloAutomaticoProducto,
+  GetVariantesProducto
 } from '@/libs/ShoppingApi/ProductosRequest'
 
 // Style Imports
@@ -67,7 +68,7 @@ import EditDrawer from './EditDrawer'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import { useTour } from '@reactour/tour'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useAtom } from 'jotai'
 import { ProductsDataAtom } from './Products/ProductsAtoms'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
@@ -143,6 +144,9 @@ type CategorySeleted = {
   nombre: string
 }
 
+// Guarda la ultima categoria usada para volver al mismo filtro despues de crear/editar productos.
+const PRODUCTOS_CATEGORY_STORAGE_KEY = 'ShoppingProductosLastCategoryId'
+
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
@@ -155,6 +159,8 @@ const tieneRegaloAutomatico = (producto: ProductosTypes2) =>
 const TableProducts = ({ tableData, params }: Props) => {
   const { setCurrentStep } = useTour()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const categoryIdParam = searchParams.get('categoryId')
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const isPalaPizza = IsPalaPizza(valor.empresaId);
@@ -172,7 +178,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [DrawerData,] = useState({} as ProductosTypes2)
 
   // const [ecommerceStatus, setEcommerceStatus] = useState<string>('0')
-  const [statusCategoria, setCategoria] = useState<string>('0')
+  const [statusCategoria, setCategoria] = useState<string>(() => categoryIdParam || localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY) || '0')
   const isFiltersLoading = isCategoriesLoading || isSucursalesLoading
 
   // const [ecommerceStatusSelected, setEcommerceStatusSelected] = useState<DropStatus[]>([])
@@ -214,7 +220,7 @@ const TableProducts = ({ tableData, params }: Props) => {
     return () => {
       isActive = false
     }
-  }, [valor?.rnc])
+  }, [isPalaPizza, valor?.rnc])
 
   useEffect(() => {
     if (isSucursalesLoading) return
@@ -235,7 +241,14 @@ const TableProducts = ({ tableData, params }: Props) => {
 
         setCategoriaSelected(categorias)
 
-        if (categorias.length > 0) {
+        // Prioriza la categoria recibida por URL o la ultima guardada antes de usar la primera disponible.
+        const storedCategoryId = localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY)
+        const preferredCategoryId = String(categoryIdParam || storedCategoryId || '')
+        const categoryExists = preferredCategoryId === '0' || categorias.some(categoria => String(categoria.id) === preferredCategoryId)
+
+        if (categoryExists && preferredCategoryId) {
+          setCategoria(preferredCategoryId)
+        } else if (categorias.length > 0) {
           setCategoria(String(categorias[0].id))
         } else {
           setCategoria('0')
@@ -250,7 +263,13 @@ const TableProducts = ({ tableData, params }: Props) => {
     return () => {
       isActive = false
     }
-  }, [statusSucursal, isSucursalesLoading])
+  }, [statusSucursal, isSucursalesLoading, categoryIdParam, isPalaPizza, valor.empresaId])
+
+  const handleCategoriaChange = (categoryId: string) => {
+    // Mantiene el filtro seleccionado disponible para la proxima recarga o retorno desde formularios.
+    localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, categoryId)
+    setCategoria(categoryId)
+  }
 
   // const [Stock, setStock] = useState<DropStock['stock']>('')
   const [open, setOpen] = useState<boolean>(false)
@@ -294,7 +313,7 @@ const TableProducts = ({ tableData, params }: Props) => {
     return () => {
       isActive = false
     }
-  }, [statusCategoria, statusSucursal, isFiltersLoading])
+  }, [statusCategoria, statusSucursal, isFiltersLoading, isPalaPizza, valor.empresaId])
 
   //TO DO HACER QUE CAMBIE EL ESTADO DE HABILITADO
   // const EditHabilitar = async (params: any) => {
@@ -462,9 +481,23 @@ const TableProducts = ({ tableData, params }: Props) => {
                     onClick: async () => {
                       setCurrentStep(34)
 
-                      setProductsData(row.original)
+                      const productWithVariants = { ...row.original }
 
-                      router.push(`/Shopping/Productos/ViewProducts`)
+                      try {
+                        const targetId = row.original.id || row.original.ID
+
+                        if (targetId) {
+                          const variants = await GetVariantesProducto(targetId)
+
+                          productWithVariants.VariantesCategorias = variants
+                        }
+                      } catch (error) {
+                        console.error('Error al obtener variantes:', error)
+                      }
+
+                      setProductsData(productWithVariants)
+
+                      router.push(`/Shopping/Productos/ViewProducts?categoryId=${productWithVariants.categoryId || statusCategoria}`)
 
                       //handleClickOpen(row.original)
                     }
@@ -478,9 +511,24 @@ const TableProducts = ({ tableData, params }: Props) => {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
                       setCurrentStep(34)
-                      setProductsData(row.original)
+                      
+                      const productWithVariants = { ...row.original }
 
-                      router.push(`/Shopping/Productos/EditProducts`)
+                      try {
+                        const targetId = row.original.id || row.original.ID
+
+                        if (targetId) {
+                          const variants = await GetVariantesProducto(targetId)
+
+                          productWithVariants.VariantesCategorias = variants
+                        }
+                      } catch (error) {
+                        console.error('Error al obtener variantes:', error)
+                      }
+
+                      setProductsData(productWithVariants)
+
+                      router.push(`/Shopping/Productos/EditProducts?categoryId=${productWithVariants.categoryId || statusCategoria}`)
 
                     }
                   }
@@ -794,7 +842,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                 SelectProps={{ displayEmpty: true }}
                 value={statusCategoria}
                 disabled={isFiltersLoading}
-                onChange={e => setCategoria(e.target.value)}
+                onChange={e => handleCategoriaChange(e.target.value)}
               >
                 <MenuItem value='0'>
                   {isFiltersLoading ? 'Cargando categorias...' : 'Todas las categorias'}
@@ -837,7 +885,7 @@ const TableProducts = ({ tableData, params }: Props) => {
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
                 className='is-full sm:is-auto step-26'
-                href='Productos/AddProducts'
+                href={`Productos/AddProducts${statusCategoria && statusCategoria !== '0' ? `?categoryId=${statusCategoria}` : ''}`}
               >
                 {TraduccionPages(params).Compras.ComprasSubMenu.Funciones.AñadirProducto}
               </Button>

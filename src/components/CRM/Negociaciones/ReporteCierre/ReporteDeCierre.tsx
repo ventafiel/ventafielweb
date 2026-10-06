@@ -37,6 +37,8 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
+import Chip from '@mui/material/Chip'
+
 import Buttonexport from '@/components/utils/Buttonexport'
 
 // Type Imports
@@ -58,7 +60,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
-import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import ReporteCierreDetails from './ReporteCierreDetails'
 
@@ -94,6 +96,7 @@ type ReportDto = {
     Total: string;
     PhaseId: number;
     NavSalesPerson: boolean;
+    IsActive: boolean;
 };
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -148,6 +151,8 @@ const ReporteDeCierre = () => {
     const [UserID, setUserID] = useState<number>(0)
     const [selectedSellerId, setSelectedSellerId] = useState<string>('')
     const [selectedPhaseId, setSelectedPhaseId] = useState<string>('0')
+    const [selectedStatus, setSelectedStatus] = useState<number | null>(null)
+    const [selectedTipo, setSelectedTipo] = useState<string>('')
 
     /// Estado para el filtro de año, inicializado con el año actual
     const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
@@ -181,8 +186,8 @@ const ReporteDeCierre = () => {
 
         const response = await fetch(
 
-          /// Se usa selectedYear para filtrar los datos del reporte por año
-            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}`,
+  
+            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}&Tipo=${selectedTipo}`,
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -198,10 +203,16 @@ const ReporteDeCierre = () => {
     }
 
 
-    /// Refetch de datos cuando cambia el vendedor, fase o año seleccionado
+    /// Refetch de datos cuando cambia el vendedor, fase, año o estado
     useEffect(() => {
         fetchSupervisionData()
-    }, [selectedSellerId, selectedPhaseId, selectedYear])
+    }, [selectedSellerId, selectedPhaseId, selectedYear, selectedStatus, selectedTipo])
+
+    /// Reset del filtro de estado cuando cambian los filtros principales
+    useEffect(() => {
+        setSelectedStatus(null)
+        setSelectedTipo('')
+    }, [selectedYear, selectedSellerId, selectedPhaseId])
 
     const getAvatar = (params: Pick<any, 'avatar'>) => {
         const { avatar } = params
@@ -227,6 +238,17 @@ const ReporteDeCierre = () => {
                             </Typography>
                         </div>
                     </div>
+                )
+            }),
+            columnHelper.accessor('IsActive', {
+                header: 'Estado',
+                cell: ({ row }) => (
+                    <Chip
+                        label={row.original.IsActive ? 'Activo' : 'Inactivo'}
+                        color={row.original.IsActive ? 'success' : 'error'}
+                        size='small'
+                        variant='tonal'
+                    />
                 )
             }),
             columnHelper.accessor('January', {
@@ -337,6 +359,28 @@ const ReporteDeCierre = () => {
         []
     )
 
+    const totals = useMemo(() => {
+        const monthKeys = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December', 'Total'
+        ] as const
+
+        const acc: Record<typeof monthKeys[number], number> = {
+            January: 0, February: 0, March: 0, April: 0, May: 0, June: 0,
+            July: 0, August: 0, September: 0, October: 0, November: 0, December: 0, Total: 0
+        }
+
+        data.forEach(row => {
+            monthKeys.forEach(key => {
+                const raw = String(row[key] ?? '0')
+
+                acc[key] += parseFloat(raw.replace(/,/g, '')) || 0
+            })
+        })
+
+        return acc
+    }, [data])
+
     const table = useReactTable({
         data: data,
         columns,
@@ -385,7 +429,7 @@ const ReporteDeCierre = () => {
                                 className='is-[180px]'
                                 disabled={loading}
                             />
-                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
                                 value={selectedPhaseId}
@@ -401,6 +445,29 @@ const ReporteDeCierre = () => {
                                 <MenuItem value='6'>Ganadas</MenuItem>
                                 <MenuItem value='8'>Perdida</MenuItem>
 
+                            </CustomTextField>
+                            <CustomTextField
+                                select
+                                value={selectedTipo}
+                                onChange={e => setSelectedTipo(e.target.value)}
+                                className='is-[180px]'
+                                SelectProps={{ displayEmpty: true }}
+                            >
+                                <MenuItem value=''>Todos</MenuItem>
+                                <MenuItem value='P'>Prospecto</MenuItem>
+                                <MenuItem value='C'>Cliente</MenuItem>
+                            </CustomTextField>
+                            <CustomTextField
+                                select
+                                value={selectedStatus === null ? '' : String(selectedStatus)}
+                                onChange={e => setSelectedStatus(e.target.value === '' ? null : Number(e.target.value))}
+                                className='is-[130px]'
+                                disabled={loading}
+                                SelectProps={{ displayEmpty: true }}
+                            >
+                                <MenuItem value=''>Todos</MenuItem>
+                                <MenuItem value='1'>Activos</MenuItem>
+                                <MenuItem value='0'>Inactivos</MenuItem>
                             </CustomTextField>
                             <CustomTextField
                                 select
@@ -490,6 +557,20 @@ const ReporteDeCierre = () => {
                                             </tr>
                                         )
                                     })}
+
+                                <tr className='font-bold bg-actionHover'>
+                                    <td className='pli-4 plb-3'>Total</td>
+                                    <td></td>
+                                    {(['January','February','March','April','May','June','July','August','September','October','November','December','Total'] as const).map(k => {
+                                        const val = totals[k]
+
+                                        const display = val > 0
+                                            ? val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                                            : '-'
+
+                                        return <td key={k} className='text-center'>{display}</td>
+                                    })}
+                                </tr>
                             </tbody>
                         )}
                     </table>

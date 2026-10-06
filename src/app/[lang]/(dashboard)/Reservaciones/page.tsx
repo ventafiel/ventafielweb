@@ -21,21 +21,18 @@ import { readReservacionesSucursalContext } from '@/components/Reservaciones/Con
 
 type ReservacionesApiRow = ReservacionesType & {
   zonaNombre?: string
-  ZonaNombre?: string
   zona?: string
   mesaId?: number
-  MesaId?: number
   mesaNombre?: string
-  MesaNombre?: string
   precio?: number
-  Precio?: number
   servicioPrecio?: number
+  servicioNombre?: string
+  servicioId?: number
+  operarioId?: number
+  operarioNombre?: string
   sucursalNombre?: string
-  SucursalNombre?: string
   cantidadPersonas?: number
-  CantidadPersonas?: number
   disponibleNombre?: string | null
-  DisponibleNombre?: string | null
   startDate?: string | Date
   endDate?: string | Date
   title?: string
@@ -207,11 +204,16 @@ function Calendario() {
     const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
     const activeSucursalContext = readReservacionesSucursalContext()
     const activeSucursalId = Number(activeSucursalContext?.empresaId ?? 0)
+    const shouldSkipSucursalFilter = Number.isFinite(negocioId) && negocioId === 2
 
     const requestParams = {
       empresaId: UserInfo.empresaId,
       TipoNegocio: Number.isFinite(negocioId) ? negocioId : 0,
-      sucursalId: Number.isFinite(activeSucursalId) && activeSucursalId > 0 ? activeSucursalId : undefined
+      sucursalId: shouldSkipSucursalFilter
+        ? undefined
+        : Number.isFinite(activeSucursalId) && activeSucursalId > 0
+          ? activeSucursalId
+          : undefined
     }
 
     GetReservaciones(requestParams).then(resp => {
@@ -222,10 +224,22 @@ function Calendario() {
   const Datos: any = []
   const negocioId = Number(TipoNegocio.data?.[0]?.NegocioId)
   const safeTipoNegocio = Number.isFinite(negocioId) ? negocioId : 0
+  const isServiciosProfesionales = safeTipoNegocio === 2
+
+  /**
+   * Nota de diseño:
+   * Para `Servicios Profesionales` enriquecemos los eventos con campos de
+   * servicio/operador/precio (ej. `servicioId`, `operarioId`, `servicioPrecio`) porque
+   * estos campos son necesarios en el drawer de servicios y pueden venir en
+   * distintas claves desde el backend. Este enriquecimiento se aplica sólo
+   * cuando `isServiciosProfesionales === true` para no alterar el shape de
+   * eventos de tipo `restaurante` (zonas/mesas) que usan campos distintos.
+   */
 
 //TODO:Calendario: este forEach trae lo datos del calendario de reservaciones
 
-  Data?.forEach(x => {
+  Data?.forEach(row => {
+    const x = row as any
     const startDate = parseCalendarDate(x.startDate)
     const endDate = parseCalendarDate(x.endDate)
     const usuarioId = Number(x.usuarioId ?? 0)
@@ -242,6 +256,15 @@ function Calendario() {
       mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
       mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
       precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0),
+      ...(isServiciosProfesionales
+        ? {
+            servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
+            servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
+            operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
+            operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
+            servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0)
+          }
+        : {}),
       start: startDate,
       end: endDate,
       allDay: resolveAllDay(x.allDay, startDate, endDate),
@@ -253,7 +276,16 @@ function Calendario() {
         zonaNombre: String(x.zonaNombre ?? x.ZonaNombre ?? x.zona ?? '').trim(),
         mesaId: Number(x.mesaId ?? x.MesaId ?? 0),
         mesaNombre: String(x.mesaNombre ?? x.MesaNombre ?? x.mesaNombre ?? '').trim(),
-        precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0)
+        precio: Number(x.precio ?? x.Precio ?? x.servicioPrecio ?? 0),
+        ...(isServiciosProfesionales
+          ? {
+              servicioNombre: String(x.servicioNombre ?? x.ServicioNombre ?? '').trim() || undefined,
+              servicioId: Number(x.servicioId ?? x.ServicioId ?? x.eventId ?? x.EventTypeBool ?? 0),
+              operarioId: Number(x.operarioId ?? x.OperarioId ?? 0),
+              operarioNombre: String(x.operarioNombre ?? x.OperarioNombre ?? '').trim() || undefined,
+              servicioPrecio: Number(x.servicioPrecio ?? x.Precio ?? x.precio ?? 0)
+            }
+          : {})
       },
       articulo: x.articulo,
       eventId: x.eventId,
@@ -274,7 +306,10 @@ function Calendario() {
     if (!loading && data.length > 0) {
       return <Card className='overflow-visible'>
         <AppFullCalendar className='app-calendar step-1'>
-          <CalendarWrapper events={Datos != null ? (Datos as EventType) : ([] as any)} />
+          <CalendarWrapper
+            events={Datos != null ? (Datos as EventType) : ([] as any)}
+            tipoNegocio={safeTipoNegocio}
+          />
         </AppFullCalendar>
       </Card>
     }

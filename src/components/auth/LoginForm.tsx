@@ -87,8 +87,8 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   const params = {
-    user: email,
-    password: pass,
+    user: email.trim(),
+    password: pass.trim(),
     tipo: Type
   }
 
@@ -123,8 +123,10 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
+          const primerLink = modulos?.[0]?.link;
+
           if (Type === 'p') {
-            router.push('/MyCompany')
+            router.push(primerLink)
           } else if (Type === 'c') {
             router.push('/CreditLine/Cliente/Reportes')
           } else {
@@ -182,9 +184,17 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
     e.preventDefault()
     if (loading) return
 
+    const trimmedEmail = email.trim()
+    const trimmedPass = pass.trim()
+
+    if (!trimmedEmail || !trimmedPass) {
+      setAlert({ message: 'Debe completar el usuario y la contrasena.', severity: 'warning' })
+      return
+    }
+
     if (rememberMe) {
-      localStorage.setItem('email', email)
-      localStorage.setItem('password', pass)
+      localStorage.setItem('email', trimmedEmail)
+      localStorage.setItem('password', trimmedPass)
     } else {
       localStorage.removeItem('email')
       localStorage.removeItem('password')
@@ -299,6 +309,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
               <CustomTextField
                 autoFocus
                 fullWidth
+                required
                 label='Email or Username'
                 placeholder='Enter your email or username'
                 value={email}
@@ -309,6 +320,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
               />
               <CustomTextField
                 fullWidth
+                required
                 label='Password'
                 placeholder='············'
                 id='outlined-adornment-password'

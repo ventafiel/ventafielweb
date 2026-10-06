@@ -247,6 +247,7 @@
         "ConfigurarPermisos": "Configurer les Permissions",
         "AsignarRol": "Assigner un Rôle",
         "Restablecer": "Réinitialiser le Mot de passe",
+        "CambiarPasswordDirecto": "Changer le mot de passe directement",
         "Guardar": "Enregistrer",
         "Cancelar": "Annuler",
         "NuevoCliente": "Nouveau Client",
@@ -317,6 +318,7 @@
     "creadoPor": "Créé par",
     "tipo": "Type",
     "producto": "Produit",
+    "modulo":"Module",
     "estado": "État",
     "descripcion": "Description",
     "detalle": "Détail",
@@ -1802,6 +1804,10 @@
     }
   },
   "AppModule": {
+    "Submenu": {
+      "App": "App",
+      "Implementacion": "Implémentation"
+    },
     "Tabla": {
       "Encabezados": [
         "Actions",
@@ -1933,5 +1939,66 @@
     "name": "Tarjetas de Regalo",
     "Boletos": "Boletos",
     "Consumos": "Consumos"
+  },
+  "Eventos": {
+    "MenuEventos": "Événements",
+    "MenuBoletos": "Billets",
+    "MenuTutorial": "Tutoriel",
+    "Historial": {
+      "ListaBoletos": "Liste des billets",
+      "Comprador": "ACHETEUR",
+      "EstadoTicket": "STATUT DU BILLET",
+      "FechaCompra": "DATE D'ACHAT",
+      "FechaValidacion": "DATE DE VALIDATION",
+      "Evento": "ÉVÉNEMENT",
+      "TipoBoleto": "Type de billet",
+      "NombreBoleto": "Nom du billet",
+      "Usado": "Utilisé",
+      "Cancelado": "Annulé",
+      "Vencido": "Expiré",
+      "Desconocido": "Inconnu",
+      "NoBoletos": "Aucun billet trouvé"
+    },
+    "ListaEventos": "Liste des événements",
+    "FechaInicio": "Date de début",
+    "TodosLosEventos": "Tous les événements",
+    "VerTodos": "Voir tout",
+    "Tipo": "Type",
+    "Todos": "Tout",
+    "Estado": "Statut",
+    "Activo": "Actif",
+    "Inactivo": "Inactif",
+    "Show": "Afficher",
+    "Buscar": "Rechercher",
+    "Crear": "Créer",
+    "NoHayEventos": "Aucun événement pour le moment",
+    "ConfirmacionEliminarTitulo": "Supprimer l'événement",
+    "ConfirmacionEliminarMensaje": "Êtes-vous sûr de vouloir supprimer cet événement ?",
+    "Eliminar": "Supprimer",
+    "Ver": "Voir",
+    "Modificar": "Modifier",
+    "Desactivar": "Désactiver",
+    "Activar": "Activer",
+    "NoSePudoEliminar": "Impossible de supprimer",
+    "ErrorEliminarEvento": "Une erreur est survenue lors de la suppression de l'événement.",
+    "Tablas": {
+      "Titulo": "TITRE",
+      "Categoria": "Catégorie",
+      "CuposDisponibles": "PLACES DISPONIBLES",
+      "FechaInicio": "DATE DE DÉBUT",
+      "Estado": "STATUT",
+      "Accion": "Action"
+    },
+    "Categorias": {
+      "ListaCategorias": "Liste des catégories",
+      "NoHayCategorias": "Aucune catégorie pour le moment",
+      "NuevaCategoria": "Nouvelle catégorie",
+      "CrearCategoria": "Créer une catégorie",
+      "Nombre": "Nom",
+      "Descripcion": "Description",
+      "ConfirmarEliminar": "Êtes-vous sûr de vouloir supprimer cette catégorie ?",
+      "NoSePudoEliminar": "Impossible de supprimer la catégorie pour le moment.",
+      "EliminadaExito": "Catégorie supprimée avec succès."
+    }
   }
 }

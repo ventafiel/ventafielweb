@@ -29,6 +29,7 @@ export type AddGeneralsData = {
   PedidosYaSupplierKey: string
   SpeedyClientKey: string
   SpeedySupplierKey: string
+  SpeedyIsActive: boolean
   MandaoClientKey: string
   MandaoSupplierKey: string
   FedexClientKey: string
@@ -38,6 +39,7 @@ export type AddGeneralsData = {
   DHLClientKey: string
   DHLSupplierKey: string
   ActivePaymentMethod: string
+  Efectivo: boolean
   EmpresaId: number
 }
 
@@ -70,6 +72,7 @@ export const initialData: AddGeneralsData = {
     PedidosYaSupplierKey: '',
     SpeedyClientKey: '',
     SpeedySupplierKey: '',
+    SpeedyIsActive: false,
     MandaoClientKey: '',
     MandaoSupplierKey: '',
     FedexClientKey: '',
@@ -79,5 +82,6 @@ export const initialData: AddGeneralsData = {
     DHLClientKey: '',
     DHLSupplierKey: '',
     ActivePaymentMethod: '',
+    Efectivo: false,
     EmpresaId: valor.empresaId
   }

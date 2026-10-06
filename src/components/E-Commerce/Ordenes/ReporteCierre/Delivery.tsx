@@ -6,7 +6,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
-import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 import classnames from 'classnames'
@@ -26,7 +25,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import OptionMenu from '@core/components/option-menu'
 import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
-import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import Buttonexport from '@/components/utils/Buttonexport'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
@@ -37,6 +35,8 @@ import { CircularProgress } from '@mui/material'
 import tableStyles from '@core/styles/table.module.css'
 
 import DeliveryOrders from './DeliveryOrders'
+import ReportPagination from './ReportPagination'
+import type { DeliveryResumen, PagedResponse, ReporteCierreFilters } from '@/types/apps/Shopping/ReporteCierre'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -57,11 +57,13 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
 type DeliveryRow = {
   id: number
+  deliveryId: number
   delivery: string
   imageUrl?: string
-  ordenesHoy: number
+  ordenesTotales: number
   completadas: number
   enCurso: number
+  otras: number
 }
 
 type DeliveryRowWithAction = DeliveryRow & {
@@ -98,13 +100,14 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<DeliveryRowWithAction>()
 
-const mapDeliveryRow = (item: any, index: number): DeliveryRow => ({
-  id: item.id ?? item.ID ?? item.deliveryId ?? item.usuarioId ?? index,
-  delivery: item.nombreDelivery ?? item.delivery ?? item.nombre ?? item.Nombre ?? '',
-  imageUrl: item.imageUrl ?? item.imagenUrl ?? item.imageurl ?? item.foto ?? undefined,
-  ordenesHoy: Number(item.ordenesTotales ?? item.ordenesHoy ?? item.OrdenesHoy ?? 0),
-  completadas: Number(item.completadas ?? item.Completadas ?? 0),
-  enCurso: Number(item.enCurso ?? item.EnCurso ?? 0)
+const mapDeliveryRow = (item: DeliveryResumen): DeliveryRow => ({
+  id: item.deliveryId,
+  deliveryId: item.deliveryId,
+  delivery: item.nombreDelivery,
+  ordenesTotales: Number(item.ordenesTotales),
+  completadas: Number(item.completadas),
+  enCurso: Number(item.enCurso),
+  otras: Number(item.otras)
 })
 
 const Delivery = () => {
@@ -123,22 +126,32 @@ const Delivery = () => {
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
   const [fechaYear, setFechaYear] = useState<string>('0')
   const [fechaMonth, setFechaMonth] = useState<string>('0')
+  const [fechaDay, setFechaDay] = useState<string>('0')
+
+  const availableDays = useMemo(() => {
+    if (fechaMonth === '0') return []
+
+    const year = fechaYear === '0' ? new Date().getFullYear() : Number(fechaYear)
+    const daysInMonth = new Date(year, Number(fechaMonth), 0).getDate()
+
+    return Array.from({ length: daysInMonth }, (_, index) => String(index + 1))
+  }, [fechaMonth, fechaYear])
 
   useEffect(() => {
     if (!showSucursalFilter && filterSucursal !== '0') {
       setFilterSucursal('0')
-    } else if (showSucursalFilter) {
-      GetSucursales({ rnc: valor.rnc, status: 'ACT' })
-        .then((result: any[]) => {
-          const formatted = result.map((s: any) => ({
-            empresaid: s.empresaid ?? s.EmpresaID ?? s.id ?? s.SucursalID,
-            nombre: s.nombre || s.Nombre
-          }))
-
-          setSucursales(formatted)
-        })
-        .catch(err => console.error('Error fetching sucursales:', err))
     }
+
+    GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+      .then((result: any[]) => {
+        const formatted = result.map((s: any) => ({
+          empresaid: s.empresaid ?? s.EmpresaID ?? s.id ?? s.SucursalID,
+          nombre: s.nombre || s.Nombre
+        }))
+
+        setSucursales(formatted)
+      })
+      .catch(err => console.error('Error fetching sucursales:', err))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showSucursalFilter, filterSucursal])
 
@@ -154,15 +167,16 @@ const Delivery = () => {
           ...(globalFilter ? { nombre: globalFilter } : {}),
           ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {}),
           ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
-          ...(fechaMonth !== '0' ? { mes: fechaMonth } : {})
+          ...(fechaMonth !== '0' ? { mes: fechaMonth } : {}),
+          ...(fechaDay !== '0' ? { dia: fechaDay } : {})
         }
 
-        const response: any = await GetDeliveryResumen(params)
-        const items = Array.isArray(response) ? response : response?.data ?? response?.items ?? []
-        const totalCount = Array.isArray(response) ? items.length : response?.total ?? items.length
+        const response = await GetDeliveryResumen(params) as PagedResponse<DeliveryResumen>
 
-        setData(items.map(mapDeliveryRow))
-        setTotal(totalCount)
+        setData(response.items.map(mapDeliveryRow))
+        setTotal(response.total)
+        setPageNumber(Math.max(1, Number(response.pageNumber) || 1))
+        setPageSize(Math.min(1000, Math.max(1, Number(response.pageSize) || pageSize)))
       } catch (error) {
         console.error('Error fetching delivery resumen:', error)
         setData([])
@@ -174,7 +188,7 @@ const Delivery = () => {
 
     fetchData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageNumber, pageSize, globalFilter, filterSucursal, fechaYear, fechaMonth])
+  }, [pageNumber, pageSize, globalFilter, filterSucursal, fechaYear, fechaMonth, fechaDay])
 
   const getAvatar = (params: Pick<DeliveryRow, 'imageUrl' | 'delivery'>) => {
     const { imageUrl } = params
@@ -199,9 +213,9 @@ const Delivery = () => {
           </div>
         )
       }),
-      columnHelper.accessor('ordenesHoy', {
-        header: 'ORDENES HOY',
-        cell: ({ row }) => <Typography color='text.primary'>{row.original.ordenesHoy}</Typography>
+      columnHelper.accessor('ordenesTotales', {
+        header: 'ORDENES TOTALES',
+        cell: ({ row }) => <Typography color='text.primary'>{row.original.ordenesTotales}</Typography>
       }),
       columnHelper.accessor('completadas', {
         header: 'COMPLETADAS',
@@ -216,6 +230,14 @@ const Delivery = () => {
         cell: ({ row }) => (
           <Typography className='font-medium' color='warning.main'>
             {row.original.enCurso}
+          </Typography>
+        )
+      }),
+      columnHelper.accessor('otras', {
+        header: 'OTRAS',
+        cell: ({ row }) => (
+          <Typography className='font-medium' color='text.secondary'>
+            {row.original.otras}
           </Typography>
         )
       }),
@@ -235,14 +257,15 @@ const Delivery = () => {
                     onClick: () => setSelectedDelivery(row.original)
                   }
                 },
-                {
-                  text: 'Perfil de repartidor',
-                  icon: 'tabler-user',
-                  menuItemProps: {
-                    className: 'flex items-center gap-2 text-textSecondary',
-                    onClick: () => console.log('Perfil de repartidor', row.original)
-                  }
-                }
+
+                // {
+                //   text: 'Perfil de repartidor',
+                //   icon: 'tabler-user',
+                //   menuItemProps: {
+                //     className: 'flex items-center gap-2 text-textSecondary',
+                //     onClick: () => console.log('Perfil de repartidor', row.original)
+                //   }
+                // }
               ]}
             />
           </div>
@@ -257,7 +280,7 @@ const Delivery = () => {
     data: data as DeliveryRow[],
     columns,
     filterFns: { fuzzy: fuzzyFilter },
-    state: { rowSelection },
+    state: { rowSelection, pagination: { pageIndex: pageNumber - 1, pageSize } },
     initialState: { pagination: { pageSize: 10 } },
     enableRowSelection: true,
     manualPagination: true,
@@ -273,7 +296,16 @@ const Delivery = () => {
     return (
       <DeliveryOrders
         deliveryName={selectedDelivery.delivery}
+        deliveryId={selectedDelivery.deliveryId}
         imageUrl={selectedDelivery.imageUrl}
+        empresaId={Number(valor.empresaId)}
+        sucursales={sucursales}
+        filters={{
+          ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
+          ...(fechaMonth !== '0' ? { mes: fechaMonth } : {}),
+          ...(fechaDay !== '0' ? { dia: fechaDay } : {}),
+          ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {})
+        } satisfies ReporteCierreFilters}
         onBack={() => setSelectedDelivery(null)}
       />
     )
@@ -285,7 +317,11 @@ const Delivery = () => {
         <div className='flex flex-col sm:flex-row max-sm:is-full items-start sm:items-center gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
+            onChange={value => {
+              setGlobalFilter(String(value))
+              setPageNumber(1)
+              table.setPageIndex(0)
+            }}
             placeholder='Search Order'
             className='max-sm:is-full sm:is-[250px]'
           />
@@ -295,7 +331,9 @@ const Delivery = () => {
             value={fechaYear}
             onChange={e => {
               setFechaYear(e.target.value)
+              setFechaDay('0')
               setPageNumber(1)
+              table.setPageIndex(0)
             }}
             className='is-[100px]'
           >
@@ -311,7 +349,9 @@ const Delivery = () => {
             value={fechaMonth}
             onChange={e => {
               setFechaMonth(e.target.value)
+              setFechaDay('0')
               setPageNumber(1)
+              table.setPageIndex(0)
             }}
             className='is-[110px]'
           >
@@ -329,6 +369,22 @@ const Delivery = () => {
             <MenuItem value='11'>Noviembre</MenuItem>
             <MenuItem value='12'>Diciembre</MenuItem>
           </CustomTextField>
+          <CustomTextField
+            select
+            value={fechaDay}
+            onChange={e => {
+              setFechaDay(e.target.value)
+              setPageNumber(1)
+              table.setPageIndex(0)
+            }}
+            disabled={fechaMonth === '0'}
+            className='is-[90px]'
+          >
+            <MenuItem value='0'>Día</MenuItem>
+            {availableDays.map(day => (
+              <MenuItem key={day} value={day}>{day}</MenuItem>
+            ))}
+          </CustomTextField>
           {showSucursalFilter && (
             <CustomTextField
               select
@@ -336,6 +392,7 @@ const Delivery = () => {
               onChange={e => {
                 setFilterSucursal(e.target.value)
                 setPageNumber(1)
+                table.setPageIndex(0)
               }}
               className='is-[150px]'
             >
@@ -436,27 +493,12 @@ const Delivery = () => {
         </table>
       </div>
 
-      <TablePagination
-        component={() => (
-          <TablePaginationComponentv2
-            table={table}
-            total={total}
-            onChange={value => setPageNumber(Number(value))}
-            selectedPage={pageNumber}
-          />
-        )}
-        count={total}
-        rowsPerPage={pageSize}
-        page={pageNumber - 1}
-        onPageChange={(_, page) => {
-          setPageNumber(page + 1)
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => {
-          setPageSize(Number(e.target.value))
-          setPageNumber(1)
-          table.setPageSize(Number(e.target.value))
-        }}
+      <ReportPagination
+        currentRows={data.length}
+        total={total}
+        pageNumber={pageNumber}
+        pageSize={pageSize}
+        onChange={setPageNumber}
       />
     </Card>
   )

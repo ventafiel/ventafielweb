@@ -1,6 +1,8 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useParams } from 'next/navigation'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useReactTable, getCoreRowModel, getFilteredRowModel, getSortedRowModel, getPaginationRowModel, getFacetedRowModel, getFacetedUniqueValues, getFacetedMinMaxValues, flexRender, createColumnHelper } from '@tanstack/react-table'
-import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography } from '@mui/material'
+import { Button, Card, CardContent, CircularProgress, Grid, MenuItem, TablePagination, Typography, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material'
 import type { ColumnDef } from '@tanstack/react-table'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Buttonexport from '../utils/Buttonexport'
@@ -15,8 +17,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import type { Eventos } from '@/types/apps/Eventos/eventosTipes'
-import type {TextFieldProps} from '@mui/material/TextField'
-import { GetCategorias, CreateCategoria } from '@/libs/EventoApi/eventoApiRequest'
+import { GetCategorias, CreateCategoria, DeleteCategoria, CategoriaUpdateEstado } from '@/libs/EventoApi/eventoApiRequest'
 
 
 
@@ -29,46 +30,49 @@ type TerminalsTypeWithAction = Eventos & {
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
+const isCategoriaActiva = (estado: unknown) => {
+    if (typeof estado === 'boolean') return estado
+    if (typeof estado === 'number') return estado === 1
+
+    const estadoNormalizado = String(estado ?? '').trim().toUpperCase()
+
+    return ['ACTIVO', 'ACTIVA', 'ACT', '1', 'TRUE'].includes(estadoNormalizado)
+}
+
+const getCategoriaEstado = (categoria: TerminalsTypeWithAction) => {
+    const rawCategoria = categoria as any
+
+    return rawCategoria.estado
+        ?? rawCategoria.Estado
+        ?? rawCategoria.activo
+        ?? rawCategoria.Activo
+        ?? rawCategoria.isActive
+        ?? rawCategoria.IsActive
+        ?? rawCategoria.status
+        ?? rawCategoria.Status
+        ?? rawCategoria.estatus
+        ?? rawCategoria.Estatus
+        ?? rawCategoria.estadoId
+        ?? rawCategoria.EstadoId
+}
+
 
 const TableCategoria = () => {
-
-    // const valor = JSON.parse(localStorage.getItem('Values')!)
+    const paramsRoute = useParams()
+    const dictionary = useMemo(() => TraduccionPages(paramsRoute)?.Eventos || {}, [paramsRoute])
 
     const [rowSelection, setRowSelection] = useState({})
 
     const [data, setData] = useState<TerminalsTypeWithAction[]>([])
 
-    const DebouncedInput = ({
-    value: initialValue,
-    onChange,
-    debounce = 500,
-    ...props
-    }: {
-    value: string | number
-    onChange: (value: string | number) => void
-    debounce?: number
-    } & Omit<TextFieldProps, 'onChange'>) => {
-    // States
-    const [value, setValue] = useState(initialValue)
-
-    useEffect(() => {
-        setValue(initialValue)
-    }, [initialValue])
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-        onChange(value)
-        }, debounce)
-
-        return () => clearTimeout(timeout)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value])
-
-    return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
-    }
-
     const [loading, setLoading] = useState(false)
     const [create, setCreate] = useState<boolean>(false)
+    const [selectedCategoria, setSelectedCategoria] = useState<{ nombre: string; descripcion: string } | null>(null)
+    const [isReadOnly, setIsReadOnly] = useState<boolean>(false)
+
+    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+    const [dialogInfo, setDialogInfo] = useState({ title: '', description: '', onConfirm: () => {}, isError: false })
+    const [isDeleting, setIsDeleting] = useState(false)
     
 
 
@@ -76,22 +80,135 @@ const TableCategoria = () => {
 
     const [globalFilter, setGlobalFilter] = useState('')
 
+    const params = useMemo(() => JSON.parse(localStorage.getItem('Values')!), [])
+
+    const fetchData = useCallback(async () => {
+        try {
+            setLoading(true)
+
+            const response = await GetCategorias(params.empresaId)
+
+
+            if (!Array.isArray(response) || response.length === 0) {
+                setData([]);
+
+                return;
+
+            }
+
+            setData(response as Eventos[]);
+        } catch (err) {
+            console.error("Error fetching data:", err)
+            setData([])
+        } finally {
+            setLoading(false)
+        }
+    }, [params.empresaId])
+    
+    const toggleCategoriaEstado = useCallback(async (categoriaId: number | string, currentEstado: unknown) => {
+        try {
+            setLoading(true)
+
+            const nuevoEstado = isCategoriaActiva(currentEstado) ? 0 : 1
+
+            await CategoriaUpdateEstado(categoriaId, nuevoEstado)
+            await fetchData()
+        } catch (err) {
+            console.error('Error updating categoria estado:', err)
+        } finally {
+            setLoading(false)
+        }
+    }, [fetchData])
+
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
             columnHelper.accessor('action', {
-                header: 'Action',
+                header: dictionary.Tablas?.Accion || 'Action',
                 cell: ({ row }) => (
                     <div className='flex items-center'>
                         <PermisosAcciones
                             options={[
                                 {
-                                    text: 'Ver detalles',
+                                    text: dictionary.Ver || 'Ver detalles',
                                     icon: 'tabler-eye text-[22px]',
                                     accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
                                     menuItemProps: {
                                         className: 'flex items-center gap-2 text-textSecondary',
                                         onClick: async () => {
-                                            (row.original, 1)
+                                            setSelectedCategoria({
+                                                nombre: row.original.titulo || '',
+                                                descripcion: row.original.descripcion || ''
+                                            })
+                                            setIsReadOnly(true)
+                                            setCreate(true)
+                                        }
+                                    }
+                                },
+                                ({
+                                    text: isCategoriaActiva(getCategoriaEstado(row.original)) ? (dictionary.Desactivar || 'Desactivar') : (dictionary.Activar || 'Activar'),
+                                    icon: 'tabler-switch text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            const categoryId = row.original.id ?? (row.original as any).Id ?? (row.original as any).categoriaId ?? (row.original as any).CategoriaId ?? (row.original as any).idCategoria;
+
+                                            if (categoryId === undefined || categoryId === null) {
+                                                console.error('No se pudo encontrar el ID de la categorÃ­a', row.original);
+
+                                                return;
+                                            }
+
+                                            await toggleCategoriaEstado(categoryId, getCategoriaEstado(row.original))
+                                        }
+                                    }
+                                }),
+
+                                {
+                                    text: dictionary.Eliminar || 'Borrar',
+                                    icon: 'tabler-trash text-[22px]',
+                                    accionId: ACTION_IDS.VER_DETALLES_REFERIDOS,
+                                    menuItemProps: {
+                                        className: 'flex items-center gap-2 text-textSecondary',
+                                        onClick: async () => {
+                                            const categoryId = row.original.id ?? (row.original as any).Id ?? (row.original as any).categoriaId ?? (row.original as any).CategoriaId ?? (row.original as any).idCategoria;
+                                            
+                                            if (categoryId === undefined || categoryId === null) {
+                                                console.error('No se pudo encontrar el ID de la categoría', row.original);
+                                                
+                                                return;
+                                            }
+
+                                            setDialogInfo({
+                                                title: dictionary.ConfirmacionEliminarTitulo || 'Eliminar Categoría',
+                                                description: dictionary.Categorias?.ConfirmarEliminar || '¿Está seguro de que desea eliminar esta categoría?',
+                                                isError: false,
+                                                onConfirm: async () => {
+                                                    setIsDeleting(true);
+
+                                                    try {
+                                                        await DeleteCategoria(categoryId)
+                                                        setData(prev => prev.filter(item => 
+                                                            item.id !== categoryId && 
+                                                            (item as any).Id !== categoryId && 
+                                                            (item as any).categoriaId !== categoryId && 
+                                                            (item as any).CategoriaId !== categoryId &&
+                                                            (item as any).idCategoria !== categoryId
+                                                        ))
+                                                        setConfirmDialogOpen(false);
+                                                    } catch (error: any) {
+                                                        setDialogInfo({
+                                                            title: dictionary.NoSePudoEliminar || 'No se pudo eliminar',
+                                                            description: error.message || dictionary.Categorias?.NoSePudoEliminar || 'Ocurrió un error al eliminar la categoría.',
+                                                            isError: true,
+                                                            onConfirm: () => setConfirmDialogOpen(false)
+                                                        });
+                                                    } finally {
+                                                        setIsDeleting(false);
+                                                    }
+                                                }
+                                            });
+                                            setConfirmDialogOpen(true);
                                         }
                                     }
                                 },
@@ -109,7 +226,7 @@ const TableCategoria = () => {
                 enableSorting: false
             }),
             columnHelper.accessor('titulo', {
-                header: 'TÍTULO',
+                header: dictionary.Tablas?.Titulo || 'TÍTULO',
                 cell: ({ row }) => (
                     <div className='flex items-center gap-3'>
                         <div className='flex flex-col'>
@@ -125,7 +242,7 @@ const TableCategoria = () => {
             }),
             
         ],
-        []
+        [toggleCategoriaEstado, dictionary]
     )
 
     const table = useReactTable({
@@ -153,60 +270,16 @@ const TableCategoria = () => {
         getPaginationRowModel: getPaginationRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedMinMaxValues: getFacetedMinMaxValues()
+        getFacetedMinMaxValues: getFacetedMinMaxValues(),
+        autoResetPageIndex: false
     })
 
-    const params = JSON.parse(localStorage.getItem('Values')!)
-
-
-    const [rows, setRows] = useState(10)
-    const [page] = useState(1)
-
-    const [total, setTotal] = useState(0)
-
-    const [anio, setAño] = useState<string>('0')
-    const [mes, setMes] = useState<string>('0')
-
-    function getYearsList() {
-    const currentYear = new Date().getFullYear()
-
-    const years = Array.from({ length: 10 }, (_, i) => currentYear -
-    i).reverse() 
-
-    return years
-  }
-
-
-    // function getMonthsList() {
-    const months = [
-      { id: 1, name: 'Enero' },
-      { id: 2, name: 'Febrero' },
-      { id: 3, name: 'Marzo' },
-      { id: 4, name: 'Abril' },
-      { id: 5, name: 'Mayo' },
-      { id: 6, name: 'Junio' },
-      { id: 7, name: 'Julio' },
-      { id: 8, name: 'Agosto' },
-      { id: 9, name: 'Septiembre' },
-      { id: 10, name: 'Octubre' },
-      { id: 11, name: 'Noviembre' },
-      { id: 12, name: 'Diciembre' }
-    ]
-
-//     const currentMonthIndex = new Date().getMonth()
-
-//     const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
-
-//     return monthsList
-//   }
-
-    // const monthsList = getMonthsList()
-    const yearsList = getYearsList()
-
-    // const [create, setCreate] = useState<boolean>(false)
+        const [rows, setRows] = useState(10)
 
 
     const handleOnClick = () => {
+        setSelectedCategoria(null)
+        setIsReadOnly(false)
         setCreate(true)
     }
 
@@ -236,56 +309,26 @@ const TableCategoria = () => {
         }
     }
 
-
-
-    const fetchData = async () => {
-        try {
-            setLoading(true)
-            
-
-            const response = await GetCategorias(params.empresaId)
-
-
-            if (response.length === 0) {
-                setData([]);
-                setTotal(0);
-
-                return;
-
-            }
-
-            setData(response as Eventos[]);
-            setTotal(Number(response.numberOfPages));
-        } catch (err) {
-            console.error("Error fetching data:", err)
-            setData([])
-            setTotal(0)
-        } finally {
-            setLoading(false)
-        }
-    };
-
-
-
     const [filtros, setFiltros] = useState({
         fecha_desde: '',
         fecha_hasta: '',
         busqueda: '',
-        status: '0',
         rows: 10,
         page: 1
     })
 
     // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
 
-    // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-
-
 
 
     useEffect(() => {
+        table.setPageIndex(0)
+        setFiltros(prev => (prev.page === 1 ? prev : { ...prev, page: 1 }))
+    }, [table, filtros.busqueda, rows])
+
+    useEffect(() => {
         fetchData();
-    }, [page, rows]);
+    }, [fetchData, rows]);
 
     return (
         <div>
@@ -300,7 +343,7 @@ const TableCategoria = () => {
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Listado de categorias
+                        {dictionary.Categorias?.ListaCategorias || 'Listado de categorias'}
                     </Typography>
                     
                 </CardContent>
@@ -308,72 +351,13 @@ const TableCategoria = () => {
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                     <Grid container spacing={3}>
-
-                        
-
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                select
-                                value={filtros.status}
-                                fullWidth
-                                placeholder='Pendiente'
-                                onChange={(e) => {
-                                    setFiltros((prevValue) => ({
-                                        ...prevValue,
-                                        status: e.target.value
-                                    }))
-                                }}
-                            >
-                                
-                                <MenuItem key={1} value={'PEN'}>
-                                    Pendiente
-                                </MenuItem>
-                                
-
-                            </CustomTextField>
-                        </Grid>
-                        <Grid item xs={12} sm={4} md={2}>
-                            <CustomTextField
-                                  select
-                                  id='select-year'
-                                  value={anio}
-                                  onChange={e => setAño(e.target.value)}
-                                  className='is-[200px]'
-                                  SelectProps={{ displayEmpty: true }}
-                                >
-                                  <MenuItem value='0'>{'Año'}</MenuItem>
-                                  {yearsList.map((year, index) => (
-                                    <MenuItem key={index} value={year}>
-                                      {year}
-                                    </MenuItem>
-                                  ))}
-                                </CustomTextField>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={2}>
-                            <CustomTextField
-                                select
-                                id='select-month'
-                                value={mes}
-                                onChange={e => setMes(e.target.value)}
-                                className='is-[200px]'
-                                SelectProps={{ displayEmpty: true }}
-                              >
-                                <MenuItem value='0'>{'Mes'}</MenuItem>
-                                {months.map((month, index) => (
-                                  <MenuItem key={index} value={month.id}>
-                                    {month.name}
-                                  </MenuItem>
-                                ))}
-                              </CustomTextField>
-                        </Grid>
-
                     </Grid>
                 </CardContent>
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
+                            <Typography className='hidden sm:block'>{dictionary.Show || 'Show'}</Typography>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
@@ -391,10 +375,16 @@ const TableCategoria = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        <DebouncedInput
+                        <CustomTextField
                             value={filtros.busqueda}
-                            onChange={value => setGlobalFilter(String(value))}
-                            placeholder='Buscar '
+                            onChange={e => {
+                                setFiltros(prevValue => ({
+                                    ...prevValue,
+                                    busqueda: e.target.value
+                                }))
+                                setGlobalFilter(e.target.value)
+                            }}
+                            placeholder={dictionary.Buscar || 'Buscar'}
                             className='is-[250px]'
                         />
 
@@ -407,7 +397,7 @@ const TableCategoria = () => {
                                 variant='contained'
                                 onClick={handleOnClick}
                             >
-                                + Crear 
+                                + {dictionary.Crear || 'Crear'} 
                             </Button>
                         </AccionPermisoWrapper>
 
@@ -445,15 +435,15 @@ const TableCategoria = () => {
                         {table.getFilteredRowModel().rows.length === 0 ? (
                             <tbody>
                                 <tr>
-                                    <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                                        {loading ? (
-                                            <CircularProgress disableShrink />
-                                        ) : data.length === 0 ? (
-                                            <Typography variant='h6' color='textSecondary'>
-                                                NO DATA FOUND
-                                            </Typography>
-                                        ) : null}
-                                    </td>
+                                     <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                                         {loading ? (
+                                             <CircularProgress disableShrink />
+                                         ) : data.length === 0 ? (
+                                             <Typography variant='h6' color='textSecondary'>
+                                                 {dictionary.Categorias?.NoHayCategorias || 'No hay categorías en el momento'}
+                                             </Typography>
+                                         ) : null}
+                                     </td>
                                 </tr>
                             </tbody>
                         ) : (
@@ -479,14 +469,15 @@ const TableCategoria = () => {
 
                         <TablePaginationComponentv2
                             table={table}
-                            total={total}
+                            total={table.getFilteredRowModel().rows.length}
                             onChange={(e) => {
+                                table.setPageIndex(e - 1)
                                 setFiltros((prev) => ({
                                     ...prev,
                                     page: e
                                 }))
                             }}
-                            selectedPage={filtros.page}
+                            selectedPage={table.getState().pagination.pageIndex + 1}
                         />}
                     count={table.getFilteredRowModel().rows.length}
                     rowsPerPage={table.getState().pagination.pageSize}
@@ -495,10 +486,13 @@ const TableCategoria = () => {
                         table.setPageIndex(page)
                         setFiltros((prev) => ({
                             ...prev,
-                            page: page
+                            page: page + 1
                         }))
                     }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                    onRowsPerPageChange={e => {
+                        table.setPageSize(Number(e.target.value))
+                        setRows(Number(e.target.value))
+                    }}
                 />
             </Card>
 
@@ -507,7 +501,32 @@ const TableCategoria = () => {
                 open={create}
                 onClose={handleCloseDialog}
                 onSubmit={handleSubmitCategoria}
+            initialData={selectedCategoria}
+            readOnly={isReadOnly}
             />
+
+            {/* Diálogo de Confirmación / Error */}
+            <Dialog
+                open={confirmDialogOpen}
+                onClose={() => !isDeleting && setConfirmDialogOpen(false)}
+            >
+                <DialogTitle>{dialogInfo.title}</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        {dialogInfo.description}
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    {!dialogInfo.isError && (
+                        <Button onClick={() => setConfirmDialogOpen(false)} disabled={isDeleting} color="inherit">
+                            {dictionary.Buttons?.Cancelar || 'Cancelar'}
+                        </Button>
+                    )}
+                    <Button onClick={dialogInfo.onConfirm} disabled={isDeleting} color={dialogInfo.isError ? "primary" : "error"} variant="contained">
+                        {isDeleting ? <CircularProgress size={24} color="inherit" /> : (dialogInfo.isError ? (paramsRoute.lang === 'es' ? 'Entendido' : 'OK') : (dictionary.Eliminar || 'Eliminar'))}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     )
 }

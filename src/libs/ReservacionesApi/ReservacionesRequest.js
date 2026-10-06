@@ -1,10 +1,65 @@
 import { ReservacionesApi } from '../ApiConfi'
 
+/**
+ * Normaliza diversas entradas de fecha a formato ISO local `yyyy-MM-ddTHH:mm:ss`.
+ * - Acepta `Date`, timestamp numérico o string (con o sin segundos).
+ * - Devuelve `null` cuando no es convertible.
+ * @param {*} value Fecha en distintos formatos
+ * @returns {string|null} Fecha en ISO local o null
+ */
+const toIso8601LocalDateTime = value => {
+  const formatFromDate = dateObj => {
+    const year = dateObj.getFullYear()
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+    const day = String(dateObj.getDate()).padStart(2, '0')
+    const hours = String(dateObj.getHours()).padStart(2, '0')
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0')
+    const seconds = String(dateObj.getSeconds()).padStart(2, '0')
+
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`
+  }
+
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return formatFromDate(value)
+  }
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const numericDate = new Date(value)
+
+    if (!Number.isNaN(numericDate.getTime())) return formatFromDate(numericDate)
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+
+    if (!trimmed) return null
+
+    const normalized = trimmed.replace(' ', 'T')
+    const isoWithoutSeconds = normalized.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})$/)
+
+    if (isoWithoutSeconds) return `${isoWithoutSeconds[1]}:00`
+
+    const isoWithSeconds = normalized.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/)
+
+    if (isoWithSeconds) return isoWithSeconds[1]
+
+    const parsed = new Date(trimmed)
+
+    if (!Number.isNaN(parsed.getTime())) return formatFromDate(parsed)
+  }
+
+  return null
+}
+
 export const GetReservaciones = async params => {
   try {
     const isObjectParams = typeof params === 'object' && params !== null
     const empresaId = isObjectParams ? params.empresaId : params
-    const rawTipoNegocio = Number(isObjectParams ? params.TipoNegocio : 0)
+
+    const rawTipoNegocio = Number(
+      isObjectParams ? (params.TipoNegocio ?? params.tipoNegocio ?? 0) : 0
+    )
+
     const tipoNegocio = Number.isFinite(rawTipoNegocio) ? rawTipoNegocio : 0
     const rawSucursalId = Number(isObjectParams ? (params.sucursalId ?? params.SucursalId) : 0)
     const hasSucursalFilter = Number.isFinite(rawSucursalId) && rawSucursalId > 0
@@ -76,7 +131,10 @@ export const GetReservaciones_Disponible = async params => {
 export const CreateReservaciones_Espacio = async params => {
   try {
     /**
-     * El backend exige SucursalId, ZonaId y usuarioid para crear la reservación.
+     * Crea una reservación tipo 'Espacio' en backend.
+     * - Envía el bloque `reservacion_Espacio` requerido por el contrato.
+     * - `params` debe incluir SucursalId, ZonaId, Articulo y usuarioid.
+     * @param {object} params Parámetros de reservación
      */
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
@@ -87,7 +145,9 @@ export const CreateReservaciones_Espacio = async params => {
         title: params.title,
         empresaid: params.empresaid,
         tipoNegocio: params.tipoNegocio,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio,
         Articulo: params.Articulo,
+        OperarioId: params.OperarioId ?? null,
         description: params.description,
         startDate: params.startDate,
         endDate: params.endDate,
@@ -166,7 +226,10 @@ export const InsertTipoNegocio = async params => {
 export const CreateReservacion_Personal = async params => {
   try {
     /**
-     * El backend exige SucursalId, ZonaId y usuarioid para crear la reservación personal.
+     * Crea una reservación tipo 'Personal' en backend.
+     * - Envía el bloque `reservacion_Personal` con `operador` cuando aplica.
+     * - Para servicios sin operador `operador` se envía `null`.
+     * @param {object} params Parámetros de reservación
      */
     const response = await fetch(`${ReservacionesApi}/Reservas/CreateReserva`, {
       method: 'POST',
@@ -178,7 +241,9 @@ export const CreateReservacion_Personal = async params => {
         title: params.title,
         empresaid: params.empresaid,
         tipoNegocio: params.tipoNegocio,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio,
         Articulo: params.Articulo,
+        OperarioId: params.OperarioId ?? null,
         description: params.description,
         startDate: params.startDate,
         endDate: params.endDate,
@@ -192,9 +257,7 @@ export const CreateReservacion_Personal = async params => {
           empresaID: params.empresaid,
           title: params.title,
           descripcion: params.description,
-          operador: {
-            id: params.Articulo
-          }
+          operador: params.OperarioId ? { id: params.OperarioId } : null
         },
         usuarioid: params.usuarioId ?? params.usuarioid,
         UsuarioId: params.usuarioId
@@ -217,7 +280,10 @@ export const UpdateReservacion_Personal = async params => {
   try {
     // Primero hacer el fetch y guardar la respuesta
     /**
-     * La actualización también debe enviar SucursalId y ZonaId para respetar el nuevo contrato.
+     * Actualiza una reservación personal existente.
+     * - Incluye `reservacion_Personal` cuando se provee `params.reservacion_Personal`.
+     * - `params.Id` o `params.reservacionId` indica la reservación a actualizar.
+     * @param {object} params Parámetros de actualización
      */
     const response = await fetch(`${ReservacionesApi}/Reservas/UpdateReservas`, {
       method: 'PUT',
@@ -236,7 +302,11 @@ export const UpdateReservacion_Personal = async params => {
         eventType: params.EventType,
         Id: params.reservacionId,
         Empresaid: params.empresaId,
-        usuarioid: params.usuarioId ?? params.usuarioid
+        usuarioid: params.usuarioId ?? params.usuarioid,
+        tipoNegocio: params.tipoNegocio ?? 0,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio ?? 0,
+        OperarioId: params.OperarioId ?? null,
+        reservacion_Personal: params.reservacion_Personal ?? undefined
       })
     })
 
@@ -444,7 +514,10 @@ export const ValidReservacion = async params => {
         eventType,
         ZonaId,
         SucursalId,
-        usuarioid
+        usuarioid,
+        tipoNegocio: params.tipoNegocio ?? 0,
+        TipoNegocio: params.TipoNegocio ?? params.tipoNegocio ?? 0,
+        OperarioId: params.OperarioId ?? null
       })
     })
 
@@ -524,6 +597,47 @@ export const GetDisponibilidad = async params => {
 
     const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidad?empresaid=${empresaId}${sucursalQuery}`, {
       method: 'GET'
+    })
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetDisponibilidadServicioProfesional = async params => {
+  try {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.EmpresaId ?? params.empresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.SucursalId ?? params.sucursalId) : undefined
+    const servicioId = isObjectParams ? (params.ServicioId ?? params.servicioId ?? params.EventType ?? params.articulo) : undefined
+    const operarioId = isObjectParams ? (params.OperarioId ?? params.operarioId ?? params.Operador ?? params.operadorId) : undefined
+    const fechaRaw = isObjectParams ? (params.Fecha ?? params.fecha ?? params.StartDate ?? params.startDate) : undefined
+    const fecha = toIso8601LocalDateTime(fechaRaw)
+
+    if (!empresaId || !servicioId || !operarioId || !fecha) {
+      return { slots: [] }
+    }
+
+    const requestBody = {
+      EmpresaId: empresaId,
+      ServicioId: Number(servicioId),
+      OperarioId: Number(operarioId),
+      Fecha: fecha
+    }
+
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+
+    if (hasSucursalFilter) {
+      requestBody.SucursalId = Number(rawSucursalId)
+    }
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetDisponibilidadServicioProfesional`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(requestBody)
     })
 
     return response.json()

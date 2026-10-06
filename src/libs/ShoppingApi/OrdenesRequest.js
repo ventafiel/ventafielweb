@@ -65,6 +65,7 @@ export const GetDeliveryResumen = async params => {
 
     if (params.anio) query.append('anio', params.anio)
     if (params.mes) query.append('mes', params.mes)
+    if (params.dia) query.append('dia', params.dia)
     if (params.nombre) query.append('nombre', params.nombre)
     if (params.sucursalId && params.sucursalId !== '0') query.append('sucursalId', params.sucursalId)
 
@@ -93,6 +94,7 @@ export const GetCajeraResumen = async params => {
     if (params.nombre) query.append('Nombre', params.nombre)
     if (params.anio) query.append('Anio', params.anio)
     if (params.mes) query.append('Mes', params.mes)
+    if (params.dia) query.append('Dia', params.dia)
     if (params.sucursalId && params.sucursalId !== '0') query.append('SucursalId', params.sucursalId)
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetCajeraResumen?${query.toString()}`, {
@@ -104,6 +106,32 @@ export const GetCajeraResumen = async params => {
     })
 
     if (!response.ok) throw new Error('Error al obtener el resumen de cajeras')
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetDeliveryOrders = async params => {
+  try {
+    const query = new URLSearchParams({
+      empresaid: params.empresaid,
+      deliveryId: params.deliveryId,
+      pageNumber: params.pageNumber ?? 1,
+      pageSize: params.pageSize ?? 10
+    })
+
+    if (params.anio) query.append('anio', params.anio)
+    if (params.mes) query.append('mes', params.mes)
+    if (params.dia) query.append('dia', params.dia)
+    if (params.sucursalId && params.sucursalId !== '0') query.append('sucursalId', params.sucursalId)
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetOrders?${query.toString()}`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) throw new Error('Error al obtener las órdenes del delivery')
 
     return response.json()
   } catch (error) {
@@ -123,9 +151,31 @@ export const GetSatisfaccion = async params => {
   }
 }
 
+// Obtiene las reseñas asociadas a la empresa para la pantalla de satisfacción.
+export const GetProductReviewsByEmpresa = async params => {
+  try {
+    const query = new URLSearchParams({
+      empresaid: String(params.empresaid)
+    })
+
+    const response = await fetch(
+      `${Ecommerce}/Ecommerce/Ordenes/GetProductReviewsByEmpresa?${query.toString()}`,
+      { method: 'GET' }
+    )
+
+    if (!response.ok) {
+      throw new Error(`Error al obtener las reseñas. Estado: ${response.status}`)
+    }
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
 export const CountReviews = async params => {
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviews?empresaid=${params.empresaid}`, {
       method: 'GET',
@@ -142,7 +192,7 @@ export const CountReviews = async params => {
 
 export const CountReviewsByWeek = async params => {
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByWeek?empresaid=${params.empresaid}`, {
       method: 'GET',
@@ -159,7 +209,7 @@ export const CountReviewsByWeek = async params => {
 
 export const CountReviewsByStars = async params => {
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStars?empresaid=${params.empresaid}`, {
       method: 'GET',
@@ -176,7 +226,7 @@ export const CountReviewsByStars = async params => {
 
 export const CountReviewsByStarsFromCurrentWeek = async params => {
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(
       `${Ecommerce}/Ecommerce/Ordenes/CountReviewsByStarsFromCurrentWeek?empresaid=${params.empresaid}`,
@@ -196,7 +246,7 @@ export const CountReviewsByStarsFromCurrentWeek = async params => {
 
 export const CountReviewsByDay = async params => {
   try {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('Token');
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/CountReviewsByDay?empresaid=${params.empresaid}`, {
       method: 'GET',

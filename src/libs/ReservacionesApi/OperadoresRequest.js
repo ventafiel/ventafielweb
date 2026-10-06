@@ -2,7 +2,16 @@ import { ReservacionesApi } from '../ApiConfi'
 
 export const GetOperadores = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadores?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const rawServiceId = isObjectParams ? (params.serviceId ?? params.ServiceId ?? params.servicioId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const hasServiceFilter = rawServiceId !== undefined && rawServiceId !== null && String(rawServiceId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+    const serviceQuery = hasServiceFilter ? `&serviceId=${Number(rawServiceId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadores?empresaId=${empresaId}${sucursalQuery}${serviceQuery}`, {
       method: 'GET'
     })
 
@@ -15,7 +24,16 @@ export const GetOperadores = async params => {
 
 export const GetOperadoresFiltro = async params => {
   try {
-    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadoresFiltro?empresaid=${params}`, {
+    const isObjectParams = typeof params === 'object' && params !== null
+    const empresaId = isObjectParams ? params.empresaId ?? params.EmpresaId ?? params.empresaid : params
+    const rawSucursalId = isObjectParams ? (params.sucursalId ?? params.SucursalId) : undefined
+    const rawServiceId = isObjectParams ? (params.serviceId ?? params.ServiceId ?? params.servicioId) : undefined
+    const hasSucursalFilter = rawSucursalId !== undefined && rawSucursalId !== null && String(rawSucursalId).trim().length > 0
+    const hasServiceFilter = rawServiceId !== undefined && rawServiceId !== null && String(rawServiceId).trim().length > 0
+    const sucursalQuery = hasSucursalFilter ? `&sucursalId=${Number(rawSucursalId)}` : ''
+    const serviceQuery = hasServiceFilter ? `&serviceId=${Number(rawServiceId)}` : ''
+
+    const response = await fetch(`${ReservacionesApi}/Reservas/GetOperadoresFiltro?empresaId=${empresaId}${sucursalQuery}${serviceQuery}`, {
       method: 'GET'
     })
 
@@ -29,7 +47,9 @@ export const GetOperadoresFiltro = async params => {
 export const GetOperador = async params => {
   try {
     const response = await fetch(
-      `${ReservacionesApi}/Reservas/GetOperador?empresaid=${params.empresaId}&id=${params.id}`,
+      `${ReservacionesApi}/Reservas/GetOperador?empresaId=${params.empresaId ?? params.EmpresaId ?? params.empresaid}&id=${params.id}${
+        params.sucursalId || params.SucursalId ? `&sucursalId=${params.sucursalId ?? params.SucursalId}` : ''
+      }`,
       {
         method: 'GET'
       }
@@ -55,13 +75,16 @@ export const CreateOperador = async (params, horario, disponibilidad) => {
         correo: params.Correo,
         telefono: params.Telefono,
         titulo: params.Titulo,
-        empresaId: params.empresaId,
+        EmpresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        empresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
         services: params.Servicio,
         isEnable: params.isEnable,
         fechaCreacion: new Date(),
         image_Url: params.Image_Url,
         horario: {
-          empresaID: params.empresaId,
+          empresaID: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+          SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
           horaInicio_Lunes: horario.HoraInicio_Lunes,
           horaFin_Lunes: horario.HoraFin_Lunes,
           horaInicio_Martes: horario.HoraInicio_Martes,
@@ -78,7 +101,8 @@ export const CreateOperador = async (params, horario, disponibilidad) => {
           horaFin_Domingo: horario.HoraFin_Domingo
         },
         disponibilidad: {
-          empresaID: params.empresaId,
+          empresaID: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+          SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
           lunes: disponibilidad.Lunes,
           martes: disponibilidad.Martes,
           miercoles: disponibilidad.Miercoles,
@@ -97,8 +121,10 @@ export const CreateOperador = async (params, horario, disponibilidad) => {
 
 export const DeleteOperador = async params => {
   try {
+    const sucursalQuery = params.SucursalId || params.sucursalId ? `&sucursalId=${params.SucursalId ?? params.sucursalId}` : ''
+
     await fetch(
-      `${ReservacionesApi}/Reservas/DeleteOperador?OperadorId=${params.OperadorId}&EmpresaId=${params.EmpresaId}&usuarioid=${params.usuarioid}`,
+      `${ReservacionesApi}/Reservas/DeleteOperador?OperadorId=${params.OperadorId}&EmpresaId=${params.EmpresaId}${sucursalQuery}&usuarioid=${params.usuarioid}`,
       {
         method: 'DELETE',
         headers: {
@@ -125,7 +151,9 @@ export const UpdateOperador = async (params, horario, disponibilidad) => {
         correo: params.Correo,
         telefono: params.Telefono,
         titulo: params.Titulo,
-        empresaId: params.empresaId,
+        EmpresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        empresaId: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+        SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
         services: params.Servicio,
         isEnable: params.isEnable,
         fechaCreacion: new Date(),
@@ -133,7 +161,8 @@ export const UpdateOperador = async (params, horario, disponibilidad) => {
         usuarioid: params.usuarioid,
         horario: {
           operadorID: params.Id,
-          empresaID: params.empresaId,
+          empresaID: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+          SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
           horaInicio_Lunes: horario.HoraInicio_Lunes,
           horaFin_Lunes: horario.HoraFin_Lunes,
           horaInicio_Martes: horario.HoraInicio_Martes,
@@ -151,7 +180,8 @@ export const UpdateOperador = async (params, horario, disponibilidad) => {
         },
         disponibilidad: {
           operadorID: params.Id,
-          empresaID: params.empresaId,
+          empresaID: params.EmpresaId ?? params.empresaid ?? params.empresaId,
+          SucursalId: params.SucursalId ?? params.sucursalId ?? undefined,
           lunes: disponibilidad.Lunes,
           martes: disponibilidad.Martes,
           miercoles: disponibilidad.Miercoles,

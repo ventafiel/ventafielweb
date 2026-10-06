@@ -9,6 +9,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import TablePagination from '@mui/material/TablePagination'
@@ -77,6 +78,69 @@ type TerminalsTypeWithAction = OrdenRenta & {
     action?: string
 }
 
+const orderStatusStyles: Record<string, { label: string; backgroundColor: string; color: string }> = {
+    '1': {
+        label: 'RESERVADA',
+        backgroundColor: '#d6f4f7',
+        color: '#00bad1'
+    },
+    RESERVADA: {
+        label: 'RESERVADA',
+        backgroundColor: '#d6f4f7',
+        color: '#00bad1'
+    },
+    '2': {
+        label: 'PENDIENTE',
+        backgroundColor: '#d2dcff',
+        color: '#436cff'
+    },
+    PENDIENTE: {
+        label: 'PENDIENTE',
+        backgroundColor: '#d2dcff',
+        color: '#436cff'
+    },
+    '3': {
+        label: 'PROCESO',
+        backgroundColor: '#ffefe1',
+        color: '#ff9f43'
+    },
+    PROCESO: {
+        label: 'PROCESO',
+        backgroundColor: '#ffefe1',
+        color: '#ff9f43'
+    },
+    '4': {
+        label: 'CANCELADA',
+        backgroundColor: '#f0f0f0',
+        color: '#888888'
+    },
+    CANCELADA: {
+        label: 'CANCELADA',
+        backgroundColor: '#f0f0f0',
+        color: '#888888'
+    },
+    '5': {
+        label: 'TERMINADA',
+        backgroundColor: '#dcf6e8',
+        color: '#28c76f'
+    },
+    TERMINADA: {
+        label: 'TERMINADA',
+        backgroundColor: '#dcf6e8',
+        color: '#28c76f'
+    }
+}
+
+const getOrderStatusStyle = (status: OrdenRenta['status'] | string | null | undefined) => {
+    const statusKey = String(status ?? '').trim().toUpperCase()
+
+    return orderStatusStyles[statusKey] ?? {
+        label: statusKey || 'SIN ESTADO',
+        backgroundColor: '#f0f0f0',
+        color: '#888888'
+    }
+}
+
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     // Rank the item
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -93,6 +157,23 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
 
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
+const getOrderDateTime = (order: OrdenRenta) => {
+    const rawDate = order.fecha || order.desde || order.hasta
+    const time = rawDate ? new Date(rawDate).getTime() : Number.NaN
+
+    return Number.isNaN(time) ? 0 : time
+}
+
+const sortOrdersByMostRecent = (orders: OrdenRenta[]) => {
+    return [...orders].sort((a, b) => {
+        const dateDiff = getOrderDateTime(b) - getOrderDateTime(a)
+
+        if (dateDiff !== 0) return dateDiff
+
+        return (b.id ?? 0) - (a.id ?? 0)
+    })
+}
+
 const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
     const valor = JSON.parse(localStorage.getItem('Values')!)
@@ -102,9 +183,7 @@ const TableSupport = () => {
 
     // const [fecha_desde, setfecha_desde] = useState<Date>(new Date());
     // const [fecha_hasta, setFecha_hasta] = useState<Date>(new Date());
-    const [rows, setRows] = useState(10)
     const [page, setPage] = useState(1)
-    const [total, setTotal] = useState(0)
     const [create, setCreate] = useState<boolean>(false)
     const [globalFilter, setGlobalFilter] = useState('')
     const [editOpen, setEditOpen] = useState<boolean>(false)
@@ -125,13 +204,13 @@ const TableSupport = () => {
         fecha_hasta: new Date().toISOString().split('T')[0],
         tarjetaid: '0',
         offSet: page,
-        pageSize: rows
+        pageSize: 10
     });
 
-    const paramsCard = {
+    const paramsCard = useMemo(() => ({
         clienteid: clienteId,
         empresaid: valor.empresaId
-    }
+    }), [clienteId, valor.empresaId])
 
 
     const [totalCards, setTotalCards] = useState<TotalCardsResponse>({
@@ -149,11 +228,26 @@ const TableSupport = () => {
         setEditOpen(true)
     }, [])
 
+    const fetchData = useCallback(async () => {
+        try {
+
+            const res = await GetOrdenes(empresaId);
+            const ordenes = Array.isArray(res) ? res : [];
+
+            setData(sortOrdersByMostRecent(ordenes as OrdenRenta[]));
+
+        } catch (err) {
+            console.error("Error fetching data:", err);
+            setData([]);
+        }
+    }, [empresaId])
+
     const handleDeleteClick = useCallback(async (id: any) => {
 
         try {
             await DeleteActivoRenta({ id, usuarioid: valor.usuarioid, empresaid: valor.empresaId })
 
+            setData(prev => prev.filter(item => item.id !== id))
 
             setSnackbar({
                 open: true,
@@ -172,10 +266,26 @@ const TableSupport = () => {
                 severity: 'error'
             })
         }
-    }, [])
+    }, [fetchData, valor.empresaId, valor.usuarioid])
 
     const handleCloseSnackbar = () => {
         setSnackbar(prev => ({ ...prev, open: false }))
+    }
+
+    const handleSaveSuccess = (message: string) => {
+        setSnackbar({
+            open: true,
+            message,
+            severity: 'success'
+        })
+    }
+
+    const handleSaveError = (message: string) => {
+        setSnackbar({
+            open: true,
+            message,
+            severity: 'error'
+        })
     }
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(() => [
@@ -200,15 +310,16 @@ const TableSupport = () => {
                             options={[
                                 {
                                     text: 'Modificar',
-                                    icon: 'tabler-edit text-[22px]',
+                                    icon: 'tabler-edit text-[22px] text-textSecondary me-2',
+                                    
                                     accionId: ACTION_IDS.MODIFICAR_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: () => handleEditClick(row.original)
                                     }
                                 },
                                 {
-                                    text: 'Estado de Orden >',
-                                    icon: 'tabler-truck text-[22px]',
+                                    text: 'Estado de Orden',
+                                    icon: 'tabler-truck text-[22px] text-textSecondary me-2',
                                     accionId: ACTION_IDS.ESTADO_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: handleOpen,
@@ -216,7 +327,7 @@ const TableSupport = () => {
                                 },
                                 {
                                     text: 'Eliminar',
-                                    icon: 'tabler-trash text-[22px]',
+                                    icon: 'tabler-trash text-[22px] text-textSecondary me-2',
                                     accionId: ACTION_IDS.ELIMINAR_ORDEN_RENTA,
                                     menuItemProps: {
                                         onClick: () => handleDeleteClick(row.original.id),
@@ -247,15 +358,23 @@ const TableSupport = () => {
         }),
         columnHelper.accessor('status', {
             header: 'Estado',
-            cell: ({ row }) => (
-                <div className='flex items-center gap-3'>
-                    <div className='flex flex-col'>
-                        <Typography className='font-medium' color='text.primary'>
-                            {row.original.status}
-                        </Typography>
+            cell: ({ row }) => {
+                const statusStyle = getOrderStatusStyle(row.original.status)
+
+                return (
+                    <div className='flex items-center gap-3'>
+                        <Chip
+                            label={statusStyle.label}
+                            size='small'
+                            sx={{
+                                backgroundColor: statusStyle.backgroundColor,
+                                color: statusStyle.color,
+                                fontWeight: 500
+                            }}
+                        />
                     </div>
-                </div>
-            )
+                )
+            }
         }),
         columnHelper.accessor('activoId', {
             header: 'Activo id',
@@ -382,20 +501,6 @@ const TableSupport = () => {
         ticketCard: number
     }
 
-    const fetchData = async () => {
-        try {
-
-            const res = await GetOrdenes(empresaId);
-
-            setData(res as OrdenRenta[]);
-
-        } catch (err) {
-            console.error("Error fetching data:", err);
-            setData([]);
-            setTotal(0);
-        }
-    };
-
     const refreshData = async () => {
         await fetchData();
         setCreate(false);
@@ -420,7 +525,7 @@ const TableSupport = () => {
 
 
 
-    const fetchdatacard = async () => {
+    const fetchdatacard = useCallback(async () => {
         try {
             const response = await ReporteConsumosTarjetasCards(paramsCard);
 
@@ -433,15 +538,15 @@ const TableSupport = () => {
         } catch (err) {
             console.error("Error fetching data:", err);
         }
-    }
+    }, [paramsCard])
 
     useEffect(() => {
         fetchData();
-    }, [rows, page]);
+    }, [fetchData]);
 
     useEffect(() => {
         fetchdatacard();
-    }, [])
+    }, [fetchdatacard])
 
     type DataType = {
         stats: string
@@ -490,11 +595,19 @@ const TableSupport = () => {
 
     return (
         <div>
-            <DialogCreateActivo open={create} onClose={handleClose} Refrescardata={refreshData} />
+            <DialogCreateActivo
+                open={create}
+                onClose={handleClose}
+                Refrescardata={refreshData}
+                onSuccess={handleSaveSuccess}
+                onError={handleSaveError}
+            />
             <DialogCreateActivo
                 open={editOpen}
                 onClose={handleEditClose}
                 Refrescardata={refreshData}
+                onSuccess={handleSaveSuccess}
+                onError={handleSaveError}
                 editData={selectedOrder}
                 isEditing={true}
             />
@@ -526,10 +639,17 @@ const TableSupport = () => {
                             placeholder='Ingrese su busqueda'
                             fullWidth
                             label='Busqueda'
-                            onChange={(e) => setFiltros((prevValue) => ({
-                                ...prevValue,
-                                busqueda: e.target.value
-                            }))}
+                            onChange={(e) => {
+                                const value = e.target.value
+
+                                setFiltros((prevValue) => ({
+                                    ...prevValue,
+                                    busqueda: value
+                                }))
+                                setGlobalFilter(value)
+                                table.setPageIndex(0)
+                                setPage(1)
+                            }}
                         />
                     </Grid>
                 </CardContent>
@@ -542,9 +662,11 @@ const TableSupport = () => {
                                 select
                                 value={table.getState().pagination.pageSize}
                                 onChange={(e) => {
-                                    table.setPageSize(Number(e.target.value))
+                                    const pageSize = Number(e.target.value)
+
+                                    table.setPageSize(pageSize)
+                                    table.setPageIndex(0)
                                     setPage(1)
-                                    setRows(Number(e.target.value))
                                 }
                                 }
                                 className='is-[70px]'
@@ -641,7 +763,7 @@ const TableSupport = () => {
                     component={() =>
                         <TablePaginationComponentv2
                             table={table}
-                            total={total}
+                            total={table.getFilteredRowModel().rows.length}
                             onChange={(e) => {
                                 setPage(Number(e))
                             }}
@@ -652,9 +774,13 @@ const TableSupport = () => {
                     page={table.getState().pagination.pageIndex}
                     onPageChange={(_, page) => {
                         table.setPageIndex(page)
-                        setPage(page)
+                        setPage(page + 1)
                     }}
-                    onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+                    onRowsPerPageChange={e => {
+                        table.setPageSize(Number(e.target.value))
+                        table.setPageIndex(0)
+                        setPage(1)
+                    }}
                 />
             </Card>
 

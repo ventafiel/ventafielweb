@@ -12,6 +12,9 @@ import MenuItem from '@mui/material/MenuItem'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 import CircularProgress from '@mui/material/CircularProgress'
+import InputAdornment from '@mui/material/InputAdornment'
+import Checkbox from '@mui/material/Checkbox'
+import ListItemText from '@mui/material/ListItemText'
 import { useParams } from 'next/navigation'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -19,6 +22,7 @@ import { AddBanner, UpdateBanner } from '@/libs/ShoppingApi/BannersRequest'
 import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { BannerRow, BannerStatus } from '@/types/apps/Shopping/BannerTypes'
+import { validateBannerImage } from '@/utils/imageValidation'
 
 type ProductOption = { id: number; nombre: string }
 type SucursalOption = { empresaid: number; nombre: string; rnc?: string }
@@ -91,65 +95,92 @@ function toTimeHHmmss(timeStr: string): string {
   return `${timeStr.padStart(2, '0')}:00:00`
 }
 
-const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, onSave }: EditBannerDialogProps) => {
+const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: EditBannerDialogProps) => {
   const params = useParams()
   const lang = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
   const [saving, setSaving] = useState(false)
   const [products, setProducts] = useState<ProductOption[]>([])
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
   const [loadingOptions, setLoadingOptions] = useState(false)
+  const [loadingProducts, setLoadingProducts] = useState(false)
+  const [selectedSucursales, setSelectedSucursales] = useState<string[]>([])
+
+  const handleSucursalesChange = (event: any) => {
+    const value = event.target.value as string[]
+
+    if (value.includes('all')) {
+      if (selectedSucursales.length === sucursales.length) {
+        setSelectedSucursales([])
+        setEditForm(prev => ({ ...prev, producto: '' }))
+      } else {
+        const allIds = sucursales.map(s => String(s.empresaid))
+
+        setSelectedSucursales(allIds)
+        setEditForm(prev => ({ ...prev, producto: '' }))
+      }
+
+      return
+    }
+
+    setSelectedSucursales(value)
+
+    if (value[0] !== selectedSucursales[0]) {
+      setEditForm(prev => ({ ...prev, producto: '' }))
+    }
+  }
 
   const uiText =
     lang === 'es'
       ? {
-          title: 'Crear Banner Promocional',
-          bannerTitleLabel: 'Título de Banner',
-          statusLabel: 'Estado',
-          statusActive: 'Activo',
-          statusScheduled: 'Programado',
-          statusInactive: 'Inactivo',
-          selectProductLabel: 'Seleccionar Producto',
-          noneOption: 'Ninguno',
-          branchLabel: 'Sucursal',
-          notifyLabel: 'Notificar a los usuarios de app sobre esta promoción',
-          fromDateLabel: 'Desde',
-          toDateLabel: 'Hasta',
-          fromDaysLabel: 'Desde',
-          startHourLabel: 'Hora de Inicio',
-          endHourLabel: 'Hora Fin',
-          descriptionLabel: 'Descripción',
-          uploadTitle: 'Sube tu banner aquí',
-          uploadHint: 'PNG transparente 766 x 264 px máximo',
-          browseImage: 'Buscar imagen',
-          discard: 'Descartar',
-          publish: 'Publicar Banner'
-        }
+        title: 'Crear Banner Promocional',
+        bannerTitleLabel: 'Título de Banner',
+        statusLabel: 'Estado',
+        statusActive: 'Activo',
+        statusScheduled: 'Programado',
+        statusInactive: 'Inactivo',
+        selectProductLabel: 'Seleccionar Producto',
+        noneOption: 'Ninguno',
+        branchLabel: 'Sucursal',
+        notifyLabel: 'Notificar a los usuarios de app sobre esta promoción',
+        fromDateLabel: 'Desde',
+        toDateLabel: 'Hasta',
+        fromDaysLabel: 'Desde',
+        startHourLabel: 'Hora de Inicio',
+        endHourLabel: 'Hora Fin',
+        descriptionLabel: 'Descripción',
+        uploadTitle: 'Sube tu banner aquí',
+        uploadHint: '1600 × 900 px exactos · WebP, JPG o PNG',
+        browseImage: 'Buscar imagen',
+        discard: 'Descartar',
+        publish: 'Publicar Banner'
+      }
       : {
-          title: 'Create Promotional Banner',
-          bannerTitleLabel: 'Banner Title',
-          statusLabel: 'Status',
-          statusActive: 'Active',
-          statusScheduled: 'Scheduled',
-          statusInactive: 'Inactive',
-          selectProductLabel: 'Select Product',
-          noneOption: 'None',
-          branchLabel: 'Branch',
-          notifyLabel: 'Notify app users about this promotion',
-          fromDateLabel: 'From',
-          toDateLabel: 'To',
-          fromDaysLabel: 'From',
-          startHourLabel: 'Start Time',
-          endHourLabel: 'End Time',
-          descriptionLabel: 'Description',
-          uploadTitle: 'Upload your banner here',
-          uploadHint: 'Transparent PNG 766 x 264 px maximum',
-          browseImage: 'Browse Image',
-          discard: 'Discard',
-          publish: 'Publish Banner'
-        }
+        title: 'Create Promotional Banner',
+        bannerTitleLabel: 'Banner Title',
+        statusLabel: 'Status',
+        statusActive: 'Active',
+        statusScheduled: 'Scheduled',
+        statusInactive: 'Inactive',
+        selectProductLabel: 'Select Product',
+        noneOption: 'None',
+        branchLabel: 'Branch',
+        notifyLabel: 'Notify app users about this promotion',
+        fromDateLabel: 'From',
+        toDateLabel: 'To',
+        fromDaysLabel: 'From',
+        startHourLabel: 'Start Time',
+        endHourLabel: 'End Time',
+        descriptionLabel: 'Description',
+        uploadTitle: 'Upload your banner here',
+        uploadHint: 'Exactly 1600 × 900 px · WebP, JPG or PNG',
+        browseImage: 'Browse Image',
+        discard: 'Discard',
+        publish: 'Publish Banner'
+      }
 
   const [bannerImage, setBannerImage] = useState<string>('')
   const [uploadingImage, setUploadingImage] = useState(false)
+  const [imageError, setImageError] = useState('')
   const imageInputRef = useRef<HTMLInputElement>(null)
   const [editForm, setEditForm] = useState<BannerEditForm>(initialForm)
 
@@ -173,33 +204,75 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
     if (!open || !empresaId) return
 
     setLoadingOptions(true)
-    Promise.all([
-      GetProducts({ empresaid: empresaId, status: '0', statusCategoria: '0' }).then((list: any[]) =>
-        Array.isArray(list) ? list.map((p: any) => ({ id: p.id, nombre: p.nombre || `Producto ${p.id}` })) : []
-      ),
-      rnc
-        ? GetSucursales({ rnc, status: 'ACT' }).then((list: any[]) =>
-            Array.isArray(list) ? list.map((s: any) => ({ empresaid: s.empresaid ?? s.id, nombre: s.nombre || '' })) : []
-          )
-        : Promise.resolve([])
-    ])
-      .then(([prods, sucs]) => {
-        setProducts(prods)
-        const principal = { empresaid: empresaId, nombre: empresaName?.trim() || 'Sucursal principal' }
-        const resto = (Array.isArray(sucs) ? sucs : []).filter((s: SucursalOption) => s.empresaid !== empresaId)
-        const todas = [principal, ...resto]
 
-        setSucursales(todas)
-        setEditForm(prev =>
-          prev.sucursal === '' && todas.length > 0 ? { ...prev, sucursal: String(todas[0].empresaid) } : prev
+    const sucursalPromise = rnc
+      ? GetSucursales({ rnc, status: 'ACT' })
+        .then((list: any[]) =>
+          Array.isArray(list) ? list.map((s: any) => ({ empresaid: s.empresaid ?? s.id, nombre: s.nombre || '' })) : []
         )
+        .catch(err => {
+          console.error('Error al obtener sucursales:', err)
+
+          return []
+        })
+      : Promise.resolve([])
+
+    sucursalPromise
+      .then(sucs => {
+        setSucursales(sucs)
       })
-      .catch(() => {
-        setProducts([])
+      .catch(err => {
+        console.error('Error al procesar sucursales:', err)
         setSucursales([])
       })
       .finally(() => setLoadingOptions(false))
-  }, [open, empresaId, rnc, empresaName])
+  }, [open, empresaId, rnc])
+
+  useEffect(() => {
+    const activeSucursal = selectedSucursales[0] || ''
+
+    if (!open || !empresaId || (empresaId === 1339 && !activeSucursal)) {
+      setProducts([])
+
+      return
+    }
+
+    setLoadingProducts(true)
+    const targetSucursal = empresaId === 1339 ? Number(activeSucursal) : 0
+
+    GetProducts({
+      empresaid: empresaId,
+      status: '0',
+      statusCategoria: '0',
+      sucursalID: targetSucursal
+    })
+      .catch(err => {
+        console.error('Error temporal en primera consulta de productos:', err)
+
+        if (targetSucursal !== 0) {
+          return GetProducts({
+            empresaid: empresaId,
+            status: '0',
+            statusCategoria: '0',
+            sucursalID: 0
+          })
+        }
+
+        throw err
+      })
+      .then((list: any[]) => {
+        const mappedProds = Array.isArray(list)
+          ? list.map((p: any) => ({ id: p.id, nombre: p.nombre || `Producto ${p.id}` }))
+          : []
+
+        setProducts(mappedProds)
+      })
+      .catch(err => {
+        console.error('Error al obtener productos:', err)
+        setProducts([])
+      })
+      .finally(() => setLoadingProducts(false))
+  }, [open, empresaId, selectedSucursales])
 
   useEffect(() => {
     if (!open) {
@@ -217,7 +290,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
         ...initialForm,
         titulo: banner.titulo,
         estado: (r.estado && ['Activo', 'Inactivo', 'Programado'].includes(r.estado) ? r.estado : r.activo ? 'Activo' : 'Inactivo') as BannerStatus,
-        producto: r.productoId != null ? String(r.productoId) : '',
+        producto: r.productoId != null && r.productoId !== 0 ? String(r.productoId) : '',
         sucursal: r.sucursalId != null ? String(r.sucursalId) : '',
         notificar: r.notificarApp ?? false,
         desdeFecha: desde,
@@ -228,11 +301,19 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
         descripcion: r.descripcion || ''
       })
 
+      // Mapeamos las sucursales devueltas por el API relacional
+      const initialSucs = r.sucursales && r.sucursales.length > 0
+        ? r.sucursales.map(s => String(s.sucursalid))
+        : (r.sucursalId != null && r.sucursalId !== 0 ? [String(r.sucursalId)] : [])
+
+      setSelectedSucursales(initialSucs)
+
       return
     }
 
     setBannerImage('')
     setEditForm(prev => ({ ...initialForm, sucursal: prev.sucursal || '' }))
+    setSelectedSucursales([])
   }, [open, banner])
 
   const handleToggleDay = (day: string) => {
@@ -247,13 +328,16 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
 
     if (!file) return
     setUploadingImage(true)
+    setImageError('')
 
     try {
+      await validateBannerImage(file)
       const url = await uploadImageToApi(file)
 
       setBannerImage(url)
     } catch (e) {
       console.error(e)
+      setImageError(e instanceof Error ? e.message : 'No se pudo procesar la imagen.')
     } finally {
       setUploadingImage(false)
       if (imageInputRef.current) imageInputRef.current.value = ''
@@ -265,12 +349,23 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
 
     try {
       const productoId = editForm.producto === '' ? null : Number(editForm.producto) || null
-      const sucursalId = Number(editForm.sucursal) || sucursales[0]?.empresaid || 1
+
+      // La sucursalID principal (para retrocompatibilidad)
+      const primarySucursalId = empresaId === 1339
+        ? (Number(selectedSucursales[0]) || sucursales[0]?.empresaid || 1)
+        : 0
+
+      // Mapeamos el arreglo sucursales al formato relacional del backend
+      const mappedSucursales = selectedSucursales.map(id => ({
+        sucursalid: Number(id),
+        bannerid: banner?.id ?? 0
+      }))
 
       const body = {
+        id: banner?.id ?? 0,
         empresaId,
         productoId: productoId ?? 0,
-        sucursalId,
+        sucursalId: primarySucursalId,
         notificarApp: editForm.notificar,
         fechaDesde: toDateISO(editForm.desdeFecha),
         fechaHasta: toDateISO(editForm.hastaFecha),
@@ -280,27 +375,13 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
         descripcion: editForm.descripcion,
         titulo: editForm.titulo || '',
         imagenUrl: bannerImage || '',
-        estado: editForm.estado
+        estado: editForm.estado,
+        fechaCreacion: banner?.raw?.fechaCreacion || new Date().toISOString(),
+        sucursales: mappedSucursales
       }
 
       if (banner?.raw) {
-        await UpdateBanner({
-          id: banner.id,
-          empresaId: banner.raw.empresaId,
-          productoId: body.productoId,
-          sucursalId: body.sucursalId,
-          notificarApp: body.notificarApp,
-          fechaDesde: body.fechaDesde,
-          fechaHasta: body.fechaHasta,
-          diasActivos: body.diasActivos,
-          horaInicio: body.horaInicio,
-          horaFin: body.horaFin,
-          descripcion: body.descripcion,
-          titulo: body.titulo,
-          imagenUrl: body.imagenUrl,
-          estado: body.estado,
-          fechaCreacion: banner.raw.fechaCreacion || new Date().toISOString()
-        })
+        await UpdateBanner(body)
       } else {
         await AddBanner(body)
       }
@@ -352,16 +433,43 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
           <Grid item xs={12} sm={6}>
             <CustomTextField
               select
-              label={uiText.selectProductLabel}
-              value={editForm.producto}
-              onChange={event => setEditForm(previous => ({ ...previous, producto: event.target.value }))}
+              label={lang === 'es' ? 'Sucursales' : 'Branches'}
+              value={selectedSucursales}
+              onChange={handleSucursalesChange}
               fullWidth
               disabled={loadingOptions}
+              InputProps={{
+                endAdornment: loadingOptions ? (
+                  <InputAdornment position='end' sx={{ marginRight: 6 }}>
+                    <CircularProgress size={20} />
+                  </InputAdornment>
+                ) : null
+              }}
+              SelectProps={{
+                multiple: true,
+                renderValue: (selected) => {
+                  const selArray = selected as string[]
+
+                  if (selArray.length === 0) return lang === 'es' ? 'Seleccionar sucursales' : 'Select branches'
+                  if (selArray.length === sucursales.length) return lang === 'es' ? 'Todas las sucursales' : 'All branches'
+                  
+                  return selArray
+                    .map(id => sucursales.find(s => String(s.empresaid) === id)?.nombre || '')
+                    .filter(Boolean)
+                    .join(', ')
+                }
+              }}
             >
-              <MenuItem value=''>{uiText.noneOption}</MenuItem>
-              {products.map(p => (
-                <MenuItem key={p.id} value={String(p.id)}>
-                  {p.nombre}
+              {sucursales.length > 0 && (
+                <MenuItem value='all'>
+                  <Checkbox checked={selectedSucursales.length === sucursales.length} indeterminate={selectedSucursales.length > 0 && selectedSucursales.length < sucursales.length} />
+                  <ListItemText primary={lang === 'es' ? 'Seleccionar todas' : 'Select all'} />
+                </MenuItem>
+              )}
+              {sucursales.map(s => (
+                <MenuItem key={s.empresaid} value={String(s.empresaid)}>
+                  <Checkbox checked={selectedSucursales.includes(String(s.empresaid))} />
+                  <ListItemText primary={s.nombre} />
                 </MenuItem>
               ))}
             </CustomTextField>
@@ -369,20 +477,33 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
           <Grid item xs={12} sm={6}>
             <CustomTextField
               select
-              label={uiText.branchLabel}
-              value={editForm.sucursal}
-              onChange={event => setEditForm(previous => ({ ...previous, sucursal: event.target.value }))}
+              label={uiText.selectProductLabel}
+              value={editForm.producto}
+              onChange={event => setEditForm(previous => ({ ...previous, producto: event.target.value }))}
               fullWidth
-              disabled={loadingOptions}
+              disabled={loadingOptions || loadingProducts || (!selectedSucursales.length && empresaId === 1339)}
+              InputProps={{
+                endAdornment: loadingProducts ? (
+                  <InputAdornment position='end' sx={{ marginRight: 6 }}>
+                    <CircularProgress size={20} />
+                  </InputAdornment>
+                ) : null
+              }}
+              SelectProps={{ displayEmpty: true }}
             >
-              <MenuItem value=''>
-                {sucursales.length === 0 && !loadingOptions ? 'Sin sucursales' : 'Seleccionar'}
-              </MenuItem>
-              {sucursales.map(s => (
-                <MenuItem key={s.empresaid} value={String(s.empresaid)}>
-                  {s.nombre}
-                </MenuItem>
-              ))}
+              {loadingProducts ? (
+                <MenuItem value=''>Cargando productos...</MenuItem>
+              ) : !selectedSucursales.length && empresaId === 1339 ? (
+                <MenuItem value=''>{lang === 'es' ? 'Seleccione una sucursal' : 'Select a branch'}</MenuItem>
+              ) : (
+                <MenuItem value=''>{uiText.noneOption}</MenuItem>
+              )}
+              {!loadingProducts &&
+                products.map(p => (
+                  <MenuItem key={p.id} value={String(p.id)}>
+                    {p.nombre}
+                  </MenuItem>
+                ))}
             </CustomTextField>
           </Grid>
 
@@ -504,11 +625,13 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, empresaName, 
                 {uiText.browseImage}
               </Button>
 
+              {imageError && <Typography variant='body2' color='error'>{imageError}</Typography>}
+
               <input
                 ref={imageInputRef}
                 hidden
                 type='file'
-                accept='image/png,image/jpeg,image/jpg'
+                accept='image/webp,image/jpeg,image/png'
                 onChange={handleImageChange}
               />
             </Box>

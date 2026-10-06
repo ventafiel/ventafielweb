@@ -20,6 +20,12 @@ export type OrdenType = {
   DeliveryName: string
   NombreDelivery: string
   FotoDelivery: string
+  appName?: string
+  nombreApp?: string
+  NombreApp?: string
+  AppName?: string
+  origenApp?: string
+  OrigenApp?: string
 }
 
 export type productosType = {
@@ -31,14 +37,23 @@ export type productosType = {
   Monto: number
   empresaid: number
   revenue: number
-  nombreproduct: string
+  nombreproduct?: string
   descriptionproduct: string
   variantId: number
   TarifaEnvio: number
   DireccionEntrega: string
   Total: number
-  NombreProducto: string
+  NombreProducto?: string
+  image?: string
 }
+export type OrderMountsType = {
+  OrdenID: number
+  Subtotal: number
+  TotalITBIS: number
+  TarifaEnvio: number
+  Total: number
+}
+
 export type ActivityOption ={
   ID: number;
   Nombre: string;
@@ -46,3 +61,4 @@ export type ActivityOption ={
   Done: number;
 
 }
+

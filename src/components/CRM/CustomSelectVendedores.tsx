@@ -12,13 +12,16 @@ interface props {
   selectedSeller?: string | undefined,
   creator?: boolean,
   isProgramerOrDesigner?: boolean
+  disabled?: boolean
+  startWithAll?: boolean
   supervisor: number,
   onSellerSelect: (sellerId: string) => void,
   label: string | null | undefined
 }
 
-function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, isProgramerOrDesigner = false, onSellerSelect, label = "" }: props) {
+function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, isProgramerOrDesigner = false, disabled = false, startWithAll = false, onSellerSelect, label = "" }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
+  const hasAllSellersAccess = ['4', '281'].includes(String(valor.sellerId))
 
 
   const [data, setData] = useState<Array<SellerType>>([])
@@ -39,7 +42,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
   useEffect(() => {
     let supervisorParam = supervisor
 
-    if (supervisor == 0 && valor.sellerId !== '4') {
+    if (supervisor == 0 && !hasAllSellersAccess) {
 
       supervisorParam = valor.sellerId
 
@@ -81,7 +84,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
         onSellerSelect(selectedSeller)
       }
       else {
-        if (creator) {
+        if (creator || startWithAll) {
           setsellerId("todos")
           onSellerSelect("0")
         }
@@ -100,6 +103,9 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
     if (selectedSeller && selectedSeller != "0" && selectedSeller != "" && selectedSeller != undefined && selectedSeller != null) {
       setsellerId(selectedSeller)
       onSellerSelect(selectedSeller)
+    } else if (startWithAll) {
+      setsellerId("todos")
+      onSellerSelect("0")
     } else {
       // Caso contrario, usar el vendedor logueado
       const sellerIdFormatted = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
@@ -134,7 +140,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
   return (
     <>
       <CustomTextField label={label} select defaultValue={selectedSeller} value={sellerId}
-        onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1}
+        onChange={handleSellerChange} className='is-[250px]' disabled={disabled || data.length <= 1}
         onInput={e => e.stopPropagation()}
         onKeyDown={e => e.stopPropagation()}
         onKeyDownCapture={e => e.stopPropagation()}
@@ -161,7 +167,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
 
         {/*"Todos los Vendedores" solo para supervisores (sellerId=='4') o módulo App */}
         {
-          (valor.sellerId === '4' || moduleFrom === "App") && (
+          (hasAllSellersAccess || moduleFrom === "App") && (
             moduleFrom === "App" ?
               <MenuItem value="todos">
                 Todos

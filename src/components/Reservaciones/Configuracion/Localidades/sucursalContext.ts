@@ -31,10 +31,14 @@ export const readReservacionesSucursalContext = (): ReservacionesSucursalContext
   }
 }
 
-export const writeReservacionesSucursalContext = (context: ReservacionesSucursalContext) => {
+export const writeReservacionesSucursalContext = (context: ReservacionesSucursalContext | null) => {
   if (typeof window === 'undefined') return
 
-  localStorage.setItem(RESERVACIONES_SUCURSAL_CONTEXT_KEY, JSON.stringify(context))
+  if (context === null) {
+    localStorage.removeItem(RESERVACIONES_SUCURSAL_CONTEXT_KEY)
+  } else {
+    localStorage.setItem(RESERVACIONES_SUCURSAL_CONTEXT_KEY, JSON.stringify(context))
+  }
 }
 
 export const normalizeReservacionesSucursalOptions = (raw: any, fallbackContext: ReservacionesSucursalContext): SucursalOption[] => {
@@ -53,7 +57,11 @@ export const normalizeReservacionesSucursalOptions = (raw: any, fallbackContext:
     })
     .filter(item => Number.isFinite(item.empresaId) && item.empresaId > 0)
 
-  const principalOption = Number.isFinite(fallbackEmpresaId) && fallbackEmpresaId > 0
+  const hasPrincipalFromBackend = Number.isFinite(fallbackEmpresaId) && fallbackEmpresaId > 0
+    ? normalized.some(item => Number(item.empresaId) === fallbackEmpresaId)
+    : false
+
+  const principalOption = !hasPrincipalFromBackend && Number.isFinite(fallbackEmpresaId) && fallbackEmpresaId > 0
     ? [{
         empresaId: fallbackEmpresaId,
         rnc: fallbackContext.rnc,
@@ -61,7 +69,7 @@ export const normalizeReservacionesSucursalOptions = (raw: any, fallbackContext:
       }]
     : []
 
-  const combined = [...principalOption, ...normalized]
+  const combined = [...normalized, ...principalOption]
 
   return Array.from(new Map(combined.map(item => [item.empresaId, item])).values())
 }

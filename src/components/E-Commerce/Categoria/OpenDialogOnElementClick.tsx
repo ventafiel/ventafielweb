@@ -11,11 +11,12 @@ type OpenDialogOnElementClickProps = {
   titulo?: string
   data?: object
   updateTable?: () => void
+  dialogProps?: Record<string, unknown>
 }
 
 const OpenDialogOnElementClick = (props: OpenDialogOnElementClickProps) => {
   // Props
-  const { element: Element, dialog: Dialog, elementProps, titulo, data, updateTable } = props
+  const { element: Element, dialog: Dialog, elementProps, titulo, data, updateTable, dialogProps } = props
 
   // States
   const [open, setOpen] = useState(false)
@@ -33,8 +34,8 @@ const OpenDialogOnElementClick = (props: OpenDialogOnElementClickProps) => {
     <>
       {/* Receive element component as prop and we will pass onclick event which changes state to open */}
       <Element onClick={handleOnClick} {...restElementProps} />
-      {/* Receive dialog component as prop and we will pass open and setOpen props to that component */}
-      <Dialog open={open} setOpen={setOpen} titulo={titulo} data={data} updateTable={updateTable} />
+      {/* dialogProps permite pasar datos extra al drawer, por ejemplo la sucursal/empresa seleccionada. */}
+      <Dialog open={open} setOpen={setOpen} titulo={titulo} data={data} updateTable={updateTable} {...dialogProps} />
     </>
   )
 }

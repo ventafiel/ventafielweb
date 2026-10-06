@@ -44,7 +44,6 @@ export const IsReadNotification = async params => {
 
 export const NotificationFirebaseApps = async params => {
   try {
-
     const response = await fetch(`${notificacionesApi}/notifications/send-massive`, {
       method: 'POST',
       headers: {
@@ -53,10 +52,40 @@ export const NotificationFirebaseApps = async params => {
       body: JSON.stringify(params)
     });
 
-    return response.json();
-  } catch (error) {
+    const data = await response.json();
 
+    if (!response.ok || data?.success === false) {
+      throw new Error(data?.message || 'Error al enviar la notificación masiva');
+    }
+
+    return data;
+  } catch (error) {
     throw new Error(error);
+  }
+};
+
+export const GetNotificationJobStatus = async jobId => {
+  try {
+    const response = await fetch(`${notificacionesApi}/notifications/jobs/${jobId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(data?.message || 'Error al consultar el estado de la notificación');
+
+      error.status = response.status;
+
+      throw error;
+    }
+
+    return data;
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -96,7 +125,8 @@ export const NotificationSendUser = async params => {
         imageUrl: params.imageUrl || '',
         productId: params.productId || 0,
         actionType: params.actionType || '',
-        orderId: params.orderId || 0
+        orderId: params.orderId || 0,
+        reservationId: params.reservationId || 0
       })
     });
 
