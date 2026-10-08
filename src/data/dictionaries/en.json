@@ -119,6 +119,8 @@
     "Sucursales": "Branches"
   },
   "Empresa": {
+    "Contactos": "Contacts",
+    "Auditoria": "Audit",
     "Generales": "General",
     "Sucursales": "Branches",
     "Usuario": "Users",
@@ -126,8 +128,28 @@
     "Usuario_Plataforma": "Platform User",
     "EstadoCuenta": "Account Status",
     "TerminosCondiciones": "Terms and Conditions",
+    "TerminosCondicionesApp": "App Terms and Conditions",
+    "App": "App",
+    "KeysEmpresaTab": "Company Keys",
+    "PreguntasFrecuentes": "Frequently Asked Questions",
     "Tutoriales": "Tutorials",
     "terminales": "Terminals",
+    "TerminosCondicionesAppConfig": {
+      "title": "App Terms and Conditions",
+      "subtitle": "Configure the text that will be shown in the mobile app for this company.",
+      "content": "Content",
+      "save": "Save",
+      "saveChanges": "Save Changes",
+      "saving": "Saving...",
+      "loading": "Loading text...",
+      "cancel": "Cancel",
+      "currentText": "Current text",
+      "preview": "Preview",
+      "success": "Terms and conditions saved successfully",
+      "loadError": "Error loading terms and conditions",
+      "saveError": "Error saving terms and conditions",
+      "defaultTerms": "These terms and conditions govern the use of the company's mobile application.\n\nThe user agrees to use the application responsibly and according to the policies established by the company.\n\nThe company may update these terms when necessary to improve the service or comply with legal requirements."
+    },
     "KeysEmpresa": {
       "activeIntegrations": "Active Integrations",
       "add": "Add",

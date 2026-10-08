@@ -10,6 +10,8 @@ import KeysCompany from '@/components/MyCompanyComponets/KeysCompany'
 
 import FormApp from '@/components/MyCompanyComponets/FormApp'
 import PreguntasFrecuentes from '@/components/MyCompanyComponets/PreguntasFrecuentes'
+import TerminosCondicionesApp from '@/components/MyCompanyComponets/TerminosCondicionesApp'
+import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
 
@@ -69,6 +71,7 @@ export default function MyCompany() {
   const [value, setValue] = useState(0)
 
   const params = useParams()
+  const translations = TraduccionPages(params)
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue)
@@ -78,10 +81,10 @@ export default function MyCompany() {
 
   return (
     <div>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '1000px' }}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '100%' }}>
         <Typography variant='h6' sx={{ float: 'right' }}>ID EMPRESA: {InfoUser.empresaId}</Typography>
         <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
-          <Tab label='Generales' {...a11yProps(0)} />
+          <Tab label={translations.Empresa.Generales} {...a11yProps(0)} />
           {/* <Tab
             label='Metodos De Pagos'
             {...a11yProps(1)}
@@ -91,39 +94,47 @@ export default function MyCompany() {
             }}
           /> */}
           <Tab
-            label='Contactos'
-            {...a11yProps(2)}
+            label={translations.Empresa.Contactos}
+            {...a11yProps(1)}
             className='step-5'
             onClick={() => {
               setCurrentStep(5)
             }}
           />
           <Tab
-            label='App'
-            {...a11yProps(3)}
+            label={translations.Empresa.App}
+            {...a11yProps(2)}
             className='step-7'
             onClick={() => {
               setCurrentStep(7)
             }}
           />
           <Tab
-            label='Keys Empresa'
-            {...a11yProps(4)}
+            label={translations.Empresa.KeysEmpresaTab}
+            {...a11yProps(3)}
             className='step-9'
             onClick={() => {
               setCurrentStep(9)
             }}
           />
           <Tab
-            label='Preguntas Frecuentes'
-            {...a11yProps(5)}
+            label={translations.Empresa.PreguntasFrecuentes}
+            {...a11yProps(4)}
             className='step-10'
             onClick={() => {
               setCurrentStep(10)
             }}
           />
           <Tab
-            label='Auditoria'
+            label={translations.Empresa.TerminosCondicionesApp}
+            {...a11yProps(5)}
+            className='step-12'
+            onClick={() => {
+              setCurrentStep(12)
+            }}
+          />
+          <Tab
+            label={translations.Empresa.Auditoria}
             {...a11yProps(6)}
             className='step-11'
             onClick={() => {
@@ -152,6 +163,9 @@ export default function MyCompany() {
         <PreguntasFrecuentes />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={5}>
+        <TerminosCondicionesApp />
+      </CustomTabPanel>
+      <CustomTabPanel value={value} index={6}>
         <UserViewTab params={params} />
       </CustomTabPanel>
     </div>
