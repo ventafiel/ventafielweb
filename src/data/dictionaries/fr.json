@@ -117,6 +117,8 @@
     "Sucursales": "Branches"
   },
   "Empresa": {
+    "Contactos": "Contacts",
+    "Auditoria": "Audit",
     "Generales": "Général",
     "Sucursales": "Succursales",
     "Usuario": "utilisateurs",
@@ -124,8 +126,28 @@
     "Usuario_Terminales": "Utilisateur Bornes",
     "Usuario_Plataforma": "Utilisateur de la plate-forme",
     "TerminosCondiciones": "Termes et Conditions",
+    "TerminosCondicionesApp": "Conditions de l'app",
+    "App": "App",
+    "KeysEmpresaTab": "Cles entreprise",
+    "PreguntasFrecuentes": "Questions frequentes",
     "Tutoriales": "Tutoriels",
     "terminales": "Terminaux",
+    "TerminosCondicionesAppConfig": {
+      "title": "Conditions de l'app",
+      "subtitle": "Configurez le texte qui sera affiche dans l'application mobile pour cette entreprise.",
+      "content": "Contenu",
+      "save": "Enregistrer",
+      "saveChanges": "Enregistrer les modifications",
+      "saving": "Enregistrement...",
+      "loading": "Chargement du texte...",
+      "cancel": "Annuler",
+      "currentText": "Texte actuel",
+      "preview": "Apercu",
+      "success": "Conditions enregistrees avec succes",
+      "loadError": "Erreur lors du chargement des conditions",
+      "saveError": "Erreur lors de l'enregistrement des conditions",
+      "defaultTerms": "Ces conditions regissent l'utilisation de l'application mobile de l'entreprise.\n\nL'utilisateur accepte d'utiliser l'application de maniere responsable et conformement aux politiques etablies par l'entreprise.\n\nL'entreprise peut mettre a jour ces conditions lorsque cela est necessaire pour ameliorer le service ou respecter les exigences legales."
+    },
     "EmpresaTabs": {
       "usuariosWeb": "Utilisateurs Web",
       "usuariosTerminales": "Utilisateurs Terminaux",

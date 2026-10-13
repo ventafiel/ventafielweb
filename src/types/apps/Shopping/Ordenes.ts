@@ -46,6 +46,14 @@ export type productosType = {
   NombreProducto?: string
   image?: string
 }
+export type OrderMountsType = {
+  OrdenID: number
+  Subtotal: number
+  TotalITBIS: number
+  TarifaEnvio: number
+  Total: number
+}
+
 export type ActivityOption ={
   ID: number;
   Nombre: string;
@@ -53,3 +61,4 @@ export type ActivityOption ={
   Done: number;
 
 }
+

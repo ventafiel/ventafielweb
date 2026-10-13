@@ -11,8 +11,7 @@ import Backdrop from '@mui/material/Backdrop'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // MUI Imports
-import useMediaQuery from '@mui/material/useMediaQuery'
-import { styled, useTheme } from '@mui/material/styles'
+import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -21,40 +20,17 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import { Alert, SvgIcon, Dialog, DialogActions, DialogContent, DialogTitle, Button } from '@mui/material'
 import LoadingButton from '@mui/lab/LoadingButton'
 
-import classnames from 'classnames'
-
 // Type Imports
 import { AuthInfo, GetMultipleUsers } from '@/libs/LoginApi/LoginRequestApi'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import { useSettings } from '@/@core/hooks/useSettings'
-import { useImageVariant } from '@core/hooks/useImageVariant'
 import { AuthLogin } from '@/libs/LoginApi/LoginRequestApi'
-import MenuItem from '@mui/material/MenuItem'
-
 import type { SystemMode } from '@core/types'
 import { UseLogin } from '@/store/loginStore'
 
 // import { Alert, SvgIcon } from '@mui/material'
-
-// Styled Custom Components
-const LoginIllustration = styled('img')(({ theme }) => ({
-  zIndex: 2,
-  width: '100%',
-  height: '70%',
-  objectFit: 'cover',
-  margin: theme.spacing(-5)
-}))
-
-const MaskImg = styled('img')({
-  blockSize: 'auto',
-  maxBlockSize: 355,
-  inlineSize: '100%',
-  position: 'absolute',
-  insetBlockEnd: 0,
-  zIndex: -1
-})
 
 export const isLogged = false // Reemplaza con la lógica de autenticación adecuada
 
@@ -82,24 +58,11 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
   const [multipleUsers, setMultipleUsers] = useState<string[]>([])
   const [selectedMultipleUserType, setSelectedMultipleUserType] = useState<string>('')
 
-  // Vars
-  const darkIllustration = '/images/illustrations/auth/v2-login-dark.png'
-  const lightIllustration = '/images/illustrations/auth/v2-login-light.png'
-  const borderedDarkIllustration = '/images/illustrations/auth/v2-login-dark-border.png'
-  const borderedLightIllustration = '/images/illustrations/auth/LoginPage.png'
-
   // Hooks
-  const { settings, updateSettings } = useSettings()
+  const { updateSettings } = useSettings()
   const theme = useTheme()
-  const hidden = useMediaQuery(theme.breakpoints.down('md'))
-
-  const characterIllustration = useImageVariant(
-    mode,
-    lightIllustration,
-    darkIllustration,
-    borderedLightIllustration,
-    borderedDarkIllustration
-  )
+  const isDark = theme.palette.mode === 'dark'
+  const logo = isDark ? '/images/Logo/Logo_Ventafiel.svg' : '/images/Logo/Logo_Ventafiel_Oscuro.svg'
 
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
@@ -255,8 +218,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
       return
     }
 
-    // Ejecutar la autenticación
-    await handlerClick()
+    setAlert({ message: 'Credenciales no validas', severity: 'error' })
   }
 
   useEffect(() => {
@@ -334,36 +296,33 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           </Alert>
         </div>
       )}
-      <div className='flex bs-full justify-center'>
-        <div className={classnames('flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative m-0 ')}>
-          <div className='flex items-center justify-center flex-1  p-0 m-0 md:is-[100px]'>
-            <div
-              style={{
-                width: '100vw',
-                minWidth: '100vw',
-                height: '100vh',
-                maxHeight: '100vh',
-                margin: 'auto'
-              }}
+      <div
+        className='flex min-h-screen items-center justify-center px-4 py-8 sm:px-6'
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle at 20% 15%, rgba(67, 93, 255, 0.2), transparent 36%), #354365'
+            : 'radial-gradient(circle at 28% 18%, rgba(93, 220, 182, 0.42), transparent 32%), radial-gradient(circle at 76% 78%, rgba(67, 93, 255, 0.18), transparent 34%), #f3f6fb'
+        }}
+      >
+        <main
+          className='w-full max-w-[444px] rounded-[20px] px-6 py-9 shadow-[0_20px_60px_rgba(24,39,75,0.14)] sm:px-10 sm:py-10'
+          style={{ backgroundColor: isDark ? '#17213d' : '#ffffff' }}
+        >
+          <div className='flex flex-col items-center'>
+            <img className='mb-5 h-auto w-[112px] sm:w-[124px]' src={logo} alt='Ventafiel' />
+            <Typography
+              variant='h4'
+              className='text-center font-bold'
+              sx={{ color: isDark ? '#ffffff' : '#343c63', fontSize: { xs: '1.55rem', sm: '1.7rem' } }}
             >
-              <img
-                style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center' }}
-                src='/images/illustrations/auth/LoginPage.png'
-                alt='Login Page Illustration'
-              />
-            </div>
+              Bienvenido 👋
+            </Typography>
+            <Typography className='mt-1 text-center' sx={{ color: isDark ? '#aeb8d3' : '#8a93aa' }}>
+              Inicia sesión
+            </Typography>
           </div>
-        </div>
 
-        <div className='flex justify-center items-center bs-full bg-backgroundPaper !min-is-full p-6 md:!min-is-[unset] md:p-12 md:is-[700px]'>
-          <div className='flex flex-col gap-6 is-full sm:is-auto md:is-full sm:max-is-[400px] md:max-is-[unset] mbs-11 sm:mbs-14 md:mbs-0'>
-            <div className='flex flex-col gap-1'>
-              <Typography variant='h4'>{`Welcome to Ventafiel 👋🏻`}</Typography>
-              <Typography>Please sign-in to your account and start the adventure</Typography>
-            </div>
-            
-
-            <form noValidate autoComplete='off' className='flex flex-col gap-5' onSubmit={handleSubmit}>
+          <form noValidate autoComplete='off' className='mt-8 flex flex-col gap-4' onSubmit={handleSubmit}>
 
               {/* <CustomTextField
                 autoFocus
@@ -394,8 +353,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 autoFocus
                 fullWidth
                 required
-                label='Email or Username'
-                placeholder='Enter your email or username'
+                label='Correo electrónico o nombre de usuario'
+                placeholder='Ingresa tu correo o nombre de usuario'
                 value={email}
                 onBlur={(e) => { CheckVendorRole(e.target.value) }}
                 onChange={e => setEmail(e.target.value)}
@@ -403,7 +362,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               <CustomTextField
                 fullWidth
                 required
-                label='Password'
+                label='Contraseña'
                 placeholder='············'
                 id='outlined-adornment-password'
                 type={isPasswordShown ? 'text' : 'password'}
@@ -426,8 +385,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
               />
               <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
                 <FormControlLabel
-                  control={<Checkbox color='success' checked={rememberMe} onChange={handleRememberMeChange} />}
-                  label='Remember me'
+                  control={<Checkbox color='primary' checked={rememberMe} onChange={handleRememberMeChange} />}
+                  label='Recordarme'
                 />{' '}
                 <a href='/SendEmailPass'>
                   <Typography
@@ -438,7 +397,7 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                     }}
                     style={{ cursor: 'pointer' }}
                   >
-                    Forgot password?
+                    ¿Has olvidado tu contraseña?
                   </Typography>
                 </a>
               </div>
@@ -451,11 +410,10 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
                 type='submit'
                 variant='contained'
               >
-                {loading ? 'Cargando...' : 'Login'}
+                {loading ? 'Cargando...' : 'Acceso'}
               </LoadingButton>
             </form>
-          </div>
-        </div>
+        </main>
       </div>
 
       <Dialog

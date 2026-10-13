@@ -120,6 +120,8 @@
     "Sucursales": "Sucursales"
   },
   "Empresa": {
+    "Contactos": "Contactos",
+    "Auditoria": "Auditoria",
     "Generales": "Generales",
     "Sucursales": "Sucursales",
     "Usuario": "Usuarios",
@@ -127,8 +129,28 @@
     "Usuario_Terminales": "Usuario Terminales",
     "Usuario_Plataforma": "Usuario Plataforma",
     "TerminosCondiciones": "Terminos y Condiciones",
+    "TerminosCondicionesApp": "Terminos y Condiciones APP",
+    "App": "App",
+    "KeysEmpresaTab": "Keys Empresa",
+    "PreguntasFrecuentes": "Preguntas Frecuentes",
     "Tutoriales": "Tutoriales",
     "terminales": "Terminales",
+    "TerminosCondicionesAppConfig": {
+      "title": "Terminos y Condiciones APP",
+      "subtitle": "Edición de la política legal mostrada en tu aplicación",
+      "content": "Contenido",
+      "save": "Guardar",
+      "saveChanges": "Guardar Cambios",
+      "saving": "Guardando...",
+      "loading": "Cargando texto...",
+      "cancel": "Cancelar",
+      "currentText": "Texto actual",
+      "preview": "Vista previa",
+      "success": "Terminos y condiciones guardados correctamente",
+      "loadError": "Error al cargar los terminos y condiciones",
+      "saveError": "Error al guardar los terminos y condiciones",
+      "defaultTerms": "Estos terminos y condiciones regulan el uso de la aplicacion movil de la empresa.\n\nEl usuario acepta utilizar la aplicacion de forma responsable y conforme a las politicas establecidas por la empresa.\n\nLa empresa podra actualizar estos terminos cuando sea necesario para mejorar el servicio o cumplir requisitos legales."
+    },
     "KeysEmpresa": {
       "activeIntegrations": "Integraciones Activas",
       "add": "Agregar",

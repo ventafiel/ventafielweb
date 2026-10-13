@@ -32,6 +32,7 @@ type Props = {
   titulo: string
   data?: CategoriaTypes | null
   updateTable: () => void
+  empresaId?: number
 }
 
 type FormDataType = {
@@ -39,8 +40,8 @@ type FormDataType = {
   nombre: string
   descripcion: string
   imagenUrl: string | null
-  isEnable: any
-  isCategoria_principal: any
+  isEnable: number
+  isCategoria_principal: number
   categoria_principal: number
 }
 
@@ -79,16 +80,27 @@ export const extractSucursalIds = (dataObj?: any): number[] => {
 
 const CATEGORY_DESCRIPTION_MAX_LENGTH = 24
 
-const normalizeIsEnable = (val: any): number => {
-  if (val === undefined || val === null) return 1
-  if (val === true || val === 1 || val === '1' || val === 'true') return 1
+// La API puede devolver estados como boolean, numero o texto.
+// El select trabaja con 1/0, asi evitamos que true se guarde como false al editar.
+const normalizeSelectStatus = (value: unknown, defaultValue = 1) => {
+  if (value === undefined || value === null || value === '') return defaultValue
 
-  return 0
+  if (typeof value === 'boolean') return value ? 1 : 0
+
+  if (typeof value === 'number') return value === 1 ? 1 : 0
+
+  if (typeof value === 'string') {
+    const normalizedValue = value.trim().toLowerCase()
+
+    return normalizedValue === 'true' || normalizedValue === '1' || normalizedValue === 'activo' ? 1 : 0
+  }
+
+  return defaultValue
 }
 
 // Vars
 
-const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) => {
+const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId }: Props) => {
   const { setCurrentStep, currentStep } = useTour()
 
   console.log(currentStep)
@@ -105,6 +117,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
+  // Cuando la tabla tiene una sucursal seleccionada, el drawer debe guardar contra esa empresa/sucursal.
+  // Si no se recibe empresaId, se usa la empresa principal del usuario como comportamiento original.
+  const empresaIdParaGuardar = empresaId || valor.empresaId
+
   //const [categorias, setCategorias] = useState<Array<FormDataType>>([])
 
   const initialData: FormDataType = {
@@ -112,8 +128,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
     nombre: data?.nombre || '',
     descripcion: data?.descripcion?.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH) || '',
     imagenUrl: data?.imagenUrl || null,
-    isEnable: normalizeIsEnable(data?.isEnable),
-    isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : Number(data?.isCategoria_principal),
+    isEnable: normalizeSelectStatus(data?.isEnable, 1),
+    isCategoria_principal: normalizeSelectStatus(data?.isCategoria_principal, 0),
     categoria_principal: data?.categoria_principal || 0
   }
 
@@ -240,7 +256,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
 
       const params = {
         id: formData?.id,
-        empresaId: originId || valor.empresaId,
+        // Si se edita se preserva la sucursal de origen de la categoria, si es nueva se usa la del filtro
+        empresaId: originId || empresaIdParaGuardar,
         usuarioid: valor.usuarioid,
         nombre: formData.nombre,
         descripcion: formData.descripcion.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH),
@@ -301,7 +318,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
           }))
           .filter((s: SucursalOption) => !isNaN(s.empresaid) && s.empresaid > 0)
 
-        const currentOrigin = Number(data?.empresaId ?? (data as any)?.empresaid ?? valor?.empresaId ?? 0)
+        const currentOrigin = Number(data?.empresaId ?? (data as any)?.empresaid ?? empresaIdParaGuardar ?? 0)
 
         if (currentOrigin > 0 && !mapped.some(s => s.empresaid === currentOrigin)) {
           const originName = valor?.empresaName || valor?.empresa || valor?.nombreEmpresa || 'Sucursal principal'
@@ -321,10 +338,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       .finally(() => {
         setLoadingSucursales(false)
       })
-  }, [open, valor?.rnc, data?.empresaId, (data as any)?.empresaid, valor?.empresaId])
+  }, [open, valor?.rnc, data?.empresaId, (data as any)?.empresaid, empresaIdParaGuardar])
 
   useEffect(() => {
-    GetAllPrincipalCategories(valor.empresaId).then(response => {
+    GetAllPrincipalCategories(empresaIdParaGuardar).then(response => {
       if (Array.isArray(response)) {
         //setCategorias(response)
       }
@@ -335,8 +352,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable }: Props) 
       nombre: data?.nombre || '',
       descripcion: data?.descripcion?.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH) || '',
       imagenUrl: data?.imagenUrl || null,
-      isEnable: normalizeIsEnable(data?.isEnable),
-      isCategoria_principal: data?.isCategoria_principal == undefined ? 0 : Number(data?.isCategoria_principal),
+      isEnable: normalizeSelectStatus(data?.isEnable, 1),
+      isCategoria_principal: normalizeSelectStatus(data?.isCategoria_principal, 0),
       categoria_principal: data?.categoria_principal || 0
     }
 

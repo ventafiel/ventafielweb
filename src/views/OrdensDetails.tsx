@@ -19,7 +19,7 @@ import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import { GetOrdenesDetalles, GetOrders, CountOrdersByClient } from '@/libs/ShoppingApi/OrdenesRequest'
 import { GetAllDireccionUsuario } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { useEffect, useState } from 'react'
-import type { OrdenType, productosType } from '@/types/apps/Shopping/Ordenes'
+import type { OrdenType, productosType, OrderMountsType } from '@/types/apps/Shopping/Ordenes'
 
 
 export default function OrdenesDetail() {
@@ -33,6 +33,7 @@ export default function OrdenesDetail() {
   const ordenId = orden ? Number(orden) : null
 
   const [data, setData] = useState<productosType[]>([])
+  const [orderMounts, setOrderMounts] = useState<OrderMountsType | null>(null)
 
 
   const [dataCliente, setDataCliente] = useState<any>([
@@ -116,10 +117,10 @@ export default function OrdenesDetail() {
   const [valor, setValor] = useState<any>(null)
   const router = useRouter()
 
-  const subtotal = data.reduce((acc, it) => acc + (it.Monto ?? 0), 0)
-  const impuesto = data.reduce((acc, it) => acc + (it.ITBS ?? 0), 0)
-  const tarifaenvio = data.reduce((acc, it) => acc + (it.TarifaEnvio ?? 0), 0)
-  const total = data.reduce((acc, it) => acc + (it.Total ?? 0), 0)
+  const subtotal = orderMounts?.Subtotal ?? data.reduce((acc, it) => acc + ((Number(it.Monto) || 0) * (Number(it.QTY) || 1)), 0)
+  const tarifaenvio = orderMounts?.TarifaEnvio ?? (data?.[0]?.TarifaEnvio ?? 0)
+  const impuesto = orderMounts?.TotalITBIS ?? (data?.[0]?.ITBS ?? 0)
+  const total = orderMounts?.Total ?? (data?.[0]?.Total ?? (Number(subtotal) + Number(tarifaenvio) + Number(impuesto)))
 
   // const cliente = dataClient?.Cliente || ''
   // const clienteid = dataClient?.ClienteID || 0
@@ -160,8 +161,7 @@ export default function OrdenesDetail() {
         setData(result.order_details ?? [])
         setDataActivity(result.orden_Activity ?? [])
         setDataCliente(result.clientInfo ?? [])
-
-
+        setOrderMounts(result.orderMounts?.[0] ?? null)
       })
       .catch(error => {
         console.error('Error fetching states:', error)
