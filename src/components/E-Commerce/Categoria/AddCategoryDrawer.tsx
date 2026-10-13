@@ -259,6 +259,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
 
       const params = {
         id: formData?.id,
+        
         // Si se edita se preserva la sucursal de origen de la categoria, si es nueva se usa la seleccionada o la del filtro
         empresaId: originId || empresaIdParaGuardar,
         usuarioid: valor.usuarioid,

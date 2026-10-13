@@ -15,6 +15,7 @@ export const GetAllCategories = async (params, soloEstaSucursalParam) => {
 
     if (typeof params === 'object' && params !== null) {
       empresaId = params.empresaId ?? params.EmpresaId ?? params.empresaid;
+      
       if (params.soloEstaSucursal !== undefined || params.SoloEstaSucursal !== undefined) {
         const val = params.soloEstaSucursal ?? params.SoloEstaSucursal;
 

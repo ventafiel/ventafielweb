@@ -111,7 +111,28 @@ const extractCategoryIds = (dataObj?: any): number[] => {
         ids.unshift(Number(dataObj.categoryId))
       }
 
-      return [...new Set(ids)]
+      return Array.from(new Set(ids))
+    }
+  }
+
+  // Soporte para categoriasAsociadasIds ("1320,1550,1472") o cadenas separadas por coma
+  const rawString =
+    (typeof dataObj.categoriasAsociadasIds === 'string' && dataObj.categoriasAsociadasIds) ||
+    (typeof rawList === 'string' && rawList) ||
+    ''
+
+  if (rawString.trim()) {
+    const ids = rawString
+      .split(',')
+      .map((item: string) => Number(item.trim()))
+      .filter((id: number) => !isNaN(id) && id > 0)
+
+    if (ids.length > 0) {
+      if (dataObj.categoryId && !ids.includes(Number(dataObj.categoryId))) {
+        ids.unshift(Number(dataObj.categoryId))
+      }
+
+      return Array.from(new Set(ids))
     }
   }
 
@@ -152,6 +173,7 @@ function ViewProducts() {
       sendTextToEditor(data.descripcion)
 
       const initialCatIds = extractCategoryIds(data)
+      
       setSelectedCategories(initialCatIds)
 
       setValue({

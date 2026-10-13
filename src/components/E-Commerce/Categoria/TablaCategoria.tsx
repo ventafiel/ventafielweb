@@ -321,6 +321,7 @@ const TablaCategoria = () => {
       )
     } catch (error: any) {
       console.error('Error al actualizar el estado de la categoria:', error)
+      
       const defaultError =
         TraduccionPages(params)?.Compras?.CategoriaTabla?.errorOperacion || 'No pudo realizarse la operación'
 

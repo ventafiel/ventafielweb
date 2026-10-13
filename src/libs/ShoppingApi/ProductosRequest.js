@@ -90,6 +90,11 @@ export const InsertProducts = async params => {
       body: JSON.stringify({
         categoryId: params.categoryId,
         categorias: params.categorias ?? (params.categoryId ? [params.categoryId] : []),
+        categoriasAsociadasIds:
+          params.categoriasAsociadasIds ??
+          (Array.isArray(params.categorias) && params.categorias.length > 0
+            ? params.categorias.join(',')
+            : (params.categoryId ? String(params.categoryId) : '')),
         code: params.code,
         empresaid: params.empresaid,
         nombre: params.nombre,
@@ -197,6 +202,11 @@ export const UpdateProductos = async params => {
         id: params.id,
         categoryId: params.categoryId,
         categorias: params.categorias ?? (params.categoryId ? [params.categoryId] : []),
+        categoriasAsociadasIds:
+          params.categoriasAsociadasIds ??
+          (Array.isArray(params.categorias) && params.categorias.length > 0
+            ? params.categorias.join(',')
+            : (params.categoryId ? String(params.categoryId) : '')),
         code: '' + params.code + '',
         empresaid: params.empresaid,
         nombre: params.nombre,
