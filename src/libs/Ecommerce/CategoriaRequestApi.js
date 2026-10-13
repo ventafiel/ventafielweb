@@ -5,12 +5,20 @@ export const GetAllCategories = async (params, soloEstaSucursalParam) => {
     const token = localStorage.getItem('Token');
 
     let empresaId = params;
-    let soloEstaSucursal = soloEstaSucursalParam !== undefined ? (Number(soloEstaSucursalParam) === 1 ? 1 : 0) : 0;
+    let soloEstaSucursal = false;
+
+    if (soloEstaSucursalParam !== undefined) {
+      soloEstaSucursal = Boolean(
+        soloEstaSucursalParam === true || soloEstaSucursalParam === 1 || soloEstaSucursalParam === 'true' || soloEstaSucursalParam === '1'
+      );
+    }
 
     if (typeof params === 'object' && params !== null) {
       empresaId = params.empresaId ?? params.EmpresaId ?? params.empresaid;
       if (params.soloEstaSucursal !== undefined || params.SoloEstaSucursal !== undefined) {
-        soloEstaSucursal = Number(params.soloEstaSucursal ?? params.SoloEstaSucursal) === 1 ? 1 : 0;
+        const val = params.soloEstaSucursal ?? params.SoloEstaSucursal;
+
+        soloEstaSucursal = Boolean(val === true || val === 1 || val === 'true' || val === '1');
       }
     }
 

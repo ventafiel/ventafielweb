@@ -256,7 +256,7 @@ const TablaCategoria = () => {
 
     setIsCategoriesLoading(true)
     const isSpecificBranch = selectedSucursal !== '0'
-    const soloEstaSucursal = isSpecificBranch ? 1 : 0
+    const soloEstaSucursal = Boolean(isSpecificBranch)
 
     // Recarga la tabla cada vez que cambia la sucursal seleccionada o se crea/edita una categoria.
     GetAllCategories({ empresaId: selectedEmpresaId, soloEstaSucursal })
