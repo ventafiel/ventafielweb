@@ -16,6 +16,14 @@ export type OrdenType = {
   DireccionEntrega: string
   Correo: string
   Tarjeta: number
+  CompraID?: number | string | null
+  CompraId?: number | string | null
+  compraId?: number | string | null
+  purchaseid?: number | string | null
+  purchaseId?: number | string | null
+  PurchaseId?: number | string | null
+  transactionId?: number | string | null
+  TransactionId?: number | string | null
   imagenCliente: string
   DeliveryName: string
   NombreDelivery: string

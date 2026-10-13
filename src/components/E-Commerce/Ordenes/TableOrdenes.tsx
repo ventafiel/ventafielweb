@@ -1021,6 +1021,44 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         },
         enableSorting: true
       }),
+      columnHelper.accessor(row => row.purchaseid ?? row.purchaseId ?? row.PurchaseId ?? row.CompraID ?? row.CompraId ?? row.compraId, {
+        id: 'CompraID',
+        header: 'Compra ID',
+        cell: ({ row }) => {
+          // Viene del backend desde CardnetTokenizacionTransaccion.purchaseid.
+          // Se mantienen variantes por compatibilidad con distintos nombres serializados.
+          const compraId =
+            row.original.purchaseid ??
+            row.original.purchaseId ??
+            row.original.PurchaseId ??
+            row.original.CompraID ??
+            row.original.CompraId ??
+            row.original.compraId
+
+          return (
+            <Typography color='text.primary' className='font-medium'>
+              {compraId != null ? String(compraId) : 'N/A'}
+            </Typography>
+          )
+        },
+        enableSorting: true
+      }),
+      columnHelper.accessor(row => row.transactionId ?? row.TransactionId, {
+        id: 'transactionId',
+        header: 'Transaction ID',
+        cell: ({ row }) => {
+          // Viene del backend desde CardnetTokenizacionTransaccion.transactionId.
+          // Se acepta TransactionId por si el serializador cambia la capitalizacion.
+          const transactionId = row.original.transactionId ?? row.original.TransactionId
+
+          return (
+            <Typography color='text.primary' className='font-medium'>
+              {transactionId != null ? String(transactionId) : 'N/A'}
+            </Typography>
+          )
+        },
+        enableSorting: true
+      }),
       columnHelper.accessor('Fecha', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
         cell: ({ row }) => (
