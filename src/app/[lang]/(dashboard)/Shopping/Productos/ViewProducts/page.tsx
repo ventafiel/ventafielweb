@@ -15,7 +15,9 @@ import {
   MenuItem,
   Chip,
   Divider,
-  Typography
+  Typography,
+  Checkbox,
+  ListItemText
 
   //Switch
 } from '@mui/material'
@@ -79,6 +81,47 @@ const columns: GridColDef[] = [
 
 const paginationModel = { page: 0, pageSize: 5 }
 
+const extractCategoryIds = (dataObj?: any): number[] => {
+  if (!dataObj) return []
+
+  const rawList =
+    dataObj.categorias ||
+    dataObj.categoriaIds ||
+    dataObj.categoryIds ||
+    dataObj.categories ||
+    dataObj.productoCategorias ||
+    dataObj.ProductoCategorias
+
+  if (Array.isArray(rawList) && rawList.length > 0) {
+    const ids = rawList
+      .map((item: any) => {
+        if (typeof item === 'number') return item
+        if (typeof item === 'string') return Number(item)
+
+        if (typeof item === 'object' && item !== null) {
+          return Number(item.categoryId ?? item.CategoryId ?? item.id ?? item.categoriaId)
+        }
+
+        return NaN
+      })
+      .filter((id: number) => !isNaN(id) && id > 0)
+
+    if (ids.length > 0) {
+      if (dataObj.categoryId && !ids.includes(Number(dataObj.categoryId))) {
+        ids.unshift(Number(dataObj.categoryId))
+      }
+
+      return [...new Set(ids)]
+    }
+  }
+
+  if (dataObj.categoryId && Number(dataObj.categoryId) > 0) {
+    return [Number(dataObj.categoryId)]
+  }
+
+  return []
+}
+
 function ViewProducts() {
   const { setIsOpen, setCurrentStep, currentStep } = useTour()
   const [data] = useAtom(ProductsDataAtom)
@@ -98,12 +141,18 @@ function ViewProducts() {
     GetDropDownsInfo()
   }, [])
 
+  const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([])
+
   useEffect(() => {
     if (data) {
       console.log('data in useeffect: ', data)
 
       //setDescriptionValue(data.descripcion)
       sendTextToEditor(data.descripcion)
+
+      const initialCatIds = extractCategoryIds(data)
+      setSelectedCategories(initialCatIds)
 
       setValue({
         id: data?.id || 0,
@@ -112,7 +161,8 @@ function ViewProducts() {
         nombre: data.nombre || '',
         productOdooName: data.productOdooName || '',
         descripcion: data.descripcion || '',
-        categoryId: data.categoryId || 0,
+        categoryId: initialCatIds[0] || data.categoryId || 0,
+        categorias: initialCatIds,
         imageUrl: data?.imageUrl || '',
         iconCategoria: data.iconCategoria || '',
         stock: data.stock || '',
@@ -147,8 +197,6 @@ function ViewProducts() {
   const router = useRouter()
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
-
-  const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
 
   const [alert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
 
@@ -365,14 +413,27 @@ function ViewProducts() {
                       className='is-[260px]'
                       fullWidth
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
-                      value={value?.categoryId ?? 0}
+                      value={selectedCategories}
                       disabled
-                      onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
+                      SelectProps={{
+                        multiple: true,
+                        renderValue: (selected: any) => {
+                          const sel = (selected as number[]) || []
+
+                          if (sel.length === 0) return 'Ninguna categoría'
+                          if (valorCategory.length > 0 && sel.length === valorCategory.length) return 'Todas las categorías'
+
+                          return sel
+                            .map(id => valorCategory.find(c => Number(c.id) === id)?.nombre)
+                            .filter(Boolean)
+                            .join(', ')
+                        }
+                      }}
                     >
-                      <MenuItem value='0'>Seleccione una Categoria</MenuItem>
                       {valorCategory.map(x => (
-                        <MenuItem key={x.id} value={x.id}>
-                          {x.nombre}
+                        <MenuItem key={x.id} value={Number(x.id)}>
+                          <Checkbox checked={selectedCategories.includes(Number(x.id))} disabled />
+                          <ListItemText primary={x.nombre} />
                         </MenuItem>
                       ))}
                     </CustomTextField>

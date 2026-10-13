@@ -184,15 +184,19 @@ const TablaCategoria = () => {
       const nuevoEstado = !Boolean(row.isEnable)
       const isCategoriaPrincipal = Boolean(row.isCategoria_principal)
 
+      const originEmpresaId = Number(row.empresaId ?? (row as any).empresaid ?? valor.empresaId)
+
       const hasSucursalesInRow =
         row.sucursales !== undefined ||
         (row as any).sucursalIds !== undefined ||
-        (row as any).empresaIds !== undefined
+        (row as any).empresaIds !== undefined ||
+        row.empresaId !== undefined ||
+        (row as any).empresaid !== undefined
 
       const payload: any = {
         id: row.id,
         usuarioid: valor.usuarioid,
-        empresaId: valor.empresaId,
+        empresaId: originEmpresaId,
         nombre: row.nombre,
         descripcion: row.descripcion,
         imagenUrl: row.imagenUrl ?? null,
@@ -250,7 +254,8 @@ const TablaCategoria = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const respFromDeleting = DeleteCategory({ empresaId: valor.empresaId, id: row.original.id, usuarioid: valor.usuarioid })
+                      const categoryEmpresaId = row.original.empresaId || (row.original as any).empresaid || valor.empresaId
+                      const respFromDeleting = DeleteCategory({ empresaId: categoryEmpresaId, id: row.original.id, usuarioid: valor.usuarioid })
 
                       let Respuesta: any
 

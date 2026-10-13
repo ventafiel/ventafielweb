@@ -89,6 +89,7 @@ export const InsertProducts = async params => {
       },
       body: JSON.stringify({
         categoryId: params.categoryId,
+        categorias: params.categorias ?? (params.categoryId ? [params.categoryId] : []),
         code: params.code,
         empresaid: params.empresaid,
         nombre: params.nombre,
@@ -128,9 +129,11 @@ export const InsertProducts = async params => {
       }
     }
 
-    return null
+    const errText = await response.text();
+
+    throw new Error(errText || 'Error al crear el producto');
   } catch (error) {
-    throw new Error(error)
+    throw new Error(error.message || error)
   }
 }
 
@@ -180,14 +183,11 @@ export const DeleteImageProductPalaPizza = async params => {
 
 }
 
-
-
-
 export const UpdateProductos = async params => {
   try {
     const token = localStorage.getItem('Token');
 
-    await fetch(`${Ecommerce}/Products/PutProductos`, {
+    const response = await fetch(`${Ecommerce}/Products/PutProductos`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -196,6 +196,7 @@ export const UpdateProductos = async params => {
       body: JSON.stringify({
         id: params.id,
         categoryId: params.categoryId,
+        categorias: params.categorias ?? (params.categoryId ? [params.categoryId] : []),
         code: '' + params.code + '',
         empresaid: params.empresaid,
         nombre: params.nombre,
@@ -218,8 +219,16 @@ export const UpdateProductos = async params => {
         VariantesCategorias: params.VariantesCategorias
       })
     })
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      throw new Error(errorText || 'Error al actualizar el producto');
+    }
+
+    return response;
   } catch (error) {
-    throw new Error(error)
+    throw new Error(error.message || error)
   }
 }
 
