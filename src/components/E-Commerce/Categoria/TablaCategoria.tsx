@@ -255,9 +255,11 @@ const TablaCategoria = () => {
     let isActive = true
 
     setIsCategoriesLoading(true)
+    const isSpecificBranch = selectedSucursal !== '0'
+    const soloEstaSucursal = isSpecificBranch ? 1 : 0
 
     // Recarga la tabla cada vez que cambia la sucursal seleccionada o se crea/edita una categoria.
-    GetAllCategories(selectedEmpresaId)
+    GetAllCategories({ empresaId: selectedEmpresaId, soloEstaSucursal })
       .then(response => {
         if (!isActive) return
 
@@ -278,7 +280,7 @@ const TablaCategoria = () => {
     return () => {
       isActive = false
     }
-  }, [updated, selectedEmpresaId, isSucursalesLoading])
+  }, [updated, selectedEmpresaId, selectedSucursal, isSucursalesLoading])
 
   const handleEnableCategory = useCallback(async (row: CategoriaTypes) => {
     try {

@@ -1,16 +1,29 @@
 import { Ecommerce } from '../ApiConfi'
 
-export const GetAllCategories = async params => {
+export const GetAllCategories = async (params, soloEstaSucursalParam) => {
   try {
     const token = localStorage.getItem('Token');
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Categorias/GetAllCategoriesWeb?EmpresaId=${params}`, {
-      method: 'GET',
-      headers: {
-           'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`,
-      },
-    })
+    let empresaId = params;
+    let soloEstaSucursal = soloEstaSucursalParam !== undefined ? (Number(soloEstaSucursalParam) === 1 ? 1 : 0) : 0;
+
+    if (typeof params === 'object' && params !== null) {
+      empresaId = params.empresaId ?? params.EmpresaId ?? params.empresaid;
+      if (params.soloEstaSucursal !== undefined || params.SoloEstaSucursal !== undefined) {
+        soloEstaSucursal = Number(params.soloEstaSucursal ?? params.SoloEstaSucursal) === 1 ? 1 : 0;
+      }
+    }
+
+    const response = await fetch(
+      `${Ecommerce}/Ecommerce/Categorias/GetAllCategoriesWeb?EmpresaId=${empresaId}&SoloEstaSucursal=${soloEstaSucursal}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.slice(1, -1)}`,
+        },
+      }
+    )
 
     return response.json()
   } catch (error) {
