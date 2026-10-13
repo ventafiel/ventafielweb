@@ -143,7 +143,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
   const [selectedSucursales, setSelectedSucursales] = useState<number[]>([])
   const [loadingSucursales, setLoadingSucursales] = useState(false)
 
-  const originEmpresaId = Number(data?.empresaId ?? (data as any)?.empresaid ?? valor?.empresaId ?? 0)
+  const isEditing = Boolean(data?.id)
+  const originEmpresaId = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
 
   const handleSucursalesChange = (event: any) => {
     const value = event.target.value as (number | string)[]
@@ -151,7 +152,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
 
     if (value.includes('all')) {
       if (selectedSucursales.length === sucursales.length) {
-        newSelected = originEmpresaId > 0 ? [originEmpresaId] : []
+        newSelected = isEditing && originEmpresaId > 0 ? [originEmpresaId] : []
       } else {
         newSelected = sucursales.map(s => s.empresaid)
       }
@@ -159,7 +160,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
       newSelected = value.map(Number).filter(id => !isNaN(id))
     }
 
-    if (originEmpresaId > 0 && !newSelected.includes(originEmpresaId)) {
+    if (isEditing && originEmpresaId > 0 && !newSelected.includes(originEmpresaId)) {
       newSelected.push(originEmpresaId)
     }
 
@@ -184,9 +185,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
       isCategoria_principal: 0,
       categoria_principal: 0
     })
-    const defaultOrigin = Number(valor?.empresaId ?? 0)
 
-    setSelectedSucursales(defaultOrigin > 0 ? [defaultOrigin] : [])
+    setSelectedSucursales([])
     setImageFile(null)
     setImagePreview(null)
     setSubmitError('')
@@ -247,7 +247,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
     try {
       const imagenUrl = imageFile ? await uploadImage(imageFile) : formData.imagenUrl
 
-      const originId = Number(data?.empresaId ?? (data as any)?.empresaid ?? valor?.empresaId ?? 0)
+      const originId = isEditing
+        ? originEmpresaId
+        : (selectedSucursales[0] || empresaIdParaGuardar)
+
       const finalSucursales = [...selectedSucursales]
 
       if (originId > 0 && !finalSucursales.includes(originId)) {
@@ -256,7 +259,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
 
       const params = {
         id: formData?.id,
-        // Si se edita se preserva la sucursal de origen de la categoria, si es nueva se usa la del filtro
+        // Si se edita se preserva la sucursal de origen de la categoria, si es nueva se usa la seleccionada o la del filtro
         empresaId: originId || empresaIdParaGuardar,
         usuarioid: valor.usuarioid,
         nombre: formData.nombre,
@@ -318,9 +321,9 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
           }))
           .filter((s: SucursalOption) => !isNaN(s.empresaid) && s.empresaid > 0)
 
-        const currentOrigin = Number(data?.empresaId ?? (data as any)?.empresaid ?? empresaIdParaGuardar ?? 0)
+        const currentOrigin = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
 
-        if (currentOrigin > 0 && !mapped.some(s => s.empresaid === currentOrigin)) {
+        if (isEditing && currentOrigin > 0 && !mapped.some(s => s.empresaid === currentOrigin)) {
           const originName = valor?.empresaName || valor?.empresa || valor?.nombreEmpresa || 'Sucursal principal'
 
           mapped.unshift({
@@ -338,7 +341,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
       .finally(() => {
         setLoadingSucursales(false)
       })
-  }, [open, valor?.rnc, data?.empresaId, (data as any)?.empresaid, empresaIdParaGuardar])
+  }, [open, valor?.rnc, data?.empresaId, (data as any)?.empresaid, empresaIdParaGuardar, isEditing])
 
   useEffect(() => {
     GetAllPrincipalCategories(empresaIdParaGuardar).then(response => {
@@ -357,10 +360,10 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
       categoria_principal: data?.categoria_principal || 0
     }
 
-    const currentOrigin = Number(data?.empresaId ?? (data as any)?.empresaid ?? valor?.empresaId ?? 0)
-    const initialBranches = extractSucursalIds(data)
+    const currentOrigin = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
+    const initialBranches = isEditing ? extractSucursalIds(data) : []
 
-    if (currentOrigin > 0 && !initialBranches.includes(currentOrigin)) {
+    if (isEditing && currentOrigin > 0 && !initialBranches.includes(currentOrigin)) {
       initialBranches.push(currentOrigin)
     }
 
@@ -369,7 +372,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
     setImageFile(null)
     setImagePreview(data?.imagenUrl || null)
     setSubmitError('')
-  }, [open, data])
+  }, [open, data, isEditing])
 
   return (
     <Drawer
@@ -581,7 +584,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
               </MenuItem>
             )}
             {sucursales.map(s => {
-              const isOrigin = originEmpresaId > 0 && s.empresaid === originEmpresaId
+              const isOrigin = isEditing && originEmpresaId > 0 && s.empresaid === originEmpresaId
 
               return (
                 <MenuItem
