@@ -37,6 +37,7 @@ import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
 import { InsertOffert, UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
 import { useTour } from '@reactour/tour'
+import { validateContentImage } from '@/utils/imageValidation'
 
 type FileProp = {
   name: string
@@ -119,10 +120,22 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     maxFiles: 1,
     maxSize: 50000000,
     accept: {
-      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+      'image/webp': ['.webp'],
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/png': ['.png']
     },
-    onDrop: (acceptedFiles: File[]) => {
+    onDrop: async (acceptedFiles: File[]) => {
+      const file = acceptedFiles[0]
 
+      if (!file) return
+
+      try {
+        await validateContentImage(file)
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'No se pudo validar la imagen.')
+
+        return
+      }
 
       if (typeId == 1) {
 
@@ -133,14 +146,14 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
       // setTipoContentido(img.length > 0 ? 'youtube' : 'onlyImage')
 
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+      setFiles([Object.assign(file)])
       setIsEdited(true)
       SetUpFile('none')
     },
     onDropRejected: () => {
       setIsEdited(false)
 
-      toast.error('You can only upload 2 files & maximum size of 50 MB.', {
+      toast.error('Sube una imagen JPG, PNG o WebP de máximo 50 MB.', {
         autoClose: 3000
       })
     }
@@ -514,6 +527,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                               onClick={e => handlerVision(e)}
                               className='text-textPrimary no-underline'
                             ></a>{' '}
+                          </Typography>
+                          <Typography variant='body2' color='text.secondary' className='mb-3'>
+                            Imagen cuadrada de 1080 x 1080 px (JPG, PNG o WebP).
                           </Typography>
                           <br />
                           <Button
