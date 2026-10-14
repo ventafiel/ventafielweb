@@ -10,6 +10,10 @@ import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
+import Checkbox from '@mui/material/Checkbox'
+import ListItemText from '@mui/material/ListItemText'
+import InputAdornment from '@mui/material/InputAdornment'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
@@ -18,6 +22,7 @@ import { useParams } from 'next/navigation'
 import type { CategoriaTypes } from '@/types/apps/Shopping/CategoriaTypes'
 
 import { InsertCategory, UpdateCategory, GetAllPrincipalCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { useTour } from '@reactour/tour'
 import { validateCategoryImage } from '@/utils/imageValidation'
 
@@ -38,6 +43,39 @@ type FormDataType = {
   isEnable: number
   isCategoria_principal: number
   categoria_principal: number
+}
+
+type SucursalOption = {
+  empresaid: number
+  nombre: string
+}
+
+export const extractSucursalIds = (dataObj?: any): number[] => {
+  if (!dataObj) return []
+  const rawList = dataObj.sucursales || dataObj.sucursalIds || dataObj.empresaIds || dataObj.sucursalesIds
+
+  const ids: number[] = Array.isArray(rawList)
+    ? rawList
+        .map((item: any) => {
+          if (typeof item === 'number') return item
+          if (typeof item === 'string') return Number(item)
+
+          if (typeof item === 'object' && item !== null) {
+            return Number(item.empresaid ?? item.empresaId ?? item.sucursalid ?? item.sucursalId ?? item.id)
+          }
+
+          return NaN
+        })
+        .filter((id: number) => !isNaN(id) && id > 0)
+    : []
+
+  const originId = Number(dataObj.empresaId ?? dataObj.empresaid)
+
+  if (!isNaN(originId) && originId > 0 && !ids.includes(originId)) {
+    ids.push(originId)
+  }
+
+  return ids
 }
 
 const CATEGORY_DESCRIPTION_MAX_LENGTH = 24
@@ -101,6 +139,33 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
   const [imagePreview, setImagePreview] = useState<string | null>(initialData.imagenUrl)
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [sucursales, setSucursales] = useState<SucursalOption[]>([])
+  const [selectedSucursales, setSelectedSucursales] = useState<number[]>([])
+  const [loadingSucursales, setLoadingSucursales] = useState(false)
+
+  const isEditing = Boolean(data?.id)
+  const originEmpresaId = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
+
+  const handleSucursalesChange = (event: any) => {
+    const value = event.target.value as (number | string)[]
+    let newSelected: number[] = []
+
+    if (value.includes('all')) {
+      if (selectedSucursales.length === sucursales.length) {
+        newSelected = isEditing && originEmpresaId > 0 ? [originEmpresaId] : []
+      } else {
+        newSelected = sucursales.map(s => s.empresaid)
+      }
+    } else {
+      newSelected = value.map(Number).filter(id => !isNaN(id))
+    }
+
+    if (isEditing && originEmpresaId > 0 && !newSelected.includes(originEmpresaId)) {
+      newSelected.push(originEmpresaId)
+    }
+
+    setSelectedSucursales(newSelected)
+  }
 
   const handleReset = () => {
     setOpen(false)
@@ -120,6 +185,8 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
       isCategoria_principal: 0,
       categoria_principal: 0
     })
+
+    setSelectedSucursales([])
     setImageFile(null)
     setImagePreview(null)
     setSubmitError('')
@@ -180,18 +247,29 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
     try {
       const imagenUrl = imageFile ? await uploadImage(imageFile) : formData.imagenUrl
 
+      const originId = isEditing
+        ? originEmpresaId
+        : (selectedSucursales[0] || empresaIdParaGuardar)
+
+      const finalSucursales = [...selectedSucursales]
+
+      if (originId > 0 && !finalSucursales.includes(originId)) {
+        finalSucursales.push(originId)
+      }
+
       const params = {
         id: formData?.id,
-
-        // Este EmpresaId define en que sucursal queda creada o actualizada la categoria.
-        empresaId: empresaIdParaGuardar,
+        
+        // Si se edita se preserva la sucursal de origen de la categoria, si es nueva se usa la seleccionada o la del filtro
+        empresaId: originId || empresaIdParaGuardar,
         usuarioid: valor.usuarioid,
         nombre: formData.nombre,
         descripcion: formData.descripcion.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH),
         imagenUrl,
         isEnable: formData.isEnable === 1,
         isCategoria_principal: formData.isCategoria_principal === 1,
-        categoria_principal: formData.categoria_principal
+        categoria_principal: formData.categoria_principal,
+        sucursales: finalSucursales
       }
 
       if (titulo === agregar) {
@@ -213,11 +291,58 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
       updateTable()
     } catch (error) {
       console.error('Error al enviar el formulario:', error)
-      setSubmitError(error instanceof Error ? error.message : 'No se pudo guardar la categoría')
+      
+      const errorMsg =
+        TraduccionPages(params)?.Compras?.CategoriaDrawer?.errorOperacion || 'No pudo realizarse la operación'
+
+      setSubmitError(errorMsg)
     } finally {
       setIsSubmitting(false)
     }
   }
+
+  useEffect(() => {
+    if (!open) return
+
+    const rnc = valor?.rnc
+
+    if (!rnc) return
+
+    setLoadingSucursales(true)
+    GetSucursales({ rnc, status: 'ACT' })
+      .then(response => {
+        const list = Array.isArray(response)
+          ? response
+          : (response?.data && Array.isArray(response.data) ? response.data : [])
+
+        const mapped: SucursalOption[] = list
+          .map((s: any) => ({
+            empresaid: Number(s.empresaid ?? s.EmpresaID ?? s.id ?? s.SucursalID),
+            nombre: s.nombre || s.Nombre || 'Sucursal'
+          }))
+          .filter((s: SucursalOption) => !isNaN(s.empresaid) && s.empresaid > 0)
+
+        const currentOrigin = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
+
+        if (isEditing && currentOrigin > 0 && !mapped.some(s => s.empresaid === currentOrigin)) {
+          const originName = valor?.empresaName || valor?.empresa || valor?.nombreEmpresa || 'Sucursal principal'
+
+          mapped.unshift({
+            empresaid: currentOrigin,
+            nombre: originName
+          })
+        }
+
+        setSucursales(mapped)
+      })
+      .catch(error => {
+        console.error('Error al cargar sucursales:', error)
+        setSucursales([])
+      })
+      .finally(() => {
+        setLoadingSucursales(false)
+      })
+  }, [open, valor?.rnc, data?.empresaId, (data as any)?.empresaid, empresaIdParaGuardar, isEditing])
 
   useEffect(() => {
     GetAllPrincipalCategories(empresaIdParaGuardar).then(response => {
@@ -225,11 +350,30 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
         //setCategorias(response)
       }
     })
-    setFormData(initialData)
+
+    const currentForm: FormDataType = {
+      id: data?.id || 0,
+      nombre: data?.nombre || '',
+      descripcion: data?.descripcion?.slice(0, CATEGORY_DESCRIPTION_MAX_LENGTH) || '',
+      imagenUrl: data?.imagenUrl || null,
+      isEnable: normalizeSelectStatus(data?.isEnable, 1),
+      isCategoria_principal: normalizeSelectStatus(data?.isCategoria_principal, 0),
+      categoria_principal: data?.categoria_principal || 0
+    }
+
+    const currentOrigin = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
+    const initialBranches = isEditing ? extractSucursalIds(data) : []
+
+    if (isEditing && currentOrigin > 0 && !initialBranches.includes(currentOrigin)) {
+      initialBranches.push(currentOrigin)
+    }
+
+    setFormData(currentForm)
+    setSelectedSucursales(initialBranches)
     setImageFile(null)
-    setImagePreview(initialData.imagenUrl)
+    setImagePreview(data?.imagenUrl || null)
     setSubmitError('')
-  }, [open])
+  }, [open, data, isEditing])
 
   return (
     <Drawer
@@ -398,9 +542,89 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
           <CustomTextField
             select
             fullWidth
+            id='sucursales'
+            label='Sucursales'
+            value={selectedSucursales}
+            onChange={handleSucursalesChange}
+            disabled={loadingSucursales}
+            InputProps={{
+              endAdornment: loadingSucursales ? (
+                <InputAdornment position='end' sx={{ mr: 6 }}>
+                  <CircularProgress size={20} />
+                </InputAdornment>
+              ) : null
+            }}
+            SelectProps={{
+              multiple: true,
+              renderValue: (selected: any) => {
+                const sel = (selected as number[]) || []
+
+                if (sel.length === 0) return 'Seleccionar sucursales'
+                if (sucursales.length > 0 && sel.length === sucursales.length) return 'Todas las sucursales'
+
+                const defaultOriginName = valor?.empresaName || valor?.empresa || valor?.nombreEmpresa || 'Sucursal principal'
+
+                return sel
+                  .map(id => {
+                    const match = sucursales.find(s => s.empresaid === id)
+
+                    return match?.nombre || (id === originEmpresaId ? defaultOriginName : 'Sucursal')
+                  })
+                  .filter(Boolean)
+                  .join(', ')
+              }
+            }}
+          >
+            {sucursales.length > 0 && (
+              <MenuItem value='all'>
+                <Checkbox
+                  checked={sucursales.length > 0 && selectedSucursales.length === sucursales.length}
+                  indeterminate={selectedSucursales.length > 0 && selectedSucursales.length < sucursales.length}
+                />
+                <ListItemText primary='Seleccionar todas' />
+              </MenuItem>
+            )}
+            {sucursales.map(s => {
+              const isOrigin = isEditing && originEmpresaId > 0 && s.empresaid === originEmpresaId
+
+              return (
+                <MenuItem
+                  key={s.empresaid}
+                  value={s.empresaid}
+                  disabled={isOrigin}
+                  sx={isOrigin ? { opacity: 0.65, cursor: 'not-allowed' } : undefined}
+                >
+                  <Checkbox
+                    checked={isOrigin || selectedSucursales.includes(s.empresaid)}
+                    disabled={isOrigin}
+                  />
+                  <ListItemText
+                    primary={
+                      <span>
+                        {s.nombre}
+                        {isOrigin && !s.nombre.toLowerCase().includes('principal') && (
+                          <Typography
+                            component='span'
+                            variant='caption'
+                            sx={{ ml: 2, fontStyle: 'italic', color: 'text.secondary' }}
+                          >
+                            (Principal)
+                          </Typography>
+                        )}
+                      </span>
+                    }
+                  />
+                </MenuItem>
+              )
+            })}
+          </CustomTextField>
+
+          <CustomTextField
+            select
+            fullWidth
             id='estado'
-            value={formData?.isEnable ?? 0}
-            onChange={e => setFormData({ ...formData, isEnable: parseInt(e.target.value) })}
+            value={formData?.isEnable ?? 1}
+            onChange={e => setFormData({ ...formData, isEnable: Number(e.target.value) })}
             label={TraduccionPages(params).Compras.CategoriaDrawer.estado}
             inputProps={{ placeholder: TraduccionPages(params).Compras.CategoriaDrawer.estado }}
           >

@@ -15,6 +15,7 @@ export type CategoriaTypes = {
   categoria_principal?: number
   acciones: string
   subCategoria: subCategoryTypes[]
+  sucursales?: any[]
 }
 
 export type subCategoryTypes = {
