@@ -1,4 +1,5 @@
 const ALLOWED_IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png']
+
 export const CONTENT_IMAGE_DIMENSIONS_ERROR = 'La imagen del contenido debe medir exactamente 1080 x 1080 píxeles.'
 
 export const PRODUCT_IMAGE_DIMENSIONS_ERROR = 'La imagen debe medir exactamente 1080 × 1080 píxeles'
