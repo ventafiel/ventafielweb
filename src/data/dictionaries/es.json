@@ -858,7 +858,8 @@
       "Completados": "Completados",
       "Fallido": "Fallido",
       "Pagos": "Pagos Pendientes",
-      "Reembolsados": "Reembolsados"
+      "Reembolsados": "Reembolsados",
+      "errorOperacion": "No pudo realizarse la operación"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Agregar nueva categoria",
@@ -876,7 +877,8 @@
       "descripcionPlaceholder": "Ingrese la descripción de la categoría...",
       "estado": "Seleccionar estado de categoría",
       "add": "Agregar",
-      "descartar": "Descartar"
+      "descartar": "Descartar",
+      "errorOperacion": "No pudo realizarse la operación"
     },
     "CategoriaDropDown": {
       "modificar": "Modificar",
