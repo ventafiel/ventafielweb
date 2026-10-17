@@ -4,17 +4,20 @@ import { Ecommerce } from '../ApiConfi'
 
 export const GetProducts = async params => {
   try {
-    const token = localStorage.getItem('Token');
+    const storedToken = localStorage.getItem('Token')
+    const token = storedToken?.startsWith('"') ? JSON.parse(storedToken) : storedToken
 
     const response = await fetch(
       `${Ecommerce}/Products/GetProducts?empresaid=${params.empresaid}&statusId=${params.status}&categoriaId=${params.statusCategoria}&sucursalId=${params.sucursalID ?? 0}`,
       {
         method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token.slice(1, -1)}`
-        }
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
       }
     )
+
+    if (!response.ok) {
+      throw new Error(`No se pudieron cargar los productos: HTTP ${response.status}`)
+    }
 
     return response.json()
   } catch (error) {

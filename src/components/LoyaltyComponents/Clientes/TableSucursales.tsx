@@ -56,6 +56,7 @@ import Alert from '@mui/material/Alert'
 
 import DialogCreateSucursales from '@/components/MyCompanyComponets/Sucursales/DialogCreateSucursales'
 import ModificarSucursales from '@/components/MyCompanyComponets/Sucursales/ModificarSucursales'
+import DialogVerMesas from './DialogVerMesas'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -130,6 +131,7 @@ const SucursalesListTable = ({ params }: Props) => {
   const [globalFilter, setGlobalFilter] = useState('')
   const [status, setStatus] = useState('ACT')
   const [create, setCreate] = useState<boolean>(false)
+  const [sucursalMesas, setSucursalMesas] = useState<SucursalesTypes | null>(null)
   const [modificar, setModificar] = useState<boolean>(false)
   const [prevStatus, setPrevStatus] = useState(status)
 
@@ -141,6 +143,8 @@ const SucursalesListTable = ({ params }: Props) => {
     null
   )
 
+  const isPalaPizza = Number(Values.empresaId) === 1339
+  
   const param = {
     rnc: Values.rnc,
     status: status
@@ -214,6 +218,20 @@ const SucursalesListTable = ({ params }: Props) => {
             <PermisosAcciones
               submoduloId={SUBMODULE_IDS.SUCURSALES}
               options={[
+                ...(isPalaPizza
+                  ? [
+                      {
+                        text: 'Ver mesas',
+                        icon: 'tabler-eye text-[22px]',
+                        linkProps: {},
+                        menuItemProps: {
+                          onClick: () => {
+                            setSucursalMesas(row.original)
+                          }
+                        }
+                      }
+                    ]
+                  : []),
                 {
                   text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.LabelsEmpresa.modificar,
                   icon: 'tabler-edit text-[22px]',
@@ -369,7 +387,7 @@ const SucursalesListTable = ({ params }: Props) => {
         )
       })
     ],
-    [params]
+    [params, isPalaPizza]
   )
 
   const table = useReactTable({
@@ -431,6 +449,12 @@ const SucursalesListTable = ({ params }: Props) => {
         </div>
       )}
       <Card>
+        {isPalaPizza && sucursalMesas && (
+          <DialogVerMesas
+            sucursal={sucursalMesas}
+            onClose={() => setSucursalMesas(null)}
+          />
+        )}
         <DialogCreateSucursales open={create} onClose={handleClose} Refrescardata={Refrescardata} />
         <ModificarSucursales
           open={modificar}
