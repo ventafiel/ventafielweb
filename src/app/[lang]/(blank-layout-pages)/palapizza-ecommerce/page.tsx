@@ -63,10 +63,12 @@ export default function PalapizzaEcommercePage() {
         })
             .then(result => {
                 if (!Array.isArray(result)) throw new Error("Respuesta de productos no valida");
+
                 if (active) setProducts(mapProducts(result));
             })
             .catch(error => {
                 console.error("Error al cargar productos:", error);
+
                 if (active) {
                     setProducts([]);
                     setProductsError("No se pudieron cargar los productos. Revisa tu conexion e intenta nuevamente.");

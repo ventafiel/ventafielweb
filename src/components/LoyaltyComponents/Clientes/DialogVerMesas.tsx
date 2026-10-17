@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import QRCode from 'react-qr-code'
 import {
   Alert,
-  Box,
+  
+  // Box,
   Button,
   Chip,
   CircularProgress,
@@ -413,7 +414,7 @@ const DialogVerMesas = ({ sucursal, onUpdateStatus, onClose }: Props) => {
             disabled={loading || filtered.length === 0}
           />
         </div>
-        
+
         {/* <Box className='flex items-center gap-2 border-bs px-6 py-4' color='text.secondary'>
           <i className='tabler-info-circle text-base' />
           <Typography variant='body2'>
