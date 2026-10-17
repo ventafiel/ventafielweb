@@ -16,7 +16,9 @@ Card,
   Chip,
   Switch,
   Divider,
-  FormControlLabel
+  FormControlLabel,
+  Checkbox,
+  ListItemText
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
@@ -90,8 +92,70 @@ import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
 
-// Comparte con la tabla la ultima categoria usada para regresar al mismo filtro.
 const PRODUCTOS_CATEGORY_STORAGE_KEY = 'ShoppingProductosLastCategoryId'
+
+// Comparte con la tabla la ultima categoria usada para regresar al mismo filtro.
+const extractCategoryIds = (dataObj?: any): number[] => {
+  if (!dataObj) return []
+
+  const rawList =
+    dataObj.categorias ||
+    dataObj.categoriaIds ||
+    dataObj.categoryIds ||
+    dataObj.categories ||
+    dataObj.productoCategorias ||
+    dataObj.ProductoCategorias
+
+  if (Array.isArray(rawList) && rawList.length > 0) {
+    const ids = rawList
+      .map((item: any) => {
+        if (typeof item === 'number') return item
+        if (typeof item === 'string') return Number(item)
+
+        if (typeof item === 'object' && item !== null) {
+          return Number(item.categoryId ?? item.CategoryId ?? item.id ?? item.categoriaId)
+        }
+
+        return NaN
+      })
+      .filter((id: number) => !isNaN(id) && id > 0)
+
+    if (ids.length > 0) {
+      if (dataObj.categoryId && !ids.includes(Number(dataObj.categoryId))) {
+        ids.unshift(Number(dataObj.categoryId))
+      }
+
+      return Array.from(new Set(ids))
+    }
+  }
+
+  // Soporte para categoriasAsociadasIds ("1320,1550,1472") o cadenas separadas por coma
+  const rawString =
+    (typeof dataObj.categoriasAsociadasIds === 'string' && dataObj.categoriasAsociadasIds) ||
+    (typeof rawList === 'string' && rawList) ||
+    ''
+
+  if (rawString.trim()) {
+    const ids = rawString
+      .split(',')
+      .map((item: string) => Number(item.trim()))
+      .filter((id: number) => !isNaN(id) && id > 0)
+
+    if (ids.length > 0) {
+      if (dataObj.categoryId && !ids.includes(Number(dataObj.categoryId))) {
+        ids.unshift(Number(dataObj.categoryId))
+      }
+
+      return Array.from(new Set(ids))
+    }
+  }
+
+  if (dataObj.categoryId && Number(dataObj.categoryId) > 0) {
+    return [Number(dataObj.categoryId)]
+  }
+
+  return []
+}
 
 function EditProductos() {
   // const searchParams = useSearchParams()
@@ -140,6 +204,10 @@ function EditProductos() {
       //setDescriptionValue(data.descripcion)
       sendTextToEditor(data.descripcion)
 
+      const initialCatIds = extractCategoryIds(data)
+
+      setSelectedCategories(initialCatIds)
+
       setValue({
         id: data?.id || 0,
         ID: data.ID || 0,
@@ -147,7 +215,8 @@ function EditProductos() {
         nombre: data.nombre || '',
         productOdooName: data.productOdooName || '',
         descripcion: data.descripcion || '',
-        categoryId: data.categoryId || 0,
+        categoryId: initialCatIds[0] || data.categoryId || 0,
+        categorias: initialCatIds,
         imageUrl: data?.imageUrl || '',
         iconCategoria: data.iconCategoria || '',
         stock: data.stock || '',
@@ -211,6 +280,7 @@ function EditProductos() {
   // const StatusRequest: any = UseFidelizacionHook(GetStatusOrder)
 
   const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -572,6 +642,38 @@ function EditProductos() {
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
+
+  const primaryCategoryId = Number(data?.categoryId || value.categoryId || categoryIdParam || 0)
+
+  const handleCategoryChange = (event: any) => {
+    const val = event.target.value as (number | string)[]
+    let newSelected: number[] = []
+
+    if (val.includes('all')) {
+      if (selectedCategories.length === valorCategory.length) {
+        newSelected = primaryCategoryId > 0 ? [primaryCategoryId] : []
+      } else {
+        newSelected = valorCategory.map(c => Number(c.id))
+      }
+    } else {
+      newSelected = val.map(Number).filter(id => !isNaN(id) && id > 0)
+    }
+
+    if (primaryCategoryId > 0 && !newSelected.includes(primaryCategoryId)) {
+      newSelected.unshift(primaryCategoryId)
+    }
+
+    setSelectedCategories(newSelected)
+
+    const finalPrimaryId = primaryCategoryId > 0 ? primaryCategoryId : (newSelected[0] || 0)
+
+    if (finalPrimaryId > 0) {
+      localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, String(finalPrimaryId))
+    }
+
+    setValue(prev => ({ ...prev, categoryId: finalPrimaryId, categorias: newSelected }))
+  }
+
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
   useEffect(() => {
@@ -1057,8 +1159,8 @@ function EditProductos() {
       return
     }
 
-    if (!value?.categoryId || value.categoryId === 0) {
-      setAlert({ severity: 'error', message: 'Por favor seleccione una categoria' })
+    if (selectedCategories.length === 0 && (!value?.categoryId || value.categoryId === 0)) {
+      setAlert({ severity: 'error', message: 'Por favor seleccione al menos una categoria' })
 
       setTimeout(() => {
         setAlert(null)
@@ -1129,7 +1231,15 @@ function EditProductos() {
 
     //params.descripcion = value.descripcion
 
-    params.categoryId = value.categoryId
+    const finalPrimaryId = primaryCategoryId > 0 ? primaryCategoryId : (selectedCategories[0] || value.categoryId || 0)
+    const finalCatList = [...selectedCategories]
+
+    if (finalPrimaryId > 0 && !finalCatList.includes(finalPrimaryId)) {
+      finalCatList.unshift(finalPrimaryId)
+    }
+
+    params.categoryId = finalPrimaryId
+    params.categorias = finalCatList.length > 0 ? finalCatList : (finalPrimaryId > 0 ? [finalPrimaryId] : [])
     params.stock = value.stock
     params.sku = value.sku
     params.precio = value.precio
@@ -1319,20 +1429,67 @@ function EditProductos() {
                       select
                       className='is-[260px]'
                       fullWidth
+                      id='category'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
-                      value={value?.categoryId ?? 0}
-                      onChange={e => {
-                        // Si el usuario cambia la categoria, ese sera el filtro de retorno.
-                        localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, e.target.value)
-                        setValue({ ...value, categoryId: Number(e.target.value) })
+                      value={selectedCategories}
+                      onChange={handleCategoryChange}
+                      SelectProps={{
+                        multiple: true,
+                        renderValue: (selected: any) => {
+                          const sel = (selected as number[]) || []
+
+                          if (sel.length === 0) return 'Seleccione Categoría(s)'
+                          if (valorCategory.length > 0 && sel.length === valorCategory.length) return 'Todas las categorías'
+
+                          return sel
+                            .map(id => valorCategory.find(c => Number(c.id) === id)?.nombre)
+                            .filter(Boolean)
+                            .join(', ')
+                        }
                       }}
                     >
-                      <MenuItem value='0'>Seleccione una Categoria</MenuItem>
-                      {valorCategory.map(x => (
-                        <MenuItem key={x.id} value={x.id}>
-                          {x.nombre}
+                      {valorCategory.length > 0 && (
+                        <MenuItem value='all'>
+                          <Checkbox
+                            checked={valorCategory.length > 0 && selectedCategories.length === valorCategory.length}
+                            indeterminate={selectedCategories.length > 0 && selectedCategories.length < valorCategory.length}
+                          />
+                          <ListItemText primary='Seleccionar todas' />
                         </MenuItem>
-                      ))}
+                      )}
+                      {valorCategory.map(x => {
+                        const isPrimary = primaryCategoryId > 0 && Number(x.id) === primaryCategoryId
+
+                        return (
+                          <MenuItem
+                            key={x.id}
+                            value={Number(x.id)}
+                            disabled={isPrimary}
+                            sx={isPrimary ? { opacity: 0.65, cursor: 'not-allowed' } : undefined}
+                          >
+                            <Checkbox
+                              checked={isPrimary || selectedCategories.includes(Number(x.id))}
+                              disabled={isPrimary}
+                            />
+                            <ListItemText
+                              primary={
+                                <span>
+                                  {x.nombre}
+                                  {isPrimary && (
+                                    <Typography
+                                      component='span'
+                                      variant='caption'
+                                      sx={{ ml: 2, fontStyle: 'italic', color: 'text.secondary' }}
+                                    >
+                                      (Principal)
+                                    </Typography>
+                                  )}
+                                </span>
+                              }
+                            />
+                          </MenuItem>
+                        )
+                      })}
                     </CustomTextField>
                   </div>
                 </div>
