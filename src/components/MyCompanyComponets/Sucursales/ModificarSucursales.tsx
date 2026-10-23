@@ -1,5 +1,5 @@
 import Typography from '@mui/material/Typography'
-import { Grid, MenuItem } from '@mui/material'
+import { Checkbox, CircularProgress, FormControlLabel, Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
 import { useState, useEffect } from 'react'
 
@@ -10,7 +10,8 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
-import { UpdateSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { GetBranchByBranchID, UpdateSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import BranchLocationMap from '@/components/MyCompanyComponets/Sucursales/BranchLocationMap'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
@@ -32,23 +33,138 @@ type Prop = {
   dataTable: SucursalesTypes
 }
 
+function firstDefined(source: Record<string, any>, keys: string[]) {
+  for (const key of keys) {
+    if (source?.[key] !== undefined && source?.[key] !== null && source?.[key] !== '') return source[key]
+  }
+
+  return undefined
+}
+
+function toBool(value: unknown) {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') return value === 1
+
+  if (typeof value === 'string') {
+    return ['1', 'true', 'si', 'sí', 'yes', 's', 'y'].includes(value.trim().toLowerCase())
+  }
+
+  return false
+}
+
+function resolveBranchId(row?: Partial<SucursalesTypes> | null) {
+  if (!row) return undefined
+
+  const value = row.branchId ?? row.branchid ?? row.sucursalid ?? row.empresaid
+  const id = Number(value)
+
+  return Number.isFinite(id) && id > 0 ? id : undefined
+}
+
+function unwrapBranch(response: any) {
+  if (!response || typeof response !== 'object') return null
+  if (Array.isArray(response)) return response[0] ?? null
+
+  for (const key of ['data', 'result', 'branch', 'sucursal', 'Data', 'Result']) {
+    const value = response[key]
+
+    if (Array.isArray(value)) return value[0] ?? null
+    if (value && typeof value === 'object') return value
+  }
+
+  return response
+}
+
+function applyBranch(current: SucursalesTypes, branch: Record<string, any>): SucursalesTypes {
+  const next = { ...current }
+
+  const assignText = (field: keyof SucursalesTypes, keys: string[]) => {
+    const value = firstDefined(branch, keys)
+
+    if (value !== undefined) (next as any)[field] = String(value)
+  }
+
+  const assignId = (field: keyof SucursalesTypes, keys: string[]) => {
+    const value = firstDefined(branch, keys)
+
+    if (value === undefined || Number.isNaN(Number(value))) return
+    ;(next as any)[field] = String(value)
+  }
+
+  assignText('nombre', ['nombre', 'Nombre', 'name', 'Name'])
+  assignText('rnc', ['rnc', 'Rnc', 'nuevornc'])
+  assignText('direccion1', ['direccion1', 'Direccion1', 'direccion', 'Direccion', 'address1', 'Address1'])
+  assignText('direccion2', ['direccion2', 'Direccion2', 'address2', 'Address2'])
+  assignText('direccion3', ['direccion3', 'Direccion3', 'telefono', 'Telefono', 'phone', 'Phone'])
+  assignId('paisid', ['paisid', 'PaisId', 'pais', 'Pais', 'countryCode', 'CountryCode'])
+  assignId('estadoid', ['estadoid', 'EstadoId', 'estado', 'Estado', 'stateCode', 'StateCode'])
+  assignId('ciudadid', ['ciudadid', 'CiudadId', 'ciudad', 'Ciudad', 'cityId', 'CityId'])
+  assignText('latitud', ['latitud', 'Latitud', 'latitude', 'Latitude', 'lat', 'Lat'])
+  assignText('longitud', ['longitud', 'Longitud', 'longitude', 'Longitude', 'lng', 'Lng', 'lon', 'Lon'])
+
+  const speedy = firstDefined(branch, [
+    'hasSpeedy',
+    'HasSpeedy',
+    'activarSpeedy',
+    'ActivarSpeedy',
+    'speedy',
+    'Speedy',
+    'isSpeedy',
+    'IsSpeedy'
+  ])
+
+  if (speedy !== undefined) next.activarSpeedy = toBool(speedy)
+
+  const pedidoYa = firstDefined(branch, [
+    'hasPedidoYa',
+    'HasPedidoYa',
+    'activarPedidoYa',
+    'ActivarPedidoYa',
+    'pedidoYa',
+    'PedidoYa',
+    'pedidosYa',
+    'PedidosYa',
+    'isPedidoYa',
+    'IsPedidoYa'
+  ])
+
+  if (pedidoYa !== undefined) next.activarPedidoYa = toBool(pedidoYa)
+
+  return next
+}
+
 const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) => {
   const { setCurrentStep, currentStep } = useTour()
+  const params = useParams()
+  const textos = TraduccionPages(params)
+  const dialogTextos = textos!.Empresa.EmpresaSubMenu.DialogSucursal
+  const empresaTextos = textos!.Empresa.EmpresaSubMenu.LabelsEmpresa
+
+  const [data, setData] = useState<SucursalesTypes>(...[dataTable])
+  const [loadedBranchId, setLoadedBranchId] = useState<number | null>(null)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
+    null
+  )
+  const [estadoOptions, setEstadoOptions] = useState<any[]>([])
+  const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
+  const countryRequest = UseFidelizacionRequestApi(getAllCountries)
+  const countryOptions = (Array.isArray(countryRequest.data) ? countryRequest.data : []) as Country[]
+
+  const branchId = open ? resolveBranchId(dataTable) : undefined
+  const loadingBranch = Boolean(branchId) && loadedBranchId !== branchId
 
   useEffect(() => {
     if (open && currentStep < 19) {
       setCurrentStep(19)
     }
-  })
+  }, [open, currentStep, setCurrentStep])
 
   const handleClose = () => {
     onClose()
     setCurrentStep(20)
   }
 
-  const [data, setData] = useState<SucursalesTypes>(...[dataTable])
-
-  const handleInputChange = (field: keyof SucursalesTypes, value: string | number) => {
+  const handleInputChange = (field: keyof SucursalesTypes, value: string | number | boolean) => {
     setData(prevData => ({
       ...prevData,
       [field]: value
@@ -56,22 +172,50 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   }
 
   useEffect(() => {
+    if (!open || !dataTable) return
+
+    let cancelled = false
+    const selectedBranchId = resolveBranchId(dataTable)
+
     setData(dataTable)
-  }, [dataTable])
 
-  const [estadoOptions, setEstadoOptions] = useState<any[]>([])
-  const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
+    if (!selectedBranchId) {
+      setLoadedBranchId(null)
 
-  const countryOptions = UseFidelizacionRequestApi(getAllCountries).data as Country[]
+      return
+    }
 
-  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
-    null
-  )
+    GetBranchByBranchID(selectedBranchId)
+      .then(response => {
+        if (cancelled) return
+
+        const branch = unwrapBranch(response)
+
+        if (branch && typeof branch === 'object') {
+          setData(current => applyBranch(current ?? dataTable, branch))
+        }
+      })
+      .catch(error => {
+        if (cancelled) return
+
+        setAlert({
+          message: error instanceof Error ? error.message : 'No se pudo consultar la sucursal',
+          severity: 'error'
+        })
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedBranchId(selectedBranchId)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [open, dataTable])
 
   useEffect(() => {
     getAllCities(data?.paisid)
       .then(result => {
-        setCiudadOptions(result)
+        setCiudadOptions(Array.isArray(result) ? result : [])
       })
       .catch(error => {
         console.error('Error fetching cities:', error)
@@ -79,7 +223,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
 
     getAllStates(data?.paisid)
       .then(result => {
-        setEstadoOptions(result)
+        setEstadoOptions(Array.isArray(result) ? result : [])
       })
       .catch(error => {
         console.error('Error fetching states:', error)
@@ -91,13 +235,12 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
       .then(response => {
         setAlert({ message: response, severity: 'success' })
         onClose()
+        setCurrentStep(20)
+        window.location.reload()
       })
       .catch(error => {
         setAlert({ message: error, severity: 'error' })
       })
-    setCurrentStep(20)
-
-    window.location.reload()
   }
 
   setTimeout(() => {
@@ -139,7 +282,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
           sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
           <Typography variant='h3' component='span'>
-            {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.tituloModificar}
+            {dialogTextos.tituloModificar}
           </Typography>
 
           <DialogCloseButton
@@ -151,12 +294,17 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
           </DialogCloseButton>
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent sx={{ overflowY: 'auto', maxHeight: '75vh' }}>
+          {loadingBranch ? (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: 24 }}>
+              <CircularProgress size={28} />
+            </div>
+          ) : null}
           <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6 step-20'>
             <Grid container spacing={6}>
               <Grid item xs={12} sm={2} md={6} lg={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.rnc}
+                  label={dialogTextos.rnc}
                   fullWidth
                   disabled
                   placeholder='Enter your email'
@@ -166,7 +314,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={2} md={6} lg={8}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.nombre}
+                  label={dialogTextos.nombre}
                   fullWidth
                   placeholder='Enter your email'
                   value={data?.nombre}
@@ -175,7 +323,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto1}
+                  label={dialogTextos.texto1}
                   fullWidth
                   value={data?.direccion1}
                   onChange={e => handleInputChange('direccion1', e.target.value)}
@@ -183,7 +331,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto2}
+                  label={dialogTextos.texto2}
                   fullWidth
                   value={data?.direccion2}
                   onChange={e => handleInputChange('direccion2', e.target.value)}
@@ -191,7 +339,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={12} sm={8} md={6} lg={12}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.texto3}
+                  label={dialogTextos.texto3}
                   fullWidth
                   placeholder='Enter your email'
                   value={data?.direccion3}
@@ -200,7 +348,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.pais}
+                  label={empresaTextos.pais}
                   select
                   fullWidth
                   id='select-country'
@@ -218,7 +366,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Estado}
+                  label={empresaTextos.Estado}
                   select
                   fullWidth
                   name='state'
@@ -236,7 +384,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
               </Grid>
               <Grid item xs={4}>
                 <CustomTextField
-                  label={TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.LabelsEmpresa.Ciudad}
+                  label={empresaTextos.Ciudad}
                   select
                   fullWidth
                   name='City'
@@ -271,9 +419,48 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                     placeholder="-69.8116203999998"
                   />
                 </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={Boolean(data?.activarSpeedy)}
+                      onChange={e => handleInputChange('activarSpeedy', e.target.checked)}
+                    />
+                  }
+                  label='Activar Speedy'
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={Boolean(data?.activarPedidoYa)}
+                      onChange={e => handleInputChange('activarPedidoYa', e.target.checked)}
+                    />
+                  }
+                  label='Activar Pedido Ya'
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
+                  Haz clic en el mapa o arrastra el pin para tomar la latitud y la longitud.
+                </Typography>
+                <BranchLocationMap
+                  open={open && !loadingBranch}
+                  lat={data?.latitud}
+                  lng={data?.longitud}
+                  onChange={(latitud, longitud) => {
+                    setData(prevData => ({
+                      ...prevData,
+                      latitud: String(latitud),
+                      longitud: String(longitud)
+                    }))
+                  }}
+                />
+              </Grid>
               <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                 <Button onClick={handleClose} variant='tonal' color='secondary'>
-                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton2}
+                  {dialogTextos.boton2}
                 </Button>
                 <Button
                   onClick={() => {
@@ -282,7 +469,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   }}
                   variant='tonal'
                 >
-                  {TraduccionPages(useParams())!.Empresa.EmpresaSubMenu.DialogSucursal.boton1}
+                  {dialogTextos.boton1}
                 </Button>
               </Grid>
             </Grid>

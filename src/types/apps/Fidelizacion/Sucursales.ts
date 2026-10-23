@@ -21,6 +21,11 @@ export type SucursalesTypes = {
   estadoid: string
   longitud?: string
   latitud?: string
+  activarSpeedy?: boolean
+  activarPedidoYa?: boolean
+  branchId?: number
+  branchid?: number
+  sucursalid?: number
   status: string
   empresaid: number
 }
