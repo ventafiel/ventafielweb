@@ -2,6 +2,43 @@
 
 import { Ecommerce } from '../ApiConfi'
 
+export const GetAllCategories = async ({ EmpresaId }) => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Categorias/GetAllCategories?${new URLSearchParams({ EmpresaId: String(EmpresaId) })}`,
+    {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error(`No se pudieron cargar las categorias: HTTP ${response.status}`)
+  }
+
+  return response.json()
+}
+
+export const GetProductsApp = async ({ empresaid, categoriaId, sucursalId }) => {
+  const query = new URLSearchParams({
+    empresaid: String(empresaid),
+    categoriaId: String(categoriaId),
+    sucursalId: String(sucursalId)
+  })
+
+  const response = await fetch(`${Ecommerce}/Products/GetProductsApp?${query}`, {
+    method: 'GET',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  })
+
+  if (!response.ok) {
+    throw new Error(`No se pudieron cargar los productos: HTTP ${response.status}`)
+  }
+
+  return response.json()
+}
+
 export const GetProducts = async params => {
   try {
     const storedToken = localStorage.getItem('Token')

@@ -8,21 +8,42 @@ import { usePathname, useSearchParams } from "next/navigation";
 import ProductsCard, { type Product } from "../../../../components/PalapizzaEcommerce/ProductsCard";
 import FooterPalapizza from "../../../../components/PalapizzaEcommerce/FooterPalapizza";
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
-import { GetProducts } from "@/libs/ShoppingApi/ProductosRequest";
+import { GetAllCategories, GetProductsApp } from "@/libs/ShoppingApi/ProductosRequest";
+
+import { GetSucursales } from "@/libs/FidelizacionApi/FidelizacionSucursales";
+
+type Sucursal = {
+    empresaid: number;
+    nombre: string;
+};
+
+const parseIntegerParam = (value: string | null): number | null => {
+    if (!value || !/^\d+$/.test(value)) return null;
+
+    const number = Number(value);
+
+    return Number.isSafeInteger(number) ? number : null;
+};
 
 type DrawerCategory = {
     id: number;
     label: string;
 };
 
-const DRAWER_CATEGORIES: DrawerCategory[] = [
-    { id: 0, label: "Todos" },
-    { id: 87, label: "Entradas" },
-    { id: 91, label: "Pizzas" },
-    { id: 92, label: "Pastas" },
-    { id: 94, label: "Bebidas" },
-    { id: 106, label: "Postres" },
-    { id: 107, label: "Extras" },
+type ApiCategory = {
+    id: number;
+    nombre: string;
+};
+
+const DRAWER_CATEGORIES = ["Entradas", "Pizzas", "Pastas", "Bebidas", "Postres", "Extras"];
+const normalizeCategoryName = (name: string) => name.trim().toLowerCase().replace(/^postres$/, "postre");
+
+const mapDrawerCategories = (items: ApiCategory[]): DrawerCategory[] => [
+    ...DRAWER_CATEGORIES.flatMap(label => {
+        const category = items.find(item => normalizeCategoryName(item.nombre) === normalizeCategoryName(label));
+
+        return category ? [{ id: category.id, label }] : [];
+    }),
 ];
 
 export default function PalapizzaEcommercePage() {
@@ -35,6 +56,75 @@ export default function PalapizzaEcommercePage() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
+    const posconfig_id = parseIntegerParam(searchParams.get("posconfig_id"));
+    const floor_id = parseIntegerParam(searchParams.get("floor_id"));
+    const table_number = parseIntegerParam(searchParams.get("table_number"));
+    const [categories, setCategories] = useState<DrawerCategory[]>([]);
+    const [categoriesError, setCategoriesError] = useState("");
+    const [sucursales, setSucursales] = useState<Sucursal[]>([]);
+    const [isSucursalesLoading, setIsSucursalesLoading] = useState(true);
+    const [sucursalesError, setSucursalesError] = useState("");
+
+    const sucursal = posconfig_id === null ? undefined : sucursales.find(
+        item => Number(item.empresaid) === posconfig_id
+    );
+
+    const sucursalName = posconfig_id === null
+        ? "Sucursal no especificada"
+        : isSucursalesLoading
+            ? "Cargando..."
+            : sucursalesError || sucursal?.nombre || "Sucursal no encontrada";
+
+    useEffect(() => {
+        let active = true;
+
+        GetSucursales({ rnc: "0000000136", status: "ACT" })
+            .then(result => {
+                if (!Array.isArray(result)) throw new Error("Respuesta de sucursales no valida");
+
+                if (active) setSucursales(result);
+            })
+            .catch(error => {
+                console.error("Error al cargar sucursales:", error);
+
+                if (active) setSucursalesError("No se pudo cargar la sucursal");
+            })
+            .finally(() => {
+                if (active) setIsSucursalesLoading(false);
+            });
+
+        return () => { active = false; };
+    }, []);
+
+    useEffect(() => {
+        let active = true;
+
+        setActiveCategory(0);
+        setCategories([]);
+        setCategoriesError("");
+
+        if (posconfig_id === null) return;
+
+        GetAllCategories({ EmpresaId: posconfig_id })
+            .then(result => {
+                if (!Array.isArray(result)) throw new Error("Respuesta de categorias no valida");
+
+                if (active) {
+                    const matchedCategories = mapDrawerCategories(result);
+
+                    setCategories(matchedCategories);
+                    setActiveCategory(matchedCategories[0]?.id ?? 0);
+                }
+            })
+            .catch(error => {
+                console.error("Error al cargar categorias:", error);
+
+                if (active) setCategoriesError("No se pudieron cargar las categorias.");
+            });
+
+        return () => { active = false; };
+    }, [posconfig_id]);
+
     const confirmOrderPath = `${pathname.replace(/\/$/, "")}/confirm-order`;
 
     const mapProducts = (result: any): Product[] => {
@@ -45,7 +135,9 @@ export default function PalapizzaEcommercePage() {
             title: item.nombre ?? item.Nombre ?? "Producto",
             description: item.descripcion ?? "",
             price: Number(item.precio ?? 0),
-            img: item.imagenUrl ?? item.imageUrl ?? item.productImages?.[0]?.imageUrl ?? "/images/cards/1.png",
+            img: [item.imagenUrl, item.imageUrl, ...(item.productImages ?? []).map((image: any) => image.imageUrl)]
+                .find((url: unknown) => typeof url === "string" && url.trim().length > 0)
+                ?? "/images/palapizzaicons/product-placeholder.png",
             quantity: Number(item.quantity ?? 1),
         }));
     };
@@ -55,11 +147,26 @@ export default function PalapizzaEcommercePage() {
 
         setIsProductsLoading(true);
         setProductsError("");
-        GetProducts({
-            empresaid: 8,
-            status: "0",
-            statusCategoria: activeCategory,
-            sucursalID: 0,
+
+        if (posconfig_id === null) {
+            setProducts([]);
+            setProductsError("Falta una sucursal valida en la URL (posconfig_id).");
+            setIsProductsLoading(false);
+
+            return;
+        }
+
+        if (activeCategory === 0 || !categories.some(category => category.id === activeCategory)) {
+            setProducts([]);
+            setIsProductsLoading(false);
+
+            return;
+        }
+
+        GetProductsApp({
+            empresaid: 1339,
+            categoriaId: activeCategory,
+            sucursalId: posconfig_id,
         })
             .then(result => {
                 if (!Array.isArray(result)) throw new Error("Respuesta de productos no valida");
@@ -79,7 +186,7 @@ export default function PalapizzaEcommercePage() {
             });
 
         return () => { active = false; };
-    }, [activeCategory]);
+    }, [activeCategory, posconfig_id, categories]);
 
     const saveCheckoutContext = () => {
         const empresaId = searchParams.get("empresaid") ?? "";
@@ -88,6 +195,9 @@ export default function PalapizzaEcommercePage() {
         sessionStorage.setItem(
             "palapizzaCheckoutContext",
             JSON.stringify({
+                posconfig_id,
+                floor_id,
+                table_number,
                 empresaid: empresaId,
                 mesaid: mesaId,
             })
@@ -110,7 +220,7 @@ export default function PalapizzaEcommercePage() {
     return (
         <div className="h-dvh overflow-hidden bg-white">
             <div className="mx-auto flex h-full min-h-0 max-w-[1180px] flex-col px-3 sm:px-4 pt-3 sm:pt-4 pb-3 sm:pb-4">
-                <HeaderPalapizza />
+                <HeaderPalapizza sucursalName={sucursalName} tableNumber={table_number} />
 
                 <div className="mt-3 sm:mt-4">
                     <SearchFilter className="w-full" value={searchText} onChange={setSearchText} />
@@ -121,8 +231,11 @@ export default function PalapizzaEcommercePage() {
                         <DraweCategories
                             activeCategory={activeCategory}
                             setActiveCategory={setActiveCategory}
-                            categories={DRAWER_CATEGORIES}
+                            categories={categories}
                         />
+                        {categoriesError && (
+                            <p role="alert" className="mt-2 text-xs text-red-600">{categoriesError}</p>
+                        )}
                     </aside>
 
                     <main className="min-h-0 min-w-0 flex flex-1 flex-col overflow-hidden">

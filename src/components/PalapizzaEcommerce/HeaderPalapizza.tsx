@@ -3,7 +3,12 @@
 import React from "react";
 import logoPalaPizza from "../../assets/img/LogoPalaPizza.png";
 
-export default function HeaderPalapizza() {
+type HeaderPalapizzaProps = {
+    sucursalName: string;
+    tableNumber: number | null;
+};
+
+export default function HeaderPalapizza({ sucursalName, tableNumber }: HeaderPalapizzaProps) {
     return (
         <header className="shrink-0 rounded-2xl border border-black/5 bg-white px-3 py-2 shadow-sm sm:px-4 sm:py-3">
             <div className="flex items-center justify-between gap-3">
@@ -13,7 +18,7 @@ export default function HeaderPalapizza() {
                     </div>
                     <div className="min-w-0 leading-tight">
                         <div className="text-[11px] sm:text-xs font-semibold text-[#111827]">Sucursal</div>
-                        <div className="text-sm sm:text-base font-semibold text-[#111827]">Centro</div>
+                        <div className="text-sm sm:text-base font-semibold text-[#111827]">{sucursalName}</div>
                     </div>
                 </div>
 
@@ -38,7 +43,7 @@ export default function HeaderPalapizza() {
                             lineHeight: "normal",
                         }}
                     >
-                        Mesa 5
+                        Mesa {tableNumber ?? "?"}
                     </span>
                 </div>
             </div>
