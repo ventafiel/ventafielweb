@@ -16,6 +16,13 @@ type Props = {
 
 type Engine = 'loading' | 'google' | 'leaflet'
 
+type StreetResult = {
+  id: string
+  label: string
+  lat: number
+  lng: number
+}
+
 declare global {
   interface Window {
     google?: any
@@ -73,6 +80,75 @@ function loadGoogleMaps() {
   return googleMapsPromise
 }
 
+function geocodeWithGoogle(address: string): Promise<StreetResult[]> {
+  return new Promise(resolve => {
+    if (!window.google?.maps?.Geocoder) {
+      resolve([])
+
+      return
+    }
+
+    const geocoder = new window.google.maps.Geocoder()
+
+    geocoder.geocode(
+      { address, componentRestrictions: { country: 'DO' } },
+      (results: any, status: string) => {
+        if (status !== 'OK' || !results?.length) {
+          resolve([])
+
+          return
+        }
+
+        resolve(
+          results.slice(0, 5).map((item: any) => ({
+            id: String(item.place_id),
+            label: item.formatted_address,
+            lat: item.geometry.location.lat(),
+            lng: item.geometry.location.lng()
+          }))
+        )
+      }
+    )
+  })
+}
+
+async function geocodeWithNominatim(text: string) {
+  const search = async (country?: string) => {
+    const countryParam = country ? `&countrycodes=${country}` : ''
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5${countryParam}&q=${encodeURIComponent(text)}`,
+      { headers: { 'Accept-Language': 'es' } }
+    )
+
+    if (!response.ok) throw new Error('No se pudo buscar la calle')
+
+    const data = await response.json()
+
+    return (Array.isArray(data) ? data : []).map((item: any) => ({
+      id: String(item.place_id),
+      label: item.display_name as string,
+      lat: Number(item.lat),
+      lng: Number(item.lon)
+    }))
+  }
+
+  const localResults = await search('do')
+
+  if (localResults.length) return localResults
+
+  return search()
+}
+
+async function geocodeStreet(text: string, engine: Engine) {
+  if (engine === 'google') {
+    const googleResults = await geocodeWithGoogle(text)
+
+    if (googleResults.length) return googleResults
+  }
+
+  return geocodeWithNominatim(text)
+}
+
 function loadLeaflet() {
   if (typeof window === 'undefined') return Promise.resolve(null)
   if (window.L) return Promise.resolve(window.L)
@@ -128,6 +204,10 @@ const BranchLocationMap = ({ open, lat, lng, onChange }: Props) => {
   const leafletMarkerRef = useRef<any>(null)
   const internalUpdate = useRef(false)
   const [engine, setEngine] = useState<Engine>('loading')
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<StreetResult[]>([])
+  const [searching, setSearching] = useState(false)
+  const [searchMessage, setSearchMessage] = useState('')
 
   onChangeRef.current = onChange
   latRef.current = lat
@@ -136,6 +216,94 @@ const BranchLocationMap = ({ open, lat, lng, onChange }: Props) => {
   const emit = (nextLat: number, nextLng: number) => {
     internalUpdate.current = true
     onChangeRef.current(Number(nextLat.toFixed(7)), Number(nextLng.toFixed(7)))
+  }
+
+  const moveTo = (nextLat: number, nextLng: number) => {
+    if (engine === 'google' && googleMapRef.current && window.google?.maps) {
+      const position = { lat: nextLat, lng: nextLng }
+
+      if (!googleMarkerRef.current) {
+        googleMarkerRef.current = new window.google.maps.Marker({
+          position,
+          map: googleMapRef.current,
+          draggable: true
+        })
+        googleMarkerRef.current.addListener('dragend', () => {
+          const pos = googleMarkerRef.current.getPosition()
+
+          if (!pos) return
+          emit(pos.lat(), pos.lng())
+        })
+      } else {
+        googleMarkerRef.current.setPosition(position)
+      }
+
+      googleMapRef.current.panTo(position)
+      googleMapRef.current.setZoom(17)
+    }
+
+    if ((engine === 'leaflet' || !googleMapRef.current) && leafletMapRef.current && window.L) {
+      if (!leafletMarkerRef.current) {
+        const icon = window.L.icon({
+          iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+          iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+          shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+          iconSize: [25, 41],
+          iconAnchor: [12, 41]
+        })
+
+        leafletMarkerRef.current = window.L.marker([nextLat, nextLng], { icon, draggable: true }).addTo(
+          leafletMapRef.current
+        )
+        leafletMarkerRef.current.on('dragend', () => {
+          const pos = leafletMarkerRef.current.getLatLng()
+
+          emit(pos.lat, pos.lng)
+        })
+      } else {
+        leafletMarkerRef.current.setLatLng([nextLat, nextLng])
+      }
+
+      leafletMapRef.current.setView([nextLat, nextLng], 17)
+    }
+
+    emit(nextLat, nextLng)
+  }
+
+  const searchStreet = async () => {
+    const text = query.trim()
+
+    if (text.length < 3) {
+      setResults([])
+      setSearchMessage('Escribe al menos 3 caracteres de la calle.')
+
+      return
+    }
+
+    setSearching(true)
+    setSearchMessage('')
+
+    try {
+      const found = await geocodeStreet(text, engine)
+
+      setResults(found)
+
+      if (!found.length) {
+        setSearchMessage('No se encontró esa calle.')
+
+        return
+      }
+
+      if (found.length === 1) {
+        moveTo(found[0].lat, found[0].lng)
+        setSearchMessage(found[0].label)
+      }
+    } catch {
+      setResults([])
+      setSearchMessage('No se pudo buscar la calle.')
+    } finally {
+      setSearching(false)
+    }
   }
 
   useEffect(() => {
@@ -362,6 +530,79 @@ const BranchLocationMap = ({ open, lat, lng, onChange }: Props) => {
 
   return (
     <div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+        <input
+          value={query}
+          placeholder='Buscar calle'
+          onChange={event => setQuery(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              searchStreet()
+            }
+          }}
+          style={{
+            flex: 1,
+            height: 40,
+            borderRadius: 8,
+            border: '1px solid rgba(58, 53, 65, 0.22)',
+            padding: '0 12px'
+          }}
+        />
+        <button
+          type='button'
+          onClick={searchStreet}
+          disabled={searching}
+          style={{
+            height: 40,
+            border: 0,
+            borderRadius: 8,
+            padding: '0 16px',
+            background: '#7367F0',
+            color: '#fff',
+            cursor: searching ? 'wait' : 'pointer'
+          }}
+        >
+          {searching ? 'Buscando' : 'Buscar'}
+        </button>
+      </div>
+      {searchMessage ? (
+        <div style={{ marginBottom: 8, fontSize: 13, color: 'rgba(58, 53, 65, 0.7)' }}>{searchMessage}</div>
+      ) : null}
+      {results.length > 1 ? (
+        <div
+          style={{
+            marginBottom: 8,
+            border: '1px solid rgba(58, 53, 65, 0.12)',
+            borderRadius: 8,
+            overflow: 'hidden'
+          }}
+        >
+          {results.map(result => (
+            <button
+              key={result.id}
+              type='button'
+              onClick={() => {
+                moveTo(result.lat, result.lng)
+                setSearchMessage(result.label)
+                setResults([])
+              }}
+              style={{
+                display: 'block',
+                width: '100%',
+                textAlign: 'left',
+                padding: '8px 12px',
+                border: 0,
+                borderBottom: '1px solid rgba(58, 53, 65, 0.08)',
+                background: '#fff',
+                cursor: 'pointer'
+              }}
+            >
+              {result.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div
         ref={googleRef}
         style={{

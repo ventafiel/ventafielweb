@@ -150,6 +150,8 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
   const countryRequest = UseFidelizacionRequestApi(getAllCountries)
   const countryOptions = (Array.isArray(countryRequest.data) ? countryRequest.data : []) as Country[]
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSubmittingRef = useRef(false)
 
   const branchId = open ? resolveBranchId(dataTable) : undefined
   const loadingBranch = Boolean(branchId) && loadedBranchId !== branchId
@@ -235,6 +237,11 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   }, [data?.paisid])
 
   const handlesModifeSucursales = (data: any) => {
+    if (isSubmittingRef.current) return
+
+    isSubmittingRef.current = true
+    setIsSubmitting(true)
+
     UpdateSucursal(data)
       .then(response => {
         setAlert({ message: response, severity: 'success' })
@@ -243,8 +250,9 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
         window.location.reload()
       })
       .catch(error => {
-        console.error('Error fetching cities:', error)
-        setCiudadOptions([])
+        isSubmittingRef.current = false
+        setIsSubmitting(false)
+        setAlert({ message: error instanceof Error ? error.message : String(error), severity: 'error' })
       })
   }
 
