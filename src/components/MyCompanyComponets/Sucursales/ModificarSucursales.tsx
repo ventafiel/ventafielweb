@@ -19,7 +19,6 @@ import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
-import Swal from 'sweetalert2'
 
 interface Country {
   countryId: number
@@ -134,7 +133,7 @@ function applyBranch(current: SucursalesTypes, branch: Record<string, any>): Suc
   return next
 }
 
-const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) => {
+const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
   const { setCurrentStep, currentStep } = useTour()
   const params = useParams()
   const textos = TraduccionPages(params)
@@ -143,13 +142,17 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
 
   const [data, setData] = useState<SucursalesTypes>(...[dataTable])
   const [loadedBranchId, setLoadedBranchId] = useState<number | null>(null)
+
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
   const countryRequest = UseFidelizacionRequestApi(getAllCountries)
   const countryOptions = (Array.isArray(countryRequest.data) ? countryRequest.data : []) as Country[]
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSubmittingRef = useRef(false)
 
   const branchId = open ? resolveBranchId(dataTable) : undefined
   const loadingBranch = Boolean(branchId) && loadedBranchId !== branchId
@@ -235,6 +238,11 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   }, [data?.paisid])
 
   const handlesModifeSucursales = (data: any) => {
+    if (isSubmittingRef.current) return
+
+    isSubmittingRef.current = true
+    setIsSubmitting(true)
+
     UpdateSucursal(data)
       .then(response => {
         setAlert({ message: response, severity: 'success' })
@@ -243,8 +251,9 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
         window.location.reload()
       })
       .catch(error => {
-        console.error('Error fetching cities:', error)
-        setCiudadOptions([])
+        isSubmittingRef.current = false
+        setIsSubmitting(false)
+        setAlert({ message: error instanceof Error ? error.message : String(error), severity: 'error' })
       })
   }
 
@@ -307,7 +316,6 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   label={dialogTextos.rnc}
                   fullWidth
                   disabled
-                  //placeholder='Enter your email'
                   value={data?.rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
                 />
@@ -391,7 +399,6 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   fullWidth
                   name='City'
                   variant='outlined'
-                  //placeholder='City'
                   value={Number(data?.ciudadid)}
                   onChange={e => handleInputChange('ciudadid', String(e.target.value))}
                 >
