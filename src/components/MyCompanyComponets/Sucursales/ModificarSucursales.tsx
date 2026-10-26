@@ -19,7 +19,6 @@ import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
-import Swal from 'sweetalert2'
 
 interface Country {
   countryId: number
@@ -134,7 +133,7 @@ function applyBranch(current: SucursalesTypes, branch: Record<string, any>): Suc
   return next
 }
 
-const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) => {
+const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
   const { setCurrentStep, currentStep } = useTour()
   const params = useParams()
   const textos = TraduccionPages(params)
@@ -143,9 +142,11 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
 
   const [data, setData] = useState<SucursalesTypes>(...[dataTable])
   const [loadedBranchId, setLoadedBranchId] = useState<number | null>(null)
+
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
+
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
   const countryRequest = UseFidelizacionRequestApi(getAllCountries)
@@ -315,7 +316,6 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   label={dialogTextos.rnc}
                   fullWidth
                   disabled
-                  //placeholder='Enter your email'
                   value={data?.rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
                 />
@@ -399,7 +399,6 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   fullWidth
                   name='City'
                   variant='outlined'
-                  //placeholder='City'
                   value={Number(data?.ciudadid)}
                   onChange={e => handleInputChange('ciudadid', String(e.target.value))}
                 >
