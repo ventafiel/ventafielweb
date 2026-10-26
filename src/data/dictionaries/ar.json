@@ -245,6 +245,7 @@
         "ConfigurarPermisos": "إعداد الصلاحيات",
         "AsignarRol": "تعيين دور",
         "Restablecer": "إعادة تعيين كلمة المرور",
+        "CambiarPasswordDirecto": "تغيير كلمة المرور مباشرة",
         "Guardar": "حفظ",
         "Cancelar": "إلغاء",
         "NuevoCliente": "عميل جديد",
@@ -785,6 +786,7 @@
       "Crear": "إنشاء",
       "Usuarios": "المستخدمون",
       "Clientes": "العملاء",
+      "Banner": "لافتة",
       "Categoria": "الفئة",
       "telefono": "الهاتف",
       "sexo": "الجنس",
@@ -980,8 +982,9 @@
         "VentasporPaises": "المبيعات حسب الدول",
         "Resumenventasmensuales": "ملخص المبيعات الشهرية",
         "Resumengananciasانuales": "ملخص الأرباح السنوية"
-      },
-        "Referimiento": {
+      }
+    },
+    "Referimiento": {
           "Referidos": "الإحالات",
           "ReferidosCards": {
             "UsuariosReferidos": {
@@ -1079,7 +1082,18 @@
               "Fecha": "التاريخ",
               "QTY": "الكمية",
               "price": "السعر",
-              "Total": "الإجمالي"
+              "Total": "الإجمالي",
+              "sucursal": "الفرع",
+              "seleccionaSucursal": "اختر فرعًا",
+              "localidad": "المنطقة",
+              "articulo": "العنصر",
+              "reservaPlaceholder": "حجز..",
+              "fechaInicio": "تاريخ البدء",
+              "fechaFin": "تاريخ الانتهاء",
+              "allDay": "طوال اليوم",
+              "cantidadArticulosDisponibles": "عدد العناصر المتاحة:",
+              "mesasAsignadasObligatorio": "الطاولات المخصصة (إلزامي)",
+              "noHayMesasDisponibles": "لا توجد طاولات متاحة"
             },
             "ListadoTabla": {
               "Title": "الحجوزات",
@@ -1110,6 +1124,22 @@
               "serviciosProfesionales": "خدمات مهنية",
               "empresaServicios": "شركة خدمات",
               "operadores": "المشغلون"
+            },
+            "ConfiguracionLocalidades": {
+              "crearZona": "إنشاء منطقة",
+              "nombre": "الاسم",
+              "sucursal": "الفرع",
+              "localizacion": "الموقع",
+              "imagen": "صورة"
+            },
+            "ConfiguracionFeriados": {
+              "actualizarFeriado": "تحديث العطلة",
+              "agregarFeriado": "إضافة عطلة",
+              "titulo": "العنوان",
+              "fechaInicio": "تاريخ البدء",
+              "fechaFin": "تاريخ الانتهاء",
+              "allDay": "طوال اليوم",
+              "placeholder": "عطلة.."
             },
             "ConfiguracionCheckCards": {
               "tituloRestaurante": "حجوزات العناصر",
@@ -1144,6 +1174,7 @@
     "ConfiguracionServicios": {
   "botonCrear": "إنشاء خدمة",
   "botonModificar": "تعديل الخدمة",
+  "editarServicio": "تعديل الخدمة",
   "botonGuardar": "حفظ",
   "botonCancelar": "إلغاء",
   "buscar": "بحث",
@@ -1155,7 +1186,17 @@
   "tiempoPlaceholder": "1 ساعة",
   "precio": "السعر",
   "descripcion": "الوصف",
-  "descripcionPlaceholder": "الوصف..."
+  "descripcionPlaceholder": "الوصف...",
+  "ano": "سنة",
+  "meses": "أشهر",
+  "semanas": "أسابيع",
+  "dias": "أيام",
+  "horas": "ساعات",
+  "minutos": "دقائق",
+  "arrastraImagen": "اسحب صورة أو انقر",
+  "buscarArchivo": "تصفح الملف",
+  "remover": "إزالة",
+  "sueltaImagen": "أفلت الصورة هنا"
 },
 "ConfiguracionDropDown": {
   "titulo": "تعديل / حذف",
@@ -1166,7 +1207,17 @@
   "botonCrear": "إنشاء مشغل",
   "buscar": "بحث مشغل",
   "titulo": "قائمة المشغلين",
+  "informacionGeneral": "معلومات عامة",
   "operadores": "المشغل",
+  "nombre": "الاسم",
+  "fechaCreacion": "تاريخ الإنشاء",
+  "sucursal": "الفرع",
+  "todos": "الكل",
+  "editar": "تعديل",
+  "eliminar": "حذف",
+  "acciones": "إجراءات",
+  "servicios": "الخدمات",
+  "status": "الحالة",
   "whatsapp": "واتساب",
   "cedula": "الهوية",
   "puesto": "المسمى الوظيفي",
@@ -1453,6 +1504,94 @@
           }
         }
 ,
+  "Notificaciones": {
+    "Menu": "الإشعارات",
+    "SuccessCreated": "تم إنشاء الإشعار بنجاح",
+    "CreateNewTitle": "إنشاء إشعار جديد",
+    "ConfigureNotifications": "قم بإعداد إشعاراتك",
+    "CancelButton": "إلغاء",
+    "SaveButton": "حفظ",
+    "GeneralData": "البيانات العامة",
+    "TitleLabel": "العنوان",
+    "TitlePlaceholder": "العنوان",
+    "MessageLabel": "الرسالة",
+    "MessagePlaceholder": "الوصف",
+    "ProductOptional": "المنتج (اختياري)",
+    "LoadingProducts": "جار تحميل المنتجات...",
+    "NoProductsFound": "لم يتم العثور على منتجات",
+    "SearchPlaceholder": "بحث...",
+    "RedirectLinkOptional": "رابط إعادة التوجيه (اختياري)",
+    "RedirectPlaceholder": "https://yourdomain.com/page",
+    "InvalidLinkHelper": "أدخل رابطًا صالحًا (مثال: https://yourdomain.com/page)",
+    "ImageOptional": "صورة (اختياري)",
+    "ImageLabel": "صورة",
+    "ImagePreviewAlt": "معاينة",
+    "RemoveImage": "حذف الصورة",
+    "DragOrClickImage": "اسحب صورة هنا أو انقر للاختيار",
+    "ImageMaxSizeLabel": "الحد الأقصى للحجم: 5MB",
+    "SegmentationAndDelivery": "التقسيم والإرسال",
+    "AudienceLabel": "الجمهور",
+    "AudienceAllUsers": "جميع المستخدمين",
+    "AudienceInactive30": "مستخدمون غير نشطين (30 يومًا)",
+    "AudienceInactive21": "مستخدمون غير نشطين (21 يومًا)",
+    "AudienceInactive14": "مستخدمون غير نشطين (14 يومًا)",
+    "AudienceNoPurchaseXDays": "مستخدمون بدون شراء خلال X يومًا",
+    "AudienceWithoutBuyingIn": "مستخدمون بدون شراء منذ",
+    "DaysLabel": "يومًا",
+    "DaysAmountLabel": "عدد الأيام",
+    "BranchLabel": "الفرع",
+    "AllBranches": "جميع الفروع",
+    "SchedulingLabel": "الجدولة",
+    "SendImmediately": "إرسال فورًا",
+    "ScheduleLater": "الجدولة لاحقًا",
+    "FromLabel": "من",
+    "DatePlaceholder": "17/01/2026",
+    "HourLabel": "الوقت",
+    "OnlyImageFiles": "يُسمح فقط بملفات الصور.",
+    "ImageMaxSize": "يجب ألا تتجاوز الصورة 5MB.",
+    "ImageUploadError": "حدث خطأ أثناء رفع الصورة. حاول مرة أخرى.",
+    "TableTitle": "جدول الإشعارات النشطة",
+    "SelectStatus": "اختر الحالة",
+    "AllStatuses": "كل الحالات",
+    "SearchNotifications": "بحث في الإشعارات...",
+    "ExportButton": "تصدير",
+    "CreateNewNotification": "إنشاء إشعار جديد",
+    "NoDataAvailable": "لا توجد بيانات",
+    "ExportInProgress": "جاري التصدير...",
+    "ErrorLoadingNotifications": "خطأ في تحميل الإشعارات",
+    "ErrorNoNotificationIdDeactivate": "لم يتم العثور على NotificationId للتعطيل",
+    "NotificationDeactivatedSuccess": "تم تعطيل الإشعار بنجاح",
+    "ErrorDeactivateNotification": "تعذر تعطيل الإشعار",
+    "ErrorNoNotificationIdStatus": "لم يتم العثور على NotificationId لتغيير الحالة",
+    "StatusUpdatedSuccess": "تم تحديث الحالة بنجاح",
+    "ErrorUpdateStatus": "تعذر تحديث حالة الإشعار",
+    "ErrorNoNotificationIdMetrics": "لم يتم العثور على NotificationId للمقاييس",
+    "ErrorLoadingMetrics": "تعذر تحميل مقاييس الإشعار",
+    "ActionViewMetrics": "عرض المقاييس",
+    "ActionChangeStatus": "تغيير الحالة",
+    "ActionDelete": "حذف",
+    "TableHeaderNotification": "الإشعار",
+    "TableHeaderStatus": "الحالة",
+    "TableHeaderAudience": "الجمهور",
+    "TableHeaderDate": "التاريخ",
+    "StatusActive": "نشط",
+    "StatusScheduled": "مجدول",
+    "StatusInactive": "غير نشط",
+    "AudienceInactiveDays": "غير نشط",
+    "AudienceWithoutBuyingDays": "بدون شراء",
+    "AudienceAll": "الكل",
+    "AudienceNewUsers": "مستخدمون جدد",
+    "MetricsTitle": "مقاييس إشعار واحد",
+    "LoadingMetrics": "جار تحميل المقاييس...",
+    "TotalReach": "إجمالي الوصول",
+    "Interactions": "التفاعلات",
+    "Views": "المشاهدات",
+    "ViewsOverTime": "المشاهدات عبر الوقت",
+    "ViewsChart": "مخطط المشاهدات",
+    "NoData": "لا توجد بيانات",
+    "NoDate": "بدون تاريخ",
+    "ViewsLabel": "مشاهدات"
+  },
   "botonExportar": "Export",
   "FrequentlyAskedQuestions": {
     "ID1": {
@@ -1550,8 +1689,13 @@
           "answer": "نعم. في قسم \"الأمان\"، ادخل إلى \"المستخدمين\"، ومن عجلة الإجراءات اختر \"إنشاء\". ستظهر شاشة تحتوي على البيانات والأدوار اللازمة لإنشاء المستخدم."
         }
       }
-    },
+    }
+  },
  "AppModule": {
+  "Submenu": {
+   "App": "تطبيق",
+   "Implementacion": "التنفيذ"
+  },
   "Tabla": {
         "Encabezados": [
           "الإجراءات",
@@ -1682,6 +1826,67 @@
   "name": "بطاقات الهدايا",
   "Boletos": "البطاقات",
   "Consumos": "الاستهلاك"
-}}
- }}
+},
+"Eventos": {
+  "MenuEventos": "الفعاليات",
+  "MenuBoletos": "التذاكر",
+  "MenuTutorial": "التعليمي",
+  "Historial": {
+    "ListaBoletos": "قائمة التذاكر",
+    "Comprador": "المشتري",
+    "EstadoTicket": "حالة التذكرة",
+    "FechaCompra": "تاريخ الشراء",
+    "FechaValidacion": "تاريخ التحقق",
+    "Evento": "الفعالية",
+    "TipoBoleto": "نوع التذكرة",
+    "NombreBoleto": "اسم التذكرة",
+    "Usado": "مستخدم",
+    "Cancelado": "ملغي",
+    "Vencido": "منتهي الصلاحية",
+    "Desconocido": "غير معروف",
+    "NoBoletos": "لم يتم العثور على تذاكر"
+  },
+  "ListaEventos": "قائمة الفعاليات",
+  "FechaInicio": "تاريخ البدء",
+  "TodosLosEventos": "جميع الفعاليات",
+  "VerTodos": "عرض الكل",
+  "Tipo": "النوع",
+  "Todos": "الكل",
+  "Estado": "الحالة",
+  "Activo": "نشط",
+  "Inactivo": "غير نشط",
+  "Show": "عرض",
+  "Buscar": "بحث",
+  "Crear": "إنشاء",
+  "NoHayEventos": "لا توجد فعاليات في الوقت الحالي",
+  "ConfirmacionEliminarTitulo": "حذف الفعالية",
+  "ConfirmacionEliminarMensaje": "هل أنت متأكد أنك تريد حذف هذه الفعالية؟",
+  "Eliminar": "حذف",
+  "Ver": "عرض",
+  "Modificar": "تعديل",
+  "Desactivar": "تعطيل",
+  "Activar": "تنشيط",
+  "NoSePudoEliminar": "تعذر الحذف",
+  "ErrorEliminarEvento": "حدث خطأ أثناء حذف الفعالية.",
+  "Tablas": {
+    "Titulo": "العنوان",
+    "Categoria": "الفئة",
+    "CuposDisponibles": "الأماكن المتاحة",
+    "FechaInicio": "تاريخ البدء",
+    "Estado": "الحالة",
+    "Accion": "الإجراء"
+  },
+  "Categorias": {
+    "ListaCategorias": "قائمة الفئات",
+    "NoHayCategorias": "لا توجد فئات في الوقت الحالي",
+    "NuevaCategoria": "فئة جديدة",
+    "CrearCategoria": "إنشاء فئة",
+    "Nombre": "الاسم",
+    "Descripcion": "الوصف",
+    "ConfirmarEliminar": "هل أنت متأكد أنك تريد حذف هذه الفئة؟",
+    "NoSePudoEliminar": "تعذر حذف الفئة في الوقت الحالي.",
+    "EliminadaExito": "تم حذف الفئة بنجاح."
+  }
+}
+}
 

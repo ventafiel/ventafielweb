@@ -31,6 +31,24 @@ export const GetProspectosList = async params => {
   }
 }
 
+export const GetProspectosListForReportDetail = async params => {
+  try {
+
+    const response = await fetch(`${CrmApi}/CRM/GetProspectosListForReportDetail?`+ new URLSearchParams(params), {
+      method: 'GET'
+
+    })
+
+    if (!response.ok) {
+      throw new Error('Error fetching prospectos list')
+    }
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error.message)
+  }
+}
+
 export const GetProspectosMarketplace = async params => {
   try {
     const response = await fetch(`${CrmApi}/CRM/GetProspectosList`, {
@@ -112,7 +130,9 @@ export const InsertProspecto = async params => {
     usuarioid: params.usuarioid,
     usuarioNombre: params.usuarioNombre,
     usuarioCorreo: params.usuarioCorreo,
-    usuarioFoto: params.usuarioFoto
+    usuarioFoto: params.usuarioFoto,
+    latitud: params.latitud,
+    longitud: params.longitud
   }
 
   try {
@@ -131,7 +151,7 @@ export const InsertProspecto = async params => {
 }
 
 export const EditProspecto = async params => {
-  let data = {
+ /* let data = {
     id: params.id,
     companyName: params.companyName,
     address: params.address,
@@ -153,18 +173,19 @@ export const EditProspecto = async params => {
     SucursalesAmount: params.SucursalesAmount,
     tipoMarketplace: params.tipoMarketplace,
     CountryId: params.CountryId,
-    CityId: params.CityId
-  }
+    CityId: params.CityId,
+    PictureDirectory: params.prospectPhoto
+  }*/
 
   try {
     await fetch(
-      `${CrmApi}/CRM/EditProspecto?Id=${data.id}&SalesPersonCode=${data.salesPersonCode}&ContactCode=${data.contactCode}`,
+      `${CrmApi}/CRM/EditProspecto?Id=${params.id}&SalesPersonCode=${params.salesPersonCode}&ContactCode=${params.contactCode}&FromIn=VF`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(params)
       }
     )
   } catch (error) {

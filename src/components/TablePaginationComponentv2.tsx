@@ -3,9 +3,9 @@ import Pagination from '@mui/material/Pagination'
 import Typography from '@mui/material/Typography'
 
 // Third Party Imports
-import type { useReactTable } from '@tanstack/react-table'
+import type { Table } from '@tanstack/react-table'
 
-const TablePaginationComponentv2 = ({ table, total, onChange, selectedPage }: { table: ReturnType<typeof useReactTable>, total: number, onChange: (value: number) => void, selectedPage: number }) => {
+const TablePaginationComponentv2 = <T,>({ table, total, onChange, selectedPage }: { table: Table<T>, total: number, onChange: (value: number) => void, selectedPage: number }) => {
     return (
         <div className='flex justify-between items-center flex-wrap pli-6 border-bs bs-auto plb-[12.5px] gap-2'>
             <Typography color='text.disabled'>

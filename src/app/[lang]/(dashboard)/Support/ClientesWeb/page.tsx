@@ -1,10 +1,10 @@
 import TableSupport from '@/components/support/TableSolicitudesComponent'
 import React from 'react'
 
-const Solicitudes = () => {
+const SolicitudesWeb = () => {
   return (
     <TableSupport/>
   )
 }
 
-export default Solicitudes
+export default SolicitudesWeb

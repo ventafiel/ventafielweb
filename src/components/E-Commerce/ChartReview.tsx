@@ -40,6 +40,15 @@ interface StarCount {
   review_count: number
 }
 
+// Normaliza el total semanal aunque el API devuelva un escalar o un objeto.
+const getCount = (result: any): number => {
+  const value = Array.isArray(result) ? result[0] : result
+
+  if (typeof value === 'number') return value
+
+  return Number(value?.count ?? value?.Count ?? value?.total ?? value?.Total ?? value?.review_count ?? value?.ReviewCount ?? 0)
+}
+
 const ChartReview = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [totalOpinionesSemanal, setTotalOpinionesSemanal] = useState<number>(0)
@@ -152,7 +161,7 @@ const ChartReview = () => {
 
     CountReviewsByWeek(params)
       .then(result => {
-        setTotalOpinionesSemanal(result[0])
+        setTotalOpinionesSemanal(getCount(result))
       })
       .catch(error => {
         console.error('Error fetching weekly reviews:', error)
@@ -163,9 +172,13 @@ const ChartReview = () => {
       .then((result: ReviewByDay[]) => {
         const dailyReviews = [0, 0, 0, 0, 0, 0, 0]
 
-        result.forEach(({ DayOfWeek, ReviewCount }) => {
-          if (DayOfWeek >= 1 && DayOfWeek <= 7) {
-            dailyReviews[DayOfWeek - 1] = ReviewCount
+        // Admite nombres de propiedades PascalCase y camelCase en la serie semanal.
+        result.forEach(item => {
+          const dayOfWeek = Number(item.DayOfWeek ?? (item as any).dayOfWeek)
+          const reviewCount = Number(item.ReviewCount ?? (item as any).reviewCount ?? (item as any).review_count ?? 0)
+
+          if (dayOfWeek >= 1 && dayOfWeek <= 7) {
+            dailyReviews[dayOfWeek - 1] = reviewCount
           }
         })
 
@@ -178,7 +191,10 @@ const ChartReview = () => {
       .then((result: StarCount[]) => {
         const starCounts = result.reduce(
           (acc: { [key: number]: number }, item: StarCount) => {
-            acc[item.review] = item.review_count
+            const stars = Number(item.review ?? (item as any).Review)
+            const count = Number(item.review_count ?? (item as any).ReviewCount ?? 0)
+
+            if (stars >= 1 && stars <= 5) acc[stars] = count
 
             return acc
           },

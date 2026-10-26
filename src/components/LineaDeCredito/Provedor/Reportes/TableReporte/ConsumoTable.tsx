@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -98,7 +98,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
   params,
   setParams
 }) => {
-  const [rowSelection, setRowSelection] = React.useState({})
+  const [rowSelection, setRowSelection] = useState({})
 
   // Definición de columnas, incluyendo los campos adicionales
   const columns = useMemo(() => [
@@ -119,7 +119,7 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
     columnHelper.accessor('rnc_cliente', {
-      header: 'RNC',
+      header: 'CEDULA',
       cell: ({ row }) => (
         <Typography className='font-medium' color='text.primary'>
           {row.original.rnc_cliente}
@@ -135,14 +135,14 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
 
-    columnHelper.accessor('referencia', {
-      header: 'REFERENCIA',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.referencia}
-        </Typography>
-      )
-    }),
+    // columnHelper.accessor('referencia', {
+    //   header: 'REFERENCIA',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.referencia}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('nombre_tarjeta', {
       header: 'TARJETAHABIENTE',
       cell: ({ row }) => (
@@ -152,15 +152,15 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
       )
     }),
 
-    columnHelper.accessor('identificacion', {
-      header: 'IDENTIFICACIÓN',
-      id: 'identificacion_id',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.identificacion}
-        </Typography>
-      )
-    }),
+    // columnHelper.accessor('identificacion', {
+    //   header: 'IDENTIFICACIÓN',
+    //   id: 'identificacion_id',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.identificacion}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('producto', {
       header: 'PRODUCTO',
       cell: ({ row }) => (
@@ -193,14 +193,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('itbis', {
-      header: 'Inpuesto',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {row.original.cantidad.toFixed(2)}
-        </Typography>
-      )
-    }),
+
+    //Deshabilitando la columna IMPUESTO
+    // columnHelper.accessor('itbis', {
+    //   header: 'Inpuesto',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {row.original.cantidad.toFixed(2)}
+    //     </Typography>
+    //   )
+    // }),
 
     columnHelper.accessor('total', {
       header: 'TOTAL',
@@ -235,14 +237,16 @@ const ConsumoTable: React.FC<ConsumoTableProps> = ({
         </Typography>
       )
     }),
-    columnHelper.accessor('kilometraje', {
-      header: 'KILOMETRAJE',
-      cell: ({ row }) => (
-        <Typography className='font-medium' color='text.primary'>
-          {(row.original.kilometraje?? 0 ).toFixed(2)}
-        </Typography>
-      )
-    }),
+    
+    //TODO se pidio que sea retirado el kilometraje por que hiria a otra pantalla ticket 109593
+    // columnHelper.accessor('kilometraje', {
+    //   header: 'KILOMETRAJE',
+    //   cell: ({ row }) => (
+    //     <Typography className='font-medium' color='text.primary'>
+    //       {(row.original.kilometraje?? 0 ).toFixed(2)}
+    //     </Typography>
+    //   )
+    // }),
     columnHelper.accessor('rendimiento', {
       header: 'RENDIMIENTO',
       cell: ({ row }) => (

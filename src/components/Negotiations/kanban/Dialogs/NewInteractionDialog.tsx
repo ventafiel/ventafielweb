@@ -10,8 +10,9 @@ import CustomTextField from '@core/components/mui/TextField'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import Alert from '@mui/material/Alert'
 import { useAtomValue } from 'jotai'
-import { negotiationsAtom } from '@/atoms/negotiationsAtom'
+import { negotiationsAtom, type NegotiationType } from '@/atoms/negotiationsAtom'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
+import { GetNegotiationbyId } from '@/libs/CRMApi/NegotiationsRequests'
 
 /*interface InteractionType {
     InteractionTemplateCode: string;
@@ -33,16 +34,18 @@ type Prop = {
 const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
     const negotiations = useAtomValue(negotiationsAtom)
 
-    const currentNegotiation = negotiations.find(n => n.dealsId === dealId)
+    const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
 
-    const [data, setData] = useState<any>({
+    const initialData = {
         tipoInteraccion: '',
         producto: '28',
         iniciadaPor: 0,
         contacto: '',
         objetivo: '',
         descripcion: ''
-    })
+    }
+
+    const [data, setData] = useState<any>(initialData)
 
     //const [interactionTypes, setInteractionTypes] = useState<InteractionType[]>([])
     const [contacts, setContacts] = useState<ContactProspect[]>([])
@@ -51,17 +54,25 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
         null
     )
 
-    setTimeout(() => {
-        if (alert) {
-            setAlert(null)
-        }
-    }, 5000)
+    useEffect(() => {
+        if (!alert) return
+        const t = setTimeout(() => setAlert(null), 5000)
+
+        return () => clearTimeout(t)
+    }, [alert])
+    
 
     const handleInputChange = (field: string, value: any) => {
         setData((prev: any) => ({
             ...prev,
             [field]: value
         }))
+    }
+
+    const handleClose = () => {
+        setData(initialData)
+        setContacts([])
+        onClose()
     }
 
     const fetchData = async () => {
@@ -108,11 +119,30 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
     }
 
     useEffect(() => {
+        if (!open) return
 
+        setData(initialData)
+        setContacts([])
+        setAlert(null)
 
-        if (open && currentNegotiation) {
-            fetchData()
+        const fromAtom = negotiations.find(n => n.dealsId === dealId)
+
+        if (fromAtom) {
+            setCurrentNegotiation(fromAtom)
+
+            return
         }
+
+        GetNegotiationbyId(dealId)
+            .then((negotiation: NegotiationType) => setCurrentNegotiation(negotiation))
+            .catch(() => {
+                setCurrentNegotiation(undefined)
+                setAlert({ message: 'No se pudo cargar la negociación', severity: 'error' })
+            })
+    }, [open, dealId])
+
+    useEffect(() => {
+        if (open && currentNegotiation) fetchData()
     }, [open, currentNegotiation?.contactDocument])
 
     const createInteraction = async () => {
@@ -138,7 +168,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                 CustomerServiceExec_: currentNegotiation.customerServiceExecContact,
                 SalesPersonCode: currentNegotiation.sellerId.toString(),
                 CompanyId: 'TB',
-                DealId: currentNegotiation.dealsId
+                DealId: currentNegotiation.dealsId || dealId
             }
 
             // await fetch('http://localhost:44308/api/interactions', {
@@ -151,7 +181,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                 body: JSON.stringify(body)
             }).then(() => {
                 setAlert({ message: 'Interaction created successfully', severity: 'success' })
-                onClose()
+                handleClose()
             })
 
         } catch (error) {
@@ -319,3 +349,4 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
 }
 
 export default NewInteractionDialog;
+

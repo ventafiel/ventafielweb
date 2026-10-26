@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState, useEffect } from 'react'
+import React, { useCallback, useMemo, useState, useEffect } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import Card from '@mui/material/Card'
@@ -22,7 +22,7 @@ import type { FilterFn, Table } from '@tanstack/react-table'
 import classnames from 'classnames'
 import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
-import { Box, Chip } from '@mui/material'
+import { Box, Chip, Tooltip } from '@mui/material'
 import OptionMenu from '@/@core/components/option-menu'
 
 
@@ -50,33 +50,28 @@ const columnHelper = createColumnHelper<Activo>()
 interface ActivosTableProps {
   data: Activo[]
   searchTerm: string
+  rowsPerPage: number
   loading: boolean
   error: string | null
   onDelete: (id: number) => Promise<void>
   onEdit: (activo: Activo) => void
   onView: (id: number) => void 
+  onCalendar: (activo: Activo) => void
   onToggleStatus: (activo: Activo) => void
 }
 
-const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, error, onDelete, onEdit, onView , onToggleStatus}) => {
+const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, rowsPerPage, loading, error, onDelete, onEdit, onView, onCalendar, onToggleStatus }) => {
   const [globalFilter, setGlobalFilter] = useState(searchTerm)
 
-  const [menuState, setMenuState] = useState<{
-    anchorEl: HTMLElement | null
-    rowId: number | null
-  }>({
-    anchorEl: null,
-    rowId: null,
-  })
-
   const [params, setParams] = useState({
-    rows: 10,
-    page: 0,
+    rows: rowsPerPage,
+    page: 1,
     total: '0',
   })
 
   useEffect(() => {
     setGlobalFilter(searchTerm)
+    setParams((prev) => ({ ...prev, page: 1 }))
   }, [searchTerm])
 
   useEffect(() => {
@@ -86,14 +81,9 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     }))
   }, [data])
 
-  const handleMenuClose = () => {
-    setMenuState({
-      anchorEl: null,
-      rowId: null,
-    })
-  }
+  const handleMenuClose = useCallback(() => {}, [])
 
-  const handleMenuSelect = (option: string, rowId: number, rowData: Activo) => {
+  const handleMenuSelect = useCallback((option: string, rowId: number, rowData: Activo) => {
     switch (option) {
       case 'Ver':
         onView(rowId)
@@ -105,7 +95,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
         onDelete(rowId) // Eliminación directa sin confirmación
         break
       case 'Calendario':
-        //console.log(`Calendario para activo con ID ${rowId}`)
+        onCalendar(rowData)
         break
       case 'Activar':     // estos case son para el mismo boton de activar y desactivar
       case 'Desactivar':  // hacen la misma funcion pero con un texto diferente
@@ -117,7 +107,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     }
     
     handleMenuClose()
-  }
+  }, [handleMenuClose, onCalendar, onDelete, onEdit, onToggleStatus, onView])
 
   const columns = useMemo(
     () => [
@@ -130,14 +120,14 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
 
           const isActivo = rowData.estado === 'Activo';
           const toggleText = isActivo ? 'Desactivar' : 'Activar';
-          const icon = isActivo ? <i className='tabler-ban text-[20px]' /> : <i className='tabler-upload text-[30px]' />;
+          const icon = isActivo ? <i className='tabler-ban text-[20px] mr-2' /> : <i className='tabler-upload text-[30px] mr-2' />;
 
           const options = [
-            { text: 'Ver', icon: <i className='tabler-file-text text-[20px] p-2' />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
-            { text: 'Editar', icon: <i className='tabler-edit text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
-            { text: 'Eliminar', icon: <i className='tabler-trash text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
-            { text: 'Calendario', icon: <i className='tabler-calendar text-[20px]' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
-            { text: toggleText, icon: icon , menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
+            { text: 'Ver', icon: <i className='tabler-file-text text-[20px] p-2 mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Ver', rowId, rowData) } },
+            { text: 'Editar', icon: <i className='tabler-edit text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Editar', rowId, rowData) } },
+            { text: 'Eliminar', icon: <i className='tabler-trash text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Eliminar', rowId, rowData) } },
+            { text: 'Calendario', icon: <i className='tabler-calendar text-[20px] mr-2' />, menuItemProps: { onClick: () => handleMenuSelect('Calendario', rowId, rowData) } },
+            { text: toggleText, icon: icon, menuItemProps: { onClick: () => handleMenuSelect(toggleText, rowId, rowData) } },
           ]
 
           return (
@@ -203,16 +193,29 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
           />
         ),
       }),
+
+      // Mantiene compacta la tabla y deja la descripcion completa en hover.
       columnHelper.accessor('descripcion', {
         header: 'DESCRIPCIÓN',
         cell: ({ row }) => (
-          <Typography className="font-medium" color="text.primary">
-            {row.original.descripcion}
-          </Typography>
+          <Tooltip title={row.original.descripcion || ''}>
+            <Typography
+              className="font-medium"
+              color="text.primary"
+              sx={{
+                maxWidth: 280,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {row.original.descripcion}
+            </Typography>
+          </Tooltip>
         ),
       }),
     ],
-    [menuState.anchorEl, menuState.rowId]
+    [handleMenuSelect]
   )
 
   const table = useReactTable({
@@ -224,7 +227,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     },
     initialState: {
       pagination: {
-        pageSize: params.rows,
+        pageSize: rowsPerPage,
       },
     },
     globalFilterFn: fuzzyFilter,
@@ -237,6 +240,12 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFacetedMinMaxValues: getFacetedMinMaxValues(),
   })
+
+  useEffect(() => {
+    table.setPageSize(rowsPerPage)
+    table.setPageIndex(0)
+    setParams((prev) => ({ ...prev, rows: rowsPerPage, page: 1 }))
+  }, [rowsPerPage, table])
 
   return (
     <Card>
@@ -289,7 +298,7 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
             ) : (
               table
                 .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
+                .rows
                 .map((row) => (
                   <tr key={row.id}>
                     {row.getVisibleCells().map((cell) => (
@@ -306,23 +315,24 @@ const ActivosTable: React.FC<ActivosTableProps> = ({ data, searchTerm, loading, 
         component={() => (
           <TablePaginationComponentv2
             table={table as unknown as Table<unknown>}
-            total={Number(params.total)}
+            total={table.getFilteredRowModel().rows.length}
             onChange={(newPage) => setParams((prev) => ({ ...prev, page: newPage }))}
             selectedPage={params.page}
           />
         )}
-        count={data.length}
+        count={table.getFilteredRowModel().rows.length}
         rowsPerPage={table.getState().pagination.pageSize}
         page={table.getState().pagination.pageIndex}
         onPageChange={(_, page) => {
           table.setPageIndex(page)
-          setParams((prev) => ({ ...prev, page }))
+          setParams((prev) => ({ ...prev, page: page + 1 }))
         }}
         onRowsPerPageChange={(e) => {
           const newSize = Number(e.target.value)
           
           table.setPageSize(newSize)
-          setParams((prev) => ({ ...prev, rows: newSize }))
+          table.setPageIndex(0)
+          setParams((prev) => ({ ...prev, rows: newSize, page: 1 }))
         }}
       />
     </Card>

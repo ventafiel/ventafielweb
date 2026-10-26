@@ -11,6 +11,8 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import CircularProgress from '@mui/material/CircularProgress'
+import Avatar from '@mui/material/Avatar'
+import Chip from '@mui/material/Chip'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 
@@ -35,9 +37,16 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 // Component Imports
 import OptionMenu from '@/@core/components/option-menu'
 import DialogCrearRenglon from '@/components/Marketplace/DialogCrearRenglon'
+import PermisosAcciones from '@/components/PermisosAcciones'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 
 // API Imports
-import { GetRenglonesTiendas, DeleteRenglonTienda } from '@/libs/CRMApi/AppsRequests'
+import {
+  GetRenglonesTiendas,
+  DeleteRenglonTienda,
+  ToggleRenglonTiendaStatus
+} from '@/libs/CRMApi/AppsRequests'
 
 // Third-party Imports
 import Swal from 'sweetalert2'
@@ -59,6 +68,12 @@ type RenglonType = {
   renglonId: number
   empresaid: number
   nombreRenglon: string
+  iconoUrl?: string | null
+  iconoTipo?: string | null
+  activo: boolean
+  tieneTiendasActivas?: boolean
+  cantidadTiendasActivas?: number
+  cantidadTiendasAsociadas?: number
 }
 
 type RenglonesTypeWithAction = RenglonType & {
@@ -122,6 +137,7 @@ const RenglonesPage = () => {
   const [empresaid, setEmpresaid] = useState<number>(0)
   const [openCrearDialog, setOpenCrearDialog] = useState(false)
   const [renglonEditando, setRenglonEditando] = useState<RenglonType | null>(null)
+  const [processingRenglonId, setProcessingRenglonId] = useState<number | null>(null)
 
   // Cargar empresaid del localStorage
   useEffect(() => {
@@ -163,9 +179,15 @@ const RenglonesPage = () => {
   }, [loadRenglones])
 
   const handleDeleteRenglon = useCallback(async (renglon: RenglonType) => {
+    const cantidadAsociadas = renglon.cantidadTiendasAsociadas || 0
+
+    const warningText = cantidadAsociadas > 0
+      ? `Este renglón tiene ${cantidadAsociadas} tienda${cantidadAsociadas === 1 ? '' : 's'} asociada${cantidadAsociadas === 1 ? '' : 's'}. Al eliminarlo, las tiendas no serán eliminadas y quedarán sin renglón asignado. ¿Deseas continuar?`
+      : `El renglón "${renglon.nombreRenglon}" será eliminado permanentemente. ¿Deseas continuar?`
+
     const result = await Swal.fire({
       title: '¿Estás seguro?',
-      text: `¿Deseas eliminar el renglón "${renglon.nombreRenglon}"?`,
+      text: warningText,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
@@ -176,15 +198,15 @@ const RenglonesPage = () => {
 
     if (result.isConfirmed) {
       try {
-        await DeleteRenglonTienda(renglon.renglonId)
+        setProcessingRenglonId(renglon.renglonId)
+        const response = await DeleteRenglonTienda(renglon.renglonId)
 
-        // Recargar la tabla inmediatamente
         await loadRenglones()
 
         Swal.fire({
           icon: 'success',
           title: 'Eliminado',
-          text: 'El renglón se eliminó exitosamente',
+          text: response?.message || 'El renglón se eliminó exitosamente',
           timer: 2000,
           showConfirmButton: false
         })
@@ -195,7 +217,57 @@ const RenglonesPage = () => {
           title: 'Error',
           text: error.message || 'Ocurrió un error al eliminar el renglón'
         })
+      } finally {
+        setProcessingRenglonId(null)
       }
+    }
+  }, [loadRenglones])
+
+  const handleToggleRenglon = useCallback(async (renglon: RenglonType) => {
+    const nuevoEstado = !renglon.activo
+    const accion = nuevoEstado ? 'habilitar' : 'deshabilitar'
+
+    const result = await Swal.fire({
+      title: `¿Deseas ${accion} este renglón?`,
+      text: nuevoEstado
+        ? `"${renglon.nombreRenglon}" volverá a estar visible en el Marketplace público.`
+        : `"${renglon.nombreRenglon}" dejará de estar visible públicamente, pero conservará sus tiendas asociadas.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: nuevoEstado ? '#28c76f' : '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: nuevoEstado ? 'Sí, habilitar' : 'Sí, deshabilitar',
+      cancelButtonText: 'Cancelar'
+    })
+
+    if (!result.isConfirmed) return
+
+    try {
+      setProcessingRenglonId(renglon.renglonId)
+
+      const response = await ToggleRenglonTiendaStatus({
+        renglonId: renglon.renglonId,
+        activo: nuevoEstado
+      })
+
+      await loadRenglones()
+
+      Swal.fire({
+        icon: 'success',
+        title: nuevoEstado ? 'Habilitado' : 'Deshabilitado',
+        text: response?.message || `El renglón se ${nuevoEstado ? 'habilitó' : 'deshabilitó'} exitosamente`,
+        timer: 2000,
+        showConfirmButton: false
+      })
+    } catch (error: any) {
+      console.error('Error al cambiar el estado del renglón:', error)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: error.message || 'Ocurrió un error al cambiar el estado del renglón'
+      })
+    } finally {
+      setProcessingRenglonId(null)
     }
   }, [loadRenglones])
 
@@ -206,15 +278,16 @@ const RenglonesPage = () => {
         id: 'action',
         header: 'ACCIÓN',
         cell: ({ row }) => (
-          <OptionMenu
-            iconButtonProps={{ size: 'medium' }}
-            iconClassName='text-textSecondary'
+          <PermisosAcciones
+            submoduloId={SUBMODULE_IDS.MARKETPLACE_RENGLONES}
             options={[
               {
                 text: 'Editar',
                 icon: 'tabler-edit text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_EDITAR_RENGLON,
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
+                  disabled: processingRenglonId !== null,
                   onClick: () => {
                     setRenglonEditando(row.original)
                     setOpenCrearDialog(true)
@@ -222,24 +295,56 @@ const RenglonesPage = () => {
                 }
               },
               {
-                text: 'Eliminar',
-                icon: 'tabler-trash text-[22px]',
+                text: row.original.activo ? 'Deshabilitar' : 'Habilitar',
+                icon: row.original.activo
+                  ? 'tabler-toggle-right text-[22px]'
+                  : 'tabler-toggle-left text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_TOGGLE_RENGLON,
                 menuItemProps: {
                   className: 'flex items-center gap-2 text-textSecondary',
+                  disabled: processingRenglonId !== null,
+                  onClick: () => {
+                    handleToggleRenglon(row.original)
+                  }
+                }
+              },
+              {
+                text: 'Eliminar',
+                icon: 'tabler-trash text-[22px]',
+                accionId: ACTION_IDS.MARKETPLACE_ELIMINAR_RENGLON,
+                menuItemProps: {
+                  className: 'flex items-center gap-2 text-textSecondary',
+                  disabled: processingRenglonId !== null,
                   onClick: () => {
                     handleDeleteRenglon(row.original)
                   }
                 }
               }
             ]}
-          />
+          >
+            {filteredOptions => filteredOptions.length > 0 ? (
+              <OptionMenu
+                iconButtonProps={{ size: 'medium' }}
+                iconClassName='text-textSecondary'
+                options={filteredOptions}
+              />
+            ) : null}
+          </PermisosAcciones>
         ),
         enableSorting: false
       },
       columnHelper.accessor('nombreRenglon', {
-        header: 'CATEGORÍA',
+        header: 'RENGLON',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
+            <Avatar
+              src={row.original.iconoUrl || undefined}
+              alt={`Ícono de ${row.original.nombreRenglon}`}
+              variant='rounded'
+              sx={{ width: 40, height: 40 }}
+            >
+              <i className='tabler-category' />
+            </Avatar>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary' style={{ textAlign: 'left' }}>
                 {row.original.nombreRenglon}
@@ -247,9 +352,24 @@ const RenglonesPage = () => {
             </div>
           </div>
         )
+      }),
+      columnHelper.accessor('activo', {
+        header: 'ESTADO',
+        cell: ({ row }) => {
+          const activo = Boolean(row.original.activo)
+
+          return (
+            <Chip
+              size='small'
+              variant='tonal'
+              color={activo ? 'success' : 'secondary'}
+              label={activo ? 'Habilitado' : 'Inhabilitado'}
+            />
+          )
+        }
       })
     ],
-    [handleDeleteRenglon]
+    [handleDeleteRenglon, handleToggleRenglon, processingRenglonId]
   )
 
   const table = useReactTable({
@@ -279,7 +399,18 @@ const RenglonesPage = () => {
   })
 
   return (
-    <Card>
+    <AccionPermisoWrapper
+      submoduloId={SUBMODULE_IDS.MARKETPLACE_RENGLONES}
+      accionId={ACTION_IDS.MARKETPLACE_VER_RENGLONES}
+      defaultChildren={
+        <Card>
+          <CardContent>
+            <Typography color='text.secondary'>No tienes permiso para ver renglones.</Typography>
+          </CardContent>
+        </Card>
+      }
+    >
+      <Card>
       <CardHeader
         title='Lista de Renglones'
         action={
@@ -287,19 +418,24 @@ const RenglonesPage = () => {
             <DebouncedInput
               value={globalFilter ?? ''}
               onChange={value => setGlobalFilter(String(value))}
-              placeholder='Buscar Categoría'
+              placeholder='Buscar Renglon'
               size='small'
             />
-            <Button
-              variant='contained'
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => {
-                setRenglonEditando(null)
-                setOpenCrearDialog(true)
-              }}
+            <AccionPermisoWrapper
+              submoduloId={SUBMODULE_IDS.MARKETPLACE_RENGLONES}
+              accionId={ACTION_IDS.MARKETPLACE_CREAR_RENGLON}
             >
-              Crear Categoría
-            </Button>
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={() => {
+                  setRenglonEditando(null)
+                  setOpenCrearDialog(true)
+                }}
+              >
+                Crear Renglon
+              </Button>
+            </AccionPermisoWrapper>
           </div>
         }
       />
@@ -397,7 +533,8 @@ const RenglonesPage = () => {
           setRenglonEditando(null)
         }}
       />
-    </Card>
+      </Card>
+    </AccionPermisoWrapper>
   )
 }
 

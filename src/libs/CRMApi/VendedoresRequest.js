@@ -60,6 +60,27 @@ export const GetFilterVendedorBySupervisorId = async params => {
   }
 }
 
+export const GetVendedoresVF = async () => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetVendedoresVF`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+    return await response.json()
+  } catch (error) {
+    console.error('Error fetching vendedores VF:', error)
+    throw error
+  }
+}
+
 export const InsertVendedor = async params => {
   let data = {
     firstName: params.firstName,
@@ -168,7 +189,7 @@ export const EditVendedor = async params => {
     username: params.username,
     email: params.email,
     salesPersonCode: '0',
-    supportSellerCode: params.supportSellerCode,
+    supportSellerCode: String(params.supportSellerCode),
     customerServiceExec_: '',
     paymentAgentExec: '',
     paisid: params.paisid,
@@ -286,7 +307,9 @@ export const GetCiudad = async params => {
       method: 'GET'
     })
 
-    return response.json()
+    const text = await response.text()
+
+    return text ? JSON.parse(text) : []
   } catch (error) {
     throw new Error(error)
   }

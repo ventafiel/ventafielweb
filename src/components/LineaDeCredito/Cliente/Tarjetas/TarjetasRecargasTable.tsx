@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -68,7 +68,7 @@ const TarjetasRecargasTable: React.FC<TarjetasRecargasTableProps> = ({
   loading,
   error
 }) => {
-  const [rowSelection, setRowSelection] = React.useState({})
+  const [rowSelection, setRowSelection] = useState({})
 
   // 5. Definición de columnas
   const columns = useMemo(() => [

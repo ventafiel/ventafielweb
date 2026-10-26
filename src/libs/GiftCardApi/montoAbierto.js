@@ -10,7 +10,7 @@ export const GetMontoAbiertoIsActive = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
   }
 }
 
@@ -22,7 +22,7 @@ export const GetAllMontos = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
   }
 }
 
@@ -33,17 +33,12 @@ export const CreateMonto = async params => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        empresaId: params.empresaId,
-        monto: params.monto,
-        usuarioId: params.usuarioId,
-        createdBy: params.createdBy
-      })
+      body: JSON.stringify(params)
     })
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
   }
 }
 
@@ -58,7 +53,7 @@ export const DeleteMonto = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)``
+    throw error
   }
 }
 
@@ -73,7 +68,7 @@ export const ActivarMontoAbierto = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
   }
 }
 
@@ -88,6 +83,22 @@ export const DesactivarMontoAbierto = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw error
+  }
+}
+
+export const EditarMontoGiftcard = async (params) => {
+  try {
+    const response = await fetch(`${GiftCardApi}/giftcard/EditarMontoGiftCard`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(params)
+    })
+
+    return response.json()
+  } catch (error) {
+    throw error
   }
 }

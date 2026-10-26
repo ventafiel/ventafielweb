@@ -4,5 +4,6 @@ export type ConfiguracionType = {
   porcentaje_referidor: number
   porcentaje_referido: number
   aplicacion_para_referidor: string
-  aplicacion_para_referido: string
+  aplicacion_para_referido: string,
+  limit: number
 }

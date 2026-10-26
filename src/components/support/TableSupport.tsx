@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 
 // Next Imports
 
@@ -74,6 +74,7 @@ import type { RequestType } from '@/types/apps/Request'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
+import { FormatDates } from '../DateFormatter/DateFormatter'
 
 
 
@@ -149,7 +150,7 @@ const TableSupport = ({
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const params = useParams()
 
-  const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.ultimoMes)
+  const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.todos)
   const [estado, setEstado] = useState(0)
 
   const [rowSelection, setRowSelection] = useState({})
@@ -165,8 +166,9 @@ const TableSupport = ({
     setAlert(null)
   }, 5000)
 
-  const getData = async () => {
-    GetRequest(valor.clientcode).then(response => {
+  /// Carga y filtra las solicitudes según cliente, estado y rango de fechas.
+  const getData = useCallback(async () => {
+    await GetRequest(valor.clientcode).then(response => {
       if (Array.isArray(response)) {
         const now = new Date()
 
@@ -200,29 +202,32 @@ const TableSupport = ({
         setData(responseFiltradoFecha)
       }
     })
-  }
+  }, [valor.clientcode, mes, estado, params])
 
   //const RequestData = UseFidelizacionHook(GetRequest, valor.clientcode).data
 
-  const updateTable = () => {
+  /// Refresca la tabla después de crear una solicitud.
+  const updateTable = async () => {
     setAlert({ message: 'Solicitud creada', severity: 'success' })
-    getData()
+    await getData()
     setUpdateTable(updated => !updated)
     handleUpdateCards()
   }
 
-  const deleteTable = () => {
+  /// Refresca la tabla después de eliminar o cancelar una solicitud.
+  const deleteTable = useCallback(() => {
     setDeleteTable(deleted => !deleted)
     handleDeleteCards()
-  }
+  }, [handleDeleteCards])
 
   const [data, setData] = useState([])
 
 
 
+  /// Vuelve a cargar la información cuando cambian los filtros o la tabla se actualiza.
   useEffect(() => {
     getData()
-  }, [updated, deleted, estado, mes])
+  }, [updated, deleted, getData])
 
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -281,7 +286,7 @@ const TableSupport = ({
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.fecha}
+                {FormatDates(row.original.fecha, "datetime")}
               </Typography>
             </div>
           </div>
@@ -455,7 +460,7 @@ const TableSupport = ({
         )
       })
     ],
-    [data, mes, estado]
+    [deleteTable, params]
   )
 
   const table = useReactTable({

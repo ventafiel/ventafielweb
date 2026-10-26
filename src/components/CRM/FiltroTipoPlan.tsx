@@ -20,18 +20,18 @@ export default function FiltroTipoPlan({ ValorData, size, valordefecto }: Props)
             key: 0
         },
         {
-            nombre: 'Empresarial Básico USD 5,000',
-            value: 'Plan Básico USD 5,000',
+            nombre: 'Empresarial Básico USD 2,900',
+            value: 'Plan Básico USD 2,900',
             key: 2
         },
         {
-            nombre: 'Empresarial Superior USD 10,000',
-            value: 'Plan Superior USD 10,000',
+            nombre: 'Empresarial Superior USD 4,900',
+            value: 'Plan Superior USD 4,900',
             key: 3
         },
         {
-            nombre: 'Empresarial Avanzado USD 15,000',
-            value: 'Plan Avanzado USD 15,000',
+            nombre: 'Empresarial Avanzado USD 9,900',
+            value: 'Plan Avanzado USD 9,900',
             key: 4
         },
 

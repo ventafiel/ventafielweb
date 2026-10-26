@@ -3,8 +3,27 @@ import { Ecommerce, AuthApI } from '../ApiConfi'
 export const GetDelivery = async params => {
   try {
     const token = localStorage.getItem('Token'); 
+    const isObjectParams = params && typeof params === 'object'
+    const query = new URLSearchParams()
+    const empresaid = isObjectParams ? (params.empresaid ?? params.empresaId) : params
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDelivery?empresaid=${params}`, {
+    query.append('empresaid', empresaid)
+
+    if (isObjectParams) {
+      if (params.incluirAsociadosMarketplace !== undefined) {
+        query.append('incluirAsociadosMarketplace', String(params.incluirAsociadosMarketplace))
+      }
+
+      if (params.empresaIdMarketplace !== undefined && params.empresaIdMarketplace !== null && params.empresaIdMarketplace !== '') {
+        query.append('empresaIdMarketplace', String(params.empresaIdMarketplace))
+      }
+
+      if (params.tiendaMarketplaceId !== undefined && params.tiendaMarketplaceId !== null && params.tiendaMarketplaceId !== '') {
+        query.append('tiendaMarketplaceId', String(params.tiendaMarketplaceId))
+      }
+    }
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDelivery?${query.toString()}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -22,8 +41,27 @@ export const GetDelivery = async params => {
 export const GetDeliveryDisponible = async params => {
   try {
     const token = localStorage.getItem('Token'); 
+    const isObjectParams = params && typeof params === 'object'
+    const query = new URLSearchParams()
+    const empresaid = isObjectParams ? (params.empresaid ?? params.empresaId) : params
 
-    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDeliveryDisponible?empresaid=${params}`, {
+    query.append('empresaid', empresaid)
+
+    if (isObjectParams) {
+      if (params.incluirAsociadosMarketplace !== undefined) {
+        query.append('incluirAsociadosMarketplace', String(params.incluirAsociadosMarketplace))
+      }
+
+      if (params.empresaIdMarketplace !== undefined && params.empresaIdMarketplace !== null && params.empresaIdMarketplace !== '') {
+        query.append('empresaIdMarketplace', String(params.empresaIdMarketplace))
+      }
+
+      if (params.tiendaMarketplaceId !== undefined && params.tiendaMarketplaceId !== null && params.tiendaMarketplaceId !== '') {
+        query.append('tiendaMarketplaceId', String(params.tiendaMarketplaceId))
+      }
+    }
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetDeliveryDisponible?${query.toString()}`, {
       method: 'GET',
       headers: {
         Authorization: `Bearer ${token.slice(1, -1)}` 
@@ -50,7 +88,13 @@ export const CreateNewDelivery = async params => {
       body: JSON.stringify(params)
     })
 
-    return respuesta.json()
+    const data = await respuesta.json()
+
+    if (!respuesta.ok) {
+      throw new Error(data?.message || data?.mensaje || data?.title || String(data))
+    }
+
+    return data
   } catch (error) {
     throw new Error(error)
   }

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, usePathname } from 'next/navigation'
 
 // import { useTheme } from '@mui/material/styles'
@@ -32,6 +32,7 @@ import { Offers } from '@/app/AppSubMenus/offers'
 import { CreditLine } from '@/app/AppSubMenus/CreditLine'
 import { EntrenamientosCrm } from '@/app/AppSubMenus/EntrenamientosCrm'
 import { CRM } from '@/app/AppSubMenus/CRM'
+import { App } from '@/app/AppSubMenus/App'
 import NotificationDropdown from '@components/NotificationDropdown'
 import { NotificationList } from '@/libs/Notifications/NotificationMain'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -47,6 +48,8 @@ import getAutorizaciones from '@/app/AppSubMenus/Autorizaciones'
 import Eventos from '@/app/AppSubMenus/eventos'
 import Marketplace from '@/app/AppSubMenus/Marketplace'
 import { TarjetaHabiente } from '@/app/AppSubMenus/TarjetaHabiente'
+import { Cupones } from '@/app/AppSubMenus/Cupones'
+import { Notificaciones } from '@/app/AppSubMenus/Notificaciones'
 
 
 // Importaciones de utilidades
@@ -139,6 +142,9 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/CRM'):
           data = await CRM(locale)
           break
+        case pathname.includes('/AppModule'):
+          data = await App(locale)
+          break
         case pathname.includes('/TarjetaHabiente'):
           data = await TarjetaHabiente(locale)
           break
@@ -166,6 +172,9 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/MisReferidos'):
           data = await getMisReferidos(locale)
           break
+        case pathname.includes('/Notificaciones'):
+          data = await Notificaciones(locale)
+          break
         case pathname.includes('/Autorizaciones'):
           data = await getAutorizaciones(locale)
           break
@@ -175,12 +184,27 @@ const NavbarContent: React.FC = () => {
         case pathname.includes('/Marketplace'):
           data = await Marketplace(locale)
           break
+        case pathname.includes('/Cupones'):
+          data = await Cupones(locale)
+          break
         default:
           data = await getHome(locale)
           break
       }
 
       setMenuItems(data)
+
+      const currentRoute = pathname.startsWith(`/${locale}`) ? pathname.slice(`/${locale}`.length) : pathname
+      let currentIndex = data.findIndex(item => item.route === currentRoute)
+
+      if (currentIndex < 0) {
+        currentIndex = data.findIndex(item => currentRoute.startsWith(`${item.route}/`))
+      }
+
+      if (currentIndex >= 0) {
+        setSelectedIndex(currentIndex)
+        localStorage.setItem('selectedIndex', currentIndex.toString())
+      }
     }
 
     fetchMenuItems()
@@ -196,15 +220,17 @@ const NavbarContent: React.FC = () => {
 
   const modulos = JSON.parse(localStorage.getItem('Values')!).modulos
 
+  const normalizePermissionPath = (path: string) => (path === '/Cupons' ? '/Cupones' : path)
+
   const verificacionSubmodulo = (path: string, origenPath: string) => {
     const modulo = modulos.find((item: any) => String(item.link) === origenPath.substring(3))
 
     if (modulo) {
-      return modulo.opcionesDto.some((item: any) => String(item.link) === path)
+      return modulo.opcionesDto.some((item: any) => normalizePermissionPath(String(item.link)) === path)
     } else if (origenPath.split('/').filter(segment => segment.length > 0).length > 2) {
       const modulo = modulos.find((item: any) => path.includes(item.link))
 
-      return modulo?.opcionesDto.some((item: any) => String(item.link) === path) || false
+      return modulo?.opcionesDto.some((item: any) => normalizePermissionPath(String(item.link)) === path) || false
     } else {
       return false
     }
@@ -299,11 +325,14 @@ const NavbarContent: React.FC = () => {
     </MenuItem>
   ))
 
-  const param = {
-    empresaId: Values.empresaId,
-    rolReceiverId: Values.rolId,
-    usuarioReceiverId: Values.usuarioId
-  }
+  const param = useMemo(
+    () => ({
+      empresaId: Values.empresaId,
+      rolReceiverId: Values.rolId,
+      usuarioReceiverId: Values.usuarioId
+    }),
+    [Values.empresaId, Values.rolId, Values.usuarioId]
+  )
 
   const datarequest = UseFidelizacionHook(NotificationList, param).data
 
@@ -316,33 +345,35 @@ const NavbarContent: React.FC = () => {
   return (
     <>
       <div className={classnames('flex items-center justify-between w-full')}>
-        <MenuList
-          className={`${'flex flex-row gap-4'} ${productName == 'home'
-            ? 'step-7'
-            : productName == 'Offers'
-              ? 'step-11'
-              : productName == 'Giftcard'
-                ? 'step-7'
-                : productName == 'Shopping'
+        <div className='top-submenu-scroll flex-1 min-w-0 overflow-x-auto overflow-y-hidden'>
+          <MenuList
+            className={`${'flex flex-row gap-4 whitespace-nowrap w-max'} ${productName == 'home'
+              ? 'step-7'
+              : productName == 'Offers'
+                ? 'step-11'
+                : productName == 'Giftcard'
                   ? 'step-7'
-                  : productName == 'Sorteo'
-                    ? 'step-3'
-                    : productName == 'Vouchers'
-                      ? 'step-8'
-                      : productName == 'Tickets'
-                        ? 'step-4'
-                        : productName == 'MyCompany'
-                          ? 'step-11'
-                          : ''
-            }`}
-        >
-          {' '}
-          {/* Adjusted for horizontal layout */}
-          {links}
-          {/* <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem> */}
-        </MenuList>
+                  : productName == 'Shopping'
+                    ? 'step-7'
+                    : productName == 'Sorteo'
+                      ? 'step-3'
+                      : productName == 'Vouchers'
+                        ? 'step-8'
+                        : productName == 'Tickets'
+                          ? 'step-4'
+                          : productName == 'MyCompany'
+                            ? 'step-11'
+                            : ''
+              }`}
+          >
+            {' '}
+            {/* Adjusted for horizontal layout */}
+            {links}
+            {/* <MenuItem onClick={openTour}>{TraduccionPages(params).FidelizacionSubmenu.Tour}</MenuItem> */}
+          </MenuList>
+        </div>
 
-        <div className='flex items-center gap-2'>
+        <div className='flex items-center gap-2 pl-2'>
           <LanguageDropdown />
           <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
             <div style={{ backgroundColor: '#FFD43B', padding: '5px', borderRadius: '8px' }}>

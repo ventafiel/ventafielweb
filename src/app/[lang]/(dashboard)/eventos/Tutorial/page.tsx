@@ -1,11 +1,63 @@
-import React from 'react';
+'use client'
 
-const ComponentName = () => {
+import AddTutorialDrawer from '@/components/Tutorial/AddTutorialDrawer'
+import TutorialContent from '@/components/Tutorial/TutorialContent'
+import VideoList from '@/components/Tutorial/VideoPlayList'
+import { Grid } from '@mui/material'
+import { useEffect, useState } from 'react'
+import { GetTutorial } from '@/libs/Tutorial/TutorialRequestApi'
+import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
+import { useAtom } from 'jotai'
+import { updatePlayList } from '@/components/Tutorial/atom'
+import { usePathname } from 'next/navigation'
+import ButtonCreate from '@/components/Tutorial/ButtonCreate'
+import { ACTION_IDS } from '@/const/actionIds'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+
+const TutorialPage = () => {
+  const [update] = useAtom(updatePlayList)
+  const [open, setOpen] = useState(false)
+  const [data, setData] = useState<Array<TutorialTypes>>([])
+  const pathname = usePathname()
+
+  const pathParts = pathname.split('/').filter(Boolean)
+
+  const productName = pathParts.length > 0 ? pathParts[1] : ''
+
+  useEffect(() => {
+    GetTutorial(productName).then(response => {
+      setData(response)
+    })
+  }, [update])
+
+  console.log(data)
+
+  const handleOpenDrawer = () => {
+    setOpen(prev => !prev)
+  }
+
   return (
-    <div>
-      <h1>Prueba</h1>
-    </div>
-  );
-};
+    <>
+      <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL}>
+        <AddTutorialDrawer open={open} setOpen={setOpen} titulo='Agregar Tutorial' />
+      </AccionPermisoWrapper>
+      <Grid container spacing={4}>
+        <Grid item xs={8.6}>
+          <TutorialContent />
+        </Grid>
+        <Grid item xs={3.4}>
+          <Grid container>
+            <Grid item xs={12} className='flex justify-end'>
+              <VideoList dataPlayList={data} />
+            </Grid>
+            <Grid item xs={12} className='flex justify-end'>
+              <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
+            </Grid>
+          </Grid>
+        </Grid>
+      </Grid>
+    </>
+  )
+}
 
-export default ComponentName;
+export default TutorialPage

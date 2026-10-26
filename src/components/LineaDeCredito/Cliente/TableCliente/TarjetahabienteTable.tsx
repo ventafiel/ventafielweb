@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState, useEffect } from 'react'
+import React, { useMemo, useState, useEffect, useCallback } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import Box from '@mui/material/Box'
@@ -51,6 +51,16 @@ export type TarjetahabienteData = {
   correo: string | null
   status: string
 }
+
+const normalizeStatus = (status?: string | null) => String(status ?? '').trim().toUpperCase()
+
+const isActiveStatus = (status?: string | null) => {
+  const normalizedStatus = normalizeStatus(status)
+
+  return normalizedStatus === 'ACT' || normalizedStatus === 'ACTIVO'
+}
+
+const getToggleStatus = (status?: string | null) => (isActiveStatus(status) ? 'INA' : 'ACT')
 
 // Fuzzy filter for global search
 export const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -130,7 +140,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     }
   }, [alert])
 
-  const getData = async () => {
+  const getData = useCallback(async () => {
     try {
       const response = await GetReporteTarjetBienteCliente(valor.clienteId)
 
@@ -145,11 +155,11 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         severity: 'error'
       })
     }
-  }
+  }, [valor.clienteId, onRefresh])
 
   useEffect(() => {
     getData()
-  }, [])
+  }, [getData])
 
   useEffect(() => {
     if (data && data.length > 0) {
@@ -350,7 +360,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     }
   }
 
-  const handleCambiarEstado = async (tarjeta: TarjetahabienteData, nuevoEstado: string) => {
+  const handleCambiarEstado = useCallback(async (tarjeta: TarjetahabienteData, nuevoEstado: 'ACT' | 'INA') => {
     const accion = nuevoEstado === 'ACT' ? 'activar' : 'inactivar'
 
     try {
@@ -389,7 +399,7 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         severity: 'error'
       })
     }
-  }
+  }, [getData])
 
   const columns = useMemo(() => [
     {
@@ -407,19 +417,10 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
               }
             },
             {
-              text: 'Inactivar',
-              icon: 'tabler-ban text-[20px]',
+              text: isActiveStatus(row.original.status) ? 'Desactivar' : 'Activar',
+              icon: isActiveStatus(row.original.status) ? 'tabler-ban text-[20px]' : 'tabler-check text-[20px]',
               menuItemProps: {
-                disabled: row.original.status === 'INA',
-                onClick: () => handleCambiarEstado(row.original, 'INA')
-              }
-            },
-            {
-              text: 'Activar',
-              icon: 'tabler-check text-[20px]',
-              menuItemProps: {
-                disabled: row.original.status === 'ACT',
-                onClick: () => handleCambiarEstado(row.original, 'ACT')
+                onClick: () => handleCambiarEstado(row.original, getToggleStatus(row.original.status))
               }
             }
           ]}
@@ -462,14 +463,14 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
       header: 'ESTATUS',
       cell: ({ row }: { row: Row<TarjetahabienteData> }) => (
         <Chip
-          label={row.original.status === 'ACT' ? 'Activo' : 'Inactivo'}
-          color={row.original.status === 'ACT' ? 'success' : 'error'}
+          label={isActiveStatus(row.original.status) ? 'Activo' : 'Inactivo'}
+          color={isActiveStatus(row.original.status) ? 'success' : 'error'}
           size="small"
           variant="outlined"
         />
       )
     })
-  ], [])
+  ], [handleCambiarEstado])
 
   const filteredData = useMemo(() => {
     if (!principalData || principalData.length === 0) return []

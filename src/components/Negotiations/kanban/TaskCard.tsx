@@ -44,6 +44,8 @@ import styles from './styles.module.css'
 import NewInteractionDialog from './Dialogs/NewInteractionDialog'
 import NewTaskDialog from './Dialogs/NewTaskDialog'
 import AgendarCita from './Dialogs/AgendarCita'
+import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
+import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
@@ -85,6 +87,7 @@ const TaskCard = (props: TaskCardProps) => {
   const [type, setType] = useState<'LLAMADA' | 'VISITA'>('LLAMADA')
   const [openCita, setOpenCita] = useState(false)
   const [typeAgendarCita, setTypeAgendarCita] = useState<number>(1);
+  const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
   const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
@@ -215,6 +218,16 @@ const TaskCard = (props: TaskCardProps) => {
         dealId={task.id}
         description={task.description || ''}
       />
+      <AgendarPresentacionDialog
+        open={openAgendarPresentacion}
+        onClose={() => setOpenAgendarPresentacion(false)}
+        deals={[{
+          number: task.id,
+          clientProspectName: task.title || '',
+          description: task.description || ''
+        } as SupervidorNegociacionDTO]}
+        defaultDealId={task.id}
+      />
       <Card
         className={classnames(
           'item-draggable is-[16.5rem] cursor-grab active:cursor-grabbing overflow-visible mbe-4',
@@ -257,6 +270,10 @@ const TaskCard = (props: TaskCardProps) => {
               <MenuItem onClick={() => { setOpenCita(true); setTypeAgendarCita(3); }}>
                 <i className='tabler-calendar-event text-[22px] me-2' />
                 Agendar Llamada
+              </MenuItem>
+              <MenuItem onClick={() => { setOpenAgendarPresentacion(true); handleClose(); }}>
+                <i className='tabler-presentation text-[22px] me-2' />
+                Agendar Presentación
               </MenuItem>
               <MenuItem onClick={() => { setHandleNewInteraction(true); setType('VISITA'); }}>
                 <i className='tabler-user-check text-[22px] me-2' />

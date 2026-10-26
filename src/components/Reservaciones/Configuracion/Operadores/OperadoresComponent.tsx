@@ -34,7 +34,8 @@ import type { Locale } from '@/configs/i18n'
 import type { OperadoresType, Disponibilidad, Horarios, Servicios } from '@/types/apps/Reservaciones/OperadoresTypes'
 import { CreateOperador, UpdateOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 import type { ServiciosTypes } from '@/types/apps/Reservaciones/serviciosTypes'
-import { GetDisponibilidad, GetServices } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { GetDisponibilidad, GetServices, GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { normalizeReservacionesSucursalOptions } from '../Localidades/sucursalContext'
 
 type FileProp = {
   name: string
@@ -52,13 +53,35 @@ type OperariosData = {
 const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: OperariosData) => {
   const UserInfo: any = JSON.parse(localStorage.getItem('Values')!)
   const [timeRangeByDay, setTimeRangeByDay] = useState<{ [key: string]: { min: Date; max: Date } }>({})
+  const [companyDaysEnabled, setCompanyDaysEnabled] = useState<{ [key: string]: boolean }>({})
+  const [selectedSucursal, setSelectedSucursal] = useState<number>(Number(UserInfo?.sucursalId ?? UserInfo?.SucursalId ?? UserInfo?.empresaId ?? 0))
 
+  const [DataForm, SetDataForm] = useState<OperadoresType>({} as OperadoresType)
+  const [DataHorario, SetDataHorario] = useState<Horarios>({} as Horarios)
+  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>({} as Disponibilidad)
+  const [DataServicios, SetDataServicios] = useState<Array<ServiciosTypes>>([])
+  const [sucursales, setSucursales] = useState<any[]>([])
+
+  function getStyles(name: any, personName: any, theme: any) {
+    return {
+      fontWeight:
+        personName.indexOf(name) === -1 ? theme.typography.fontWeightRegular : theme.typography.fontWeightMedium
+    }
+  }
+
+  const [personName, setPersonName] = useState<Array<string>>([])
+  const [serviceIds, setServiceId] = useState<Array<number>>([])
 
   useEffect(() => {
     const fetchDisponibilidad = async () => {
       try {
-        const disponibilidad = await GetDisponibilidad(UserInfo.empresaId)
-        const horario = disponibilidad?.horario?.[0]
+        const response = await GetDisponibilidad({
+          empresaId: UserInfo.empresaId,
+          sucursalId: selectedSucursal > 0 ? selectedSucursal : UserInfo.empresaId
+        })
+
+        const horario = response?.horario?.[0]
+        const disponibilidadEmpresa = response?.disponibilidad?.[0]
 
         if (!horario) return
 
@@ -73,12 +96,16 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
         ]
 
         const ranges: { [key: string]: { min: Date; max: Date } } = {}
+        const enabledDays: { [key: string]: boolean } = {}
 
         dias.forEach(dia => {
           const horaInicio = horario[`HoraInicio_${dia}`]
           const horaFin = horario[`HoraFin_${dia}`]
+          const dayEnabled = Boolean(disponibilidadEmpresa?.[dia])
 
-          if (horaInicio && horaFin) {
+          enabledDays[dia] = dayEnabled
+
+          if (dayEnabled && horaInicio && horaFin) {
             ranges[dia] = {
               min: moment(horaInicio).toDate(),
               max: moment(horaFin).toDate()
@@ -87,28 +114,25 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
         })
 
         setTimeRangeByDay(ranges)
+        setCompanyDaysEnabled(enabledDays)
+
+        SetDataDisponibilidad(prev => ({
+          ...prev,
+          Lunes: enabledDays.Lunes ? prev.Lunes : false,
+          Martes: enabledDays.Martes ? prev.Martes : false,
+          Miercoles: enabledDays.Miercoles ? prev.Miercoles : false,
+          Jueves: enabledDays.Jueves ? prev.Jueves : false,
+          Viernes: enabledDays.Viernes ? prev.Viernes : false,
+          Sabado: enabledDays.Sabado ? prev.Sabado : false,
+          Domingo: enabledDays.Domingo ? prev.Domingo : false
+        }))
       } catch (error) {
         console.error('Error obteniendo disponibilidad:', error)
       }
     }
 
     fetchDisponibilidad()
-  }, [UserInfo.empresaId])
-
-  const [DataForm, SetDataForm] = useState<OperadoresType>({} as OperadoresType)
-  const [DataHorario, SetDataHorario] = useState<Horarios>({} as Horarios)
-  const [DataDisponibilidad, SetDataDisponibilidad] = useState<Disponibilidad>({} as Disponibilidad)
-  const [DataServicios, SetDataServicios] = useState<Array<ServiciosTypes>>([])
-
-  function getStyles(name: any, personName: any, theme: any) {
-    return {
-      fontWeight:
-        personName.indexOf(name) === -1 ? theme.typography.fontWeightRegular : theme.typography.fontWeightMedium
-    }
-  }
-
-  const [personName, setPersonName] = useState<Array<string>>([])
-  const [serviceIds, setServiceId] = useState<Array<number>>([])
+  }, [UserInfo.empresaId, selectedSucursal])
 
   const handleChange = (event: any) => {
     const {
@@ -174,6 +198,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
     SetDataForm(initialData)
     SetDataHorario(initialData2)
     SetDataDisponibilidad(initialData3)
+    setSelectedSucursal(Number((data as any)?.SucursalId ?? UserInfo.sucursalId ?? UserInfo.SucursalId ?? UserInfo.empresaId ?? 0))
 
     GetServices(UserInfo.empresaId).then(response => {
       if (Array.isArray(response.result)) {
@@ -191,7 +216,37 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
         })
       }
     }
-  }, [data, Horarios, disponibilidad, servicios, UserInfo.empresaId])
+  }, [data, Horarios, disponibilidad, servicios, UserInfo.empresaId, UserInfo.sucursalId, UserInfo.SucursalId])
+
+  useEffect(() => {
+    let mounted = true
+
+    const loadSucursales = async () => {
+      try {
+        const response = await GetSucursales({ empresaId: UserInfo.empresaId })
+
+        if (!mounted) return
+
+        setSucursales(
+          normalizeReservacionesSucursalOptions(response, {
+            empresaId: Number(UserInfo.empresaId),
+            rnc: UserInfo.rnc,
+            nombre: UserInfo.empresaName ?? UserInfo.empresa ?? UserInfo.nombreEmpresa ?? 'Sucursal principal'
+          })
+        )
+      } catch {
+        if (!mounted) return
+
+        setSucursales([])
+      }
+    }
+
+    void loadSucursales()
+
+    return () => {
+      mounted = false
+    }
+  }, [UserInfo.empresaId, UserInfo.rnc, UserInfo.empresaName, UserInfo.empresa, UserInfo.nombreEmpresa])
 
   const getDayTranslation = (day: string) => {
     const translations = TraduccionPages(params)?.Reseervaciones?.ConfiguracionOperadores;
@@ -216,14 +271,35 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   const [files, setFiles] = useState<File[]>([])
   const [time] = useState<Date | null | undefined>(new Date())
 
+  const readFileAsDataUrl = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(new Error('No se pudo procesar la imagen seleccionada'))
+      reader.readAsDataURL(file)
+    })
+
   const { getRootProps, getInputProps } = useDropzone({
     maxFiles: 1,
     maxSize: 2000000,
     accept: {
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
-    onDrop: (acceptedFiles: File[]) => {
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+    onDrop: async (acceptedFiles: File[]) => {
+      const uploadedFiles = acceptedFiles.map((file: File) => Object.assign(file))
+
+      setFiles(uploadedFiles)
+
+      if (uploadedFiles.length > 0) {
+        const file = uploadedFiles[0]
+        const dataUrl = await readFileAsDataUrl(file)
+
+        SetDataForm(prev => ({
+          ...prev,
+          Image_Url: dataUrl
+        }))
+      }
     },
     onDropRejected: () => {
       toast.error(TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.fotoError, {
@@ -247,6 +323,13 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
     const filtered = uploadedFiles.filter((i: FileProp) => i.name !== file.name)
 
     setFiles([...filtered])
+
+    if (filtered.length === 0) {
+      SetDataForm(prev => ({
+        ...prev,
+        Image_Url: ''
+      }))
+    }
   }
 
   // Función para formatear las horas a "2025-06-18 HH:MM:SS"
@@ -279,10 +362,18 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
       HoraFin_Domingo: formatTimeToDateTime(DataHorario.HoraFin_Domingo),
     }
 
+    const operadorPayload: any = {
+      ...DataForm
+    }
+
+    operadorPayload.EmpresaId = UserInfo.empresaId
+    operadorPayload.empresaId = UserInfo.empresaId
+    operadorPayload.SucursalId = selectedSucursal > 0 ? selectedSucursal : Number(UserInfo.empresaId)
+
     if (DataForm.Id > 0) {
-      await UpdateOperador({ ...DataForm, usuarioid: UserInfo.usuarioid }, formattedHorarios, DataDisponibilidad)
+      await UpdateOperador({ ...operadorPayload, usuarioid: UserInfo.usuarioid }, formattedHorarios, DataDisponibilidad)
     } else {
-      await CreateOperador(DataForm, formattedHorarios, DataDisponibilidad)
+      await CreateOperador(operadorPayload, formattedHorarios, DataDisponibilidad)
     }
 
     router.push(getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale))
@@ -310,13 +401,13 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
   return (
     <>
       <Card>
-        <CardHeader title={'Informacion General'} />
+        <CardHeader title={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.informacionGeneral ?? 'General Information'} />
         <CardContent>
           <Grid container justifyContent={'center'} spacing={{ xs: 3, sm: 8 }}>
             <Grid item xs={6} md={6} lg={7}>
               <Grid container spacing={4}>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Nombre</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.nombre ?? 'Name'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -329,7 +420,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Cedula</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.cedula ?? 'ID'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -342,7 +433,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Email</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.correo ?? 'Email'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -355,7 +446,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Telefono</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.whatsapp ?? 'Phone'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -368,7 +459,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Titulo</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.puesto ?? 'Title'}</Typography>
                   <CustomTextField
                     required
                     className='h-[38px]'
@@ -381,7 +472,30 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   />
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography>Servicios</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch'}</Typography>
+                  <CustomTextField
+                    select
+                    className='h-[38px]'
+                    value={selectedSucursal}
+                    onChange={e => setSelectedSucursal(Number(e.target.value))}
+                    margin='dense'
+                    fullWidth
+                  >
+                    {sucursales.length === 0 ? (
+                      <MenuItem value={Number(UserInfo.empresaId)}>
+                        {UserInfo.empresaName ?? UserInfo.empresa ?? UserInfo.nombreEmpresa ?? 'Sucursal principal'}
+                      </MenuItem>
+                    ) : (
+                      sucursales.map((sucursal: any) => (
+                        <MenuItem key={sucursal.empresaId} value={Number(sucursal.empresaId)}>
+                          {sucursal.nombre || `Sucursal ${sucursal.empresaId}`}
+                        </MenuItem>
+                      ))
+                    )}
+                  </CustomTextField>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.servicios ?? 'Services'}</Typography>
                   <FormControl fullWidth className='mt-3'>
                     <Select
                       className='h-[38px]'
@@ -392,7 +506,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       input={<OutlinedInput />}
                       renderValue={selected => {
                         if (selected.length === 0) {
-                          return <em>Servicios...</em>
+                          return <em>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.servicios ?? 'Services'}...</em>
                         }
 
                         return selected.join(', ')
@@ -414,7 +528,7 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   </FormControl>
                 </Grid>
                 <Grid item xs={12}>
-                  <Typography>Status</Typography>
+                  <Typography>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.status ?? 'Status'}</Typography>
                   <Switch
                     checked={DataForm.isEnable ?? true}
                     onChange={x => SetDataForm({ ...DataForm, isEnable: x.target.checked })}
@@ -469,16 +583,31 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
               borderBottom={'1px'}
               style={{ borderBottomStyle: 'inset', borderBlockColor: 'opacity:0.22 #2F2B3D1F' }}
             >
-              <Typography variant={'h3'}>Disponibilidad</Typography>
+              <Typography variant={'h3'}>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.disponibilidad ?? 'Availability'}</Typography>
             </Grid>
             <Grid item xs={12} container justifyContent={'center'} marginLeft={7}>
               {['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'].map(dia => {
+                const empresaTieneDisponibilidad = companyDaysEnabled[dia] ?? false
+
                 return (
-                  <Grid key={dia} xs={1.6}>
+                  <Grid
+                    key={dia}
+                    xs={1.6}
+                    sx={{
+                      opacity: empresaTieneDisponibilidad ? 1 : 0.42,
+                      pointerEvents: empresaTieneDisponibilidad ? 'auto' : 'none'
+                    }}
+                  >
                     <Checkbox
-                      checked={DataDisponibilidad[dia as keyof Disponibilidad] ?? false}
-                      onChange={(e, value) => SetDataDisponibilidad({ ...DataDisponibilidad, [dia as keyof Disponibilidad]: value })} />
-                    <label>{getDayTranslation(dia)}</label>
+                      checked={empresaTieneDisponibilidad && (DataDisponibilidad[dia as keyof Disponibilidad] ?? false)}
+                      disabled={!empresaTieneDisponibilidad}
+                      onChange={(e, value) => {
+                        if (!empresaTieneDisponibilidad) return
+
+                        SetDataDisponibilidad({ ...DataDisponibilidad, [dia as keyof Disponibilidad]: value })
+                      }}
+                    />
+                    <label style={{ opacity: empresaTieneDisponibilidad ? 1 : 0.6 }}>{getDayTranslation(dia)}</label>
                     <br />
                     <AppReactDatepicker
                       className='is-[100px]'
@@ -492,10 +621,16 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       id={`time-only-picker-desde-${dia.toLowerCase()}`}
                       maxTime={timeRangeByDay[dia]?.max}
                       minTime={timeRangeByDay[dia]?.min}
-                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}`]: moment(date).format('h:mm a') })}
+                      disabled={!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]}
+                      onChange={(date: Date) => {
+                        if (!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]) return
+
+                        SetDataHorario({ ...DataHorario, [`HoraInicio_${dia}`]: moment(date).format('h:mm a') })
+                      }}
                       customInput={<CustomTextField
                         label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.desde}
-                        fullWidth />} />
+                        fullWidth />}
+                    />
                     <br />
                     <AppReactDatepicker
                       className='is-[100px]'
@@ -508,10 +643,16 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                       id={`time-only-picker-hasta-${dia.toLowerCase()}`}
                       maxTime={timeRangeByDay[dia]?.max}
                       minTime={timeRangeByDay[dia]?.min}
-                      onChange={(date: Date) => SetDataHorario({ ...DataHorario, [`HoraFin_${dia}`]: moment(date).format('h:mm a') })}
+                      disabled={!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]}
+                      onChange={(date: Date) => {
+                        if (!empresaTieneDisponibilidad || !DataDisponibilidad[dia as keyof Disponibilidad]) return
+
+                        SetDataHorario({ ...DataHorario, [`HoraFin_${dia}`]: moment(date).format('h:mm a') })
+                      }}
                       customInput={<CustomTextField
                         label={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.hasta}
-                        fullWidth />} />
+                        fullWidth />}
+                    />
                   </Grid>
                 )
               })}
@@ -524,10 +665,10 @@ const OperadoresComponent = ({ data, Horarios, disponibilidad, servicios }: Oper
                   type='reset'
                   href={getLocalizedUrl(`Reservaciones/Configuracion`, locale as Locale)}
                 >
-                  Cancelar
+                  {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.botonCancelar ?? 'Cancel'}
                 </Button>
                 <Button variant='contained' color='primary' onClick={() => HandlerOperador()}>
-                  Guardar
+                  {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.botonGuardar ?? 'Save'}
                 </Button>
               </div>
             </Grid>

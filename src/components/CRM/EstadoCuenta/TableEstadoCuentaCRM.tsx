@@ -285,7 +285,7 @@ const TableEstadoCuentaCRM = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen] = useState(false)
 
   const handleClose = () => {
     setOpen(false)

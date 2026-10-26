@@ -75,7 +75,10 @@ export const FacturaComprobante = atom<FacturaType>({
     direccion2: null,
     direccion3: null,
     ncf: null,
-    encfTracker: null
+    encfTracker: null,
+    StatusDgii: null,
+    ncfModificado: null,
+    fechaModificado: null
 });
 
 export const ResValoresFiltro = atom<resFiltro>({

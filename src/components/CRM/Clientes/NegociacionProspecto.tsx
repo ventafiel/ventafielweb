@@ -50,7 +50,7 @@ import {
   GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
   AddNewNegotiation,
   GetUserIDBySeller, /*UpdateNegotiation*/
-} from '@/libs/CRMApi/NegotiationsRequests'
+} from '@/libs/CRMApi/NegotiationsRequests';
 import Swal from 'sweetalert2'
 
 // Data Imports

@@ -25,12 +25,25 @@ export const GetAllActivosByEmpresaId = async empresaId => {
     })
 
     if (!response.ok) {
-      throw new Error(`Error HTTP: ${response.status} - ${response.statusText}`)
+      // Try to get text for better error messages
+      const txt = await response.text().catch(() => '')
+
+      throw new Error(`Error HTTP: ${response.status} - ${response.statusText}${txt ? `: ${txt}` : ''}`)
     }
 
-    const data = await response.json()
+    // Some endpoints may return empty body or non-JSON; handle gracefully
+    const text = await response.text()
 
-    return data
+    if (!text) return []
+
+    try {
+      const data = JSON.parse(text)
+      
+      return data
+    } catch (parseErr) {
+      // If JSON parsing fails, return empty array to avoid crashes
+      return []
+    }
   } catch (error) {
     throw error
   }

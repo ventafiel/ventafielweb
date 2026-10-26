@@ -39,26 +39,16 @@ const AccionPermisoWrapper: React.FC<PermissionWrapperProps> = ({
     defaultChildren = null,
     noPermission = false
 }) => {
-    // Hook personalizado para verificar permisos
+  // Hook personalizado para verificar permisos
     const { hasPermission, hasPermissionByName, hasPermissionBySubmodulo, hasPermissionBySubmoduloName } = usePermissions()
 
     /**
      * Determina si el usuario tiene acceso según los props proporcionados.
      */
     const hasAccess = (): boolean => {
-        // Si no se especifica ningún permiso, mostrar por defecto
+      // Si no se especifica ningún permiso, mostrar por defecto
         if (!accionId && !accionName && !submoduloId && !submoduloName) {
             return true
-        }
-
-        // Verificar por ID de acción
-        if (accionId !== undefined) {
-            return hasPermission(accionId)
-        }
-
-        // Verificar por nombre de acción
-        if (accionName) {
-            return hasPermissionByName(accionName)
         }
 
         // Verificar por submódulo y acción (por ID)
@@ -69,6 +59,15 @@ const AccionPermisoWrapper: React.FC<PermissionWrapperProps> = ({
         // Verificar por submódulo y acción (por nombre)
         if (submoduloName && accionName) {
             return hasPermissionBySubmoduloName(submoduloName, accionName)
+        }
+
+        if (accionId !== undefined) {
+            return hasPermission(accionId)
+        }
+
+        // Verificar por nombre de acción
+        if (accionName) {
+            return hasPermissionByName(accionName)
         }
 
         // Si solo se especifica submódulo, se asume acceso permitido
@@ -94,4 +93,4 @@ const AccionPermisoWrapper: React.FC<PermissionWrapperProps> = ({
     return mostrar ? <>{children}</> : <>{defaultChildren}</>
 }
 
-export default AccionPermisoWrapper 
+export default AccionPermisoWrapper

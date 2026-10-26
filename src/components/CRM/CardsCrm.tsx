@@ -436,8 +436,8 @@ function CardsCrm() {
             ThirdAmount={String(formatCurrency(newdataCardSupervisor.transaccionCommision))}
             ThirdTitle='1% Trans. / Mensual'
             TotalAmount={String(formatCurrency(newdataCardSupervisor.totalCommision))}
-            ThirdtotalAmount={`Monto: ${String(formatCurrency(dataCardsSup[0].prospectAmount))}`}
-            secondtotal={`Prospectos: ${dataCardsSup[0].prospectCount}`}
+            ThirdtotalAmount={`Monto: ${String(formatCurrency(dataCardsSup?.[0]?.prospectAmount ?? 0))}`}
+            secondtotal={`Prospectos: ${dataCardsSup?.[0]?.prospectCount ?? 0}`}
             datasseller={newdataCardSupervisor.imagesGroup}
           />
 

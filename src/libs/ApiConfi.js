@@ -1,14 +1,14 @@
 // QA
 
-//export const FidelizacionAPI = 'http://localhost:5268/api'
+// export const FidelizacionAPI = 'http://localhost:5268/api'
 
-//export const EmpresaApI = 'https://localhost:7060/api'
+// export const EmpresaApI = 'https://localhost:7060/api'
 
-//export const AuthApI = 'https://localhost:7018/api'
+// export const AuthApI = 'https://localhost:7018/api'
 
-//export const GiftCardApi = 'http://localhost:5241/api'
+// export const GiftCardApi = 'http://localhost:5241/api'
 
-//xport const ComprobantesApI = 'https://localhost:7143/api'
+// export const ComprobantesApI = 'https://localhost:7143/api'
 
 //export const ReferimientosApi = 'https://localhost:7210/api'
 
@@ -20,9 +20,11 @@
 
 // export const OffertsApi = 'https://localhost:7192/api'
 
-//export const Ecommerce = 'https://localhost:7061/api'
+// export const Ecommerce = 'https://localhost:7061/api'
 
- //export const CrmApi = 'https://localhost:7161/api'
+//export const AzulMethodPayAPi = 'https://localhost:7003/api'
+
+//  export const CrmApi = 'https://localhost:7161/api'
 
 //export const CrmApi = 'https://localhost:44339/api'
 
@@ -30,7 +32,7 @@
 
 //export const SorteoApI = 'https://localhost:7015/api'
 
-//export const EmpresaApI = 'https://localhost:7060/api'
+// export const EmpresaApI = 'http://localhost:5229/api'
 
 // export const CardNetApi = 'https://localhost:7169/api'
 
@@ -40,13 +42,18 @@
 
 //export const lineacredito = 'https://localhost:7144/api'
 
-//export const RentaApi = 'https://localhost:7051/api'
+// export const RentaApi = 'https://localhost:7051/api'
 
 // export const SoporteApI = 'https://localhost:7028/api'
 
 // export const evento = 'https://localhost:7028/api'
 
 //export const notificacionesApi= 'https://localhost:7003/api'
+
+// export const ApiPortalWeb = 'http://localhost:44382'
+
+// export const cardManagerApi = 'http://localhost:5072/api'
+
 
 // Produccion
 
@@ -96,3 +103,8 @@ export const evento = 'https://eventos.api.tennosbusiness.com/api'
 
 export const notificacionesApi= 'https://notificationcenter.api.tennosbusiness.com/api'
 
+export const AzulMethodPayAPi = 'https://azul-ventafiel.api.tennosbusiness.com/api'
+
+export const ApiPortalWeb = 'https://apicloud.magycorp.com:48099'
+
+export const cardManagerApi = 'https://card-manager-api.api.tennosbusiness.com/api'

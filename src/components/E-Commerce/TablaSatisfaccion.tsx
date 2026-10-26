@@ -49,7 +49,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { Icon } from '@mui/material'
 import Buttonexport from '@/components/utils/Buttonexport'
 
-import { GetSatisfaccion } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetProductReviewsByEmpresa } from '@/libs/ShoppingApi/OrdenesRequest'
 
 import { format } from 'date-fns'
 import CustomAvatar from '@/@core/components/mui/Avatar'
@@ -128,6 +128,28 @@ type Ratings = {
   imagenCliente: string
   imagenProducto: string
   nombreCliente: string
+  orderId: number
+}
+
+// Adapta los nombres devueltos por Dapper al modelo utilizado por la tabla.
+const normalizeReview = (review: any) => {
+  const clienteId = review.clienteid
+
+  const orderId =
+    review.ordenid
+
+  return {
+    ...review,
+    orderId,
+    nombreCliente:
+      review.nombreCliente ??
+      (clienteId ? `Cliente #${clienteId}` : 'Cliente no disponible'),
+    imagenProducto: review.imagenProducto ?? review.ImagenProducto,
+    imagenCliente: review.imagenCliente ?? review.ImagenCliente,
+    review: Number(review.review ?? review.Review ?? 0),
+    comment: review.comment ?? review.Comment ?? 'Sin comentario',
+    fecha: review.fecha ?? review.Fecha
+  }
 }
 
 // Column Definitions
@@ -140,7 +162,7 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<any[]>(tableData ?? [])
   const [globalFilter, setGlobalFilter] = useState('')
   const [reviewFilter, setReviewFilter] = useState<string | ''>('')
 
@@ -164,28 +186,30 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
       empresaid: valor.empresaId
     }
 
-    GetSatisfaccion(params)
+    // Carga las reseñas de la empresa activa y normaliza sus propiedades.
+    GetProductReviewsByEmpresa(params)
       .then(result => {
-        setData(result)
+        setData(Array.isArray(result) ? result.map(normalizeReview) : [])
       })
       .catch(error => {
-        console.error('Error fetching states:', error)
+        console.error('Error al obtener las reseñas:', error)
+        setData([])
       })
   }, [valor.empresaId])
 
   const columns = useMemo<ColumnDef<UsersTypeWithAction, Ratings>[]>(
     () => [
-      columnHelper.accessor('nombreProducto', {
-        header: 'Producto',
+      // Una reseña representa la orden completa, que puede contener varios productos.
+      columnHelper.accessor('orderId', {
+        header: 'Orden',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getimagenProducto({
-              imagenProducto: row.original.imagenProducto,
-              nombreProducto: row.original.nombreProducto
-            })}
+            <CustomAvatar skin='light' size={34}>
+              <i className='tabler-receipt' />
+            </CustomAvatar>
             <div className='flex flex-col'>
               <Typography color='text.primary' className='font-medium'>
-                {row.original.nombreProducto}
+                {row.original.orderId ? `Orden #${row.original.orderId}` : 'Orden no disponible'}
               </Typography>
               {/* <Typography variant='body2'>{row.original.username}</Typography> */}
             </div>
@@ -318,14 +342,6 @@ const TablaSatisfaccion = ({ tableData }: { tableData?: any[] }) => {
 
     if (imagenCliente) {
       return <CustomAvatar src={imagenCliente} skin='light' size={34} />
-    } else return <CustomAvatar skin='light' size={34} />
-  }
-
-  const getimagenProducto = (params: Pick<Ratings, 'imagenProducto' | 'nombreProducto'>) => {
-    const { imagenProducto } = params
-
-    if (imagenProducto) {
-      return <CustomAvatar src={imagenProducto} skin='light' size={34} />
     } else return <CustomAvatar skin='light' size={34} />
   }
 

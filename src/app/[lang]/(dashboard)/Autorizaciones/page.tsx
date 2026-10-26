@@ -1,11 +1,5 @@
-'use client'
+import { redirect } from 'next/navigation'
 
-import TableAutorizaciones from '@/components/AutorizacionesModulo/TableAutorizaciones'
-
-export default function Autorizaciones() {
-    return (
-        <div>
-            <TableAutorizaciones />
-        </div>
-    )
+export default function AutorizacionesRoot({ params }: { params: { lang: string } }) {
+    redirect(`/${params.lang}/Autorizaciones/Calendario`)
 }

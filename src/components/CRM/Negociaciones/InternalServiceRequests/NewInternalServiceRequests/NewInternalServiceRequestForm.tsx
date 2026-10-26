@@ -143,6 +143,9 @@ const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, 
 
     setIsLoading(true);
 
+    const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+    const sellerId = Number(valor.sellerId) || 0
+
     const params = {
             Descripcion: data.Details,
             Tipo: data.ServiceRequestType,
@@ -151,7 +154,8 @@ const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, 
             Supervisor: 0,
             Valoracion: 0,
             Company: 'TB',
-            UserCreator: 37,
+            UserCreator: sellerId,
+            from: 'VF',
             Attachment: null,
             DescriptionShort: data.Description,
             PaymentDate: null,
@@ -273,6 +277,7 @@ const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, 
                         select
                         label='Tipo de Solicitud'
                         placeholder='Tipo de Solicitud'
+                        disabled={getValues('Department') === 0 || serviceRequestTypes.length === 0}
                         onChange={e => {
                           field.onChange(Number(e.target.value))
                         }}

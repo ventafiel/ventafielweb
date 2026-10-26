@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 
 // Next Imports
@@ -26,6 +26,7 @@ import { useSettings } from '@core/hooks/useSettings'
 import { useDataEmpresa } from '@/store/dataStore'
 import UserProfileHeader from '@/components/UserProfileHeader'
 import SettingUsers from '@/components/SettingUsers'
+import { getInitials } from '@/utils/getInitials'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -100,23 +101,16 @@ const UserDropdown = () => {
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [modalOpen, setModalOpen] = useState(false)
-  const [foto, setfoto] = useState('')
   const [modalSettinOpen, setmodalSettinOpen] = useState(false)
-
-  useEffect(() => {
-    if (valor.photoUsuario != '') {
-      setfoto(valor.photoUsuario)
-    } else {
-      setfoto('/images/avatars/1.png')
-    }
-  }, [])
+  const displayName = valor.nombre || valor.nombreUsuario || valor.usuario || valor.empresaName || ''
+  const profilePhoto = valor.photoUsuario || ''
 
   const data = {
-    fullName: valor.empresaName,
+    fullName: displayName,
     location: valor.correo,
     joiningDate: valor.empresaName,
     designation: valor.nombreRol,
-    profileImg: valor.photoUsuario,
+    profileImg: profilePhoto,
     designationIcon: 'tabler-crown',
     coverImg: '/images/pages/aaArtboard 1.png'
   }
@@ -135,11 +129,13 @@ const UserDropdown = () => {
       >
         <Avatar
           ref={anchorRef}
-          alt='John Doe'
-          src={foto}
+          alt={displayName || 'Usuario'}
+          src={profilePhoto || undefined}
           onClick={handleDropdownOpen}
           className='cursor-pointer bs-[38px] is-[38px]'
-        />
+        >
+          {!profilePhoto ? getInitials(displayName) : null}
+        </Avatar>
       </Badge>
       <Popper
         open={open}
@@ -160,10 +156,9 @@ const UserDropdown = () => {
               <ClickAwayListener onClickAway={e => handleDropdownClose(e as MouseEvent | TouchEvent)}>
                 <MenuList>
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
-                    {/* <Avatar alt='John Doe' src='/images/avatars/1.png' /> */}
                     <div className='flex items-start flex-col'>
                       <Typography className='font-medium' color='text.primary'>
-                        {valor.empresaName}
+                        {displayName}
                       </Typography>
                       <Typography variant='caption'> </Typography>
                       <Typography variant='caption'> {valor.nombreRol}</Typography>

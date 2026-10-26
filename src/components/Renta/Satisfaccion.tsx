@@ -1,211 +1,467 @@
 'use client'
-import ChartReview from '@/components/E-Commerce/ChartReview'
-import { Card, CardContent, Chip, Grid, Icon, LinearProgress, Typography } from '@mui/material'
 
-// import { getServerMode } from '@core/utils/serverHelpers'
-import TablaSatisfaccion from '@/components/E-Commerce/TablaSatisfaccion'
-import { useEffect, useState } from 'react'
-import { CountReviews, CountReviewsByWeek, CountReviewsByStars } from '@/libs/ShoppingApi/OrdenesRequest'
+import { useEffect, useMemo, useState } from 'react'
+
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
+import CircularProgress from '@mui/material/CircularProgress'
+import Grid from '@mui/material/Grid'
+import Icon from '@mui/material/Icon'
+import LinearProgress from '@mui/material/LinearProgress'
+import MenuItem from '@mui/material/MenuItem'
+import TablePagination from '@mui/material/TablePagination'
+import Typography from '@mui/material/Typography'
+import { format } from 'date-fns'
 import { useTour } from '@reactour/tour'
 
-interface StarCount {
+import CustomAvatar from '@/@core/components/mui/Avatar'
+import CustomTextField from '@core/components/mui/TextField'
+import tableStyles from '@core/styles/table.module.css'
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import Buttonexport from '@/components/utils/Buttonexport'
+import { ACTION_IDS } from '@/const/actionIds'
+import { GetAllActivosByEmpresaId } from '@/libs/RentaApi/ActivosRequest'
+import { GetAllRentaActivoSastifacionByActivoId } from '@/libs/Renta/satisfaccion'
+
+type SatisfaccionRow = {
+  id: string
+  sortId: number
+  activoId: number
+  rentaId: number
+  usuarioId: number
   review: number
-  review_count: number
+  comment: string
+  fecha: string | null
+  nombreProducto: string
+  imagenProducto: string
+  nombreCliente: string
+  imagenCliente: string
+}
+
+const getValue = (item: any, keys: string[], fallback: any = '') => {
+  for (const key of keys) {
+    if (item?.[key] !== undefined && item?.[key] !== null) return item[key]
+  }
+
+  return fallback
+}
+
+const toNumber = (value: any, fallback = 0) => {
+  const parsed = Number(value)
+
+  return Number.isFinite(parsed) ? parsed : fallback
+}
+
+const getRows = (response: any) => {
+  if (Array.isArray(response)) return response
+
+  const rows = getValue(response, ['data', 'Data', 'items', 'Items', 'result', 'Result'], [])
+
+  return Array.isArray(rows) ? rows : []
+}
+
+const getActivoId = (activo: any) => toNumber(getValue(activo, ['id', 'Id', 'ID', 'activoId', 'ActivoId', 'ActivoID']))
+
+const getActivoName = (activo: any) =>
+  getValue(
+    activo,
+    ['nombre', 'Nombre', 'name', 'Name', 'activoNombre', 'ActivoNombre', 'nombreActivo', 'NombreActivo'],
+    'Activo no disponible'
+  )
+
+const getActivoImage = (activo: any) =>
+  getValue(
+    activo,
+    ['imagen', 'Imagen', 'image', 'Image', 'imageUrl', 'ImageUrl', 'foto', 'Foto', 'fotoUrl', 'FotoUrl'],
+    ''
+  )
+
+const getSatisfaccionTime = (row: SatisfaccionRow) => {
+  const time = row.fecha ? new Date(row.fecha).getTime() : 0
+
+  return Number.isNaN(time) ? 0 : time
+}
+
+const sortRecentSatisfaccion = (rows: SatisfaccionRow[]) =>
+  [...rows].sort((a, b) => {
+    const idDifference = b.sortId - a.sortId
+
+    if (idDifference !== 0) return idDifference
+
+    return getSatisfaccionTime(b) - getSatisfaccionTime(a)
+  })
+
+const normalizeSatisfaccionRow = (item: any, activo: any, index: number): SatisfaccionRow => {
+  const activoId = toNumber(getValue(item, ['activoId', 'ActivoId', 'ActivoID'], getActivoId(activo)))
+  const rentaId = toNumber(getValue(item, ['rentaId', 'RentaId', 'rentaID']))
+  const usuarioId = toNumber(getValue(item, ['usuarioId', 'UsuarioId', 'usuarioID', 'clienteId', 'ClienteId']))
+  const id = getValue(item, ['id', 'Id', 'ID'], `${activoId}-${rentaId}-${usuarioId}-${index}`)
+
+  const sortId = toNumber(
+    getValue(item, ['satisfaccionId', 'SatisfaccionId', 'calificacionId', 'CalificacionId', 'id', 'Id', 'ID'])
+  )
+
+  const review = toNumber(
+    getValue(item, ['calificacion', 'Calificacion', 'review', 'Review', 'rating', 'Rating', 'star', 'Star'])
+  )
+
+  return {
+    id: String(id),
+    sortId,
+    activoId,
+    rentaId,
+    usuarioId,
+    review,
+    comment: getValue(
+      item,
+      ['commentario', 'Commentario', 'comentario', 'Comentario', 'comment', 'Comment', 'opinion', 'Opinion'],
+      ''
+    ),
+    fecha: getValue(item, ['fecha', 'Fecha', 'createdAt', 'CreatedAt', 'fechaCreacion', 'FechaCreacion'], null),
+    nombreProducto: getValue(
+      item,
+      ['nombreProducto', 'NombreProducto', 'activoNombre', 'ActivoNombre', 'nombreActivo', 'NombreActivo'],
+      getActivoName(activo)
+    ),
+    imagenProducto: getValue(
+      item,
+      ['imagenProducto', 'ImagenProducto', 'imageUrl', 'ImageUrl', 'fotoProducto', 'FotoProducto'],
+      getActivoImage(activo)
+    ),
+    nombreCliente: getValue(
+      item,
+      ['nombreCliente', 'NombreCliente', 'cliente', 'Cliente', 'usuario', 'Usuario', 'reviewer', 'Reviewer'],
+      usuarioId ? `Usuario ${usuarioId}` : 'Cliente no disponible'
+    ),
+    imagenCliente: getValue(item, ['imagenCliente', 'ImagenCliente', 'fotoCliente', 'FotoCliente'], '')
+  }
+}
+
+const hasSatisfaccion = (row: SatisfaccionRow) => row.review > 0 || row.comment.trim().length > 0
+
+const isCurrentWeek = (value: string | null) => {
+  if (!value) return false
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return false
+
+  const today = new Date()
+  const start = new Date(today)
+
+  start.setDate(today.getDate() - today.getDay())
+  start.setHours(0, 0, 0, 0)
+
+  const end = new Date(start)
+
+  end.setDate(start.getDate() + 7)
+
+  return date >= start && date < end
+}
+
+const renderStars = (review: number) => {
+  const safeReview = Math.max(0, Math.min(5, Math.round(review)))
+
+  if (safeReview === 0) return <Typography>No califico el activo</Typography>
+
+  return (
+    <div className='flex items-center'>
+      {[1, 2, 3, 4, 5].map(star => (
+        <i key={star} className='tabler-star-filled' style={{ color: star <= safeReview ? '#FF9F43' : '#2F2B3D29' }} />
+      ))}
+    </div>
+  )
 }
 
 function Satisfaccion() {
   const { setIsOpen, setCurrentStep } = useTour()
 
-  // TOUR
-  const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+  const [data, setData] = useState<SatisfaccionRow[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [reviewFilter, setReviewFilter] = useState('')
+  const [page, setPage] = useState(0)
+  const [rowsPerPage, setRowsPerPage] = useState(10)
+
+  const valor = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Values') || '{}') : {}
+  const empresaId = valor?.empresaId
 
   useEffect(() => {
+    const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
+
     if (isTourOpen) {
       setIsOpen(true)
-
       setCurrentStep(38)
       localStorage.setItem('currentStep', String(38))
     }
-  }, [isTourOpen, setIsOpen, setCurrentStep])
-
-  // const serverMode = getServerMode()
-
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-
-  const [totalOpiniones, setTotalOpiniones] = useState<number>(0)
-  const [totalOpinionesSemanal, setTotalOpinionesSemanal] = useState<number>(0)
-
-  const [opinionesPorEstrella, setOpinionesPorEstrella] = useState<{ [key: number]: number }>({
-    1: 0,
-    2: 0,
-    3: 0,
-    4: 0,
-    5: 0
-  })
-
-  const [promedioEstrellas, setPromedioEstrellas] = useState<number>(0)
-
-  // const Opniones: any[] = [
-  //   {
-  //     product: 'OnePlus 7Pro',
-  //     avatar: 'https://t3.ftcdn.net/jpg/02/43/12/34/360_F_243123463_zTooub557xEWABDLk0jJklDyLSGl2jrr.jpg',
-  //     reviewer: 'Jordan Stevenson',
-  //     review: <Rating readOnly value={5} name='read-only' />,
-  //     reviewTitle: 'I just love it!',
-  //     reviewContent:
-  //       'I bought this hat for my boyfriend, but then i found out he cheated on me so I kept it and I love it!! I wear it all the time and there is no problem with the fit even though its a mens hat.',
-  //     fecha: '2024-05-08',
-  //     estado: 'Publicado',
-  //     acciones: '',
-  //     FotoProducto:
-  //       'https://s3-alpha-sig.figma.com/img/7ef0/0eab/d5bca52916749e53fed352d4cbcb6e14?Expires=1722211200&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=QbLprQg9c2SfnTtifUDm0F4QkeDFEH-Uqwq1DIdklFME4KjX2gCyeh30MoBDrnGKww2L7zgMUiPBC9VKu2C~FQSbOoq8eDHBc6tp37OmVd5mKNVk7Sml6ZEPNfAWK8dXyelWKsAW9C7JWlXRZEM6YmqYcew6aDUkrrpgIZ5~HBhw6E8KH5s24GcXZuO1yfqaR6IEXbkcjrN~Fu8teQL3U03~x5DhSHSTclgBym-fwUnC33zjCozy7PG2LDSUJ0lwTq0YOAYgO8gM292hN175Rzmqo6jDhyl-bLFH3jQ6mHFFlByBFQIXb11wYt0pgwbeEmWMGw1oymAdK~al54a5YQ__'
-  //   }
-  // ]
+  }, [setCurrentStep, setIsOpen])
 
   useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId
-    }
+    const loadSatisfaccion = async () => {
+      if (!empresaId) return
 
-    CountReviews(params)
-      .then(result => {
-        setTotalOpiniones(result[0])
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
-  }, [valor.empresaId])
+      try {
+        setIsLoading(true)
 
-  useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId
-    }
+        // La pantalla de satisfacción de renta se alimenta por activo:
+        // primero obtiene los activos de la empresa y luego consulta sus opiniones por activoId.
+        const activosResponse = await GetAllActivosByEmpresaId(empresaId)
+        const activos = getRows(activosResponse)
 
-    CountReviewsByWeek(params)
-      .then(result => {
-        setTotalOpinionesSemanal(result[0])
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
-  }, [valor.empresaId])
+        const satisfaccionByActivo = await Promise.all(
+          activos.map(async (activo: any) => {
+            const activoId = getActivoId(activo)
 
-  useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId
-    }
+            if (!activoId) return []
 
-    CountReviewsByStars(params)
-      .then((result: StarCount[]) => {
-        // Especifica que result es un array de StarCount
-        // Usar reduce con tipos especificados
-        const starCounts = result.reduce(
-          (acc: { [key: number]: number }, item: StarCount) => {
-            acc[item.review] = item.review_count
+            try {
+              const response = await GetAllRentaActivoSastifacionByActivoId(activoId)
 
-            return acc
-          },
-          { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+              return getRows(response).map((item: any, index: number) => normalizeSatisfaccionRow(item, activo, index))
+            } catch (error) {
+              console.error(`Error fetching satisfaccion for activo ${activoId}:`, error)
+
+              return []
+            }
+          })
         )
 
-        setOpinionesPorEstrella(starCounts)
+        setData(sortRecentSatisfaccion(satisfaccionByActivo.flat().filter(hasSatisfaccion)))
+      } catch (error) {
+        console.error('Error fetching renta satisfaccion:', error)
+        setData([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
 
-        const totalReviews = Object.values(starCounts).reduce((a, b) => a + b, 0)
+    loadSatisfaccion()
+  }, [empresaId])
 
-        const sumOfStars = Object.keys(starCounts).reduce(
-          (sum, star) => sum + parseInt(star) * starCounts[parseInt(star)],
-          0
-        )
+  // Los filtros y métricas se calculan localmente sobre la data unificada de todos los activos.
+  const filteredData = useMemo(() => {
+    const search = globalFilter.trim().toLowerCase()
 
-        const average = totalReviews ? (sumOfStars / totalReviews).toFixed(1) : '0'
+    const filteredRows = data.filter(item => {
+      const matchesReview = reviewFilter === '' || Math.round(item.review) === Number(reviewFilter)
 
-        setPromedioEstrellas(parseFloat(average))
-      })
-      .catch(error => {
-        console.error('Error fetching reviews by stars:', error)
-      })
-  }, [valor.empresaId])
+      const matchesSearch =
+        search === '' ||
+        item.nombreProducto.toLowerCase().includes(search) ||
+        item.nombreCliente.toLowerCase().includes(search) ||
+        item.comment.toLowerCase().includes(search)
 
+      return matchesReview && matchesSearch
+    })
+
+    return sortRecentSatisfaccion(filteredRows)
+  }, [data, globalFilter, reviewFilter])
+
+  const opinionesPorEstrella = useMemo(
+    () =>
+      data.reduce(
+        (acc, item) => {
+          const review = Math.round(item.review)
+
+          if (review >= 1 && review <= 5) acc[review] += 1
+
+          return acc
+        },
+        { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Record<number, number>
+      ),
+    [data]
+  )
+
+  const totalOpiniones = data.length
+  const totalOpinionesSemanal = data.filter(item => isCurrentWeek(item.fecha)).length
   const totalEstrellas = Object.values(opinionesPorEstrella).reduce((a, b) => a + b, 0)
 
+  const promedioEstrellas =
+    totalEstrellas > 0
+      ? (
+          data.reduce((sum, item) => sum + (item.review > 0 ? item.review : 0), 0) /
+          data.filter(item => item.review > 0).length
+        ).toFixed(1)
+      : '0'
+
+  const paginatedData = filteredData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+
   return (
-    <>
-      <Grid container spacing={3} className='step-39'>
-        <Grid item xs={12} sm={6}>
-          <Card>
-            <CardContent>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6} className='border-r'>
-                  <div style={{ display: 'flex', alignItems: 'center', color: '#7367F0' }}>
-                    <h2>{promedioEstrellas}&nbsp;</h2>
-                    <Icon className='tabler-star-filled' color='primary' />
-                  </div>
-                  <Typography style={{ color: 'black' }}>
-                    <strong>{totalOpiniones} Opiniones en Total</strong>
-                  </Typography>
-                  <Typography>Todas las reseñas son de clientes genuinos</Typography>
-                  <Chip variant='tonal' size='small' color='primary' label={`+${totalOpinionesSemanal} Esta Semana`} />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  {Object.keys(opinionesPorEstrella).map(star => {
-                    const starNumber = parseInt(star)
-                    const value = opinionesPorEstrella[starNumber]
-                    const percentage = totalEstrellas ? (value / totalEstrellas) * 100 : 0
-
-                    return (
-                      <div key={star} className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography className='font-medium mbe-1.5'>{starNumber} Estrellas&nbsp;&nbsp;</Typography>
-                        <LinearProgress variant='determinate' value={percentage} style={{ width: '63%' }} />
-                        <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;{value}</Typography>
-                      </div>
-                    )
-                  })}
-                  {/* <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>5 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={80} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;124</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>4 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={40} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;40</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>3 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={30} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;12</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>2 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={25} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;7</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>1 Estrella &nbsp; &nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={10} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;2</Typography>
-                  </div> */}
-                </Grid>
+    <Grid container spacing={3} className='step-39'>
+      <Grid item xs={12} sm={6}>
+        <Card>
+          <CardContent>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6} className='border-r'>
+                <div style={{ display: 'flex', alignItems: 'center', color: '#7367F0' }}>
+                  <h2>{promedioEstrellas}&nbsp;</h2>
+                  <Icon className='tabler-star-filled' color='primary' />
+                </div>
+                <Typography style={{ color: 'black' }}>
+                  <strong>{totalOpiniones} Opiniones en Total</strong>
+                </Typography>
+                <Typography>Todas las reseñas son de clientes de renta</Typography>
+                <Chip variant='tonal' size='small' color='primary' label={`+${totalOpinionesSemanal} Esta Semana`} />
               </Grid>
-            </CardContent>
-          </Card>
-        </Grid>
+              <Grid item xs={12} sm={6}>
+                {[5, 4, 3, 2, 1].map(star => {
+                  const value = opinionesPorEstrella[star]
+                  const percentage = totalEstrellas ? (value / totalEstrellas) * 100 : 0
 
-        <Grid item xs={12} sm={6}>
-          <ChartReview />
-
-          {/* <Card>
-            <CardContent>...</CardContent>
-            <CardActions className='card-actions-dense'>
-              <Button variant='text'>Button</Button>
-            </CardActions>
-          </Card> */}
-        </Grid>
-        <Grid item xs={12} sm={12}>
-          <TablaSatisfaccion tableData={[{}]} />
-        </Grid>
+                  return (
+                    <div key={star} className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
+                      <Typography className='font-medium mbe-1.5'>{star} Estrellas&nbsp;&nbsp;</Typography>
+                      <LinearProgress variant='determinate' value={percentage} style={{ width: '63%' }} />
+                      <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;{value}</Typography>
+                    </div>
+                  )
+                })}
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
       </Grid>
-    </>
+
+      <Grid item xs={12} sm={6}>
+        <Card style={{ height: '100%' }}>
+          <CardContent className='flex flex-col gap-4 justify-center h-full'>
+            <Typography variant='h5'>Satisfacción de Renta</Typography>
+            <Typography>{totalOpiniones} comentarios y calificaciones registrados desde la app.</Typography>
+            <Typography color='success.main'>
+              {totalEstrellas
+                ? `${Math.round(((opinionesPorEstrella[4] + opinionesPorEstrella[5]) / totalEstrellas) * 100)}%`
+                : '0%'}
+              &nbsp; calificaciones positivas
+            </Typography>
+          </CardContent>
+        </Card>
+      </Grid>
+
+      <Grid item xs={12}>
+        <Card>
+          <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
+            <CustomTextField
+              value={globalFilter}
+              onChange={event => {
+                setGlobalFilter(event.target.value)
+                setPage(0)
+              }}
+              placeholder='Buscar'
+              className='is-full sm:is-auto'
+            />
+
+            <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+              <CustomTextField
+                select
+                value={rowsPerPage}
+                onChange={event => {
+                  setRowsPerPage(Number(event.target.value))
+                  setPage(0)
+                }}
+                className='is-[70px]'
+              >
+                <MenuItem value='10'>10</MenuItem>
+                <MenuItem value='25'>25</MenuItem>
+                <MenuItem value='50'>50</MenuItem>
+              </CustomTextField>
+
+              <CustomTextField
+                select
+                className='is-[100px]'
+                SelectProps={{ displayEmpty: true }}
+                onChange={event => {
+                  setReviewFilter(event.target.value)
+                  setPage(0)
+                }}
+                value={reviewFilter}
+              >
+                <MenuItem value=''>Todos</MenuItem>
+                {[5, 4, 3, 2, 1].map(star => (
+                  <MenuItem key={star} value={String(star)}>
+                    {star}&nbsp;&nbsp; <Icon className='tabler-star-filled' />
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+
+              <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_SATISFACCION_RENTA}>
+                <Buttonexport data={filteredData} />
+              </AccionPermisoWrapper>
+            </div>
+          </div>
+
+          <div className='overflow-x-auto'>
+            <table className={tableStyles.table}>
+              <thead>
+                <tr>
+                  <th>Activo</th>
+                  <th>Cliente</th>
+                  <th>Calificación</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={4} className='text-center'>
+                      <CircularProgress disableShrink />
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className='text-center'>
+                      No hay opiniones disponibles
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedData.map(row => (
+                    <tr key={row.id}>
+                      <td>
+                        <div className='flex items-center gap-4'>
+                          <CustomAvatar src={row.imagenProducto || undefined} skin='light' size={34} />
+                          <Typography color='text.primary' className='font-medium'>
+                            {row.nombreProducto}
+                          </Typography>
+                        </div>
+                      </td>
+                      <td>
+                        <div className='flex items-center gap-4'>
+                          <CustomAvatar src={row.imagenCliente || undefined} skin='light' size={34} />
+                          <Typography color='text.primary' className='font-medium'>
+                            {row.nombreCliente}
+                          </Typography>
+                        </div>
+                      </td>
+                      <td>
+                        <div className='flex flex-col gap-2'>
+                          {renderStars(row.review)}
+                          <Typography color='text.primary' className='font-medium whitespace-pre-wrap'>
+                            {row.comment || 'Sin comentario'}
+                          </Typography>
+                        </div>
+                      </td>
+                      <td>{row.fecha ? format(new Date(row.fecha), 'dd/MM/yyyy') : 'No disponible'}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <TablePagination
+            rowsPerPageOptions={[10, 25, 50]}
+            count={filteredData.length}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={(_, newPage) => setPage(newPage)}
+            onRowsPerPageChange={event => {
+              setRowsPerPage(parseInt(event.target.value, 10))
+              setPage(0)
+            }}
+          />
+        </Card>
+      </Grid>
+    </Grid>
   )
 }
 

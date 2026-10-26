@@ -40,6 +40,7 @@ import type {
   SellersSelector, CustomerServiceSelector, PlansVentafielSelector,
   ProductSelector, ServiceTypeSelector, CurrencySelector,
 } from '@/types/apps/CRM/Negotiations/NegotiationsTypes'
+import type { SellerType } from '@/types/apps/CRM/VendedoresTableTypes'
 
 // Slice Imports
 // import { /*editTask,*/ deleteTask } from '@/redux-store/slices/kanban'
@@ -52,10 +53,11 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 // import FiltroTipoPlan from '@/components/CRM/FiltroTipoPlan'
 import {
   GetClientsToSelect, GetProspectsToSelect, GetContactsToSelect,
-  GetSellersToSelect, GetCustomerServicesToSelect, GetProductsToSelect,
+  GetCustomerServicesToSelect, GetProductsToSelect,
   GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
   AddNewNegotiation, UpdateNegotiation
 } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import Swal from 'sweetalert2'
 
 // Data Imports
@@ -307,9 +309,29 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   const GetSellersForSelect = async () => {
-    await GetSellersToSelect().then((resp: SellersSelector[]) => {
+    const valor = JSON.parse(localStorage.getItem('Values')!)
+    let supervisorParam: number | string = 0
 
-      setSellersForSelect(resp)
+    if (supervisorParam === 0 && valor.sellerId !== '4') {
+      supervisorParam = valor.sellerId
+    }
+
+    await GetFilterVendedorBySupervisorId(supervisorParam).then((resp: SellerType[]) => {
+      if (!Array.isArray(resp)) {
+        setSellersForSelect([])
+
+        return
+      }
+
+      const sellersMapped: SellersSelector[] = resp
+        .filter((seller, index, self) => index === self.findIndex(item => item.usuarioid === seller.usuarioid))
+        .map(seller => ({
+          sellerCode: String(seller.sellerId).length === 1 ? `0${seller.sellerId}` : String(seller.sellerId),
+          sellerName: seller.nombre,
+          sellerPhoto: seller.foto || ''
+        }))
+
+      setSellersForSelect(sellersMapped)
     })
   }
 
@@ -349,19 +371,26 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
   }
 
   useEffect(() => {
-    if (drawerOpen) {
-
-
-      if (whatsFor === "edit") {
-        currentNegotiation?.customerCode !== null ? setClientSelected(currentNegotiation?.customerCode || "Todos") : setProspectSelected(currentNegotiation?.contactDocument)
-        setPlanventafielSelected(currentNegotiation?.unitPrice || 0)
-        setContactSelected(currentNegotiation?.contactDocument || "")
-        setSellersSelected(currentNegotiation?.sellerId.toString() || "")
-        setCustServSelected(currentNegotiation?.customerServiceExecContact || 0)
-
-      }
+    if (!drawerOpen || whatsFor !== "edit" || !currentNegotiation) {
+      return
     }
-  }, [drawerOpen])
+
+    const hasCustomerCode =
+      currentNegotiation.customerCode !== null &&
+      currentNegotiation.customerCode !== undefined &&
+      currentNegotiation.customerCode !== ""
+
+    if (hasCustomerCode) {
+      setClientSelected(currentNegotiation.customerCode || "Todos")
+    } else {
+      setProspectSelected(currentNegotiation.contactDocument || "")
+    }
+
+    setPlanventafielSelected(currentNegotiation.unitPrice || 0)
+    setContactSelected(currentNegotiation.contactDocument || "")
+    setSellersSelected(currentNegotiation.sellerId?.toString() || "")
+    setCustServSelected(currentNegotiation.customerServiceExecContact || 0)
+  }, [drawerOpen, whatsFor, currentNegotiation])
 
   useEffect(() => {
     GetCustomersForSelect();
@@ -576,8 +605,10 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         render={({ field }) => (
                           <CustomTextField
                             fullWidth
+                            type='number'
                             label='Cantidad de Transacciones'
                             {...field}
+                            onChange={(e) => field.onChange(Number(e.target.value))}
                             error={Boolean(errors.quantity)}
                             helperText={errors.quantity?.message}
                             disabled={readOnly}
@@ -626,13 +657,11 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         <MenuItem value="Todos">
                           Todos los Clientes
                         </MenuItem>
-                        {
-                          filteredClientsForSelect?.map((client) => (
-                            <MenuItem value={client?.customerCode} key={client?.customerCode}>
-                              {client?.customerName}
-                            </MenuItem>
-                          ))
-                        }
+                        {filteredClientsForSelect?.map((client) => (
+                          <MenuItem value={client?.customerCode} key={client?.customerCode}>
+                            {client?.customerName}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                       {/* )}
                     /> */}
@@ -677,13 +706,11 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                         <MenuItem value="Todos">
                           Todos los Prospectos
                         </MenuItem>
-                        {
-                          filteredProspectsForSelect?.map((prospect) => (
-                            <MenuItem value={prospect?.prospectCode} key={prospect?.prospectCode}>
-                              {prospect?.prospectName}
-                            </MenuItem>
-                          ))
-                        }
+                        {filteredProspectsForSelect?.map((prospect) => (
+                          <MenuItem value={prospect?.prospectCode} key={prospect?.prospectCode}>
+                            {prospect?.prospectName}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                       {/* )}
                     /> */}
@@ -914,7 +941,7 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
                       }}
                       placeholderText='Click to select a date'
                       dateFormat={'d MMMM, yyyy'}
-                      customInput={<CustomTextField label='Due Date' fullWidth />}
+                      customInput={<CustomTextField label='Fecha de cierre' fullWidth />}
                       disabled={readOnly}
                     />
                   </Grid>

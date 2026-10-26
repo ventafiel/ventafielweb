@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState, useMemo } from 'react'
+import { useCallback, useEffect, useState, useMemo } from 'react'
 
 // Next Imports
 // import Link from 'next/link'
@@ -12,7 +12,7 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import AddCategoryDrawer from '@/components/E-Commerce/Categoria/AddCategoryDrawer'
+import AddCategoryDrawer, { extractSucursalIds } from '@/components/E-Commerce/Categoria/AddCategoryDrawer'
 
 // Third-party Imports
 
@@ -48,13 +48,15 @@ import CustomTextField from '@core/components/mui/TextField'
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { /*Checkbox,*/ CircularProgress, Chip } from '@mui/material'
+import { /*Checkbox,*/ Avatar, CircularProgress, Switch } from '@mui/material'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import ButtonCrear from './ButtonCrear'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
 
 // api
-import { GetAllCategories, DeleteCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
+import { GetAllCategories, DeleteCategory, UpdateCategory } from '@/libs/Ecommerce/CategoriaRequestApi'
 import OptionMenu from '@/@core/components/option-menu'
 import { useTour } from '@reactour/tour'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
@@ -78,6 +80,24 @@ declare module '@tanstack/table-core' {
 
 type CategoriaTypeWithAction = CategoriaTypes & {
   action?: string
+}
+
+type StatusFilter = 'all' | 'active' | 'inactive'
+
+// La API puede devolver isEnable como boolean, numero o texto.
+// Este helper evita que valores como "false" se interpreten como activos por Boolean("false").
+const isCategoryEnabled = (value: unknown) => {
+  if (typeof value === 'boolean') return value
+
+  if (typeof value === 'number') return value === 1
+
+  if (typeof value === 'string') {
+    const normalizedValue = value.trim().toLowerCase()
+
+    return normalizedValue === 'true' || normalizedValue === '1' || normalizedValue === 'activo'
+  }
+
+  return false
 }
 
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
@@ -139,22 +159,44 @@ const TablaCategoria = () => {
 
   const [data, setData] = useState<CategoriaTypes[]>([])
   const [updated, setUpdateTable] = useState(false)
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(false)
+  const [isSucursalesLoading, setIsSucursalesLoading] = useState(false)
+  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
+  const [selectedSucursal, setSelectedSucursal] = useState('0')
+  const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('all')
+  const showSucursalFilter = isSucursalesLoading || sucursales.length > 0
 
   const [open, setOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<CategoriaTypes | null>(null)
+
+  // Si el usuario elige una sucursal, las categorias se consultan/guardan con el empresaid de esa sucursal.
+  // "Todas las sucursales" usa la empresa principal; no combina categorias de todas las sucursales.
+  const selectedEmpresaId = selectedSucursal !== '0' ? Number(selectedSucursal) : valor.empresaId
 
   const updateTable = () => {
     setUpdateTable(updated => !updated)
   }
 
-  const handleClickOpen = (rowdata: CategoriaTypes) => {
+  // Filtra las categorias ya cargadas por estado sin hacer otra llamada al API.
+  // El helper isCategoryEnabled permite que funcione aunque isEnable venga como boolean, numero o texto.
+  const filteredData = useMemo(() => {
+    if (selectedStatus === 'all') return data
+
+    return data.filter(category => {
+      const isEnabled = isCategoryEnabled(category.isEnable)
+
+      return selectedStatus === 'active' ? isEnabled : !isEnabled
+    })
+  }, [data, selectedStatus])
+
+  const handleClickOpen = useCallback((rowdata: CategoriaTypes) => {
     setOpen(true)
 
     setSelectedCategory(rowdata)
     console.log('DATOS A EDITAR', rowdata)
-  }
+  }, [])
 
-  const [deleteErroropen, setDeleteErrorOpen] = React.useState(false)
+  const [deleteErroropen, setDeleteErrorOpen] = useState(false)
   const [TypeMessage, setTypeMessage] = useState<'error' | 'warning' | 'info' | 'success'>('info')
 
   const [ErrorMessage, setErrorMessage] = useState('')
@@ -172,20 +214,122 @@ const TablaCategoria = () => {
   }
 
   useEffect(() => {
-    GetAllCategories(valor.empresaId).then(response => {
-      if (Array.isArray(response)) {
-        const data: any = response.map(item => ({
-          ...item,
-          isEnable: item.isEnable ? 1 : 0,
-          isCategoria_principal: item.isCategoria_principal ? 1 : 0
-        }))
+    if (!valor?.rnc) return
 
-        console.log('CategoryData: ', data)
+    let isActive = true
 
-        setData(data)
+    setIsSucursalesLoading(true)
+
+    // Carga las sucursales activas de cualquier proveedor usando su RNC.
+    // Este listado puede incluir sucursales internas que la app cliente oculte con otros filtros.
+    GetSucursales({ rnc: valor.rnc, status: 'ACT' })
+      .then(response => {
+        if (!isActive) return
+
+        const sucursalesDisponibles = Array.isArray(response) ? response : []
+
+        setSucursales(sucursalesDisponibles)
+        setSelectedSucursal('0')
+      })
+      .catch(error => {
+        if (!isActive) return
+
+        console.error('Error fetching sucursales:', error)
+        setSucursales([])
+        setSelectedSucursal('0')
+      })
+      .finally(() => {
+        if (!isActive) return
+
+        setIsSucursalesLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [valor?.rnc])
+
+  useEffect(() => {
+    if (isSucursalesLoading) return
+
+    let isActive = true
+
+    setIsCategoriesLoading(true)
+    const isSpecificBranch = selectedSucursal !== '0'
+    const soloEstaSucursal = Boolean(isSpecificBranch)
+
+    // Recarga la tabla cada vez que cambia la sucursal seleccionada o se crea/edita una categoria.
+    GetAllCategories({ empresaId: selectedEmpresaId, soloEstaSucursal })
+      .then(response => {
+        if (!isActive) return
+
+        setData(Array.isArray(response) ? response as CategoriaTypes[] : [])
+      })
+      .catch(error => {
+        if (!isActive) return
+
+        console.error('Error fetching categories:', error)
+        setData([])
+      })
+      .finally(() => {
+        if (!isActive) return
+
+        setIsCategoriesLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [updated, selectedEmpresaId, selectedSucursal, isSucursalesLoading])
+
+  const handleEnableCategory = useCallback(async (row: CategoriaTypes) => {
+    try {
+      const nuevoEstado = !isCategoryEnabled(row.isEnable)
+      const isCategoriaPrincipal = Boolean(row.isCategoria_principal)
+
+      const originEmpresaId = Number(row.empresaId ?? (row as any).empresaid ?? valor.empresaId)
+
+      const hasSucursalesInRow =
+        row.sucursales !== undefined ||
+        (row as any).sucursalIds !== undefined ||
+        (row as any).empresaIds !== undefined ||
+        row.empresaId !== undefined ||
+        (row as any).empresaid !== undefined
+
+      const payload: any = {
+        id: row.id,
+        usuarioid: valor.usuarioid,
+        empresaId: originEmpresaId,
+        nombre: row.nombre,
+        descripcion: row.descripcion,
+        imagenUrl: row.imagenUrl ?? null,
+        isEnable: nuevoEstado,
+        isCategoria_principal: isCategoriaPrincipal,
+        ...(hasSucursalesInRow ? { sucursales: extractSucursalIds(row) } : {})
       }
-    })
-  }, [updated])
+
+      if (!isCategoriaPrincipal) {
+        payload.categoria_principal = row.categoria_principal
+      }
+
+      await UpdateCategory(payload)
+
+      setData(prevData =>
+        (prevData as CategoriaTypes[]).map(item =>
+          item.id === row.id ? { ...item, isEnable: nuevoEstado } : item
+        )
+      )
+    } catch (error: any) {
+      console.error('Error al actualizar el estado de la categoria:', error)
+      
+      const defaultError =
+        TraduccionPages(params)?.Compras?.CategoriaTabla?.errorOperacion || 'No pudo realizarse la operación'
+
+      setTypeMessage('error')
+      setErrorMessage(defaultError)
+      setDeleteErrorOpen(true)
+    }
+  }, [selectedEmpresaId, valor.usuarioid])
 
   const columns = useMemo<ColumnDef<CategoriaTypeWithAction, any>[]>(
     () => [
@@ -214,7 +358,8 @@ const TablaCategoria = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const respFromDeleting = DeleteCategory({ empresaId: valor.empresaId, id: row.original.id, usuarioid: valor.usuarioid })
+                      const categoryEmpresaId = row.original.empresaId || (row.original as any).empresaid || selectedEmpresaId || valor.empresaId
+                      const respFromDeleting = DeleteCategory({ empresaId: categoryEmpresaId, id: row.original.id, usuarioid: valor.usuarioid })
 
                       let Respuesta: any
 
@@ -256,11 +401,33 @@ const TablaCategoria = () => {
 
       }),
 
+      columnHelper.accessor('isEnable', {
+        header: TraduccionPages(params).Compras.CategoriaTabla.estado,
+        cell: ({ row }) => (
+          <div className='flex items-center'>
+            <AccionPermisoWrapper accionId={ACTION_IDS.EDITAR_CATEGORIA_ECOMMERCE}>
+              <Switch
+                checked={isCategoryEnabled(row.original.isEnable)}
+                onChange={() => handleEnableCategory(row.original)}
+              />
+            </AccionPermisoWrapper>
+          </div>
+        )
+      }),
+
       columnHelper.accessor('nombre', {
         header: TraduccionPages(params).Compras.CategoriaTabla.categoria,
         cell: ({ row }) => {
           return (
-            <div className='flex flex-wrap justify-between items-center gap-x-4 gap-y-1 is-full'>
+            <div className='flex flex-wrap items-center gap-3 is-full'>
+              <Avatar
+                src={row.original.imagenUrl || undefined}
+                alt={row.original.nombre}
+                variant='rounded'
+                sx={{ width: 44, height: 44 }}
+              >
+                {row.original.nombre?.charAt(0).toUpperCase()}
+              </Avatar>
               <div className='flex flex-col'>
                 <Typography className='font-medium' color='text.primary'>
                   {row.original.nombre}
@@ -288,35 +455,13 @@ const TablaCategoria = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('isEnable', {
-        header: TraduccionPages(params).Compras.CategoriaTabla.estado,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-4'>
-            {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
-            <div className='flex flex-col'>
-              <Typography color='text.primary' className='font-medium'>
-                {row.original.isEnable === 1 ? (
-                  <Chip label='Activada' color='success' size='small' variant='tonal' />
-                ) : row.original.isEnable === 0 ? (
-                  <Chip label='Desactivada' color='secondary' size='small' variant='tonal' />
-                ) : (
-                  <Chip label={row.original.isEnable} color='error' size='small' variant='tonal' />
-                )}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.username}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-
 
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [handleClickOpen, handleEnableCategory, params, selectedEmpresaId, setCurrentStep, valor.usuarioid]
   )
 
   const table = useReactTable({
-    data: data as any,
+    data: filteredData as any,
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -359,12 +504,49 @@ const TablaCategoria = () => {
       </Snackbar>
       <Card className='step-16'>
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <DebouncedInput
-            value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
-            placeholder={TraduccionPages(params).Compras.CategoriaTabla.buscarCategoria}
-            className='is-full sm:is-auto'
-          />
+          <div className='flex flex-col sm:flex-row is-full md:is-auto items-start sm:items-center gap-4'>
+            {showSucursalFilter && (
+              <CustomTextField
+                select
+                id='select-sucursal'
+                className='is-full sm:is-[250px]'
+                SelectProps={{ displayEmpty: true }}
+                value={selectedSucursal}
+                disabled={isSucursalesLoading || isCategoriesLoading}
+                onChange={e => setSelectedSucursal(e.target.value)}
+              >
+                <MenuItem value='0'>
+                  {isSucursalesLoading ? 'Cargando sucursales...' : 'Todas las sucursales'}
+                </MenuItem>
+                {sucursales.map(sucursal => (
+                  <MenuItem key={sucursal.empresaid} value={String(sucursal.empresaid)}>
+                    {sucursal.nombre}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            )}
+
+            <CustomTextField
+              select
+              id='select-status'
+              className='is-full sm:is-[180px]'
+              value={selectedStatus}
+              disabled={isCategoriesLoading}
+              onChange={e => setSelectedStatus(e.target.value as StatusFilter)}
+            >
+              <MenuItem value='all'>Todas</MenuItem>
+              <MenuItem value='active'>Activas</MenuItem>
+              <MenuItem value='inactive'>Inactivas</MenuItem>
+            </CustomTextField>
+
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder={TraduccionPages(params).Compras.CategoriaTabla.buscarCategoria}
+              className='is-full sm:is-auto'
+              disabled={isCategoriesLoading}
+            />
+          </div>
 
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
             <CustomTextField
@@ -379,7 +561,7 @@ const TablaCategoria = () => {
             </CustomTextField>
 
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CATEGORIAS_ECOMMERCE}>
-              <Buttonexport data={data} />
+              <Buttonexport data={filteredData} />
             </AccionPermisoWrapper>
             <div className='step-17'>
               <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_NUEVA_CATEGORIA}>
@@ -387,6 +569,9 @@ const TablaCategoria = () => {
                   buttonTitle={TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar}
                   Dialog={AddCategoryDrawer}
                   updateTable={updateTable}
+
+                  // El drawer de crear hereda la sucursal seleccionada para guardar en el lugar correcto.
+                  dialogProps={{ empresaId: selectedEmpresaId }}
                 />
               </AccionPermisoWrapper>
             </div>
@@ -421,11 +606,24 @@ const TablaCategoria = () => {
                 </tr>
               ))}
             </thead>
-            {table.getFilteredRowModel().rows.length === 0 ? (
+            {isCategoriesLoading || isSucursalesLoading ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    <CircularProgress disableShrink />
+                    <div className='flex items-center justify-center gap-3 py-8'>
+                      <CircularProgress size={24} />
+                      <Typography color='text.secondary'>
+                        {isSucursalesLoading ? 'Cargando sucursales...' : 'Cargando categorias...'}
+                      </Typography>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table.getFilteredRowModel().rows.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    No data available
                   </td>
                 </tr>
               </tbody>
@@ -466,6 +664,9 @@ const TablaCategoria = () => {
         titulo={TraduccionPages(params)?.Reseervaciones.ConfiguracionDropDown.modificar}
         setOpen={value => setOpen(value)}
         updateTable={updateTable}
+
+        // El drawer de editar tambien usa la sucursal filtrada para no actualizar la empresa principal por error.
+        empresaId={selectedEmpresaId}
       />
     </>
   )

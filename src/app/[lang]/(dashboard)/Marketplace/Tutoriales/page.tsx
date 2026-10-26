@@ -1,22 +1,19 @@
 'use client'
 
-import AddTutorialDrawer from '@/components/Tutorial/AddTutorialDrawer'
 import TutorialContent from '@/components/Tutorial/TutorialContent'
 import VideoList from '@/components/Tutorial/VideoPlayList'
-import { Grid } from '@mui/material'
+import { Card, CardContent, Grid, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { GetTutorial } from '@/libs/Tutorial/TutorialRequestApi'
 import type { TutorialTypes } from '@/types/apps/Tutorial/TutorialTypes'
 import { useAtom } from 'jotai'
 import { updatePlayList } from '@/components/Tutorial/atom'
 import { usePathname } from 'next/navigation'
-import ButtonCreate from '@/components/Tutorial/ButtonCreate'
-import { ACTION_IDS } from '@/const/actionIds'
+import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 
 const TutorialPage = () => {
   const [update] = useAtom(updatePlayList)
-  const [open, setOpen] = useState(false)
   const [data, setData] = useState<Array<TutorialTypes>>([])
   const pathname = usePathname()
 
@@ -30,15 +27,18 @@ const TutorialPage = () => {
     })
   }, [update])
 
-  const handleOpenDrawer = () => {
-    setOpen(prev => !prev)
-  }
-
   return (
-    <>
-      <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_REFERRAL}>
-        <AddTutorialDrawer open={open} setOpen={setOpen} titulo='Agregar Tutorial' />
-      </AccionPermisoWrapper>
+    <AccionPermisoWrapper
+      submoduloId={SUBMODULE_IDS.MARKETPLACE_TUTORIALES}
+      accionId={ACTION_IDS.MARKETPLACE_VER_TUTORIALES}
+      defaultChildren={
+        <Card>
+          <CardContent>
+            <Typography color='text.secondary'>No tienes permiso para ver tutoriales.</Typography>
+          </CardContent>
+        </Card>
+      }
+    >
       <Grid container spacing={4}>
         <Grid item xs={8.6}>
           <TutorialContent />
@@ -48,15 +48,10 @@ const TutorialPage = () => {
             <Grid item xs={12} className='flex justify-end'>
               <VideoList dataPlayList={data} />
             </Grid>
-            <Grid item xs={12} className='flex justify-end'>
-              <AccionPermisoWrapper accionId={ACTION_IDS.AGREGAR_TUTORIAL_REFERRAL}>
-                <ButtonCreate handleOpenDrawer={handleOpenDrawer} />
-              </AccionPermisoWrapper>
-            </Grid>
           </Grid>
         </Grid>
       </Grid>
-    </>
+    </AccionPermisoWrapper>
   )
 }
 

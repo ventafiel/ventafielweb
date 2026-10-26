@@ -132,7 +132,7 @@ const BillingCard = ({ open, setOpen, code }: BillingCardProps) => {
         <DialogCloseButton onClick={() => setOpen(false)} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
-        <DialogTitle variant='h4' className='flex flex-col gap-2 text-center p-6 sm:pbs-16 sm:pbe-6 sm:pli-16'>
+        <DialogTitle variant='h2' className='flex flex-col gap-2 text-center p-6 sm:pbs-16 sm:pbe-6 sm:pli-16'>
           Referimiento
         </DialogTitle>
         <DialogContent className='overflow-visible pbs-0 p-6 sm:pli-16'>

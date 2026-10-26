@@ -337,7 +337,7 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
             />
           </div>
         </div>
-        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-end sm:items-center gap-4'>
           <CustomTextField
             select
             value={table.getState().pagination.pageSize}
@@ -348,7 +348,11 @@ const TableComprobantesVentas = ({ ProductosData, FiltroData }: { ProductosData:
             <MenuItem value='25'>25</MenuItem>
             <MenuItem value='50'>50</MenuItem>
           </CustomTextField>
-          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={handleClick}>
+          <Button
+            startIcon={<i className='tabler-search' />}
+            className='is-full sm:is-auto self-end sm:self-auto'
+            onClick={handleClick}
+          >
             Buscar
           </Button>
           <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>

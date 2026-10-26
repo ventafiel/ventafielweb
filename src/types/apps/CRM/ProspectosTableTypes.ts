@@ -1,4 +1,5 @@
 export type ProspectosTableTypes = {
+  code?: string
   appName?: string
   id?: number
   name?: string
@@ -80,4 +81,83 @@ export type ProspectosTableTypes = {
   appStatus?: number
   dealsCount?: number
   totalPages?: number
+}
+export type ProspectoResponse = {
+  status_procpects?: number
+  code?: string
+  customerCode?: string
+  tipoMarketplace?: string
+  contactCode?: string
+  name?: string
+  acciones?: string
+  fullName?: string
+  nameTwo?: string
+  contactAddress?: string
+  contactAddressTwo?: string
+    pais?: string
+  city?: string
+  zone?: string
+  phoneNumber?: string
+  mobilePhoneNumber?: string
+  salesPersonCode?: string
+  lastDateModified?: Date | string | null
+  vatRegistrationNumber?: string
+  email?: string
+  companyNumber?: string
+  companyName?: string
+  type?: number
+  facturacionTransaccion?: number
+  extensionNumber?: string
+  firstName?: string
+  middleName?: string
+  surName?: string
+  surImageUrl?: string
+  jobTitle?: string
+  blocked?: number
+  pictureDirectory?: string
+  birthday?: Date | string | null
+  contactTypeEnum?: number
+  contactTypeDesc?: string
+  companyId?: string
+  hasPortal?: boolean
+  createdAt?: Date | string
+  createdBy?: number
+  instagram?: string
+  faceBook?: string
+  linkedin?: string
+  whatsApp?: string
+  employeesAmount?: number
+  computersAmount?: number
+  clientsAmount?: number
+  vehiculesAmount?: number
+  createdName?: string
+  createdImageUrl?: string
+  sellerId?: number
+  sellerName?: string
+  supportSellerId?: number
+  supportSellerName?: string
+  supportSellerImageUrl?: string
+  customerServiceEmployerId?: string
+  customerServiceId?: number
+  customerServiceName?: string
+  customerServiceImageUrl?: string
+  sucursalesAmount?: number
+  typeOfProspect?: string
+  typePlan?: string
+  countryId?: number
+  cityId?: number
+  transacciones_diarias?: number
+  dealsCount?: number
+  id?: number
+  isEnabled?: boolean
+  isNull?: boolean
+  appStatus?: number | null
+  bandera?: string
+  appName?: string
+  totalPages?: number
+  sellerCellType?: number
+  superviorName?: string
+  supervisorFoto?: string
+  empresaUserEmail?: string
+  countryName?: string
 }

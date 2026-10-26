@@ -22,6 +22,105 @@ export const GetPacientesAutorizaciones = async (empresaId) => {
 
 }
 
+const GetSolicitudesMedicasCalendarioEndpointEmpresa = async (empresaId, filters = {}) => {
+  try {
+    const params = new URLSearchParams()
+
+    if (filters.doctorId) params.append('doctorId', filters.doctorId)
+    if (filters.categoriaServicioId) params.append('categoriaServicioId', filters.categoriaServicioId)
+    if (filters.categoriaDoctorId) params.append('categoriaDoctorId', filters.categoriaDoctorId)
+    if (filters.busqueda) params.append('busqueda', filters.busqueda)
+
+    const query = params.toString() ? `?${params}` : ''
+
+    const response = await fetch(`${EmpresaApI}/Empresas/Empresas/${empresaId}/SolicitudesMedicasCalendario${query}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    })
+
+    if (!response.ok) throw new Error('Error al obtener solicitudes médicas del calendario')
+
+    return await response.json()
+  } catch (error) {
+    throw new Error(error.message || 'Error al obtener solicitudes médicas del calendario')
+  }
+}
+
+const GetSolicitudesMedicasCalendarioPorPaciente = async (empresaId, filters = {}) => {
+  try {
+    if (filters.usarEndpointEmpresa) {
+      return await GetSolicitudesMedicasCalendarioEndpointEmpresa(empresaId, filters)
+    }
+
+    const pacientes = await GetPacientesAutorizaciones(empresaId)
+
+    if (!pacientes || pacientes.length === 0) return []
+
+    const solicitudesPorPaciente = await Promise.all(
+      pacientes.map(async paciente => {
+        const pacienteId = paciente.pacienteId || paciente.Id || paciente.id
+
+        if (!pacienteId) return []
+
+        try {
+          const solicitudes = await GetSolicitudesMedicasByPacienteId(pacienteId)
+
+          return (solicitudes || []).map(solicitud => ({
+            ...solicitud,
+            pacienteId: solicitud.pacienteId || pacienteId,
+            nombrePaciente: solicitud.nombrePaciente || paciente.nombres || paciente.nombre || '',
+            cedulaPaciente: solicitud.cedulaPaciente || paciente.cedula || '',
+            nombreDoctor: solicitud.nombreDoctor || solicitud.doctorNombre || '',
+            nombreServicio: solicitud.nombreServicio || solicitud.nombreSolicitud || '',
+            precioServicio: solicitud.precioServicio || solicitud.precio || 0
+          }))
+        } catch {
+          return []
+        }
+      })
+    )
+
+    const busqueda = filters.busqueda?.trim().toLowerCase()
+
+    return solicitudesPorPaciente.flat().filter(solicitud => {
+      const doctorId = solicitud.doctorId || solicitud.doctorID || solicitud.medicoId
+      const categoriaServicioId = solicitud.categoriaServicioId || solicitud.categoriaServicioID
+      const categoriaDoctorId = solicitud.categoriaDoctorId || solicitud.categoriaDoctorID
+
+      const matchesDoctor = !filters.doctorId || !doctorId || String(doctorId) === String(filters.doctorId)
+
+      const matchesCategoriaServicio = !filters.categoriaServicioId ||
+        !categoriaServicioId ||
+        String(categoriaServicioId) === String(filters.categoriaServicioId)
+
+      const matchesCategoriaDoctor = !filters.categoriaDoctorId ||
+        !categoriaDoctorId ||
+        String(categoriaDoctorId) === String(filters.categoriaDoctorId)
+
+      const searchText = [
+        solicitud.nombreSolicitud,
+        solicitud.nombrePaciente,
+        solicitud.cedulaPaciente,
+        solicitud.nombreDoctor,
+        solicitud.nombreServicio,
+        solicitud.estado
+      ].filter(Boolean).join(' ').toLowerCase()
+
+      return matchesDoctor && matchesCategoriaServicio && matchesCategoriaDoctor && (!busqueda || searchText.includes(busqueda))
+    })
+  } catch (error) {
+    throw new Error(error.message || 'Error al obtener solicitudes mÃ©dicas del calendario')
+  }
+}
+
+export const GetSolicitudesMedicasCalendario = async (empresaId, filters = {}) => {
+  if (filters.usarFallbackPorPaciente) {
+    return await GetSolicitudesMedicasCalendarioPorPaciente(empresaId, filters)
+  }
+
+  return await GetSolicitudesMedicasCalendarioEndpointEmpresa(empresaId, filters)
+}
+
 export const GetSolicitudesMedicasByPacienteId = async (pacienteId) => {
   try {
 
@@ -498,7 +597,8 @@ export const createDoctor = async (doctorData) => {
       email: doctorData.email || '',
       telefono: doctorData.telefono || '',
       imagesUrl: doctorData.imagesUrl || '',
-      cedula: doctorData.cedula || ''
+      cedula: doctorData.cedula || '',
+      disponibilidad: doctorData.disponibilidad || undefined
     };
 
     const response = await fetch(`${EmpresaApI}/Empresas/Doctores`, {
@@ -532,7 +632,8 @@ export const updateDoctor = async (id, doctorData) => {
       email: doctorData.email || '',
       telefono: doctorData.telefono || '',
       imagesUrl: doctorData.imagesUrl || '',
-      cedula: doctorData.cedula || ''
+      cedula: doctorData.cedula || '',
+      disponibilidad: doctorData.disponibilidad || undefined
     };
 
     const response = await fetch(`${EmpresaApI}/Empresas/Doctores/${id}`, {

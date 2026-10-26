@@ -33,20 +33,23 @@ import CustomTextField from '@core/components/mui/TextField'
 
 import tableStyles from '@core/styles/table.module.css'
 
-import { CardContent, Switch } from '@mui/material'
+import { CardContent, CircularProgress, Switch } from '@mui/material'
 
 import { TraduccionPages } from '@/utils/TraduccionPages'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import type { OperadoresType } from '@/types/apps/Reservaciones/OperadoresTypes'
 import type { Locale } from '@/configs/i18n'
 import OptionMenu from '@/@core/components/option-menu'
 import { getLocalizedUrl } from '@/utils/i18n'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { DeleteOperador, GetOperadores } from '@/libs/ReservacionesApi/OperadoresRequest'
+import { DeleteOperador } from '@/libs/ReservacionesApi/OperadoresRequest'
 import { UpdateReservacionDisponibleStatus } from '@/libs/ReservacionesApi/ReservacionesRequest'
+import { GetSucursales } from '@/libs/ReservacionesApi/Empresa_Servicio'
+import { normalizeReservacionesSucursalOptions } from '../Localidades/sucursalContext'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import Swal from 'sweetalert2'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -61,6 +64,9 @@ type UsersTypeWithAction = OperadoresType & {
   action?: string
 }
 
+/**
+ * Filtro difuso global para busqueda en tabla con tanstack.
+ */
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
@@ -104,53 +110,121 @@ const DebouncedInput = ({
 
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
+/**
+ * Props de la tabla de operadores.
+ */
+type TablaOperadoresProps = {
+  tableData?: any[]
+  isLoading?: boolean
+}
+
+/**
+ * Tabla de operadores con acciones de edicion, eliminacion y estado.
+ */
+const TablaOperadores = ({ tableData, isLoading = false }: TablaOperadoresProps) => {
   const { lang: locale } = useParams()
   const params = useParams()
+  const router = useRouter()
 
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
   const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [data, setData] = useState(...[tableData])
+  const [data, setData] = useState<any[]>(tableData ?? [])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [sucursales, setSucursales] = useState<any[]>([])
+  const [selectedSucursal, setSelectedSucursal] = useState<number | null>(null)
+
+  /**
+   * Mantiene ids de operadores con actualizacion de estado en curso
+   * para bloquear doble click mientras se confirma la API.
+   */
+  const [pendingStatusIds, setPendingStatusIds] = useState<Set<number>>(new Set())
   const InfoUser = JSON.parse(localStorage.getItem("Values")!)
 
-  const values = JSON.parse(localStorage.getItem('Values')!)
-
-  const fetchData = async () => {
-    const res = await GetOperadores(values.empresaId);
-
-    setData(...[res])
+  /**
+   * Aplica un cambio optimista local del switch de disponibilidad.
+   *
+   * @param operadorId Id del operador a actualizar.
+   * @param nextStatus Nuevo estado de disponibilidad.
+   */
+  const patchOperadorStatus = (operadorId: number, nextStatus: boolean) => {
+    setData((prevData: any[]) =>
+      prevData.map((item: any) => item.Id === operadorId ? { ...item, isEnable: nextStatus } : item)
+    )
   }
 
+  /**
+   * Elimina un operador confirmado por el usuario y sincroniza la tabla.
+   */
   const EliminarOperador = async (row: any) => {
     const params = {
-      empresaid: InfoUser.empresaId,
-      OperadorID: row.Id,
+      EmpresaId: InfoUser.empresaId,
+      OperadorId: row.Id,
       usuarioid: InfoUser.usuarioid
     }
 
+    const result = await Swal.fire({
+      title: 'Confirmacion',
+      text: 'Estas seguro de eliminar este operador?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Si, eliminar',
+      cancelButtonText: 'Cancelar'
+    })
+
+    if (!result.isConfirmed) {
+      return
+    }
+
     await DeleteOperador(params)
+
+    await Swal.fire({
+      text: 'Operador Eliminado correctamente',
+      icon: 'success',
+      confirmButtonText: 'Aceptar'
+    })
 
     setData((prevData: any) => prevData.filter((item: any) => item.Id !== row.Id))
   }
 
 
+  /**
+    * Cambia disponibilidad con estrategia optimista:
+    * 1) actualiza UI al instante,
+    * 2) persiste en backend,
+    * 3) revierte si la API falla.
+   */
   const UpdateStatus = async (row: any) => {
+    const operadorId = Number(row.Id)
+
+    if (pendingStatusIds.has(operadorId)) return
+
+    const previousStatus = Boolean(row.isEnable)
+    const nextStatus = !previousStatus
+
+    patchOperadorStatus(operadorId, nextStatus)
+    setPendingStatusIds(prev => new Set(prev).add(operadorId))
 
     const params = {
       empresaid: InfoUser.empresaId,
-      status: (row.isEnable == true ? false : true),
+      status: nextStatus,
       Reservacion: row.Id,
       usuarioid: InfoUser.usuarioid
     }
 
-    await UpdateReservacionDisponibleStatus(params).then((res) => {
-      if (res) {
-        fetchData()
-      }
-    })
+    try {
+      await UpdateReservacionDisponibleStatus(params)
+    } catch {
+      patchOperadorStatus(operadorId, previousStatus)
+    } finally {
+      setPendingStatusIds(prev => {
+        const next = new Set(prev)
+
+        next.delete(operadorId)
+
+        return next
+      })
+    }
 
     // const dataRequest = await GetReservaciones_Disponible(params.empresaid)
 
@@ -158,8 +232,45 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   }
 
   useEffect(() => {
-    setData(tableData)
+    setData(tableData ?? [])
   }, [tableData, setData])
+
+  // load sucursales
+  useEffect(() => {
+    let mounted = true
+
+    const load = async () => {
+      try {
+        const InfoUser = JSON.parse(localStorage.getItem('Values') ?? '{}')
+
+        const principalNombre =
+          InfoUser.empresaName ?? InfoUser.empresa ?? InfoUser.nombreEmpresa ?? 'Sucursal principal'
+
+        const fallback = {
+          empresaId: Number(InfoUser.empresaId),
+          rnc: InfoUser.rnc,
+          nombre: principalNombre
+        }
+
+        const resp = await GetSucursales({ empresaId: InfoUser?.empresaId })
+
+        if (!mounted) return
+
+        const normalized = normalizeReservacionesSucursalOptions(resp, fallback)
+
+        setSucursales(normalized)
+      } catch {
+        if (!mounted) return
+        setSucursales([])
+      }
+    }
+
+    void load()
+
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   // Hooks
   // const { lang: locale } = useParams()
@@ -176,7 +287,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                 submoduloId={SUBMODULE_IDS.OPERADORES}
                 options={[
                   {
-                    text: 'Editar',
+                    text: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.editar ?? 'Edit',
                     icon: 'tabler-edit text-[22px]',
                     accionId: ACTION_IDS.MODIFICAR_OPERARIO,
                     linkProps: {
@@ -184,14 +295,13 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                     },
                     menuItemProps: {
                       onClick: () => {
-                        location.href = getLocalizedUrl(`/Reservaciones/Configuracion/AddOperarios?id=${row.original.Id}`, locale as Locale)
+                        router.push(getLocalizedUrl(`/Reservaciones/Configuracion/AddOperarios?id=${row.original.Id}`, locale as Locale))
                       }
                     }
                   },
                   {
-                    text: 'Eliminar',
+                    text: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.eliminar ?? 'Delete',
                     icon: 'tabler-trash text-[22px]',
-                    accionId: ACTION_IDS.ELIMINAR_OPERARIO,
                     linkProps: {
                       className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                     },
@@ -220,7 +330,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('Nombre', {
-        header: 'Nombre',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.nombre ?? 'Name',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {getAvatar({ avatar: row.original.Image_Url })}
@@ -234,7 +344,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('Titulo', {
-        header: 'titulo',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.titulo ?? 'Title',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -262,7 +372,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         )
       }),
       columnHelper.accessor('FechaCreacion', {
-        header: 'Fecha Creacion',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.fechaCreacion ?? 'Creation Date',
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             {/* {getAvatar({ avatar: row.original.avatar, fullName: row.original.fullName })} */}
@@ -275,12 +385,42 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
           </div>
         )
       }),
+      columnHelper.accessor('Id', {
+        id: 'Sucursal',
+        header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch',
+        cell: ({ row }) => (
+          <div className='flex items-center gap-4'>
+            <div className='flex flex-col'>
+              <Typography color='text.primary' className='font-medium'>
+                {(() => {
+                  const orig: any = row.original
+
+                  if (orig.SucursalNombre) return orig.SucursalNombre
+                  if (orig.sucursal && typeof orig.sucursal === 'string') return orig.sucursal
+                  if (orig.Sucursal && typeof orig.Sucursal === 'string') return orig.Sucursal
+
+                  const found = sucursales.find(s => Number(s.empresaId) === Number(orig.SucursalId))
+
+                  if (found && (found.nombre || found.SucursalNombre)) return found.nombre || found.SucursalNombre
+
+                  return orig.SucursalId ?? orig.empresaId ?? '-'
+                })()}
+              </Typography>
+            </div>
+          </div>
+        )
+      }),
       columnHelper.accessor('isEnable', {
         header: TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.disponibilidad,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
             <div className='flex flex-col'>
-              <Switch color='primary' onClick={() => UpdateStatus(row.original)} checked={row.original.isEnable}></Switch>
+              <Switch
+                color='primary'
+                onChange={() => UpdateStatus(row.original)}
+                checked={row.original.isEnable}
+                disabled={pendingStatusIds.has(Number(row.original.Id))}
+              ></Switch>
             </div>
           </div>
         )
@@ -291,7 +431,16 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
   )
 
   const table = useReactTable({
-    data: data as any[],
+    data: useMemo(() => {
+      if (!selectedSucursal || selectedSucursal <= 0) return data as any[]
+
+      return (data as any[]).filter(item => {
+        const raw = item?.sucursal ?? item?.Sucursal ?? item?.SucursalId ?? item?.empresaId
+        const id = Number(raw)
+
+        return Number.isFinite(id) && id === Number(selectedSucursal)
+      })
+    }, [data, selectedSucursal]),
     columns,
     filterFns: {
       fuzzy: fuzzyFilter
@@ -319,6 +468,9 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
+  /**
+   * Renderiza el avatar del operador.
+   */
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
 
@@ -335,23 +487,49 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
         </CardContent>
 
         <div className='flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4'>
-          <CustomTextField
-            select
-            value={table.getState().pagination.pageSize}
-            onChange={e => table.setPageSize(Number(e.target.value))}
-            className='is-[70px]'
-          >
-            <MenuItem value='10'>10</MenuItem>
-            <MenuItem value='25'>25</MenuItem>
-            <MenuItem value='50'>50</MenuItem>
-          </CustomTextField>
+          <div className='flex items-end gap-3 w-full md:w-auto'>
+            <div className='flex flex-col'>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1, visibility: 'hidden' }}>
+                {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch'}
+              </Typography>
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={value => setGlobalFilter(String(value))}
+                placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.buscar}
+                className='is-full sm:is-auto'
+              />
+            </div>
+
+            <div className='flex flex-col'>
+              <Typography variant='subtitle2' fontWeight={600} sx={{ mb: 1 }}>
+                {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.sucursal ?? 'Branch'}
+              </Typography>
+              <CustomTextField
+                select
+                value={selectedSucursal ?? 0}
+                onChange={e => setSelectedSucursal(Number(e.target.value) || null)}
+                className='is-[220px]'
+              >
+                <MenuItem value={0}>{TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.todos ?? 'All'}</MenuItem>
+                {sucursales.map(s => (
+                  <MenuItem key={s.empresaId} value={s.empresaId}>{s.nombre}</MenuItem>
+                ))}
+              </CustomTextField>
+            </div>
+          </div>
+
           <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.buscar}
-              className='is-full sm:is-auto'
-            />
+            <CustomTextField
+              select
+              value={table.getState().pagination.pageSize}
+              onChange={e => table.setPageSize(Number(e.target.value))}
+              className='is-[70px]'
+            >
+              <MenuItem value='10'>10</MenuItem>
+              <MenuItem value='25'>25</MenuItem>
+              <MenuItem value='50'>50</MenuItem>
+            </CustomTextField>
+
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_OPERADORES}>
               <Button
                 color='secondary'
@@ -370,7 +548,7 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                 className='is-full sm:is-auto'
                 href='Configuracion/AddOperarios'
               >
-                Crear Operario
+                {TraduccionPages(params)?.Reseervaciones.ConfiguracionOperadores.botonCrear ?? 'Create Operator'}
               </Button>
             </AccionPermisoWrapper>
           </div>
@@ -405,7 +583,18 @@ const TablaOperadores = ({ tableData }: { tableData?: any[] }) => {
                 </tr>
               ))}
             </thead>
-            {table?.getFilteredRowModel().rows.length === 0 ? (
+            {isLoading ? (
+              <tbody>
+                <tr>
+                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                    <div className='flex items-center justify-center gap-2 py-3'>
+                      <CircularProgress size={18} />
+                      <span>Cargando datos...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            ) : table?.getFilteredRowModel().rows.length === 0 ? (
               <tbody>
                 <tr>
                   <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>

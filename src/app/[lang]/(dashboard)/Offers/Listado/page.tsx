@@ -22,7 +22,8 @@ import {
   TextField,
 
   //Paper,
-  Grid
+  Grid,
+
 
   // Box
 } from '@mui/material'
@@ -644,12 +645,24 @@ function Listado() {
                                           </p>
                                         </HtmlTooltip>
                                       </Typography>
+                                      <div style={{ lineHeight: '18px', minHeight: '36px' }}>
+                                      {
+                                        (offer.fecha_inicio == null && offer.fecha_fin == null) ?
+                                        <>  
                                       <Typography variant='body2'>
+                                        Creacion : <strong>{formatDate(offer.created)}</strong>{' '}
+                                      </Typography>
+                                        </> :
+                                        <>
+                                        <Typography variant='body2'>
                                         Publicacion : <strong>{formatDate(offer.fecha_fin)}</strong>{' '}
                                       </Typography>
                                       <Typography variant='body2'>
                                         Creacion : <strong>{formatDate(offer.fecha_inicio)}</strong>{' '}
                                       </Typography>
+                                        </>
+                                      }                                      
+                                    </div>
                                     </div>
                                     <div
                                       className='card-body'

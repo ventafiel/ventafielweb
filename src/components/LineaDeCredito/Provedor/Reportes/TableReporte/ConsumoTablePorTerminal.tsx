@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import { rankItem } from '@tanstack/match-sorter-utils'
@@ -64,7 +64,7 @@ const ConsumoTablePorTerminal: React.FC<ConsumoTablePorTerminalProps> = ({
   params,
   setParams
 }) => {
-  const [rowSelection, setRowSelection] = React.useState({})
+  const [rowSelection, setRowSelection] = useState({})
 
 
   const columns = useMemo(() => [

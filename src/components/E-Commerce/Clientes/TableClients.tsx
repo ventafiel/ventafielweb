@@ -45,11 +45,9 @@ import tableStyles from '@core/styles/table.module.css'
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { CardHeader, CircularProgress } from '@mui/material'
 import type { OrdersByClientsType } from '@/types/apps/Shopping/ClientesTypes'
-import OptionMenu from '@/@core/components/option-menu'
 
 import { GetOrdersByClients } from '@/libs/Ecommerce/UsersPurchasesApi'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
-import PermisosAcciones from '@/components/PermisosAcciones'
 import { ACTION_IDS } from '@/const/actionIds'
 import OrdenCliente from './OrdenCliente'
 
@@ -134,61 +132,7 @@ const TableClients = () => {
 
     const columns = useMemo<ColumnDef<TerminalsTypeWithAction, any>[]>(
         () => [
-            {
-                id: 'select',
-                header: () => (
-                    ''
-                ),
-                cell: ({ row }) => (
-                    <div>
-                        <div style={{ display: 'inline-block', marginRight: '10px' }}>
-                            <PermisosAcciones
-                                options={[
-                                    {
-                                        text: 'Detalle Cliente',
-                                        icon: 'tabler-calendar text-[22px]',
-                                        accionId: ACTION_IDS.DETALLE_CLIENTE_ORDEN,
-                                        linkProps: {
-                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                                        },
-                                        menuItemProps: {
-                                            disabled: false,
-                                            onClick: () => {
-                                                console.error(row)
-                                            }
-                                        }
-                                    },
-                                    {
-                                        text: 'Crear Orden de Compra',
-                                        icon: 'tabler-calendar text-[22px]',
-                                        linkProps: {
-                                            className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                                        },
-                                        menuItemProps: {
-                                            disabled: false,
-                                            onClick: () => {
-                                                setOpenOrden(true)
-                                            }
-                                        }
-                                    }
-
-                                ]}
-                            >
-                                {(filteredOptions) => (
-                                    <OptionMenu
-                                        iconClassName='text-[22px] text-textSecondary'
-                                        options={filteredOptions}
-                                    />
-                                )}
-                            </PermisosAcciones>
-                        </div>
-                        <div style={{ display: 'inline-block' }}>
-                            <Typography className='font-medium' color='text.primary'></Typography>
-                        </div>
-                    </div>
-                )
-            },
-
+            
             columnHelper.accessor('nombreCliente', {
                 header: 'NOMBRE',
                 cell: ({ row }) => (

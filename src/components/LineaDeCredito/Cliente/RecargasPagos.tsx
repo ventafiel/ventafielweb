@@ -43,12 +43,10 @@ import tableStyles from '@core/styles/table.module.css'
 
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { CircularProgress, Grid } from '@mui/material'
-import type { RecargaPagos, RecargasPagoCards } from '@/types/apps/LineaDeCredito/Reportes'
+import type { RecargaPagos } from '@/types/apps/LineaDeCredito/Reportes'
 
 import OptionMenu from '@/@core/components/option-menu'
-import StatisticsCard from '../Provedor/Reportes/StatisticsCard'
 import { GetRecargasPagos } from '@/libs/CreditcLine/reportes'
-import { formatNumber } from '@/utils/formatNumber'
 import MonthSelector2 from '@/components/Years, Moths & Days selectors/MonthSelector2'
 import YearSelector2 from '@/components/Years, Moths & Days selectors/YearSelector2'
 
@@ -91,7 +89,6 @@ const RecargasPagos = () => {
     //const [params] = useAtom(paramsNavigationLc)
 
     const [data, setData] = useState<RecargaPagos[]>([]);
-    const [dataCard, setDataCard] = useState<RecargasPagoCards>({ productos: 0, monto: 0 });
 
     const [mes, setMes] = useState<number>(1)
     const [year, setYear] = useState<number>(new Date().getFullYear())
@@ -124,10 +121,6 @@ const RecargasPagos = () => {
 
             setData(res.reporteRecargasPagos as RecargaPagos[])
             setTotal(Number(res.numberOfPages) * rows)
-            setDataCard({
-                monto: Number(res.montoTotal),
-                productos: Number(res.cantidadTotal)
-            })
 
             /*setDataCard((prev) => ({
                 ...prev,
@@ -362,25 +355,6 @@ const RecargasPagos = () => {
     return (
         <>
             <div>
-                <StatisticsCard
-                    title='Resumen'
-                    subtitle='Actualizado hace un mes'
-                    data={[
-                        {
-                            stats: formatNumber(dataCard.productos),
-                            title: 'Productos',
-                            color: 'primary',
-                            icon: 'tabler-chart-pie-2'
-                        },
-                        {
-                            color: 'info',
-                            stats: formatNumber(dataCard.monto),
-                            title: 'Monto',
-                            icon: 'tabler-users'
-                        }
-                    ]
-                    }
-                />
                 <Card className='mt-5'>
                     <CardContent className='mt-5'>
                         <Typography variant='h2' component='h2'>

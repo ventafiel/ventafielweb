@@ -17,6 +17,8 @@ interface Props {
   open: boolean;
   onClose: () => void;
   Refrescardata: () => void;
+  onSuccess?: (message: string) => void;
+  onError?: (message: string) => void;
   editData?: ActivoCreateRequest | null;
   isEditing?: boolean;
 }
@@ -40,6 +42,8 @@ const DialogCreateActivo: React.FC<Props> = ({
   open,
   onClose,
   Refrescardata,
+  onSuccess,
+  onError,
   editData = null,
   isEditing = false
 }) => {
@@ -98,10 +102,11 @@ const DialogCreateActivo: React.FC<Props> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    const numericFields = new Set(['activoId', 'clienteId', 'empresaId', 'monto', 'descuento', 'status']);
 
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'monto' || name === 'descuento' || name === 'status' ? Number(value) : value
+      [name]: numericFields.has(name) ? (value === '' ? 0 : Number(value)) : value
     }));
   };
 
@@ -112,15 +117,18 @@ const DialogCreateActivo: React.FC<Props> = ({
         const { id, ...dataToUpdate } = formData;
 
         await UpdateOrder(id, { ...dataToUpdate, usuarioid: valor.usuarioid });
+        onSuccess?.('Orden actualizada exitosamente');
       } else {
 
         await CreateOrder(formData);
+        onSuccess?.('Orden creada exitosamente');
       }
 
       Refrescardata();
       onClose();
     } catch (error) {
       console.error('Error al guardar:', error);
+      onError?.(isEditing ? 'Error al actualizar la orden' : 'Error al crear la orden');
     }
   };
 
@@ -147,6 +155,7 @@ const DialogCreateActivo: React.FC<Props> = ({
               type="number"
               value={formData.activoId}
               onChange={handleChange}
+                disabled={isEditing}
             />
           </Grid>
 

@@ -31,6 +31,9 @@ export type FacturaType = {
   direccion3: string | null
   ncf: string | null
   encfTracker: string | null
+  StatusDgii: string | null,
+  ncfModificado: string | null,
+  fechaModificado: string | null
 }
 
 export type FacturaCardsType = {

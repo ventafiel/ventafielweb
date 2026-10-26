@@ -23,10 +23,15 @@ const ConnectionsTab = dynamic(() => import('@mui/material/Grid'))
 const EstadoCuenta = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/EstadoCuenta'))
 const ResumenConsumos = dynamic(() => import('@/components/LineaDeCredito/Provedor/Cliente/ResumenConsumos'))
 
+const SolicitudTarjetaTab = dynamic(
+  () => import('@/components/LineaDeCredito/Cliente/Tarjetas/SolicitudTarjeta/SolicitudTarjetaTab')
+)
+
 // Vars
 const tabContentList = (): { [key: string]: ReactElement } => ({
   tarjetaHabiente: <TarjetaHabiente />,
   tarjeta: <Tarjeta />,
+  solicitudTarjeta: <SolicitudTarjetaTab />,
   consumo: <Consumo />,
   tickets: <Tickets />,
   security: <SecurityTab />,

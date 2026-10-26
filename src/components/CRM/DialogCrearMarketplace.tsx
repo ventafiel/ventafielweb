@@ -29,9 +29,9 @@ import AppInfoTab from './AppModule/DialogCreation/AppInfoTab';
 import { TraduccionPages } from '@/utils/TraduccionPages';
 
 // API Imports
-import { 
-  GetAllProducts, 
-  GetAppCategories, 
+import {
+  GetAllProducts,
+  GetAppCategories,
   CreateClient,
   CreateEmpresaInVentafiel,
   CreateContactoInEmpresaVentafiel,
@@ -44,7 +44,7 @@ import { PostNewApp } from '@/libs/CRMApi/AppsRequests';
 import Swal from 'sweetalert2';
 
 // Type Imports
-import type { ProspectosTableTypes } from '@/types/apps/CRM/ProspectosTableTypes';
+import type { ProspectoResponse } from '@/types/apps/CRM/ProspectosTableTypes';
 import type { Product, AppCategory, ClientParams } from '@/types/apps/CRM/AppCRMTypes';
 
 // Atoms
@@ -55,7 +55,7 @@ import { ClientInformationForm, ValidationErrorsAtom } from '@/types/apps/CRM/Ap
 type DialogCrearMarketplaceProps = {
   open: boolean;
   onClose: () => void;
-  prospectData: ProspectosTableTypes | null;
+  prospectData: ProspectoResponse | null;
   onSuccess?: () => void;
 };
 
@@ -63,32 +63,32 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
   const params = useParams();
   const [isLoading, setIsLoading] = useState(false);
   const [value, setValue] = useState('App');
-  
+
   const [clientInformationForm, setclientInformationForm] = useAtom(ClientInformationForm);
-  const [validationErros, ] = useAtom(ValidationErrorsAtom);
+  const [validationErros,] = useAtom(ValidationErrorsAtom);
   const resetValidationErrors = useResetAtom(ValidationErrorsAtom);
-  
+
   const [ProductsSelected, setProductsSelected] = useState<string[]>([]);
   const [ProductsSelectedId, setProductsSelectedId] = useState<string[]>([]);
   const [tipoMarketplace, setTipoMarketplace] = useState<string>('');
   const [Category, setCategory] = useState<AppCategory[]>([]);
   const [Products, setProducts] = useState<Product[]>([]);
-  
-  const whatIsThisFor = 0; 
+
+  const whatIsThisFor = 0;
 
   useEffect(() => {
     if (open) {
       resetValidationErrors();
       GetAppCategoriesAsync();
       GetProductsAsync();
-      
+
       if (prospectData) {
         setclientInformationForm(prev => ({
           ...prev,
           ClientType: 1,
           BusinessName: prospectData.companyName || '',
           BusinessRNC: prospectData.vatRegistrationNumber || '',
-          BusinessAdress: prospectData.address || '',
+          BusinessAdress: prospectData.contactAddress || '',
           BusinessPhone: prospectData.phoneNumber || '',
           BusinessEmail: prospectData.email || '',
           ContactName: prospectData.fullName || '',
@@ -232,7 +232,7 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
     };
 
     await CreateAppForm(params);
-    
+
     const appData = {
       appName: clientInformationForm.AppName,
       appRNC: clientInformationForm.BusinessRNC,
@@ -271,7 +271,7 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
 
       try {
         const client = await CreateClient(clientParams);
-        
+
         clientCode = client.No;
         contactCode = client.Primary_Contact_No;
 
@@ -282,14 +282,14 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
           contactCode = existingClient.PrimaryContactNumber;
         }
       } catch (clientError: any) {
-        
+
         try {
           const existingClient = await GetCustomerByRnc(clientInformationForm.BusinessRNC);
-          
+
           if (existingClient && existingClient.ClientCode) {
             clientCode = existingClient.ClientCode;
             contactCode = existingClient.PrimaryContactNumber;
-            
+
           } else {
             throw new Error('No se pudo crear ni encontrar el cliente. Verifique los datos.');
           }
@@ -328,13 +328,13 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
       if (onSuccess) {
         onSuccess();
       }
-      
+
       handleClose();
     } catch (error: any) {
       console.error('Error al crear marketplace:', error);
-      
+
       const errorMessage = error?.message || error?.Message || 'Error desconocido';
-      
+
       Swal.fire({
         icon: 'error',
         title: 'Error',
@@ -359,8 +359,8 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
   };
 
   return (
-    <Dialog 
-      open={open} 
+    <Dialog
+      open={open}
       onClose={handleClose}
       maxWidth="lg"
       fullWidth
@@ -373,14 +373,14 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
           </IconButton>
         </div>
       </DialogTitle>
-      
+
       <DialogContent>
         <TabContext value={value}>
           <TabList onChange={handleChange} aria-label='Crear Marketplace Tabs'>
             <Tab value='App' label='Información de la App' />
             <Tab value='Product' label='Productos' />
           </TabList>
-          
+
           <TabPanel value="App">
             <AppInfoTab
               clientInformationForm={clientInformationForm}
@@ -396,7 +396,7 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
               params={params}
             />
           </TabPanel>
-        
+
           <TabPanel value="Product">
             <Grid container rowSpacing={5} columnSpacing={{ xs: 2, sm: 2, md: 2 }} className='flex justify-center'>
               <Grid item xs={11} >
@@ -410,14 +410,14 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
                     <Grid item xs={12}>
                       <Divider />
                     </Grid>
-                    
+
                     {Products.filter((product) => product.tipoServicio === 'Ventafiel_Module').map((product) => (
                       <Grid key={product.servicioid} item xs={3}>
-                        <Checkbox 
-                          value={product.nombre} 
-                          onChange={handleProductsChange} 
-                          checked={ProductsSelected.includes(product.nombre)} 
-                        /> 
+                        <Checkbox
+                          value={product.nombre}
+                          onChange={handleProductsChange}
+                          checked={ProductsSelected.includes(product.nombre)}
+                        />
                         {product.nombre}
                       </Grid>
                     ))}
@@ -433,27 +433,27 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
                       <Divider />
                     </Grid>
                     <Grid item xs={3}>
-                      <Radio 
-                        value={'0'} 
-                        onChange={handleReservetionChange} 
-                        checked={clientInformationForm.ReservationType == '0'} 
-                      /> 
+                      <Radio
+                        value={'0'}
+                        onChange={handleReservetionChange}
+                        checked={clientInformationForm.ReservationType == '0'}
+                      />
                       Reservacion Espacio
                     </Grid>
                     <Grid item xs={3}>
-                      <Radio 
-                        value={'1'} 
-                        onChange={handleReservetionChange} 
-                        checked={clientInformationForm.ReservationType == '1'} 
-                      /> 
+                      <Radio
+                        value={'1'}
+                        onChange={handleReservetionChange}
+                        checked={clientInformationForm.ReservationType == '1'}
+                      />
                       Reservacion Personal
                     </Grid>
                     <Grid item xs={3}>
-                      <Radio 
-                        value={'2'} 
-                        onChange={handleReservetionChange} 
-                        checked={clientInformationForm.ReservationType == '2'} 
-                      /> 
+                      <Radio
+                        value={'2'}
+                        onChange={handleReservetionChange}
+                        checked={clientInformationForm.ReservationType == '2'}
+                      />
                       Reservacion Empresarial
                     </Grid>
                   </Grid>
@@ -470,11 +470,11 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
                     </Grid>
                     {Products.filter((product) => product.tipoServicio === 'Other_Services').map((product) => (
                       <Grid key={product.servicioid} item xs={2}>
-                        <Checkbox 
-                          value={product.nombre} 
-                          onChange={handleProductsChange} 
-                          checked={ProductsSelected.includes(product.nombre)} 
-                        /> 
+                        <Checkbox
+                          value={product.nombre}
+                          onChange={handleProductsChange}
+                          checked={ProductsSelected.includes(product.nombre)}
+                        />
                         {product.nombre}
                       </Grid>
                     ))}
@@ -492,11 +492,11 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
                     </Grid>
                     {Products.filter((product) => product.tipoServicio === 'Ventafiel_Administration').map((product) => (
                       <Grid key={product.servicioid} item xs={3}>
-                        <Checkbox 
-                          value={product.nombre} 
-                          onChange={handleProductsChange} 
-                          checked={ProductsSelected.includes(product.nombre)} 
-                        /> 
+                        <Checkbox
+                          value={product.nombre}
+                          onChange={handleProductsChange}
+                          checked={ProductsSelected.includes(product.nombre)}
+                        />
                         {product.nombre}
                       </Grid>
                     ))}
@@ -509,17 +509,17 @@ const DialogCrearMarketplace = ({ open, onClose, prospectData, onSuccess }: Dial
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
-        <Button 
-          onClick={handleClose} 
-          variant='outlined' 
+        <Button
+          onClick={handleClose}
+          variant='outlined'
           color='secondary'
           disabled={isLoading}
         >
           Cancelar
         </Button>
-        <Button 
-          onClick={handleSubmit} 
-          variant='contained' 
+        <Button
+          onClick={handleSubmit}
+          variant='contained'
           color='primary'
           disabled={isLoading || !clientInformationForm.AppName}
           startIcon={isLoading ? <CircularProgress size={20} /> : <i className='tabler-check' />}

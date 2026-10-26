@@ -236,10 +236,11 @@ export const CreateEmpresaInVentafiel = async params => {
         email: params.bodyParams.BusinessEmail,
         colorWeb: '',
         password: '',
-        clientCode: params.bodyParams.clientCode,
-        contactCode: params.bodyParams.contactCode,
-        reservationType: params.bodyParams.ReservationType,
-        Tipo: params.bodyParams.TipoEmpresaMarketplace
+        clientCode: params.bodyParams.clientCode || '',
+        contactCode: params.bodyParams.contactCode || '',
+        prospectCode: params.bodyParams.prospectCode || '',
+        reservationType: params.bodyParams.ReservationType || '',
+        Tipo: params.bodyParams.TipoEmpresaMarketplace || ''
       })
     })
 
@@ -504,9 +505,26 @@ export const CreateMagynetNotification = async params => {
   }
 }
 
+/**
+ * Crea la solicitud interna de Mercadeo asociada a una nueva aplicación.
+ * Impide registrar solicitudes sin nombre para evitar títulos con `undefined`.
+ *
+ * @param {{ appName?: string, prospecto?: string, vendedor?: string, creadoPor?: string }} params
+ * Datos descriptivos de la aplicación y de las personas relacionadas.
+ * @returns {Promise<void>}
+ */
 export const CrearSolicitudMercadeo = async params => {
   try {
+    const appName = typeof params?.appName === 'string' ? params.appName.trim() : ''
+
+    if (!appName) {
+      throw new Error('El nombre de la aplicación es requerido para crear la solicitud de mercadeo')
+    }
+
     const token = await getToken()
+
+   
+    const { sellerId} = JSON.parse(localStorage.getItem('Values') || '{}')
 
     const response = await fetch(
       `https://apicloud.magycorp.com:48028/api/InternalServiceRequest/Add?currentUserId=10&CompanySelected=TB`,
@@ -517,16 +535,17 @@ export const CrearSolicitudMercadeo = async params => {
           Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
-          Descripcion: `<h3><strong>Generales de la aplicación</strong></h3><p><br></p><p><strong>Nombre de la aplicación:</strong> ${params.appName}</p><p><strong>Nombre de prospecto:</strong> ${params.prospecto}</p><p><strong>Vendedor:</strong> ${params.vendedor}</p><p><strong>Creador de la aplicación:</strong> ${params.creadoPor}</p><p><br></p>`,
+          Descripcion: `<h3><strong>Generales de la aplicación</strong></h3><p><br></p><p><strong>Nombre de la aplicación:</strong> ${appName}</p><p><strong>Nombre de prospecto:</strong> ${params.prospecto}</p><p><strong>Vendedor:</strong> ${params.vendedor}</p><p><strong>Creador de la aplicación:</strong> ${params.creadoPor}</p><p><br></p>`,
           Tipo: 388,
           Responsable: 0,
           Status: 0,
           Supervisor: 37,
           Valoracion: 0,
           Company: 'TB',
-          UserCreator: 213,
+          UserCreator: Number(sellerId),
+          from: 'VF',
           Attachment: null,
-          DescriptionShort: `${params.appName} - Creación de aplicación, personalización.`,
+          DescriptionShort: `${appName} - Creación de aplicación, personalización.`,
           PaymentDate: null,
           DirectionsTI: null,
           DirecctionID: 41,

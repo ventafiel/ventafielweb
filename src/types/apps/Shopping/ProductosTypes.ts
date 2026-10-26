@@ -7,6 +7,7 @@ export type ProductosTypes2 = {
   descripcion: string
   imageUrl: string
   categoryId: number
+  categorias?: number[]
   iconCategoria: string
   stock: string
   sku: string
@@ -21,8 +22,15 @@ export type ProductosTypes2 = {
   isEnable: boolean
   puntos: number
   puntosTotal: number
+  isSugerido?: boolean | number
+  montoRegalo?: number | null
 
-  itbis: number
+  itbis?: number | null
+  etiquetaId?: number | null
+  etiqueta?: {
+    id: number
+    nombre: string
+  } | null
   nombreCategoria: string
   nombreEstados: string
   Nombre: string
@@ -33,6 +41,8 @@ export type ProductosTypes2 = {
   variantCategory: number
   productConfg: productConfg[]
   productConfgFood: productConfgFood[]
+  productOdooName?: string
+  VariantesCategorias?: any[]
 }
 
 export type ProductImageInfo = {
@@ -54,7 +64,9 @@ export type productConfg = {
   product_id?: number
   eneable?: boolean
   color?: string
+  colorid?: number
   size?: string
+  sizeid?: number
   quantity?: number
   sucursalesStock?: SucursalStock[]
 }

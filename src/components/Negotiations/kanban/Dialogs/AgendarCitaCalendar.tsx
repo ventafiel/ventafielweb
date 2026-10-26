@@ -14,7 +14,7 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 
 // API utils
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import { GetUserIDBySeller, GetNegotiations } from '@/libs/CRMApi/NegotiationsRequests'
+import { GetUserIDBySeller, GetNegotiations } from '@/libs/CRMApi/NegotiationsRequests';
 import { sellerListAtom } from '@/atoms/sellerAtom'
 import { useAtomValue } from 'jotai'
 

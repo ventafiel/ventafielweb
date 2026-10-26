@@ -6,6 +6,8 @@ export type OperadoresType = {
   Telefono: string
   Titulo: string
   empresaId: number
+  EmpresaId?: number
+  SucursalId?: number
   FechaCreacion: string
   isEnable: boolean
   Image_Url: string

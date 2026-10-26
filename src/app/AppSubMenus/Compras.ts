@@ -36,6 +36,7 @@ export function Compras(locale: string): RouteItem[] {
 
   return [
     { name: compras.Ordenes, route: '/Shopping/Ordenes' },
+    { name: compras.Banner, route: '/Shopping/BannerPage' },
     { name: compras.Clientes, route: '/Shopping/Clientes' },
 
     // { name: compras.Crear, route: '/Shopping' },

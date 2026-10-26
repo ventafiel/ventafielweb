@@ -11,6 +11,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import { Alert } from '@mui/material'
+import CircularProgress from '@mui/material/CircularProgress'
 import LoadingButton from '@mui/lab/LoadingButton'
 import classnames from 'classnames'
 import MenuItem from '@mui/material/MenuItem'
@@ -86,8 +87,8 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   const params = {
-    user: email,
-    password: pass,
+    user: email.trim(),
+    password: pass.trim(),
     tipo: Type
   }
 
@@ -117,13 +118,15 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
 
           localStorage.setItem('Values', JSON.stringify(valueRequest))
           localStorage.setItem('Userinfo', JSON.stringify(valueRequest))
-          localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage).slice(1, -1))
+          localStorage.setItem('Token', JSON.stringify(AuthRequest.responseMessage))
           localStorage.setItem('LoginType', Type)
 
           const { modulos } = JSON.parse(localStorage.getItem('Values')!)
 
+          const primerLink = modulos?.[0]?.link;
+
           if (Type === 'p') {
-            router.push('/MyCompany')
+            router.push(primerLink)
           } else if (Type === 'c') {
             router.push('/CreditLine/Cliente/Reportes')
           } else {
@@ -181,9 +184,17 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
     e.preventDefault()
     if (loading) return
 
+    const trimmedEmail = email.trim()
+    const trimmedPass = pass.trim()
+
+    if (!trimmedEmail || !trimmedPass) {
+      setAlert({ message: 'Debe completar el usuario y la contrasena.', severity: 'warning' })
+      return
+    }
+
     if (rememberMe) {
-      localStorage.setItem('email', email)
-      localStorage.setItem('password', pass)
+      localStorage.setItem('email', trimmedEmail)
+      localStorage.setItem('password', trimmedPass)
     } else {
       localStorage.removeItem('email')
       localStorage.removeItem('password')
@@ -298,6 +309,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
               <CustomTextField
                 autoFocus
                 fullWidth
+                required
                 label='Email or Username'
                 placeholder='Enter your email or username'
                 value={email}
@@ -308,6 +320,7 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
               />
               <CustomTextField
                 fullWidth
+                required
                 label='Password'
                 placeholder='············'
                 id='outlined-adornment-password'
@@ -347,8 +360,16 @@ const LoginForm = ({ mode, initialType, options }: LoginFormProps) => {
                   </Typography>
                 </a>
               </div>
-              <LoadingButton loading={loading} disabled={loading} fullWidth type='submit' variant='contained'>
-                Login
+              <LoadingButton
+                loading={loading}
+                disabled={loading}
+                loadingPosition={loading ? 'start' : undefined}
+                startIcon={loading ? <CircularProgress size={20} color='inherit' /> : null}
+                fullWidth
+                type='submit'
+                variant='contained'
+              >
+                {loading ? 'Cargando...' : 'Login'}
               </LoadingButton>
             </form>
           </div>

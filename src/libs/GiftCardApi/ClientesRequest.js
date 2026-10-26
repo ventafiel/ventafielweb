@@ -94,8 +94,17 @@ export const AnularCard = async params => {
 
 export const EditarCard = async params => {
   try {
+    const searchParams = new URLSearchParams({
+      tarjetaId: params.tarjetaId,
+      nombre: params.nombre,
+      cedula: params.cedula,
+      correo: params.correo,
+      empresaid: params.empresaid,
+      usuarioid: params.usuarioid
+    });
+
     const response = await fetch(
-      `${GiftCardApi}/giftcard/EditarCard?tarjetaId=${params.tarjetaId}&nombre=${params.nombre}&cedula=${params.cedula}&correo=${params.correo}&empresaid=${params.empresaid}&usuarioid=${params.usuarioid}`,
+      `${GiftCardApi}/giftcard/EditarCard?${searchParams.toString()}`,
       {
         method: 'PUT',
         headers: {
@@ -106,6 +115,6 @@ export const EditarCard = async params => {
 
     return response.json()
   } catch (error) {
-    throw new error(error)
+    throw new Error(error)
   }
 }

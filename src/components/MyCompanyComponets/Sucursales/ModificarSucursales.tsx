@@ -1,7 +1,7 @@
 import Typography from '@mui/material/Typography'
 import { Checkbox, CircularProgress, FormControlLabel, Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -19,6 +19,7 @@ import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import Swal from 'sweetalert2'
 
 interface Country {
   countryId: number
@@ -160,6 +161,8 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   }, [open, currentStep, setCurrentStep])
 
   const handleClose = () => {
+    if (isSubmittingRef.current) return
+
     onClose()
     setCurrentStep(20)
   }
@@ -227,6 +230,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
       })
       .catch(error => {
         console.error('Error fetching states:', error)
+        setEstadoOptions([])
       })
   }, [data?.paisid])
 
@@ -239,14 +243,10 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
         window.location.reload()
       })
       .catch(error => {
-        setAlert({ message: error, severity: 'error' })
+        console.error('Error fetching cities:', error)
+        setCiudadOptions([])
       })
   }
-
-  setTimeout(() => {
-    // if (alert) window.location.reload()
-    setAlert(null)
-  }, 5000)
 
   return (
     <>
@@ -307,7 +307,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   label={dialogTextos.rnc}
                   fullWidth
                   disabled
-                  placeholder='Enter your email'
+                  //placeholder='Enter your email'
                   value={data?.rnc}
                   onChange={e => handleInputChange('rnc', e.target.value)}
                 />
@@ -316,7 +316,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={dialogTextos.nombre}
                   fullWidth
-                  placeholder='Enter your email'
+                  placeholder='Ej: Sucursal Centro'
                   value={data?.nombre}
                   onChange={e => handleInputChange('nombre', e.target.value)}
                 />
@@ -325,6 +325,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={dialogTextos.texto1}
                   fullWidth
+                  placeholder='Ej: Calle Independencia No. 123'
                   value={data?.direccion1}
                   onChange={e => handleInputChange('direccion1', e.target.value)}
                 />
@@ -333,6 +334,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={dialogTextos.texto2}
                   fullWidth
+                  placeholder='Ej: Edif. 5, Piso 2'
                   value={data?.direccion2}
                   onChange={e => handleInputChange('direccion2', e.target.value)}
                 />
@@ -341,7 +343,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <CustomTextField
                   label={dialogTextos.texto3}
                   fullWidth
-                  placeholder='Enter your email'
+                  placeholder='Ej: 809-000-0000'
                   value={data?.direccion3}
                   onChange={e => handleInputChange('direccion3', e.target.value)}
                 />
@@ -389,7 +391,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   fullWidth
                   name='City'
                   variant='outlined'
-                  placeholder='City'
+                  //placeholder='City'
                   value={Number(data?.ciudadid)}
                   onChange={e => handleInputChange('ciudadid', String(e.target.value))}
                 >
@@ -400,25 +402,25 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   ))}
                 </CustomTextField>
               </Grid>
-              
-                <Grid item xs={6}>
-                  <CustomTextField
-                    label="Latitud"
-                    fullWidth
-                    value={data?.latitud || ''}
-                    onChange={e => handleInputChange('latitud', e.target.value)}
-                    placeholder="18.4695521"
-                  />
-                </Grid>
-                <Grid item xs={6}>
-                  <CustomTextField
-                    label="Longitud"
-                    fullWidth
-                    value={data?.longitud || ''}
-                    onChange={e => handleInputChange('longitud', e.target.value)}
-                    placeholder="-69.8116203999998"
-                  />
-                </Grid>
+
+              <Grid item xs={6}>
+                <CustomTextField
+                  label='Latitud'
+                  fullWidth
+                  value={data?.latitud || ''}
+                  onChange={e => handleInputChange('latitud', e.target.value)}
+                  placeholder='18.4695521'
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <CustomTextField
+                  label='Longitud'
+                  fullWidth
+                  value={data?.longitud || ''}
+                  onChange={e => handleInputChange('longitud', e.target.value)}
+                  placeholder='-69.8116203999998'
+                />
+              </Grid>
               <Grid item xs={12} sm={6}>
                 <FormControlLabel
                   control={
@@ -465,9 +467,9 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                 <Button
                   onClick={() => {
                     handlesModifeSucursales(data)
-                    Refrescardata()
                   }}
                   variant='tonal'
+                  disabled={isSubmitting}
                 >
                   {dialogTextos.boton1}
                 </Button>

@@ -5,11 +5,13 @@ import Card from '@mui/material/Card'
 import CardMedia from '@mui/material/CardMedia'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
+import Avatar from '@mui/material/Avatar'
 
 // import Button from '@mui/material/Button'
 
 import Dialog from '@mui/material/Dialog'
 import DialogCloseButton from '@/components/Reservaciones/Configuracion/DialogCloseButton'
+import { getInitials } from '@/utils/getInitials'
 
 // import { useState } from 'react'
 
@@ -29,7 +31,14 @@ const UserProfileHeader = ({ open, setOpen, data }: RoleDialogProps) => {
         <CardMedia image={data?.coverImg} className='bs-[250px]' />
         <CardContent className='flex gap-5 justify-center flex-col items-center md:items-end md:flex-row !pt-0 md:justify-start'>
           <div className='flex rounded-bs-md mbs-[-40px] border-[5px] mis-[-5px] border-be-0  border-backgroundPaper bg-backgroundPaper'>
-            <img height={120} width={120} src={data?.profileImg} className='rounded' alt='Profile Background' />
+            <Avatar
+              variant='rounded'
+              src={data?.profileImg || undefined}
+              alt={data?.fullName || 'Usuario'}
+              sx={{ width: 120, height: 120, fontSize: 36 }}
+            >
+              {!data?.profileImg ? getInitials(data?.fullName) : null}
+            </Avatar>
           </div>
           <div className='flex is-full justify-start self-end flex-col items-center gap-6 sm-gap-0 sm:flex-row sm:justify-between sm:items-end '>
             <div className='flex flex-col items-center sm:items-start gap-2'>

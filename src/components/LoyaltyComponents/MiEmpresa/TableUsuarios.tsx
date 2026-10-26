@@ -9,6 +9,10 @@ import { useState, useEffect, useMemo } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogActions from '@mui/material/DialogActions'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 
@@ -52,7 +56,7 @@ import CreateUser from './CreateNewUser'
 import UsuarioRol from './UsuarioRol'
 import CustomAvatar from '@core/components/mui/Avatar'
 import CircularProgress from '@mui/material/CircularProgress'
-import { ChangePasswordUserPlataforma } from '@/libs/LoginApi/LoginRequestApi'
+import { ChangePasswordUserPlataforma, ChangePasswordDirect } from '@/libs/LoginApi/LoginRequestApi'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '@/components/PermisosAcciones'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
@@ -64,6 +68,8 @@ import tableStyles from '@core/styles/table.module.css'
 import OptionMenu from '@/@core/components/option-menu'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
+import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -146,6 +152,14 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
   const [ViewAsignar, SetViewAsignar] = useState(false)
   const [Asignar] = useState([])
   const [NewUSer, SetNewUSer] = useState([])
+  const [openChangePasswordDialog, setOpenChangePasswordDialog] = useState(false)
+  const [selectedUserForPasswordChange, setSelectedUserForPasswordChange] = useState<Usuario | null>(null)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+
+  const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
+  const [selectedSucursal, setSelectedSucursal] = useState<string>('0')
 
   const OpenModalCreateNewUser = async () => {
     const DataRequest = await GetRolesList(Values.empresaId)
@@ -203,6 +217,57 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
     })
   }
 
+  const handleOpenChangePasswordDialog = (user: Usuario) => {
+    setSelectedUserForPasswordChange(user)
+    setNewPassword('')
+    setConfirmPassword('')
+    setPasswordError(null)
+    setOpenChangePasswordDialog(true)
+  }
+
+  const handleCloseChangePasswordDialog = () => {
+    setOpenChangePasswordDialog(false)
+    setSelectedUserForPasswordChange(null)
+    setNewPassword('')
+    setConfirmPassword('')
+    setPasswordError(null)
+  }
+
+  const handleSubmitChangePassword = async () => {
+    if (!newPassword || !confirmPassword) {
+      setPasswordError('La contraseña y la confirmación son requeridas.')
+
+      return
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Las contraseñas no coinciden.')
+
+      return
+    }
+
+    if (!selectedUserForPasswordChange) {
+      return
+    }
+
+    try {
+      const params = {
+        userId: Number(Values.usuarioid),
+        newPassword,
+        confirmPassword,
+        userPasswordId: String(selectedUserForPasswordChange.usuarioid),
+        empresaId: Number(Values.empresaId)
+      }
+
+      const resp = await ChangePasswordDirect(params)
+
+      setAlert({ message: String(resp), severity: 'success' })
+      handleCloseChangePasswordDialog()
+    } catch (error) {
+      setAlert({ message: (error as Error)?.message || 'Ocurrió un error', severity: 'error' })
+    }
+  }
+
   const [rowSelection, setRowSelection] = useState({})
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState(...[UserTerminalesData])
@@ -227,6 +292,14 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
 
     return <CustomAvatar src={avatar} size={34} />
   }
+
+  useEffect(() => {
+    if (!Values?.rnc) return
+
+    GetSucursales({ rnc: Values.rnc, status: 'ACT' }).then(res => {
+      setSucursales(res)
+    })
+  }, [Values?.rnc])
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -279,6 +352,20 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
                         ChangePasswordUserPlataforma(row.original, Values.empresaId).then(resp => {
                           setAlert({ message: resp, severity: 'warning' })
                         })
+                      }
+                    }
+                  },
+                  {
+                    text: TraduccionPages(params)!.Empresa.EmpresaSubMenu.Funciones.CambiarPasswordDirecto,
+                    icon: 'tabler-lock text-[22px]',
+                    accionId: ACTION_IDS.CAMBIAR_PASSWORD_USUARIO,
+                    linkProps: {
+                      className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                    },
+                    menuItemProps: {
+                      disabled: false,
+                      onClick: () => {
+                        handleOpenChangePasswordDialog(row.original)
                       }
                     }
                   }
@@ -338,21 +425,9 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
             </div>
           </div>
         )
-      }),
-      columnHelper.accessor('siteadmin', {
-        header: TraduccionPages(params)!.Empresa.EmpresaSubMenu.TablasEmpresa.AdministraSitio,
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.siteadmin}
-              </Typography>
-            </div>
-          </div>
-        )
       })
     ],
-    []
+    [HandlerDeleteUser, HandlerModificar]
   )
 
   const table = useReactTable({
@@ -454,6 +529,21 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
               <MenuItem value='25'>25</MenuItem>
               <MenuItem value='50'>50</MenuItem>
             </CustomTextField>
+
+            <CustomTextField
+              select
+              value={selectedSucursal}
+              onChange={e => setSelectedSucursal(String(e.target.value))}
+              className='is-[270px]'
+            >
+              <MenuItem value='0'>Todas las sucursales</MenuItem>
+              {sucursales.map(sucursal => (
+                <MenuItem key={sucursal.rnc} value={sucursal.rnc}>
+                  {sucursal.nombre}
+                </MenuItem>
+              ))}
+
+            </CustomTextField>
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_LISTA_USUARIOS}>
               <Buttonexport data={data} />
             </AccionPermisoWrapper>
@@ -523,12 +613,57 @@ const TableUsuariosPlataforma = ({ UserTerminalesData, params, Refrescardata }: 
               </tbody>
             )}
           </table>
+          <Dialog
+            open={openChangePasswordDialog}
+            onClose={handleCloseChangePasswordDialog}
+            maxWidth='xs'
+            fullWidth
+            PaperProps={{ sx: { borderRadius: 3 } }}
+          >
+            <DialogTitle sx={{ textAlign: 'center', fontSize: '1.5rem' }}>
+              Cambiar contraseña de {selectedUserForPasswordChange?.nombre ?? ''}
+            </DialogTitle>
+            <DialogContent sx={{ pt: 3, px: 3 }}>
+              <CustomTextField
+                fullWidth
+                type='password'
+                label='Nueva contraseña'
+                value={newPassword}
+                onChange={e => {
+                  setNewPassword(e.target.value)
+                  setPasswordError(null)
+                }}
+                sx={{ mb: 3 }}
+              />
+              <CustomTextField
+                fullWidth
+                type='password'
+                label='Confirmar contraseña'
+                value={confirmPassword}
+                onChange={e => {
+                  setConfirmPassword(e.target.value)
+                  setPasswordError(null)
+                }}
+                error={Boolean(passwordError)}
+                helperText={passwordError ?? ''}
+              />
+            </DialogContent>
+            <DialogActions sx={{ px: 3, pb: 3, pt: 2 }}>
+              <Button variant='outlined' onClick={handleCloseChangePasswordDialog}>
+                Cancelar
+              </Button>
+              <Button variant='contained' onClick={handleSubmitChangePassword}>
+                Guardar
+              </Button>
+            </DialogActions>
+          </Dialog>
           <CreateUser
             Refrescardata={Refrescardata}
             open={ViewModal}
             onClose={OncloseHandler}
             Filtros={NewUSer != null ? NewUSer : []}
             params={useParams()}
+            sucursales={sucursales}
           />
           <UsuarioRol
             open={ViewAsignar}

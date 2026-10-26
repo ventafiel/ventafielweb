@@ -37,6 +37,7 @@ import type { OfertaItemsType } from '@/types/apps/Offers/OfertaItems'
 import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
 import { InsertOffert, UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
 import { useTour } from '@reactour/tour'
+import { validateContentImage } from '@/utils/imageValidation'
 
 type FileProp = {
   name: string
@@ -89,7 +90,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
     // setTipoContentido(...[String(data ? data.img2 : '')])
 
-    setChecked(data?.fecha_fin && data?.fecha_inicio ? true : false)
+    setChecked(false)
 
     GetOffertas(empresaId).then(response => {
       const data = response
@@ -119,10 +120,22 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
     maxFiles: 1,
     maxSize: 50000000,
     accept: {
-      'image/*': ['.png', '.jpg', '.jpeg', '.gif']
+      'image/webp': ['.webp'],
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/png': ['.png']
     },
-    onDrop: (acceptedFiles: File[]) => {
+    onDrop: async (acceptedFiles: File[]) => {
+      const file = acceptedFiles[0]
 
+      if (!file) return
+
+      try {
+        await validateContentImage(file)
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'No se pudo validar la imagen.')
+
+        return
+      }
 
       if (typeId == 1) {
 
@@ -133,14 +146,14 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
       // setTipoContentido(img.length > 0 ? 'youtube' : 'onlyImage')
 
-      setFiles(acceptedFiles.map((file: File) => Object.assign(file)))
+      setFiles([Object.assign(file)])
       setIsEdited(true)
       SetUpFile('none')
     },
     onDropRejected: () => {
       setIsEdited(false)
 
-      toast.error('You can only upload 2 files & maximum size of 50 MB.', {
+      toast.error('Sube una imagen JPG, PNG o WebP de máximo 50 MB.', {
         autoClose: 3000
       })
     }
@@ -380,13 +393,16 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
         <DialogContent className='step-3'>
           <CardContent>
             <Grid container spacing={2} display='flex' justifyContent='center' alignItems='center'>
-              <Grid container xs={12} sm={12} md={12} lg={12} marginLeft={'50px'}>
-                <Grid item xs={12} sm={8} md={6} lg={6}>
+              {/* Modificado: Agregado spacing={2} para espaciado uniforme entre campos */}
+              <Grid container spacing={2} xs={12} sm={12} md={12} lg={12}>
+                {/* Modificado: Cambiado a xs={12} md={6} y agregado fullWidth para ajustar al ancho del dialog */}
+                <Grid item xs={12} md={6}>
                   <Typography>Nombre Contenido</Typography>
-                  <CustomTextField value={nombre} onChange={e => setNombre(e.target.value)} className='is-[300px]' />
+                  <CustomTextField fullWidth value={nombre} onChange={e => setNombre(e.target.value)} />
                 </Grid>
 
-                <Grid item xs={12} sm={8} md={6} lg={6}>
+                {/* Modificado: Cambiado a xs={12} md={6} para ajustar al ancho del dialog */}
+                <Grid item xs={12} md={6}>
                   <Typography>Reglones</Typography>
                   <CustomTextField
                     select
@@ -409,19 +425,19 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 <Grid item xs={12} sm={12} md={12} lg={12}>
                   <FormControlLabel
                     className='step-5'
-                    control={<Switch defaultChecked checked={checked} onChange={handleChangeCheck} />}
+                    control={<Switch checked={checked} onChange={handleChangeCheck} />}
                     label='Programar contenido'
                   />
                 </Grid>
 
                 {checked && (
                   <>
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    {/* Modificado: Cambiado a xs={12} md={6} y eliminada clase is-[300px] para ajustar al ancho del dialog */}
+                    <Grid item xs={12} md={6}>
                       <Typography>Fecha de Inicio</Typography>
                       <AppReactDatepicker
                         boxProps={{ className: 'is-full' }}
                         selected={initDate}
-                        className='is-[300px]'
                         placeholderText='YYYY-MM-DD'
                         dateFormat={'yyyy-MM-dd'}
                         onChange={(date: Date) => setInitDate(date)}
@@ -429,12 +445,12 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                       />
                     </Grid>
 
-                    <Grid item xs={12} sm={8} md={6} lg={6}>
+                    {/* Modificado: Cambiado a xs={12} md={6} y eliminada clase is-[300px] para ajustar al ancho del dialog */}
+                    <Grid item xs={12} md={6}>
                       <Typography>Fecha de Fin</Typography>
                       <AppReactDatepicker
                         boxProps={{ className: 'is-full' }}
                         selected={endDate}
-                        className='is-[300px]'
                         placeholderText='YYYY-MM-DD'
                         dateFormat={'yyyy-MM-dd'}
                         onChange={(date: Date) => setEndDate(date)}
@@ -445,16 +461,17 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                 )}
               </Grid>
 
-              <Grid item xs={12} sm={8} md={12} lg={12} marginLeft={'50px'}>
+              {/* Modificado: Cambiado a xs={12}, agregado fullWidth y eliminada clase is-[700px] para ajustar al ancho del dialog */}
+              <Grid item xs={12}>
                 <Typography>Descripción</Typography>
                 <CustomTextField
                   rows={4}
                   multiline
+                  fullWidth
                   value={descripcion}
                   onChange={e => setDescripcion(e.target.value)}
                   defaultValue=''
                   id='textarea-outlined-static'
-                  className='is-[700px]'
                 />
               </Grid>
 
@@ -510,6 +527,9 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
                               onClick={e => handlerVision(e)}
                               className='text-textPrimary no-underline'
                             ></a>{' '}
+                          </Typography>
+                          <Typography variant='body2' color='text.secondary' className='mb-3'>
+                            Imagen cuadrada de 1080 x 1080 px (JPG, PNG o WebP).
                           </Typography>
                           <br />
                           <Button

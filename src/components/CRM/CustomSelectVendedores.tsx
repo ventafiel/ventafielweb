@@ -12,19 +12,23 @@ interface props {
   selectedSeller?: string | undefined,
   creator?: boolean,
   isProgramerOrDesigner?: boolean
+  disabled?: boolean
+  startWithAll?: boolean
   supervisor: number,
   onSellerSelect: (sellerId: string) => void,
   label: string | null | undefined
 }
 
-function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, isProgramerOrDesigner = false, onSellerSelect, label = "" }: props) {
+function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, isProgramerOrDesigner = false, disabled = false, startWithAll = false, onSellerSelect, label = "" }: props) {
   const valor = JSON.parse(localStorage.getItem('Values')!);
+  const hasAllSellersAccess = ['4', '281'].includes(String(valor.sellerId))
 
 
   const [data, setData] = useState<Array<SellerType>>([])
   const { setSellerId } = useDataSeller();
 
-  const [sellerId, setsellerId] = useState<string>("todos")
+  // Todos inician con su propio sellerId. Supervisores pueden cambiar a "Todos" manualmente
+  const [sellerId, setsellerId] = useState<string>(String(valor.sellerId))
   const [moduleFrom,] = useAtom<string>(moduleFromAtom)
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -34,13 +38,11 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
     return <CustomAvatar src={avatar} size={22} />
   }
 
+  //Se eliminó el reseteo automático a "todos" al cargar vendedores
   useEffect(() => {
-
-    setsellerId("todos")
-
     let supervisorParam = supervisor
 
-    if (supervisor == 0 && valor.sellerId !== '4') {
+    if (supervisor == 0 && !hasAllSellersAccess) {
 
       supervisorParam = valor.sellerId
 
@@ -82,7 +84,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
         onSellerSelect(selectedSeller)
       }
       else {
-        if (creator) {
+        if (creator || startWithAll) {
           setsellerId("todos")
           onSellerSelect("0")
         }
@@ -95,9 +97,22 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
     }
   }, [data])
 
+  //Inicialización al montar - establece el vendedor logueado con formato correcto (ej: 9 -> "09")
   useEffect(() => {
-    setsellerId("todos")
-    onSellerSelect("0")
+    // Si hay un vendedor pre-seleccionado, usarlo
+    if (selectedSeller && selectedSeller != "0" && selectedSeller != "" && selectedSeller != undefined && selectedSeller != null) {
+      setsellerId(selectedSeller)
+      onSellerSelect(selectedSeller)
+    } else if (startWithAll) {
+      setsellerId("todos")
+      onSellerSelect("0")
+    } else {
+      // Caso contrario, usar el vendedor logueado
+      const sellerIdFormatted = String(valor.sellerId).length == 1 ? `0${valor.sellerId}` : String(valor.sellerId)
+
+      setsellerId(String(valor.sellerId))
+      onSellerSelect(sellerIdFormatted)
+    }
   }, [])
 
 
@@ -125,7 +140,7 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
   return (
     <>
       <CustomTextField label={label} select defaultValue={selectedSeller} value={sellerId}
-        onChange={handleSellerChange} className='is-[250px]' disabled={data.length <= 1}
+        onChange={handleSellerChange} className='is-[250px]' disabled={disabled || data.length <= 1}
         onInput={e => e.stopPropagation()}
         onKeyDown={e => e.stopPropagation()}
         onKeyDownCapture={e => e.stopPropagation()}
@@ -149,20 +164,23 @@ function CustomSelectVendedores({ supervisor, selectedSeller, creator = false, i
 
           />
         </MenuItem>
+
+        {/*"Todos los Vendedores" solo para supervisores (sellerId=='4') o módulo App */}
         {
-          moduleFrom === "App" ?
-            <MenuItem value="todos">
-              Todos
-            </MenuItem>
-            :
-            <MenuItem value="todos">
-              Todos los Vendedores
-            </MenuItem>
+          (hasAllSellersAccess || moduleFrom === "App") && (
+            moduleFrom === "App" ?
+              <MenuItem value="todos">
+                Todos
+              </MenuItem>
+              :
+              <MenuItem value="todos">
+                Todos los Vendedores
+              </MenuItem>
+          )
         }
 
-
         {filteredData.map(option => (
-          <MenuItem key={option.usuarioid} value={option.sellerId}>
+          <MenuItem key={option.usuarioid} value={String(option.sellerId)}>
             <div className='flex items-center'>
               <div className='mr-2'>
                 {getFilterAvatar({ avatar: option.foto })}

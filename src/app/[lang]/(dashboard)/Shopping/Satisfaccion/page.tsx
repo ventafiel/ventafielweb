@@ -1,20 +1,57 @@
+
+
 'use client'
-import ChartReview from '@/components/E-Commerce/ChartReview'
-import { Card, CardContent, Chip, Grid, Icon, LinearProgress, Typography } from '@mui/material'
 
-// import { getServerMode } from '@core/utils/serverHelpers'
-import TablaSatisfaccion from '@/components/E-Commerce/TablaSatisfaccion'
-import { useEffect, useState } from 'react'
-import { CountReviews, CountReviewsByWeek, CountReviewsByStars } from '@/libs/ShoppingApi/OrdenesRequest'
+import React, {type SyntheticEvent, useEffect, useState,  } from 'react'
+import { Box, Tabs, Tab } from '@mui/material'
+
+// import { TraduccionPages } from '@/utils/TraduccionPages'
+
+import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { ACTION_IDS } from '@/const/actionIds'
+
+// import { useParams } from 'next/navigation'
 import { useTour } from '@reactour/tour'
+import Reviews from '@/components/E-Commerce/Satisfaction/Reviews/Reviews'
+import Complaints from '@/components/E-Commerce/Satisfaction/Complaints/Complaints'
+import ComplaintsSettings from '@/components/E-Commerce/Satisfaction/ComplaintsSettings/ComplaintsSettings'
 
-interface StarCount {
-  review: number
-  review_count: number
+
+interface TabPanelProps {
+  children?: React.ReactNode
+  index: number
+  value: number
 }
 
-function Satisfaccion() {
+function CustomTabPanel(props: TabPanelProps) {
+  const { children, value, index, ...other } = props
+
+  return (
+    <div
+      role='tabpanel'
+      hidden={value !== index}
+      id={`simple-tabpanel-${index}`}
+      aria-labelledby={`simple-tab-${index}`}
+      {...other}
+    >
+      {value === index && <Box sx={{ paddingTop: '24px' }}>{children}</Box>}
+    </div>
+  )
+}
+
+function a11yProps(index: number) {
+  return {
+    id: `simple-tab-${index}`,
+    'aria-controls': `simple-tabpanel-${index}`
+  }
+}
+
+export default function  Satisfaccion() {
+  const [value, setValue] = useState(0);
+  
+  // const params = useParams();
   const { setIsOpen, setCurrentStep } = useTour()
+
 
   // TOUR
   const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
@@ -23,193 +60,53 @@ function Satisfaccion() {
     if (isTourOpen) {
       setIsOpen(true)
 
-      setCurrentStep(38)
-      localStorage.setItem('currentStep', String(38))
+      setCurrentStep(21)
     }
   }, [isTourOpen, setIsOpen, setCurrentStep])
 
-  // const serverMode = getServerMode()
 
-  const valor = JSON.parse(localStorage.getItem('Values')!)
 
-  const [totalOpiniones, setTotalOpiniones] = useState<number>(0)
-  const [totalOpinionesSemanal, setTotalOpinionesSemanal] = useState<number>(0)
+  const handleChange = (event: SyntheticEvent, newValue: number) => {
+    setValue(newValue);
+  }
 
-  const [opinionesPorEstrella, setOpinionesPorEstrella] = useState<{ [key: number]: number }>({
-    1: 0,
-    2: 0,
-    3: 0,
-    4: 0,
-    5: 0
-  })
 
-  const [promedioEstrellas, setPromedioEstrellas] = useState<number>(0)
-
-  // const Opniones: any[] = [
-  //   {
-  //     product: 'OnePlus 7Pro',
-  //     avatar: 'https://t3.ftcdn.net/jpg/02/43/12/34/360_F_243123463_zTooub557xEWABDLk0jJklDyLSGl2jrr.jpg',
-  //     reviewer: 'Jordan Stevenson',
-  //     review: <Rating readOnly value={5} name='read-only' />,
-  //     reviewTitle: 'I just love it!',
-  //     reviewContent:
-  //       'I bought this hat for my boyfriend, but then i found out he cheated on me so I kept it and I love it!! I wear it all the time and there is no problem with the fit even though its a mens hat.',
-  //     fecha: '2024-05-08',
-  //     estado: 'Publicado',
-  //     acciones: '',
-  //     FotoProducto:
-  //       'https://s3-alpha-sig.figma.com/img/7ef0/0eab/d5bca52916749e53fed352d4cbcb6e14?Expires=1722211200&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=QbLprQg9c2SfnTtifUDm0F4QkeDFEH-Uqwq1DIdklFME4KjX2gCyeh30MoBDrnGKww2L7zgMUiPBC9VKu2C~FQSbOoq8eDHBc6tp37OmVd5mKNVk7Sml6ZEPNfAWK8dXyelWKsAW9C7JWlXRZEM6YmqYcew6aDUkrrpgIZ5~HBhw6E8KH5s24GcXZuO1yfqaR6IEXbkcjrN~Fu8teQL3U03~x5DhSHSTclgBym-fwUnC33zjCozy7PG2LDSUJ0lwTq0YOAYgO8gM292hN175Rzmqo6jDhyl-bLFH3jQ6mHFFlByBFQIXb11wYt0pgwbeEmWMGw1oymAdK~al54a5YQ__'
-  //   }
-  // ]
-
-  useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId
-    }
-
-    CountReviews(params)
-      .then(result => {
-        setTotalOpiniones(result[0])
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
-  }, [valor.empresaId])
-
-  useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId
-    }
-
-    CountReviewsByWeek(params)
-      .then(result => {
-        setTotalOpinionesSemanal(result[0])
-      })
-      .catch(error => {
-        console.error('Error fetching states:', error)
-      })
-  }, [valor.empresaId])
-
-  useEffect(() => {
-    const params = {
-      empresaid: valor.empresaId
-    }
-
-    CountReviewsByStars(params)
-      .then((result: StarCount[]) => {
-        // Especifica que result es un array de StarCount
-        // Usar reduce con tipos especificados
-        const starCounts = result.reduce(
-          (acc: { [key: number]: number }, item: StarCount) => {
-            acc[item.review] = item.review_count
-
-            return acc
-          },
-          { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-        )
-
-        setOpinionesPorEstrella(starCounts)
-
-        const totalReviews = Object.values(starCounts).reduce((a, b) => a + b, 0)
-
-        const sumOfStars = Object.keys(starCounts).reduce(
-          (sum, star) => sum + parseInt(star) * starCounts[parseInt(star)],
-          0
-        )
-
-        const average = totalReviews ? (sumOfStars / totalReviews).toFixed(1) : '0'
-
-        setPromedioEstrellas(parseFloat(average))
-      })
-      .catch(error => {
-        console.error('Error fetching reviews by stars:', error)
-      })
-  }, [valor.empresaId])
-
-  const totalEstrellas = Object.values(opinionesPorEstrella).reduce((a, b) => a + b, 0)
 
   return (
-    <>
-      <Grid container spacing={3} className='step-39'>
-        <Grid item xs={12} sm={6}>
-          <Card>
-            <CardContent>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6} className='border-r'>
-                  <div style={{ display: 'flex', alignItems: 'center', color: '#7367F0' }}>
-                    <h2>{promedioEstrellas}&nbsp;</h2>
-                    <Icon className='tabler-star-filled' color='primary' />
-                  </div>
-                  <Typography style={{ color: 'black' }}>
-                    <strong>{totalOpiniones} Opiniones en Total</strong>
-                  </Typography>
-                  <Typography>Todas las reseñas son de clientes genuinos</Typography>
-                  <Chip variant='tonal' size='small' color='primary' label={`+${totalOpinionesSemanal} Esta Semana`} />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  {Object.keys(opinionesPorEstrella)
-                  .filter(star => parseInt(star) > 0)
-                  .sort((a, b) => parseInt(b) - parseInt(a))
-                  .map(star => {
-                    const starNumber = parseInt(star)
-                    const value = opinionesPorEstrella[starNumber]
-                    const percentage = totalEstrellas ? (value / totalEstrellas) * 100 : 0
+     <div>
+          <Box sx={{ width: '100%' }}>
+            <Box sx={{ borderBottom: 1, borderColor: 'divider', width: '500px' }}>
+              <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
+                <Tab label={/*TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosWeb*/ "Reseñas"} {...a11yProps(0)} />
+                <Tab
+                  label={/*TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosTerminales*/"Reclamaciones"}
+                  {...a11yProps(1)}
+                  className='step-35'
+                  onClick={() => {
+                    setCurrentStep(35)
+                  }}
+                />
+                <Tab label={/*TraduccionPages(params)?.Empresa.EmpresaTabs.usuariosWeb*/ "Configuración de Reclamaciones"} {...a11yProps(2)} />
+              </Tabs>
+            </Box>
 
-                    return (
-                      <div key={star} className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography className='font-medium mbe-1.5'>{starNumber} Estrellas&nbsp;&nbsp;</Typography>
-                        <LinearProgress variant='determinate' value={percentage} style={{ width: '63%' }} />
-                        <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;{value}</Typography>
-                      </div>
-                    )
-                  })}
-                  {/* <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>5 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={80} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;124</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>4 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={40} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;40</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>3 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={30} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;12</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>2 Estrellas&nbsp;&nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={25} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;7</Typography>
-                  </div>
-                  <div className='mbe-4' style={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography className='font-medium mbe-1.5'>1 Estrella &nbsp; &nbsp;</Typography>
-                    <LinearProgress variant='determinate' value={10} style={{ width: '63%' }} />
-                    <Typography className='font-medium mbe-1.5'>&nbsp;&nbsp;2</Typography>
-                  </div> */}
-                </Grid>
-              </Grid>
-            </CardContent>
-          </Card>
-        </Grid>
-
-        <Grid item xs={12} sm={6}>
-          <ChartReview />
-
-          {/* <Card>
-            <CardContent>...</CardContent>
-            <CardActions className='card-actions-dense'>
-              <Button variant='text'>Button</Button>
-            </CardActions>
-          </Card> */}
-        </Grid>
-        <Grid item xs={12} sm={12}>
-          <TablaSatisfaccion tableData={[{}]} />
-        </Grid>
-      </Grid>
-    </>
+            <CustomTabPanel value={value} index={0}>
+              <AccionPermisoWrapper accionId={ACTION_IDS.USUARIOS_WEB}>
+                <Reviews/>
+              </AccionPermisoWrapper>
+            </CustomTabPanel>
+            <CustomTabPanel value={value} index={1}>
+              <AccionPermisoWrapper accionId={ACTION_IDS.USUARIOS_TERMINALES}>
+                <Complaints />
+              </AccionPermisoWrapper>
+            </CustomTabPanel>
+            <CustomTabPanel value={value} index={2}>
+              <AccionPermisoWrapper accionId={ACTION_IDS.USUARIOS_TERMINALES}>
+                <ComplaintsSettings />
+              </AccionPermisoWrapper>
+            </CustomTabPanel>
+          </Box>
+        </div>
   )
 }
 
-export default Satisfaccion

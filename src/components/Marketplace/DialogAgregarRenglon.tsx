@@ -118,7 +118,7 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
       Swal.fire({
         icon: 'success',
         title: 'Éxito',
-        text: 'Renglón agregado exitosamente a la tienda'
+        text: 'Renglón asignado exitosamente a la tienda'
       })
 
       if (onSuccess) {
@@ -127,11 +127,11 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
 
       handleClose()
     } catch (error: any) {
-      console.error('Error al agregar renglón:', error)
+      console.error('Error al asignar renglón:', error)
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: error.message || 'No se pudo agregar el renglón a la tienda'
+        text: error.message || 'No se pudo asignar el renglón a la tienda'
       })
     } finally {
       setIsLoading(false)
@@ -221,7 +221,7 @@ const DialogAgregarRenglon = ({ open, onClose, tiendaData, onSuccess }: DialogAg
           disabled={isLoading || isLoadingRenglones || !selectedRenglon}
           startIcon={isLoading ? <CircularProgress size={20} /> : <i className='tabler-check' />}
         >
-          {isLoading ? 'Agregando...' : 'Agregar Renglón'}
+          {isLoading ? 'Asignando...' : 'Asignar Renglon'}
         </Button>
       </DialogActions>
     </Dialog>

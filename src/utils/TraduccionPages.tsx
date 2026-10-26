@@ -5,7 +5,7 @@ import frTranslations from '@/data/dictionaries/fr.json'
 
 //import arTranslations from '@/data/dictionaries/ar.json'
 
-export function TraduccionPages(params: any) {
+export function TraduccionPages(params: any): any {
   let locale = params?.lang
 
   if (Array.isArray(locale)) {

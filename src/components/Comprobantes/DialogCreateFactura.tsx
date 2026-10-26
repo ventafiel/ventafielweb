@@ -10,7 +10,8 @@ import {
   Grid,
   MenuItem,
   TextField,
-  Typography
+  Typography,
+  Alert
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import DialogCloseButton from '../utils/DialogCloseButton'
@@ -38,7 +39,9 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
     }
   })
 
-  const [dateDesde, setdateDesde] = useState<Date>(new Date())
+  const [fecha, setdateDesde] = useState<Date>(new Date())
+  const [fecha_emision, setdateEmision] = useState<Date>(new Date())
+
 
   //const Values = JSON.parse(localStorage.getItem('Values')!)
 
@@ -87,6 +90,10 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
   const [dataFiltro, setDataFiltro] = useState(...[Filtros as FacturaType])
 
+  const [tipoMoneda, setTipoMoneda] = useState<string>('RD')
+  const [tipoCambio, setTipoCambio] = useState<number | null>(null)
+  const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(null)
+
   useEffect(() => {
     setDataFiltro(Filtros as FacturaType)
   }, [Filtros, setDataFiltro])
@@ -97,22 +104,57 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
   }
 
   const handlerSave = async () => {
+    const userInfo = localStorage.getItem('Userinfo')
+    const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {}
+    const empresaId = parsedUserInfo.empresaId
+
     const params = {
-      rnc: String(postData.rncEmpresa),
-      tipoFactura: Number(postData.idTiposFacturas),
-      monto: Number(postData.monto),
-      itbis: 0,
-      rnc_cliente: String(postData.rncCliente),
-      codigoProducto: String(postData.codigoProductos),
-      terminal: String(postData.idTerminales),
-      operario: String(postData.operarios),
-      concepto: String(postData.detalle),
-      formapago: String(postData.id_Forma_de_Pago)
+      // string RNC (company identifier)
+      rnc: String(postData.rncEmpresa || ''),
+
+      // empresaid: integer if available (may be null)
+      empresaid: Number(empresaId),
+      tipoFactura: Number(postData.idTiposFacturas || 0),
+      monto: Number(postData.monto || 0),
+      itbis: Number((postData as any).itbis || 0),
+      rnc_cliente: String(postData.rncCliente || ''),
+
+      // optional date fields - send ISO strings
+      date: fecha_emision ? fecha_emision.toISOString() : new Date().toISOString(),
+      codigoProducto: String(postData.codigoProductos || ''),
+      terminal: String(postData.idTerminales || ''),
+      operario: String(postData.operarios || ''),
+      concepto: String(postData.detalle || ''),
+      formapago: String(postData.id_Forma_de_Pago || ''),
+      fechaEmision: fecha_emision ? fecha_emision.toISOString() : null,
+      tipoMoneda: tipoMoneda || 'RD',
+      tipoCambio: tipoMoneda === 'USD' ? (tipoCambio !== null ? Number(tipoCambio) : null) : null
     }
 
-    await PostFactura(params)
+    try {
+      const response = await PostFactura(params)
 
-    handleClose()
+      const apiMessage =
+        response?.response?.Message || response?.message || response?.Message || response?.error || response?.errors?.[0]?.message || 'Factura creada correctamente'
+
+      const isError = response?.status === false || response?.success === false || !!response?.response?.Message  || !!response?.error
+
+      setAlert({ message: apiMessage, severity: isError ? 'error' : 'success' })
+
+      if (!isError) {
+        setTimeout(() => {
+          handleClose()
+        }, 1500)
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      
+      setAlert({ message, severity: 'error' })
+    } finally {
+      setTimeout(() => {
+        setAlert(null)
+      }, 5000)
+    }
   }
 
   const handlerFindRnc = async () => {
@@ -123,6 +165,25 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
 
   return (
     <>
+      {alert && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: '10px',
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <Alert style={{ pointerEvents: 'auto' }} variant='filled' severity={alert.severity}>
+            {alert.message}
+          </Alert>
+        </div>
+      )}
       <Dialog onClose={handleClose} open={open} fullWidth={true} maxWidth={'lg'}>
         <DialogTitle align='center'>
           <Typography variant='h3' component='span'>
@@ -298,14 +359,55 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
                 </TextField>
               </Grid>
 
+              <Grid item xs={12} sm={8} md={6} lg={3}>
+                <TextField
+                  select
+                  label={'Tipo Moneda'}
+                  className={'is-[200px]'}
+                  value={tipoMoneda}
+                  onChange={e => setTipoMoneda(String(e.target.value))}
+                >
+                  <MenuItem value={'RD'} key={'RD'}>
+                    RD
+                  </MenuItem>
+                  <MenuItem value={'USD'} key={'USD'}>
+                    USD
+                  </MenuItem>
+                </TextField>
+              </Grid>
+
+              {tipoMoneda === 'USD' && (
+                <Grid item xs={12} sm={8} md={6} lg={3}>
+                  <TextField
+                    type='number'
+                    label={'Tipo Cambio'}
+                    inputProps={{ step: 'any' }}
+                    className={'is-[200px]'}
+                    value={tipoCambio !== null ? String(tipoCambio) : ''}
+                    onChange={e => setTipoCambio(e.target.value === '' ? null : parseFloat(e.target.value))}
+                  />
+                </Grid>
+              )}
+
               <Grid item xs={12} sm={8} md={6} lg={4}>
                 <AppReactDatepicker
                   boxProps={{ className: 'is-full' }}
-                  selected={dateDesde}
+                  selected={fecha}
                   className='min-is-[318px]'
                   dateFormat={'yyyy-MM-dd'}
                   onChange={(date: Date) => setdateDesde(date)}
                   customInput={<TextField label='Fecha' />}
+                />
+              </Grid>
+              
+              <Grid item xs={12} sm={8} md={6} lg={4}>
+                <AppReactDatepicker
+                  boxProps={{ className: 'is-full' }}
+                  selected={fecha_emision}
+                  className='min-is-[318px]'
+                  dateFormat={'dd-MM-yyyy'}
+                  onChange={(date: Date) => setdateEmision(date)}
+                  customInput={<TextField label='Fecha emision' />}
                 />
               </Grid>
 

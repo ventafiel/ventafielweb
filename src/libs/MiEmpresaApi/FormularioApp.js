@@ -1,5 +1,7 @@
 'use client'
 
+// import { link } from 'fs'
+
 import { EmpresaApI } from '../ApiConfi'
 
 export const GetFormularios = async params => {
@@ -7,13 +9,15 @@ export const GetFormularios = async params => {
 
   try {
     console.log({ params })
-    const token = localStorage.getItem('token'); 
+
+    // const token = localStorage.getItem('token'); 
 
     const response = await fetch(`${EmpresaApI}/Empresas/GetFormularios?empresaid=${params}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.slice(1, -1)}`
+        'Content-Type': 'application/json'
+        
+        // Authorization: `Bearer ${token.slice(1, -1)}`
       }
     })
 
@@ -80,6 +84,7 @@ export const UpdateForm = async params => {
         descripcionBreve: params.descripcionBreve,
         descripcionCompleta: params.descripcionCompleta,
         LinkAppStore: params.linkAppStore,
+        linkAppleStore: params.linkAppleStore,
         empresaid: params.empresaid
       })
     })

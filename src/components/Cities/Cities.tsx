@@ -16,28 +16,27 @@ interface City {
 type props = {
     selectCity: (selectedCity: string) => void
     defaulValue?: string
-    countrySelected?: string
+    regionSelected?: string
 }
 
-const Cities = ({ selectCity, defaulValue, countrySelected }: props) => {
+const Cities = ({ selectCity, defaulValue, regionSelected }: props) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [citySelected, setCitySelected] = useState<String>('');
 
     const [cityOptions, setCityOptions] = useState<City[]>([])
 
-    //const cityOptions = UseFidelizacionHook(getAllCities(countrySelected)).data as City[]
+    // Se carga por estado/región para mantener el flujo País -> Estado -> Ciudad.
 
     const params = useParams();
 
     useEffect(() => {
-        if (countrySelected) {
-            GetCitiesByCountry(countrySelected)
+        if (regionSelected) {
+            GetCitiesByRegion(regionSelected)
         }
-    }, [countrySelected])
+    }, [regionSelected])
 
-    const GetCitiesByCountry = (countrySelected: string) => {
-        //const newCityOptions = UseFidelizacionHook(getAllCities(countrySelected)).data as City[]
-        getAllCities(countrySelected)
+    const GetCitiesByRegion = (regionId: string) => {
+        getAllCities(regionId)
             .then(result => {
                 setCityOptions(result)
             })
@@ -45,7 +44,6 @@ const Cities = ({ selectCity, defaulValue, countrySelected }: props) => {
                 console.error('Error fetching cities:', error)
             })
 
-        //setCityOptions(newCityOptions)
     }
 
     useEffect(() => {

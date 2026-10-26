@@ -36,6 +36,48 @@ interface Categoria {
   avatar?: string
 }
 
+const ViewCategoriaDialog = ({
+  open,
+  onClose,
+  categoria
+}: {
+  open: boolean
+  onClose: () => void
+  categoria: Categoria | null
+}) => {
+  return (
+    <Dialog open={open} onClose={onClose}>
+      <DialogTitle>Detalles de la Categoría</DialogTitle>
+      <DialogContent>
+        {categoria ? (
+          <Box>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>ID:</strong> {categoria.id}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Empresa ID:</strong> {categoria.empresaId}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Nombre:</strong> {categoria.nombre}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Estado:</strong> {categoria.estado}
+            </Typography>
+            <Typography variant='body1' sx={{ mb: 1 }}>
+              <strong>Descripción:</strong> {categoria.descripcion || 'N/A'}
+            </Typography>
+          </Box>
+        ) : (
+          <Typography>No se encontraron detalles de la categoría.</Typography>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cerrar</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
 // Componente memoizado para el formulario de creación
 const CreateCategoriaDialog = memo(
   ({
@@ -215,6 +257,8 @@ const CategoriasPage: React.FC = () => {
   const [openCreateDialog, setOpenCreateDialog] = useState<boolean>(false)
   const [openEditDialog, setOpenEditDialog] = useState<boolean>(false)
   const [editCategoria, setEditCategoria] = useState<Categoria | null>(null)
+  const [openViewDialog, setOpenViewDialog] = useState<boolean>(false)
+  const [viewCategoria, setViewCategoria] = useState<Categoria | null>(null)
   const [isCreating, setIsCreating] = useState<boolean>(false)
   const [isEditing, setIsEditing] = useState<boolean>(false)
 
@@ -310,6 +354,11 @@ const CategoriasPage: React.FC = () => {
     setOpenEditDialog(true)
   }
 
+  const handleViewCategoria = (categoria: Categoria): void => {
+    setViewCategoria(categoria)
+    setOpenViewDialog(true)
+  }
+
   const handleEditSubmit = async (categoria: Categoria): Promise<void> => {
     if (!categoria.nombre.trim()) {
       setError('El nombre es obligatorio.')
@@ -354,38 +403,20 @@ const CategoriasPage: React.FC = () => {
         <Typography variant='h5' component='h1' sx={{ mb: 4 }}>
           Lista de Categorías
         </Typography>
+
         <Grid container spacing={2} alignItems='center' sx={{ mb: 4 }}>
-          <Grid item xs={12} sm={3} md={2}>
-            <CustomTextField
-              select
-              value={estadoFilter}
-              onChange={handleEstadoChange}
-              fullWidth
-              sx={{ '& .MuiSelect-select': { py: 2 } }}
-            >
+          <Grid item xs={12} sm={6} md={2}>
+            <CustomTextField select label='Estado' value={estadoFilter} onChange={handleEstadoChange} fullWidth>
               <MenuItem value='Estado'>Estado</MenuItem>
               <MenuItem value='Activo'>Activo</MenuItem>
               <MenuItem value='Inactivo'>Inactivo</MenuItem>
             </CustomTextField>
           </Grid>
-        </Grid>
-        <Grid container spacing={2} alignItems='center'>
-          <Grid item>
+
+          <Grid item xs={12} sm={6} md>
             <CustomTextField
-              select
-              value={rowsPerPage.toString()}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))}
-              sx={{ width: 70 }}
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-              <MenuItem value='100'>100</MenuItem>
-            </CustomTextField>
-          </Grid>
-          <Grid item xs>
-            <CustomTextField
-              placeholder='Buscar Categoría'
+              label='Buscar Categoria'
+              placeholder='Buscar Categoria'
               value={searchTerm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
               sx={{ width: '100%', maxWidth: 300 }}
@@ -398,6 +429,21 @@ const CategoriasPage: React.FC = () => {
               }}
             />
           </Grid>
+
+          <Grid item xs={12} sm='auto'>
+            <CustomTextField
+              select
+              value={rowsPerPage.toString()}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setRowsPerPage(Number(e.target.value))}
+              sx={{ width: 70 }}
+            >
+              <MenuItem value='10'>10</MenuItem>
+              <MenuItem value='25'>25</MenuItem>
+              <MenuItem value='50'>50</MenuItem>
+              <MenuItem value='100'>100</MenuItem>
+            </CustomTextField>
+          </Grid>
+
           <Grid item>
             <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_CATEGORIA_RENTA}>
               <Button variant='outlined' startIcon={<FileDownloadIcon />} onClick={handleExport}>
@@ -414,7 +460,7 @@ const CategoriasPage: React.FC = () => {
                 onClick={handleCreateCategoria}
                 disabled={loading}
               >
-                Crear Categoría
+                Crear Categoria
               </Button>
             </AccionPermisoWrapper>
           </Grid>
@@ -439,13 +485,21 @@ const CategoriasPage: React.FC = () => {
         isEditing={isEditing}
       />
 
+      <ViewCategoriaDialog
+        open={openViewDialog}
+        onClose={() => setOpenViewDialog(false)}
+        categoria={viewCategoria}
+      />
+
       <CategoriaTable
         data={filteredCategorias}
         searchTerm={searchTerm}
+        rowsPerPage={rowsPerPage}
         loading={loading}
         error={error}
         onDeleteSuccess={handleDeleteSuccess}
         onEdit={handleEditCategoria}
+        onView={handleViewCategoria}
       />
     </div>
   )

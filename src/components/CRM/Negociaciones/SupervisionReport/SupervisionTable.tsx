@@ -59,7 +59,7 @@ import tableStyles from '@core/styles/table.module.css'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import SupervisionDetailByMonth from './SupervisionDetailByMonth'
-import CustomSelectVendedores from '../../CustomSelectVendedores'
+import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -71,6 +71,7 @@ declare module '@tanstack/table-core' {
 }
 
 type SupervisionDataType = {
+    id?: number
     titulo: string
     enero: number | string
     febrero: number | string
@@ -89,6 +90,7 @@ type SupervisionDataType = {
 }
 
 type ApiResponseType = {
+    Id: number
     Titulo: string
     Salesperson: string | null
     imageUrl: string | null
@@ -165,7 +167,21 @@ const SupervisionTable = () => {
 
     const valor = JSON.parse(localStorage.getItem('Values')!)
 
-    const [selectedSellerId, setSelectedSellerId] = useState<string>('')
+    const [selectedSellerId, setSelectedSellerId] = useState<string>(
+        (() => {
+            try {
+                const v = JSON.parse(localStorage.getItem('Values')!)
+
+                return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
+            } catch (e) {
+                return ''
+            }
+        })()
+    )
+
+    // Estado para el año seleccionado
+    const currentYear = new Date().getFullYear();
+    const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
 
     useEffect(() => {
@@ -174,19 +190,16 @@ const SupervisionTable = () => {
         })
     }, [])
 
-    useEffect(() => {
-        if (UserID !== 0) {
-            fetchSupervisionData()
-        }
-    }, [UserID])
-
     const fetchSupervisionData = async () => {
         try {
             setLoading(true)
             const token = await getToken()
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisor?CompanyId=TB&year=2025&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
+
+                // `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
+
+                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -202,6 +215,7 @@ const SupervisionTable = () => {
             const apiData: ApiResponseType[] = await response.json()
 
             const transformedData: SupervisionDataType[] = apiData.map(item => ({
+                id: item.Id,
                 titulo: item.Titulo,
                 enero: item.january || '',
                 febrero: item.february || '',
@@ -220,8 +234,6 @@ const SupervisionTable = () => {
 
             setData(transformedData)
         } catch (error) {
-          
-            throw error
             setData([])
         } finally {
             setLoading(false)
@@ -229,8 +241,10 @@ const SupervisionTable = () => {
     }
 
     useEffect(() => {
-        fetchSupervisionData()
-    }, [selectedSellerId])
+        if (UserID !== 0) {
+            fetchSupervisionData()
+        }
+    }, [selectedSellerId, UserID, selectedYear])
 
     const handleSupervisionDetail = (month: number, detail: string) => {
         setSelectedMonth(month)
@@ -247,6 +261,7 @@ const SupervisionTable = () => {
             columnHelper.accessor('titulo', {
                 header: 'Título',
                 cell: ({ row }) => (
+                   
                     <Typography className='font-medium' color='text.primary'>
                         {row.original.titulo}
                     </Typography>
@@ -256,7 +271,8 @@ const SupervisionTable = () => {
                 header: 'Enero',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(1, row.original.titulo)}>
-                        {row.original.enero || '-'}
+                        {row.original.id === 9 && ((row.original.enero || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.enero || '-')} 
                     </Typography>
                 )
             }),
@@ -264,7 +280,8 @@ const SupervisionTable = () => {
                 header: 'Febrero',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(2, row.original.titulo)}>
-                        {row.original.febrero || '-'}
+                        {row.original.id === 9 && ((row.original.febrero || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.febrero || '-')}
                     </Typography>
                 )
             }),
@@ -272,7 +289,8 @@ const SupervisionTable = () => {
                 header: 'Marzo',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(3, row.original.titulo)}>
-                        {row.original.marzo || '-'}
+                        {row.original.id === 9 && ((row.original.marzo || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.marzo || '-')}
                     </Typography>
                 )
             }),
@@ -280,7 +298,8 @@ const SupervisionTable = () => {
                 header: 'Abril',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(4, row.original.titulo)}>
-                        {row.original.abril || '-'}
+                        {row.original.id === 9 && ((row.original.abril || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.abril || '-')}
                     </Typography>
                 )
             }),
@@ -288,7 +307,8 @@ const SupervisionTable = () => {
                 header: 'Mayo',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(5, row.original.titulo)}>
-                        {row.original.mayo || '-'}
+                        {row.original.id === 9 && ((row.original.mayo || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.mayo || '-')}
                     </Typography>
                 )
             }),
@@ -296,7 +316,8 @@ const SupervisionTable = () => {
                 header: 'Junio',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(6, row.original.titulo)}>
-                        {row.original.junio || '-'}
+                        {row.original.id === 9 && ((row.original.junio || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.junio || '-')}
                     </Typography>
                 )
             }),
@@ -304,7 +325,8 @@ const SupervisionTable = () => {
                 header: 'Julio',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(7, row.original.titulo)}>
-                        {row.original.julio || '-'}
+                        {row.original.id === 9 && ((row.original.julio || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.julio || '-')}
                     </Typography>
                 )
             }),
@@ -312,15 +334,17 @@ const SupervisionTable = () => {
                 header: 'Agosto',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(8, row.original.titulo)}>
-                        {row.original.agosto || '-'}
+                        {row.original.id === 9 && ((row.original.agosto || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.agosto || '-')}
                     </Typography>
                 )
             }),
             columnHelper.accessor('septiembre', {
                 header: 'Septiembre',
                 cell: ({ row }) => (
-                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(1, row.original.titulo)}>
-                        {row.original.septiembre || '-'}
+                    <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(9, row.original.titulo)}>
+                        {row.original.id === 9 && ( row.original.septiembre || '0') + ' %'}
+                        {row.original.id !== 9 && (row.original.septiembre || '-')}
                     </Typography>
                 )
             }),
@@ -328,7 +352,8 @@ const SupervisionTable = () => {
                 header: 'Octubre',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(10, row.original.titulo)}>
-                        {row.original.octubre || '-'}
+                        {row.original.id === 9 && ((row.original.octubre || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.octubre || '-')}
                     </Typography>
                 )
             }),
@@ -336,7 +361,8 @@ const SupervisionTable = () => {
                 header: 'Noviembre',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(11, row.original.titulo)}>
-                        {row.original.noviembre || '-'}
+                        {row.original.id === 9 && ((row.original.noviembre || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.noviembre || '-')}
                     </Typography>
                 )
             }),
@@ -344,7 +370,8 @@ const SupervisionTable = () => {
                 header: 'Diciembre',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center cursor-pointer' color='primary' onClick={() => handleSupervisionDetail(12, row.original.titulo)}>
-                        {row.original.diciembre || '-'}
+                        {row.original.id === 9 && ((row.original.diciembre || '0') + ' %')}
+                        {row.original.id !== 9 && (row.original.diciembre || '-')}
                     </Typography>
                 )
             }),
@@ -395,6 +422,8 @@ const SupervisionTable = () => {
                 onClose={() => setOpenDetails(false)}
                 month={selectedMonth}
                 detail={selectedDetail}
+                year={selectedYear}
+                salesCode={selectedSellerId}
             />
             <Card>
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
@@ -407,7 +436,20 @@ const SupervisionTable = () => {
                                 className='is-[180px]'
                                 disabled={loading}
                             />
-                            <CustomSelectVendedores label="" supervisor={0} onSellerSelect={handleSellerSelected} />
+                            {/* Filtro de año */}
+                            <CustomTextField
+                                select
+                                value={selectedYear}
+                                onChange={e => setSelectedYear(Number(e.target.value))}
+                                className='is-[100px]'
+                                disabled={loading}
+                            >
+                              <MenuItem key={0} value={0}>{'Todos'}</MenuItem>
+                                {Array.from({ length: 6 }, (_, i) => currentYear - i).map(year => (
+                                    <MenuItem key={year} value={year}>{year}</MenuItem>
+                                ))}
+                            </CustomTextField>
+                            <CustomSelectVendedoresVF label="" onSellerSelect={handleSellerSelected} />
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
@@ -424,6 +466,7 @@ const SupervisionTable = () => {
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
                         <Buttonexport data={data} />
                     </div>
+
                 </CardContent>
                 <div className='overflow-x-auto'>
                     <table className={tableStyles.table}>

@@ -10,7 +10,7 @@ import Button from '@mui/material/Button'
 import DialogCloseButton from '@components/utils/DialogCloseButton'
 import Alert from '@mui/material/Alert'
 import CreateTaskForm from './CreateTaskForm'
-import { getTasksDetailsObjectivesReport } from '@/libs/CRMApi/NegotiationsRequests'
+import { getTasksDetailsObjectivesReport } from '@/libs/CRMApi/NegotiationsRequests';
 
 
 type Prop = {

@@ -73,7 +73,10 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
   const [puedeCrear, setPuedeCrear] = useState(false)
   const [, setImage] = useState<string | null>(null)
   const [, setUpdate] = useAtom(updateVendedor)
-  const [IsValidEmail, SetIsValidEmail] = useState(true)
+  const [IsValidEmail, SetIsValidEmail] = useState(false)
+  const [loading, setLoading] = useState<boolean>(false)
+  const [identificacionGuions, setIdentificacionGuions] = useState<boolean>(false)
+  const [identificacionLongitud, setIdentificacionLongitud] = useState<boolean>(true)
 
 
   const handleClose = () => {
@@ -239,107 +242,138 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     },
   })
 
+  // Si cierra el dialogo se limpian los input, PUEDEN COMENTAR SI ESTAN EN TEST
+  useEffect(() => {
+    if (!open) {
+      reset()
+      setFiles([])
+      setPaisId(0)
+      setCiudad([])
+      SetIsValidEmail(false)
+      setIdentificacionGuions(false)
+      setIdentificacionLongitud(true)
+    }
+  }, [open, reset])
+
   const onSubmit = async (data: VendedoresModel) => {
     const isValid = await trigger()
 
     if (isValid) {
 
-      const urlFotoVendedor = await UploadFile();
+      try {
+        setLoading(true)
 
-      const params = {
-        ...data,
-        firstName: data.employee.name,
-        lastName: data.employee.lastName,
-        birthDate: new Date(),
-        username: data.employee.email,
-        password: data.password,
-        email: data.employee.email,
-        salesPersonCode: '',
-        supportSellerCode: valor.sellerId,
-        paisid: data.paisid,
-        ciudadid: data.ciudadid,
-        cantidadVendedores: data.cantidadVendedores,
-        puedeCrearVendedor: data.puedeCrearVendedor,
-        employee: {
-          accountType: data.employee.accountType,
-          address: data.employee.address, // REQUERED
-          approaches: data.employee.approaches,
-          bankAccount: data.employee.bankAccount,
-          bloodType: data.employee.bloodType, // REQUERED
-          cVtUrl: data.employee.cVtUrl,
-          calculatedSalary: data.employee.calculatedSalary,
-          civilStatus: data.employee.civilStatus, // REQUERED
-          codEmployeer: data.employee.codEmployeer,
-          commentSupervisor: data.employee.commentSupervisor,
-          companySelected: 'TB',
-          conductUrl: data.employee.conductUrl,
-          contractUrl: data.employee.contractUrl,
-          createdAt: data.employee.createdAt,
-          dateOfBirth: new Date(), // REQUERED
-          deparmentId: data.employee.deparmentId, // Requered
-          depurateDate: data.employee.depurateDate,
-          direcctionID: data.employee.direcctionID, // REQUERED
-          documentNumber: data.employee.documentNumber, // REQUERED
-          documentUrl: data.employee.documentUrl,
-          email: data.employee.email, // REQUERED
-          extension: data.employee.extension,
-          fleet: data.employee.fleet,
-          formPayment: data.employee.formPayment,
-          isContractor: data.employee.isContractor,
-          isForeigner: data.employee.isForeigner, // REQUERED
-          lastName: data.employee.lastName, // REQUERED
-          lastSalary: data.employee.lastSalary,
-          license: data.employee.license,
-          mapsUrl: data.employee.mapsUrl,
-          medicalAnalysisUrl: data.employee.medicalAnalysisUrl,
-          motiveForDeletion: data.employee.motiveForDeletion,
-          name: data.employee.name, // REQUERED
-          no_Pase: data.employee.no_Pase,
-          noteRRHH: data.employee.noteRRHH,
-          payrollType: data.employee.payrollType,
-          phoneNumber: data.employee.phoneNumber, // REQUERED
-          positionID: data.employee.positionID, // Requered
-          profession: data.employee.profession,
-          qtyChildren: data.employee.qtyChildren,
-          requirements: data.employee.requirements,
-          salary: data.employee.salary,
-          secondLastName: data.employee.secondLastName,
-          secondName: data.employee.secondName,
-          sex: data.employee.sex, // REQUERED
-          cellType: data.employee.cellType,
-          startDate: new Date(), // REQUERED
-          status: data.employee.status, // Requered
-          superVisorID: Number(valor.sellerId), // Requered
-          turn: data.employee.turn, // Turno
-          imageUrl: urlFotoVendedor ? urlFotoVendedor : '',
-          pertainingCompany: 'TB', // Requered
-          urlimagen: urlFotoVendedor ? urlFotoVendedor : ''
+        const urlFotoVendedor = await UploadFile()
+
+        const params = {
+          ...data,
+          firstName: data.employee.name,
+          lastName: data.employee.lastName,
+          birthDate: new Date(),
+          username: data.employee.email,
+          password: data.password,
+          email: data.employee.email,
+          salesPersonCode: '',
+          supportSellerCode: valor.sellerId,
+          paisid: data.paisid,
+          ciudadid: data.ciudadid,
+          cantidadVendedores: data.cantidadVendedores,
+          puedeCrearVendedor: data.puedeCrearVendedor,
+          employee: {
+            accountType: data.employee.accountType,
+            address: data.employee.address, // REQUERED
+            approaches: data.employee.approaches,
+            bankAccount: data.employee.bankAccount,
+            bloodType: data.employee.bloodType, // REQUERED
+            cVtUrl: data.employee.cVtUrl,
+            calculatedSalary: data.employee.calculatedSalary,
+            civilStatus: data.employee.civilStatus, // REQUERED
+            codEmployeer: data.employee.codEmployeer,
+            commentSupervisor: data.employee.commentSupervisor,
+            companySelected: 'TB',
+            conductUrl: data.employee.conductUrl,
+            contractUrl: data.employee.contractUrl,
+            createdAt: data.employee.createdAt,
+            dateOfBirth: new Date(), // REQUERED
+            deparmentId: data.employee.deparmentId, // Requered
+            depurateDate: data.employee.depurateDate,
+            direcctionID: data.employee.direcctionID, // REQUERED
+            documentNumber: data.employee.documentNumber, // REQUERED
+            documentUrl: data.employee.documentUrl,
+            email: data.employee.email, // REQUERED
+            extension: data.employee.extension,
+            fleet: data.employee.fleet,
+            formPayment: data.employee.formPayment,
+            isContractor: data.employee.isContractor,
+            isForeigner: data.employee.isForeigner, // REQUERED
+            lastName: data.employee.lastName, // REQUERED
+            lastSalary: data.employee.lastSalary,
+            license: data.employee.license,
+            mapsUrl: data.employee.mapsUrl,
+            medicalAnalysisUrl: data.employee.medicalAnalysisUrl,
+            motiveForDeletion: data.employee.motiveForDeletion,
+            name: data.employee.name, // REQUERED
+            no_Pase: data.employee.no_Pase,
+            noteRRHH: data.employee.noteRRHH,
+            payrollType: data.employee.payrollType,
+            phoneNumber: data.employee.phoneNumber, // REQUERED
+            positionID: data.employee.positionID, // Requered
+            profession: data.employee.profession,
+            qtyChildren: data.employee.qtyChildren,
+            requirements: data.employee.requirements,
+            salary: data.employee.salary,
+            secondLastName: data.employee.secondLastName,
+            secondName: data.employee.secondName,
+            sex: data.employee.sex, // REQUERED
+            cellType: data.employee.cellType,
+            startDate: new Date(), // REQUERED
+            status: data.employee.status, // Requered
+            superVisorID: Number(valor.sellerId), // Requered
+            turn: data.employee.turn, // Turno
+            imageUrl: urlFotoVendedor ? urlFotoVendedor : '',
+            pertainingCompany: 'TB', // Requered
+            urlimagen: urlFotoVendedor ? urlFotoVendedor : ''
+          }
         }
-      }
 
-      InsertVendedor(params).then(response => {
+        const response = await InsertVendedor(params)
 
-        if (String(response) == 'true') {
-          Swal.fire({
+        if (String(response) === 'true') {
+          await Swal.fire({
             icon: 'success',
             title: 'Vendedor',
-            preConfirm: () => setUpdate(prev => !prev),
-            text: 'Vendedor Creado con exito'
+            text: 'Vendedor creado con éxito',
+            customClass: {
+              container: 'my-swal'
+            }
           })
-        }
-        else {
+
+          setUpdate(prev => !prev)
+          onCloseUpdate()
+          setFiles([])
+          reset()
+        } else {
           Swal.fire({
             icon: 'error',
             title: 'Vendedor',
-            text: `Error from server : ${response}`,
-
+            text: `Error from server: ${response}`,
+            customClass: {
+              container: 'my-swal'
+            }
           })
         }
+
+      } catch (error) {
+        console.error(error)
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Ocurrió un error inesperado'
+        })
+      } finally {
+        setLoading(false)
       }
-      )
-      onCloseUpdate()
-      setFiles([])
-      reset()
     }
   }
 
@@ -400,6 +434,42 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
     }
 
     //SetIsValidEmail(false)
+  }
+
+  const identificacionContainsGuions = (value: string) => {
+    if (value.includes('-')) {
+      setIdentificacionGuions(true)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de Identificacion',
+        text: 'El campo no debe contener guiones',
+        customClass: {
+          container: 'my-swal'
+        }
+      })
+    } else {
+      setIdentificacionGuions(false)
+    }
+
+    return;
+  }
+
+  const identificacionLongitudValida = (value: string) => {
+    if (value.length < 6 || value.length > 11) {
+      setIdentificacionLongitud(true)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de Identificacion',
+        text: 'La identificación debe tener 11 caracteres',
+        customClass: {
+          container: 'my-swal'
+        }
+      })
+    } else {
+      setIdentificacionLongitud(false)
+    }
+
+    return;
   }
 
   return (
@@ -528,7 +598,8 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
                       <Controller
                         name='employee.documentNumber'
                         control={control}
-                        rules={{ required: true }}
+                        rules={{ required: true, onBlur: (e) => {identificacionContainsGuions(e.target.value);
+                                                                identificacionLongitudValida(e.target.value) }}}
                         render={({ field }) => (
                           <CustomTextField
                             {...field}
@@ -900,7 +971,13 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
 
                   <Grid item>
 
-                    <Button variant='contained' type='submit' className='is-full sm:is-auto' disabled={IsValidEmail === false}>
+                    <Button variant='contained' type='submit' className='is-full sm:is-auto'
+                      disabled={
+                        IsValidEmail === false ||
+                        loading === true ||
+                        identificacionGuions === true ||
+                        identificacionLongitud === true
+                      }>
                       Guardar
                     </Button>
                   </Grid>

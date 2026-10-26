@@ -8,10 +8,12 @@ import { useState, useEffect, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
+
+// import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Checkbox from '@mui/material/Checkbox'
 import MenuItem from '@mui/material/MenuItem'
+import Box from '@mui/material/Box'
 
 import TablePagination from '@mui/material/TablePagination'
 
@@ -46,23 +48,20 @@ import type { Consumos } from '@/types/apps/LineaDeCredito/TarjetaHabienteType'
 // Style Imports
 
 import tableStyles from '@core/styles/table.module.css'
-import { CircularProgress, Grid, useTheme } from '@mui/material'
+import { Button, CircularProgress, Grid, useTheme } from '@mui/material'
 
 // import SalesOverview from '@/components/MyCompanyComponets/Terminales/ChartVS'
 
 
 import BarChartDailyTraffic from '@/components/Tickets/BarChartDailyTraffic'
-
-// import { useAtom } from 'jotai'
-
 import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import { formatNumber } from '@/utils/formatNumber'
 import LineAreaDailySalesChartv2 from '@/components/Tickets/LineAreaDailySalesChartv2'
-import { ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
+import { ReporteConsumosClientesDetalleCards, ReporteConsumosDetalleCliente } from '@/libs/CreditcLine/CreditLineCards'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import type { Empresas, Grupo, Operario, SubGrupo, SucursalGPS, TarjetaHabiente, Terminal } from '@/types/apps/LineaDeCredito/Reportes'
 import { GetConsumosReportes } from '@/libs/CreditcLine/reportes'
-import { ReporteConsumosParaCliente } from '@/libs/CreditcLine/Clientes'
+import { GetClienteEmpresaByUsuario } from '@/libs/CreditcLine/Cliente/Tarjeta'
 
 
 declare module '@tanstack/table-core' {
@@ -91,13 +90,43 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
+// const DebouncedInput = ({
+//     value: initialValue,
+//     onChange,
+//     debounce = 500,
+//     ...props
+// }: {
+//     value: string | number
+//     onChange: (value: string | number) => void
+//     debounce?: number
+// } & Omit<TextFieldProps, 'onChange'>) => {
+//     // States
+//     const [value, setValue] = useState(initialValue)
+
+//     useEffect(() => {
+//         setValue(initialValue)
+//     }, [initialValue])
+
+//     useEffect(() => {
+//         const timeout = setTimeout(() => {
+//             onChange(value)
+//         }, debounce)
+
+//         return () => clearTimeout(timeout)
+//         // eslint-disable-next-line react-hooks/exhaustive-deps
+//     }, [value])
+
+//     return <CustomTextField {...props} value={value} onChange={e => setValue(e.target.value)} />
+// }
+
 const columnHelper = createColumnHelper<TerminalsTypeWithAction>()
 
 const TableSupport = () => {
     const [rowSelection, setRowSelection] = useState({})
     const valor = JSON.parse(localStorage.getItem('Values')!)
-    const clienteId = valor.clienteId
     const [data, setData] = useState<Consumos[]>([])
+
+    const formatDate = (value: Date | null) => (value ? value.toISOString().split('T')[0] : '')
 
     useEffect(() => { }, [])
 
@@ -401,6 +430,8 @@ const TableSupport = () => {
         getFacetedMinMaxValues: getFacetedMinMaxValues()
     })
 
+    const params = JSON.parse(localStorage.getItem('Values')!)
+
 
     const [rows, setRows] = useState(10)
     const [page, setPage] = useState(1)
@@ -425,16 +456,20 @@ const TableSupport = () => {
 
     const fetchData = async () => {
         try {
-            if (filtros.rnc_empresa == '0') filtros.rnc_empresa = valor.rnc
-            if (filtros.clienteid == 0) filtros.clienteid = clienteId
-            const filtrosCopy = { ...filtros };
+            if (filtros.empresa == '0') filtros.empresa = valor.rnc
 
-            if (filtrosCopy.fecha_desde == "undefined") filtrosCopy.fecha_desde = ''
-            if (filtrosCopy.fecha_hasta == "undefined") filtrosCopy.fecha_hasta = ''
+            const filtrosCopy = {
+                ...filtros,
+                fecha_desde: formatDate(fecha_desde),
+                fecha_hasta: formatDate(fecha_hasta),
+                page: page,
+                rows: rows,
+                rnc_sucursal: filtros.sucursales
+            };
 
-            const response = await ReporteConsumosParaCliente(filtrosCopy);
+            const response = await ReporteConsumosDetalleCliente(filtrosCopy);
 
-            if (!response || !response.consumos) {
+            if ((response.consumos as Consumos[]).length == 0) {
                 setData([]);
                 setTotal(0);
 
@@ -454,7 +489,7 @@ const TableSupport = () => {
     const fetchdatacard = async () => {
 
         try {
-            const response = await ReporteConsumosDetalleCliente(filtros);
+            const response = await ReporteConsumosClientesDetalleCards(params);
 
             setTotalCards({
                 totalConsumosPorMeses: response.totalConsumosPorMeses?.[0]?.totalConsumosPorMeses ?? 0,
@@ -468,26 +503,23 @@ const TableSupport = () => {
     }
 
     const [filtros, setFiltros] = useState({
-        rnc_sucursal: '0',
-        terminal: '0',
+        sucursales: '0',
+        terminal: 0,
         operario: '0',
-        tarjetahabienteid: 0,
-        grupoid: 0,
-        clienteid: valor.clienteId,
-        rnc_empresa: valor.rnc,
+        tarjetaHabienteId: 0,
+        grupo: 0,
+        clienteId: params.clienteId,
+        empresa: valor.rnc,
         fecha_desde: '',
         fecha_hasta: '',
         busqueda: '',
-        subgrupoid: 0,
-        tipoconsumo: '0',
-        formaConsumir: '0',
-        estado: 0,
-        producto: '0',
-        offSet: page,
-        pageSize: rows
-    });
-
-
+        subgrupos: 0,
+        tipoConsumo: '0',
+        formaConsumo: 0,
+        status: '0',
+        rows: 10,
+        page: 1
+    })
 
     const [sucursales, setSucursales] = useState<SucursalGPS[]>([]);
 
@@ -502,48 +534,70 @@ const TableSupport = () => {
 
 
 
-    const handleFilterSubmit = async () => {
-        const nuevosFiltros = {
-            ...filtros,
-            fecha_desde: fecha_desde.toISOString().split('T')[0],
-            fecha_hasta: fecha_hasta.toISOString().split('T')[0],
-            offSet: page,
-            pageSize: rows
-        };
-
-        setFiltros(nuevosFiltros);
-
+    /* const handleFilterSubmit = async () => {
+         const nuevosFiltros = {
+             ...filtros,
+             fecha_desde: fecha_desde.toISOString().split('T')[0],
+             fecha_hasta: fecha_hasta.toISOString().split('T')[0]
+         };
+ 
+         setFiltros(nuevosFiltros);
+ 
+         try {
+             const response = await ReporteConsumosDetalleCliente(nuevosFiltros);
+ 
+             if (!response || !response.consumos) {
+                 setData([]);
+                 setTotal(0);
+ 
+                 return;
+ 
+             }
+ 
+             setData(response.consumos as Consumos[]);
+             setTotal(Number(response.numberOfPages));
+ 
+         } catch (error) {
+             console.error('Error al obtener los datos:', error);
+             setData([]);
+             setTotal(0);
+         }
+     };*/
+    const loadEmpresas = async () => {
         try {
-            const response = await ReporteConsumosParaCliente(nuevosFiltros);
+            const res = await GetClienteEmpresaByUsuario({
+                clienteid: valor.clienteId,
+                usuarioid: valor.usuarioid
+            });
 
-            if (!response || !response.consumos) {
-                setData([]);
-                setTotal(0);
+            setEmpresas(res || []);
 
-                return;
+            // Set the first empresa as default if no empresa is selected
+            if (res && res.length > 0) {
 
+                setFiltros((prevValue) => ({
+                    ...prevValue,
+                    empresa: res[0]?.empresaid
+                }))
             }
-
-            setData(response.consumos as Consumos[]);
-            setTotal(Number(response.numberOfPages));
-
         } catch (error) {
-            console.error('Error al obtener los datos:', error);
-            setData([]);
-            setTotal(0);
+            console.error('Error loading empresas:', error);
+            setEmpresas([]);
         }
-    };
+    }
 
     const getConsumosFiltros = async () => {
         try {
-            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
+            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
+
+            loadEmpresas();
 
             setSucursales(res.sucursales || [])
             setOperarios(res.operarios || [])
             setGrupos(res.grupos || [])
             setTerminales(res.terminales || [])
             setTarjetasHabientes(res.tarjetasHabiente || [])
-            setEmpresas(res.empresas || [])
+
             setSubgrupos(res.subgrupos || [])
 
 
@@ -554,7 +608,7 @@ const TableSupport = () => {
 
     const getFiltrosByCliente = async () => {
         try {
-            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: valor.clienteId });
+            const res = await GetConsumosReportes({ rnc: valor.rnc, empresaid: valor.empresaId, clienteid: params.clienteId });
 
             const tarjetas = res.tarjetasHabiente as TarjetaHabiente[] || []
             const sGrupos = res.subGrupos as SubGrupo[] || []
@@ -564,13 +618,10 @@ const TableSupport = () => {
 
             // Crear un nuevo objeto para actualizar filtros
             setFiltros(prevFiltros => ({
-
                 ...prevFiltros,
-
-                // tarjetahabienteid: tarjetas.length > 0 ? tarjetas[0].tarjetahabienteid || 0 : 0,
-                // subgrupoid: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
-                grupoid: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
-
+                tarjetaHabienteId: tarjetas.length > 0 ? tarjetas[0].tarjetahabienteid || 0 : 0,
+                subgrupos: sGrupos.length > 0 ? sGrupos[0].subgrupoid || 0 : 0,
+                grupo: grupos.length > 0 ? grupos[0].idGrupo || 0 : 0
             }));
 
         } catch (error) {
@@ -579,13 +630,13 @@ const TableSupport = () => {
     }
 
     useEffect(() => {
-        handleFilterSubmit();
-    }, [rows, page]);
+        getConsumosFiltros();
+        fetchData();
+    }, [page, rows]);
 
     useEffect(() => {
         fetchdatacard();
-        getConsumosFiltros();
-        fetchData();
+
     }, [])
 
     useEffect(() => {
@@ -637,22 +688,22 @@ const TableSupport = () => {
             <Card className='mt-5'>
                 <CardContent>
                     <Typography variant='h2' component='h2'>
-                        Reporte de Consumo
+                        Reporte de  Consumos
                     </Typography>
                 </CardContent>
 
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-6'>
                     <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.rnc_empresa}
+                                value={filtros.empresa}
                                 fullWidth
                                 label='Empresa'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        rnc_empresa: Number(e.target.value)
+                                        empresa: Number(e.target.value)
                                     }))
                                 }}
                             >
@@ -660,23 +711,23 @@ const TableSupport = () => {
                                     Todos
                                 </MenuItem>
                                 {empresas?.map(option => (
-                                    <MenuItem key={option.empresaid} value={option.rnc_empresa}>
-                                        {option.nombreEmpresa}
+                                    <MenuItem key={option.empresaid} value={option.empresaid}>
+                                        {option.nombre}
                                     </MenuItem>
                                 ))}
                             </CustomTextField>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.rnc_sucursal}
+                                value={filtros.sucursales}
                                 fullWidth
                                 label='Sucursal'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        rnc_sucursal: e.target.value
+                                        sucursales: e.target.value
                                     }))
                                 }}
                             >
@@ -737,38 +788,27 @@ const TableSupport = () => {
                             />
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={3}>
-                            <CustomTextField
-                                value={filtros.busqueda}
-                                placeholder='Ingrese su busqueda'
-                                fullWidth
-                                label='Busqueda'
-                                onChange={(e) => setFiltros((prevValue) => ({
-                                    ...prevValue,
-                                    busqueda: e.target.value
-                                }))}
-                            />
-                        </Grid>
+
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.estado}
+                                value={filtros.status}
                                 fullWidth
                                 label='Estatus'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        estado: Number(e.target.value)
+                                        status: e.target.value
                                     }))
                                 }}
                             >
                                 <MenuItem key={0} value={'0'}>
                                     Todos
                                 </MenuItem>
-                                <MenuItem key={2} value={1}>
+                                <MenuItem key={2} value={'EMI'}>
                                     Emitidos
                                 </MenuItem>
-                                <MenuItem key={3} value={2}>
+                                <MenuItem key={3} value={'ANU'}>
                                     Anulados
                                 </MenuItem>
 
@@ -779,13 +819,13 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.grupoid}
+                                value={filtros.grupo}
                                 fullWidth
                                 label='Grupo'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        grupoid: Number(e.target.value)
+                                        grupo: Number(e.target.value)
                                     }))
                                 }}
                             >
@@ -803,13 +843,13 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.subgrupoid}
+                                value={filtros.subgrupos}
                                 fullWidth
                                 label='SubGrupo'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        subgrupoid: Number(e.target.value)
+                                        subgrupos: Number(e.target.value)
                                     }))
                                 }}
                             >
@@ -828,13 +868,13 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.tarjetahabienteid}
+                                value={filtros.tarjetaHabienteId}
                                 fullWidth
                                 label='Tarjeta Habiente'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        tarjetahabienteid: Number(e.target.value)
+                                        tarjetaHabienteId: Number(e.target.value)
                                     }))
                                 }}
                             >
@@ -852,13 +892,13 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.tipoconsumo}
+                                value={filtros.tipoConsumo}
                                 fullWidth
                                 label='Tipo de consumo'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        tipoconsumo: e.target.value
+                                        tipoConsumo: e.target.value
                                     }))
                                 }}
                             >
@@ -876,13 +916,13 @@ const TableSupport = () => {
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
-                                value={filtros.formaConsumir}
+                                value={filtros.formaConsumo}
                                 fullWidth
                                 label='Forma de consumir'
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        formaConsumir: String(e.target.value)
+                                        formaConsumo: Number(e.target.value)
                                     }))
                                 }}
                             >
@@ -897,7 +937,6 @@ const TableSupport = () => {
                                 </MenuItem>
                             </CustomTextField>
                         </Grid>
-
                         <Grid item xs={12} sm={6} md={3}>
                             <CustomTextField
                                 select
@@ -907,7 +946,7 @@ const TableSupport = () => {
                                 onChange={(e) => {
                                     setFiltros((prevValue) => ({
                                         ...prevValue,
-                                        terminal: String(e.target.value)
+                                        terminal: Number(e.target.value)
                                     }))
                                 }}
                             >
@@ -928,13 +967,12 @@ const TableSupport = () => {
                 <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
                     <div className='flex items-center justify-between gap-4'>
                         <div className='flex items-center gap-2'>
-                            <Typography className='hidden sm:block'>Show</Typography>
+                            <Typography className='hidden sm:block'></Typography>
                             <CustomTextField
                                 select
                                 value={table.getState().pagination.pageSize}
                                 onChange={(e) => {
                                     table.setPageSize(Number(e.target.value))
-                                    setPage(1)
                                     setRows(Number(e.target.value))
                                 }
                                 }
@@ -953,14 +991,41 @@ const TableSupport = () => {
                             placeholder='Buscar ticket'
                             className='is-[250px]'
                         /> */}
-
                         <Button
                             variant='contained'
-                            onClick={handleFilterSubmit}
+                            onClick={fetchData}
                         >
                             Buscar
                         </Button>
-                        <Buttonexport data={data} />
+
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <Grid container spacing={4} alignItems="center"></Grid>
+                            <CustomTextField
+                                sx={{ mt: 3 }}
+                                value={filtros.busqueda}
+                                placeholder='Ingrese su busqueda'
+                                fullWidth
+                                label='Busqueda'
+                                onChange={(e) => setFiltros((prevValue) => ({
+                                    ...prevValue,
+                                    busqueda: e.target.value
+                                }))}
+                            />
+                        </Grid>
+
+                        <Box
+                            sx={{
+                                pt: 3,
+                                display: "flex",
+                                justifyContent: "flex-end",
+                                gap: 2
+                            }}
+                        >
+                            <Buttonexport data={data} />
+                        </Box>
+
+
                     </div>
                 </CardContent>
                 <div className='overflow-x-auto'>
@@ -1031,7 +1096,7 @@ const TableSupport = () => {
                             table={table}
                             total={total}
                             onChange={(e) => {
-                                setPage(Number(e))
+                                setPage(e)
                             }}
                             selectedPage={page}
                         />}

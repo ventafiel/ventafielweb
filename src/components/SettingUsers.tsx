@@ -17,6 +17,8 @@ import { ChangeUserInfo } from '@/libs/LoginApi/LoginRequestApi'
 import Alert from '@mui/material/Alert'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
+import Avatar from '@mui/material/Avatar'
+import { getInitials } from '@/utils/getInitials'
 
 type RoleDialogProps = {
   open: boolean
@@ -64,6 +66,16 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
     if (handleSave()) {
       ChangeUserInfo(params)
         .then(resp => {
+          const updatedValues = {
+            ...Values,
+            empresaName: nombre,
+            nombre: Values.nombre || nombre,
+            correo: email,
+            photoUsuario: image || ''
+          }
+
+          localStorage.setItem('Values', JSON.stringify(updatedValues))
+          localStorage.setItem('Userinfo', JSON.stringify(updatedValues))
           setAlert({ message: resp, severity: 'success' })
           setOpen(false)
         })
@@ -213,17 +225,14 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
               }}
             >
               <input {...getInputProps()} />
-              <img
-                src={image}
-                alt='Profile'
-                className='rounded'
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '8px',
-                  objectFit: 'cover'
-                }}
-              />
+              <Avatar
+                src={image || undefined}
+                alt={nombre || 'Usuario'}
+                variant='rounded'
+                sx={{ width: '100%', height: '100%', borderRadius: '8px', fontSize: 36 }}
+              >
+                {!image ? getInitials(nombre) : null}
+              </Avatar>
               <IconButton
                 className='absolute'
                 sx={{

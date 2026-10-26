@@ -59,12 +59,13 @@ import DialogNuevoReferido from './DialogNuevoReferido'
 
 // Style Imports
 import tableStyles from '@core/styles/table.module.css'
-import { GetReferidos, InsertReferimiento } from '@/libs/ReferimientosAPi/ReferimientosRequest'
+import { GetReferidos } from '@/libs/ReferimientosAPi/ReferimientosRequest'
 import { useParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { ReferidoType } from '@/types/apps/Referimientos/ReferidoType'
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { Button } from '@mui/material'
+
+// import { Button } from '@mui/material'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -149,26 +150,26 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code: string })
     return <CustomAvatar src={avatar} size={34} />
   }
 
-  const handlerClikc = async () => {
+  // const handlerClikc = async () => {
 
-    if (code.length == 0) {
+  //   if (code.length == 0) {
 
-      const params = {
-        Empresa: valor.empresaId,
-        Usuario: valor.usuarioid
-      }
+  //     const params = {
+  //       Empresa: valor.empresaId,
+  //       Usuario: valor.usuarioid
+  //     }
 
-      const codigo = await InsertReferimiento(params)
+  //     const codigo = await InsertReferimiento(params)
 
-      code = codigo;
+  //     code = codigo;
 
-    }
+  //   }
 
 
 
-    setUpdateTable(true)
+  //   setUpdateTable(true)
 
-  }
+  // }
 
 
   const columns = useMemo<ColumnDef<ProductsTypesWithAction, any>[]>(
@@ -196,48 +197,48 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code: string })
         )
       },
 
-      columnHelper.accessor('referido', {
+      columnHelper.accessor('Nombre', {
         header: TraduccionPages(params).Referimiento.ReferidosTabla.cliente,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.referido}
+                {row.original.Nombre}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('telefono', {
+      columnHelper.accessor('Telefono', {
         header: TraduccionPages(params).Referimiento.ReferidosTablaDetalles.telefono,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.telefono}
+                {row.original.Telefono}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('correo', {
+      columnHelper.accessor('Correo', {
         header: 'Correo',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {row.original.correo}
+                {row.original.Correo}
               </Typography>
             </div>
           </div>
         )
       }),
-      columnHelper.accessor('completado', {
+      columnHelper.accessor('Estado', {
         header: TraduccionPages(params).Referimiento.ReferidosTablaDetalles.completado,
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
-              {row.original.completado ?
+              {row.original.Estado === 1 ?
                 <Typography className='font-medium' color='text.primary'>
                   <CustomAvatar variant='circular' skin='light' color='success'>
                     <i className={classnames('tabler-check', `text-[28px]`)} />
@@ -257,13 +258,13 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code: string })
           </div>
         )
       }),
-      columnHelper.accessor('fecha', {
+      columnHelper.accessor('FechaRegistro', {
         header: 'Fecha',
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
-                {new Date(row.original.fecha).toLocaleDateString("es-DO")}
+                {new Date(row.original.FechaRegistro).toLocaleDateString("es-DO")}
               </Typography>
             </div>
           </div>
@@ -273,7 +274,7 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code: string })
         header: TraduccionPages(params).Referimiento.ReferidosTablaDetalles.referido,
         cell: ({ row }) => (
           <div className='flex items-center gap-4'>
-            {getAvatar({ avatar: row.original.foto })}
+            {getAvatar({ avatar: row.original.ImageUrl })}
             <div className='flex flex-col'>
               <Typography className='font-medium' color='text.primary'>
                 {row.original.UsuarioName}
@@ -347,13 +348,14 @@ const TableReferimientos = ({ code }: { updateCards: () => void, code: string })
               <Buttonexport data={data} />
             </AccionPermisoWrapper>
           </div>
-          <div className='step-4'>
+
+          {/* <div className='step-4'>
             <AccionPermisoWrapper accionId={ACTION_IDS.COMPARTIR_LINK}>
               <Button variant='contained' startIcon={<i className='tabler-plus' />} className='is-full sm:is-auto' onClick={() => handlerClikc()}>
                 Compartir Link
               </Button>
             </AccionPermisoWrapper>
-          </div>
+          </div> */}
         </div>
       </CardContent>
       <div className='overflow-x-auto'>

@@ -10,9 +10,13 @@ import {
   Grid,
   InputLabel,
   Box,
-  MenuItem
-
-  //Switch
+  MenuItem,
+  Switch,
+  FormControlLabel,
+  Divider,
+  Chip,
+  Checkbox,
+  ListItemText
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
@@ -27,10 +31,10 @@ import type {
 } from '@/types/apps/Shopping/ProductosTypes'
 
 import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
-import { InsertProducts, GetProductsSizes, GetProductsColors } from '@/libs/ShoppingApi/ProductosRequest'
+import { InsertProducts, GetProductsSizes, GetProductsColors, GetEtiquetas } from '@/libs/ShoppingApi/ProductosRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import { GetAllCategories } from '@/libs/Ecommerce/CategoriaRequestApi'
 import UseFidelizacionHook from '@/hooks/UseFidelizacionRequestApi'
@@ -50,8 +54,7 @@ import type { GridColDef } from '@mui/x-data-grid'
 import { DataGrid } from '@mui/x-data-grid'
 import Paper from '@mui/material/Paper'
 import DeleteIcon from '@mui/icons-material/Delete';
-
-//import EditIcon from '@mui/icons-material/Edit';
+import EditIcon from '@mui/icons-material/Edit';
 
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -59,8 +62,12 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import { useTheme } from '@mui/material/styles';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import { validateProductImage } from '@/utils/imageValidation'
 
 const paginationModel = { page: 0, pageSize: 5 }
+
+// Comparte con la tabla la ultima categoria usada para regresar al mismo filtro...
+const PRODUCTOS_CATEGORY_STORAGE_KEY = 'ShoppingProductosLastCategoryId'
 
 function AddProductos() {
   const { setIsOpen, setCurrentStep, currentStep } = useTour()
@@ -77,20 +84,29 @@ function AddProductos() {
 
   useEffect(() => {
     GetDropDownsInfo()
+    loadSucursales()
   }, [])
 
   const params = useParams()
-  const { lang: locale } = useParams()
+
+  const locale = params && typeof params === 'object' && 'lang' in params
+    ? Array.isArray(params['lang'])
+      ? params['lang'][0]
+      : params['lang']
+    : undefined;
 
   const [imageFiles, setImageFiles] = useState<File[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
   const valor = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const categoryIdParam = searchParams.get('categoryId')
 
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
   const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -98,20 +114,35 @@ function AddProductos() {
 
   const [productSizes, setProductSizes] = useState<ProductSizes[]>([])
   const [productColors, setProductColors] = useState<ProductColors[]>([])
+  const [etiquetas, setEtiquetas] = useState<Array<{ id: number; nombre: string }>>([])
   const [, setVariantList] = useState<productConfg[]>([])
   const [, setFoodVariantList] = useState<productConfgFood[]>([])
 
-  const [size, setsize] = React.useState('')
-  const [VariantCategory, setVariantCategory] = React.useState(3)
-  const [color, setcolor] = React.useState('')
-  const [quantity, setquantity] = React.useState('')
-  const [ProdOpt, setProdOpt] = React.useState('')
-  const [AddedPrice, setAddedPrice] = React.useState('')
+  const [size, setsize] = useState('')
+  const [sizeid, setsizeid] = useState(0)
+  const [VariantCategory, setVariantCategory] = useState(3)
+  const [color, setcolor] = useState('')
+  const [colorid, setcolorid] = useState(0)
+  const [quantity, setquantity] = useState('')
+  const [ProdOpt, setProdOpt] = useState('')
+  const [AddedPrice, setAddedPrice] = useState('')
 
   const [variantCounter, setVariantCounter] = useState(0)
   const [/*ProductQuantity*/, setProductQuantity] = useState<Number>(0)
 
-  // const [variantcantidad, setvariantcantidad] = useState(0)
+  const [customVariantCategories, setCustomVariantCategories] = useState<any[]>([])
+  const [customCategoryName, setCustomCategoryName] = useState('')
+  const [customSelectionType, setCustomSelectionType] = useState('single')
+  const [customIsRequired, setCustomIsRequired] = useState(false)
+  const [customIsActive, setCustomIsActive] = useState(true)
+
+  const [customOptionName, setCustomOptionName] = useState('')
+  const [customOptionPrice, setCustomOptionPrice] = useState('')
+  const [customOptionActive, setCustomOptionActive] = useState(true)
+  const [customOptionQuantity, setCustomOptionQuantity] = useState('')
+  const [customOptionsList, setCustomOptionsList] = useState<any[]>([])
+  const [editingCategoryIdx, setEditingCategoryIdx] = useState<number | null>(null)
+  const [editingOptionIdx, setEditingOptionIdx] = useState<number | null>(null)
 
   const [openStockDialog, setOpenStockDialog] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<productConfg | productConfgFood | null>(null);
@@ -120,8 +151,134 @@ function AddProductos() {
 
   const theme = useTheme();
 
+  const handleAddCustomOption = () => {
+    if (!customOptionName.trim()) {
+      setAlert({ severity: 'error', message: 'Por favor ingrese el nombre de la opción' })
+      setTimeout(() => setAlert(null), 5000)
+
+      return
+    }
+
+    const newOption = {
+      name: customOptionName,
+      additionalPrice: isNaN(Number(customOptionPrice)) ? 0 : Number(customOptionPrice),
+      quantity: isNaN(Number(customOptionQuantity)) ? 0 : Number(customOptionQuantity),
+      isActive: customOptionActive,
+      sortOrder: editingOptionIdx !== null ? editingOptionIdx : customOptionsList.length
+    }
+    
+    if (editingOptionIdx !== null) {
+      const updated = customOptionsList.map((opt, idx) => idx === editingOptionIdx ? newOption : opt)
+
+      setCustomOptionsList(updated)
+      setEditingOptionIdx(null)
+    } else {
+      setCustomOptionsList([...customOptionsList, newOption])
+    }
+
+    setCustomOptionName('')
+    setCustomOptionPrice('')
+    setCustomOptionQuantity('')
+    setCustomOptionActive(true)
+  }
+
+  const handleEditCustomOption = (index: number) => {
+    const opt = customOptionsList[index]
+
+    setCustomOptionName(opt.name)
+    setCustomOptionPrice(String(opt.additionalPrice))
+    setCustomOptionQuantity(String(opt.quantity || 0))
+    setCustomOptionActive(opt.isActive === true || opt.isActive === 'true' || opt.isActive === 1 || opt.isActive === '1' || opt.isActive === undefined)
+    setEditingOptionIdx(index)
+  }
+
+  const handleDeleteCustomOption = (index: number) => {
+    setCustomOptionsList(customOptionsList.filter((_, idx) => idx !== index))
+
+    if (editingOptionIdx === index) {
+      setEditingOptionIdx(null)
+      setCustomOptionName('')
+      setCustomOptionPrice('')
+      setCustomOptionQuantity('')
+      setCustomOptionActive(true)
+    } else if (editingOptionIdx !== null && editingOptionIdx > index) {
+      setEditingOptionIdx(editingOptionIdx - 1)
+    }
+  }
+
+  const handleAddCustomCategory = () => {
+    if (!customCategoryName.trim()) {
+      setAlert({ severity: 'error', message: 'Por favor ingrese el nombre de la categoría' })
+      setTimeout(() => setAlert(null), 5000)
+
+      return
+    }
+
+    if (customOptionsList.length === 0) {
+      setAlert({ severity: 'error', message: 'Debe agregar al menos una opción' })
+      setTimeout(() => setAlert(null), 5000)
+
+      return
+    }
+
+    const newCategory = {
+      name: customCategoryName,
+      selectionType: customSelectionType,
+      isRequired: customIsRequired,
+      isActive: customIsActive,
+      opciones: customOptionsList
+    }
+
+    if (editingCategoryIdx !== null) {
+      const updated = customVariantCategories.map((cat, idx) => idx === editingCategoryIdx ? newCategory : cat)
+
+      setCustomVariantCategories(updated)
+      setEditingCategoryIdx(null)
+    } else {
+      setCustomVariantCategories([...customVariantCategories, newCategory])
+    }
+
+    setCustomCategoryName('')
+    setCustomSelectionType('single')
+    setCustomIsRequired(false)
+    setCustomIsActive(true)
+    setCustomOptionsList([])
+    setEditingOptionIdx(null)
+  }
+
+  const handleEditCustomCategory = (index: number) => {
+    const cat = customVariantCategories[index]
+
+    setCustomCategoryName(cat.name)
+    setCustomSelectionType(cat.selectionType)
+    setCustomIsRequired(cat.isRequired)
+    setCustomIsActive(cat.isActive)
+    setCustomOptionsList(cat.opciones)
+    setEditingCategoryIdx(index)
+    setEditingOptionIdx(null)
+  }
+
+  const handleDeleteCustomCategory = (index: number) => {
+    setCustomVariantCategories(customVariantCategories.filter((_, idx) => idx !== index))
+
+    if (editingCategoryIdx === index) {
+      setEditingCategoryIdx(null)
+      setCustomCategoryName('')
+      setCustomSelectionType('single')
+      setCustomIsRequired(false)
+      setCustomIsActive(true)
+      setCustomOptionsList([])
+      setEditingOptionIdx(null)
+    } else if (editingCategoryIdx !== null && editingCategoryIdx > index) {
+      setEditingCategoryIdx(editingCategoryIdx - 1)
+    }
+  }
+
   const handleSizeChange = (event: SelectChangeEvent) => {
+    const selectedSize = productSizes.find(s => s.size === event.target.value);
+
     setsize(event.target.value)
+    setsizeid(selectedSize?.size_id || 0)
   }
 
   const handlesetVariantCategoryChange = (event: SelectChangeEvent) => {
@@ -129,7 +286,10 @@ function AddProductos() {
   }
 
   const handleColorChange = (event: SelectChangeEvent) => {
+    const selectedColor = productColors.find(c => c.color === event.target.value);
+
     setcolor(event.target.value)
+    setcolorid(selectedColor?.color_id || 0)
   }
 
   const handlequantityChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -170,9 +330,11 @@ function AddProductos() {
     try {
       const sizes = await GetProductsSizes()
       const colors = await GetProductsColors()
+      const etiquetasResponse = await GetEtiquetas()
 
       setProductSizes(sizes || [])
       setProductColors(colors || [])
+      setEtiquetas(Array.isArray(etiquetasResponse) ? etiquetasResponse : [])
     } catch (error) {
       console.error('Error cargando dropdown info:', error);
     }
@@ -181,12 +343,30 @@ function AddProductos() {
   useEffect(() => {
     if (DataRequest.data) {
       setvalorCategory(DataRequest.data)
-      setValue({
-        ...value,
-        categoryId: Number(DataRequest.data[0]?.id)
-      })
+
+      // Al entrar desde la lista, se respeta la categoria enviada por URL o la ultima guardada.
+      const storedCategoryId = localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY)
+      const preferredCategoryId = Number(categoryIdParam || storedCategoryId || DataRequest.data[0]?.id || 0)
+      const categoryExists = DataRequest.data.some((category: CategoriaTypes) => Number(category.id) === preferredCategoryId)
+      const initialCatId = categoryExists ? preferredCategoryId : Number(DataRequest.data[0]?.id || 0)
+
+      setSelectedCategories(prev => (prev.length > 0 ? prev : (initialCatId > 0 ? [initialCatId] : [])))
+
+      setValue(prev => ({
+        ...prev,
+        categoryId: initialCatId,
+        categorias: prev.categorias && prev.categorias.length > 0 ? prev.categorias : (initialCatId > 0 ? [initialCatId] : [])
+      }))
     }
-  }, [DataRequest.data])
+  }, [DataRequest.data, categoryIdParam])
+
+  const getProductosUrl = (categoryId?: number | string | null) => {
+    // Devuelve a la lista con categoryId para que la tabla recargue en esa misma categoria.
+    const localizedUrl = getLocalizedUrl(`Shopping/Productos`, locale as Locale)
+    const normalizedCategoryId = Number(categoryId || 0)
+
+    return normalizedCategoryId > 0 ? `${localizedUrl}?categoryId=${normalizedCategoryId}` : localizedUrl
+  }
 
   const [data] = useState({
     id: 0,
@@ -209,11 +389,12 @@ function AddProductos() {
     puntosTotal: 0,
 
     itbis: 0,
+    etiquetaId: null,
     nombreCategoria: '',
     nombreEstados: '',
     Nombre: '',
     unidad_medida: '',
-    categorias: [{ id: 1, nombre: 'Utils' }],
+    categorias: [1],
     status: [{ ID: 0, nombre: 'Published' }],
     imagenUrl: '',
     purchasePrice: 0,
@@ -244,6 +425,7 @@ function AddProductos() {
     unidad_medida: data.unidad_medida,
 
     itbis: data.itbis,
+    etiquetaId: data.etiquetaId,
     nombreCategoria: data.nombreCategoria,
     nombreEstados: data.nombreEstados,
     Nombre: data.Nombre,
@@ -255,58 +437,115 @@ function AddProductos() {
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
+
+  const primaryCategoryId = Number(
+    value?.categoryId ||
+    categoryIdParam ||
+    (typeof window !== 'undefined' ? localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY) : null) ||
+    valorCategory[0]?.id ||
+    0
+  )
+
+  const handleCategoryChange = (event: any) => {
+    const val = event.target.value as (number | string)[]
+    let newSelected: number[] = []
+
+    if (val.includes('all')) {
+      if (selectedCategories.length === valorCategory.length) {
+        newSelected = primaryCategoryId > 0 ? [primaryCategoryId] : []
+      } else {
+        newSelected = valorCategory.map(c => Number(c.id))
+      }
+    } else {
+      newSelected = val.map(Number).filter(id => !isNaN(id) && id > 0)
+    }
+
+    if (primaryCategoryId > 0 && !newSelected.includes(primaryCategoryId)) {
+      newSelected.unshift(primaryCategoryId)
+    }
+
+    setSelectedCategories(newSelected)
+
+    const finalPrimaryId = primaryCategoryId > 0 ? primaryCategoryId : (newSelected[0] || 0)
+
+    if (finalPrimaryId > 0) {
+      localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, String(finalPrimaryId))
+    }
+
+    setValue(prev => ({ ...prev, categoryId: finalPrimaryId, categorias: newSelected }))
+  }
+
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
   useEffect(() => {
     switch (Number(VariantCategory)) {
       case 1: {
-        setValue({ ...value, quantity: value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0) })
-        setProductQuantity(value?.productConfg.reduce((sum, product) => sum + (product.quantity || 0), 0))
+        setValue(prev => {
+          const totalQty = (prev.productConfg || []).reduce((sum, product) => sum + (product.quantity || 0), 0);
+
+          setProductQuantity(totalQty);
+
+          return { ...prev, quantity: totalQty };
+        });
         break;
       }
 
       case 2: {
-        setValue({ ...value, quantity: value?.productConfgFood.reduce((sum, product) => sum + (product.quantity || 0), 0) })
-        setProductQuantity(value?.productConfgFood.reduce((sum, product) => sum + (product.quantity || 0), 0))
+        setValue(prev => {
+          const totalQty = (prev.productConfgFood || []).reduce((sum, product) => sum + (product.quantity || 0), 0);
+
+          setProductQuantity(totalQty);
+
+          return { ...prev, quantity: totalQty };
+        });
+        break;
+      }
+
+      case 3:
+
+      case 4: {
+        const totalQty = customVariantCategories.reduce((sum, cat) => {
+          const catSum = (cat.opciones || []).reduce((s: number, opt: any) => s + (Number(opt.quantity) || 0), 0)
+
+          return sum + catSum
+        }, 0)
+
+        setValue(prev => ({ ...prev, quantity: totalQty }))
+        setProductQuantity(totalQty)
         break;
       }
 
       default: {
-        setValue({ ...value, quantity: 0 })
+        setValue(prev => ({ ...prev, quantity: 0 }))
         setProductQuantity(0)
         break;
       }
     }
 
-  }, [value.productConfg, value?.productConfgFood, VariantCategory])
+  }, [value.productConfg, value?.productConfgFood, VariantCategory, customVariantCategories])
 
-  useEffect(() => {
-    if (openStockDialog) {
-      const loadSucursales = async () => {
-        try {
-          const params = {
-            rnc: valor.rnc,
-            status: 'ACT'
-          };
-
-          const response = await GetSucursales(params);
-
-          if (Array.isArray(response) && response.length > 0) {
-            setSucursales(response);
-            setStockSucursal(new Array(response.length).fill(0));
-          } else {
-            setSucursales([]);
-            setStockSucursal([0]);
-          }
-        } catch (error) {
-          setSucursales([]);
-          setStockSucursal([0]);
-        }
+  const loadSucursales = async () => {
+    try {
+      const params = {
+        rnc: valor.rnc,
+        status: 'ACT'
       };
 
-      loadSucursales();
+      const response = await GetSucursales(params);
+      const principal = { empresaid: valor.empresaId, nombre: 'Principal' };
+
+      if (Array.isArray(response)) {
+        const hasPrincipal = response.some((s: any) => s.empresaid === valor.empresaId);
+        const allSucursales = hasPrincipal ? response : [principal, ...response];
+
+        setSucursales(allSucursales);
+      } else {
+        setSucursales([principal]);
+      }
+    } catch (error) {
+      setSucursales([{ empresaid: valor.empresaId, nombre: 'Principal' }]);
     }
-  }, [openStockDialog, valor.rnc]);
+  };
 
   // useEffect(() => {
 
@@ -353,7 +592,11 @@ function AddProductos() {
               setSelectedVariant(params.row)
 
               const initialStock = sucursales.length > 0
-                ? new Array(sucursales.length).fill(0)
+                ? sucursales.map(s => {
+                  const existing = params.row.sucursalesStock?.find((ss: any) => ss.empresaid === s.empresaid);
+
+                  return existing ? existing.cantidad : 0;
+                })
                 : [params.row.quantity || 0];
 
               setStockSucursal(initialStock);
@@ -398,7 +641,15 @@ function AddProductos() {
           onClick={() => {
             setSelectedVariant(params.row);
 
-            // loadSucursales();
+            const initialStock = sucursales.length > 0
+              ? sucursales.map(s => {
+                const existing = params.row.sucursalesStock?.find((ss: any) => ss.empresaid === s.empresaid);
+
+                return existing ? existing.cantidad : 0;
+              })
+              : [params.row.quantity || 0];
+
+            setStockSucursal(initialStock);
             setOpenStockDialog(true);
           }}
           sx={{ fontSize: '0.75rem', px: 1 }}
@@ -456,8 +707,8 @@ function AddProductos() {
         return showAlert('error', 'Por favor digite la cantidad del producto');
       }
 
-      if (!value?.categoryId || value.categoryId === 0) {
-        return showAlert('error', 'Por favor seleccione una categoría');
+      if (selectedCategories.length === 0 && (!value?.categoryId || value.categoryId === 0)) {
+        return showAlert('error', 'Por favor seleccione al menos una categoría');
       }
 
       if (imageFiles.length === 0) {
@@ -557,28 +808,52 @@ function AddProductos() {
 
       for (const sucursal of sucursalesConStock) {
         try {
+          const primaryCatId = primaryCategoryId > 0 ? primaryCategoryId : (selectedCategories[0] || value.categoryId || 0);
+          const finalCatList = [...selectedCategories];
+
+          if (primaryCatId > 0 && !finalCatList.includes(primaryCatId)) {
+            finalCatList.unshift(primaryCatId);
+          }
+
           const newParams: ProductosTypes2 = {
             ...params,
             empresaid: sucursal.empresaid,
             nombre: value.nombre,
             descripcion: descripcionTexto,
-            categoryId: value.categoryId,
+            categoryId: primaryCatId,
+            categorias: finalCatList.length > 0 ? finalCatList : (primaryCatId > 0 ? [primaryCatId] : []),
             stock: value.stock,
             sku: value.sku,
             precio: value.precio,
             quantity: sucursal.cantidad,
             estadoId: value.estadoId,
             code: value.code || '1',
-            itbis: value.itbis || 0,
+            itbis: value.itbis !== undefined && value.itbis !== null ? Number(value.itbis) : 0,
+            etiquetaId: value.etiquetaId ?? null,
             variantCategory: Number(VariantCategory),
-            productConfg: value.productConfg,
-            productConfgFood: value.productConfgFood,
+            productConfg: value.productConfg.map(v => ({ ...v, config_id: 0 })),
+            productConfgFood: value.productConfgFood.map(v => ({ ...v, config_id: 0 })),
             purchasePrice: value.purchasePrice,
             imagenUrl: uploadedInfos[0]?.imageUrl || '',
             productImages: uploadedInfos.map(img => ({
               ...img,
               empresaid: sucursal.empresaid
             })),
+            VariantesCategorias: Number(VariantCategory) === 4 
+              ? customVariantCategories.map(cat => ({
+                  name: cat.name,
+                  selectionType: cat.selectionType,
+                  isRequired: cat.isRequired,
+                  isActive: cat.isActive,
+                  opciones: cat.opciones.map((opt: any, index: number) => ({
+                    name: opt.name,
+                    additionalPrice: Number(opt.additionalPrice) || 0,
+                    quantity: Number(opt.quantity) || 0,
+                    isActive: opt.isActive !== undefined ? (opt.isActive === true || opt.isActive === 'true' || opt.isActive === 1 || opt.isActive === '1') : true,
+                    sortOrder: opt.sortOrder !== undefined ? opt.sortOrder : index
+                  }))
+                }))
+              : []
           };
 
 
@@ -586,10 +861,8 @@ function AddProductos() {
 
           if (res) {
             sucessCount++;
-
           } else {
             errorCount++;
-
           }
         } catch (error) {
           errorCount++;
@@ -600,8 +873,11 @@ function AddProductos() {
       // Mostrar resultado final
       if (sucessCount > 0 && errorCount === 0) {
         showAlert('success', `Producto guardado correctamente en ${sucessCount} sucursal(es)`, 800);
+
+        // Guarda la categoria del producto creado antes de regresar a la lista.
+        localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, String(value.categoryId))
         setTimeout(() => {
-          router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale));
+          router.push(getProductosUrl(value.categoryId));
         }, 800);
       } else if (sucessCount > 0 && errorCount > 0) {
         showAlert('error', `Producto guardado en ${sucessCount} sucursal(es), pero falló en ${errorCount}`, 800);
@@ -615,7 +891,7 @@ function AddProductos() {
   };
 
   const Descartar = async () => {
-    router.push(getLocalizedUrl(`Shopping/Productos`, locale as Locale))
+    router.push(getProductosUrl(value.categoryId || categoryIdParam || localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY)))
   }
 
   const UploadSingleFile = async (file: File) => {
@@ -638,7 +914,7 @@ function AddProductos() {
     return res
   }
 
-  const handleBrowseImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBrowseImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || [])
 
 
@@ -652,7 +928,19 @@ function AddProductos() {
     }
 
 
-    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const candidates = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const validationResults = await Promise.allSettled(candidates.map(validateProductImage))
+    const allowed = candidates.filter((_, index) => validationResults[index].status === 'fulfilled')
+    const rejection = validationResults.find(result => result.status === 'rejected')
+
+    event.target.value = ''
+
+    if (rejection?.status === 'rejected') {
+      setAlert({ severity: 'error', message: rejection.reason instanceof Error ? rejection.reason.message : String(rejection.reason) })
+      setTimeout(() => setAlert(null), 5000)
+    }
+
+    if (!allowed.length) return
 
 
     const readers = allowed.map(f => new Promise<string>(res => {
@@ -670,7 +958,7 @@ function AddProductos() {
     })
   };
 
-  const dropImage = (event: React.DragEvent<HTMLDivElement>) => {
+  const dropImage = async (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     const files = Array.from(event.dataTransfer.files || [])
 
@@ -685,7 +973,17 @@ function AddProductos() {
     }
 
 
-    const allowed = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const candidates = files.slice(0, Math.max(0, 10 - imageFiles.length))
+    const validationResults = await Promise.allSettled(candidates.map(validateProductImage))
+    const allowed = candidates.filter((_, index) => validationResults[index].status === 'fulfilled')
+    const rejection = validationResults.find(result => result.status === 'rejected')
+
+    if (rejection?.status === 'rejected') {
+      setAlert({ severity: 'error', message: rejection.reason instanceof Error ? rejection.reason.message : String(rejection.reason) })
+      setTimeout(() => setAlert(null), 5000)
+    }
+
+    if (!allowed.length) return
 
 
     const readers = allowed.map(f => new Promise<string>(res => {
@@ -788,9 +1086,11 @@ function AddProductos() {
                       placeholder='Price'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.PrecioBase}
                       value={value?.precio}
-                      onChange={e =>
-                        setValue({ ...value, precio: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
-                      }
+                      onChange={e => {
+                        const newPrice = isNaN(Number(e.target.value)) ? 0 : Number(e.target.value);
+
+                        setValue({ ...value, precio: newPrice });
+                      }}
                     />
                   </div>
                 </div>
@@ -800,7 +1100,7 @@ function AddProductos() {
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
                       required
-                      disabled={Number(VariantCategory) != 3}
+                      disabled={Number(VariantCategory) !== 3}
                       className='is-[260px]'
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
@@ -820,16 +1120,67 @@ function AddProductos() {
                       select
                       className='is-[260px]'
                       fullWidth
+                      id='category'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
-                      value={value?.categoryId ?? 0}
-                      onChange={e => setValue({ ...value, categoryId: Number(e.target.value) })}
+                      value={selectedCategories}
+                      onChange={handleCategoryChange}
+                      SelectProps={{
+                        multiple: true,
+                        renderValue: (selected: any) => {
+                          const sel = (selected as number[]) || []
+
+                          if (sel.length === 0) return 'Seleccione Categoría(s)'
+                          if (valorCategory.length > 0 && sel.length === valorCategory.length) return 'Todas las categorías'
+
+                          return sel
+                            .map(id => valorCategory.find(c => Number(c.id) === id)?.nombre)
+                            .filter(Boolean)
+                            .join(', ')
+                        }
+                      }}
                     >
-                      <MenuItem value='0'>Seleccione una Categoria</MenuItem>
-                      {valorCategory.map(x => (
-                        <MenuItem key={x.id} value={x.id}>
-                          {x.nombre}
+                      {valorCategory.length > 0 && (
+                        <MenuItem value='all'>
+                          <Checkbox
+                            checked={valorCategory.length > 0 && selectedCategories.length === valorCategory.length}
+                            indeterminate={selectedCategories.length > 0 && selectedCategories.length < valorCategory.length}
+                          />
+                          <ListItemText primary='Seleccionar todas' />
                         </MenuItem>
-                      ))}
+                      )}
+                      {valorCategory.map(x => {
+                        const isPrimary = primaryCategoryId > 0 && Number(x.id) === primaryCategoryId
+
+                        return (
+                          <MenuItem
+                            key={x.id}
+                            value={Number(x.id)}
+                            disabled={isPrimary}
+                            sx={isPrimary ? { opacity: 0.65, cursor: 'not-allowed' } : undefined}
+                          >
+                            <Checkbox
+                              checked={isPrimary || selectedCategories.includes(Number(x.id))}
+                              disabled={isPrimary}
+                            />
+                            <ListItemText
+                              primary={
+                                <span>
+                                  {x.nombre}
+                                  {isPrimary && (
+                                    <Typography
+                                      component='span'
+                                      variant='caption'
+                                      sx={{ ml: 2, fontStyle: 'italic', color: 'text.secondary' }}
+                                    >
+                                      (Principal)
+                                    </Typography>
+                                  )}
+                                </span>
+                              }
+                            />
+                          </MenuItem>
+                        )
+                      })}
                     </CustomTextField>
                   </div>
                 </div>
@@ -838,12 +1189,18 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
-                      required
                       className='is-[260px]'
                       placeholder='0123-4567'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Code}
                       value={value?.code}
-                      onChange={e => setValue({ ...value, code: e.target.value })}
+                      onChange={e => {
+                        const inputValue = e.target.value;
+                        
+                        // Esta Regex elimina todo lo que NO sea un número (0-9) o un guion (-)
+                        const soloNumerosYGuion = inputValue.replace(/[^0-9-]/g, '');
+                        
+                        setValue({ ...value, code: soloNumerosYGuion });
+                      }}
                     />
                   </div>
                 </div>
@@ -871,14 +1228,58 @@ function AddProductos() {
                 <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
                   <div className='flex flex-col gap-4'>
                     <CustomTextField
+                      select
+                      required
                       className='is-[260px]'
-                      placeholder='0123-4567'
                       label='ITBIS'
-                      value={value?.itbis}
-                      onChange={e =>
-                        setValue({ ...value, itbis: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
+                      value={
+                        value?.itbis === null || value?.itbis === undefined
+                          ? ''
+                          : Number(value.itbis) === 1 || Number(value.itbis) === 0.5
+                          ? '1'
+                          : Number(value.itbis) === 0
+                          ? '0'
+                          : String(value.itbis)
                       }
-                    />
+                      onChange={e => {
+                        const selected = e.target.value
+
+                        setValue({
+                          ...value,
+                          itbis: Number(selected)
+                        })
+                      }}
+                    >
+                      <MenuItem value='18'>18%</MenuItem>
+                      <MenuItem value='16'>16%</MenuItem>
+                      <MenuItem value='0'>0%</MenuItem>
+                      <MenuItem value='1'>0%(Exento)</MenuItem>
+                    </CustomTextField>
+                  </div>
+                </div>
+              </Grid>
+              <Grid item xs={12} sm={8} md={8} lg={6} style={{ marginBottom: '16px' }}>
+                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                  <div className='flex flex-col gap-4'>
+                    <CustomTextField
+                      select
+                      className='is-[260px]'
+                      label='Etiqueta'
+                      value={value.etiquetaId ?? ''}
+                      onChange={e =>
+                        setValue({
+                          ...value,
+                          etiquetaId: e.target.value === '' ? null : Number(e.target.value)
+                        })
+                      }
+                    >
+                      <MenuItem value=''>Sin etiqueta</MenuItem>
+                      {etiquetas.map(etiqueta => (
+                        <MenuItem key={etiqueta.id} value={etiqueta.id}>
+                          {etiqueta.nombre}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
                   </div>
                 </div>
               </Grid>
@@ -908,7 +1309,7 @@ function AddProductos() {
               onDragOver={(e) => e.preventDefault()}
               onDrop={dropImage}
             >
-              <input id="hidden-input" type="file" accept="image/*" hidden multiple onChange={handleBrowseImage} />
+              <input id="hidden-input" type="file" accept="image/webp,image/jpeg,image/png" hidden multiple onChange={handleBrowseImage} />
               {imagePreviews.length === 0 ? (
                 <>
                   <Box
@@ -930,6 +1331,7 @@ function AddProductos() {
                   <Typography variant='body1'>
                     Arrastre y suelte su imagen aquí
                   </Typography>
+                  <Typography variant='body2' color='text.secondary'>1080 × 1080 px · WebP, JPG o PNG</Typography>
                   <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
                     o
                   </Typography>
@@ -937,7 +1339,7 @@ function AddProductos() {
                     Explorar Imagen
                     <input
                       type='file'
-                      accept='image/*'
+                      accept='image/webp,image/jpeg,image/png'
                       hidden
                       multiple
                       onChange={handleBrowseImage}
@@ -961,7 +1363,7 @@ function AddProductos() {
                       <Grid item xs={12}>
                         <Button variant='tonal' component='label' color='primary'>
                           Agregar más imágenes (máx 10)
-                          <input type='file' accept='image/*' hidden multiple onChange={handleBrowseImage} />
+                          <input type='file' accept='image/webp,image/jpeg,image/png' hidden multiple onChange={handleBrowseImage} />
                         </Button>
                       </Grid>
                     )}
@@ -993,7 +1395,7 @@ function AddProductos() {
           </Grid>
         </Grid>
         <Grid item xs={12} sm={4} md={5} lg={5}>
-          <Card style={{ height: '600px', position: 'relative' }}>
+          <Card style={{ minHeight: '600px', position: 'relative', paddingBottom: '20px' }}>
             <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.variants}>
 
             </CardHeader>
@@ -1013,15 +1415,18 @@ function AddProductos() {
                   <MenuItem value={3}>
                     Ninguna
                   </MenuItem>
-                  <MenuItem value={1}>
+                  {/* <MenuItem value={1}>
                     Ropa
                   </MenuItem>
                   <MenuItem value={2}>
                     Comida
+                  </MenuItem> */}
+                  <MenuItem value={4}>
+                    Personalizada
                   </MenuItem>
-                  <MenuItem value={2}>
+                  {/* <MenuItem value={2}>
                     chaqueta
-                  </MenuItem>
+                  </MenuItem> */}
                   {/*productSizes.map(ps => (
                       <MenuItem key={ps.size_id} value={ps.size}>
                         {ps.size}
@@ -1124,7 +1529,9 @@ function AddProductos() {
                             AddVariantToList({
                               config_id: variantCounter,
                               size: size,
+                              sizeid: sizeid,
                               color: color,
+                              colorid: colorid,
                               quantity: 0,
                               eneable: true
                             })
@@ -1238,6 +1645,250 @@ function AddProductos() {
                 </Paper>
               </CardContent>
             }
+            {Number(VariantCategory) === 4 && (
+              <CardContent>
+                <Box sx={{ border: editingCategoryIdx !== null ? '2px solid' : '1px solid rgba(50, 71, 92, 0.12)', borderColor: editingCategoryIdx !== null ? 'primary.main' : 'rgba(50, 71, 92, 0.12)', borderRadius: '6px', p: 4, mb: 4 }}>
+                  <Typography variant='h6' sx={{ mb: 3 }}>
+                    {editingCategoryIdx !== null ? 'Editar Categoría Personalizada' : 'Nueva Categoría Personalizada'}
+                  </Typography>
+                  <Grid container spacing={4}>
+                    <Grid item xs={12} sm={6}>
+                      <TextField
+                        fullWidth
+                        label='Nombre de la Categoría'
+                        value={customCategoryName}
+                        onChange={e => setCustomCategoryName(e.target.value)}
+                        size='small'
+                        placeholder='Ej. Ingredientes Extra'
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <FormControl fullWidth size='small'>
+                        <InputLabel id='custom-selection-label'>Tipo de Selección</InputLabel>
+                        <Select
+                          labelId='custom-selection-label'
+                          id='custom-selection-select'
+                          value={customSelectionType}
+                          label='Tipo de Selección'
+                          onChange={e => setCustomSelectionType(e.target.value)}
+                        >
+                          <MenuItem value='single'>Simple (Selección Única)</MenuItem>
+                          <MenuItem value='multiple'>Múltiple (Selección Múltiple)</MenuItem>
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center' }}>
+                      <FormControlLabel
+                        control={
+                          <Switch
+                            checked={customIsRequired}
+                            onChange={e => setCustomIsRequired(e.target.checked)}
+                          />
+                        }
+                        label='Es obligatorio'
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center' }}>
+                      <FormControlLabel
+                        control={
+                          <Switch
+                            checked={customIsActive}
+                            onChange={e => setCustomIsActive(e.target.checked)}
+                          />
+                        }
+                        label='Activo'
+                      />
+                    </Grid>
+                  </Grid>
+
+                  <Divider sx={{ my: 4 }} />
+
+                  <Typography variant='body1' sx={{ fontWeight: 600, mb: 2 }}>
+                    {editingOptionIdx !== null ? 'Editar Opción de la Categoría' : 'Agregar Opciones a la Categoría'}
+                  </Typography>
+                  <Grid container spacing={4} alignItems='center'>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        fullWidth
+                        label='Nombre de la Opción'
+                        value={customOptionName}
+                        onChange={e => setCustomOptionName(e.target.value)}
+                        size='small'
+                        placeholder='Ej. Queso Extra'
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={3}>
+                      <TextField
+                        fullWidth
+                        type='number'
+                        label='Precio Adicional'
+                        value={customOptionPrice}
+                        onChange={e => setCustomOptionPrice(e.target.value)}
+                        size='small'
+                        placeholder='0.00'
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={3}>
+                      <TextField
+                        fullWidth
+                        type='number'
+                        label='Cantidad'
+                        value={customOptionQuantity}
+                        onChange={e => setCustomOptionQuantity(e.target.value)}
+                        size='small'
+                        placeholder='0'
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={2} sx={{ display: 'flex', justifyContent: 'center' }}>
+                      <FormControlLabel
+                        control={
+                          <Switch
+                            checked={customOptionActive}
+                            onChange={e => setCustomOptionActive(e.target.checked)}
+                            size='small'
+                          />
+                        }
+                        label='Activa'
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={1} sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                      {editingOptionIdx !== null && (
+                        <Button
+                          variant='outlined'
+                          color='secondary'
+                          size='small'
+                          onClick={() => {
+                            setCustomOptionName('')
+                            setCustomOptionPrice('')
+                            setCustomOptionQuantity('')
+                            setCustomOptionActive(true)
+                            setEditingOptionIdx(null)
+                          }}
+                        >
+                          x
+                        </Button>
+                      )}
+                      <Button
+                        variant='contained'
+                        size='small'
+                        onClick={handleAddCustomOption}
+                      >
+                        {editingOptionIdx !== null ? <i className='tabler-check' /> : <i className='tabler-plus' />}
+                      </Button>
+                    </Grid>
+                  </Grid>
+
+                  {customOptionsList.length > 0 && (
+                    <Box sx={{ mt: 4, maxHeight: 150, overflowY: 'auto', border: '1px dashed rgba(50, 71, 92, 0.12)', borderRadius: '4px', p: 2 }}>
+                      <Typography variant='body2' sx={{ mb: 1, fontWeight: 500 }}>
+                        Opciones añadidas para esta categoría:
+                      </Typography>
+                      {customOptionsList.map((opt, index) => (
+                        <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1, borderBottom: index < customOptionsList.length - 1 ? '1px solid rgba(50, 71, 92, 0.08)' : 'none' }}>
+                          <Typography variant='body2' sx={{ fontWeight: editingOptionIdx === index ? 600 : 400, color: editingOptionIdx === index ? 'primary.main' : 'inherit' }}>
+                            {opt.name} {opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} {opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''} {!opt.isActive ? ' - [Inactivo]' : ''}
+                            {editingOptionIdx === index ? ' (Editando...)' : ''}
+                          </Typography>
+                          <Box>
+                            <IconButton
+                              size='small'
+                              color='primary'
+                              onClick={() => handleEditCustomOption(index)}
+                              sx={{ mr: 1 }}
+                            >
+                              <EditIcon fontSize='small' />
+                            </IconButton>
+                            <IconButton
+                              size='small'
+                              color='error'
+                              onClick={() => handleDeleteCustomOption(index)}
+                            >
+                              <DeleteIcon fontSize='small' />
+                            </IconButton>
+                          </Box>
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+
+                  <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                    {editingCategoryIdx !== null && (
+                      <Button
+                        variant='outlined'
+                        color='secondary'
+                        onClick={() => {
+                          setCustomCategoryName('')
+                          setCustomSelectionType('single')
+                          setCustomIsRequired(false)
+                          setCustomIsActive(true)
+                          setCustomOptionsList([])
+                          setEditingCategoryIdx(null)
+                          setEditingOptionIdx(null)
+                        }}
+                      >
+                        Cancelar Edición
+                      </Button>
+                    )}
+                    <Button
+                      variant='contained'
+                      onClick={handleAddCustomCategory}
+                    >
+                      {editingCategoryIdx !== null ? 'Actualizar Categoría de Variante' : 'Agregar Categoría de Variante'}
+                    </Button>
+                  </Box>
+                </Box>
+
+                {customVariantCategories.length > 0 && (
+                  <Box sx={{ mt: 6 }}>
+                    <Typography variant='h6' sx={{ mb: 3 }}>
+                      Categorías de Variantes Creadas
+                    </Typography>
+                    {customVariantCategories.map((cat, catIdx) => (
+                      <Paper key={catIdx} sx={{ p: 4, mb: 3, border: editingCategoryIdx === catIdx ? '2px solid' : '1px solid rgba(50, 71, 92, 0.12)', borderColor: editingCategoryIdx === catIdx ? 'primary.main' : 'rgba(50, 71, 92, 0.12)' }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                          <Box>
+                            <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
+                              {cat.name} {editingCategoryIdx === catIdx ? ' (Editando...)' : ''}
+                            </Typography>
+                            <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+                              <Chip size='small' label={cat.selectionType === 'single' ? 'Simple' : 'Múltiple'} color='primary' variant='outlined' />
+                              {cat.isRequired && <Chip size='small' label='Requerido' color='warning' variant='outlined' />}
+                              <Chip size='small' label={cat.isActive ? 'Activo' : 'Inactivo'} color={cat.isActive ? 'success' : 'default'} variant='outlined' />
+                            </Box>
+                          </Box>
+                          <Box>
+                            <IconButton
+                              color='primary'
+                              onClick={() => handleEditCustomCategory(catIdx)}
+                              sx={{ mr: 1 }}
+                            >
+                              <EditIcon />
+                            </IconButton>
+                            <IconButton
+                              color='error'
+                              onClick={() => handleDeleteCustomCategory(catIdx)}
+                            >
+                              <DeleteIcon />
+                            </IconButton>
+                          </Box>
+                        </Box>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, pl: 2, borderLeft: '2px solid rgba(50, 71, 92, 0.12)' }}>
+                          {cat.opciones.map((opt: any, optIdx: number) => (
+                            <Chip
+                              key={optIdx}
+                              size='small'
+                              label={`${opt.name} ${opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} ${opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''}`}
+                              color={opt.isActive ? 'default' : 'secondary'}
+                              sx={{ opacity: opt.isActive ? 1 : 0.6 }}
+                            />
+                          ))}
+                        </Box>
+                      </Paper>
+                    ))}
+                  </Box>
+                )}
+              </CardContent>
+            )}
           </Card>
         </Grid>
       </Grid>

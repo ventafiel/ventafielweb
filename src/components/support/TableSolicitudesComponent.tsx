@@ -84,7 +84,6 @@ import { Alert } from '@mui/material'
 
 
 
-
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -147,7 +146,7 @@ const TableSupport = () => {
   const tipoUsuario = valor.tipoUsuariO
   const params = useParams()
 
-  const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.ultimoMes)
+  const [mes, setMes] = useState<string>(TraduccionPages(params).Support.filtros.todos)
   const [estado, setEstado] = useState(0)
 
   const [rowSelection, setRowSelection] = useState({})
@@ -301,6 +300,31 @@ const TableSupport = () => {
                       }
                     }
                   },
+
+                  {
+                    text: 'Cancelar Solicitud',
+                    icon: 'tabler-x text-[22px]',
+                    accionId: ACTION_IDS.CANCELAR_SOLICITUD_SUPPORT,
+                    menuItemProps: {
+                      className: 'flex items-center gap-2 text-textSecondary',
+                      onClick: async () => {
+                        setEditData(row.original);
+
+                        try {
+                          const res = await cancelsolicitudcliente(row.original.SolicitudID);
+
+                          if (res === "Solicitud cancelada correctamente" || res === 1) {
+                            setAlert({ message: 'Solicitud cancelada correctamente', severity: 'success' });
+                            getData();
+                          } else {
+                            setAlert({ message: 'No se pudo cancelar la solicitud', severity: 'error' });
+                          }
+                        } catch (error) {
+                          setAlert({ message: 'Error al cancelar la solicitud', severity: 'error' });
+                        }
+                      }
+                    }
+                  },
                   {
                     text: 'Cancelar Solicitud',
                     icon: 'tabler-x text-[22px]',
@@ -365,7 +389,7 @@ const TableSupport = () => {
                         }
                       }
                     }
-                  }
+                  },
                 ])
               ]}
             >
@@ -571,11 +595,14 @@ const TableSupport = () => {
                 <Buttonexport data={data} />
               </AccionPermisoWrapper>
             </div>
-            <div className='step-5'>
-              <AccionPermisoWrapper accionId={ACTION_IDS.NUEVA_SOLICITUD_SOLICITUDES}>
-                <ButtonCrear2 buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
-              </AccionPermisoWrapper>
-            </div>
+            {/* Solo los clientes pueden crear nuevas solicitudes. Los proveedores solo pueden ver, leer y responder solicitudes existentes */}
+            {tipoUsuario === 'c' && (
+              <div className='step-5'>
+                <AccionPermisoWrapper accionId={ACTION_IDS.NUEVA_SOLICITUD_SOLICITUDES}>
+                  <ButtonCrear2 buttonTitle={TraduccionPages(params).Support.nuevaSolicitud} updateTable={updateTable} />
+                </AccionPermisoWrapper>
+              </div>
+            )}
           </div>
         </CardContent>
         <div className='overflow-x-auto'>
