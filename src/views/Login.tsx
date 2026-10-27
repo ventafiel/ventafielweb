@@ -135,6 +135,8 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
           setLoading(false)
         }
       } catch (e) {
+        console.error('Error al iniciar sesion:', e)
+        setAlert({ message: 'No se pudo iniciar sesion. Revisa tu conexion e intenta nuevamente.', severity: 'error' })
         setLoading(false)
       }
     }
@@ -186,39 +188,48 @@ const LoginV2 = ({ mode }: { mode: SystemMode }) => {
       return
     }
 
-    if (rememberMe) {
-      // Guardar credenciales en localStorage si "Remember Me" está seleccionado
-      localStorage.setItem('email', trimmedEmail)
-      localStorage.setItem('password', trimmedPass)
-    } else {
-      // Limpiar credenciales del localStorage si no está seleccionado
-      localStorage.removeItem('email')
-      localStorage.removeItem('password')
-    }
+    setLoading(true)
 
-    const multipleUser = await GetMultipleUsers(trimmedEmail, trimmedPass)
-
-    if (!Array.isArray(multipleUser)) {
-      if (multipleUser) {
-        setAlert({ message: multipleUser, severity: 'warning' })
+    try {
+      if (rememberMe) {
+        // Guardar credenciales en localStorage si "Remember Me" está seleccionado
+        localStorage.setItem('email', trimmedEmail)
+        localStorage.setItem('password', trimmedPass)
+      } else {
+        // Limpiar credenciales del localStorage si no está seleccionado
+        localStorage.removeItem('email')
+        localStorage.removeItem('password')
       }
 
-      return
-    }
+      const multipleUser = await GetMultipleUsers(trimmedEmail, trimmedPass)
 
-    if (multipleUser.length > 1) {
-      setMultipleUsers(Array.from(new Set(multipleUser)))
-      setSelectedMultipleUserType('')
-      setVisibleMultipleUser(true)
-      return // Detener la ejecución si hay múltiples usuarios
-    }
+      if (!Array.isArray(multipleUser)) {
+        if (multipleUser) {
+          setAlert({ message: multipleUser, severity: 'warning' })
+        }
 
-    if (multipleUser.length === 1) {
-      await handlerClick(multipleUser[0])
-      return
-    }
+        return
+      }
 
-    setAlert({ message: 'Credenciales no validas', severity: 'error' })
+      if (multipleUser.length > 1) {
+        setMultipleUsers(Array.from(new Set(multipleUser)))
+        setSelectedMultipleUserType('')
+        setVisibleMultipleUser(true)
+        return // Detener la ejecución si hay múltiples usuarios
+      }
+
+      if (multipleUser.length === 1) {
+        await handlerClick(multipleUser[0])
+        return
+      }
+
+      setAlert({ message: 'Credenciales no validas', severity: 'error' })
+    } catch (error) {
+      console.error('Error al validar el acceso:', error)
+      setAlert({ message: 'No se pudo validar el acceso. Revisa tu conexion y el almacenamiento del navegador.', severity: 'error' })
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
