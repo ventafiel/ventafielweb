@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DraweCategories from "../../../../components/PalapizzaEcommerce/DraweCategories";
 import HeaderPalapizza from "../../../../components/PalapizzaEcommerce/HeaderPalapizza";
 import SearchFilter from "../../../../components/PalapizzaEcommerce/SearchFilter";
@@ -30,7 +30,8 @@ export default function PalapizzaEcommercePage() {
     const [activeCategory, setActiveCategory] = useState(0);
     const [searchText, setSearchText] = useState("");
     const [products, setProducts] = useState<Product[]>([]);
-    const [isProductsLoading, setIsProductsLoading] = useState(false);
+    const [isProductsLoading, setIsProductsLoading] = useState(true);
+    const [productsError, setProductsError] = useState("");
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
@@ -49,25 +50,36 @@ export default function PalapizzaEcommercePage() {
         }));
     };
 
-    const loadProductsByCategory = async (categoryId: number) => {
-        setActiveCategory(categoryId);
-        setIsProductsLoading(true);
+    useEffect(() => {
+        let active = true;
 
-        try {
-            const result = await GetProducts({
-                empresaid: 8,
-                status: "0",
-                statusCategoria: Number(categoryId),
-                sucursalID: 0,
+        setIsProductsLoading(true);
+        setProductsError("");
+        GetProducts({
+            empresaid: 8,
+            status: "0",
+            statusCategoria: activeCategory,
+            sucursalID: 0,
+        })
+            .then(result => {
+                if (!Array.isArray(result)) throw new Error("Respuesta de productos no valida");
+
+                if (active) setProducts(mapProducts(result));
+            })
+            .catch(error => {
+                console.error("Error al cargar productos:", error);
+
+                if (active) {
+                    setProducts([]);
+                    setProductsError("No se pudieron cargar los productos. Revisa tu conexion e intenta nuevamente.");
+                }
+            })
+            .finally(() => {
+                if (active) setIsProductsLoading(false);
             });
 
-            setProducts(mapProducts(result));
-        } catch {
-            setProducts([]);
-        } finally {
-            setIsProductsLoading(false);
-        }
-    };
+        return () => { active = false; };
+    }, [activeCategory]);
 
     const saveCheckoutContext = () => {
         const empresaId = searchParams.get("empresaid") ?? "";
@@ -108,7 +120,7 @@ export default function PalapizzaEcommercePage() {
                     <aside className="h-full w-[74px] shrink-0 sm:w-[80px] md:w-[86px]">
                         <DraweCategories
                             activeCategory={activeCategory}
-                            setActiveCategory={loadProductsByCategory}
+                            setActiveCategory={setActiveCategory}
                             categories={DRAWER_CATEGORIES}
                         />
                     </aside>
@@ -119,6 +131,10 @@ export default function PalapizzaEcommercePage() {
                                 {isProductsLoading ? (
                                     <div className="py-10 text-center text-sm font-medium text-black/60">
                                         Cargando productos...
+                                    </div>
+                                ) : productsError ? (
+                                    <div role="alert" className="py-10 text-center text-sm font-medium text-red-600">
+                                        {productsError}
                                     </div>
                                 ) : filteredProducts.length > 0 ? (
                                     filteredProducts.map((product) => <ProductsCard key={product.id} product={product} />)
