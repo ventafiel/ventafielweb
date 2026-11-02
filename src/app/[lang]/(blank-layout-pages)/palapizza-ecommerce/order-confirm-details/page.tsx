@@ -4,7 +4,14 @@ import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
 import HeaderMyOrder from "../../../../../components/PalapizzaEcommerce/HeaderMyOrder";
 import TotalsCard from "../../../../../components/PalapizzaEcommerce/TotalsCard";
 import type { Product } from "@/components/PalapizzaEcommerce/ProductsCard";
+import { Poppins } from "next/font/google";
 
+const poppins = Poppins({
+    subsets: ["latin"],
+    weight: ["400", "500", "600", "700", "800"],
+    display: "swap",
+    variable: "--font-poppins",
+});
 
 function ProductCard({ title, img }: Product) {
     return (
@@ -53,7 +60,7 @@ export default function OrderConfirmPage() {
     const total = lastOrder?.total ?? subTotalCart + itbis + propina;
 
     return (
-        <div className="min-h-dvh bg-white p-3 sm:p-4">
+        <div className={`pala-pizza-font ${poppins.variable} min-h-dvh bg-white p-3 sm:p-4`}>
             <div className="mx-auto flex min-h-[calc(100dvh-1.5rem)] w-full max-w-[1180px] flex-col rounded-[21px] bg-white px-3 pt-[31px] pb-[25px] sm:px-4">
                 <HeaderMyOrder />
 

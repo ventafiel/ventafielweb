@@ -112,7 +112,7 @@ type Props = {
 export default function DraweCategories({ activeCategory, setActiveCategory, categories }: Props) {
 
     return (
-        <div className="sticky top-4 flex flex-col gap-[6px]">
+        <div className="flex w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((category) => {
                 const isActive = category.id === activeCategory;
                 
@@ -120,10 +120,10 @@ export default function DraweCategories({ activeCategory, setActiveCategory, cat
                     <button
                         key={category.id}
                         onClick={() => setActiveCategory(category.id)}
-                        className="w-full"
+                        className="h-[60px] w-[58px] shrink-0"
                         style={{
                             display: "flex",
-                            height: "71px",
+                            height: "60px",
                             padding: "6px 9px",
                             flexDirection: "column",
                             justifyContent: "center",
@@ -145,7 +145,7 @@ export default function DraweCategories({ activeCategory, setActiveCategory, cat
                                 fontFamily: "Mulish, sans-serif",
                                 fontSize: "12px",
                                 fontStyle: "normal",
-                                fontWeight: 900,
+                                fontWeight: 500,
                                 lineHeight: "100%",
                             }}
                         >
