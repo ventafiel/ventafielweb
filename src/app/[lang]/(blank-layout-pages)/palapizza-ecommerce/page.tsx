@@ -25,6 +25,9 @@ type DrawerCategory = {
     label: string;
 };
 
+// Los banners pertenecen a la empresa oficial de Pala Pizza.
+const PALA_PIZZA_EMPRESA_ID = 1339;
+
 const DRAWER_CATEGORIES: DrawerCategory[] = [
     { id: 0, label: "Todos" },
     { id: 87, label: "Entradas" },
@@ -70,6 +73,7 @@ export default function PalapizzaEcommercePage() {
     useEffect(() => {
         let active = true;
 
+        // Los productos se mantienen consultando la empresa 8, como funcionaba originalmente.
         setIsProductsLoading(true);
         setProductsError("");
         GetProducts({
@@ -100,16 +104,42 @@ export default function PalapizzaEcommercePage() {
 
     useEffect(() => {
         let active = true;
+        const empresaId = PALA_PIZZA_EMPRESA_ID;
 
+        // Los banners se consultan por separado desde la empresa de Pala Pizza.
         setIsBannersLoading(true);
         setBannersError("");
-        GetBanners({ empresaid: 8 })
-            .then(result => {
-                if (!Array.isArray(result)) throw new Error("Respuesta de banners no valida");
+        if (!empresaId) {
+            setBanners([]);
+            setBannersError("No se encontró la empresa para cargar los banners.");
+            setIsBannersLoading(false);
 
-                const visibleBanners = result.filter((banner: BannerApi) =>
-                    banner.estado?.toLowerCase() === "activo" || banner.activo === true
-                );
+            return () => { active = false; };
+        }
+
+        GetBanners({ empresaid: empresaId })
+            .then(result => {
+                const bannerResponse = result as BannerApi[] | {
+                    data?: BannerApi[];
+                    result?: BannerApi[];
+                };
+                const bannerItems = Array.isArray(bannerResponse)
+                    ? bannerResponse
+                    : Array.isArray(bannerResponse.data)
+                        ? bannerResponse.data
+                        : Array.isArray(bannerResponse.result)
+                            ? bannerResponse.result
+                            : null;
+
+                if (!bannerItems) throw new Error("Respuesta de banners no valida");
+
+                // Solo se muestran banners activos; se aceptan los nombres de propiedades de ambas respuestas.
+                const visibleBanners = bannerItems.filter((banner: BannerApi) => {
+                    const rawBanner = banner as BannerApi & { Estado?: string; Activo?: boolean };
+                    const estado = String(rawBanner.estado ?? rawBanner.Estado ?? "").trim().toLowerCase();
+
+                    return estado === "activo" || rawBanner.activo === true || rawBanner.Activo === true;
+                });
 
                 if (active) setBanners(visibleBanners);
             })
@@ -126,7 +156,7 @@ export default function PalapizzaEcommercePage() {
             });
 
         return () => { active = false; };
-    }, []);
+    }, [searchParams]);
 
     const saveCheckoutContext = () => {
         const empresaId = searchParams.get("empresaid") ?? "";
@@ -170,28 +200,29 @@ export default function PalapizzaEcommercePage() {
                         categories={DRAWER_CATEGORIES}
                     />
                     <div className="mt-2 min-h-0 flex-1 overflow-y-auto pb-16">
+
+                        {/* Los banners se mantienen en 16:9 porque las imágenes se crean en 1600x900. */}
                         {isBannersLoading ? (
-                            <div className="h-[96px] animate-pulse rounded-[10px] bg-black/10" aria-label="Cargando banners" />
+
+                            /* El skeleton conserva la misma proporción para evitar saltos al cargar la imagen. */
+                            <div className="mx-auto aspect-video w-full max-w-[760px] animate-pulse rounded-[10px] bg-black/10" aria-label="Cargando banners" />
                         ) : bannersError ? (
                             <div role="alert" className="flex h-[60px] items-center justify-center rounded-[10px] bg-red-50 px-3 text-center text-[11px] text-red-600">
                                 {bannersError}
                             </div>
                         ) : banners.length > 0 ? (
                             <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                                {/* Se limita el ancho en escritorio, pero en móvil ocupa el espacio disponible. */}
                                 {banners.map((banner) => (
                                     <div
                                         key={banner.id}
-                                        className="relative flex h-[96px] min-w-full snap-center items-end overflow-hidden rounded-[10px] bg-[#281b16] p-3"
-                                        style={{
-                                            backgroundImage: `linear-gradient(90deg, rgba(20,12,8,.72), rgba(20,12,8,.08)), url(${banner.imagenUrl})`,
-                                            backgroundPosition: "center",
-                                            backgroundSize: "cover",
-                                        }}
+                                        className="mx-auto aspect-video w-full max-w-[760px] shrink-0 snap-center overflow-hidden rounded-[10px] bg-[#281b16]"
                                     >
-                                        <div className="relative z-10 max-w-[75%] text-white">
-                                            {banner.titulo ? <div className="text-[18px] font-black leading-tight">{banner.titulo}</div> : null}
-                                            {banner.descripcion ? <div className="text-[11px] font-semibold leading-tight">{banner.descripcion}</div> : null}
-                                        </div>
+                                        <img
+                                            src={banner.imagenUrl}
+                                            alt={banner.titulo || "Banner promocional"}
+                                            className="block h-full w-full object-cover object-center"
+                                        />
                                     </div>
                                 ))}
                             </div>
