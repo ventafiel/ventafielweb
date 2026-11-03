@@ -308,7 +308,8 @@
         "boton1": "Enregistrer",
         "boton2": "Annuler"
       }
-    }
+    },
+    "Tarifas": "Tarifs"
   },
   "Support": {
     "Soporte": "Support",
@@ -340,7 +341,7 @@
     "creadoPor": "Créé par",
     "tipo": "Type",
     "producto": "Produit",
-    "modulo":"Module",
+    "modulo": "Module",
     "estado": "État",
     "descripcion": "Description",
     "detalle": "Détail",
@@ -1227,7 +1228,14 @@
           "et l'exploitation de l'entreprise."
         ],
         "idealPara": "Idéal pour :",
-        "lista": ["Restaurants", "Bars", "Discothèques", "Cafétérias", "Entrepôts", "Clubs"]
+        "lista": [
+          "Restaurants",
+          "Bars",
+          "Discothèques",
+          "Cafétérias",
+          "Entrepôts",
+          "Clubs"
+        ]
       },
       "serviciosProfesionales": {
         "titulo": "Services professionnels",
@@ -1237,7 +1245,14 @@
           "de services personnalisés."
         ],
         "idealPara": "Idéal pour :",
-        "lista": ["Entraîneurs professionnels", "Nutritionnistes", "Psychologues privés", "Conseillers financiers", "Tutorat académique", "Cosmétologues"]
+        "lista": [
+          "Entraîneurs professionnels",
+          "Nutritionnistes",
+          "Psychologues privés",
+          "Conseillers financiers",
+          "Tutorat académique",
+          "Cosmétologues"
+        ]
       },
       "empresaServicios": {
         "titulo": "Entreprise de services",
@@ -1247,7 +1262,14 @@
           "temps et l'expérience client."
         ],
         "idealPara": "Idéal pour :",
-        "lista": ["Cabinets médicaux", "Salons de beauté", "Barbiers", "Services de conseil", "Cabinets d'avocats", "Cliniques dentaires"]
+        "lista": [
+          "Cabinets médicaux",
+          "Salons de beauté",
+          "Barbiers",
+          "Services de conseil",
+          "Cabinets d'avocats",
+          "Cliniques dentaires"
+        ]
       }
     },
     "Configuracion": "Paramètre",
@@ -1309,14 +1331,14 @@
       "tipo": "Type",
       "precio": "Prix",
       "editarMesa": "Modifier la table",
-        "hora": "Heure",
-        "minuto": "Minute",
-        "tiempoPromedio": "Temps moyen",
-        "calcularTiempo": "Calculer le temps",
-        "horariosExistentes": "Plages existantes",
-        "horariosDisponibles": "Plages disponibles",
-        "horariosInstrucciones": "Cliquez sur les plages pour les marquer comme non disponibles (rouge)",
-        "horariosInstruccionesDisponibles": "Cliquez sur les plages pour les marquer comme non disponibles (rouge). Les plages non sélectionnées resteront disponibles.",
+      "hora": "Heure",
+      "minuto": "Minute",
+      "tiempoPromedio": "Temps moyen",
+      "calcularTiempo": "Calculer le temps",
+      "horariosExistentes": "Plages existantes",
+      "horariosDisponibles": "Plages disponibles",
+      "horariosInstrucciones": "Cliquez sur les plages pour les marquer comme non disponibles (rouge)",
+      "horariosInstruccionesDisponibles": "Cliquez sur les plages pour les marquer comme non disponibles (rouge). Les plages non sélectionnées resteront disponibles.",
       "noHayMesasEnEstaZona": "Aucune table n'a été créée dans cette zone"
     },
     "ConfiguracionDisponibilidad": {

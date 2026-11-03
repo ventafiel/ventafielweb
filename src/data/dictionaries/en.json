@@ -328,7 +328,8 @@
         "boton1": "Save",
         "boton2": "Cancel"
       }
-    }
+    },
+    "Tarifas": "Rates"
   },
   "Support": {
     "Soporte": "Support",
@@ -360,7 +361,7 @@
     "creadoPor": "Created By",
     "tipo": "Type",
     "producto": "Product",
-    "modulo":"Module",
+    "modulo": "Module",
     "estado": "Status",
     "descripcion": "Description",
     "detalle": "Detail",
@@ -1247,7 +1248,14 @@
           "experience and the business operation."
         ],
         "idealPara": "Ideal for:",
-        "lista": ["Restaurants", "Bars", "Nightclubs", "Cafeterias", "Warehouses", "Clubs"]
+        "lista": [
+          "Restaurants",
+          "Bars",
+          "Nightclubs",
+          "Cafeterias",
+          "Warehouses",
+          "Clubs"
+        ]
       },
       "serviciosProfesionales": {
         "titulo": "Professional Services",
@@ -1257,7 +1265,14 @@
           "custom services."
         ],
         "idealPara": "Ideal for:",
-        "lista": ["Professional Trainers", "Nutritionists", "Private Psychologists", "Financial Advisors", "Academic Tutoring", "Cosmetologists"]
+        "lista": [
+          "Professional Trainers",
+          "Nutritionists",
+          "Private Psychologists",
+          "Financial Advisors",
+          "Academic Tutoring",
+          "Cosmetologists"
+        ]
       },
       "empresaServicios": {
         "titulo": "Service Company",
@@ -1267,7 +1282,14 @@
           "better customer experience."
         ],
         "idealPara": "Ideal for:",
-        "lista": ["Medical Offices", "Beauty Salons", "Barbershops", "Consulting Services", "Law Offices", "Dental Clinics"]
+        "lista": [
+          "Medical Offices",
+          "Beauty Salons",
+          "Barbershops",
+          "Consulting Services",
+          "Law Offices",
+          "Dental Clinics"
+        ]
       }
     },
     "Configuracion": "Setting",
@@ -1389,11 +1411,10 @@
     "ConfiguracionOperadores": {
       "botonCrear": "Create Operator",
       "buscar": "Search Operator",
-      "titulo": "Operators List",
+      "titulo": "Title",
       "informacionGeneral": "General Information",
       "operadores": "Operator",
       "nombre": "Name",
-      "titulo": "Title",
       "fechaCreacion": "Creation Date",
       "sucursal": "Branch",
       "todos": "All",
