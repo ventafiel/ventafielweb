@@ -3,8 +3,10 @@
 import { Ecommerce } from '../ApiConfi'
 import type { OnboardingContent, OnboardingPromotion } from '@/types/apps/Shopping/OnboardingTypes'
 
+// Usa el mismo servidor de Ecommerce configurado en ApiConfi.js.
 const endpoint = `${Ecommerce.replace(/\/+$/, '')}/Ecommerce/LandingPromo`
 
+// Agrega el token de la sesion y convierte las respuestas de error en mensajes.
 async function request(url: string, options: RequestInit = {}) {
   const storedToken = localStorage.getItem('Token')
   let token = storedToken || ''
@@ -39,6 +41,7 @@ async function request(url: string, options: RequestInit = {}) {
   return response
 }
 
+// Lista los landings de la empresa, incluyendo inactivos y programados.
 export async function getOnboardingPromotions(empresaId: number, signal?: AbortSignal): Promise<OnboardingPromotion[]> {
   const response = await request(`${endpoint}/All?empresaId=${empresaId}`, { signal })
   const data = await response.json()
@@ -48,6 +51,7 @@ export async function getOnboardingPromotions(empresaId: number, signal?: AbortS
   return data
 }
 
+// Con Id actualiza por PUT; sin Id crea por POST. PUT responde sin contenido.
 export async function saveOnboardingPromotion(empresaId: number, content: OnboardingContent, id?: number) {
   const response = await request(`${endpoint}${id ? `/${id}` : ''}?empresaId=${empresaId}`, {
     method: id ? 'PUT' : 'POST',
@@ -60,6 +64,7 @@ export async function saveOnboardingPromotion(empresaId: number, content: Onboar
   return id
 }
 
+// Sube el archivo y devuelve la URL que se guardara con los textos.
 export async function uploadOnboardingImage(file: File): Promise<string> {
   const body = new FormData()
 

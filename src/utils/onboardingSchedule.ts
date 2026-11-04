@@ -1,5 +1,6 @@
 import type { OnboardingContent } from '@/types/apps/Shopping/OnboardingTypes'
 
+// Convierte la fecha del backend al formato del selector de fecha y hora.
 export function toLocalDateTime(value?: string | null): string {
   if (!value) return ''
 
@@ -12,6 +13,7 @@ export function toLocalDateTime(value?: string | null): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+// Valida el periodo y envia UTC; sin programacion devuelve ambas fechas en null.
 export function getScheduleDates(temporary: boolean, from: string, to: string) {
   if (!temporary) return { fechaDesde: null, fechaHasta: null }
   if (!from || !to) throw new Error('Selecciona la fecha y hora de inicio y fin.')
@@ -29,6 +31,7 @@ export function getScheduleDates(temporary: boolean, from: string, to: string) {
   return { fechaDesde: start.toISOString(), fechaHasta: end.toISOString() }
 }
 
+// Calcula el estado visible de la fila sin cambiar IsEnable en la base de datos.
 export function getOnboardingStatus(
   promotion: Pick<OnboardingContent, 'isEnable' | 'fechaDesde' | 'fechaHasta'>,
   now = Date.now()
@@ -40,6 +43,7 @@ export function getOnboardingStatus(
   return 'Activo'
 }
 
+// Muestra la fecha y hora en el listado.
 export function formatScheduleDate(value: string | null | undefined): string {
   if (!value) return ''
 

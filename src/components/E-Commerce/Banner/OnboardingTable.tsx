@@ -98,6 +98,7 @@ export default function OnboardingTable() {
     return () => controller.abort()
   }, [empresaId, refresh])
 
+  // Filtra primero y pagina los resultados encontrados.
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
 
@@ -112,6 +113,7 @@ export default function OnboardingTable() {
   const start = (currentPage - 1) * pageSize
   const visibleRows = filtered.slice(start, start + pageSize)
 
+  // Cambia el estado sin perder textos, imagen ni fechas de la promocion.
   const toggleStatus = async () => {
     if (!statusTarget || !empresaId) return
     setUpdating(true)
@@ -136,11 +138,10 @@ export default function OnboardingTable() {
       )
       setRows(previous => previous.map(row => (row.id === id ? { ...row, isEnable: !isEnable } : row)))
       setSuccess(isEnable ? 'Onboarding desactivado.' : 'Onboarding activado.')
-      setStatusTarget(null)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo cambiar el estado.')
-      setStatusTarget(null)
     } finally {
+      setStatusTarget(null)
       setUpdating(false)
     }
   }
@@ -263,115 +264,121 @@ export default function OnboardingTable() {
                   </td>
                 </tr>
               ) : visibleRows.length ? (
-                visibleRows.map(row => (
-                  <tr key={row.id}>
-                    <td style={{ textAlign: 'center' }}>
-                      <PermisosAcciones
-                        options={[
-                          {
-                            text: 'Editar',
-                            icon: 'tabler-edit',
-                            accionId: ACTION_IDS.EDITAR_BANNER,
-                            menuItemProps: { onClick: () => setEditor({ promotion: row }) }
-                          },
-                          {
-                            text: row.isEnable ? 'Desactivar' : 'Activar',
-                            icon: row.isEnable ? 'tabler-eye-off' : 'tabler-eye',
-                            accionId: ACTION_IDS.EDITAR_BANNER,
-                            menuItemProps: { onClick: () => setStatusTarget(row) }
-                          }
-                        ]}
-                      >
-                        {options =>
-                          options.length ? (
-                            <OptionMenu
-                              iconButtonProps={{ 'aria-label': `Acciones de ${row.titulo || `onboarding ${row.id}`}` }}
-                              options={options}
-                            />
-                          ) : null
-                        }
-                      </PermisosAcciones>
-                    </td>
-                    <td>
-                      <Stack direction='row' spacing={3} alignItems='center' sx={{ py: 2 }}>
-                        <Box
-                          sx={{
-                            width: 88,
-                            height: 52,
-                            flexShrink: 0,
-                            borderRadius: 1,
-                            overflow: 'hidden',
-                            bgcolor: 'action.hover',
-                            display: 'grid',
-                            placeItems: 'center'
-                          }}
+                visibleRows.map(row => {
+                  const status = getOnboardingStatus(row, now)
+
+                  return (
+                    <tr key={row.id}>
+                      <td style={{ textAlign: 'center' }}>
+                        <PermisosAcciones
+                          options={[
+                            {
+                              text: 'Editar',
+                              icon: 'tabler-edit',
+                              accionId: ACTION_IDS.EDITAR_BANNER,
+                              menuItemProps: { onClick: () => setEditor({ promotion: row }) }
+                            },
+                            {
+                              text: row.isEnable ? 'Desactivar' : 'Activar',
+                              icon: row.isEnable ? 'tabler-eye-off' : 'tabler-eye',
+                              accionId: ACTION_IDS.EDITAR_BANNER,
+                              menuItemProps: { onClick: () => setStatusTarget(row) }
+                            }
+                          ]}
                         >
-                          {row.imagenUrl ? (
-                            <Box
-                              component='img'
-                              src={row.imagenUrl}
-                              alt=''
-                              loading='lazy'
-                              sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                              onError={event => {
-                                event.currentTarget.style.display = 'none'
-                              }}
-                            />
-                          ) : (
-                            <i className='tabler-photo text-2xl' />
-                          )}
-                        </Box>
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography
-                            variant='body2'
-                            title={row.titulo || ''}
-                            noWrap
-                            sx={{ fontWeight: 500, color: 'text.primary', maxWidth: 175 }}
+                          {options =>
+                            options.length ? (
+                              <OptionMenu
+                                iconButtonProps={{
+                                  'aria-label': `Acciones de ${row.titulo || `onboarding ${row.id}`}`
+                                }}
+                                options={options}
+                              />
+                            ) : null
+                          }
+                        </PermisosAcciones>
+                      </td>
+                      <td>
+                        <Stack direction='row' spacing={3} alignItems='center' sx={{ py: 2 }}>
+                          <Box
+                            sx={{
+                              width: 88,
+                              height: 52,
+                              flexShrink: 0,
+                              borderRadius: 1,
+                              overflow: 'hidden',
+                              bgcolor: 'action.hover',
+                              display: 'grid',
+                              placeItems: 'center'
+                            }}
                           >
-                            {row.titulo || `Onboarding #${row.id}`}
-                          </Typography>
-                          {row.etiqueta && (
+                            {row.imagenUrl ? (
+                              <Box
+                                component='img'
+                                src={row.imagenUrl}
+                                alt=''
+                                loading='lazy'
+                                sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                onError={event => {
+                                  event.currentTarget.style.display = 'none'
+                                }}
+                              />
+                            ) : (
+                              <i className='tabler-photo text-2xl' />
+                            )}
+                          </Box>
+                          <Box sx={{ minWidth: 0 }}>
                             <Typography
-                              variant='caption'
-                              color='text.secondary'
+                              variant='body2'
+                              title={row.titulo || ''}
                               noWrap
-                              sx={{ display: 'block', maxWidth: 175 }}
+                              sx={{ fontWeight: 500, color: 'text.primary', maxWidth: 175 }}
                             >
-                              {row.etiqueta}
+                              {row.titulo || `Onboarding #${row.id}`}
                             </Typography>
-                          )}
-                        </Box>
-                      </Stack>
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <Chip
-                        size='small'
-                        variant='tonal'
-                        color={statusColors[getOnboardingStatus(row, now)]}
-                        label={getOnboardingStatus(row, now)}
-                        sx={{ borderRadius: 1, fontSize: 12, height: 25 }}
-                      />
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <Typography variant='body2'>{row.fechaDesde ? 'Temporal' : 'Permanente'}</Typography>
-                      {row.fechaDesde && (
-                        <Typography variant='caption' color='text.secondary' sx={{ display: 'block' }}>
-                          Desde: {formatScheduleDate(row.fechaDesde)}
+                            {row.etiqueta && (
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                noWrap
+                                sx={{ display: 'block', maxWidth: 175 }}
+                              >
+                                {row.etiqueta}
+                              </Typography>
+                            )}
+                          </Box>
+                        </Stack>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={statusColors[status]}
+                          label={status}
+                          sx={{ borderRadius: 1, fontSize: 12, height: 25 }}
+                        />
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <Typography variant='body2'>{row.fechaDesde ? 'Temporal' : 'Permanente'}</Typography>
+                        {row.fechaDesde && (
+                          <Typography variant='caption' color='text.secondary' sx={{ display: 'block' }}>
+                            Desde: {formatScheduleDate(row.fechaDesde)}
+                          </Typography>
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <Typography variant='body2'>
+                          {row.fechaHasta ? `Hasta: ${formatScheduleDate(row.fechaHasta)}` : 'Sin vencimiento'}
                         </Typography>
-                      )}
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <Typography variant='body2'>
-                        {row.fechaHasta ? `Hasta: ${formatScheduleDate(row.fechaHasta)}` : 'Sin vencimiento'}
-                      </Typography>
-                      {row.createdAt && (
-                        <Typography variant='caption' color='text.secondary'>
-                          Creado: {formatDate(row.createdAt)}
-                        </Typography>
-                      )}
-                    </td>
-                  </tr>
-                ))
+                        {row.createdAt && (
+                          <Typography variant='caption' color='text.secondary'>
+                            Creado: {formatDate(row.createdAt)}
+                          </Typography>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })
               ) : (
                 <tr>
                   <td colSpan={5}>
@@ -459,7 +466,7 @@ export default function OnboardingTable() {
           <Typography>
             {statusTarget?.isEnable
               ? 'La promoción dejará de mostrarse en la app.'
-              : 'La app muestra la promoción activa más reciente de la empresa.'}
+              : 'La promoción estará disponible en la app durante su período de vigencia.'}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 5, pb: 4 }}>

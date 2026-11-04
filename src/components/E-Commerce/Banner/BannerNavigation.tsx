@@ -9,6 +9,7 @@ import Tabs from '@mui/material/Tabs'
 import BannerTable from './BannerPage'
 import OnboardingTable from './OnboardingTable'
 
+// Agrupa Banner y Onboarding dentro de la misma opcion del menu.
 export default function BannerNavigation() {
   const [tab, setTab] = useState('banner')
 

@@ -19,9 +19,16 @@ import Typography from '@mui/material/Typography'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { saveOnboardingPromotion, uploadOnboardingImage } from '@/libs/ShoppingApi/OnboardingRequest'
-import { validateOnboardingImage } from '@/utils/imageValidation'
+import {
+  ONBOARDING_IMAGE_SIZE,
+  ONBOARDING_IMAGE_MAX_MB,
+  ONBOARDING_IMAGE_TYPES,
+  validateOnboardingImage
+} from '@/utils/imageValidation'
 import { getScheduleDates, toLocalDateTime } from '@/utils/onboardingSchedule'
 import type { OnboardingContent, OnboardingPromotion } from '@/types/apps/Shopping/OnboardingTypes'
+
+import OnboardingPreview from './OnboardingPreview'
 
 type Props = {
   promotion: OnboardingPromotion | null
@@ -30,6 +37,7 @@ type Props = {
   onSaved: () => void
 }
 
+// Valores iniciales para crear una promocion.
 const blank: OnboardingContent = {
   isEnable: true,
   etiqueta: '',
@@ -53,6 +61,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
   const [error, setError] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
 
+  // Crea una vista previa local y libera su URL al cambiar de imagen.
   useEffect(() => {
     if (!file) {
       setLocalImage('')
@@ -67,10 +76,12 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
     return () => URL.revokeObjectURL(url)
   }, [file])
 
+  const busy = saving || checkingImage
   const image = localImage || form.imagenUrl || ''
-  const change = (key: keyof OnboardingContent, value: string | boolean) =>
+  const change = <Key extends keyof OnboardingContent>(key: Key, value: OnboardingContent[Key]) =>
     setForm(previous => ({ ...previous, [key]: value }))
 
+  // Valida la imagen seleccionada; todavia no la sube.
   const selectImage = async (selected?: File) => {
     if (!selected) return
     setError('')
@@ -87,8 +98,9 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
     }
   }
 
+  // Valida las fechas, sube la imagen y guarda el contenido en el backend.
   const save = async () => {
-    if (checkingImage || saving) return
+    if (busy) return
     setError('')
     setSaving(true)
 
@@ -98,6 +110,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
 
       if (file) {
         imagenUrl = await uploadOnboardingImage(file)
+        // Conserva la URL si falla el guardado, para no volver a subir el mismo archivo.
         setForm(previous => ({ ...previous, imagenUrl }))
         setFile(null)
       }
@@ -106,6 +119,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
         throw new Error('La dirección de la imagen debe ser HTTP o HTTPS y tener hasta 2048 caracteres.')
       }
 
+      // Conserva tambien la etiqueta y el texto destacado de las promociones existentes.
       const content: OnboardingContent = {
         isEnable: form.isEnable,
         etiqueta: form.etiqueta?.trim() || null,
@@ -131,7 +145,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
       fullWidth
       maxWidth='md'
       onClose={() => {
-        if (!saving && !checkingImage) onClose()
+        if (!busy) onClose()
       }}
       aria-labelledby='onboarding-editor-title'
     >
@@ -149,7 +163,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
           {promotion ? 'Editar Onboarding' : 'Crear Onboarding'}
           <IconButton
             aria-label='Cerrar'
-            disabled={saving || checkingImage}
+            disabled={busy}
             onClick={onClose}
             sx={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)' }}
           >
@@ -164,12 +178,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
           )}
           <Grid container spacing={6}>
             <Grid item xs={12} md={7}>
-              <Stack
-                spacing={5}
-                component='fieldset'
-                disabled={saving || checkingImage}
-                sx={{ border: 0, m: 0, p: 0, minWidth: 0 }}
-              >
+              <Stack spacing={5} component='fieldset' disabled={busy} sx={{ border: 0, m: 0, p: 0, minWidth: 0 }}>
                 <Box
                   sx={{
                     border: '1px dashed',
@@ -198,7 +207,8 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
                     Sube tu Imagen aquí
                   </Typography>
                   <Typography variant='body2' color='text.secondary'>
-                    PNG transparente · 766 × 264 px máximo
+                    PNG o JPG · {ONBOARDING_IMAGE_SIZE} × {ONBOARDING_IMAGE_SIZE} px exactos · Hasta{' '}
+                    {ONBOARDING_IMAGE_MAX_MB} MB
                   </Typography>
                   <Stack direction='row' justifyContent='center' spacing={2} sx={{ mt: 3 }}>
                     <Button
@@ -231,8 +241,8 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
                     hidden
                     ref={fileInput}
                     type='file'
-                    aria-label='Seleccionar imagen PNG'
-                    accept='image/png'
+                    aria-label='Seleccionar imagen PNG o JPG'
+                    accept={ONBOARDING_IMAGE_TYPES.join(',')}
                     onChange={event => {
                       void selectImage(event.target.files?.[0])
                       event.target.value = ''
@@ -292,92 +302,21 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
                     </Grid>
                   </Grid>
                 )}
-                {temporary && (
-                  <Typography variant='caption' color='text.secondary'>
-                    Hora local de tu dispositivo ({Intl.DateTimeFormat().resolvedOptions().timeZone}).
-                  </Typography>
-                )}
               </Stack>
             </Grid>
             <Grid item xs={12} md={5}>
-              <Box sx={{ bgcolor: 'action.hover', borderRadius: 2, p: 5, height: '100%', minHeight: 440 }}>
-                <Typography
-                  variant='overline'
-                  color='text.secondary'
-                  sx={{ display: 'block', mb: 3, textAlign: 'center' }}
-                >
-                  Vista previa
-                </Typography>
-                <Box
-                  sx={{
-                    maxWidth: 280,
-                    mx: 'auto',
-                    bgcolor: '#fff',
-                    borderRadius: '20px',
-                    overflow: 'hidden',
-                    boxShadow: '0 4px 20px rgb(0 0 0 / 8%)'
-                  }}
-                >
-                  <Box sx={{ height: 170, bgcolor: '#f1f2f5', display: 'grid', placeItems: 'center' }}>
-                    {image ? (
-                      <Box
-                        component='img'
-                        src={image}
-                        alt='Vista previa de la promoción'
-                        sx={{ width: '100%', height: 170, objectFit: 'contain' }}
-                      />
-                    ) : (
-                      <i className='tabler-photo text-4xl text-gray-400' />
-                    )}
-                  </Box>
-                  <Box sx={{ px: 4, pt: 4, pb: 7, textAlign: 'center', minHeight: 200, overflowWrap: 'anywhere' }}>
-                    {form.etiqueta && (
-                      <Box
-                        sx={{
-                          bgcolor: '#eaf5e8',
-                          color: '#2e6d24',
-                          borderRadius: 1,
-                          px: 2,
-                          py: 1,
-                          mb: 5,
-                          fontSize: 12
-                        }}
-                      >
-                        {form.etiqueta}
-                      </Box>
-                    )}
-                    <Typography sx={{ fontWeight: 800, fontSize: 22, lineHeight: 1.15, color: '#222' }}>
-                      {form.titulo || 'Título de tu promoción'}
-                    </Typography>
-                    {form.textoDestacado && (
-                      <Typography sx={{ fontWeight: 800, fontSize: 22, lineHeight: 1.15, color: 'primary.main' }}>
-                        {form.textoDestacado}
-                      </Typography>
-                    )}
-                    <Typography sx={{ fontSize: 12, color: '#888', mt: 3 }}>
-                      {form.descripcion || 'La descripción aparecerá aquí.'}
-                    </Typography>
-                  </Box>
-                </Box>
-                <Typography
-                  variant='caption'
-                  color='text.secondary'
-                  sx={{ display: 'block', textAlign: 'center', mt: 3 }}
-                >
-                  Vista orientativa del contenido.
-                </Typography>
-              </Box>
+              <OnboardingPreview content={form} image={image} />
             </Grid>
           </Grid>
         </DialogContent>
         <DialogActions sx={{ p: 4, gap: 2 }}>
-          <Button color='secondary' variant='outlined' disabled={saving || checkingImage} onClick={onClose}>
+          <Button color='secondary' variant='outlined' disabled={busy} onClick={onClose}>
             Cancelar
           </Button>
           <Button
             type='submit'
             variant='contained'
-            disabled={saving || checkingImage || !empresaId}
+            disabled={busy || !empresaId}
             startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='tabler-check' />}
           >
             {saving ? 'Guardando…' : 'Guardar onboarding'}

@@ -3,11 +3,7 @@
 import BannerNavigation from '@/components/E-Commerce/Banner/BannerNavigation'
 
 function BannerPageRoute() {
-  return (
-    <div>
-      <BannerNavigation />
-    </div>
-  )
+  return <BannerNavigation />
 }
 
 export default BannerPageRoute

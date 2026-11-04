@@ -1,3 +1,4 @@
+// Contenido que reciben POST y PUT. Las fechas en null indican un landing permanente.
 export type OnboardingContent = {
   isEnable: boolean
   etiqueta: string | null
@@ -9,6 +10,7 @@ export type OnboardingContent = {
   fechaHasta: string | null
 }
 
+// El listado agrega el Id y las fechas de creacion y desactivacion.
 export type OnboardingPromotion = OnboardingContent & {
   id: number
   createdAt: string | null
