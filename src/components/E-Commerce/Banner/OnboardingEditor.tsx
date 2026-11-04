@@ -110,6 +110,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
 
       if (file) {
         imagenUrl = await uploadOnboardingImage(file)
+        
         // Conserva la URL si falla el guardado, para no volver a subir el mismo archivo.
         setForm(previous => ({ ...previous, imagenUrl }))
         setFile(null)
