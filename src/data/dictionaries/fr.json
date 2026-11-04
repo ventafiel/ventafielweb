@@ -117,6 +117,8 @@
     "Sucursales": "Branches"
   },
   "Empresa": {
+    "Contactos": "Contacts",
+    "Auditoria": "Audit",
     "Generales": "Général",
     "Sucursales": "Succursales",
     "Usuario": "utilisateurs",
@@ -124,8 +126,28 @@
     "Usuario_Terminales": "Utilisateur Bornes",
     "Usuario_Plataforma": "Utilisateur de la plate-forme",
     "TerminosCondiciones": "Termes et Conditions",
+    "TerminosCondicionesApp": "Conditions de l'app",
+    "App": "App",
+    "KeysEmpresaTab": "Cles entreprise",
+    "PreguntasFrecuentes": "Questions frequentes",
     "Tutoriales": "Tutoriels",
     "terminales": "Terminaux",
+    "TerminosCondicionesAppConfig": {
+      "title": "Conditions de l'app",
+      "subtitle": "Configurez le texte qui sera affiche dans l'application mobile pour cette entreprise.",
+      "content": "Contenu",
+      "save": "Enregistrer",
+      "saveChanges": "Enregistrer les modifications",
+      "saving": "Enregistrement...",
+      "loading": "Chargement du texte...",
+      "cancel": "Annuler",
+      "currentText": "Texte actuel",
+      "preview": "Apercu",
+      "success": "Conditions enregistrees avec succes",
+      "loadError": "Erreur lors du chargement des conditions",
+      "saveError": "Erreur lors de l'enregistrement des conditions",
+      "defaultTerms": "Ces conditions regissent l'utilisation de l'application mobile de l'entreprise.\n\nL'utilisateur accepte d'utiliser l'application de maniere responsable et conformement aux politiques etablies par l'entreprise.\n\nL'entreprise peut mettre a jour ces conditions lorsque cela est necessaire pour ameliorer le service ou respecter les exigences legales."
+    },
     "EmpresaTabs": {
       "usuariosWeb": "Utilisateurs Web",
       "usuariosTerminales": "Utilisateurs Terminaux",
@@ -286,7 +308,8 @@
         "boton1": "Enregistrer",
         "boton2": "Annuler"
       }
-    }
+    },
+    "Tarifas": "Tarifs"
   },
   "Support": {
     "Soporte": "Support",
@@ -318,7 +341,7 @@
     "creadoPor": "Créé par",
     "tipo": "Type",
     "producto": "Produit",
-    "modulo":"Module",
+    "modulo": "Module",
     "estado": "État",
     "descripcion": "Description",
     "detalle": "Détail",
@@ -815,7 +838,8 @@
       "Completados": "Terminés",
       "Fallido": "Échoué",
       "Pagos": "Paiements en attente",
-      "Reembolsados": "Remboursés"
+      "Reembolsados": "Remboursés",
+      "errorOperacion": "L'opération n'a pas pu être effectuée"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Ajouter une nouvelle catégorie",
@@ -833,7 +857,8 @@
       "descripcionPlaceholder": "Entrez la description de la catégorie...",
       "estado": "Sélectionner l'état de la catégorie",
       "add": "Ajouter",
-      "descartar": "Annuler"
+      "descartar": "Annuler",
+      "errorOperacion": "L'opération n'a pas pu être effectuée"
     },
     "CategoriaDropDown": {
       "modificar": "Modifier",
@@ -1203,7 +1228,14 @@
           "et l'exploitation de l'entreprise."
         ],
         "idealPara": "Idéal pour :",
-        "lista": ["Restaurants", "Bars", "Discothèques", "Cafétérias", "Entrepôts", "Clubs"]
+        "lista": [
+          "Restaurants",
+          "Bars",
+          "Discothèques",
+          "Cafétérias",
+          "Entrepôts",
+          "Clubs"
+        ]
       },
       "serviciosProfesionales": {
         "titulo": "Services professionnels",
@@ -1213,7 +1245,14 @@
           "de services personnalisés."
         ],
         "idealPara": "Idéal pour :",
-        "lista": ["Entraîneurs professionnels", "Nutritionnistes", "Psychologues privés", "Conseillers financiers", "Tutorat académique", "Cosmétologues"]
+        "lista": [
+          "Entraîneurs professionnels",
+          "Nutritionnistes",
+          "Psychologues privés",
+          "Conseillers financiers",
+          "Tutorat académique",
+          "Cosmétologues"
+        ]
       },
       "empresaServicios": {
         "titulo": "Entreprise de services",
@@ -1223,7 +1262,14 @@
           "temps et l'expérience client."
         ],
         "idealPara": "Idéal pour :",
-        "lista": ["Cabinets médicaux", "Salons de beauté", "Barbiers", "Services de conseil", "Cabinets d'avocats", "Cliniques dentaires"]
+        "lista": [
+          "Cabinets médicaux",
+          "Salons de beauté",
+          "Barbiers",
+          "Services de conseil",
+          "Cabinets d'avocats",
+          "Cliniques dentaires"
+        ]
       }
     },
     "Configuracion": "Paramètre",
@@ -1285,14 +1331,14 @@
       "tipo": "Type",
       "precio": "Prix",
       "editarMesa": "Modifier la table",
-        "hora": "Heure",
-        "minuto": "Minute",
-        "tiempoPromedio": "Temps moyen",
-        "calcularTiempo": "Calculer le temps",
-        "horariosExistentes": "Plages existantes",
-        "horariosDisponibles": "Plages disponibles",
-        "horariosInstrucciones": "Cliquez sur les plages pour les marquer comme non disponibles (rouge)",
-        "horariosInstruccionesDisponibles": "Cliquez sur les plages pour les marquer comme non disponibles (rouge). Les plages non sélectionnées resteront disponibles.",
+      "hora": "Heure",
+      "minuto": "Minute",
+      "tiempoPromedio": "Temps moyen",
+      "calcularTiempo": "Calculer le temps",
+      "horariosExistentes": "Plages existantes",
+      "horariosDisponibles": "Plages disponibles",
+      "horariosInstrucciones": "Cliquez sur les plages pour les marquer comme non disponibles (rouge)",
+      "horariosInstruccionesDisponibles": "Cliquez sur les plages pour les marquer comme non disponibles (rouge). Les plages non sélectionnées resteront disponibles.",
       "noHayMesasEnEstaZona": "Aucune table n'a été créée dans cette zone"
     },
     "ConfiguracionDisponibilidad": {

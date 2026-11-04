@@ -13,3 +13,5 @@ declare module 'react-qr-code' {
   const QRCode: React.FC<QRCodeProps>;
   export default QRCode;
 }
+
+declare module '*.css';

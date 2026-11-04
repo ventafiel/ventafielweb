@@ -50,6 +50,47 @@ export const InsertNewSucursal = async params => {
   }
 }
 
+export const GetBranchByBranchID = async branchId => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const response = await fetch(`${EmpresaApI}/Empresas/GetBranchByBranchID?branchId=${branchId}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    const body = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      const message = typeof body === 'string' ? body : body?.message || 'No se pudo consultar la sucursal'
+
+      throw new Error(message)
+    }
+
+    return body
+  } catch (error) {
+    if (error instanceof Error) throw error
+
+    throw new Error(error)
+  }
+}
+
+const getUserSucursal = () => {
+  try {
+    const raw = localStorage.getItem('Userinfo') || localStorage.getItem('UserInfo')
+
+    if (!raw) return ''
+
+    const info = JSON.parse(raw)
+
+    return info.userSucursal ?? info.UserSucursal ?? ''
+  } catch (error) {
+    return ''
+  }
+}
+
 export const UpdateSucursal = async params => {
   console.log(params)
 
@@ -70,7 +111,10 @@ export const UpdateSucursal = async params => {
         ciudad: params.ciudadid,
         telefono: params.direccion3,
         latitud:params.latitud,
-        longitud:params.longitud
+        longitud:params.longitud,
+        hasSpeedy: Boolean(params.activarSpeedy),
+        hasPedidoYa: Boolean(params.activarPedidoYa),
+        userSucursal: getUserSucursal()
       })
     })
 

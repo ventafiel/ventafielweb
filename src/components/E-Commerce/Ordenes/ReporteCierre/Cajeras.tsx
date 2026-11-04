@@ -6,7 +6,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
-import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 
 import classnames from 'classnames'
@@ -25,7 +24,6 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import CustomAvatar from '@core/components/mui/Avatar'
 import CustomTextField from '@core/components/mui/TextField'
-import TablePaginationComponentv2 from '@/components/TablePaginationComponentv2'
 import Buttonexport from '@/components/utils/Buttonexport'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
@@ -34,6 +32,8 @@ import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { CircularProgress } from '@mui/material'
 
 import tableStyles from '@core/styles/table.module.css'
+import type { CajeraResumen, PagedResponse } from '@/types/apps/Shopping/ReporteCierre'
+import ReportPagination from './ReportPagination'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -108,6 +108,16 @@ const Cajeras = () => {
   // Filtro de fecha (Año + Mes)
   const [fechaYear, setFechaYear] = useState<string>('0')
   const [fechaMonth, setFechaMonth] = useState<string>('0')
+  const [fechaDay, setFechaDay] = useState<string>('0')
+
+  const availableDays = useMemo(() => {
+    if (fechaMonth === '0') return []
+
+    const year = fechaYear === '0' ? new Date().getFullYear() : Number(fechaYear)
+    const daysInMonth = new Date(year, Number(fechaMonth), 0).getDate()
+
+    return Array.from({ length: daysInMonth }, (_, index) => String(index + 1))
+  }, [fechaMonth, fechaYear])
 
   useEffect(() => {
     if (!showSucursalFilter && filterSucursal !== '0') {
@@ -138,23 +148,23 @@ const Cajeras = () => {
           ...(globalFilter ? { nombre: globalFilter } : {}),
           ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
           ...(fechaMonth !== '0' ? { mes: fechaMonth } : {}),
+          ...(fechaDay !== '0' ? { dia: fechaDay } : {}),
           ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {})
         }
 
-        const response: any = await GetCajeraResumen(params)
-        const items = Array.isArray(response) ? response : response?.data ?? response?.items ?? []
-        const totalCount = Array.isArray(response) ? items.length : response?.total ?? items.length
+        const response = await GetCajeraResumen(params) as PagedResponse<CajeraResumen>
 
         setData(
-          items.map((item: any, index: number): CajeraRow => ({
-            id: item.id ?? index,
-            cajera: item.NombreCajera ?? item.nombreCajera ?? '',
-            imageUrl: item.FotoCajera ?? item.imageUrl ?? undefined,
-            completadas: Number(item.Completadas ?? item.completadas ?? 0),
-            enCurso: Number(item.EnCurso ?? item.enCurso ?? 0)
+          response.items.map((item, index): CajeraRow => ({
+            id: (pageNumber - 1) * pageSize + index,
+            cajera: item.nombreCajera,
+            completadas: Number(item.completadas),
+            enCurso: Number(item.enCurso)
           }))
         )
-        setTotal(totalCount)
+        setTotal(response.total)
+        setPageNumber(Math.max(1, Number(response.pageNumber) || 1))
+        setPageSize(Math.min(1000, Math.max(1, Number(response.pageSize) || pageSize)))
       } catch (error) {
         console.error('Error fetching cajeras resumen:', error)
         setData([])
@@ -166,7 +176,7 @@ const Cajeras = () => {
 
     fetchData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageNumber, pageSize, globalFilter, fechaYear, fechaMonth, filterSucursal])
+  }, [pageNumber, pageSize, globalFilter, fechaYear, fechaMonth, fechaDay, filterSucursal])
 
   const getAvatar = (params: Pick<CajeraRow, 'imageUrl' | 'cajera'>) => {
     const { imageUrl } = params
@@ -215,7 +225,7 @@ const Cajeras = () => {
     data: data as CajeraRow[],
     columns,
     filterFns: { fuzzy: fuzzyFilter },
-    state: { rowSelection, globalFilter },
+    state: { rowSelection, globalFilter, pagination: { pageIndex: pageNumber - 1, pageSize } },
     initialState: { pagination: { pageSize: 10 } },
     enableRowSelection: true,
     manualPagination: true,
@@ -235,7 +245,11 @@ const Cajeras = () => {
         <div className='flex flex-col sm:flex-row max-sm:is-full items-start sm:items-center gap-4'>
           <DebouncedInput
             value={globalFilter ?? ''}
-            onChange={value => setGlobalFilter(String(value))}
+            onChange={value => {
+              setGlobalFilter(String(value))
+              setPageNumber(1)
+              table.setPageIndex(0)
+            }}
             placeholder='Search Order'
             className='max-sm:is-full sm:is-[250px]'
           />
@@ -245,7 +259,9 @@ const Cajeras = () => {
             value={fechaYear}
             onChange={e => {
               setFechaYear(e.target.value)
+              setFechaDay('0')
               setPageNumber(1)
+              table.setPageIndex(0)
             }}
             className='is-[100px]'
           >
@@ -261,7 +277,9 @@ const Cajeras = () => {
             value={fechaMonth}
             onChange={e => {
               setFechaMonth(e.target.value)
+              setFechaDay('0')
               setPageNumber(1)
+              table.setPageIndex(0)
             }}
             className='is-[110px]'
           >
@@ -279,6 +297,22 @@ const Cajeras = () => {
             <MenuItem value='11'>Noviembre</MenuItem>
             <MenuItem value='12'>Diciembre</MenuItem>
           </CustomTextField>
+          <CustomTextField
+            select
+            value={fechaDay}
+            onChange={e => {
+              setFechaDay(e.target.value)
+              setPageNumber(1)
+              table.setPageIndex(0)
+            }}
+            disabled={fechaMonth === '0'}
+            className='is-[90px]'
+          >
+            <MenuItem value='0'>Día</MenuItem>
+            {availableDays.map(day => (
+              <MenuItem key={day} value={day}>{day}</MenuItem>
+            ))}
+          </CustomTextField>
           {showSucursalFilter && (
             <CustomTextField
               select
@@ -286,6 +320,7 @@ const Cajeras = () => {
               onChange={e => {
                 setFilterSucursal(e.target.value)
                 setPageNumber(1)
+                table.setPageIndex(0)
               }}
               className='is-[150px]'
             >
@@ -386,27 +421,12 @@ const Cajeras = () => {
         </table>
       </div>
 
-      <TablePagination
-        component={() => (
-          <TablePaginationComponentv2
-            table={table}
-            total={total}
-            onChange={value => setPageNumber(Number(value))}
-            selectedPage={pageNumber}
-          />
-        )}
-        count={total}
-        rowsPerPage={pageSize}
-        page={pageNumber - 1}
-        onPageChange={(_, page) => {
-          setPageNumber(page + 1)
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => {
-          setPageSize(Number(e.target.value))
-          setPageNumber(1)
-          table.setPageSize(Number(e.target.value))
-        }}
+      <ReportPagination
+        currentRows={data.length}
+        total={total}
+        pageNumber={pageNumber}
+        pageSize={pageSize}
+        onChange={setPageNumber}
       />
     </Card>
   )

@@ -7,6 +7,7 @@ export type ProductosTypes2 = {
   descripcion: string
   imageUrl: string
   categoryId: number
+  categorias?: number[]
   iconCategoria: string
   stock: string
   sku: string
@@ -24,7 +25,7 @@ export type ProductosTypes2 = {
   isSugerido?: boolean | number
   montoRegalo?: number | null
 
-  itbis: number
+  itbis?: number | null
   etiquetaId?: number | null
   etiqueta?: {
     id: number

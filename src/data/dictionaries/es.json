@@ -120,6 +120,8 @@
     "Sucursales": "Sucursales"
   },
   "Empresa": {
+    "Contactos": "Contactos",
+    "Auditoria": "Auditoria",
     "Generales": "Generales",
     "Sucursales": "Sucursales",
     "Usuario": "Usuarios",
@@ -127,8 +129,28 @@
     "Usuario_Terminales": "Usuario Terminales",
     "Usuario_Plataforma": "Usuario Plataforma",
     "TerminosCondiciones": "Terminos y Condiciones",
+    "TerminosCondicionesApp": "Terminos y Condiciones APP",
+    "App": "App",
+    "KeysEmpresaTab": "Keys Empresa",
+    "PreguntasFrecuentes": "Preguntas Frecuentes",
     "Tutoriales": "Tutoriales",
     "terminales": "Terminales",
+    "TerminosCondicionesAppConfig": {
+      "title": "Terminos y Condiciones APP",
+      "subtitle": "Edición de la política legal mostrada en tu aplicación",
+      "content": "Contenido",
+      "save": "Guardar",
+      "saveChanges": "Guardar Cambios",
+      "saving": "Guardando...",
+      "loading": "Cargando texto...",
+      "cancel": "Cancelar",
+      "currentText": "Texto actual",
+      "preview": "Vista previa",
+      "success": "Terminos y condiciones guardados correctamente",
+      "loadError": "Error al cargar los terminos y condiciones",
+      "saveError": "Error al guardar los terminos y condiciones",
+      "defaultTerms": "Estos terminos y condiciones regulan el uso de la aplicacion movil de la empresa.\n\nEl usuario acepta utilizar la aplicacion de forma responsable y conforme a las politicas establecidas por la empresa.\n\nLa empresa podra actualizar estos terminos cuando sea necesario para mejorar el servicio o cumplir requisitos legales."
+    },
     "KeysEmpresa": {
       "activeIntegrations": "Integraciones Activas",
       "add": "Agregar",
@@ -307,7 +329,8 @@
         "boton1": "Guardar",
         "boton2": "Cancelar"
       }
-    }
+    },
+    "Tarifas": "Tarifas"
   },
   "Support": {
     "Soporte": "Soporte",
@@ -339,7 +362,7 @@
     "creadoPor": "Creado Por",
     "tipo": "Tipo",
     "producto": "Producto",
-    "modulo":"Modulo",
+    "modulo": "Modulo",
     "estado": "Estado",
     "descripcion": "Descripcion",
     "detalle": "Detalle",
@@ -836,7 +859,8 @@
       "Completados": "Completados",
       "Fallido": "Fallido",
       "Pagos": "Pagos Pendientes",
-      "Reembolsados": "Reembolsados"
+      "Reembolsados": "Reembolsados",
+      "errorOperacion": "No pudo realizarse la operación"
     },
     "CategoriaDrawer": {
       "tituloAgregar": "Agregar nueva categoria",
@@ -854,7 +878,8 @@
       "descripcionPlaceholder": "Ingrese la descripción de la categoría...",
       "estado": "Seleccionar estado de categoría",
       "add": "Agregar",
-      "descartar": "Descartar"
+      "descartar": "Descartar",
+      "errorOperacion": "No pudo realizarse la operación"
     },
     "CategoriaDropDown": {
       "modificar": "Modificar",
@@ -1224,7 +1249,14 @@
           "cliente y la operación del negocio."
         ],
         "idealPara": "Ideal para:",
-        "lista": ["Restaurantes", "Bares", "Discotecas", "Cafeterias", "Bodegas", "Clubes"]
+        "lista": [
+          "Restaurantes",
+          "Bares",
+          "Discotecas",
+          "Cafeterias",
+          "Bodegas",
+          "Clubes"
+        ]
       },
       "serviciosProfesionales": {
         "titulo": "Servicios Profesionales",
@@ -1234,7 +1266,14 @@
           "servicios personalizados."
         ],
         "idealPara": "Ideal para:",
-        "lista": ["Entrenadores Profesionales", "Nutricionistas", "Psicólogos Privados", "Asesores Financieros", "Tutorías Académicas", "Cosmetólogos"]
+        "lista": [
+          "Entrenadores Profesionales",
+          "Nutricionistas",
+          "Psicólogos Privados",
+          "Asesores Financieros",
+          "Tutorías Académicas",
+          "Cosmetólogos"
+        ]
       },
       "empresaServicios": {
         "titulo": "Empresa de Servicios",
@@ -1244,7 +1283,14 @@
           "tiempo y mejorando la experiencia del cliente."
         ],
         "idealPara": "Ideal para:",
-        "lista": ["Consultorios Médicos", "Salones de Belleza", "Barberías", "Servicios de consultoría", "Despachos de abogados", "Clínicas dentales"]
+        "lista": [
+          "Consultorios Médicos",
+          "Salones de Belleza",
+          "Barberías",
+          "Servicios de consultoría",
+          "Despachos de abogados",
+          "Clínicas dentales"
+        ]
       }
     },
     "Configuracion": "Configuracion",
@@ -1361,11 +1407,10 @@
     "ConfiguracionOperadores": {
       "botonCrear": "Crear Operador",
       "buscar": "Buscar Operador",
-      "titulo": "Lista de Operadores",
+      "titulo": "Título",
       "informacionGeneral": "Información General",
       "operadores": "Operador",
       "nombre": "Nombre",
-      "titulo": "Título",
       "fechaCreacion": "Fecha Creación",
       "sucursal": "Sucursal",
       "todos": "Todas",

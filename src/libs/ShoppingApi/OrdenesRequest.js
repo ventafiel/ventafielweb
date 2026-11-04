@@ -65,6 +65,7 @@ export const GetDeliveryResumen = async params => {
 
     if (params.anio) query.append('anio', params.anio)
     if (params.mes) query.append('mes', params.mes)
+    if (params.dia) query.append('dia', params.dia)
     if (params.nombre) query.append('nombre', params.nombre)
     if (params.sucursalId && params.sucursalId !== '0') query.append('sucursalId', params.sucursalId)
 
@@ -93,6 +94,7 @@ export const GetCajeraResumen = async params => {
     if (params.nombre) query.append('Nombre', params.nombre)
     if (params.anio) query.append('Anio', params.anio)
     if (params.mes) query.append('Mes', params.mes)
+    if (params.dia) query.append('Dia', params.dia)
     if (params.sucursalId && params.sucursalId !== '0') query.append('SucursalId', params.sucursalId)
 
     const response = await fetch(`${Ecommerce}/Ecommerce/Ordenes/GetCajeraResumen?${query.toString()}`, {
@@ -104,6 +106,32 @@ export const GetCajeraResumen = async params => {
     })
 
     if (!response.ok) throw new Error('Error al obtener el resumen de cajeras')
+
+    return response.json()
+  } catch (error) {
+    throw new Error(error)
+  }
+}
+
+export const GetDeliveryOrders = async params => {
+  try {
+    const query = new URLSearchParams({
+      empresaid: params.empresaid,
+      deliveryId: params.deliveryId,
+      pageNumber: params.pageNumber ?? 1,
+      pageSize: params.pageSize ?? 10
+    })
+
+    if (params.anio) query.append('anio', params.anio)
+    if (params.mes) query.append('mes', params.mes)
+    if (params.dia) query.append('dia', params.dia)
+    if (params.sucursalId && params.sucursalId !== '0') query.append('sucursalId', params.sucursalId)
+
+    const response = await fetch(`${Ecommerce}/Ecommerce/Delevery/GetOrders?${query.toString()}`, {
+      method: 'GET'
+    })
+
+    if (!response.ok) throw new Error('Error al obtener las órdenes del delivery')
 
     return response.json()
   } catch (error) {
