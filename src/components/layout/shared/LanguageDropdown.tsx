@@ -5,7 +5,7 @@ import { useRef, useState, useEffect } from 'react'
 
 // Next Imports
 import Link from 'next/link'
-import { usePathname, useParams } from 'next/navigation'
+import { usePathname, useParams, useSearchParams } from 'next/navigation'
 
 // MUI Imports
 import IconButton from '@mui/material/IconButton'
@@ -29,13 +29,15 @@ type LanguageDataType = {
   flagIcon: string // Path to the flag icon
 }
 
-const getLocalePath = (pathName: string, locale: string) => {
+const getLocalePath = (pathName: string, locale: string, queryString?: string) => {
   if (!pathName) return '/'
   const segments = pathName.split('/')
 
   segments[1] = locale
 
-  return segments.join('/')
+  const localizedPath = segments.join('/')
+
+  return queryString ? `${localizedPath}?${queryString}` : localizedPath
 }
 
 // Vars
@@ -78,8 +80,10 @@ const LanguageDropdown = () => {
 
   // Hooks
   const pathName = usePathname()
+  const searchParams = useSearchParams()
   const { settings } = useSettings()
   const { lang } = useParams()
+  const queryString = searchParams.toString()
 
   useEffect(() => {
     // Set the initial selected language based on the current locale
@@ -135,7 +139,7 @@ const LanguageDropdown = () => {
                     <MenuItem
                       key={locale.langCode}
                       component={Link}
-                      href={getLocalePath(pathName, locale.langCode)}
+                      href={getLocalePath(pathName, locale.langCode, queryString)}
                       onClick={() => handleSelectLanguage(locale)}
                       selected={lang === locale.langCode}
                     >

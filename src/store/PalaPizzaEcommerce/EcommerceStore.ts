@@ -9,6 +9,10 @@ export type HistoryOrder = {
     total: number;
     propina: number;
     date: string;
+    fiscalReceipt?: {
+        enabled: boolean;
+        rnc: string;
+    };
 }
 
 interface StoreEcommerce {
@@ -17,6 +21,7 @@ interface StoreEcommerce {
     contentsCart: Product[];
     historyOrders: HistoryOrder[];
     addProductToCart: (product: Product) => void;
+    increaseQuantityInCart: (price: number) => void;
     removeProductFromCart: (price: number) => void;
     removeQuantityFromCart: (price: number) => void;
     registerCompletedOrder: (order: HistoryOrder) => void;
@@ -58,6 +63,24 @@ export const useStoreEcommerce = create<StoreEcommerce>()(
                 //     contentsCart: [...state.contentsCart, product],
                 //     totalCartItems: state.totalCartItems + 1,
                 // }));
+            },
+            increaseQuantityInCart: (price) => {
+                const product = get().contentsCart.find(item => item.price === price);
+
+                if (!product) {
+                    console.error("No se encontro el producto en el carrito para aumentar su cantidad.", price);
+
+                    return;
+                }
+
+                set((state) => ({
+                    contentsCart: state.contentsCart.map(item => item.price === price
+                        ? { ...item, quantity: item.quantity + 1 }
+                        : item
+                    ),
+                    totalCartItems: state.totalCartItems + 1,
+                    subTotalCart: state.subTotalCart + price,
+                }));
             },
             removeProductFromCart: (price) => {
                 const contentsCart = get().contentsCart.filter((p) => p.price !== price);

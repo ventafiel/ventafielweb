@@ -9,11 +9,24 @@ import ProductsCard, { type Product } from "../../../../components/PalapizzaEcom
 import FooterPalapizza from "../../../../components/PalapizzaEcommerce/FooterPalapizza";
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
 import { GetProducts } from "@/libs/ShoppingApi/ProductosRequest";
+import { GetBanners } from "@/libs/ShoppingApi/BannersRequest";
+import type { BannerApi } from "@/types/apps/Shopping/BannerTypes";
+import { Poppins } from "next/font/google";
+
+const poppins = Poppins({
+    subsets: ["latin"],
+    weight: ["400", "500", "600", "700", "800"],
+    display: "swap",
+    variable: "--font-poppins",
+});
 
 type DrawerCategory = {
     id: number;
     label: string;
 };
+
+// Los banners pertenecen a la empresa oficial de Pala Pizza.
+const PALA_PIZZA_EMPRESA_ID = 1339;
 
 const DRAWER_CATEGORIES: DrawerCategory[] = [
     { id: 0, label: "Todos" },
@@ -32,6 +45,9 @@ export default function PalapizzaEcommercePage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [isProductsLoading, setIsProductsLoading] = useState(true);
     const [productsError, setProductsError] = useState("");
+    const [banners, setBanners] = useState<BannerApi[]>([]);
+    const [isBannersLoading, setIsBannersLoading] = useState(true);
+    const [bannersError, setBannersError] = useState("");
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
@@ -47,12 +63,17 @@ export default function PalapizzaEcommercePage() {
             price: Number(item.precio ?? 0),
             img: item.imagenUrl ?? item.imageUrl ?? item.productImages?.[0]?.imageUrl ?? "/images/cards/1.png",
             quantity: Number(item.quantity ?? 1),
+            productConfg: Array.isArray(item.productConfg) ? item.productConfg : [],
+            productConfgFood: Array.isArray(item.productConfgFood) ? item.productConfgFood : [],
+            variantCategory: Number(item.variantCategory ?? 0),
+            VariantesCategorias: Array.isArray(item.VariantesCategorias) ? item.VariantesCategorias : [],
         }));
     };
 
     useEffect(() => {
         let active = true;
 
+        // Los productos se mantienen consultando la empresa 8, como funcionaba originalmente.
         setIsProductsLoading(true);
         setProductsError("");
         GetProducts({
@@ -81,6 +102,62 @@ export default function PalapizzaEcommercePage() {
         return () => { active = false; };
     }, [activeCategory]);
 
+    useEffect(() => {
+        let active = true;
+        const empresaId = PALA_PIZZA_EMPRESA_ID;
+
+        // Los banners se consultan por separado desde la empresa de Pala Pizza.
+        setIsBannersLoading(true);
+        setBannersError("");
+        if (!empresaId) {
+            setBanners([]);
+            setBannersError("No se encontró la empresa para cargar los banners.");
+            setIsBannersLoading(false);
+
+            return () => { active = false; };
+        }
+
+        GetBanners({ empresaid: empresaId })
+            .then(result => {
+                const bannerResponse = result as BannerApi[] | {
+                    data?: BannerApi[];
+                    result?: BannerApi[];
+                };
+                const bannerItems = Array.isArray(bannerResponse)
+                    ? bannerResponse
+                    : Array.isArray(bannerResponse.data)
+                        ? bannerResponse.data
+                        : Array.isArray(bannerResponse.result)
+                            ? bannerResponse.result
+                            : null;
+
+                if (!bannerItems) throw new Error("Respuesta de banners no valida");
+
+                // Solo se muestran banners activos; se aceptan los nombres de propiedades de ambas respuestas.
+                const visibleBanners = bannerItems.filter((banner: BannerApi) => {
+                    const rawBanner = banner as BannerApi & { Estado?: string; Activo?: boolean };
+                    const estado = String(rawBanner.estado ?? rawBanner.Estado ?? "").trim().toLowerCase();
+
+                    return estado === "activo" || rawBanner.activo === true || rawBanner.Activo === true;
+                });
+
+                if (active) setBanners(visibleBanners);
+            })
+            .catch(error => {
+                console.error("Error al cargar banners:", error);
+
+                if (active) {
+                    setBanners([]);
+                    setBannersError("No se pudieron cargar los banners.");
+                }
+            })
+            .finally(() => {
+                if (active) setIsBannersLoading(false);
+            });
+
+        return () => { active = false; };
+    }, [searchParams]);
+
     const saveCheckoutContext = () => {
         const empresaId = searchParams.get("empresaid") ?? "";
         const mesaId = searchParams.get("mesaid") ?? "";
@@ -108,30 +185,75 @@ export default function PalapizzaEcommercePage() {
     });
 
     return (
-        <div className="h-dvh overflow-hidden bg-white">
-            <div className="mx-auto flex h-full min-h-0 max-w-[1180px] flex-col px-3 sm:px-4 pt-3 sm:pt-4 pb-3 sm:pb-4">
+        <div className={`pala-pizza-font ${poppins.variable} h-dvh overflow-hidden bg-[#fafafa]`}>
+            <div className="mx-auto flex h-full min-h-0 max-w-[1180px] flex-col px-3 pb-2 pt-1 sm:px-4 sm:pt-2">
                 <HeaderPalapizza />
 
-                <div className="mt-3 sm:mt-4">
+                <div className="mt-2">
                     <SearchFilter className="w-full" value={searchText} onChange={setSearchText} />
                 </div>
 
-                <div className="mt-3 flex min-h-0 flex-1 gap-3 overflow-hidden sm:mt-4 sm:gap-4 items-stretch">
-                    <aside className="h-full w-[74px] shrink-0 sm:w-[80px] md:w-[86px]">
-                        <DraweCategories
-                            activeCategory={activeCategory}
-                            setActiveCategory={setActiveCategory}
-                            categories={DRAWER_CATEGORIES}
-                        />
-                    </aside>
+                <main className="mt-2 flex min-h-0 flex-1 flex-col overflow-hidden">
+                    <DraweCategories
+                        activeCategory={activeCategory}
+                        setActiveCategory={setActiveCategory}
+                        categories={DRAWER_CATEGORIES}
+                    />
+                    <div className="mt-2 min-h-0 flex-1 overflow-y-auto pb-16">
 
-                    <main className="min-h-0 min-w-0 flex flex-1 flex-col overflow-hidden">
-                        <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-black/5 bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:mt-4 sm:p-3">
-                            <div className="space-y-2 sm:space-y-3 pb-28 sm:pb-36">
-                                {isProductsLoading ? (
-                                    <div className="py-10 text-center text-sm font-medium text-black/60">
-                                        Cargando productos...
+                        {/* Los banners se mantienen en 16:9 porque las imágenes se crean en 1600x900. */}
+                        {isBannersLoading ? (
+
+                            /* El skeleton conserva la misma proporción para evitar saltos al cargar la imagen. */
+                            <div className="mx-auto aspect-video w-full max-w-[760px] animate-pulse rounded-[10px] bg-black/10" aria-label="Cargando banners" />
+                        ) : bannersError ? (
+                            <div role="alert" className="flex h-[60px] items-center justify-center rounded-[10px] bg-red-50 px-3 text-center text-[11px] text-red-600">
+                                {bannersError}
+                            </div>
+                        ) : banners.length > 0 ? (
+                            <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                                {/* Se limita el ancho en escritorio, pero en móvil ocupa el espacio disponible. */}
+                                {banners.map((banner) => (
+                                    <div
+                                        key={banner.id}
+                                        className="mx-auto aspect-video w-full max-w-[760px] shrink-0 snap-center overflow-hidden rounded-[10px] bg-[#281b16]"
+                                    >
+                                        <img
+                                            src={banner.imagenUrl}
+                                            alt={banner.titulo || "Banner promocional"}
+                                            className="block h-full w-full object-cover object-center"
+                                        />
                                     </div>
+                                ))}
+                            </div>
+                        ) : null}
+                        <div className="mt-2 flex items-center justify-between">
+                            <h2 className="text-[17px] font-extrabold text-[#151515]">
+                                {DRAWER_CATEGORIES.find(category => category.id === activeCategory)?.label === "Todos"
+                                    ? "Pizzas"
+                                    : DRAWER_CATEGORIES.find(category => category.id === activeCategory)?.label}
+                            </h2>
+                            <button type="button" className="text-[10px] font-semibold text-[#0F7D40]">Ver todo ›</button>
+                        </div>
+                        <div className="mt-1 space-y-1.5">
+                                {isProductsLoading ? (
+                                    Array.from({ length: 5 }).map((_, index) => (
+                                        <div
+                                            key={`product-skeleton-${index}`}
+                                            className="flex min-h-[68px] animate-pulse items-center gap-[9px] rounded-[9px] border border-[#ededed] bg-white p-[6px]"
+                                            aria-hidden="true"
+                                        >
+                                            <div className="h-[58px] w-[111px] shrink-0 rounded-[8px] bg-[#e5e5e5]" />
+                                            <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch py-1">
+                                                <div className="h-3 w-2/3 rounded-full bg-[#e5e5e5]" />
+                                                <div className="h-2 w-full rounded-full bg-[#eeeeee]" />
+                                                <div className="flex items-center justify-between">
+                                                    <div className="h-3 w-16 rounded-full bg-[#e5e5e5]" />
+                                                    <div className="h-6 w-6 rounded-full bg-[#d7d7d7]" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))
                                 ) : productsError ? (
                                     <div role="alert" className="py-10 text-center text-sm font-medium text-red-600">
                                         {productsError}
@@ -143,10 +265,9 @@ export default function PalapizzaEcommercePage() {
                                         No hay productos que coincidan con la búsqueda.
                                     </div>
                                 )}
-                            </div>
                         </div>
-                    </main>
-                </div>
+                    </div>
+                </main>
             </div>
 
             <FooterPalapizza cartCount={cartCount} confirmOrderPath={confirmOrderPath} onSaveCheckoutContext={saveCheckoutContext} />

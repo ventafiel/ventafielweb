@@ -125,6 +125,11 @@ code {
   border: 0;
 }
 
+.pala-pizza-font,
+.pala-pizza-font * {
+  font-family: var(--font-poppins), sans-serif !important;
+}
+
 .top-submenu-scroll {
   -ms-overflow-style: none;
   scrollbar-width: none;
