@@ -29,6 +29,17 @@ const validateFormat = (file: File) => {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) throw new Error(IMAGE_FORMAT_ERROR)
 }
 
+export const validateOnboardingImage = async (file: File): Promise<void> => {
+  if (file.type !== 'image/png') throw new Error('Selecciona una imagen en formato PNG.')
+  if (file.size > 5 * 1024 * 1024) throw new Error('La imagen debe pesar como máximo 5 MB.')
+
+  const { width, height } = await getImageDimensions(file)
+
+  if (width > 766 || height > 264) {
+    throw new Error('La imagen debe medir como máximo 766 × 264 píxeles.')
+  }
+}
+
 export const validateProductImage = async (file: File): Promise<void> => {
   validateFormat(file)
   const { width, height } = await getImageDimensions(file)
