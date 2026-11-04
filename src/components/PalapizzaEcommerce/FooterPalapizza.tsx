@@ -15,17 +15,17 @@ export default function FooterPalapizza({ cartCount, confirmOrderPath, onSaveChe
     
     return (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E0E0E0] bg-white">
-            <div className="mx-auto flex h-[64px] max-w-[1180px] shrink-0 items-center justify-between px-[22px] py-[14px]">
+            <div className="mx-auto flex h-[53px] max-w-[1180px] shrink-0 items-center justify-between px-3 py-2">
                 <div className="flex items-center justify-between w-full">
                     <div className="leading-tight text-[#111827]">
-                        <div className="text-[17px] sm:text-[18px] font-medium">Subtotal</div>
-                        <div className="text-[18px] sm:text-[20px] font-semibold">${subTotalCart.toFixed(2)}</div>
+                        <div className="text-[10px] font-medium text-[#555]">Subtotal</div>
+                        <div className="text-[15px] font-bold">RD${subTotalCart.toFixed(2)}</div>
                     </div>
 
                     <Link
                         href={confirmOrderPath}
                         onClick={onSaveCheckoutContext}
-                        className="flex items-center justify-center gap-[1px] rounded-[8px] bg-[#FE281D] px-[15px] py-[7px]"
+                        className="flex items-center justify-center gap-[1px] rounded-[18px] bg-[#FE281D] px-[14px] py-[6px]"
                     >
                         <span
                             style={{
