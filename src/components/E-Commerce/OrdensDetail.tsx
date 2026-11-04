@@ -26,6 +26,10 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import type { productosType } from '@/types/apps/Shopping/Ordenes'
 
 type UsersTypeWithAction = any & { action?: string }
+type Props = {
+  dataTable: productosType[]
+  currencyCode?: string
+}
 
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
@@ -37,7 +41,16 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-export default function OrdenesDetailTable({ dataTable }: { dataTable: productosType[] }) {
+const formatCurrency = (value: number, currencyCode = 'DOP') => {
+  const normalizedCurrency = currencyCode === 'USD' ? 'USD' : 'DOP'
+
+  return new Intl.NumberFormat(normalizedCurrency === 'USD' ? 'en-US' : 'es-DO', {
+    style: 'currency',
+    currency: normalizedCurrency
+  }).format(Number(value) || 0)
+}
+
+export default function OrdenesDetailTable({ dataTable, currencyCode = 'DOP' }: Props) {
   const params = useParams()
 
   const getAvatar = (p: { imageUrl?: string; nombre?: string }) => {
@@ -69,7 +82,7 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: productos
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Precio,
         cell: ({ row }) => (
           <Typography color='text.primary' className='font-medium'>
-            ${Number(row.original.Monto ?? 0).toFixed(2)}
+            {formatCurrency(row.original.Monto ?? 0, currencyCode)}
           </Typography>
         )
       }),
@@ -88,13 +101,13 @@ export default function OrdenesDetailTable({ dataTable }: { dataTable: productos
 
           return (
             <Typography color='text.primary' className='font-medium'>
-              ${itemTotal.toFixed(2)}
+              {formatCurrency(itemTotal, currencyCode)}
             </Typography>
           )
         }
       })
     ],
-    [params]
+    [params, currencyCode]
   )
 
   const table = useReactTable({
