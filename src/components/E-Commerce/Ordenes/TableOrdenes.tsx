@@ -193,6 +193,7 @@ const isOrderMatchingDate = (fechaStr: any, yearStr: string, monthStr: string, d
 const isOrderMatchingSucursal = (order: any, sucursalStr: string) => {
   if (!sucursalStr || sucursalStr === '0') return true
   const orderSucursalId = Number(order.EmpresaID ?? order.userSucursal ?? order.empresaid ?? order.cliente_tiendaID)
+  
   return orderSucursalId === Number(sucursalStr)
 }
 

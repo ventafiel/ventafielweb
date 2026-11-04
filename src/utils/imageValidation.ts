@@ -29,6 +29,27 @@ const validateFormat = (file: File) => {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) throw new Error(IMAGE_FORMAT_ERROR)
 }
 
+// Reglas de imagen compartidas por el formulario de Onboarding y su validacion.
+export const ONBOARDING_IMAGE_SIZE = 2075
+export const ONBOARDING_IMAGE_MAX_MB = 5
+export const ONBOARDING_IMAGE_TYPES = ['image/png', 'image/jpeg'] as const
+
+// Comprueba formato, peso y dimensiones antes de subir la imagen.
+export const validateOnboardingImage = async (file: File): Promise<void> => {
+  if (!ONBOARDING_IMAGE_TYPES.some(type => type === file.type)) {
+    throw new Error('Selecciona una imagen en formato PNG o JPG.')
+  }
+  if (file.size > ONBOARDING_IMAGE_MAX_MB * 1024 * 1024) {
+    throw new Error(`La imagen debe pesar como máximo ${ONBOARDING_IMAGE_MAX_MB} MB.`)
+  }
+
+  const { width, height } = await getImageDimensions(file)
+
+  if (width !== ONBOARDING_IMAGE_SIZE || height !== ONBOARDING_IMAGE_SIZE) {
+    throw new Error(`La imagen debe medir exactamente ${ONBOARDING_IMAGE_SIZE} × ${ONBOARDING_IMAGE_SIZE} píxeles.`)
+  }
+}
+
 export const validateProductImage = async (file: File): Promise<void> => {
   validateFormat(file)
   const { width, height } = await getImageDimensions(file)
