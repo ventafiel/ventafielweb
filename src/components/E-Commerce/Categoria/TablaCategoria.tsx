@@ -12,7 +12,7 @@ import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import type { TextFieldProps } from '@mui/material/TextField'
 import MenuItem from '@mui/material/MenuItem'
-import AddCategoryDrawer from '@/components/E-Commerce/Categoria/AddCategoryDrawer'
+import AddCategoryDrawer, { extractSucursalIds } from '@/components/E-Commerce/Categoria/AddCategoryDrawer'
 
 // Third-party Imports
 
@@ -255,9 +255,11 @@ const TablaCategoria = () => {
     let isActive = true
 
     setIsCategoriesLoading(true)
+    const isSpecificBranch = selectedSucursal !== '0'
+    const soloEstaSucursal = Boolean(isSpecificBranch)
 
     // Recarga la tabla cada vez que cambia la sucursal seleccionada o se crea/edita una categoria.
-    GetAllCategories(selectedEmpresaId)
+    GetAllCategories({ empresaId: selectedEmpresaId, soloEstaSucursal })
       .then(response => {
         if (!isActive) return
 
@@ -278,24 +280,32 @@ const TablaCategoria = () => {
     return () => {
       isActive = false
     }
-  }, [updated, selectedEmpresaId, isSucursalesLoading])
+  }, [updated, selectedEmpresaId, selectedSucursal, isSucursalesLoading])
 
   const handleEnableCategory = useCallback(async (row: CategoriaTypes) => {
     try {
       const nuevoEstado = !isCategoryEnabled(row.isEnable)
       const isCategoriaPrincipal = Boolean(row.isCategoria_principal)
 
+      const originEmpresaId = Number(row.empresaId ?? (row as any).empresaid ?? valor.empresaId)
+
+      const hasSucursalesInRow =
+        row.sucursales !== undefined ||
+        (row as any).sucursalIds !== undefined ||
+        (row as any).empresaIds !== undefined ||
+        row.empresaId !== undefined ||
+        (row as any).empresaid !== undefined
+
       const payload: any = {
         id: row.id,
         usuarioid: valor.usuarioid,
-
-        // Activar/desactivar debe apuntar a la misma sucursal que se esta viendo en el filtro.
-        empresaId: selectedEmpresaId,
+        empresaId: originEmpresaId,
         nombre: row.nombre,
         descripcion: row.descripcion,
         imagenUrl: row.imagenUrl ?? null,
         isEnable: nuevoEstado,
-        isCategoria_principal: isCategoriaPrincipal
+        isCategoria_principal: isCategoriaPrincipal,
+        ...(hasSucursalesInRow ? { sucursales: extractSucursalIds(row) } : {})
       }
 
       if (!isCategoriaPrincipal) {
@@ -309,8 +319,15 @@ const TablaCategoria = () => {
           item.id === row.id ? { ...item, isEnable: nuevoEstado } : item
         )
       )
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error al actualizar el estado de la categoria:', error)
+      
+      const defaultError =
+        TraduccionPages(params)?.Compras?.CategoriaTabla?.errorOperacion || 'No pudo realizarse la operación'
+
+      setTypeMessage('error')
+      setErrorMessage(defaultError)
+      setDeleteErrorOpen(true)
     }
   }, [selectedEmpresaId, valor.usuarioid])
 
@@ -341,7 +358,8 @@ const TablaCategoria = () => {
                   menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: async () => {
-                      const respFromDeleting = DeleteCategory({ empresaId: selectedEmpresaId, id: row.original.id, usuarioid: valor.usuarioid })
+                      const categoryEmpresaId = row.original.empresaId || (row.original as any).empresaid || selectedEmpresaId || valor.empresaId
+                      const respFromDeleting = DeleteCategory({ empresaId: categoryEmpresaId, id: row.original.id, usuarioid: valor.usuarioid })
 
                       let Respuesta: any
 

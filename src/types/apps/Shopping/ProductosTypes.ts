@@ -7,6 +7,7 @@ export type ProductosTypes2 = {
   descripcion: string
   imageUrl: string
   categoryId: number
+  categorias?: number[]
   iconCategoria: string
   stock: string
   sku: string

@@ -1,5 +1,7 @@
 const ALLOWED_IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png']
 
+export const CONTENT_IMAGE_DIMENSIONS_ERROR = 'La imagen del contenido debe medir exactamente 1080 x 1080 píxeles.'
+
 export const PRODUCT_IMAGE_DIMENSIONS_ERROR = 'La imagen debe medir exactamente 1080 × 1080 píxeles'
 export const BANNER_IMAGE_DIMENSIONS_ERROR = 'El banner debe medir exactamente 1600 × 900 píxeles.'
 export const CATEGORY_IMAGE_DIMENSIONS_ERROR = 'La imagen de la categoría debe medir exactamente 640 × 360 píxeles.'
@@ -32,6 +34,13 @@ export const validateProductImage = async (file: File): Promise<void> => {
   const { width, height } = await getImageDimensions(file)
 
   if (width !== 1080 || height !== 1080) throw new Error(PRODUCT_IMAGE_DIMENSIONS_ERROR)
+}
+
+export const validateContentImage = async (file: File): Promise<void> => {
+  validateFormat(file)
+  const { width, height } = await getImageDimensions(file)
+
+  if (width !== 1080 || height !== 1080) throw new Error(CONTENT_IMAGE_DIMENSIONS_ERROR)
 }
 
 export const validateBannerImage = async (file: File): Promise<void> => {

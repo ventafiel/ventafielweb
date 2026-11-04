@@ -169,13 +169,10 @@ export const ChangePasswordDirect = async params => {
 
 export const GetMultipleUsers = async (email, password) => {
   try {
-    const token = localStorage.getItem('Token')
-
     const valid = await fetch(`${AuthApI}/Ncfmovil/auth/CounterPerfils`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + token.slice(1, -1)
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({ email, password })
     })

@@ -157,24 +157,8 @@ const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const getEmpresaId = (item: any) => Number(item?.cliente_tiendaID ?? item?.EmpresaID ?? item?.empresaid ?? item?.empresaId ?? item?.id)
 
-const getEmpresaName = (item: any) =>
-  String(item?.nombre ?? item?.appName ?? item?.clientName ?? item?.empresaName ?? item?.Nombre ?? item?.AppName ?? 'Sin nombre')
-
-const getOrderDirectAppName = (order: any) =>
-  order?.appName || order?.nombreApp || order?.NombreApp || order?.AppName || order?.origenApp || order?.OrigenApp || ''
-
-const getOrderAppName = (order: any, empresaNamesById: Record<number, string>, currentAppName: string) => {
-  const directAppName = getOrderDirectAppName(order)
-
-  if (directAppName) return directAppName
-
-  const orderEmpresaId = getEmpresaId(order)
-
-  if (orderEmpresaId > 0 && empresaNamesById[orderEmpresaId]) return empresaNamesById[orderEmpresaId]
-  if (IsPalaPizza(orderEmpresaId)) return 'Pala Pizza'
-
-  return currentAppName || 'N/A'
-}
+// El endpoint GetOrders resuelve el origen tanto para marketplaces como para órdenes directas.
+const getOrderAppName = (order: any): string => order?.appName?.trim() || 'Sin nombre'
 
 const uniqueOrders = (orders: any[]) => {
   const ordersByKey = new Map<string, any>()
@@ -257,11 +241,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
-  const [empresaNamesById, setEmpresaNamesById] = useState<Record<number, string>>({})
   const [orderEmpresaIds, setOrderEmpresaIds] = useState<number[]>([])
   const [isAzulActive, setIsAzulActive] = useState(false)
   const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
-  const currentAppName = valor.empresaName ?? valor.empresa ?? valor.nombreEmpresa ?? ''
 
   // Las notificaciones de órdenes creadas desde un marketplace deben enviarse al marketplace.
   // Para órdenes directas, MarketPlaceId no existe y se utiliza el EmpresaID de la tienda.
@@ -508,14 +490,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   useEffect(() => {
     let isMounted = true
 
-    const loadEmpresaNames = async () => {
+    const loadOrderEmpresaIds = async () => {
       const currentEmpresaId = Number(valor.empresaId)
-      const namesById: Record<number, string> = {}
       const empresaIds = new Set<number>()
 
       if (currentEmpresaId > 0) {
         empresaIds.add(currentEmpresaId)
-        if (currentAppName) namesById[currentEmpresaId] = currentAppName
       }
 
       const marketplaceStores = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: valor.empresaId }).catch(() => [])
@@ -533,23 +513,21 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
           if (empresaId > 0) {
             empresaIds.add(empresaId)
-            namesById[empresaId] = getEmpresaName(item)
           }
         })
       })
 
       if (isMounted) {
-        setEmpresaNamesById(namesById)
         setOrderEmpresaIds(Array.from(empresaIds))
       }
     }
 
-    loadEmpresaNames()
+    loadOrderEmpresaIds()
 
     return () => {
       isMounted = false
     }
-  }, [valor.empresaId, currentAppName])
+  }, [valor.empresaId])
 
   useEffect(() => {
     const params: any = {
@@ -594,8 +572,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           return Array.isArray(result)
             ? result.map(order => ({
                 ...order,
-                EmpresaID: getEmpresaId(order) || empresaId,
-                appName: getOrderDirectAppName(order) || empresaNamesById[empresaId] || currentAppName
+                EmpresaID: getEmpresaId(order) || empresaId
               }))
             : []
         } catch (error) {
@@ -628,7 +605,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       .finally(() => {
         setIsLoading(false)
       })
-  }, [valor.empresaId, filterDay, filterMonth, filterYear, filterSucursal, showSucursalFilter, orderEmpresaIds, empresaNamesById, currentAppName])
+  }, [valor.empresaId, filterDay, filterMonth, filterYear, filterSucursal, showSucursalFilter, orderEmpresaIds])
 
   useEffect(() => {
     if (!showSucursalFilter && filterSucursal !== '0') {
@@ -672,7 +649,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const canAssignDelivery = (isInStoreSales?: number | boolean | string) => Number(isInStoreSales) === 0
 
-  const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       {
         id: 'select',
@@ -1048,6 +1025,44 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         },
         enableSorting: true
       }),
+      columnHelper.accessor(row => row.purchaseid ?? row.purchaseId ?? row.PurchaseId ?? row.CompraID ?? row.CompraId ?? row.compraId, {
+        id: 'CompraID',
+        header: 'Compra ID',
+        cell: ({ row }) => {
+          // Viene del backend desde CardnetTokenizacionTransaccion.purchaseid.
+          // Se mantienen variantes por compatibilidad con distintos nombres serializados.
+          const compraId =
+            row.original.purchaseid ??
+            row.original.purchaseId ??
+            row.original.PurchaseId ??
+            row.original.CompraID ??
+            row.original.CompraId ??
+            row.original.compraId
+
+          return (
+            <Typography color='text.primary' className='font-medium'>
+              {compraId != null ? String(compraId) : 'N/A'}
+            </Typography>
+          )
+        },
+        enableSorting: true
+      }),
+      columnHelper.accessor(row => row.transactionId ?? row.TransactionId, {
+        id: 'transactionId',
+        header: 'Transaction ID',
+        cell: ({ row }) => {
+          // Viene del backend desde CardnetTokenizacionTransaccion.transactionId.
+          // Se acepta TransactionId por si el serializador cambia la capitalizacion.
+          const transactionId = row.original.transactionId ?? row.original.TransactionId
+
+          return (
+            <Typography color='text.primary' className='font-medium'>
+              {transactionId != null ? String(transactionId) : 'N/A'}
+            </Typography>
+          )
+        },
+        enableSorting: true
+      }),
       columnHelper.accessor('Fecha', {
         header: TraduccionPages(params).Compras.ComprasSubMenu.Tablas.Fecha,
         cell: ({ row }) => (
@@ -1174,11 +1189,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         ),
         enableSorting: true
       }),
-      columnHelper.accessor(row => getOrderAppName(row, empresaNamesById, currentAppName), {
+      columnHelper.accessor(row => getOrderAppName(row), {
         id: 'appName',
         header: 'App',
         cell: ({ row }) => {
-          const appName = getOrderAppName(row.original, empresaNamesById, currentAppName)
+          const appName = getOrderAppName(row.original)
 
           return (
             <Chip
@@ -1197,7 +1212,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAzulActive, empresaNamesById, currentAppName]
+    [isAzulActive]
   )
 
   const table = useReactTable({

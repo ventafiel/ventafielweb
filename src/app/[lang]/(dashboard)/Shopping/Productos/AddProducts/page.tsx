@@ -14,7 +14,9 @@ import {
   Switch,
   FormControlLabel,
   Divider,
-  Chip
+  Chip,
+  Checkbox,
+  ListItemText
 } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 
@@ -104,6 +106,7 @@ function AddProductos() {
   const DataRequest: any = UseFidelizacionHook(GetAllCategories, valor.empresaId)
 
   const [valorCategory, setvalorCategory] = useState<CategoriaTypes[]>([] as any)
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([])
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
@@ -345,10 +348,14 @@ function AddProductos() {
       const storedCategoryId = localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY)
       const preferredCategoryId = Number(categoryIdParam || storedCategoryId || DataRequest.data[0]?.id || 0)
       const categoryExists = DataRequest.data.some((category: CategoriaTypes) => Number(category.id) === preferredCategoryId)
+      const initialCatId = categoryExists ? preferredCategoryId : Number(DataRequest.data[0]?.id || 0)
+
+      setSelectedCategories(prev => (prev.length > 0 ? prev : (initialCatId > 0 ? [initialCatId] : [])))
 
       setValue(prev => ({
         ...prev,
-        categoryId: categoryExists ? preferredCategoryId : Number(DataRequest.data[0]?.id)
+        categoryId: initialCatId,
+        categorias: prev.categorias && prev.categorias.length > 0 ? prev.categorias : (initialCatId > 0 ? [initialCatId] : [])
       }))
     }
   }, [DataRequest.data, categoryIdParam])
@@ -387,7 +394,7 @@ function AddProductos() {
     nombreEstados: '',
     Nombre: '',
     unidad_medida: '',
-    categorias: [{ id: 1, nombre: 'Utils' }],
+    categorias: [1],
     status: [{ ID: 0, nombre: 'Published' }],
     imagenUrl: '',
     purchasePrice: 0,
@@ -430,6 +437,44 @@ function AddProductos() {
   }
 
   const [value, setValue] = useState<ProductosTypes2>(initialgeneralData)
+
+  const primaryCategoryId = Number(
+    value?.categoryId ||
+    categoryIdParam ||
+    (typeof window !== 'undefined' ? localStorage.getItem(PRODUCTOS_CATEGORY_STORAGE_KEY) : null) ||
+    valorCategory[0]?.id ||
+    0
+  )
+
+  const handleCategoryChange = (event: any) => {
+    const val = event.target.value as (number | string)[]
+    let newSelected: number[] = []
+
+    if (val.includes('all')) {
+      if (selectedCategories.length === valorCategory.length) {
+        newSelected = primaryCategoryId > 0 ? [primaryCategoryId] : []
+      } else {
+        newSelected = valorCategory.map(c => Number(c.id))
+      }
+    } else {
+      newSelected = val.map(Number).filter(id => !isNaN(id) && id > 0)
+    }
+
+    if (primaryCategoryId > 0 && !newSelected.includes(primaryCategoryId)) {
+      newSelected.unshift(primaryCategoryId)
+    }
+
+    setSelectedCategories(newSelected)
+
+    const finalPrimaryId = primaryCategoryId > 0 ? primaryCategoryId : (newSelected[0] || 0)
+
+    if (finalPrimaryId > 0) {
+      localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, String(finalPrimaryId))
+    }
+
+    setValue(prev => ({ ...prev, categoryId: finalPrimaryId, categorias: newSelected }))
+  }
+
   const [descriptionValue, setDescriptionValue] = useState(EditorState.createEmpty())
 
   useEffect(() => {
@@ -662,8 +707,8 @@ function AddProductos() {
         return showAlert('error', 'Por favor digite la cantidad del producto');
       }
 
-      if (!value?.categoryId || value.categoryId === 0) {
-        return showAlert('error', 'Por favor seleccione una categoría');
+      if (selectedCategories.length === 0 && (!value?.categoryId || value.categoryId === 0)) {
+        return showAlert('error', 'Por favor seleccione al menos una categoría');
       }
 
       if (imageFiles.length === 0) {
@@ -763,12 +808,20 @@ function AddProductos() {
 
       for (const sucursal of sucursalesConStock) {
         try {
+          const primaryCatId = primaryCategoryId > 0 ? primaryCategoryId : (selectedCategories[0] || value.categoryId || 0);
+          const finalCatList = [...selectedCategories];
+
+          if (primaryCatId > 0 && !finalCatList.includes(primaryCatId)) {
+            finalCatList.unshift(primaryCatId);
+          }
+
           const newParams: ProductosTypes2 = {
             ...params,
             empresaid: sucursal.empresaid,
             nombre: value.nombre,
             descripcion: descripcionTexto,
-            categoryId: value.categoryId,
+            categoryId: primaryCatId,
+            categorias: finalCatList.length > 0 ? finalCatList : (primaryCatId > 0 ? [primaryCatId] : []),
             stock: value.stock,
             sku: value.sku,
             precio: value.precio,
@@ -1067,20 +1120,67 @@ function AddProductos() {
                       select
                       className='is-[260px]'
                       fullWidth
+                      id='category'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Categoria}
-                      value={value?.categoryId ?? 0}
-                      onChange={e => {
-                        // Si el usuario cambia la categoria, ese sera el filtro de retorno.
-                        localStorage.setItem(PRODUCTOS_CATEGORY_STORAGE_KEY, e.target.value)
-                        setValue({ ...value, categoryId: Number(e.target.value) })
+                      value={selectedCategories}
+                      onChange={handleCategoryChange}
+                      SelectProps={{
+                        multiple: true,
+                        renderValue: (selected: any) => {
+                          const sel = (selected as number[]) || []
+
+                          if (sel.length === 0) return 'Seleccione Categoría(s)'
+                          if (valorCategory.length > 0 && sel.length === valorCategory.length) return 'Todas las categorías'
+
+                          return sel
+                            .map(id => valorCategory.find(c => Number(c.id) === id)?.nombre)
+                            .filter(Boolean)
+                            .join(', ')
+                        }
                       }}
                     >
-                      <MenuItem value='0'>Seleccione una Categoria</MenuItem>
-                      {valorCategory.map(x => (
-                        <MenuItem key={x.id} value={x.id}>
-                          {x.nombre}
+                      {valorCategory.length > 0 && (
+                        <MenuItem value='all'>
+                          <Checkbox
+                            checked={valorCategory.length > 0 && selectedCategories.length === valorCategory.length}
+                            indeterminate={selectedCategories.length > 0 && selectedCategories.length < valorCategory.length}
+                          />
+                          <ListItemText primary='Seleccionar todas' />
                         </MenuItem>
-                      ))}
+                      )}
+                      {valorCategory.map(x => {
+                        const isPrimary = primaryCategoryId > 0 && Number(x.id) === primaryCategoryId
+
+                        return (
+                          <MenuItem
+                            key={x.id}
+                            value={Number(x.id)}
+                            disabled={isPrimary}
+                            sx={isPrimary ? { opacity: 0.65, cursor: 'not-allowed' } : undefined}
+                          >
+                            <Checkbox
+                              checked={isPrimary || selectedCategories.includes(Number(x.id))}
+                              disabled={isPrimary}
+                            />
+                            <ListItemText
+                              primary={
+                                <span>
+                                  {x.nombre}
+                                  {isPrimary && (
+                                    <Typography
+                                      component='span'
+                                      variant='caption'
+                                      sx={{ ml: 2, fontStyle: 'italic', color: 'text.secondary' }}
+                                    >
+                                      (Principal)
+                                    </Typography>
+                                  )}
+                                </span>
+                              }
+                            />
+                          </MenuItem>
+                        )
+                      })}
                     </CustomTextField>
                   </div>
                 </div>

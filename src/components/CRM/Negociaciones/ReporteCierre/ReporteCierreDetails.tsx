@@ -169,6 +169,17 @@ const formatDate = (value?: string | null) => {
     return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('es-DO')
 }
 
+const formatPrice = (value: number | string | null | undefined) => {
+    if (value === null || value === undefined || value === '') return '$0.00'
+
+    const cleanValue = typeof value === 'string' ? value.replace(/,/g, '') : value
+    const num = Number(cleanValue)
+
+    if (isNaN(num)) return '$0.00'
+
+    return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
 const ExpandableText = ({ text, max = 150 }: { text: string; max?: number }) => {
     const [expanded, setExpanded] = useState(false)
 
@@ -578,7 +589,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 header: 'P.Unitario',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        ${Number(row.original.UnitPrice ?? 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {formatPrice(row.original.UnitPrice)}
                     </Typography>
                 )
             }),
@@ -665,8 +676,26 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
         [handleViewNegotiation, nPhases]
     )
 
+    const filteredData = useMemo(() => {
+        return data.filter(item => {
+            const phase = (
+                item.PhaseName ||
+                item.PhaseDescription ||
+                nPhases.find(p => p.Id === item.PhaseId)?.Name ||
+                ''
+            ).toLowerCase().trim()
+
+            const phaseId = Number(item.PhaseId)
+
+            if (phaseId === 6 || phaseId === 8) return false
+            if (phase.includes('ganad') || phase.includes('perdid')) return false
+
+            return true
+        })
+    }, [data, nPhases])
+
     const table = useReactTable({
-        data: data,
+        data: filteredData,
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -749,7 +778,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                                 </div>
                             </div>
                             <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                                <Buttonexport data={data} />
+                                <Buttonexport data={filteredData} />
                             </div>
                         </CardContent>
                         <div className='overflow-x-auto'>

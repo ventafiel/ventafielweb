@@ -99,6 +99,15 @@ type ReportDto = {
     IsActive: boolean;
 };
 
+const formatAmount = (value?: string | number | null) => {
+    if (!value) return '-'
+
+    const num = parseFloat(String(value).replace(/,/g, ''))
+
+    if (isNaN(num) || num <= 0) return '-'
+
+    return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     // Rank the item
     const itemRank = rankItem(row.getValue(columnId), value)
@@ -255,7 +264,7 @@ const ReporteDeCierre = () => {
                 header: 'Enero',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(1); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.January.replace(/,/g, '')) > 0 ? row.original.January : '-'}
+                        {formatAmount(row.original.January)}
                     </Typography>
                 )
             }),
@@ -263,7 +272,7 @@ const ReporteDeCierre = () => {
                 header: 'Febrero',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(2); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.February.replace(/,/g, '')) > 0 ? row.original.February : '-'}
+                        {formatAmount(row.original.February)}
                     </Typography>
                 )
             }),
@@ -271,7 +280,7 @@ const ReporteDeCierre = () => {
                 header: 'Marzo',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(3); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.March.replace(/,/g, '')) > 0 ? row.original.March : '-'}
+                        {formatAmount(row.original.March)}
                     </Typography>
                 )
             }),
@@ -279,7 +288,7 @@ const ReporteDeCierre = () => {
                 header: 'Abril',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(4); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.April.replace(/,/g, '')) > 0 ? row.original.April : '-'}
+                        {formatAmount(row.original.April)}
                     </Typography>
                 )
             }),
@@ -287,7 +296,7 @@ const ReporteDeCierre = () => {
                 header: 'Mayo',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(5); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.May.replace(/,/g, '')) > 0 ? row.original.May : '-'}
+                        {formatAmount(row.original.May)}
                     </Typography>
                 )
             }),
@@ -295,7 +304,7 @@ const ReporteDeCierre = () => {
                 header: 'Junio',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(6); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.June.replace(/,/g, '')) > 0 ? row.original.June : '-'}
+                        {formatAmount(row.original.June)}
                     </Typography>
                 )
             }),
@@ -303,7 +312,7 @@ const ReporteDeCierre = () => {
                 header: 'Julio',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(7); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.July.replace(/,/g, '')) > 0 ? row.original.July : '-'}
+                        {formatAmount(row.original.July)}
                     </Typography>
                 )
             }),
@@ -311,7 +320,7 @@ const ReporteDeCierre = () => {
                 header: 'Agosto',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(8); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.August.replace(/,/g, '')) > 0 ? row.original.August : '-'}
+                        {formatAmount(row.original.August)}
                     </Typography>
                 )
             }),
@@ -319,7 +328,7 @@ const ReporteDeCierre = () => {
                 header: 'Septiembre',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(9); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.September.replace(/,/g, '')) > 0 ? row.original.September : '-'}
+                        {formatAmount(row.original.September)}
                     </Typography>
                 )
             }),
@@ -327,7 +336,7 @@ const ReporteDeCierre = () => {
                 header: 'Octubre',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(10); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.October.replace(/,/g, '')) > 0 ? row.original.October : '-'}
+                        {formatAmount(row.original.October)}
                     </Typography>
                 )
             }),
@@ -335,7 +344,7 @@ const ReporteDeCierre = () => {
                 header: 'Noviembre',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(11); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.November.replace(/,/g, '')) > 0 ? row.original.November : '-'}
+                        {formatAmount(row.original.November)}
                     </Typography>
                 )
             }),
@@ -343,7 +352,7 @@ const ReporteDeCierre = () => {
                 header: 'Diciembre',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center cursor-pointer' color='primary' onClick={() => { handleOpen(12); setSelectedSellerDetail(row.original.SalesPersonId) }}>
-                        {parseFloat(row.original.December.replace(/,/g, '')) > 0 ? row.original.December : '-'}
+                        {formatAmount(row.original.December)}
                     </Typography>
                 )
             }),
@@ -351,7 +360,7 @@ const ReporteDeCierre = () => {
                 header: 'Total',
                 cell: ({ row }) => (
                     <Typography className='font-small text-center' color='text.primary'>
-                        {parseFloat(row.original.Total.replace(/,/g, '')) > 0 ? row.original.Total : '-'}
+                        {formatAmount(row.original.Total)}
                     </Typography>
                 )
             })
