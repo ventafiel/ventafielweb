@@ -16,6 +16,13 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import ListItemText from '@mui/material/ListItemText'
 import { useParams } from 'next/navigation'
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
+import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
+import { esES } from '@mui/x-date-pickers/locales'
+import dayjs from 'dayjs'
+import type { Dayjs } from 'dayjs'
+import 'dayjs/locale/es'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { AddBanner, UpdateBanner } from '@/libs/ShoppingApi/BannersRequest'
@@ -33,8 +40,8 @@ type BannerEditForm = {
   producto: string
   sucursal: string
   notificar: boolean
-  desdeFecha: string
-  hastaFecha: string
+  desdeFecha: Dayjs | null
+  hastaFecha: Dayjs | null
   dias: string[]
   horaInicio: string
   horaFin: string
@@ -64,19 +71,19 @@ function selectedDiasFromNumber(diasActivos: number): string[] {
   return allDays.filter(day => (diasActivos & (DIAS[day] ?? 0)) !== 0)
 }
 
-const initialForm: BannerEditForm = {
+const createInitialForm = (): BannerEditForm => ({
   titulo: '',
   estado: 'Activo',
   producto: '',
   sucursal: '',
   notificar: false,
-  desdeFecha: '2024-06-17',
-  hastaFecha: '2024-06-20',
+  desdeFecha: dayjs().startOf('day'),
+  hastaFecha: dayjs().startOf('day'),
   dias: [],
   horaInicio: '09:00',
   horaFin: '18:00',
   descripcion: ''
-}
+})
 
 function toDateISO(dateStr: string): string {
   if (!dateStr) return new Date().toISOString()
@@ -182,7 +189,12 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
   const [uploadingImage, setUploadingImage] = useState(false)
   const [imageError, setImageError] = useState('')
   const imageInputRef = useRef<HTMLInputElement>(null)
-  const [editForm, setEditForm] = useState<BannerEditForm>(initialForm)
+  const [editForm, setEditForm] = useState<BannerEditForm>(createInitialForm)
+  const [dateErrors, setDateErrors] = useState({ desdeFecha: false, hastaFecha: false })
+
+  const validDates =
+    Boolean(editForm.desdeFecha?.isValid() && editForm.hastaFecha?.isValid()) &&
+    !dateErrors.desdeFecha && !dateErrors.hastaFecha
 
   const uploadImageToApi = async (file: File): Promise<string> => {
     const formData = new FormData()
@@ -279,12 +291,16 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
       return
     }
 
+    const initialForm = createInitialForm()
+
+    setDateErrors({ desdeFecha: false, hastaFecha: false })
+
     if (banner?.raw) {
       const r = banner.raw
 
       setBannerImage(r.imagenUrl || '')
-      const desde = r.fechaDesde ? r.fechaDesde.slice(0, 10) : initialForm.desdeFecha
-      const hasta = r.fechaHasta ? r.fechaHasta.slice(0, 10) : initialForm.hastaFecha
+      const desde = r.fechaDesde ? dayjs(r.fechaDesde.slice(0, 10)) : initialForm.desdeFecha
+      const hasta = r.fechaHasta ? dayjs(r.fechaHasta.slice(0, 10)) : initialForm.hastaFecha
 
       setEditForm({
         ...initialForm,
@@ -345,6 +361,8 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
   }
 
   const handlePublish = async () => {
+    if (!validDates) return
+
     setSaving(true)
 
     try {
@@ -367,8 +385,8 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
         productoId: productoId ?? 0,
         sucursalId: primarySucursalId,
         notificarApp: editForm.notificar,
-        fechaDesde: toDateISO(editForm.desdeFecha),
-        fechaHasta: toDateISO(editForm.hastaFecha),
+        fechaDesde: toDateISO(editForm.desdeFecha!.format('YYYY-MM-DD')),
+        fechaHasta: toDateISO(editForm.hastaFecha!.format('YYYY-MM-DD')),
         diasActivos: diasActivosFromSelected(editForm.dias),
         horaInicio: toTimeHHmmss(editForm.horaInicio),
         horaFin: toTimeHHmmss(editForm.horaFin),
@@ -519,26 +537,54 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
             />
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              type='date'
-              label={uiText.fromDateLabel}
-              value={editForm.desdeFecha}
-              onChange={event => setEditForm(previous => ({ ...previous, desdeFecha: event.target.value }))}
-              InputLabelProps={{ shrink: true }}
-              fullWidth
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <CustomTextField
-              type='date'
-              label={uiText.toDateLabel}
-              value={editForm.hastaFecha}
-              onChange={event => setEditForm(previous => ({ ...previous, hastaFecha: event.target.value }))}
-              InputLabelProps={{ shrink: true }}
-              fullWidth
-            />
-          </Grid>
+          <LocalizationProvider
+            dateAdapter={AdapterDayjs}
+            adapterLocale={lang === 'es' ? 'es' : 'en'}
+            localeText={lang === 'es' ? esES.components.MuiLocalizationProvider.defaultProps.localeText : undefined}
+          >
+            {(['desdeFecha', 'hastaFecha'] as const).map(field => (
+              <Grid item xs={12} sm={6} key={field}>
+                <DatePicker
+                  label={field === 'desdeFecha' ? uiText.fromDateLabel : uiText.toDateLabel}
+                  value={editForm[field]}
+                  onChange={value => setEditForm(previous => ({ ...previous, [field]: value }))}
+                  onError={error => setDateErrors(previous => ({ ...previous, [field]: Boolean(error) }))}
+                  format='DD/MM/YYYY'
+                  openTo='day'
+                  showDaysOutsideCurrentMonth
+                  fixedWeekNumber={6}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      size: 'small',
+                      helperText: `${lang === 'es' ? 'Hoy' : 'Today'}: ${dayjs().format('DD/MM/YYYY')}`
+                    },
+                    toolbar: { hidden: true },
+                    desktopPaper: {
+                      sx: {
+                        borderRadius: 2,
+                        mt: 1,
+                        boxShadow: '0 6px 20px rgb(0 0 0 / 14%)'
+                      }
+                    },
+                    mobilePaper: { sx: { borderRadius: 2 } },
+                    layout: {
+                      sx: {
+                        '& .MuiPickersCalendarHeader-root': {
+                          m: 0, px: 4, minHeight: 56, borderBottom: '1px solid', borderColor: 'divider'
+                        },
+                        '& .MuiPickersCalendarHeader-label': { fontSize: 14, fontWeight: 600, textTransform: 'capitalize' },
+                        '& .MuiDayCalendar-weekDayLabel': { fontSize: 12, color: 'text.secondary' },
+                        '& .MuiPickersDay-root': { borderRadius: '50%', fontSize: 13 },
+                        '& .MuiPickersDay-today:not(.Mui-selected)': { borderColor: 'primary.main', color: 'primary.main' }
+                      }
+                    },
+                    actionBar: { actions: ['today', 'accept'] }
+                  }}
+                />
+              </Grid>
+            ))}
+          </LocalizationProvider>
 
           <Grid item xs={12}>
             <Typography variant='body2' className='mb-2'>
@@ -641,7 +687,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
             <Button variant='outlined' color='secondary' onClick={onClose} disabled={saving}>
               {uiText.discard}
             </Button>
-            <Button variant='contained' onClick={handlePublish} disabled={saving}>
+            <Button variant='contained' onClick={handlePublish} disabled={saving || !validDates}>
               {saving ? '...' : uiText.publish}
             </Button>
           </Grid>
