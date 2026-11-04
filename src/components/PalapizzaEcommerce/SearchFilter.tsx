@@ -16,12 +16,12 @@ export default function SearchFilter({ placeholder = "Explorar menú", className
                 className="flex-1 min-w-0"
                 style={{
                     display: "flex",
-                    height: "43px",
-                    padding: "6px 17.891px",
+                    height: "32px",
+                    padding: "6px 11px",
                     alignItems: "center",
                     gap: "6.958px",
                     flex: "1 0 0",
-                    borderRadius: "9px",
+                    borderRadius: "18px",
                     background: "rgba(164,164,164,0.08)",
                 }}
             >
@@ -44,7 +44,7 @@ export default function SearchFilter({ placeholder = "Explorar menú", className
                 className="flex items-center shrink-0"
                 style={{
                     display: "flex",
-                    height: "43px",
+                    height: "32px",
                     padding: "6px 9px",
                     alignItems: "center",
                     gap: "6.958px",

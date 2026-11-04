@@ -144,9 +144,7 @@ export default function TarifasDelivery() {
         <Typography variant='h5' sx={{ fontWeight: 600, color: 'text.primary', mb: 1 }}>
           Tarifas y Tiempos de Delivery
         </Typography>
-        <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-          Define el beneficio, su vigencia y cuántos clientes podrán utilizarlo.
-        </Typography>
+        
       </Box>
 
       {/* Main Card */}
@@ -251,7 +249,7 @@ export default function TarifasDelivery() {
                   </InputAdornment>
                 )
               }}
-              helperText='Ingresa un porcentaje entre 1 y 100.'
+              helperText='Ingresa un tiempo entre 1 a 30 minutos.'
               FormHelperTextProps={{ sx: { color: 'text.secondary', mt: 1 } }}
             />
           </Box>
