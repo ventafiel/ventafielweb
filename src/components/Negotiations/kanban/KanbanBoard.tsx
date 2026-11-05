@@ -424,6 +424,10 @@ const KanbanBoard = () => {
       }
     }
 
+    if (isOpen) {
+      setWhatsTheFormFor('create')
+    }
+
     setDrawerOpen(isOpen);
   }
 
@@ -505,8 +509,8 @@ const KanbanBoard = () => {
             <NewColumn addNewColumn={addNewColumn} />
             {/*currentTask &&*/ drawerOpen && (
               <KanbanDrawer
-                task={currentTask ?? { id: 0, title: '', description: '' }}
-                currentNegotiation={currentNegotiation}
+                task={whatsTheFormFor === 'edit' ? currentTask : undefined}
+                currentNegotiation={whatsTheFormFor === 'edit' ? currentNegotiation : undefined}
                 drawerOpen={drawerOpen}
                 setDrawerOpen={setDrawerOpen}
                 dispatch={dispatch}
