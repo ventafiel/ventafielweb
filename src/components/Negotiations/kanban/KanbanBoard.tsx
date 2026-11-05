@@ -26,6 +26,7 @@ import DragDropInfo from './DragDropInfo'
 import KanbanFilters from './KanbanFilters'
 import KanbanCards from './KanbanCards'
 import { filterNegotiations, indexColumnTasks, negotiationsToTasks, populateKanbanColumns } from './kanbanData'
+import styles from './styles.module.css'
 
 const KanbanDrawer = dynamic(() => import('./KanbanDrawer'))
 
@@ -238,7 +239,7 @@ const KanbanBoard = () => {
             onDrawerOpened={onDrawerOpened}
           />
           <br />
-          <div className='flex items-start gap-6 overflow-x-auto w-full'>
+          <div className={`flex items-start gap-6 overflow-x-auto w-full ${styles.scroll}`}>
             <div ref={boardRef} className='flex gap-6 min-w-max'>
               {columns.map(column => (
                 <SimpleKanbanList
