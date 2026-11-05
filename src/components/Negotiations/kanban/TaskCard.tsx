@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 // Next Imports
 import { useParams } from 'next/navigation';
+import dynamic from 'next/dynamic'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -41,14 +42,15 @@ import { DisableDeal } from '@/libs/CRMApi/NegotiationsRequests'
 
 // Styles Imports
 import styles from './styles.module.css'
-import NewInteractionDialog from './Dialogs/NewInteractionDialog'
-import NewTaskDialog from './Dialogs/NewTaskDialog'
-import AgendarCita from './Dialogs/AgendarCita'
-import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
 import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
 
 // Util Imports
 import { TraduccionPages } from '@/utils/TraduccionPages';
+
+const NewInteractionDialog = dynamic(() => import('./Dialogs/NewInteractionDialog'))
+const NewTaskDialog = dynamic(() => import('./Dialogs/NewTaskDialog'))
+const AgendarCita = dynamic(() => import('./Dialogs/AgendarCita'))
+const AgendarPresentacionDialog = dynamic(() => import('@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'))
 
 type chipColorType = {
   color: ThemeColor
@@ -63,6 +65,7 @@ type TaskCardProps = {
   setDrawerOpen: (value: boolean) => void
   tasksList: (TaskType | undefined)[]
   setTasksList: (value: (TaskType | undefined)[]) => void
+  onTaskDeleted?: (taskId: number) => void
 
   // onClick: () => void
 }
@@ -78,7 +81,7 @@ export const chipColor: { [key: string]: chipColorType } = {
 
 const TaskCard = (props: TaskCardProps) => {
   // Props
-  const { task, dispatch, column, setColumns, columns, setDrawerOpen, tasksList, setTasksList /*, onClick */ } = props
+  const { task, dispatch, column, setColumns, columns, setDrawerOpen, tasksList, setTasksList, onTaskDeleted /*, onClick */ } = props
 
   // States
   const params = useParams();
@@ -131,6 +134,7 @@ const TaskCard = (props: TaskCardProps) => {
     const newColumns = columns.map(col => (col.id === column.id ? newColumn : col))
 
     setColumns(newColumns)
+    onTaskDeleted?.(task.id)
   }
 
   // Handle Delete
@@ -203,13 +207,13 @@ const TaskCard = (props: TaskCardProps) => {
         </DialogActions>
       </Dialog>
 
-      <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} dealId={task.id} type={type} />
-      <NewTaskDialog
+      {handleNewInteraction && <NewInteractionDialog open={handleNewInteraction} onClose={() => { setHandleNewInteraction(false) }} dealId={task.id} type={type} />}
+      {handleNewTask && <NewTaskDialog
         open={handleNewTask}
         onClose={() => { setHandleNewTask(false) }}
         negotiationId={task.id}
-      />
-      <AgendarCita
+      />}
+      {openCita && <AgendarCita
         type={typeAgendarCita}
         open={openCita}
         onClose={() => { setOpenCita(false) }}
@@ -217,8 +221,8 @@ const TaskCard = (props: TaskCardProps) => {
         calendarId={0}
         dealId={task.id}
         description={task.description || ''}
-      />
-      <AgendarPresentacionDialog
+      />}
+      {openAgendarPresentacion && <AgendarPresentacionDialog
         open={openAgendarPresentacion}
         onClose={() => setOpenAgendarPresentacion(false)}
         deals={[{
@@ -227,7 +231,7 @@ const TaskCard = (props: TaskCardProps) => {
           description: task.description || ''
         } as SupervidorNegociacionDTO]}
         defaultDealId={task.id}
-      />
+      />}
       <Card
         className={classnames(
           'item-draggable is-[16.5rem] cursor-grab active:cursor-grabbing overflow-visible mbe-4',
@@ -255,7 +259,6 @@ const TaskCard = (props: TaskCardProps) => {
               transformOrigin={{ vertical: 'top', horizontal: 'right' }}
               anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
               anchorEl={anchorEl}
-              keepMounted
               open={Boolean(anchorEl)}
               onClose={handleClose}
             >

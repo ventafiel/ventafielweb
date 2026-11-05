@@ -44,6 +44,7 @@ import type {
 type Props = {
   open: boolean
   onClose: () => void
+  OnCreatedSuccessfull: () => void
   prospect: NegotiationClient
 }
 
@@ -54,7 +55,7 @@ const schema = object({
 
 type FormData = InferInput<typeof schema>
 
-const DialogCrearNegociacion = ({ open, onClose, prospect }: Props) => {
+const DialogCrearNegociacion = ({ open, onClose, OnCreatedSuccessfull, prospect }: Props) => {
   const [date, setDate] = useState(new Date())
   const [contractSelected, setContractSelected] = useState(1)
   const [planSelected, setPlanSelected] = useState<string | number>(0)
@@ -146,6 +147,7 @@ const DialogCrearNegociacion = ({ open, onClose, prospect }: Props) => {
       })
 
       setSuccessDescription(data.description)
+      OnCreatedSuccessfull();
       handleClose()
     } catch (error) {
       console.error('Error creating negotiation:', error)

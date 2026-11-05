@@ -21,6 +21,8 @@ import { nonEmpty, object, pipe, regex, string, trim } from 'valibot'
 import type { InferInput } from 'valibot'
 
 import CustomTextField from '@core/components/mui/TextField'
+import { negotiationDrawerSx } from '@/components/Negotiations/NegotiationDrawerParts'
+import styles from '@/components/Negotiations/NegotiationAlerts.module.css'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import {
   AddNewNegotiation,
@@ -39,7 +41,9 @@ import type {
 type NegociacionProspectoProps = {
   open: boolean
   onClose: () => void
+  OnCreatedSuccessfull: () => void
   prospect: NegotiationProspect
+
 }
 
 type SectionProps = {
@@ -105,7 +109,7 @@ const FieldIcon = ({ icon }: { icon: string }) => (
   </InputAdornment>
 )
 
-const NegociacionProspecto = ({ open, onClose, prospect }: NegociacionProspectoProps) => {
+const NegociacionProspecto = ({ open, onClose,OnCreatedSuccessfull, prospect }: NegociacionProspectoProps) => {
   const [date, setDate] = useState<Date>(new Date())
   const [contractSelected, setContractSelected] = useState(1)
   const [planSelected, setPlanSelected] = useState<string | number>(0)
@@ -196,6 +200,7 @@ const NegociacionProspecto = ({ open, onClose, prospect }: NegociacionProspectoP
       })
 
       setSuccessDescription(data.description)
+      OnCreatedSuccessfull();
       handleClose()
     } catch (error) {
       console.error('Error creating negotiation:', error)
@@ -211,7 +216,7 @@ const NegociacionProspecto = ({ open, onClose, prospect }: NegociacionProspectoP
       open={open}
       anchor='right'
       variant='temporary'
-      ModalProps={{ keepMounted: true }}
+      ModalProps={{ keepMounted: false }}
       PaperProps={{ 'aria-labelledby': 'crear-negociacion-title' }}
       SlideProps={{
         onExited: () => {
@@ -220,6 +225,7 @@ const NegociacionProspecto = ({ open, onClose, prospect }: NegociacionProspectoP
           setSuccessDescription(null)
           void Swal.fire({
             icon: 'success',
+            customClass: { container: styles.negotiationAlertContainer },
             title: 'Negociación creada',
             text: 'Se ha creado la negociación ' + successDescription + ' con éxito',
             confirmButtonText: 'Aceptar'
@@ -229,13 +235,7 @@ const NegociacionProspecto = ({ open, onClose, prospect }: NegociacionProspectoP
       onClose={() => {
         if (!isSubmitting) handleClose()
       }}
-      sx={{
-        '& .MuiDrawer-paper': {
-          width: { xs: '100%', sm: 760, md: 1000 },
-          maxWidth: '100%',
-          bgcolor: 'background.paper'
-        }
-      }}
+      sx={negotiationDrawerSx}
     >
       <Box
         component='form'

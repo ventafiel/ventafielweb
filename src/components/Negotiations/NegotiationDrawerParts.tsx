@@ -11,6 +11,8 @@ import Typography from '@mui/material/Typography'
 import type { SxProps, Theme } from '@mui/material/styles'
 
 export const negotiationDrawerSx: SxProps<Theme> = {
+  // Share the modal layer so nested drawers and their menus follow portal order.
+  zIndex: theme => theme.zIndex.modal,
   '& .MuiDrawer-paper': {
     width: { xs: '100%', sm: 760, md: 1000 },
     maxWidth: '100%',

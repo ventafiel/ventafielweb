@@ -14,6 +14,7 @@ import type { ColumnType, TaskType } from '@/types/apps/kanbanTypes';
 // import { grey } from '@mui/material/colors';
 
 import NegotiationCardTotal from '@/components/Negotiations/NegotiationCardTotal'
+import { indexColumnTasks } from './kanbanData'
 
 
 
@@ -24,6 +25,7 @@ type props = {
 }
 
 const KanbanCards = (props: props) => {
+  const tasksByColumn = React.useMemo(() => indexColumnTasks(props.columns, props.tasks), [props.columns, props.tasks])
 
   function formatMonto(monto: number): string {
   return monto.toLocaleString('en-US', {
@@ -45,7 +47,7 @@ const KanbanCards = (props: props) => {
 
           <React.Fragment key={column.id}>
             <Grid item xs={1.9}>
-              <NegotiationCardTotal key={column.id} column={column} tasklength={props.tasks.filter(task => column.id === task.phaseId).length} taskMonto={formatMonto(props.tasks.filter(task => column.id === task.phaseId).reduce((a, b) => a + (b.PlanPrice ?? 0), 0))}/>
+              <NegotiationCardTotal key={column.id} column={column} tasklength={tasksByColumn.get(column.id)?.length ?? 0} taskMonto={formatMonto((tasksByColumn.get(column.id) ?? []).reduce((a, b) => a + (b.PlanPrice ?? 0), 0))}/>
 
             </Grid>
             <Divider orientation="vertical" variant="middle" flexItem />

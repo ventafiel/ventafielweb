@@ -425,6 +425,9 @@ const ReportProspectDeatils = ({ openDialog, YearNumber, MonthNumber, SellerCode
     setOpenAppCreationDialog(true);
   }
 
+  const ReloadData = async () => {
+    await LoadData();
+  }
 
   const handleClickOpen = (rowdata: ProspectoResponse, type: number) => {
 
@@ -1257,6 +1260,7 @@ const ReportProspectDeatils = ({ openDialog, YearNumber, MonthNumber, SellerCode
       <NegociacionProspecto
         open={openNegociacion}
         onClose={() => { setOpenNegociacion(false) }}
+        OnCreatedSuccessfull={ async () => {await ReloadData()}}
         prospect={negociaciones}
       />
       <DialogGenerarLink

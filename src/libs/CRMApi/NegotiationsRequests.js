@@ -2,12 +2,13 @@ import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { CrmApi } from '../ApiConfi';
 
 
-export const GetNegotiations = async (params) => {
+export const GetNegotiations = async (params, options = {}) => {
   try {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.Year}&SellerId=${params.SellerId}`, {
       method: 'GET',
+      signal: options.signal,
       headers: {
         'Accept': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`

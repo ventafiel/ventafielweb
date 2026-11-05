@@ -403,6 +403,9 @@ const TableCRM = () => {
 
   }, [supervisorId])*/
 
+  const  ReloadData = async () => {
+    await LoadData();
+  }
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -1053,6 +1056,7 @@ const TableCRM = () => {
       <NegociacionProspecto
         open={openNegociacion}
         onClose={() => { setOpenNegociacion(false) }}
+        OnCreatedSuccessfull={async () => { await ReloadData() }}
         prospect={negociaciones}
       />
       <DialogGenerarLink
