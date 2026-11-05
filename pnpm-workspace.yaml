@@ -1,3 +1,6 @@
+packages:
+  - '.'
+
 allowBuilds:
   '@pnpm/exe': false
   core-js: false

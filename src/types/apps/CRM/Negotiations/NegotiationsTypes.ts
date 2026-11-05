@@ -51,6 +51,7 @@ export type NegotiationProspect = {
   contactName: string
   customServiceCode: string
   sellerId: number
+  sucursalesAmount?: number
   
 }
 
