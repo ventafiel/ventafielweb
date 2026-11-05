@@ -57,6 +57,8 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
     const sellerList = useAtomValue(sellerListAtom)
 
     useEffect(() => {
+        if (!open) return
+
         const resolveUser = async () => {
             let sellerId = (() => {
                 try {
@@ -90,7 +92,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
         }
 
         resolveUser()
-    }, [sellerList, dealId])
+    }, [open, sellerList, dealId])
 
 
     const handleSave = async () => {

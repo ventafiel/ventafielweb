@@ -68,6 +68,7 @@ import {
 } from '@/libs/CRMApi/NegotiationsRequests'
 import { GetFilterVendedorBySupervisorId } from '@/libs/CRMApi/VendedoresRequest'
 import Swal from 'sweetalert2'
+import styles from '@/components/Negotiations/NegotiationAlerts.module.css'
 
 // Data Imports
 // import { chipColor } from './TaskCard'
@@ -309,14 +310,15 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
       return
     }
 
-    NegotiantionCreated()
-    flushSync(() => handleClose())
+    flushSync(() => NegotiantionCreated())
     void Swal.fire({
       icon: 'success',
+      customClass: { container: styles.negotiationAlertContainer },
       title: whatsFor === 'create' ? 'Negociación creada' : 'Negociación editada',
       text: 'Se ha guardado la negociación ' + data.description + ' con éxito',
       confirmButtonText: 'Aceptar'
     })
+    handleClose()
   }
 
   // Handle Reset
@@ -544,9 +546,9 @@ const KanbanDrawer = (props: KanbanDrawerProps) => {
 
   return (
     <Drawer
+      variant="temporary"
       open={drawerOpen}
       anchor='right'
-      variant='temporary'
       ModalProps={{ keepMounted: true }}
       PaperProps={{ 'aria-labelledby': 'kanban-negotiation-title' }}
       sx={negotiationDrawerSx}

@@ -139,7 +139,7 @@ const columnHelper = createColumnHelper<ProductsTypesWithAction>()
 
 const ClientCreationFormTypeAtom = atom<number>(0)
 
-const TableCRM = () => {
+const TableClientes = () => {
   const params = useParams()
   const [rowSelection, setRowSelection] = useState({})
 
@@ -187,7 +187,7 @@ const TableCRM = () => {
   const [DisableClient, setDisableClient] = useState<boolean>(false)
   const [openCrearNegociacion, setOpenCrearNegociacion] = useState<boolean>(false)
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   //Estados para paginación del lado del servidor
   const [total, setTotal] = useState(0); // Total de registros desde el servidor
   const [rows, setRows] = useState(10); // Filas por página
@@ -311,6 +311,10 @@ const TableCRM = () => {
 
   const handleCloseUpdate = () => {
     setOpenInfo(false)
+  }
+
+  const ReloadData = async () => {
+    await GetClientes();
   }
 
   // const openClientCreationModal = () => {
@@ -659,6 +663,7 @@ const TableCRM = () => {
       <DialogCrearNegociacion
         open={openCrearNegociacion}
         onClose={() => setOpenCrearNegociacion(false)}
+        OnCreatedSuccessfull={async () => { await ReloadData() }}
         prospect={negociaciones}
       />
       <DialogInfo open={openInfo} onClose={handleClose} onCloseUpdate={handleCloseUpdate} data={dataDetails} />
@@ -828,4 +833,4 @@ const TableCRM = () => {
   )
 }
 
-export default TableCRM
+export default TableClientes
