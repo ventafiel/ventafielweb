@@ -26,6 +26,7 @@ import { ACTION_IDS } from '@/const/actionIds'
 import { getOnboardingPromotions, saveOnboardingPromotion } from '@/libs/ShoppingApi/OnboardingRequest'
 import type { OnboardingPromotion } from '@/types/apps/Shopping/OnboardingTypes'
 import { formatScheduleDate, getOnboardingStatus } from '@/utils/onboardingSchedule'
+import { DEFAULT_ONBOARDING_PRESENTATION } from '@/utils/onboardingPresentation'
 import OnboardingEditor from './OnboardingEditor'
 
 const statusColors = { Activo: 'success', Inactivo: 'error', Programado: 'info', Finalizado: 'default' } as const
@@ -132,7 +133,8 @@ export default function OnboardingTable() {
           descripcion,
           imagenUrl,
           fechaDesde: statusTarget.fechaDesde ?? null,
-          fechaHasta: statusTarget.fechaHasta ?? null
+          fechaHasta: statusTarget.fechaHasta ?? null,
+          tipoPresentacion: statusTarget.tipoPresentacion ?? DEFAULT_ONBOARDING_PRESENTATION
         },
         id
       )
@@ -334,16 +336,16 @@ export default function OnboardingTable() {
                               noWrap
                               sx={{ fontWeight: 500, color: 'text.primary', maxWidth: 175 }}
                             >
-                              {row.titulo || `Onboarding #${row.id}`}
+                              {(row.tipoPresentacion !== 'PantallaCompleta' && row.titulo) || `Onboarding #${row.id}`}
                             </Typography>
-                            {row.etiqueta && (
+                            {(row.etiqueta || row.tipoPresentacion === 'PantallaCompleta') && (
                               <Typography
                                 variant='caption'
                                 color='text.secondary'
                                 noWrap
                                 sx={{ display: 'block', maxWidth: 175 }}
                               >
-                                {row.etiqueta}
+                                {row.tipoPresentacion === 'PantallaCompleta' ? 'Pantalla completa' : row.etiqueta}
                               </Typography>
                             )}
                           </Box>
