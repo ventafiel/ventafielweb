@@ -21,14 +21,22 @@ import CustomTextField from '@core/components/mui/TextField'
 import { saveOnboardingPromotion, uploadOnboardingImage } from '@/libs/ShoppingApi/OnboardingRequest'
 import {
   ONBOARDING_IMAGE_SIZE,
+  ONBOARDING_FULLSCREEN_WIDTH,
+  ONBOARDING_FULLSCREEN_HEIGHT,
   ONBOARDING_IMAGE_MAX_MB,
   ONBOARDING_IMAGE_TYPES,
   validateOnboardingImage
 } from '@/utils/imageValidation'
 import { getScheduleDates, toLocalDateTime } from '@/utils/onboardingSchedule'
-import type { OnboardingContent, OnboardingPromotion } from '@/types/apps/Shopping/OnboardingTypes'
+import type {
+  OnboardingContent,
+  OnboardingPresentation,
+  OnboardingPromotion
+} from '@/types/apps/Shopping/OnboardingTypes'
+import { DEFAULT_ONBOARDING_PRESENTATION } from '@/utils/onboardingPresentation'
 
 import OnboardingPreview from './OnboardingPreview'
+import OnboardingPresentationSelector from './OnboardingPresentationSelector'
 
 type Props = {
   promotion: OnboardingPromotion | null
@@ -46,11 +54,12 @@ const blank: OnboardingContent = {
   descripcion: '',
   imagenUrl: '',
   fechaDesde: null,
-  fechaHasta: null
+  fechaHasta: null,
+  tipoPresentacion: DEFAULT_ONBOARDING_PRESENTATION
 }
 
 export default function OnboardingEditor({ promotion, empresaId, onClose, onSaved }: Props) {
-  const [form, setForm] = useState<OnboardingContent>(promotion ? { ...promotion } : { ...blank })
+  const [form, setForm] = useState<OnboardingContent>({ ...blank, ...promotion })
   const [file, setFile] = useState<File | null>(null)
   const [localImage, setLocalImage] = useState('')
   const [saving, setSaving] = useState(false)
@@ -77,9 +86,18 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
   }, [file])
 
   const busy = saving || checkingImage
+  const fullScreen = form.tipoPresentacion === 'PantallaCompleta'
   const image = localImage || form.imagenUrl || ''
   const change = <Key extends keyof OnboardingContent>(key: Key, value: OnboardingContent[Key]) =>
     setForm(previous => ({ ...previous, [key]: value }))
+
+  // Cada presentacion requiere una imagen compatible; conserva los textos al cambiar.
+  const changePresentation = (tipoPresentacion: OnboardingPresentation) => {
+    if (tipoPresentacion === form.tipoPresentacion) return
+    setFile(null)
+    setError('')
+    setForm(previous => ({ ...previous, tipoPresentacion, imagenUrl: '' }))
+  }
 
   // Valida la imagen seleccionada; todavia no la sube.
   const selectImage = async (selected?: File) => {
@@ -89,7 +107,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
     setCheckingImage(true)
 
     try {
-      await validateOnboardingImage(selected)
+      await validateOnboardingImage(selected, form.tipoPresentacion)
       setFile(selected)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo leer la imagen.')
@@ -108,9 +126,11 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
       const schedule = getScheduleDates(temporary, fromDate, toDate)
       let imagenUrl = form.imagenUrl?.trim() || null
 
+      if (fullScreen && !file && !imagenUrl) throw new Error('Sube una imagen vertical para pantalla completa.')
+
       if (file) {
         imagenUrl = await uploadOnboardingImage(file)
-        
+
         // Conserva la URL si falla el guardado, para no volver a subir el mismo archivo.
         setForm(previous => ({ ...previous, imagenUrl }))
         setFile(null)
@@ -128,6 +148,7 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
         textoDestacado: form.textoDestacado?.trim() || null,
         descripcion: form.descripcion?.trim() || null,
         imagenUrl,
+        tipoPresentacion: form.tipoPresentacion,
         ...schedule
       }
 
@@ -180,6 +201,11 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
           <Grid container spacing={6}>
             <Grid item xs={12} md={7}>
               <Stack spacing={5} component='fieldset' disabled={busy} sx={{ border: 0, m: 0, p: 0, minWidth: 0 }}>
+                <OnboardingPresentationSelector
+                  value={form.tipoPresentacion}
+                  disabled={busy}
+                  onChange={changePresentation}
+                />
                 <Box
                   sx={{
                     border: '1px dashed',
@@ -205,11 +231,14 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
                     {checkingImage ? <CircularProgress size={22} /> : <i className='tabler-upload text-2xl' />}
                   </Box>
                   <Typography variant='h5' sx={{ fontSize: { xs: 20, sm: 23 }, mb: 2 }}>
-                    Sube tu Imagen aquí
+                    {fullScreen ? 'Sube tu imagen vertical' : 'Sube tu Imagen aquí'}
                   </Typography>
                   <Typography variant='body2' color='text.secondary'>
-                    PNG o JPG · {ONBOARDING_IMAGE_SIZE} × {ONBOARDING_IMAGE_SIZE} px exactos · Hasta{' '}
-                    {ONBOARDING_IMAGE_MAX_MB} MB
+                    PNG o JPG ·{' '}
+                    {fullScreen
+                      ? `${ONBOARDING_FULLSCREEN_WIDTH} × ${ONBOARDING_FULLSCREEN_HEIGHT} px exactos`
+                      : `${ONBOARDING_IMAGE_SIZE} × ${ONBOARDING_IMAGE_SIZE} px exactos`}{' '}
+                    · Hasta {ONBOARDING_IMAGE_MAX_MB} MB
                   </Typography>
                   <Stack direction='row' justifyContent='center' spacing={2} sx={{ mt: 3 }}>
                     <Button
@@ -250,20 +279,24 @@ export default function OnboardingEditor({ promotion, empresaId, onClose, onSave
                     }}
                   />
                 </Box>
-                <CustomTextField
-                  label='Título de onboarding'
-                  fullWidth
-                  value={form.titulo || ''}
-                  inputProps={{ maxLength: 250 }}
-                  onChange={event => change('titulo', event.target.value)}
-                />
-                <CustomTextField
-                  label='Subtítulo de onboarding'
-                  fullWidth
-                  value={form.descripcion || ''}
-                  inputProps={{ maxLength: 1000 }}
-                  onChange={event => change('descripcion', event.target.value)}
-                />
+                {!fullScreen && (
+                  <>
+                    <CustomTextField
+                      label='Título de onboarding'
+                      fullWidth
+                      value={form.titulo || ''}
+                      inputProps={{ maxLength: 250 }}
+                      onChange={event => change('titulo', event.target.value)}
+                    />
+                    <CustomTextField
+                      label='Subtítulo de onboarding'
+                      fullWidth
+                      value={form.descripcion || ''}
+                      inputProps={{ maxLength: 1000 }}
+                      onChange={event => change('descripcion', event.target.value)}
+                    />
+                  </>
+                )}
                 <FormControlLabel
                   sx={{ m: 0, alignSelf: 'flex-start' }}
                   label='Onboarding temporal'

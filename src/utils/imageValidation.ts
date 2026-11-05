@@ -1,3 +1,5 @@
+import type { OnboardingPresentation } from '@/types/apps/Shopping/OnboardingTypes'
+
 const ALLOWED_IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png']
 
 export const CONTENT_IMAGE_DIMENSIONS_ERROR = 'La imagen del contenido debe medir exactamente 1080 x 1080 píxeles.'
@@ -31,11 +33,16 @@ const validateFormat = (file: File) => {
 
 // Reglas de imagen compartidas por el formulario de Onboarding y su validacion.
 export const ONBOARDING_IMAGE_SIZE = 2075
+export const ONBOARDING_FULLSCREEN_WIDTH = 1320
+export const ONBOARDING_FULLSCREEN_HEIGHT = 2868
 export const ONBOARDING_IMAGE_MAX_MB = 5
 export const ONBOARDING_IMAGE_TYPES = ['image/png', 'image/jpeg'] as const
 
 // Comprueba formato, peso y dimensiones antes de subir la imagen.
-export const validateOnboardingImage = async (file: File): Promise<void> => {
+export const validateOnboardingImage = async (
+  file: File,
+  presentation: OnboardingPresentation = 'ImagenConTextos'
+): Promise<void> => {
   if (!ONBOARDING_IMAGE_TYPES.some(type => type === file.type)) {
     throw new Error('Selecciona una imagen en formato PNG o JPG.')
   }
@@ -44,6 +51,16 @@ export const validateOnboardingImage = async (file: File): Promise<void> => {
   }
 
   const { width, height } = await getImageDimensions(file)
+
+  if (presentation === 'PantallaCompleta') {
+    if (width !== ONBOARDING_FULLSCREEN_WIDTH || height !== ONBOARDING_FULLSCREEN_HEIGHT) {
+      throw new Error(
+        `La imagen de pantalla completa debe medir exactamente ${ONBOARDING_FULLSCREEN_WIDTH} × ${ONBOARDING_FULLSCREEN_HEIGHT} píxeles.`
+      )
+    }
+
+    return
+  }
 
   if (width !== ONBOARDING_IMAGE_SIZE || height !== ONBOARDING_IMAGE_SIZE) {
     throw new Error(`La imagen debe medir exactamente ${ONBOARDING_IMAGE_SIZE} × ${ONBOARDING_IMAGE_SIZE} píxeles.`)
