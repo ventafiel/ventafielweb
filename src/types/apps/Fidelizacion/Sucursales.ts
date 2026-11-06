@@ -23,6 +23,7 @@ export type SucursalesTypes = {
   latitud?: string
   activarSpeedy?: boolean
   activarPedidoYa?: boolean
+  hasPedidoYaProd?: boolean
   branchId?: number
   branchid?: number
   sucursalid?: number

@@ -910,6 +910,28 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
         columnHelper.accessor('closeDate', {
           header: 'FECHA DE CIERRE',
           cell: ({ row }) => {
+            const phaseLower = (row.original.phase || "").toLowerCase().trim()
+            const isFirmadoOCerrado =
+              row.original.phaseID === 7 ||
+              row.original.phaseID === 6 ||
+              phaseLower.includes("firmado") ||
+              phaseLower.includes("ganad")
+
+            if (isFirmadoOCerrado) {
+              return (
+                <div className="flex items-center gap-3">
+                  <Chip
+                    label="Ganada"
+                    size="small"
+                    style={{
+                      backgroundColor: "#4CAF50",
+                      color: "#fff",
+                      fontWeight: 500
+                    }}
+                  />
+                </div>
+              )
+            }
             const raw = row.original.closeDate
             const closeDate = raw && !isNaN(new Date(raw).getTime()) ? new Date(raw) : null
 
