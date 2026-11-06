@@ -130,6 +130,17 @@ function applyBranch(current: SucursalesTypes, branch: Record<string, any>): Suc
 
   if (pedidoYa !== undefined) next.activarPedidoYa = toBool(pedidoYa)
 
+  const pedidoYaProd = firstDefined(branch, [
+    'hasPedidoYaProd',
+    'HasPedidoYaProd',
+    'isPedidoYaProd',
+    'IsPedidoYaProd',
+    'usarPedidoYaProd',
+    'UsarPedidoYaProd'
+  ])
+
+  if (pedidoYaProd !== undefined) next.hasPedidoYaProd = toBool(pedidoYaProd)
+
   return next
 }
 
@@ -171,10 +182,18 @@ const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
   }
 
   const handleInputChange = (field: keyof SucursalesTypes, value: string | number | boolean) => {
-    setData(prevData => ({
-      ...prevData,
-      [field]: value
-    }))
+    setData(prevData => {
+      const updated = {
+        ...prevData,
+        [field]: value
+      }
+
+      if (field === 'activarPedidoYa' && !value) {
+        updated.hasPedidoYaProd = false
+      }
+
+      return updated
+    })
   }
 
   useEffect(() => {
@@ -428,7 +447,7 @@ const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
                   placeholder='-69.8116203999998'
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid item xs={12} sm={4}>
                 <FormControlLabel
                   control={
                     <Checkbox
@@ -439,7 +458,7 @@ const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
                   label='Activar Speedy'
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid item xs={12} sm={4}>
                 <FormControlLabel
                   control={
                     <Checkbox
@@ -450,6 +469,19 @@ const ModificarSucursales = ({ open, onClose, dataTable }: Prop) => {
                   label='Activar Pedido Ya'
                 />
               </Grid>
+              {Boolean(data?.activarPedidoYa) && (
+                <Grid item xs={12} sm={4}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={Boolean(data?.hasPedidoYaProd)}
+                        onChange={e => handleInputChange('hasPedidoYaProd', e.target.checked)}
+                      />
+                    }
+                    label='Usar Pedidos Ya en producción'
+                  />
+                </Grid>
+              )}
               <Grid item xs={12}>
                 <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
                   Haz clic en el mapa o arrastra el pin para tomar la latitud y la longitud.
