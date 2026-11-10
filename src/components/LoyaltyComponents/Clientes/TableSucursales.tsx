@@ -129,11 +129,35 @@ const SucursalesListTable = ({ params }: Props) => {
   const [data, setData] = useState<SucursalesTypes[]>([])
   const [datatable, setdatatable] = useState<any>()
   const [globalFilter, setGlobalFilter] = useState('')
-  const [status, setStatus] = useState('ACT')
+  const [status, setStatus] = useState<string>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const saved = sessionStorage.getItem('sucursales_status_filter')
+        if (saved && ['All', 'ACT', 'INA'].includes(saved)) {
+          return saved
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    return 'ACT'
+  })
   const [create, setCreate] = useState<boolean>(false)
   const [sucursalMesas, setSucursalMesas] = useState<SucursalesTypes | null>(null)
   const [modificar, setModificar] = useState<boolean>(false)
   const [prevStatus, setPrevStatus] = useState(status)
+
+  const handleStatusChange = (newStatus: string) => {
+    setStatus(newStatus)
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('sucursales_status_filter', newStatus)
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   const optionsEmpresas = UseFidelizacionHook(GetEmpresasByEmpresaid, Values.empresaId).data as optionsEmpresas
   const [empresa, setEmpresa] = useState(Values.empresaId)
@@ -173,41 +197,43 @@ const SucursalesListTable = ({ params }: Props) => {
     return <CustomAvatar src={avatar} size={34} />
   }
 
+  const Refrescardata = () => {
+    setIsLoading(true)
+    GetSucursales({ rnc: Values.rnc, status })
+      .then(res => {
+        setData(Array.isArray(res) ? res : [])
+      })
+      .catch(error => {
+        console.error('Error fetching sucursales:', error)
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }
+
   useEffect(() => {
     if (SucursalesData.data) {
-      setData(SucursalesData.data)
+      setData(Array.isArray(SucursalesData.data) ? SucursalesData.data : [])
       setIsLoading(false)
-
     }
   }, [SucursalesData.data])
 
   useEffect(() => {
-    if (status != prevStatus) {
-      GetSucursales(param).then(res => {
-        setData([])
-
-        setTimeout(() => {
-          setData(res)
-        }, 300)
-      })
+    if (status !== prevStatus) {
+      Refrescardata()
+      setPrevStatus(status)
     }
+  }, [status, prevStatus])
 
-    setPrevStatus(status)
-  }, [status, param, prevStatus, modificar, create])
+  useEffect(() => {
+    if (alert) {
+      const timer = setTimeout(() => {
+        setAlert(null)
+      }, 4000)
 
-  const Refrescardata = () => {
-    GetSucursales(param).then(res => {
-      setData([])
-
-      setTimeout(() => {
-        setData(res)
-      }, 300)
-    })
-  }
-
-  setTimeout(() => {
-    setAlert(null)
-  }, 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [alert])
 
   const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
     () => [
@@ -290,10 +316,9 @@ const SucursalesListTable = ({ params }: Props) => {
                         .then(response => {
                           setAlert({ message: response, severity: 'success' })
                           Refrescardata()
-                          window.location.reload()
                         })
                         .catch(error => {
-                          setAlert({ message: error, severity: 'success' })
+                          setAlert({ message: String(error), severity: 'error' })
                         })
                     }
                   }
@@ -503,7 +528,7 @@ const SucursalesListTable = ({ params }: Props) => {
                 required
                 id='select-company'
                 value={status}
-                onChange={e => setStatus(String(e.target.value))}
+                onChange={e => handleStatusChange(String(e.target.value))}
                 SelectProps={{ displayEmpty: true }}
               >
                 {dataStatus.map((option: any) => (

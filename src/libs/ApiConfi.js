@@ -32,7 +32,7 @@
 
 //export const SorteoApI = 'https://localhost:7015/api'
 
-// export const EmpresaApI = 'http://localhost:5229/api'
+export const EmpresaApI = 'http://localhost:5229/api'
 
 // export const CardNetApi = 'https://localhost:7169/api'
 
@@ -61,7 +61,7 @@ export const renta = 'https://renta.api.tennosbusiness.com/api'
 
 export const FidelizacionAPI = 'https://fidelizacion.api.tennosbusiness.com/api'
 
-export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
+// export const EmpresaApI = 'https://empresa.api.tennosbusiness.com/api'
 
 export const SoporteApI = 'https://soporte.api.tennosbusiness.com/api'
 
