@@ -112,7 +112,8 @@ const mapDeliveryRow = (item: DeliveryResumen): DeliveryRow => ({
 
 const Delivery = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
+  const showSucursalFilter = !isBranchLimited
 
   const [data, setData] = useState<DeliveryRow[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -160,12 +161,16 @@ const Delivery = () => {
       setLoading(true)
 
       try {
+        const currentSucursalId = showSucursalFilter
+          ? (filterSucursal !== '0' ? filterSucursal : undefined)
+          : (isBranchLimited ? String(valor.userSucursal) : undefined)
+
         const params = {
           empresaid: valor.empresaId,
           pageNumber,
           pageSize,
           ...(globalFilter ? { nombre: globalFilter } : {}),
-          ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {}),
+          ...(currentSucursalId ? { sucursalId: currentSucursalId } : {}),
           ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
           ...(fechaMonth !== '0' ? { mes: fechaMonth } : {}),
           ...(fechaDay !== '0' ? { dia: fechaDay } : {})
@@ -293,6 +298,10 @@ const Delivery = () => {
   })
 
   if (selectedDelivery) {
+    const currentSucursalId = showSucursalFilter
+      ? (filterSucursal !== '0' ? filterSucursal : undefined)
+      : (isBranchLimited ? String(valor.userSucursal) : undefined)
+
     return (
       <DeliveryOrders
         deliveryName={selectedDelivery.delivery}
@@ -304,7 +313,7 @@ const Delivery = () => {
           ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
           ...(fechaMonth !== '0' ? { mes: fechaMonth } : {}),
           ...(fechaDay !== '0' ? { dia: fechaDay } : {}),
-          ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {})
+          ...(currentSucursalId ? { sucursalId: currentSucursalId } : {})
         } satisfies ReporteCierreFilters}
         onBack={() => setSelectedDelivery(null)}
       />

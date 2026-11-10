@@ -22,11 +22,12 @@ type Props = {
   branchOptions: BranchOption[]
   onBranchChange: (value: string) => void
   formatCurrency: (value: number) => string
+  showBranchFilter?: boolean
 }
 
 // Renderiza la seccion "Productos mas vendidos".
 // La pagina padre calcula los productos y sucursales; este componente solo muestra la tabla y emite el cambio de sucursal.
-const TopProductsTable = ({ products, selectedBranch, branchOptions, onBranchChange, formatCurrency }: Props) => {
+const TopProductsTable = ({ products, selectedBranch, branchOptions, onBranchChange, formatCurrency, showBranchFilter = true }: Props) => {
   return (
     <Card className='rounded-md shadow-none'>
       <CardContent>
@@ -37,20 +38,22 @@ const TopProductsTable = ({ products, selectedBranch, branchOptions, onBranchCha
               Productos con mayor volumen de ventas en el periodo seleccionado.
             </Typography>
           </div>
-          <Select
-            size='small'
-            value={selectedBranch}
-            onChange={(event: SelectChangeEvent) => {
-              onBranchChange(event.target.value)
-            }}
-          >
-            <MenuItem value='todas'>Todas las sucursales</MenuItem>
-            {branchOptions.map(sucursal => (
-              <MenuItem key={sucursal.value} value={sucursal.value}>
-                {sucursal.label}
-              </MenuItem>
-            ))}
-          </Select>
+          {showBranchFilter && (
+            <Select
+              size='small'
+              value={selectedBranch}
+              onChange={(event: SelectChangeEvent) => {
+                onBranchChange(event.target.value)
+              }}
+            >
+              <MenuItem value='todas'>Todas las sucursales</MenuItem>
+              {branchOptions.map(sucursal => (
+                <MenuItem key={sucursal.value} value={sucursal.value}>
+                  {sucursal.label}
+                </MenuItem>
+              ))}
+            </Select>
+          )}
         </div>
         <div className='overflow-x-auto'>
           <table className='w-full min-w-[640px] border-collapse'>

@@ -151,6 +151,7 @@ const TablaCategoria = () => {
   const params = useParams()
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const { setCurrentStep } = useTour()
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
 
   // States
   const [rowSelection, setRowSelection] = useState({})
@@ -162,9 +163,9 @@ const TablaCategoria = () => {
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(false)
   const [isSucursalesLoading, setIsSucursalesLoading] = useState(false)
   const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
-  const [selectedSucursal, setSelectedSucursal] = useState('0')
+  const [selectedSucursal, setSelectedSucursal] = useState<string>(() => isBranchLimited ? String(valor.userSucursal) : '0')
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('all')
-  const showSucursalFilter = isSucursalesLoading || sucursales.length > 0
+  const showSucursalFilter = !isBranchLimited && (isSucursalesLoading || sucursales.length > 0)
 
   const [open, setOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<CategoriaTypes | null>(null)
@@ -226,17 +227,23 @@ const TablaCategoria = () => {
       .then(response => {
         if (!isActive) return
 
-        const sucursalesDisponibles = Array.isArray(response) ? response : []
+        let sucursalesDisponibles = Array.isArray(response) ? response : []
 
-        setSucursales(sucursalesDisponibles)
-        setSelectedSucursal('0')
+        if (isBranchLimited) {
+          sucursalesDisponibles = sucursalesDisponibles.filter(s => Number(s.empresaid) === Number(valor.userSucursal))
+          setSucursales(sucursalesDisponibles)
+          setSelectedSucursal(String(valor.userSucursal))
+        } else {
+          setSucursales(sucursalesDisponibles)
+          setSelectedSucursal('0')
+        }
       })
       .catch(error => {
         if (!isActive) return
 
         console.error('Error fetching sucursales:', error)
         setSucursales([])
-        setSelectedSucursal('0')
+        setSelectedSucursal(isBranchLimited ? String(valor.userSucursal) : '0')
       })
       .finally(() => {
         if (!isActive) return
@@ -247,7 +254,7 @@ const TablaCategoria = () => {
     return () => {
       isActive = false
     }
-  }, [valor?.rnc])
+  }, [valor?.rnc, isBranchLimited, valor?.userSucursal])
 
   useEffect(() => {
     if (isSucursalesLoading) return

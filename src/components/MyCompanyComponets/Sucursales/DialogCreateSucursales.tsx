@@ -47,6 +47,8 @@ type Sucursales = {
   latitud: string   
   longitud: string   
   activarSpeedy?: boolean
+  hasSpeedyPro?: boolean
+  tokenSpeedy?: string
   activarPedidoYa?: boolean
   hasPedidoYaProd?: boolean
 }
@@ -154,6 +156,8 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
     latitud:'',
     longitud:'',
     activarSpeedy: false,
+    hasSpeedyPro: false,
+    tokenSpeedy: '',
     activarPedidoYa: false,
     hasPedidoYaProd: false
   })
@@ -180,6 +184,10 @@ const handleInputChange = (field: keyof Sucursales, value: string | number | boo
 
       if (field === 'activarPedidoYa' && !value) {
         updated.hasPedidoYaProd = false;
+      }
+
+      if (field === 'activarSpeedy' && !value) {
+        updated.hasSpeedyPro = false;
       }
 
       return updated;
@@ -249,20 +257,9 @@ useEffect(() => {
       setAlert({ message: response, severity: 'success' })
 
       Refrescardata()
+      isSubmittingRef.current = false
+      setIsSubmitting(false)
       onClose()
-
-      // Popup grande de confirmacion comentado a solicitud del usuario.
-      // await Swal.fire({
-      //   title: 'Confirmacion',
-      //   text: response || 'Sucursal creada correctamente',
-      //   icon: 'success',
-      //   confirmButtonText: 'Aceptar',
-      //   heightAuto: false
-      // })
-
-      setTimeout(() => {
-        window.location.reload()
-      }, 1200)
     } catch (error) {
       setAlert({ message: String(error), severity: 'error' })
       isSubmittingRef.current = false
@@ -452,7 +449,7 @@ useEffect(() => {
                   placeholder="-69.8116203999998"
                 />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid item xs={12} sm={6}>
                 <FormControlLabel
                   control={
                     <Checkbox
@@ -463,7 +460,31 @@ useEffect(() => {
                   label='Activar Speedy'
                 />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              {Boolean(data.activarSpeedy) && (
+                <Grid item xs={12} sm={6}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={Boolean(data.hasSpeedyPro)}
+                        onChange={e => handleInputChange('hasSpeedyPro', e.target.checked)}
+                      />
+                    }
+                    label='Usar speedy en produccion'
+                  />
+                </Grid>
+              )}
+              {Boolean(data.activarSpeedy) && (
+                <Grid item xs={12}>
+                  <CustomTextField
+                    label='Token de speedy'
+                    fullWidth
+                    value={data.tokenSpeedy || ''}
+                    onChange={e => handleInputChange('tokenSpeedy', e.target.value)}
+                    placeholder='Ingresa el token de Speedy'
+                  />
+                </Grid>
+              )}
+              <Grid item xs={12} sm={6}>
                 <FormControlLabel
                   control={
                     <Checkbox
@@ -475,7 +496,7 @@ useEffect(() => {
                 />
               </Grid>
               {Boolean(data.activarPedidoYa) && (
-                <Grid item xs={12} sm={4}>
+                <Grid item xs={12} sm={6}>
                   <FormControlLabel
                     control={
                       <Checkbox

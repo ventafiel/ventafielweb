@@ -87,11 +87,16 @@ export default function Reportes() {
     metodoPago: 'todos'
   })
 
+  const valor = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Values') || '{}') : {}
+  const empresaId = valor?.empresaId
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
+  const showSucursalFilter = !isBranchLimited
+
   // Estados que conservan la misma data agregada que ya usaba la pantalla anterior.
   const [profitPorYear, setProfitPorYear] = useState<ChartSeries>(emptyYearSeries)
   const [dataT, setDataT] = useState<any[]>([])
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
-  const [productosSucursal, setProductosSucursal] = useState('todas')
+  const [productosSucursal, setProductosSucursal] = useState(() => isBranchLimited ? String(valor.userSucursal) : 'todas')
   const [providerPaymentMethods, setProviderPaymentMethods] = useState<PaymentMethodOption[]>([])
   const [reportActivePaymentMethods, setReportActivePaymentMethods] = useState<PaymentMethodOption[]>([])
   const [reportPaymentMethods, setReportPaymentMethods] = useState<PaymentReportRow[]>([])
@@ -103,9 +108,6 @@ export default function Reportes() {
 
   // Identifica la consulta mas reciente para evitar que una respuesta anterior sobrescriba filtros nuevos.
   const reportRequestId = useRef(0)
-
-  const valor = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('Values') || '{}') : {}
-  const empresaId = valor?.empresaId
 
   useEffect(() => {
     const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
@@ -135,12 +137,17 @@ export default function Reportes() {
     // Sucursales reales para el panel "Ventas por sucursal"; ya no se reutiliza el agrupado por pais.
     GetSucursales({ rnc: valor?.rnc, status: 'ACT' })
       .then(response => {
-        const formatted = Array.isArray(response)
+        let formatted = Array.isArray(response)
           ? response.map((sucursal: any) => ({
               empresaid: Number(sucursal.empresaid ?? sucursal.EmpresaID ?? sucursal.id ?? sucursal.SucursalID),
               nombre: sucursal.nombre ?? sucursal.Nombre ?? 'Sucursal'
             }))
           : []
+
+        if (isBranchLimited) {
+          formatted = formatted.filter(s => Number(s.empresaid) === Number(valor.userSucursal))
+          setProductosSucursal(String(valor.userSucursal))
+        }
 
         setSucursales(formatted)
       })
@@ -148,7 +155,7 @@ export default function Reportes() {
         console.error('Error fetching sucursales:', error)
         setSucursales([])
       })
-  }, [empresaId, valor?.rnc])
+  }, [empresaId, valor?.rnc, isBranchLimited, valor?.userSucursal])
 
   useEffect(() => {
     if (!empresaId) {
@@ -163,6 +170,7 @@ export default function Reportes() {
 
     GetReportsDataEcommerce({
       empresaId,
+      ...(isBranchLimited ? { sucursalId: String(valor.userSucursal) } : {}),
       fechaDesde: filters.desde,
       fechaHasta: filters.hasta
     })
@@ -256,7 +264,7 @@ export default function Reportes() {
       .finally(() => {
         if (requestId === reportRequestId.current) setIsReportLoading(false)
       })
-  }, [empresaId, filters.desde, filters.hasta, productosSucursal])
+  }, [empresaId, filters.desde, filters.hasta, isBranchLimited, productosSucursal, valor?.userSucursal])
 
   useEffect(() => {
     if (!empresaId || productosSucursal === 'todas') return
@@ -276,7 +284,7 @@ export default function Reportes() {
         console.error('Error fetching top products by branch:', error)
         setTopProducts([])
       })
-  }, [empresaId, filters.desde, filters.hasta, productosSucursal])
+  }, [empresaId, filters.desde, filters.hasta, isBranchLimited, productosSucursal, valor?.userSucursal])
 
   const formattedTransactions: TransactionRow[] = useMemo(() => {
     return dataT.map((transaccion: any) => ({
@@ -377,10 +385,14 @@ export default function Reportes() {
       return acc
     }, {})
 
-    const realBranches = [
-      { empresaid: Number(empresaId), nombre: 'Principal' },
-      ...sucursales
-    ].filter(branch => Number.isFinite(branch.empresaid) && branch.empresaid > 0)
+    const realBranches = (
+      isBranchLimited
+        ? sucursales.filter(s => Number(s.empresaid) === Number(valor.userSucursal))
+        : [
+            { empresaid: Number(empresaId), nombre: 'Principal' },
+            ...sucursales
+          ]
+    ).filter(branch => Number.isFinite(branch.empresaid) && branch.empresaid > 0)
 
     // Si la transaccion trae sucursal, se suma en su barra; si no, cae en "Principal" para no inventar paises.
     return realBranches
@@ -390,7 +402,7 @@ export default function Reportes() {
       }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 5)
-  }, [empresaId, filteredTransactions, reportBranches, sucursales])
+  }, [empresaId, filteredTransactions, isBranchLimited, reportBranches, sucursales, valor?.userSucursal])
 
   const productBranchOptions = useMemo(() => {
     const options = new Map<string, string>()
@@ -920,6 +932,7 @@ export default function Reportes() {
               void handleProductosSucursalChange(value)
             }}
             formatCurrency={currency}
+            showBranchFilter={showSucursalFilter}
           />
         </Grid>
 

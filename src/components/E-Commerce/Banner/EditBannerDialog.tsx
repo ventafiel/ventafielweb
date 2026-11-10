@@ -105,6 +105,8 @@ function toTimeHHmmss(timeStr: string): string {
 const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: EditBannerDialogProps) => {
   const params = useParams()
   const lang = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
+  const valor = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('Values') || '{}') : {}
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
   const [saving, setSaving] = useState(false)
   const [products, setProducts] = useState<ProductOption[]>([])
   const [sucursales, setSucursales] = useState<SucursalOption[]>([])
@@ -231,14 +233,20 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
     sucursalPromise
       .then(sucs => {
-        setSucursales(sucs)
+        let finalSucs = sucs
+
+        if (isBranchLimited) {
+          finalSucs = finalSucs.filter(s => Number(s.empresaid) === Number(valor.userSucursal))
+        }
+
+        setSucursales(finalSucs)
       })
       .catch(err => {
         console.error('Error al procesar sucursales:', err)
         setSucursales([])
       })
       .finally(() => setLoadingOptions(false))
-  }, [open, empresaId, rnc])
+  }, [open, empresaId, rnc, isBranchLimited, valor?.userSucursal])
 
   useEffect(() => {
     const activeSucursal = selectedSucursales[0] || ''
@@ -318,9 +326,13 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
       })
 
       // Mapeamos las sucursales devueltas por el API relacional
-      const initialSucs = r.sucursales && r.sucursales.length > 0
+      let initialSucs = r.sucursales && r.sucursales.length > 0
         ? r.sucursales.map(s => String(s.sucursalid))
         : (r.sucursalId != null && r.sucursalId !== 0 ? [String(r.sucursalId)] : [])
+
+      if (isBranchLimited) {
+        initialSucs = [String(valor.userSucursal)]
+      }
 
       setSelectedSucursales(initialSucs)
 
@@ -329,8 +341,8 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
     setBannerImage('')
     setEditForm(prev => ({ ...initialForm, sucursal: prev.sucursal || '' }))
-    setSelectedSucursales([])
-  }, [open, banner])
+    setSelectedSucursales(isBranchLimited ? [String(valor.userSucursal)] : [])
+  }, [open, banner, isBranchLimited, valor?.userSucursal])
 
   const handleToggleDay = (day: string) => {
     setEditForm(previous => ({
@@ -455,7 +467,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
               value={selectedSucursales}
               onChange={handleSucursalesChange}
               fullWidth
-              disabled={loadingOptions}
+              disabled={loadingOptions || isBranchLimited}
               InputProps={{
                 endAdornment: loadingOptions ? (
                   <InputAdornment position='end' sx={{ marginRight: 6 }}>

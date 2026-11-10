@@ -176,11 +176,13 @@ const Complaints = () => {
   const [openStatusDialog, setOpenStatusDialog] = useState(false);
   const [openGiftCouponDrawer, setOpenGiftCouponDrawer] = useState(false);
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
+  const showSucursalFilter = !isBranchLimited
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint>({} as Complaint)
   const [ThisYear, setThisYear] = useState<number>(new Date().getFullYear())
   const [ThisMonth, setThisMonth] = useState<number>(new Date().getMonth() + 1)
   const [statusAnchorEl, setStatusAnchorEl] = useState<null | HTMLElement>(null)
-  const [sucurasalId, setSucursalId] = useState<number>(0)
+  const [sucurasalId, setSucursalId] = useState<number>(() => isBranchLimited ? Number(valor.userSucursal) : 0)
   const [dataLoaded, setDataLoaded] = useState<boolean>(false)
   const [acutalPage, setActualPage] = useState<number>(1)
   const [actualPageSize, setActualPageSize] = useState<number>(10)
@@ -581,9 +583,11 @@ const Complaints = () => {
           <div className='flex items-center gap-2'>
             <ComplainsStatusSelector setStatus={statusSelected} />
           </div>
-          <div className='flex items-center gap-2'>
-            <SucursalSelector setSucursal={setSucursalId} rnc={valor.rnc} />
-          </div>
+          {showSucursalFilter && (
+            <div className='flex items-center gap-2'>
+              <SucursalSelector setSucursal={setSucursalId} rnc={valor.rnc} />
+            </div>
+          )}
         </div>
         <Divider />
       </CardContent>

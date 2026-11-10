@@ -42,6 +42,8 @@ export const InsertNewSucursal = async params => {
         latitud: params.latitud,
         longitud: params.longitud,
         hasSpeedy: Boolean(params.activarSpeedy),
+        hasSpeedyPro: Boolean(params.hasSpeedyPro),
+        tokenSpeedy: params.tokenSpeedy || '',
         hasPedidoYa: Boolean(params.activarPedidoYa ?? params.hasPedidoYa),
         hasPedidoYaProd: Boolean(params.hasPedidoYaProd)
       })
@@ -116,6 +118,8 @@ export const UpdateSucursal = async params => {
         latitud:params.latitud,
         longitud:params.longitud,
         hasSpeedy: Boolean(params.activarSpeedy),
+        hasSpeedyPro: Boolean(params.hasSpeedyPro),
+        tokenSpeedy: params.tokenSpeedy || '',
         hasPedidoYa: Boolean(params.activarPedidoYa ?? params.hasPedidoYa),
         hasPedidoYaProd: Boolean(params.hasPedidoYaProd),
         userSucursal: getUserSucursal()
