@@ -116,6 +116,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
   const agregar = TraduccionPages(params).Compras.CategoriaDrawer.tituloAgregar
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
 
   // Cuando la tabla tiene una sucursal seleccionada, el drawer debe guardar contra esa empresa/sucursal.
   // Si no se recibe empresaId, se usa la empresa principal del usuario como comportamiento original.
@@ -315,22 +316,26 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
           ? response
           : (response?.data && Array.isArray(response.data) ? response.data : [])
 
-        const mapped: SucursalOption[] = list
+        let mapped: SucursalOption[] = list
           .map((s: any) => ({
             empresaid: Number(s.empresaid ?? s.EmpresaID ?? s.id ?? s.SucursalID),
             nombre: s.nombre || s.Nombre || 'Sucursal'
           }))
           .filter((s: SucursalOption) => !isNaN(s.empresaid) && s.empresaid > 0)
 
-        const currentOrigin = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
+        if (isBranchLimited) {
+          mapped = mapped.filter(s => s.empresaid === Number(valor.userSucursal))
+        } else {
+          const currentOrigin = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
 
-        if (isEditing && currentOrigin > 0 && !mapped.some(s => s.empresaid === currentOrigin)) {
-          const originName = valor?.empresaName || valor?.empresa || valor?.nombreEmpresa || 'Sucursal principal'
+          if (isEditing && currentOrigin > 0 && !mapped.some(s => s.empresaid === currentOrigin)) {
+            const originName = valor?.empresaName || valor?.empresa || valor?.nombreEmpresa || 'Sucursal principal'
 
-          mapped.unshift({
-            empresaid: currentOrigin,
-            nombre: originName
-          })
+            mapped.unshift({
+              empresaid: currentOrigin,
+              nombre: originName
+            })
+          }
         }
 
         setSucursales(mapped)
@@ -342,7 +347,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
       .finally(() => {
         setLoadingSucursales(false)
       })
-  }, [open, valor?.rnc, data?.empresaId, (data as any)?.empresaid, empresaIdParaGuardar, isEditing])
+  }, [open, valor?.rnc, data?.empresaId, (data as any)?.empresaid, empresaIdParaGuardar, isEditing, isBranchLimited, valor?.userSucursal])
 
   useEffect(() => {
     GetAllPrincipalCategories(empresaIdParaGuardar).then(response => {
@@ -362,9 +367,11 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
     }
 
     const currentOrigin = isEditing ? Number(data?.empresaId ?? (data as any)?.empresaid ?? 0) : 0
-    const initialBranches = isEditing ? extractSucursalIds(data) : []
+    let initialBranches = isEditing ? extractSucursalIds(data) : []
 
-    if (isEditing && currentOrigin > 0 && !initialBranches.includes(currentOrigin)) {
+    if (isBranchLimited) {
+      initialBranches = [Number(valor.userSucursal)]
+    } else if (isEditing && currentOrigin > 0 && !initialBranches.includes(currentOrigin)) {
       initialBranches.push(currentOrigin)
     }
 
@@ -373,7 +380,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
     setImageFile(null)
     setImagePreview(data?.imagenUrl || null)
     setSubmitError('')
-  }, [open, data, isEditing])
+  }, [open, data, isEditing, empresaIdParaGuardar, isBranchLimited, valor?.userSucursal])
 
   return (
     <Drawer
@@ -546,7 +553,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
             label='Sucursales'
             value={selectedSucursales}
             onChange={handleSucursalesChange}
-            disabled={loadingSucursales}
+            disabled={loadingSucursales || isBranchLimited}
             InputProps={{
               endAdornment: loadingSucursales ? (
                 <InputAdornment position='end' sx={{ mr: 6 }}>

@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -147,9 +147,15 @@ const SucursalesListTable = ({ params }: Props) => {
   const [sucursalMesas, setSucursalMesas] = useState<SucursalesTypes | null>(null)
   const [modificar, setModificar] = useState<boolean>(false)
   const [prevStatus, setPrevStatus] = useState(status)
+  const statusRef = useRef(status)
+
+  useEffect(() => {
+    statusRef.current = status
+  }, [status])
 
   const handleStatusChange = (newStatus: string) => {
     setStatus(newStatus)
+    statusRef.current = newStatus
     try {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('sucursales_status_filter', newStatus)
@@ -199,7 +205,9 @@ const SucursalesListTable = ({ params }: Props) => {
 
   const Refrescardata = () => {
     setIsLoading(true)
-    GetSucursales({ rnc: Values.rnc, status })
+    const currentStatus = statusRef.current || sessionStorage.getItem('sucursales_status_filter') || status || 'ACT'
+
+    GetSucursales({ rnc: Values.rnc, status: currentStatus })
       .then(res => {
         setData(Array.isArray(res) ? res : [])
       })
@@ -412,7 +420,7 @@ const SucursalesListTable = ({ params }: Props) => {
         )
       })
     ],
-    [params, isPalaPizza]
+    [params, isPalaPizza, status]
   )
 
   const table = useReactTable({

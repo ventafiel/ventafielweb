@@ -4,13 +4,17 @@ import { EmpresaApI } from '../ApiConfi'
 
 export const GetSucursales = async params => {
   try {
-    const token = localStorage.getItem('Token');
+    const rawToken = localStorage.getItem('Token') || localStorage.getItem('token') || '';
+    const token = rawToken.startsWith('"') && rawToken.endsWith('"') ? rawToken.slice(1, -1) : rawToken;
+    const rnc = params?.rnc || params?.rncReal || '';
+
+    const headers = {
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    };
     
-    const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${params.rnc}&status=${params.status}`, {
+    const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${rnc}&status=${params?.status || 'ACT'}`, {
       method: 'GET',
-       headers: {  
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
+      headers
     })
 
     return response.json()
