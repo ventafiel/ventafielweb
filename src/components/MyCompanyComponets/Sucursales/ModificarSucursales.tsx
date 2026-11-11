@@ -1,6 +1,7 @@
 import Typography from '@mui/material/Typography'
-import { Checkbox, CircularProgress, FormControlLabel, Grid, MenuItem } from '@mui/material'
+import { CircularProgress, Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
+import BranchDeliverySettings from './BranchDeliverySettings'
 import { useState, useEffect, useRef } from 'react'
 
 import Dialog from '@mui/material/Dialog'
@@ -161,6 +162,9 @@ function applyBranch(current: SucursalesTypes, branch: Record<string, any>): Suc
     'SpeedyToken',
     'token_speedy'
   ])
+
+  // Acepta el nombre del DTO y el de la columna al recuperar el token para editar.
+  assignText('tokenPedidoYa', ['tokenPedidoYa', 'TokenPedidoYa', 'tokenPedidosYa', 'TokenPedidosYa'])
 
   return next
 }
@@ -474,65 +478,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   placeholder='-69.8116203999998'
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={Boolean(data?.activarSpeedy)}
-                      onChange={e => handleInputChange('activarSpeedy', e.target.checked)}
-                    />
-                  }
-                  label='Activar Speedy'
-                />
-              </Grid>
-              {Boolean(data?.activarSpeedy) && (
-                <Grid item xs={12} sm={6}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={Boolean(data?.hasSpeedyPro)}
-                        onChange={e => handleInputChange('hasSpeedyPro', e.target.checked)}
-                      />
-                    }
-                    label='Usar speedy en produccion'
-                  />
-                </Grid>
-              )}
-              {Boolean(data?.activarSpeedy) && (
-                <Grid item xs={12}>
-                  <CustomTextField
-                    label='Token de speedy'
-                    fullWidth
-                    value={data?.tokenSpeedy || ''}
-                    onChange={e => handleInputChange('tokenSpeedy', e.target.value)}
-                    placeholder='Ingresa el token de Speedy'
-                  />
-                </Grid>
-              )}
-              <Grid item xs={12} sm={6}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={Boolean(data?.activarPedidoYa)}
-                      onChange={e => handleInputChange('activarPedidoYa', e.target.checked)}
-                    />
-                  }
-                  label='Activar Pedido Ya'
-                />
-              </Grid>
-              {Boolean(data?.activarPedidoYa) && (
-                <Grid item xs={12} sm={6}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={Boolean(data?.hasPedidoYaProd)}
-                        onChange={e => handleInputChange('hasPedidoYaProd', e.target.checked)}
-                      />
-                    }
-                    label='Usar Pedidos Ya en producción'
-                  />
-                </Grid>
-              )}
+              <BranchDeliverySettings data={data} onChange={handleInputChange} />
               <Grid item xs={12}>
                 <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
                   Haz clic en el mapa o arrastra el pin para tomar la latitud y la longitud.
