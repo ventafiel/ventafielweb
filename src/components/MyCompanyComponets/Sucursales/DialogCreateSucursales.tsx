@@ -1,6 +1,7 @@
 import Typography from '@mui/material/Typography'
-import { Checkbox, FormControlLabel, Grid, MenuItem } from '@mui/material'
+import { Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
+import BranchDeliverySettings from './BranchDeliverySettings'
 import { useState, useEffect, useRef } from 'react'
 
 import Dialog from '@mui/material/Dialog'
@@ -51,6 +52,7 @@ type Sucursales = {
   tokenSpeedy?: string
   activarPedidoYa?: boolean
   hasPedidoYaProd?: boolean
+  tokenPedidoYa?: string
 }
 
 type DatosPais = {
@@ -159,7 +161,8 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
     hasSpeedyPro: false,
     tokenSpeedy: '',
     activarPedidoYa: false,
-    hasPedidoYaProd: false
+    hasPedidoYaProd: false,
+    tokenPedidoYa: ''
   })
 
 const handleInputChange = (field: keyof Sucursales, value: string | number | boolean) => {
@@ -449,65 +452,7 @@ useEffect(() => {
                   placeholder="-69.8116203999998"
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={Boolean(data.activarSpeedy)}
-                      onChange={e => handleInputChange('activarSpeedy', e.target.checked)}
-                    />
-                  }
-                  label='Activar Speedy'
-                />
-              </Grid>
-              {Boolean(data.activarSpeedy) && (
-                <Grid item xs={12} sm={6}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={Boolean(data.hasSpeedyPro)}
-                        onChange={e => handleInputChange('hasSpeedyPro', e.target.checked)}
-                      />
-                    }
-                    label='Usar speedy en produccion'
-                  />
-                </Grid>
-              )}
-              {Boolean(data.activarSpeedy) && (
-                <Grid item xs={12}>
-                  <CustomTextField
-                    label='Token de speedy'
-                    fullWidth
-                    value={data.tokenSpeedy || ''}
-                    onChange={e => handleInputChange('tokenSpeedy', e.target.value)}
-                    placeholder='Ingresa el token de Speedy'
-                  />
-                </Grid>
-              )}
-              <Grid item xs={12} sm={6}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={Boolean(data.activarPedidoYa)}
-                      onChange={e => handleInputChange('activarPedidoYa', e.target.checked)}
-                    />
-                  }
-                  label='Activar Pedido Ya'
-                />
-              </Grid>
-              {Boolean(data.activarPedidoYa) && (
-                <Grid item xs={12} sm={6}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={Boolean(data.hasPedidoYaProd)}
-                        onChange={e => handleInputChange('hasPedidoYaProd', e.target.checked)}
-                      />
-                    }
-                    label='Usar Pedidos Ya en producción'
-                  />
-                </Grid>
-              )}
+              <BranchDeliverySettings data={data} onChange={handleInputChange} />
                 
               <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                 <Button onClick={handleClose} variant='tonal' color='secondary' disabled={isSubmitting}>

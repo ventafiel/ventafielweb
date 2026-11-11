@@ -45,6 +45,9 @@ export const InsertNewSucursal = async params => {
         hasSpeedyPro: Boolean(params.hasSpeedyPro),
         tokenSpeedy: params.tokenSpeedy || '',
         hasPedidoYa: Boolean(params.activarPedidoYa ?? params.hasPedidoYa),
+
+        // El DTO del backend recibe tokenPedidoYa; la columna de BD se llama tokenPedidosYa.
+        tokenPedidoYa: params.tokenPedidoYa || '',
         hasPedidoYaProd: Boolean(params.hasPedidoYaProd)
       })
     })
@@ -121,6 +124,9 @@ export const UpdateSucursal = async params => {
         hasSpeedyPro: Boolean(params.hasSpeedyPro),
         tokenSpeedy: params.tokenSpeedy || '',
         hasPedidoYa: Boolean(params.activarPedidoYa ?? params.hasPedidoYa),
+
+        // Usa el mismo nombre del DTO al actualizar el token de una sucursal existente.
+        tokenPedidoYa: params.tokenPedidoYa || '',
         hasPedidoYaProd: Boolean(params.hasPedidoYaProd),
         userSucursal: getUserSucursal()
       })
