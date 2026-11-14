@@ -171,7 +171,7 @@ interface InternalServiceRequestsTableProps {
   internalRequestDialogOpen: boolean;
   dealId: number | undefined;
   sellerId: string;
-  serviceRequestCreated: () => void;
+  serviceRequestCreated?: () => void;
 }
 
 const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, internalRequestDialogOpen, dealId, sellerId, serviceRequestCreated }: InternalServiceRequestsTableProps) => {
@@ -231,7 +231,7 @@ const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, in
   }
 
   const reFetchData = async () => {
-    serviceRequestCreated();
+    serviceRequestCreated && serviceRequestCreated();
     await GetData();
   }
 

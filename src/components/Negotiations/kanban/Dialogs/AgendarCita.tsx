@@ -163,7 +163,7 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description, se
                     initialDescription={description || ''}
                     calendarioId={Number(selectedCalendarId)}
                     dealId={dealId || 0}
-                    sellerId={sellerId}
+                    sellerId={sellerId ?? ''}
                 />
             )}
         </Dialog>
