@@ -26,7 +26,7 @@ type CrearEventoCalendarioDialogProps = {
     initialDescription: string
     calendarioId: number
     dealId: number
-    sellerId?: string
+    sellerId: string
     type: number
 }
 
