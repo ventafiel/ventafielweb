@@ -17,6 +17,7 @@ import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller, GetNegotiations } from '@/libs/CRMApi/NegotiationsRequests';
 import { sellerListAtom } from '@/atoms/sellerAtom'
 import { useAtomValue } from 'jotai'
+import { MagyNetApi } from "@/libs/ApiConfi.js"
 
 type CrearEventoCalendarioDialogProps = {
     open: boolean
@@ -25,6 +26,7 @@ type CrearEventoCalendarioDialogProps = {
     initialDescription: string
     calendarioId: number
     dealId: number
+    sellerId?: string
     type: number
 }
 
@@ -40,7 +42,7 @@ const formatOffsetIso = (date: Date) => {
     return `${iso}${sign}${hours}:${mins}`
 }
 
-const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, calendarioId, dealId, type }: CrearEventoCalendarioDialogProps) => {
+const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, calendarioId, dealId, sellerId, type }: CrearEventoCalendarioDialogProps) => {
     const [allDay, setAllDay] = useState<boolean>(true)
     const [title, setTitle] = useState<string>(initialTitle)
     const [description, setDescription] = useState<string>(initialDescription)
@@ -130,7 +132,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
                 DealId: dealId
             }
 
-            const url = `https://apicloud.magycorp.com:48028/api/Calendar/add?currentUserId=${userId || await GetUserIDBySeller(valor.sellerId)}&CompanySelected=TB`
+            const url = `${MagyNetApi}/Calendar/add?currentUserId=${userId || await GetUserIDBySeller(sellerId ?? valor.sellerId)}&CompanySelected=TB`
 
             const response = await fetch(url, {
                 method: 'POST',

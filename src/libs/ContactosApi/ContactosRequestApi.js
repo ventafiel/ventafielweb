@@ -1,7 +1,7 @@
 /* eslint-disable */
 'use client'
 
-import { SoporteApI } from '../ApiConfi'
+import { SoporteApI, MagyNetApi } from '../ApiConfi'
 
 export async function getToken() {
   const userRequest = {
@@ -13,7 +13,7 @@ export async function getToken() {
 
   try {
 
-    const response = await fetch('https://apicloud.magycorp.com:48028/api/Auth/login', {
+    const response = await fetch(`${MagyNetApi}/Auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -31,12 +31,12 @@ export async function getToken() {
 }
 
 export const GetContacts = async params => {
-  console.log('TOKEN')
+
   const token = await getToken()
-  console.log(token)
+
   try {
     const response = await fetch(
-      `https://apicloud.magycorp.com:48028/api/contacts/GetContactByCustomerCode?customerCode=${params.ClienteCode}&companyCode=${params.companycode}&currentUserId=${params.clienteId}&CompanySelected=${params.companycode}`,
+      `${MagyNetApi}/contacts/GetContactByCustomerCode?customerCode=${params.ClienteCode}&companyCode=${params.companycode}&currentUserId=${params.clienteId}&CompanySelected=${params.companycode}`,
       {
         method: 'GET',
         headers: {
@@ -146,7 +146,7 @@ export const editsolicitudcliente = async (solicitudID, solicitud) => {
 export const cancelsolicitudcliente = async id => {
   try {
     const token = localStorage.getItem('Token');
-    
+
     const response = await fetch(`${SoporteApI}/Soporte/cancelsolicitudcliente?id=${id}`, {
       method: 'PUT',
       headers: {

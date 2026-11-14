@@ -1,5 +1,5 @@
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import { CrmApi } from '../ApiConfi';
+import { CrmApi, MagyNetApi } from '../ApiConfi';
 
 
 export const GetNegotiations = async (params, options = {}) => {
@@ -815,7 +815,7 @@ export const DisableDealNegociaciones = async (dealId, reason = "Eliminación de
 
   try {
 
-    const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
+    const response = await fetch(`${MagyNetApi}/deals/Disable?currentUserId=10&CompanySelected=TB`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,

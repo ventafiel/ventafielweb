@@ -16,12 +16,13 @@ import { getTasksDetailsObjectivesReport } from '@/libs/CRMApi/NegotiationsReque
 type Prop = {
     open: boolean
     onClose: () => void
+    onTaskCreated?: () => void
     negotiationId?: string | number
 }
 
 interface TaskData {
     objetivo: string
-    numero: string  
+    numero: string
     descripcion: string
     tiempo: string
     responsable: string
@@ -32,7 +33,7 @@ interface TaskData {
     fechaFin: Date | null
 }
 
-const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
+const NewTaskDialog = ({ open, onClose, onTaskCreated, negotiationId }: Prop) => {
 
     const [taskData, setTaskData] = useState<TaskData[]>([])
     const [loading, setLoading] = useState<boolean>(false)
@@ -60,18 +61,18 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
 
             const response = await getTasksDetailsObjectivesReport(parameters)
 
-            console.log('API Response:', response)
+
 
             if (response && Array.isArray(response)) {
                 const mappedData = response.map((item, index) => {
                     const fechaLimite = item.limiteDate ? new Date(item.limiteDate) : null
                     const hoy = new Date()
                     let retraso = ''
-                    
+
                     // Calcular retraso si la fecha límite ha pasado y el estado no es completado
                     if (fechaLimite && fechaLimite < hoy && item.status !== 'Completada') {
                         const diferenciaDias = Math.floor((hoy.getTime() - fechaLimite.getTime()) / (1000 * 60 * 60 * 24))
-                        
+
                         retraso = `${diferenciaDias} día${diferenciaDias !== 1 ? 's' : ''}`
                     }
 
@@ -106,7 +107,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
                 severity: 'error'
             })
 
-            
+
             setTaskData([])
         } finally {
             setLoading(false)
@@ -135,7 +136,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
             case 'cit':
                 return 'Cerrada a Tiempo'
             case 'cot':
-                return 'Cerrada retrasada'   
+                return 'Cerrada retrasada'
         }
     }
 
@@ -163,6 +164,11 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
             setAlert(null)
         }
     }, 5000)
+
+    const ReFetchData = async () => {
+      await loadTasksData();
+      onTaskCreated && onTaskCreated();
+    }
 
     return (
         <>
@@ -209,9 +215,9 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
                                 Lista de Tareas
                             </Typography>
                         </Grid>
-                        <Button 
-                            onClick={() => setNewTask(true)} 
-                            variant='outlined' 
+                        <Button
+                            onClick={() => setNewTask(true)}
+                            variant='outlined'
                             color='primary'
                             sx={{ position: 'absolute', right: 0 }}
                         >
@@ -227,7 +233,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
                         <i className='tabler-x' />
                     </DialogCloseButton>
                 </DialogTitle>
-                    
+
 
                 <DialogContent>
                     <TableContainer component={Paper} className="mt-4">
@@ -273,7 +279,7 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
                                             <TableCell>{task.responsable}</TableCell>
                                             <TableCell>{task.retraso || '-'}</TableCell>
                                             <TableCell>
-                                                <Chip 
+                                                <Chip
                                                     label={getEstadoText(task.estado)}
                                                     color={getEstadoColor(task.estado) as any}
                                                     variant="outlined"
@@ -293,9 +299,9 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
                     {/* Botones */}
                     <Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'space-between', mt: 2, pb: 2 }}>
                         <Grid item>
-                            <Button 
-                                onClick={loadTasksData} 
-                                variant='outlined' 
+                            <Button
+                                onClick={loadTasksData}
+                                variant='outlined'
                                 color='primary'
                                 disabled={loading}
                                 startIcon={<i className='tabler-refresh' />}
@@ -313,11 +319,11 @@ const NewTaskDialog = ({ open, onClose, negotiationId }: Prop) => {
             </Dialog>
 
             {/* Componente para crear nueva tarea */}
-            <CreateTaskForm 
-                newTask={newTask} 
-                onClose={() => setNewTask(false)} 
+            <CreateTaskForm
+                newTask={newTask}
+                onClose={() => setNewTask(false)}
                 negotiationId={negotiationId}
-                onTaskCreated={loadTasksData}
+                onTaskCreated={ async () => await ReFetchData() }
             />
         </>
     )
