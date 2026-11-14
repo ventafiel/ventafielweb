@@ -154,6 +154,10 @@ const DebouncedInput = ({
 const columnHelper = createColumnHelper<ReportDto>()
 
 const ReporteDeCierre = () => {
+    // Obtener el año actual
+    const currentYear = new Date().getFullYear()
+    const yearOptions = Array.from({ length: 5 }, (_, index) => currentYear - 1 + index)
+
     const [rowSelection, setRowSelection] = useState({})
     const [globalFilter, setGlobalFilter] = useState('')
     const [data, setData] = useState<ReportDto[]>([])
@@ -165,7 +169,7 @@ const ReporteDeCierre = () => {
     const [selectedTipo, setSelectedTipo] = useState<string>('')
 
     /// Estado para el filtro de año, inicializado con el año actual
-    const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
+    const [selectedYear, setSelectedYear] = useState<number>(currentYear)
 
     const [selectedSellerDetail, setSelectedSellerDetail] = useState<number>(0)
 
@@ -493,7 +497,7 @@ const ReporteDeCierre = () => {
                         </div>
                     </div>
                     <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                        {/* /// Selector de año: genera opciones desde 2020 hasta el año actual en orden descendente */}
+                        {/* Año anterior, año actual y los tres siguientes. */}
                         <CustomTextField
                             select
                             value={selectedYear}
@@ -501,7 +505,7 @@ const ReporteDeCierre = () => {
                             className='is-[100px]'
                             disabled={loading}
                         >
-                            {Array.from({ length: new Date().getFullYear() - 2020 + 1 }, (_, i) => 2020 + i).reverse().map(year => (
+                            {yearOptions.map(year => (
                                 <MenuItem key={year} value={year}>{year}</MenuItem>
                             ))}
                         </CustomTextField>
