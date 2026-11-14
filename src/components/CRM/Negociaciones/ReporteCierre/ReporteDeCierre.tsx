@@ -63,6 +63,7 @@ import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
 import CustomAvatar from '@/@core/components/mui/Avatar'
 import ReporteCierreDetails from './ReporteCierreDetails'
+import { MagyNetApi } from "@/libs/ApiConfi.js"
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -200,7 +201,7 @@ const ReporteDeCierre = () => {
         const response = await fetch(
 
   
-            `https://apicloud.magycorp.com:48028/api/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}&Tipo=${selectedTipo}`,
+            `${MagyNetApi}/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}&Tipo=${selectedTipo}`,
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,

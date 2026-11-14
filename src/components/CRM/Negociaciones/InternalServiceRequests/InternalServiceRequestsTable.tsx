@@ -170,9 +170,11 @@ interface InternalServiceRequestsTableProps {
   setInternalServiceRequestsDialogOpen: (open: boolean) => void;
   internalRequestDialogOpen: boolean;
   dealId: number | undefined;
+  sellerId: string;
+  serviceRequestCreated: () => void;
 }
 
-const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, internalRequestDialogOpen, dealId }: InternalServiceRequestsTableProps) => {
+const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, internalRequestDialogOpen, dealId, sellerId, serviceRequestCreated }: InternalServiceRequestsTableProps) => {
   const [open, setOpen] = useState<boolean>(false);
   const [rowSelection, setRowSelection] = useState({})
   const [globalFilter, setGlobalFilter] = useState('')
@@ -228,6 +230,10 @@ const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, in
     return <CustomAvatar src={avatar} size={34} />
   }
 
+  const reFetchData = async () => {
+    serviceRequestCreated();
+    await GetData();
+  }
 
   const columns = useMemo<ColumnDef<InternalServiceRequestsDto, any>[]>
     (
@@ -781,8 +787,9 @@ const InternalServiceRequestsTable = ({ setInternalServiceRequestsDialogOpen, in
       <NewInternalServiceRequestForm
         internalRequestFormDialogOpen={newInternalRequestsDialogOpen}
         DealId={dealId}
+        sellerId={sellerId}
         setInternalRequestFormDialogOpen={setNewInternalRequestsDialogOpen}
-        resetTableData={GetData}
+        resetTableData={ async () => reFetchData() }
       />
     </>
   )
