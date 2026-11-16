@@ -594,24 +594,25 @@ const SupervisionNegociacionesTable = () => {
         }
       }
     },
-    {
-      text: 'Agendar Cita',
-      icon: 'tabler-calendar-plus text-[22px]',
-      menuItemProps: {
-        className: 'flex items-center gap-2 text-textSecondary',
-        onClick: () => {
+    
+    // {
+    //   text: 'Agendar Cita',
+    //   icon: 'tabler-calendar-plus text-[22px]',
+    //   menuItemProps: {
+    //     className: 'flex items-center gap-2 text-textSecondary',
+    //     onClick: () => {
 
-          setSelectedDealForCita({
-            id: deal.number,
-            title: deal.clientProspectName,
-            description: deal.description,
-            sellerId: deal.sellerId
-          })
-          setTypeAgenda(1)
-          setOpenAgendarCita(true)
-        }
-      }
-    },
+    //       setSelectedDealForCita({
+    //         id: deal.number,
+    //         title: deal.clientProspectName,
+    //         description: deal.description,
+    //         sellerId: deal.sellerId
+    //       })
+    //       setTypeAgenda(1)
+    //       setOpenAgendarCita(true)
+    //     }
+    //   }
+    // },
     {
       text: 'Agendar Llamada',
       icon: 'tabler-phone-plus text-[22px]',
