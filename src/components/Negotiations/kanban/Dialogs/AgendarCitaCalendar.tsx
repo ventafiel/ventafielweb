@@ -22,6 +22,7 @@ import { MagyNetApi } from "@/libs/ApiConfi.js"
 type CrearEventoCalendarioDialogProps = {
     open: boolean
     onClose: () => void
+    onCreated?: () => void
     initialTitle: string
     initialDescription: string
     calendarioId: number
@@ -42,7 +43,7 @@ const formatOffsetIso = (date: Date) => {
     return `${iso}${sign}${hours}:${mins}`
 }
 
-const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, calendarioId, dealId, sellerId, type }: CrearEventoCalendarioDialogProps) => {
+const AgendarCitaCalendar = ({ open, onClose, onCreated, initialTitle, initialDescription, calendarioId, dealId, sellerId, type }: CrearEventoCalendarioDialogProps) => {
     const [allDay, setAllDay] = useState<boolean>(true)
     const [title, setTitle] = useState<string>(initialTitle)
     const [description, setDescription] = useState<string>(initialDescription)
@@ -62,7 +63,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
         if (!open) return
 
         const resolveUser = async () => {
-            let sellerId = (() => {
+            let resolvedSellerId = Number(sellerId) || (() => {
                 try {
                     const raw = localStorage.getItem('sellerListByDeal')
 
@@ -78,23 +79,23 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
                 return sellerList.find(s => s.dealId === dealId)?.sellerId || 0
             })()
 
-            if (!sellerId && dealId) {
+            if (!resolvedSellerId && dealId) {
                 try {
                     const negotiations = await GetNegotiations({ year: new Date().getFullYear() } as any)
                     const found = Array.isArray(negotiations) ? negotiations.find((n: any) => Number(n.dealsId) === Number(dealId)) : undefined
 
-                    if (found?.sellerId) sellerId = Number(found.sellerId)
+                    if (found?.sellerId) resolvedSellerId = Number(found.sellerId)
                 } catch (e) {
                 }
             }
 
-            const id = await GetUserIDBySeller(sellerId)
+            const id = await GetUserIDBySeller(resolvedSellerId)
 
             setUserId(id)
         }
 
         resolveUser()
-    }, [open, sellerList, dealId])
+    }, [open, sellerList, dealId, sellerId])
 
 
     const handleSave = async () => {
@@ -148,6 +149,7 @@ const AgendarCitaCalendar = ({ open, onClose, initialTitle, initialDescription, 
             }
 
             setSuccess('Evento creado correctamente')
+            onCreated?.()
             onClose()
         } catch (e: any) {
             setError('No se pudo crear el evento')
