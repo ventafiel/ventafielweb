@@ -1,6 +1,5 @@
 'use client'
 import { Grid } from '@mui/material'
-import CardsCrm from '@/components/CRM/CardsCrm'
 import TableCRM from '@/components/CRM/TableCRM'
 import { useAtom } from 'jotai';
 import { moduleFromAtom } from '@/components/CRM/AppModule/Atoms';
@@ -20,9 +19,6 @@ export default function CRM() {
   return (
     <div>
       <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <CardsCrm />
-        </Grid>
         <Grid item xs={12}>
           <TableCRM />
         </Grid>
