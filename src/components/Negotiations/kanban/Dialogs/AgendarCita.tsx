@@ -21,6 +21,7 @@ import { MagyNetApi } from "@/libs/ApiConfi.js"
 type AgendarCitaProps = {
     open: boolean
     onClose: () => void
+    onCreated?: () => void
     title?: string
     calendarId?: number
     dealId?: number
@@ -38,7 +39,7 @@ type CalendarItem = {
     DirectionID: number
 }
 
-const AgendarCita = ({ open, onClose, title, calendarId, dealId, description, sellerId, type }: AgendarCitaProps) => {
+const AgendarCita = ({ open, onClose, onCreated, title, calendarId, dealId, description, sellerId, type }: AgendarCitaProps) => {
     const [calendars, setCalendars] = useState<CalendarItem[]>([])
     const [selectedCalendarId, setSelectedCalendarId] = useState<number | ''>(calendarId ?? '')
     const [loading, setLoading] = useState<boolean>(false)
@@ -158,6 +159,7 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description, se
                 <CrearEventoCalendarioDialog
                     open={openCrear}
                     onClose={() => { setOpenCrear(false); onClose() }}
+                    onCreated={onCreated}
                     type={type}
                     initialTitle={title || ''}
                     initialDescription={description || ''}

@@ -1,4 +1,5 @@
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
+import { MagyNetApi } from '@/libs/ApiConfi.js'
 
 export const GetCalendarList = async params => {
   try {
@@ -6,7 +7,7 @@ export const GetCalendarList = async params => {
 
     const response = await fetch(
 
-      `https://apicloud.magycorp.com:48028/api/Calendar/getAll?year=${params.year}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}&sellerId=${params.sellerId}`,
+      `${MagyNetApi}/Calendar/getAll?year=${params.year}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}&sellerId=${params.sellerId}`,
 
       // `http://localhost:44308/api/Calendar/getAll?year=${params.year}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}&sellerId=${params.sellerId}`,
       {
@@ -33,9 +34,10 @@ export const GetAllAgendaDetails = async params => {
     const token = await getToken()
 
     const response = await fetch(
-      `https://apicloud.magycorp.com:48028/api/Calendar/GetAllAgendaDetails?Year=${params.year}&Month=${params.month}&DepartmentId=${params.departmentId}&IdEmployee=${params.idEmployee}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}`,
+      `${MagyNetApi}/Calendar/GetAllAgendaDetails?Year=${params.year}&Month=${params.month}&DepartmentId=${params.departmentId}&IdEmployee=${params.idEmployee}&currentUserId=${params.currentUserId}&CompanySelected=${params.companySelected ?? 'TB'}`,
       {
         method: 'GET',
+        signal: params.signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
@@ -51,4 +53,23 @@ export const GetAllAgendaDetails = async params => {
   } catch (error) {
     throw new Error(error.message)
   }
+}
+
+// A diferencia del reporte mensual, conserva AgendaType, AllDay, IsClose y DealId.
+export const GetAgendaByUser = async params => {
+  const token = await getToken()
+  const query = new URLSearchParams({
+    UserId: String(params.userId),
+    currentUserId: String(params.currentUserId),
+    CompanySelected: params.companySelected ?? 'TB'
+  })
+  const response = await fetch(`${MagyNetApi}/Calendar/getByuser?${query}`, {
+    method: 'GET',
+    signal: params.signal,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+  })
+
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+  return response.json()
 }

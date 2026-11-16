@@ -1,4 +1,5 @@
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
+import { MagyNetApi } from '@/libs/ApiConfi.js'
 
 export type LlamadaAgendadaDTO = {
   Id: number | null
@@ -11,6 +12,11 @@ export type LlamadaAgendadaDTO = {
   StarDate: string
   EndDate?: string | null
   Conclusion: string
+  AppoimentId?: number | null
+  AppoimentTitle?: string
+  ProspectName?: string
+  Description?: string
+  SellerName?: string
 }
 
 const isValidDate = (value: string) => {
@@ -33,7 +39,12 @@ const normalizeRow = (item: any): LlamadaAgendadaDTO => ({
   CreatedAt: String(item.CreatedAt ?? item.createdAt ?? ''),
   StarDate: String(item.StarDate ?? item.starDate ?? item.StartDate ?? ''),
   EndDate: item.EndDate ?? item.endDate ?? null,
-  Conclusion: String(item.Conclusion ?? item.conclusion ?? '')
+  Conclusion: String(item.Conclusion ?? item.conclusion ?? ''),
+  AppoimentId: item.AppoimentId ?? item.AppointmentId ?? null,
+  AppoimentTitle: String(item.AppoimentTitle ?? item.Title ?? ''),
+  ProspectName: String(item.ProspectName ?? ''),
+  Description: String(item.Description ?? ''),
+  SellerName: String(item.SellerName ?? '')
 })
 
 const MONTH_KEYS = [
@@ -57,7 +68,7 @@ const fetchReport = async (year: number, sellerId: number | string, currentUserI
 
   if (Number(sellerId) !== 0) params.append('SalesCode', String(sellerId))
 
-    const url = `https://apicloud.magycorp.com:48028/api/deals/DealReportByCotizaciones?${params.toString()}`
+    const url = `${MagyNetApi}/deals/DealReportByCotizaciones?${params.toString()}`
   
     //const url = `http://localhost:44308/api/deals/DealReportByCotizaciones?${params.toString()}`
 
@@ -91,7 +102,7 @@ const fetchDetails = async (
     CompanySelected: 'TB'
   })
 
-   const url = `https://apicloud.magycorp.com:48028/api/deals/DealReportByCotizacionesDetals?${params.toString()}`
+   const url = `${MagyNetApi}/deals/DealReportByCotizacionesDetals?${params.toString()}`
   
    //const url = `http://localhost:44308/api/deals/DealReportByCotizacionesDetals?${params.toString()}`
 
@@ -117,7 +128,7 @@ export const GetAllLlamadasAgendadasForYear = async (
   sellerId: number | string,
   currentUserId: number
 ): Promise<LlamadaAgendadaDTO[]> => {
-  const report = await fetchReport(year, sellerId, currentUserId).catch(() => [] as any[])
+  const report = await fetchReport(year, sellerId, currentUserId)
 
   const seen = new Set<string>()
   const pares: Array<{ sellerId: number; month: number }> = []
@@ -143,7 +154,7 @@ export const GetAllLlamadasAgendadasForYear = async (
 
   const results = await Promise.all(
     pares.map(p =>
-      fetchDetails(year, p.month, p.sellerId, currentUserId).catch(() => [] as LlamadaAgendadaDTO[])
+      fetchDetails(year, p.month, p.sellerId, currentUserId)
     )
   )
 
