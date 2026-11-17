@@ -425,6 +425,9 @@ const ReportProspectDeatils = ({ openDialog, YearNumber, MonthNumber, SellerCode
     setOpenAppCreationDialog(true);
   }
 
+  const ReloadData = async () => {
+    await LoadData();
+  }
 
   const handleClickOpen = (rowdata: ProspectoResponse, type: number) => {
 
@@ -531,7 +534,8 @@ const ReportProspectDeatils = ({ openDialog, YearNumber, MonthNumber, SellerCode
                         contactCode: row.original.contactCode || '',
                         contactName: row.original.fullName || '',
                         customServiceCode: String(row.original.supportSellerId) || '',
-                        sellerId: row.original.sellerId || 0
+                        sellerId: row.original.sellerId || 0,
+                        sucursalesAmount: row.original.sucursalesAmount
                       });
                     }
                   }
@@ -1256,6 +1260,7 @@ const ReportProspectDeatils = ({ openDialog, YearNumber, MonthNumber, SellerCode
       <NegociacionProspecto
         open={openNegociacion}
         onClose={() => { setOpenNegociacion(false) }}
+        OnCreatedSuccessfull={ async () => {await ReloadData()}}
         prospect={negociaciones}
       />
       <DialogGenerarLink

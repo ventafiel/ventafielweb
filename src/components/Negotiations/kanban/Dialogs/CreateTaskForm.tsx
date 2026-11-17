@@ -15,7 +15,7 @@ interface CreateTaskFormProps {
     newTask: boolean
     onClose: () => void
     negotiationId?: string | number
-    onTaskCreated?: () => void
+    onTaskCreated: () => void
 }
 
 interface TaskFormData {
@@ -116,6 +116,12 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
     }, [newTask])
 
     const handleInputChange = (field: keyof TaskFormData, value: any) => {
+        
+
+        if(field =='fechaInicio' || field == 'fechaFin'){
+          value.setDate(value.getDate() + 1)
+        }
+
         setFormData(prev => ({
             ...prev,
             [field]: value
@@ -174,17 +180,23 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                 CustomerCode: ""
             }
 
-            const result = await addTaskGantt(taskData, usuarioid, "TB")
+            const result = await addTaskGantt(taskData, usuarioid, "TB");
 
-            if (result.Success) {
+            
+
+
+            if (result.success) {
+
+              
+
+              onTaskCreated();
+
                 setAlert({
                     message: `Tarea creada exitosamente con ID: ${result.IdTask}`,
                     severity: 'success'
                 })
 
-                if (onTaskCreated) {
-                    onTaskCreated()
-                }
+
 
                 setFormData({
                     objetivo: '',
@@ -306,7 +318,7 @@ const CreateTaskForm = ({ newTask, onClose, negotiationId, onTaskCreated }: Crea
                     }}
                 >
                     <Typography variant='h6' component='span'>
-                        Obj-2730 - Integracion Dispensadore
+                        Obj-3192 - Tareas de Negociaciones
                     </Typography>
                     <IconButton
                         onClick={handleCloseForm}

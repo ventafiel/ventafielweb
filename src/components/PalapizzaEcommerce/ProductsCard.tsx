@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { ConfiguredSelection } from "@/libs/ShoppingApi/ProductDetails";
 import { useStoreEcommerce } from "../../store/PalaPizzaEcommerce/EcommerceStore";
  
 export type Product = {
@@ -10,6 +12,37 @@ export type Product = {
     price: number;
     img: string;
     quantity: number;
+    type?: string | null;
+    sourceProductId?: string;
+    configuration?: ConfiguredSelection[];
+    productConfg?: ProductConfiguration[];
+    productConfgFood?: FoodConfiguration[];
+    variantCategory?: number;
+    VariantesCategorias?: VariantCategory[];
+};
+
+export type ProductConfiguration = {
+    config_id?: number;
+    size?: string;
+    quantity?: number;
+    eneable?: boolean;
+};
+
+export type FoodConfiguration = {
+    config_id?: number;
+    productOption?: string;
+    priceAdded?: number;
+    eneable?: boolean;
+};
+
+export type VariantCategory = {
+    name?: string;
+    isActive?: boolean;
+    opciones?: Array<{
+        name?: string;
+        additionalPrice?: number;
+        isActive?: boolean;
+    }>;
 };
 
 type Props = {
@@ -20,96 +53,75 @@ type Props = {
 export default function ProductsCard({ product }: Props) {
 
     const addProductToCart = useStoreEcommerce(state => state.addProductToCart);
+    const increaseQuantityInCart = useStoreEcommerce(state => state.increaseQuantityInCart);
+    const removeQuantityFromCart = useStoreEcommerce(state => state.removeQuantityFromCart);
+    const cartProduct = useStoreEcommerce(state =>
+        state.contentsCart.find(item => item.id === product.id)
+    );
+    const quantity = cartProduct?.quantity ?? 0;
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const isCombo = product.type?.trim().toLowerCase() === "combo";
+    const openDetail = () => {
+        const root = pathname.split("/palapizza-ecommerce")[0];
+        const query = searchParams.toString();
+
+        router.push(`${root}/palapizza-ecommerce/product-detail/${encodeURIComponent(product.id)}${query ? `?${query}` : ""}`);
+    };
+    const addProduct = () => {
+        if (isCombo) openDetail();
+        else addProductToCart(product);
+    };
 
     return (
         <article
-            style={{
-                display: "flex",
-                padding: "6px",
-                justifyContent: "center",
-                alignItems: "flex-end",
-                gap: "11.431px",
-                alignSelf: "stretch",
-                borderRadius: "10px",
-                border: "1px solid #F2F2F2",
-                background: "#FFF",
+            onClick={openDetail}
+            tabIndex={0}
+            onKeyDown={event => {
+                if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    openDetail();
+                }
             }}
+            aria-label={`Ver detalle de ${product.title}`}
+            className="flex min-h-[104px] cursor-pointer items-stretch gap-3 rounded-xl bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.025)] outline-none transition-shadow hover:shadow-[0_3px_14px_rgba(0,0,0,0.06)] focus-visible:ring-2 focus-visible:ring-[#287d00]/40"
         >
-            <div
-                role="img"
-                aria-label={product.title}
-                style={{
-                    width: "87px",
-                    height: "114px",
-                    borderRadius: "12px 0 0 12px",
-                    background: `url(${product.img}) lightgray 50% / cover no-repeat`,
-                    flexShrink: 0,
-                }}
-            />
-
-            <div className="flex min-w-0 flex-1 flex-col self-stretch">
-                <div className="flex flex-col gap-[2px]">
-                    <h3
-                        style={{
-                            alignSelf: "stretch",
-                            color: "#005225",
-                            fontFamily: "Mulish, sans-serif",
-                            fontSize: "16px",
-                            fontStyle: "normal",
-                            fontWeight: 700,
-                            lineHeight: "150%",
-                            margin: 0,
-                        }}
-                    >
-                        {product.title}
-                    </h3>
-
-                    <p
-                        className="line-clamp-2 sm:line-clamp-1"
-                        style={{
-                            height: "36px",
-                            overflow: "hidden",
-                            color: "rgba(0, 20, 9, 0.60)",
-                            textOverflow: "ellipsis",
-                            fontFamily: "Mulish, sans-serif",
-                            fontSize: "14px",
-                            fontStyle: "normal",
-                            fontWeight: 500,
-                            lineHeight: "150%",
-                            margin: 0,
-                        }}
-                    >
-                        {product.description}
-                    </p>
-                </div>
-
-                <div className="mt-auto flex items-center justify-between gap-2">
-                    <span
-                        style={{
-                            flex: "1 0 0",
-                            color: "var(--primary, #0F7D40)",
-                            fontFamily: "Mulish, sans-serif",
-                            fontSize: "14px",
-                            fontStyle: "normal",
-                            fontWeight: 800,
-                            lineHeight: "150%",
-                        }}
-                    >
-                        RD${product.price}
-                    </span>
-
-                    <button
-                        onClick={() => addProductToCart(product)}
-                        aria-label={`Agregar ${product.title}`}
-                        style={{ width: "30px", height: "30px", flexShrink: 0, background: "transparent", border: "none", padding: 0, cursor: "pointer" }}
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 20 20" fill="none">
-                            <circle cx="10" cy="10" r="7.5" fill="#0F7D40" stroke="#0F7D40" strokeWidth="1.49092" strokeLinecap="round" strokeLinejoin="round" />
-                            <path d="M7.5 10.0007H12.5" stroke="white" strokeWidth="1.49092" strokeLinecap="round" strokeLinejoin="round" />
-                            <path d="M9.99967 7.5V12.5" stroke="white" strokeWidth="1.49" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+            <div role="img" aria-label={product.title}
+                className="h-24 w-32 shrink-0 rounded-[9px] bg-[#f1f1f1] bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url(${product.img})` }} />
+            <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-1">
+                <h3 className="m-0 text-[13px] font-bold leading-snug text-[#111111] sm:text-sm">{product.title}</h3>
+                <p className="m-0 line-clamp-2 text-[11px] font-normal leading-[1.4] text-[#8a8a8a]">{product.description}</p>
+                <span className="mt-0.5 text-[13px] font-bold leading-snug text-[#287d00]">RD${product.price}</span>
+            </div>
+            <div className="flex shrink-0 items-end py-1 pr-1" onClick={event => event.stopPropagation()}>
+                {quantity > 0 ? (
+                    <div className="flex w-7 flex-col items-center rounded-full bg-[#def4d5] py-0.5 text-[#287d00]">
+                        <button type="button" aria-label={`Quitar ${product.title}`}
+                            onClick={() => { if (cartProduct) removeQuantityFromCart(cartProduct.id); }}
+                            className="flex h-6 w-7 items-center justify-center rounded-full border-0 bg-transparent p-0 transition-colors hover:bg-[#cdecbd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#287d00]">
+                            {quantity === 1 ? (
+                                <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M4 6H16M6 6.5V15.5C6 16.33 6.67 17 7.5 17H12.5C13.33 17 14 16.33 14 15.5V6.5M8 6V3H12V6M7 3H13" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            ) : (
+                                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10H16" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
+                            )}
+                        </button>
+                        <span className="text-[11px] font-normal leading-4">{quantity}</span>
+                        <button type="button" aria-label={`Agregar otra unidad de ${product.title}`}
+                            onClick={() => { if (isCombo) openDetail(); else if (cartProduct) increaseQuantityInCart(cartProduct.id); }}
+                            className="flex h-6 w-7 items-center justify-center rounded-full border-0 bg-transparent p-0 transition-colors hover:bg-[#cdecbd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#287d00]">
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
+                        </button>
+                    </div>
+                ) : (
+                    <button type="button" onClick={addProduct} aria-label={`Agregar ${product.title}`}
+                        className="flex h-7 w-7 items-center justify-center rounded-full border-0 bg-[#def4d5] p-0 text-[#287d00] transition-colors hover:bg-[#cdecbd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#287d00]">
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
                     </button>
-                </div>
+                )}
             </div>
         </article>
     );

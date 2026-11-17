@@ -19,6 +19,22 @@ export const GetAllCategories = async ({ EmpresaId }) => {
   return response.json()
 }
 
+export const GetProductsDetailsApp = async ({ empresaid, productoId }, { signal } = {}) => {
+  const query = new URLSearchParams({ empresaid: String(empresaid), productoId: String(productoId) })
+  const response = await fetch(`${Ecommerce}/Products/GetPrudctsDetailsApp?${query}`, {
+    method: 'GET',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+    signal
+  })
+
+  if (!response.ok) {
+    throw new Error(`No se pudo cargar el detalle: HTTP ${response.status}`)
+  }
+
+  return response.json()
+}
+
 export const GetProductsApp = async ({ empresaid, categoriaId, sucursalId }) => {
   const query = new URLSearchParams({
     empresaid: String(empresaid),

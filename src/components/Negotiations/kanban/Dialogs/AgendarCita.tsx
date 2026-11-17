@@ -16,14 +16,17 @@ import DialogCloseButton from '@components/utils/DialogCloseButton'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import CrearEventoCalendarioDialog from './AgendarCitaCalendar'
 import { GetEmployeeBySellerId, GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests';
+import { MagyNetApi } from "@/libs/ApiConfi.js"
 
 type AgendarCitaProps = {
     open: boolean
     onClose: () => void
+    onCreated?: () => void
     title?: string
     calendarId?: number
     dealId?: number
     description?: string
+    sellerId?: string
     type: number
 }
 
@@ -36,7 +39,7 @@ type CalendarItem = {
     DirectionID: number
 }
 
-const AgendarCita = ({ open, onClose, title, calendarId, dealId, description, type }: AgendarCitaProps) => {
+const AgendarCita = ({ open, onClose, onCreated, title, calendarId, dealId, description, sellerId, type }: AgendarCitaProps) => {
     const [calendars, setCalendars] = useState<CalendarItem[]>([])
     const [selectedCalendarId, setSelectedCalendarId] = useState<number | ''>(calendarId ?? '')
     const [loading, setLoading] = useState<boolean>(false)
@@ -51,14 +54,16 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description, ty
 
         try {
             const token = await getToken()
-            const CompanySelected = 'TB'
-            const sellers = JSON.parse(localStorage.getItem('sellerListByDeal')!) as { dealId: number; sellerId: number }[];
+            const CompanySelected = 'VF'
 
-            const sellerId = sellers.find(s => s.dealId === dealId)?.sellerId || 0;
+            // const sellers = JSON.parse(localStorage.getItem('sellerListByDeal')!) as { dealId: number; sellerId: number }[];
+            // const sellerId = sellers.find(s => s.dealId === dealId)?.sellerId || 0;
+            // const sellerId = sellerId;
+
             const userId = await GetUserIDBySeller(sellerId)
             const employeeID = await GetEmployeeBySellerId(sellerId)
 
-            const url = `https://apicloud.magycorp.com:48028/api/Calendario/GetCalendariosByEmployeeID?employeeID=${employeeID}&currentUserId=${userId}&CompanySelected=${CompanySelected}`
+            const url = `${MagyNetApi}/Calendario/GetCalendariosByEmployeeID?employeeID=${employeeID}&currentUserId=${userId}&CompanySelected=${CompanySelected}`
 
             const response = await fetch(url, {
                 method: 'GET',
@@ -154,11 +159,13 @@ const AgendarCita = ({ open, onClose, title, calendarId, dealId, description, ty
                 <CrearEventoCalendarioDialog
                     open={openCrear}
                     onClose={() => { setOpenCrear(false); onClose() }}
+                    onCreated={onCreated}
                     type={type}
                     initialTitle={title || ''}
                     initialDescription={description || ''}
                     calendarioId={Number(selectedCalendarId)}
                     dealId={dealId || 0}
+                    sellerId={sellerId ?? ''}
                 />
             )}
         </Dialog>

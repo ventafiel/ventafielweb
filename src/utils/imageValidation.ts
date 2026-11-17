@@ -1,3 +1,5 @@
+import type { OnboardingPresentation } from '@/types/apps/Shopping/OnboardingTypes'
+
 const ALLOWED_IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png']
 
 export const CONTENT_IMAGE_DIMENSIONS_ERROR = 'La imagen del contenido debe medir exactamente 1080 x 1080 píxeles.'
@@ -27,6 +29,42 @@ const getImageDimensions = (file: File): Promise<{ width: number; height: number
 
 const validateFormat = (file: File) => {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) throw new Error(IMAGE_FORMAT_ERROR)
+}
+
+// Reglas de imagen compartidas por el formulario de Onboarding y su validacion.
+export const ONBOARDING_IMAGE_SIZE = 2075
+export const ONBOARDING_FULLSCREEN_WIDTH = 1320
+export const ONBOARDING_FULLSCREEN_HEIGHT = 2868
+export const ONBOARDING_IMAGE_MAX_MB = 5
+export const ONBOARDING_IMAGE_TYPES = ['image/png', 'image/jpeg'] as const
+
+// Comprueba formato, peso y dimensiones antes de subir la imagen.
+export const validateOnboardingImage = async (
+  file: File,
+  presentation: OnboardingPresentation = 'ImagenConTextos'
+): Promise<void> => {
+  if (!ONBOARDING_IMAGE_TYPES.some(type => type === file.type)) {
+    throw new Error('Selecciona una imagen en formato PNG o JPG.')
+  }
+  if (file.size > ONBOARDING_IMAGE_MAX_MB * 1024 * 1024) {
+    throw new Error(`La imagen debe pesar como máximo ${ONBOARDING_IMAGE_MAX_MB} MB.`)
+  }
+
+  const { width, height } = await getImageDimensions(file)
+
+  if (presentation === 'PantallaCompleta') {
+    if (width !== ONBOARDING_FULLSCREEN_WIDTH || height !== ONBOARDING_FULLSCREEN_HEIGHT) {
+      throw new Error(
+        `La imagen de pantalla completa debe medir exactamente ${ONBOARDING_FULLSCREEN_WIDTH} × ${ONBOARDING_FULLSCREEN_HEIGHT} píxeles.`
+      )
+    }
+
+    return
+  }
+
+  if (width !== ONBOARDING_IMAGE_SIZE || height !== ONBOARDING_IMAGE_SIZE) {
+    throw new Error(`La imagen debe medir exactamente ${ONBOARDING_IMAGE_SIZE} × ${ONBOARDING_IMAGE_SIZE} píxeles.`)
+  }
 }
 
 export const validateProductImage = async (file: File): Promise<void> => {

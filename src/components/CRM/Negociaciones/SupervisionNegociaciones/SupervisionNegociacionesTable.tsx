@@ -76,7 +76,7 @@ export interface SupervidorNegociacionDTO {
   phase: string
   amount: number
   product: string
-  sellerId: number
+  sellerId: string
   sellerName: string
   sellerEmail: string
   sellerPhoto: string
@@ -217,9 +217,9 @@ const SupervisionNegociacionesTable = () => {
   const [loadingNegotiation, setLoadingNegotiation] = useState(false)
   const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
   const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests' }>({ id: 0, description: '' })
-  const [selectedYear, setSelectedYear] = useState<number>(0) 
+  const [selectedYear, setSelectedYear] = useState<number>(0)
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
-  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
+  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string, sellerId: string }>({ id: 0, title: '', description: '', sellerId: '' })
   const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
   const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
@@ -235,14 +235,14 @@ const SupervisionNegociacionesTable = () => {
     (() => {
       try {
         const v = JSON.parse(localStorage.getItem('Values')!)
-        
+
         return String(v && String(v.sellerId).length === 1 ? `0${v.sellerId}` : v.sellerId)
       } catch (e) {
         return ''
       }
     })()
   )
-
+  const [sellerIdFromDeal, setSellerIdFromDeal] = useState<string>("");
   const [handleNewTask, setHandleNewTask] = useState<boolean>(false)
   const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
   const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState<boolean>(false)
@@ -339,7 +339,7 @@ const SupervisionNegociacionesTable = () => {
           const { GetNegotiationbyId } = await import('@/libs/CRMApi/NegotiationsRequests')
           const response = await GetNegotiationbyId(dealId)
 
-          console.log('Response from GetNegotiationbyId:', response)
+
 
           if (response) {
             negotiation = response
@@ -356,7 +356,7 @@ const SupervisionNegociacionesTable = () => {
       }
 
       if (negotiation) {
-        console.log('Setting current negotiation:', negotiation)
+
         setCurrentNegotiation(negotiation)
 
         const task: TaskType = {
@@ -440,6 +440,8 @@ const SupervisionNegociacionesTable = () => {
   const handleSellerSelected = (sellerId: string) => {
     setSelectedSellerId(sellerId)
   }
+
+
 
   const filteredData = useMemo(() => {
     return data.filter(item => {
@@ -537,6 +539,7 @@ const SupervisionNegociacionesTable = () => {
         )
       )
 
+
       // Show success indicator
       setPhaseUpdateSuccess(prev => ({ ...prev, [dealId]: true }))
       setTimeout(() => {
@@ -553,6 +556,10 @@ const SupervisionNegociacionesTable = () => {
     } finally {
       setUpdatingPhase(prev => ({ ...prev, [dealId]: false }))
     }
+  }
+
+  const reFetchData = async () => {
+    await fetchData();
   }
 
   // Construye las opciones del menú de acciones para un deal.
@@ -587,22 +594,25 @@ const SupervisionNegociacionesTable = () => {
         }
       }
     },
-    {
-      text: 'Agendar Cita',
-      icon: 'tabler-calendar-plus text-[22px]',
-      menuItemProps: {
-        className: 'flex items-center gap-2 text-textSecondary',
-        onClick: () => {
-          setSelectedDealForCita({
-            id: deal.number,
-            title: deal.clientProspectName,
-            description: deal.description
-          })
-          setTypeAgenda(1)
-          setOpenAgendarCita(true)
-        }
-      }
-    },
+    
+    // {
+    //   text: 'Agendar Cita',
+    //   icon: 'tabler-calendar-plus text-[22px]',
+    //   menuItemProps: {
+    //     className: 'flex items-center gap-2 text-textSecondary',
+    //     onClick: () => {
+
+    //       setSelectedDealForCita({
+    //         id: deal.number,
+    //         title: deal.clientProspectName,
+    //         description: deal.description,
+    //         sellerId: deal.sellerId
+    //       })
+    //       setTypeAgenda(1)
+    //       setOpenAgendarCita(true)
+    //     }
+    //   }
+    // },
     {
       text: 'Agendar Llamada',
       icon: 'tabler-phone-plus text-[22px]',
@@ -612,7 +622,8 @@ const SupervisionNegociacionesTable = () => {
           setSelectedDealForCita({
             id: deal.number,
             title: deal.clientProspectName,
-            description: deal.description
+            description: deal.description,
+            sellerId: deal.sellerId
           })
           setTypeAgenda(3)
           setOpenAgendarCita(true)
@@ -676,6 +687,7 @@ const SupervisionNegociacionesTable = () => {
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setActualDealId(deal.number)
+          setSellerIdFromDeal(deal.sellerId)
           setInternalServiceRequestsDialogOpen(true)
         }
       }
@@ -966,6 +978,28 @@ const SupervisionNegociacionesTable = () => {
         columnHelper.accessor('closeDate', {
           header: 'FECHA DE CIERRE',
           cell: ({ row }) => {
+            const phaseLower = (row.original.phase || "").toLowerCase().trim()
+            const isFirmadoOCerrado =
+              row.original.phaseID === 7 ||
+              row.original.phaseID === 6 ||
+              phaseLower.includes("firmado") ||
+              phaseLower.includes("ganad")
+
+            if (isFirmadoOCerrado) {
+              return (
+                <div className="flex items-center gap-3">
+                  <Chip
+                    label="Ganada"
+                    size="small"
+                    style={{
+                      backgroundColor: "#4CAF50",
+                      color: "#fff",
+                      fontWeight: 500
+                    }}
+                  />
+                </div>
+              )
+            }
             const raw = row.original.closeDate
             const closeDate = raw && !isNaN(new Date(raw).getTime()) ? new Date(raw) : null
 
@@ -1065,6 +1099,7 @@ const SupervisionNegociacionesTable = () => {
       <NewInteractionDialog
         open={openInteractionDialog}
         onClose={() => setOpenInteractionDialog(false)}
+        iteractionCreated={async () => await reFetchData()}
         dealId={selectedDealId}
         type={interactionType}
       />
@@ -1084,6 +1119,7 @@ const SupervisionNegociacionesTable = () => {
         title={selectedDealForCita.title}
         dealId={selectedDealForCita.id}
         description={selectedDealForCita.description}
+        sellerId={selectedDealForCita.sellerId}
       />
 
       <AgendarPresentacionDialog
@@ -1101,6 +1137,7 @@ const SupervisionNegociacionesTable = () => {
       <NewTaskDialog
         open={handleNewTask}
         onClose={() => { setHandleNewTask(false) }}
+        onTaskCreated={ async () => await reFetchData() }
         negotiationId={actualDealId}
       />
 
@@ -1122,8 +1159,10 @@ const SupervisionNegociacionesTable = () => {
 
       <InternalServiceRequestsTable
         dealId={actualDealId}
+        sellerId={sellerIdFromDeal}
         internalRequestDialogOpen={internalRequestDialogOpen}
         setInternalServiceRequestsDialogOpen={setInternalServiceRequestsDialogOpen}
+        serviceRequestCreated={async () => await reFetchData()}
       />
 
       <Dialog

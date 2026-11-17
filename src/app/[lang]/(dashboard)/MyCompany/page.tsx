@@ -11,6 +11,7 @@ import KeysCompany from '@/components/MyCompanyComponets/KeysCompany'
 import FormApp from '@/components/MyCompanyComponets/FormApp'
 import PreguntasFrecuentes from '@/components/MyCompanyComponets/PreguntasFrecuentes'
 import TerminosCondicionesApp from '@/components/MyCompanyComponets/TerminosCondicionesApp'
+import TarifasDelivery from '@/components/MyCompanyComponets/TarifasDelivery'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 
 // import MetodoPago from '@/components/MyCompanyComponets/MetodoPago'
@@ -85,9 +86,10 @@ export default function MyCompany() {
         <Typography variant='h6' sx={{ float: 'right' }}>ID EMPRESA: {InfoUser.empresaId}</Typography>
         <Tabs value={value} onChange={handleChange} aria-label='basic tabs example'>
           <Tab label={translations.Empresa.Generales} {...a11yProps(0)} />
+          <Tab label={translations.Empresa.Tarifas || 'Tarifas'} {...a11yProps(1)} />
           {/* <Tab
             label='Metodos De Pagos'
-            {...a11yProps(1)}
+            {...a11yProps(2)}
             className='step-3'
             onClick={() => {
               setCurrentStep(3)
@@ -95,7 +97,7 @@ export default function MyCompany() {
           /> */}
           <Tab
             label={translations.Empresa.Contactos}
-            {...a11yProps(1)}
+            {...a11yProps(2)}
             className='step-5'
             onClick={() => {
               setCurrentStep(5)
@@ -103,7 +105,7 @@ export default function MyCompany() {
           />
           <Tab
             label={translations.Empresa.App}
-            {...a11yProps(2)}
+            {...a11yProps(3)}
             className='step-7'
             onClick={() => {
               setCurrentStep(7)
@@ -111,7 +113,7 @@ export default function MyCompany() {
           />
           <Tab
             label={translations.Empresa.KeysEmpresaTab}
-            {...a11yProps(3)}
+            {...a11yProps(4)}
             className='step-9'
             onClick={() => {
               setCurrentStep(9)
@@ -119,7 +121,7 @@ export default function MyCompany() {
           />
           <Tab
             label={translations.Empresa.PreguntasFrecuentes}
-            {...a11yProps(4)}
+            {...a11yProps(5)}
             className='step-10'
             onClick={() => {
               setCurrentStep(10)
@@ -127,7 +129,7 @@ export default function MyCompany() {
           />
           <Tab
             label={translations.Empresa.TerminosCondicionesApp}
-            {...a11yProps(5)}
+            {...a11yProps(6)}
             className='step-12'
             onClick={() => {
               setCurrentStep(12)
@@ -135,7 +137,7 @@ export default function MyCompany() {
           />
           <Tab
             label={translations.Empresa.Auditoria}
-            {...a11yProps(6)}
+            {...a11yProps(7)}
             className='step-11'
             onClick={() => {
               setCurrentStep(11)
@@ -147,25 +149,28 @@ export default function MyCompany() {
       <CustomTabPanel value={value} index={0}>
         <FormCompany params={useParams()} />
       </CustomTabPanel>
-      {/* <CustomTabPanel value={value} index={1}>
+      <CustomTabPanel value={value} index={1}>
+        <TarifasDelivery />
+      </CustomTabPanel>
+      {/* <CustomTabPanel value={value} index={2}>
         <MetodoPago></MetodoPago>
       </CustomTabPanel> */}
-      <CustomTabPanel value={value} index={1}>
+      <CustomTabPanel value={value} index={2}>
         <ContactosMyCompany params={useParams()} />
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={2}>
+      <CustomTabPanel value={value} index={3}>
         <FormApp></FormApp>
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={3}>
+      <CustomTabPanel value={value} index={4}>
         <KeysCompany params={useParams()} />
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={4}>
+      <CustomTabPanel value={value} index={5}>
         <PreguntasFrecuentes />
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={5}>
+      <CustomTabPanel value={value} index={6}>
         <TerminosCondicionesApp />
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={6}>
+      <CustomTabPanel value={value} index={7}>
         <UserViewTab params={params} />
       </CustomTabPanel>
     </div>

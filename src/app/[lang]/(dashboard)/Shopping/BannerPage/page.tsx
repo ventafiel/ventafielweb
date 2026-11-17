@@ -1,13 +1,9 @@
 'use client'
 
-import BannerTable from '@/components/E-Commerce/Banner/BannerPage'
+import BannerNavigation from '@/components/E-Commerce/Banner/BannerNavigation'
 
 function BannerPageRoute() {
-  return (
-    <div>
-      <BannerTable />
-    </div>
-  )
+  return <BannerNavigation />
 }
 
 export default BannerPageRoute

@@ -329,7 +329,8 @@
         "boton1": "Guardar",
         "boton2": "Cancelar"
       }
-    }
+    },
+    "Tarifas": "Tarifas"
   },
   "Support": {
     "Soporte": "Soporte",
@@ -361,7 +362,7 @@
     "creadoPor": "Creado Por",
     "tipo": "Tipo",
     "producto": "Producto",
-    "modulo":"Modulo",
+    "modulo": "Modulo",
     "estado": "Estado",
     "descripcion": "Descripcion",
     "detalle": "Detalle",
@@ -1248,7 +1249,14 @@
           "cliente y la operación del negocio."
         ],
         "idealPara": "Ideal para:",
-        "lista": ["Restaurantes", "Bares", "Discotecas", "Cafeterias", "Bodegas", "Clubes"]
+        "lista": [
+          "Restaurantes",
+          "Bares",
+          "Discotecas",
+          "Cafeterias",
+          "Bodegas",
+          "Clubes"
+        ]
       },
       "serviciosProfesionales": {
         "titulo": "Servicios Profesionales",
@@ -1258,7 +1266,14 @@
           "servicios personalizados."
         ],
         "idealPara": "Ideal para:",
-        "lista": ["Entrenadores Profesionales", "Nutricionistas", "Psicólogos Privados", "Asesores Financieros", "Tutorías Académicas", "Cosmetólogos"]
+        "lista": [
+          "Entrenadores Profesionales",
+          "Nutricionistas",
+          "Psicólogos Privados",
+          "Asesores Financieros",
+          "Tutorías Académicas",
+          "Cosmetólogos"
+        ]
       },
       "empresaServicios": {
         "titulo": "Empresa de Servicios",
@@ -1268,7 +1283,14 @@
           "tiempo y mejorando la experiencia del cliente."
         ],
         "idealPara": "Ideal para:",
-        "lista": ["Consultorios Médicos", "Salones de Belleza", "Barberías", "Servicios de consultoría", "Despachos de abogados", "Clínicas dentales"]
+        "lista": [
+          "Consultorios Médicos",
+          "Salones de Belleza",
+          "Barberías",
+          "Servicios de consultoría",
+          "Despachos de abogados",
+          "Clínicas dentales"
+        ]
       }
     },
     "Configuracion": "Configuracion",
@@ -1385,11 +1407,10 @@
     "ConfiguracionOperadores": {
       "botonCrear": "Crear Operador",
       "buscar": "Buscar Operador",
-      "titulo": "Lista de Operadores",
+      "titulo": "Título",
       "informacionGeneral": "Información General",
       "operadores": "Operador",
       "nombre": "Nombre",
-      "titulo": "Título",
       "fechaCreacion": "Fecha Creación",
       "sucursal": "Sucursal",
       "todos": "Todas",

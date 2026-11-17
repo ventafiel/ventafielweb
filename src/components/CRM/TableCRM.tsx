@@ -403,6 +403,9 @@ const TableCRM = () => {
 
   }, [supervisorId])*/
 
+  const  ReloadData = async () => {
+    await LoadData();
+  }
 
   const getAvatar = (params: Pick<any, 'avatar'>) => {
     const { avatar } = params
@@ -479,7 +482,8 @@ const TableCRM = () => {
                         contactCode: row.original.contactCode || '',
                         contactName: row.original.fullName || '',
                         customServiceCode: String(row.original.supportSellerId) || '',
-                        sellerId: row.original.sellerId || 0
+                        sellerId: row.original.sellerId || 0,
+                        sucursalesAmount: row.original.sucursalesAmount
                       });
                     }
                   }
@@ -1052,6 +1056,7 @@ const TableCRM = () => {
       <NegociacionProspecto
         open={openNegociacion}
         onClose={() => { setOpenNegociacion(false) }}
+        OnCreatedSuccessfull={async () => { await ReloadData() }}
         prospect={negociaciones}
       />
       <DialogGenerarLink

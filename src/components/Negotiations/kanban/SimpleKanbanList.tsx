@@ -14,7 +14,7 @@ import type { TaskType, ColumnType, KanbanType } from '@/types/apps/kanbanTypes'
 import type { AppDispatch } from '@/redux-store'
 
 // Slice Imports
-import { addTask, editColumn, deleteColumn, updateColumnTaskIds } from '@/redux-store/slices/kanban'
+import { addTask, editColumn, deleteColumn } from '@/redux-store/slices/kanban'
 
 // import { getCurrentTask } from '@/redux-store/slices/kanban'
 
@@ -34,13 +34,13 @@ type SimpleKanbanListProps = {
   setDrawerOpen: (value: boolean) => void
   columns: ColumnType[]
   setColumns: (value: ColumnType[]) => void
-  currentTask: TaskType | undefined
+  onTaskDeleted: (taskId: number) => void
   onCardDragDrop?: (dragInfo: any) => void
 }
 
 const SimpleKanbanList = (props: SimpleKanbanListProps) => {
   // Props
-  const { column, tasks, dispatch, store, setDrawerOpen, columns, setColumns, currentTask, onCardDragDrop } = props
+  const { column, tasks, dispatch, store, setDrawerOpen, columns, setColumns, onTaskDeleted, onCardDragDrop } = props
 
   // States
   const [editDisplay, setEditDisplay] = useState(false)
@@ -102,48 +102,8 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
   }
 
   useEffect(() => {
-    // Cuando cambian las columnas, actualiza la lista de tareas de la columna actual
-    const col = columns.find(col => col.id === column.id);
-
-    if (col) {
-      const newTasks = col.taskIds
-        .map(id => tasks.find(t => t?.id === id))
-        .filter(Boolean);
-
-      setTasksList(newTasks);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [columns]);
-
-  useEffect(() => {
-    if (tasks.length > 0 && !tasks.some(t => tasksList.some(ta => ta?.id === t?.id))) {
-      setTasksList(tasks)
-    }
+    setTasksList(tasks)
   }, [tasks])
-
-  // Update column taskIds on drag and drop
-  useEffect(() => {
-    if (tasksList !== tasks) {
-      dispatch(updateColumnTaskIds({ id: column.id, tasksList }))
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasksList])
-
-  // To update the tasksList when a task is edited
-  useEffect(() => {
-    const newTasks = tasksList.map(task => {
-      if (task?.id === currentTask?.id) {
-        return currentTask
-      }
-
-      return task
-    })
-
-    if (currentTask !== tasksList.find(task => task?.id === currentTask?.id)) {
-      setTasksList(newTasks)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentTask])
 
   return (
     <div
@@ -240,7 +200,7 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
         </div>
       )}
 
-      <div className="flex-1 overflow-auto" style={{ maxHeight: 'calc(95vh - 10rem)' }}>
+      <div className={classnames('flex-1 overflow-auto', styles.scroll)} style={{ maxHeight: 'calc(95vh - 10rem)' }}>
         {tasksList?.map(
           task =>
             task && (
@@ -278,6 +238,7 @@ const SimpleKanbanList = (props: SimpleKanbanListProps) => {
                   setDrawerOpen={setDrawerOpen}
                   tasksList={tasksList}
                   setTasksList={setTasksList}
+                  onTaskDeleted={onTaskDeleted}
 
                 // onClick={() => {
                 //   dispatch(getCurrentTask(task.id));;

@@ -135,6 +135,8 @@ const BannerTable = () => {
   const lang = Array.isArray(params?.lang) ? params.lang[0] : params?.lang
   const valor = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('Values') || '{}') : {}
   const empresaId = valor?.empresaId ?? 0
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
+  const showSucursalFilter = !isBranchLimited
 
   const uiText =
     lang === 'es'
@@ -167,7 +169,7 @@ const BannerTable = () => {
   const [loading, setLoading] = useState(true)
 
   const [sucursales, setSucursales] = useState<{ empresaid: number; nombre: string }[]>([])
-  const [selectedSucursalFilter, setSelectedSucursalFilter] = useState<string>('all')
+  const [selectedSucursalFilter, setSelectedSucursalFilter] = useState<string>(() => isBranchLimited ? String(valor.userSucursal) : 'all')
 
   const filteredBanners = useMemo(() => {
     if (selectedSucursalFilter === 'all') return data
@@ -206,16 +208,21 @@ const BannerTable = () => {
     if (!valor?.rnc) return
     GetSucursales({ rnc: valor.rnc, status: 'ACT' })
       .then((list: any[]) => {
-        const mapped = Array.isArray(list)
+        let mapped = Array.isArray(list)
           ? list.map((s: any) => ({ empresaid: s.empresaid ?? s.id, nombre: s.nombre || '' }))
           : []
-          
+
+        if (isBranchLimited) {
+          mapped = mapped.filter(s => Number(s.empresaid) === Number(valor.userSucursal))
+          setSelectedSucursalFilter(String(valor.userSucursal))
+        }
+
         setSucursales(mapped)
       })
       .catch(err => {
         console.error('Error al obtener sucursales para el filtro:', err)
       })
-  }, [valor?.rnc])
+  }, [valor?.rnc, isBranchLimited, valor?.userSucursal])
 
   const handleGlobalFilterChange = useCallback((value: string | number) => {
     setGlobalFilter(String(value))
@@ -434,21 +441,23 @@ const BannerTable = () => {
         />
 
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-          <CustomTextField
-            select
-            value={selectedSucursalFilter}
-            onChange={e => setSelectedSucursalFilter(e.target.value)}
-            className='min-w-[180px]'
-          >
-            <MenuItem value='all'>
-              {lang === 'es' ? 'Todas las Sucursales' : 'All Branches'}
-            </MenuItem>
-            {sucursales.map(s => (
-              <MenuItem key={s.empresaid} value={String(s.empresaid)}>
-                {s.nombre}
+          {showSucursalFilter && (
+            <CustomTextField
+              select
+              value={selectedSucursalFilter}
+              onChange={e => setSelectedSucursalFilter(e.target.value)}
+              className='min-w-[180px]'
+            >
+              <MenuItem value='all'>
+                {lang === 'es' ? 'Todas las Sucursales' : 'All Branches'}
               </MenuItem>
-            ))}
-          </CustomTextField>
+              {sucursales.map(s => (
+                <MenuItem key={s.empresaid} value={String(s.empresaid)}>
+                  {s.nombre}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          )}
 
           <CustomTextField
             select

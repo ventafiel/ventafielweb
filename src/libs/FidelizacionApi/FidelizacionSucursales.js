@@ -2,6 +2,21 @@
 
 import { EmpresaApI } from '../ApiConfi'
 
+export const GetSucursalesApp = async ({ empresaid }) => {
+  const query = new URLSearchParams({ empresaid: String(empresaid) })
+  const response = await fetch(`${EmpresaApI}/Empresas/GetSucursalesApp?${query}`, {
+    method: 'GET',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  })
+
+  if (!response.ok) {
+    throw new Error(`No se pudieron cargar las sucursales: HTTP ${response.status}`)
+  }
+
+  return response.json()
+}
+
 export const GetSucursales = async params => {
   const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${params.rnc}&status=${params.status}`, {
     method: 'GET',
@@ -35,14 +50,63 @@ export const InsertNewSucursal = async params => {
         estado: params.estado,
         ciudad: params.ciudad,
         telefono: params.telefono,
-        latitud:params.latitud,
-        longitud:params.longitud
+        latitud: params.latitud,
+        longitud: params.longitud,
+        hasSpeedy: Boolean(params.activarSpeedy),
+        hasSpeedyPro: Boolean(params.hasSpeedyPro),
+        tokenSpeedy: params.tokenSpeedy || '',
+        hasPedidoYa: Boolean(params.activarPedidoYa ?? params.hasPedidoYa),
+
+        // El DTO del backend recibe tokenPedidoYa; la columna de BD se llama tokenPedidosYa.
+        tokenPedidoYa: params.tokenPedidoYa || '',
+        hasPedidoYaProd: Boolean(params.hasPedidoYaProd)
       })
     })
 
     return response.json()
   } catch (error) {
     throw new Error(error)
+  }
+}
+
+export const GetBranchByBranchID = async branchId => {
+  try {
+    const token = localStorage.getItem('Token')
+
+    const response = await fetch(`${EmpresaApI}/Empresas/GetBranchByBranchID?branchId=${branchId}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token.slice(1, -1)}`
+      }
+    })
+
+    const body = await response.json().catch(() => null)
+
+    if (!response.ok) {
+      const message = typeof body === 'string' ? body : body?.message || 'No se pudo consultar la sucursal'
+
+      throw new Error(message)
+    }
+
+    return body
+  } catch (error) {
+    if (error instanceof Error) throw error
+
+    throw new Error(error)
+  }
+}
+
+const getUserSucursal = () => {
+  try {
+    const raw = localStorage.getItem('Userinfo') || localStorage.getItem('UserInfo')
+
+    if (!raw) return ''
+
+    const info = JSON.parse(raw)
+
+    return info.userSucursal ?? info.UserSucursal ?? ''
+  } catch (error) {
+    return ''
   }
 }
 
@@ -66,7 +130,16 @@ export const UpdateSucursal = async params => {
         ciudad: params.ciudadid,
         telefono: params.direccion3,
         latitud:params.latitud,
-        longitud:params.longitud
+        longitud:params.longitud,
+        hasSpeedy: Boolean(params.activarSpeedy),
+        hasSpeedyPro: Boolean(params.hasSpeedyPro),
+        tokenSpeedy: params.tokenSpeedy || '',
+        hasPedidoYa: Boolean(params.activarPedidoYa ?? params.hasPedidoYa),
+
+        // Usa el mismo nombre del DTO al actualizar el token de una sucursal existente.
+        tokenPedidoYa: params.tokenPedidoYa || '',
+        hasPedidoYaProd: Boolean(params.hasPedidoYaProd),
+        userSucursal: getUserSucursal()
       })
     })
 

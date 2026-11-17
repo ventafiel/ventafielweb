@@ -157,24 +157,8 @@ const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
 const getEmpresaId = (item: any) => Number(item?.cliente_tiendaID ?? item?.EmpresaID ?? item?.empresaid ?? item?.empresaId ?? item?.id)
 
-const getEmpresaName = (item: any) =>
-  String(item?.nombre ?? item?.appName ?? item?.clientName ?? item?.empresaName ?? item?.Nombre ?? item?.AppName ?? 'Sin nombre')
-
-const getOrderDirectAppName = (order: any) =>
-  order?.appName || order?.nombreApp || order?.NombreApp || order?.AppName || order?.origenApp || order?.OrigenApp || ''
-
-const getOrderAppName = (order: any, empresaNamesById: Record<number, string>, currentAppName: string) => {
-  const directAppName = getOrderDirectAppName(order)
-
-  if (directAppName) return directAppName
-
-  const orderEmpresaId = getEmpresaId(order)
-
-  if (orderEmpresaId > 0 && empresaNamesById[orderEmpresaId]) return empresaNamesById[orderEmpresaId]
-  if (IsPalaPizza(orderEmpresaId)) return 'Pala Pizza'
-
-  return currentAppName || 'N/A'
-}
+// El endpoint GetOrders resuelve el origen tanto para marketplaces como para órdenes directas.
+const getOrderAppName = (order: any): string => order?.appName?.trim() || 'Sin nombre'
 
 const uniqueOrders = (orders: any[]) => {
   const ordersByKey = new Map<string, any>()
@@ -184,6 +168,64 @@ const uniqueOrders = (orders: any[]) => {
   })
 
   return Array.from(ordersByKey.values())
+}
+
+const isOrderMatchingDate = (fechaStr: any, yearStr: string, monthStr: string, dayStr: string) => {
+  if (!fechaStr) return true
+  if ((!yearStr || yearStr === '0') && (!monthStr || monthStr === '0') && (!dayStr || dayStr === '0')) return true
+
+  const str = String(fechaStr)
+  const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/)
+
+  if (match) {
+    const [, y, m, d] = match
+    const strMatches =
+      (!yearStr || yearStr === '0' || y === yearStr) &&
+      (!monthStr || monthStr === '0' || parseInt(m, 10) === parseInt(monthStr, 10)) &&
+      (!dayStr || dayStr === '0' || parseInt(d, 10) === parseInt(dayStr, 10))
+
+    if (strMatches) return true
+  }
+
+  const dateObj = new Date(fechaStr)
+
+  if (isNaN(dateObj.getTime())) return true
+
+  const localMatches =
+    (!yearStr || yearStr === '0' || dateObj.getFullYear() === parseInt(yearStr, 10)) &&
+    (!monthStr || monthStr === '0' || dateObj.getMonth() + 1 === parseInt(monthStr, 10)) &&
+    (!dayStr || dayStr === '0' || dateObj.getDate() === parseInt(dayStr, 10))
+
+  const utcMatches =
+    (!yearStr || yearStr === '0' || dateObj.getUTCFullYear() === parseInt(yearStr, 10)) &&
+    (!monthStr || monthStr === '0' || dateObj.getUTCMonth() + 1 === parseInt(monthStr, 10)) &&
+    (!dayStr || dayStr === '0' || dateObj.getUTCDate() === parseInt(dayStr, 10))
+
+  return localMatches || utcMatches
+}
+
+const isOrderMatchingSucursal = (order: any, sucursalStr: string) => {
+  if (!sucursalStr || sucursalStr === '0') return true
+
+  // Extraer la sucursal buscando exactamente todas las posibles variantes de casing
+  const rawSucursal =
+    order?.SucursalId ??
+    order?.sucursalId ??
+    order?.SucursalID ??
+    order?.sucursalid ??
+    order?.userSucursal ??
+    order?.UserSucursal ??
+    order?.idSucursal ??
+    order?.IdSucursal
+
+  if (rawSucursal !== undefined && rawSucursal !== null && rawSucursal !== '') {
+    return Number(rawSucursal) === Number(sucursalStr)
+  }
+
+  // Fallback para marketplaces donde la sucursal es la tienda
+  const orderEmpresaId = Number(order?.cliente_tiendaID ?? order?.EmpresaID ?? order?.empresaid ?? 0)
+
+  return orderEmpresaId === Number(sucursalStr)
 }
 
 const statusMap: StatusMap = {
@@ -231,11 +273,10 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
-  const [empresaNamesById, setEmpresaNamesById] = useState<Record<number, string>>({})
   const [orderEmpresaIds, setOrderEmpresaIds] = useState<number[]>([])
   const [isAzulActive, setIsAzulActive] = useState(false)
-  const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
-  const currentAppName = valor.empresaName ?? valor.empresa ?? valor.nombreEmpresa ?? ''
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
+  const showSucursalFilter = !isBranchLimited
 
   // Las notificaciones de órdenes creadas desde un marketplace deben enviarse al marketplace.
   // Para órdenes directas, MarketPlaceId no existe y se utiliza el EmpresaID de la tienda.
@@ -465,9 +506,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     setdatosparams(params)
   }
 
-   /*const handleClick = (status: number, description: string) => {
-    handlerClickEvent(orders.map(x => x.ID), status, description)
-  };*/
+  /*const handleClick = (status: number, description: string) => {
+   handlerClickEvent(orders.map(x => x.ID), status, description)
+ };*/
 
   const handleClickEvent = (event: any) => {
     setAnchorEl(event.currentTarget);
@@ -482,14 +523,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   useEffect(() => {
     let isMounted = true
 
-    const loadEmpresaNames = async () => {
+    const loadOrderEmpresaIds = async () => {
       const currentEmpresaId = Number(valor.empresaId)
-      const namesById: Record<number, string> = {}
       const empresaIds = new Set<number>()
 
       if (currentEmpresaId > 0) {
         empresaIds.add(currentEmpresaId)
-        if (currentAppName) namesById[currentEmpresaId] = currentAppName
       }
 
       const marketplaceStores = await GetEmpresasTiendaByMarketplace({ empresaIdMarketplace: valor.empresaId }).catch(() => [])
@@ -499,31 +538,29 @@ const TableOrdenes = ({ params, tableData }: Props) => {
           ? []
           : await GetMarketplacesByTienda({ tiendaId: valor.empresaId }).catch(() => [])
 
-      ;[marketplaceStores, relatedMarketplaces].forEach(group => {
-        if (!Array.isArray(group)) return
+        ;[marketplaceStores, relatedMarketplaces].forEach(group => {
+          if (!Array.isArray(group)) return
 
-        group.forEach(item => {
-          const empresaId = getEmpresaId(item)
+          group.forEach(item => {
+            const empresaId = getEmpresaId(item)
 
-          if (empresaId > 0) {
-            empresaIds.add(empresaId)
-            namesById[empresaId] = getEmpresaName(item)
-          }
+            if (empresaId > 0) {
+              empresaIds.add(empresaId)
+            }
+          })
         })
-      })
 
       if (isMounted) {
-        setEmpresaNamesById(namesById)
         setOrderEmpresaIds(Array.from(empresaIds))
       }
     }
 
-    loadEmpresaNames()
+    loadOrderEmpresaIds()
 
     return () => {
       isMounted = false
     }
-  }, [valor.empresaId, currentAppName])
+  }, [valor.empresaId])
 
   useEffect(() => {
     const params: any = {
@@ -532,8 +569,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
     }
 
-    if (showSucursalFilter && filterSucursal !== '0') {
-      params.sucursalid = parseInt(filterSucursal)
+    const activeSucursal = showSucursalFilter
+      ? (filterSucursal !== '0' ? filterSucursal : undefined)
+      : (isBranchLimited ? String(valor.userSucursal) : undefined)
+
+    if (activeSucursal) {
+      params.sucursalid = parseInt(activeSucursal)
     }
 
     // Siempre agregar los filtros (0 representa 'Todos')
@@ -549,8 +590,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       params.day = filterDay === '0' ? 0 : parseInt(filterDay)
     }
 
-    const selectedEmpresaId = showSucursalFilter && filterSucursal !== '0' ? Number(filterSucursal) : 0
-    const empresaIds = selectedEmpresaId > 0 ? [selectedEmpresaId] : orderEmpresaIds.length > 0 ? orderEmpresaIds : [Number(valor.empresaId)]
+    const empresaIds = orderEmpresaIds.length > 0 ? orderEmpresaIds : [Number(valor.empresaId)]
 
     setIsLoading(true)
 
@@ -559,7 +599,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         const orderParams = {
           ...params,
           empresaid: empresaId,
-          sucursalid: undefined
+          sucursalid: activeSucursal ? parseInt(activeSucursal) : undefined
         }
 
         try {
@@ -567,10 +607,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
           return Array.isArray(result)
             ? result.map(order => ({
-                ...order,
-                EmpresaID: getEmpresaId(order) || empresaId,
-                appName: getOrderDirectAppName(order) || empresaNamesById[empresaId] || currentAppName
-              }))
+              ...order,
+              EmpresaID: getEmpresaId(order) || empresaId
+            }))
             : []
         } catch (error) {
           console.error(`Error fetching orders for empresa ${empresaId}:`, error)
@@ -582,16 +621,19 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       .then(result => result.flat())
       .then(result => {
         // Sort data by date in descending order (newest first)
-        const sortedData = uniqueOrders(result).sort((a, b) => {
+        let sortedData = uniqueOrders(result).sort((a, b) => {
           return new Date(b.Fecha).getTime() - new Date(a.Fecha).getTime()
         });
 
-        // Filtrar por sucursal si está seleccionada
-        // if (showSucursalFilter && filterSucursal !== '0') {
-        //   const selectedSucursal = Number(filterSucursal)
+        // Filtrar por fecha en frontend para garantizar coincidencia exacta con los filtros
+        sortedData = sortedData.filter(order => isOrderMatchingDate(order.Fecha, filterYear, filterMonth, filterDay))
 
-        //   sortedData = sortedData.filter(order => Number(order.EmpresaID ?? order.userSucursal) === selectedSucursal)
-        // }
+        // Filtrar por sucursal si está seleccionada o si el usuario está limitado a una sucursal
+        if (showSucursalFilter && filterSucursal !== '0') {
+          sortedData = sortedData.filter(order => isOrderMatchingSucursal(order, filterSucursal))
+        } else if (isBranchLimited) {
+          sortedData = sortedData.filter(order => isOrderMatchingSucursal(order, String(valor.userSucursal)))
+        }
 
         setData(sortedData)
       })
@@ -601,27 +643,38 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       .finally(() => {
         setIsLoading(false)
       })
-  }, [valor.empresaId, filterDay, filterMonth, filterYear, filterSucursal, showSucursalFilter, orderEmpresaIds, empresaNamesById, currentAppName])
+  }, [valor.empresaId, filterDay, filterMonth, filterYear, filterSucursal, showSucursalFilter, isBranchLimited, valor.userSucursal, orderEmpresaIds])
 
   useEffect(() => {
-    if (!showSucursalFilter && filterSucursal !== '0') {
-      setFilterSucursal('0')
-    } else if (showSucursalFilter) {
-      // Cargar sucursales del API cuando empresaId y userSucursal son iguales, usando el rnc
-      GetSucursales({ rnc: valor.rnc, status: "ACT" })
-        .then(result => {
-          const formattedSucursales: Array<{ empresaid: number | string; nombre: string }> = result.map((sucursal: any) => ({
-            empresaid: sucursal.empresaid ?? sucursal.EmpresaID ?? sucursal.id ?? sucursal.SucursalID,
-            nombre: sucursal.nombre || sucursal.Nombre
-          }))
+    if (!showSucursalFilter) {
+      if (filterSucursal !== '0') {
+        setFilterSucursal('0')
+      }
 
-          setSucursales(formattedSucursales)
-        })
-        .catch(error => {
-          console.error('Error fetching sucursales:', error)
-        })
+      return
     }
-  }, [showSucursalFilter, filterSucursal, valor.rnc])
+
+    const rnc = valor?.rnc || valor?.rncReal || valor?.rncEmpresa || valor?.RNC || valor?.rnc_empresa || ''
+
+    GetSucursales({ rnc, status: "ACT" })
+      .then(result => {
+        const list = Array.isArray(result)
+          ? result
+          : (Array.isArray(result?.responseMessage)
+            ? result.responseMessage
+            : (Array.isArray(result?.data) ? result.data : []))
+
+        const formattedSucursales: Array<{ empresaid: number | string; nombre: string }> = list.map((sucursal: any) => ({
+          empresaid: sucursal.empresaid ?? sucursal.EmpresaID ?? sucursal.id ?? sucursal.SucursalID,
+          nombre: sucursal.nombre || sucursal.Nombre
+        }))
+
+        setSucursales(formattedSucursales)
+      })
+      .catch(error => {
+        console.error('Error fetching sucursales:', error)
+      })
+  }, [showSucursalFilter, filterSucursal, valor?.rnc, valor?.rncReal, valor?.rncEmpresa, valor?.RNC, valor?.rnc_empresa])
 
   useEffect(() => {
     if (!valor.empresaId) return
@@ -645,7 +698,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
   const canAssignDelivery = (isInStoreSales?: number | boolean | string) => Number(isInStoreSales) === 0
 
-  const columns = useMemo<ColumnDef<UsersTypeWithAction, OrdenType>[]>(
+  const columns = useMemo<ColumnDef<UsersTypeWithAction, any>[]>(
     () => [
       {
         id: 'select',
@@ -744,7 +797,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   ] : []),
-                   {
+                  {
                     text: 'Despachado',
                     icon: 'tabler-check text-[22px]',
                     menuItemProps: {
@@ -879,8 +932,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         }
                       }
                     }
-                      }] : []),
-                    ...(valor.empresaId !== 1267 && canAssignDelivery(row.original.IsInStoreSales) ? [{
+                  }] : []),
+                  ...(valor.empresaId !== 1267 && canAssignDelivery(row.original.IsInStoreSales) ? [{
                     text: 'Asignacion de Delivery',
                     icon: 'tabler-user-check text-[22px]',
                     menuItemProps: {
@@ -895,7 +948,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }] : []),
-                   ...(valor.empresaId !== 1267 ? [{
+                  ...(valor.empresaId !== 1267 ? [{
                     text: 'Despachado',
                     icon: 'tabler-check text-[22px]',
                     menuItemProps: {
@@ -1185,11 +1238,11 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         ),
         enableSorting: true
       }),
-      columnHelper.accessor(row => getOrderAppName(row, empresaNamesById, currentAppName), {
+      columnHelper.accessor(row => getOrderAppName(row), {
         id: 'appName',
         header: 'App',
         cell: ({ row }) => {
-          const appName = getOrderAppName(row.original, empresaNamesById, currentAppName)
+          const appName = getOrderAppName(row.original)
 
           return (
             <Chip
@@ -1208,7 +1261,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAzulActive, empresaNamesById, currentAppName]
+    [isAzulActive]
   )
 
   const table = useReactTable({
@@ -1247,6 +1300,38 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   })
 
   const getSelectedOrderIds = () => table.getSelectedRowModel().rows.map(row => row.original.ID)
+
+  const exportData = useMemo(() => {
+    const rows = table.getFilteredRowModel().rows
+
+    return rows.map(row => {
+      const order = row.original as any
+      const fechaFormatted = order.Fecha
+        ? new Date(order.Fecha).toLocaleString('es-DO', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+        : ''
+
+      return {
+        'No. Orden': order.ID,
+        'Cliente': order.Cliente || 'N/A',
+        'Teléfono': order.Telefono || order.Contacto || order.TelefonoCliente || '',
+        'Fecha': fechaFormatted,
+        'Estado': order.NombreEstado || palaPizzaStatusLabels[Number(order.StatusID)] || order.StatusID || '',
+        'Método de Pago': order.Pago || 'N/A',
+        'Tipo de Entrega': Number(order.IsInStoreSales) === 1 ? 'En tienda' : 'Delivery',
+        'Delivery': order.NombreDelivery || order.DeliveryName || 'N/A',
+        'Sucursal / App': order.appName || '',
+        'Subtotal': Number(order.Subtotal || 0).toFixed(2),
+        'Tarifa Envío': Number(order.TarifaEnvio || 0).toFixed(2),
+        'Total': Number(order.Total || 0).toFixed(2)
+      }
+    })
+  }, [table.getFilteredRowModel().rows, palaPizzaStatusLabels])
 
   const getAvatar = (params: Pick<OrdenType, 'imagenCliente' | 'Cliente'>) => {
     const { imagenCliente } = params
@@ -1375,8 +1460,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                   >
                     <MenuItem value='0'>Todas las sucursales</MenuItem>
                     {sucursales && sucursales.length > 0 ? (
-                        sucursales.map((sucursal: { empresaid: number | string; nombre: string }) => (
-                          <MenuItem key={sucursal.empresaid} value={String(sucursal.empresaid)}>
+                      sucursales.map((sucursal: { empresaid: number | string; nombre: string }) => (
+                        <MenuItem key={sucursal.empresaid} value={String(sucursal.empresaid)}>
                           {sucursal.nombre}
                         </MenuItem>
                       ))
@@ -1389,7 +1474,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
               <div className='step-4'>
                 <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR_ORDENES}>
-                  <Buttonexport data={data} />
+                  <Buttonexport data={exportData} />
                 </AccionPermisoWrapper>
               </div>
 
@@ -1488,256 +1573,256 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         </>
                       ) : (
                         <>
-                      <MenuItem
-                        onClick={async () => {
-                          if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
-                            const result = await UpdateStatusOrden({
-                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
-                              StatusId: 16,
-                              usuarioID: valor.usuarioid,
-                              Descripcion: 'Listo para Recoger',
-                              orders: orders.map(x => x.ID)
-                            });
+                          <MenuItem
+                            onClick={async () => {
+                              if (orders[0].StatusID === 17 || orders[0].StatusID === 15) {
+                                const result = await UpdateStatusOrden({
+                                  Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
+                                  StatusId: 16,
+                                  usuarioID: valor.usuarioid,
+                                  Descripcion: 'Listo para Recoger',
+                                  orders: orders.map(x => x.ID)
+                                });
 
-                            if (result) {
-                              // Enviar notificación para cada orden
-                              try {
-                                for (const order of orders) {
+                                if (result) {
+                                  // Enviar notificación para cada orden
+                                  try {
+                                    for (const order of orders) {
 
-                                  const notificationData = {
-                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
-                                    usuarioId: order.ClienteID,
-                                    title: `Orden #${order.ID} - Listo para Recoger`,
-                                    body: `El estado de la orden #${order.ID} ha cambiado a: Listo para Recoger`,
-                                    imageUrl: '',
-                                    actionType: 'OrderStatus',
-                                    orderId: order.ID
-                                  };
+                                      const notificationData = {
+                                        empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
+                                        usuarioId: order.ClienteID,
+                                        title: `Orden #${order.ID} - Listo para Recoger`,
+                                        body: `El estado de la orden #${order.ID} ha cambiado a: Listo para Recoger`,
+                                        imageUrl: '',
+                                        actionType: 'OrderStatus',
+                                        orderId: order.ID
+                                      };
 
-                                  await NotificationSendUser(notificationData);
+                                      await NotificationSendUser(notificationData);
+                                    }
+                                  } catch (notificationError) {
+                                    console.error('Error al enviar notificaciones:', notificationError);
+                                  }
+
+                                  location.reload();
                                 }
-                              } catch (notificationError) {
-                                console.error('Error al enviar notificaciones:', notificationError);
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar estados en tus órdenes',
+                                  icon: 'error',
+                                  preConfirm: () => location.reload(),
+                                });
                               }
+                            }}
+                            style={{ backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-package'></i> Listo para Recoger
+                          </MenuItem>
+                          <MenuItem
+                            onClick={async () => {
+                              if (orders[0].StatusID === 16) {
+                                const result = await UpdateStatusOrden({
+                                  Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
+                                  StatusId: 17,
+                                  usuarioID: valor.usuarioid,
+                                  Descripcion: 'En salida para Entrega',
+                                  orders: orders.map(x => x.ID)
+                                });
 
-                              location.reload();
-                            }
-                          } else {
-                            sweealert.fire({
-                              text: 'No puedes saltar estados en tus órdenes',
-                              icon: 'error',
-                              preConfirm: () => location.reload(),
-                            });
-                          }
-                        }}
-                        style={{ backgroundColor: '#00BAD129', color: '#00BAD1', marginBottom: '10px' }}
-                      >
-                        <i className='tabler-package'></i> Listo para Recoger
-                      </MenuItem>
-                      <MenuItem
-                        onClick={async () => {
-                          if (orders[0].StatusID === 16) {
-                            const result = await UpdateStatusOrden({
-                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
-                              StatusId: 17,
-                              usuarioID: valor.usuarioid,
-                              Descripcion: 'En salida para Entrega',
-                              orders: orders.map(x => x.ID)
-                            });
+                                if (result) {
+                                  // Enviar notificación para cada orden
+                                  try {
+                                    for (const order of orders) {
 
-                            if (result) {
-                              // Enviar notificación para cada orden
-                              try {
-                                for (const order of orders) {
+                                      const notificationData = {
+                                        empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
+                                        usuarioId: order.ClienteID,
+                                        title: `Orden #${order.ID} - En salida para Entrega`,
+                                        body: `El estado de la orden #${order.ID} ha cambiado a: En salida para Entrega`,
+                                        imageUrl: '',
+                                        actionType: 'OrderStatus',
+                                        orderId: order.ID
+                                      };
 
-                                  const notificationData = {
-                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
-                                    usuarioId: order.ClienteID,
-                                    title: `Orden #${order.ID} - En salida para Entrega`,
-                                    body: `El estado de la orden #${order.ID} ha cambiado a: En salida para Entrega`,
-                                    imageUrl: '',
-                                    actionType: 'OrderStatus',
-                                    orderId: order.ID
-                                  };
+                                      await NotificationSendUser(notificationData);
+                                    }
+                                  } catch (notificationError) {
+                                    console.error('Error al enviar notificaciones:', notificationError);
+                                  }
 
-                                  await NotificationSendUser(notificationData);
+                                  location.reload();
                                 }
-                              } catch (notificationError) {
-                                console.error('Error al enviar notificaciones:', notificationError);
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar estados en tus órdenes',
+                                  icon: 'error',
+                                  preConfirm: () => location.reload(),
+                                });
                               }
+                            }}
+                            style={{ backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-truck-delivery'></i> En salida para Entrega
+                          </MenuItem>
+                          <MenuItem
+                            onClick={async () => {
+                              const isStorePurchase = !canAssignDelivery(orders[0]?.IsInStoreSales);
 
-                              location.reload();
-                            }
-                          } else {
-                            sweealert.fire({
-                              text: 'No puedes saltar estados en tus órdenes',
-                              icon: 'error',
-                              preConfirm: () => location.reload(),
-                            });
-                          }
-                        }}
-                        style={{ backgroundColor: '#436CFF3D', color: '#436CFF', marginBottom: '10px' }}
-                      >
-                        <i className='tabler-truck-delivery'></i> En salida para Entrega
-                      </MenuItem>
-                      <MenuItem
-                        onClick={async () => {
-                          const isStorePurchase = !canAssignDelivery(orders[0]?.IsInStoreSales);
+                              if (orders[0].StatusID === 17) {
+                                const result = await UpdateStatusOrden({
+                                  Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
+                                  StatusId: isStorePurchase ? 19 : 18,
+                                  usuarioID: valor.usuarioid,
+                                  Descripcion: 'Despachado',
+                                  orders: orders.map(x => x.ID)
+                                });
 
-                          if (orders[0].StatusID === 17) {
-                            const result = await UpdateStatusOrden({
-                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
-                              StatusId: isStorePurchase ? 19 : 18,
-                              usuarioID: valor.usuarioid,
-                              Descripcion: 'Despachado',
-                              orders: orders.map(x => x.ID)
-                            });
+                                if (result) {
+                                  // Enviar notificación para cada orden
+                                  try {
+                                    for (const order of orders) {
 
-                            if (result) {
-                              // Enviar notificación para cada orden
-                              try {
-                                for (const order of orders) {
+                                      const notificationData = {
+                                        empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
+                                        usuarioId: order.ClienteID,
+                                        title: `Orden #${order.ID} - Despachado`,
+                                        body: `El estado de la orden #${order.ID} ha cambiado a: Despachado`,
+                                        imageUrl: '',
+                                        actionType: 'OrderStatus',
+                                        orderId: order.ID
+                                      };
 
-                                  const notificationData = {
-                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
-                                    usuarioId: order.ClienteID,
-                                    title: `Orden #${order.ID} - Despachado`,
-                                    body: `El estado de la orden #${order.ID} ha cambiado a: Despachado`,
-                                    imageUrl: '',
-                                    actionType: 'OrderStatus',
-                                    orderId: order.ID
-                                  };
+                                      await NotificationSendUser(notificationData);
+                                    }
+                                  } catch (notificationError) {
+                                    console.error('Error al enviar notificaciones:', notificationError);
+                                  }
 
-                                  await NotificationSendUser(notificationData);
+                                  location.reload();
                                 }
-                              } catch (notificationError) {
-                                console.error('Error al enviar notificaciones:', notificationError);
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar estados en tus órdenes',
+                                  icon: 'error',
+                                  preConfirm: () => location.reload(),
+                                });
                               }
-
-                              location.reload();
-                            }
-                          } else {
-                            sweealert.fire({
-                              text: 'No puedes saltar estados en tus órdenes',
-                              icon: 'error',
-                              preConfirm: () => location.reload(),
-                            });
-                          }
-                        }}
-                        style={{ backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' }}
-                      >
-                        <i className='tabler-check'></i> Despachado
-                      </MenuItem>
-                      {canAssignDelivery(orders[0]?.IsInStoreSales) && (
-                        <MenuItem
-                          onClick={() => {
-                            if (orders[0].StatusID === 18) {
-                              OpenDeliveys();
-                            } else {
-                              sweealert.fire({
-                                text: 'No puedes saltar estados en tus órdenes',
-                                icon: 'error',
-                                preConfirm: () => location.reload(),
-                              });
-                            }
-                          }}
-                          style={{ marginBottom: '10px', background: '#CBCED2' }}
-                        >
-                          <i className='tabler-user-check'></i> Asignacion de Delivery
-                        </MenuItem>
-                      )}
-                      <MenuItem
-                        onClick={async () => {
-                          if (orders[0].StatusID === 19) {
-                            const result = await UpdateStatusOrden({
-                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
-                              StatusId: 20,
-                              usuarioID: valor.usuarioid,
-                              Descripcion: 'En ruta',
-                              orders: orders.map(x => x.ID)
-                            });
-
-                            if (result) {
-                              // Enviar notificación para cada orden
-                              try {
-                                for (const order of orders) {
-
-                                  const notificationData = {
-                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
-                                    usuarioId: order.ClienteID,
-                                    title: `Orden #${order.ID} - En ruta`,
-                                    body: `El estado de la orden #${order.ID} ha cambiado a: En ruta`,
-                                    imageUrl: '',
-                                    actionType: 'OrderStatus',
-                                    orderId: order.ID
-                                  };
-
-                                  await NotificationSendUser(notificationData);
+                            }}
+                            style={{ backgroundColor: '#FF9F4329', color: '#FF9F43', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-check'></i> Despachado
+                          </MenuItem>
+                          {canAssignDelivery(orders[0]?.IsInStoreSales) && (
+                            <MenuItem
+                              onClick={() => {
+                                if (orders[0].StatusID === 18) {
+                                  OpenDeliveys();
+                                } else {
+                                  sweealert.fire({
+                                    text: 'No puedes saltar estados en tus órdenes',
+                                    icon: 'error',
+                                    preConfirm: () => location.reload(),
+                                  });
                                 }
-                              } catch (notificationError) {
-                                console.error('Error al enviar notificaciones:', notificationError);
-                              }
+                              }}
+                              style={{ marginBottom: '10px', background: '#CBCED2' }}
+                            >
+                              <i className='tabler-user-check'></i> Asignacion de Delivery
+                            </MenuItem>
+                          )}
+                          <MenuItem
+                            onClick={async () => {
+                              if (orders[0].StatusID === 19) {
+                                const result = await UpdateStatusOrden({
+                                  Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
+                                  StatusId: 20,
+                                  usuarioID: valor.usuarioid,
+                                  Descripcion: 'En ruta',
+                                  orders: orders.map(x => x.ID)
+                                });
 
-                              location.reload();
-                            }
-                          } else {
-                            sweealert.fire({
-                              text: 'No puedes saltar estados en tus órdenes',
-                              icon: 'error',
-                              preConfirm: () => location.reload(),
-                            });
-                          }
-                        }}
-                        style={{ backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' }}
-                      >
-                        <i className='tabler-home-check'></i> En ruta
-                      </MenuItem>
-                      <MenuItem
-                        onClick={async () => {
-                          if (orders[0].StatusID === 20) {
-                            const result = await UpdateStatusOrden({
-                              Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
-                              StatusId: 21,
-                              usuarioID: valor.usuarioid,
-                              Descripcion: 'Entregado',
-                              orders: orders.map(x => x.ID)
-                            });
+                                if (result) {
+                                  // Enviar notificación para cada orden
+                                  try {
+                                    for (const order of orders) {
 
-                            if (result) {
-                              // Enviar notificación para cada orden
-                              try {
-                                for (const order of orders) {
+                                      const notificationData = {
+                                        empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
+                                        usuarioId: order.ClienteID,
+                                        title: `Orden #${order.ID} - En ruta`,
+                                        body: `El estado de la orden #${order.ID} ha cambiado a: En ruta`,
+                                        imageUrl: '',
+                                        actionType: 'OrderStatus',
+                                        orderId: order.ID
+                                      };
 
-                                  const notificationData = {
-                                    empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
-                                    usuarioId: order.ClienteID,
-                                    title: `Orden #${order.ID} - Entregado`,
-                                    body: `El estado de la orden #${order.ID} ha cambiado a: Entregado`,
-                                    imageUrl: '',
-                                    actionType: 'OrderStatus',
-                                    orderId: order.ID
-                                  };
+                                      await NotificationSendUser(notificationData);
+                                    }
+                                  } catch (notificationError) {
+                                    console.error('Error al enviar notificaciones:', notificationError);
+                                  }
 
-                                  await NotificationSendUser(notificationData);
+                                  location.reload();
                                 }
-                              } catch (notificationError) {
-                                console.error('Error al enviar notificaciones:', notificationError);
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar estados en tus órdenes',
+                                  icon: 'error',
+                                  preConfirm: () => location.reload(),
+                                });
                               }
+                            }}
+                            style={{ backgroundColor: '#D2E0FB', color: '#A6C2F0', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-home-check'></i> En ruta
+                          </MenuItem>
+                          <MenuItem
+                            onClick={async () => {
+                              if (orders[0].StatusID === 20) {
+                                const result = await UpdateStatusOrden({
+                                  Empresaid: getOrderEmpresaId(orders[0].EmpresaID),
+                                  StatusId: 21,
+                                  usuarioID: valor.usuarioid,
+                                  Descripcion: 'Entregado',
+                                  orders: orders.map(x => x.ID)
+                                });
 
-                              location.reload();
-                            }
-                          } else {
-                            sweealert.fire({
-                              text: 'No puedes saltar estados en tus órdenes',
-                              icon: 'error',
-                              preConfirm: () => location.reload(),
-                            });
-                          }
-                        }}
-                        style={{ backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' }}
-                      >
-                        <i className='tabler-home-check'></i> Entregado
-                      </MenuItem>
+                                if (result) {
+                                  // Enviar notificación para cada orden
+                                  try {
+                                    for (const order of orders) {
+
+                                      const notificationData = {
+                                        empresaId: getNotificationEmpresaId(order.MarketPlaceId, order.EmpresaID),
+                                        usuarioId: order.ClienteID,
+                                        title: `Orden #${order.ID} - Entregado`,
+                                        body: `El estado de la orden #${order.ID} ha cambiado a: Entregado`,
+                                        imageUrl: '',
+                                        actionType: 'OrderStatus',
+                                        orderId: order.ID
+                                      };
+
+                                      await NotificationSendUser(notificationData);
+                                    }
+                                  } catch (notificationError) {
+                                    console.error('Error al enviar notificaciones:', notificationError);
+                                  }
+
+                                  location.reload();
+                                }
+                              } else {
+                                sweealert.fire({
+                                  text: 'No puedes saltar estados en tus órdenes',
+                                  icon: 'error',
+                                  preConfirm: () => location.reload(),
+                                });
+                              }
+                            }}
+                            style={{ backgroundColor: '#28C76F29', color: '#28C76F', marginBottom: '10px' }}
+                          >
+                            <i className='tabler-home-check'></i> Entregado
+                          </MenuItem>
                         </>
                       )}
                     </Menu>

@@ -1,13 +1,14 @@
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
-import { CrmApi } from '../ApiConfi';
+import { CrmApi, MagyNetApi } from '../ApiConfi';
 
 
-export const GetNegotiations = async (params) => {
+export const GetNegotiations = async (params, options = {}) => {
   try {
     const token = localStorage.getItem('Token');
 
     const response = await fetch(`${CrmApi}/CRM/Negociaciones/GetNegotiationsList?Year=${params.Year}&SellerId=${params.SellerId}`, {
       method: 'GET',
+      signal: options.signal,
       headers: {
         'Accept': 'application/json',
         Authorization: `Bearer ${token.slice(1, -1)}`
@@ -402,7 +403,7 @@ export const GetEmployeeBySellerId = async (sellerId) => {
   const token = await getToken();
 
   try {
-    const response = await fetch(`https://apicloud.magycorp.com:48028/api/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
+    const response = await fetch(`${MagyNetApi}/Employees/GetEmployeeBySellerId?sellerId=${sellerId}`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`
@@ -781,7 +782,7 @@ export const DisableDeal = async (dealId) => {
 
   try {
 
-    const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
+    const response = await fetch(`${MagyNetApi}/deals/Disable?currentUserId=10&CompanySelected=TB`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -814,7 +815,7 @@ export const DisableDealNegociaciones = async (dealId, reason = "Eliminación de
 
   try {
 
-    const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/Disable?currentUserId=10&CompanySelected=TB`, {
+    const response = await fetch(`${MagyNetApi}/deals/Disable?currentUserId=10&CompanySelected=TB`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -847,7 +848,7 @@ export const GetNegotiationPhases = async () => {
   try {
     const token = await getToken()
 
-    const response = await fetch(`https://apicloud.magycorp.com:48028/api/deals/GetDealsPhases`, {
+    const response = await fetch(`${MagyNetApi}/deals/GetDealsPhases`, {
 
       method: 'GET',
       headers: {

@@ -1,6 +1,7 @@
 import Typography from '@mui/material/Typography'
 import { Grid, MenuItem } from '@mui/material'
 import CardContent from '@mui/material/CardContent'
+import BranchDeliverySettings from './BranchDeliverySettings'
 import { useState, useEffect, useRef } from 'react'
 
 import Dialog from '@mui/material/Dialog'
@@ -46,6 +47,12 @@ type Sucursales = {
   telefono: string
   latitud: string   
   longitud: string   
+  activarSpeedy?: boolean
+  hasSpeedyPro?: boolean
+  tokenSpeedy?: string
+  activarPedidoYa?: boolean
+  hasPedidoYaProd?: boolean
+  tokenPedidoYa?: string
 }
 
 type DatosPais = {
@@ -149,10 +156,16 @@ const DialogCreateSucursales = ({ open, onClose, Refrescardata }: Prop) => {
     ciudad: '',
     telefono: '',
     latitud:'',
-    longitud:''
+    longitud:'',
+    activarSpeedy: false,
+    hasSpeedyPro: false,
+    tokenSpeedy: '',
+    activarPedidoYa: false,
+    hasPedidoYaProd: false,
+    tokenPedidoYa: ''
   })
 
-const handleInputChange = (field: keyof Sucursales, value: string | number) => {
+const handleInputChange = (field: keyof Sucursales, value: string | number | boolean) => {
   if (field === 'pais') {
     // Busca el país seleccionado
     const selectedCountry = countryOptions.find(option => option.countryId === Number(value));
@@ -165,11 +178,23 @@ const handleInputChange = (field: keyof Sucursales, value: string | number) => {
       ciudad: ''
     }));
   } else {
-    setData(prevData => ({
-      ...prevData,
-      [field]: value,
-      ...(field === 'estado' && { ciudad: '' })
-    }));
+    setData(prevData => {
+      const updated = {
+        ...prevData,
+        [field]: value,
+        ...(field === 'estado' && { ciudad: '' })
+      };
+
+      if (field === 'activarPedidoYa' && !value) {
+        updated.hasPedidoYaProd = false;
+      }
+
+      if (field === 'activarSpeedy' && !value) {
+        updated.hasSpeedyPro = false;
+      }
+
+      return updated;
+    });
   }
 };
 
@@ -235,20 +260,9 @@ useEffect(() => {
       setAlert({ message: response, severity: 'success' })
 
       Refrescardata()
+      isSubmittingRef.current = false
+      setIsSubmitting(false)
       onClose()
-
-      // Popup grande de confirmacion comentado a solicitud del usuario.
-      // await Swal.fire({
-      //   title: 'Confirmacion',
-      //   text: response || 'Sucursal creada correctamente',
-      //   icon: 'success',
-      //   confirmButtonText: 'Aceptar',
-      //   heightAuto: false
-      // })
-
-      setTimeout(() => {
-        window.location.reload()
-      }, 1200)
     } catch (error) {
       setAlert({ message: String(error), severity: 'error' })
       isSubmittingRef.current = false
@@ -438,6 +452,7 @@ useEffect(() => {
                   placeholder="-69.8116203999998"
                 />
               </Grid>
+              <BranchDeliverySettings data={data} onChange={handleInputChange} />
                 
               <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                 <Button onClick={handleClose} variant='tonal' color='secondary' disabled={isSubmitting}>

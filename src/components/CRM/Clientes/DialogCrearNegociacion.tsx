@@ -1,606 +1,435 @@
-// React Imports
-import { useEffect, useState, useRef } from 'react'
+'use client'
 
-// import type { ChangeEvent } from 'react'
+import { useEffect, useState } from 'react'
 
-// MUI Imports
+import Box from '@mui/material/Box'
 import Drawer from '@mui/material/Drawer'
-import Typography from '@mui/material/Typography'
+import Grid from '@mui/material/Grid'
 import MenuItem from '@mui/material/MenuItem'
+import Typography from '@mui/material/Typography'
 
-// import Switch from '@mui/material/Switch';
-// import Stack from '@mui/material/Stack';
-
-// import Checkbox from '@mui/material/Checkbox'
-// import ListItemText from '@mui/material/ListItemText'
-// import Chip from '@mui/material/Chip'
-import IconButton from '@mui/material/IconButton'
-import Button from '@mui/material/Button'
-
-// import Tooltip from '@mui/material/Tooltip'
-// import InputAdornment from '@mui/material/InputAdornment'
-import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
-
-//import type { SelectChangeEvent } from '@mui/material/Select'
-
-// Third-party Imports
-import { useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { /*description,*/ minLength, nonEmpty, object, pipe, string, number, minValue } from 'valibot'
+import { es } from 'date-fns/locale'
+import { Controller, useForm } from 'react-hook-form'
+import Swal from 'sweetalert2'
+import { nonEmpty, object, pipe, regex, string, trim } from 'valibot'
 import type { InferInput } from 'valibot'
 
-// Type Imports
-// import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanTypes'
-// import type { AppDispatch } from '@/redux-store'
+import CustomTextField from '@core/components/mui/TextField'
+import {
+  NegotiationDrawerFooter,
+  NegotiationDrawerHeader,
+  NegotiationFieldIcon,
+  NegotiationSection,
+  negotiationDrawerContentSx,
+  negotiationDrawerSx
+} from '@/components/Negotiations/NegotiationDrawerParts'
+import {
+  AddNewNegotiation,
+  GetCurrenciesToSelect,
+  GetDeaslsTypesToSelect,
+  GetPlansVentafielToSelect,
+  GetProductsToSelect,
+  GetUserIDBySeller
+} from '@/libs/CRMApi/NegotiationsRequests'
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import type {
-   CustomerServiceSelector, PlansVentafielSelector,
-  ProductSelector, ServiceTypeSelector, CurrencySelector,
+  CurrencySelector,
   NegotiationClient,
+  PlansVentafielSelector,
+  ProductSelector,
+  ServiceTypeSelector
 } from '@/types/apps/CRM/Negotiations/NegotiationsTypes'
 
-// Slice Imports
-// import { /*editTask,*/ deleteTask } from '@/redux-store/slices/kanban'
-
-// Component Imports
-import CustomTextField from '@core/components/mui/TextField'
-import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
-
-// import FiltroTipoPlan from '@/components/CRM/FiltroTipoPlan'
-import {
-  GetCustomerServicesToSelect, GetProductsToSelect,
-  GetDeaslsTypesToSelect, GetCurrenciesToSelect, GetPlansVentafielToSelect,
-  AddNewNegotiation, GetUserIDBySeller 
-} from '@/libs/CRMApi/NegotiationsRequests';
-import Swal from 'sweetalert2'
-
-// Data Imports
-// import { chipColor } from './TaskCard'
-// import select from '../../../@core/theme/overrides/select';
-// import htmlToDraft from 'html-to-draftjs';
-// import { HtmlContext } from 'next/dist/server/future/route-modules/app-page/vendored/contexts/entrypoints'
-
-type NegociacionProspectoProps = {
+type Props = {
   open: boolean
   onClose: () => void
+  OnCreatedSuccessfull: () => void
   prospect: NegotiationClient
 }
 
-type FormData = InferInput<typeof schema>
-
-
-
 const schema = object({
-  description: pipe(string(), nonEmpty('La descripción de la negociación es requerida'), minLength(1)),
-  quantity: pipe(number(), minValue(1, 'La cantidad de transacciones es requerida')),
+  description: pipe(string(), trim(), nonEmpty('La descripción de la negociación es requerida')),
+  quantity: pipe(string(), regex(/^[1-9]\d*$/, 'La cantidad de transacciones debe ser mayor a cero'))
 })
 
-const DialogCrearNegociacion = (props: NegociacionProspectoProps) => {
-  // Props
-  const { open, onClose, prospect } = props
+type FormData = InferInput<typeof schema>
 
-  // States
-  const [date, setDate] = useState<Date | undefined>(new Date())
-  const valor = JSON.parse(localStorage.getItem('Values')!)
-  const [userMagynet, setUserMagynet] = useState<number>(0);
+const DialogCrearNegociacion = ({ open, onClose, OnCreatedSuccessfull, prospect }: Props) => {
+  const [date, setDate] = useState(new Date())
+  const [contractSelected, setContractSelected] = useState(1)
+  const [planSelected, setPlanSelected] = useState<string | number>(0)
+  const [plans, setPlans] = useState<PlansVentafielSelector[]>([])
+  const [products, setProducts] = useState<ProductSelector[]>([])
+  const [serviceTypes, setServiceTypes] = useState<ServiceTypeSelector[]>([])
+  const [currencies, setCurrencies] = useState<CurrencySelector[]>([])
+  const [sellerId, setSellerId] = useState<string>("0")
+  const [userMagynet, setUserMagynet] = useState(0)
+  const [saveError, setSaveError] = useState('')
+  const [successDescription, setSuccessDescription] = useState<string | null>(null)
 
-  // const [badgeText, setBadgeText] = useState(task.badgeText || [])
-  // const [fileName, setFileName] = useState<string>('')
-  // const [comment, setComment] = useState<string>('')
-  // const [typePlanFilter, setTypePlanFilter] = useState<number>(0);
+  const productSelected = 28
+  const serviceTypeSelected = 1
+  const currencySelected = 3
+  const customerServiceSelected = 0
 
-  // const [Data, SetData] = useState<string>();
-  const [contractsSelected, setContractSelected] = useState<number>(1);
-  const [, setCustServForSelect] = useState<CustomerServiceSelector[]>([]);
-  const [custServSelected, ] = useState<number>(0);
-  const [productsForSelect, setProductsForSelect] = useState<ProductSelector[]>([]);
-  const [productsSelected, ProductsServSelected] = useState<string | number>(28);
-  const [quantity, setQuantity] = useState<number>(0);
-  const [description, setDescription] = useState<string>('');
-
-  // const [productsSearchTerm, ProductsServSearchTerm] = useState<string>('');
-  const [serviceTypeForSelect, setServiceTypeForSelect] = useState<ServiceTypeSelector[]>([]);
-  const [serviceTypeSelected, setServiceTypeSelected] = useState<string | number>(1);
-
-  // const [serviceTypeSearchTerm, setServiceTypeSearchTerm] = useState<string>('');
-  const [currencyForSelect, setCurrencyForSelect] = useState<CurrencySelector[]>([]);
-  const [currencySelected, setCurrencySelected] = useState<string | number>(3);
-
-  // const [clientProspect, setClientProspect] = useState<boolean>(currentNegotiation?.customerCode !== null ? true : false);
-  const [PlansVentafielForSelect, setPlansVentafielForSelect] = useState<PlansVentafielSelector[]>([]);
-  const [planventafielSelected, setPlanventafielSelected] = useState<string | number>(0);
-
-  // const [clientProspect, setClientProspect] = useState<boolean>(false);
-
-  // const [currencySearchTerm, setCurrencySearchTerm] = useState<string>('');
-
-  // Refs
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  // Hooks
   const {
+    control,
     handleSubmit,
     reset,
-    formState: { }
+    formState: { errors, isSubmitting }
   } = useForm<FormData>({
-    defaultValues: {
-      description: '',
-      quantity: 0
-    },
+    defaultValues: { description: '', quantity: '0' },
     resolver: valibotResolver(schema)
   })
 
-  // Handle File Upload
-  // const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
-  //   const { files } = event.target
+  useEffect(() => {
+    GetProductsToSelect()
+      .then((items: ProductSelector[]) => setProducts(items))
+      .catch((error: unknown) => console.error('Error fetching products:', error))
+    GetDeaslsTypesToSelect()
+      .then((items: ServiceTypeSelector[]) => setServiceTypes(items))
+      .catch((error: unknown) => console.error('Error fetching service types:', error))
+    GetCurrenciesToSelect()
+      .then((items: CurrencySelector[]) => setCurrencies(items))
+      .catch((error: unknown) => console.error('Error fetching currencies:', error))
+    GetPlansVentafielToSelect()
+      .then((items: PlansVentafielSelector[]) => setPlans(items))
+      .catch((error: unknown) => console.error('Error fetching plans:', error))
 
-  //   if (files && files.length !== 0) {
-  //     setFileName(files[0].name)
-  //   }
-  // }
+    try {
+      const storedUser = JSON.parse(localStorage.getItem('Values') || '{}')
 
-  // Close Drawer
+      if (storedUser?.sellerId != null) {
+        setSellerId(storedUser.sellerId)
+        GetUserIDBySeller(storedUser.sellerId)
+          .then((id: number) => setUserMagynet(Number(id)))
+          .catch((error: unknown) => console.error('Error fetching user ID:', error))
+      }
+    } catch (error) {
+      console.error('Error reading the current user:', error)
+    }
+  }, [])
+
   const handleClose = () => {
-    onClose()
-
-    // reset({ title: task.title })
-
-    // setBadgeText(task.badgeText || [])
+    reset({ description: '', quantity: '0' })
     setDate(new Date())
+    setContractSelected(1)
+    setPlanSelected(0)
+    setSaveError('')
+    onClose()
+  }
 
-    // setFileName('')
-    // setComment('')
+  const handleSave = async (data: FormData) => {
+    setSaveError('')
 
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''
+    try {
+      await AddNewNegotiation({
+        CurrencyID: currencySelected,
+        Amount: planSelected,
+        Name: data.description,
+        ContactDocument: prospect.ClienteId ? prospect.ClienteId : prospect.contactCode,
+        ProductID: productSelected,
+        ContactName: prospect.contactName,
+        UnitPrice: planSelected,
+        CompanyID: 'TB',
+        DealsTypeID: serviceTypeSelected,
+        PhaseID: 1,
+        CustomerCode: prospect.clientCode,
+        CustomerServiceId: customerServiceSelected,
+        ContractTimeID: contractSelected,
+        Quantity: Number(data.quantity),
+        FinalDate: date,
+        CreatedBy: userMagynet,
+        SellerID: sellerId,
+        ResponsibleID: sellerId,
+        UpdatedBy: userMagynet
+      })
+
+      setSuccessDescription(data.description)
+      OnCreatedSuccessfull();
+      handleClose()
+    } catch (error) {
+      console.error('Error creating negotiation:', error)
+      setSaveError('No se pudo crear la negociación. Inténtalo de nuevo.')
     }
   }
 
-  const getUserId = async () => {
-    await GetUserIDBySeller(valor.sellerId)
-      .then((resp) => {
-        setUserMagynet(Number(resp));
-      })
-      .catch((error) => {
-        console.error('Error fetching user ID:', error);
-      });
-  }
-
-  useEffect(() => {
-    getUserId();
-  }, [])
-
-  // Update Task
-  const updateTask = async () => {
-    // dispatch(editTask({ id: task.id, title: data.title, badgeText, dueDate: date }))
-    // handleClose()
-    await AddNewNegotiation({
-      CurrencyID: currencySelected,
-
-      Amount: planventafielSelected,
-      Name: description,
-      ContactDocument: prospect.ClienteId ? prospect.ClienteId : prospect.contactCode,
-      ProductID: productsSelected,
-      ContactName: prospect.contactName,
-      UnitPrice: planventafielSelected,
-      CompanyID: 'TB',
-      DealsTypeID: serviceTypeSelected,
-      PhaseID: 1,
-      CustomerCode: prospect.clientCode,
-      CustomerServiceId: custServSelected,
-      ContractTimeID: contractsSelected,
-      Quantity: quantity,
-      FinalDate: date ? new Date(date) : new Date(),
-      CreatedBy: userMagynet,
-      SellerID: Number(valor.sellerId),
-      ResponsibleID: Number(valor.sellerId),
-      UpdatedBy: userMagynet
-
-      
-      // Comment: "",
-      // Probability: 0,
-      // InitialDate: new Date(),
-      // SupportSellerId: null,
-    })
-      .then(() => {
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Negociacion Creada',
-          text: 'Se a creado la negociacion ' + description + " con exito",
-          confirmButtonText: 'Aceptar'
-        }).then(() => {
-          handleClose();
-        })
-
-      })
-      .finally(() => {
-        handleClose();
-      })
-      ;
-  }
-
-  // Handle Reset
-  // const handleReset = () => {
-  //   setDrawerOpen(false)
-  //   dispatch(deleteTask(task.id))
-
-  //   const updatedColumns = columns.map(column => {
-  //     return {
-  //       ...column,
-  //       taskIds: column.taskIds.filter(taskId => taskId !== task.id)
-  //     }
-  //   })
-
-  //   setColumns(updatedColumns)
-  // }
-
-  
-
-  const GetCustomerServicesForSelect = async () => {
-    await GetCustomerServicesToSelect().then((resp: CustomerServiceSelector[]) => {
-
-      setCustServForSelect(resp)
-    })
-  }
-
-  const GetProductsForSelect = async () => {
-    await GetProductsToSelect().then((resp: ProductSelector[]) => {
-
-      setProductsForSelect(resp)
-    })
-  }
-
-  const GetDeaslsTypesForSelect = async () => {
-    await GetDeaslsTypesToSelect().then((resp: ServiceTypeSelector[]) => {
-
-      setServiceTypeForSelect(resp)
-    })
-  }
-
-  const GetCurrenciesForSelect = async () => {
-    await GetCurrenciesToSelect().then((resp: CurrencySelector[]) => {
-
-      setCurrencyForSelect(resp)
-    })
-  }
-
-  const GetPlansVentafielForSelect = async () => {
-    await GetPlansVentafielToSelect().then((resp: PlansVentafielSelector[]) => {
-
-      setPlansVentafielForSelect(resp)
-    })
-  }
-
-
-  useEffect(() => {
-    GetCustomerServicesForSelect();
-    GetProductsForSelect();
-    GetDeaslsTypesForSelect();
-    GetCurrenciesForSelect();
-    GetPlansVentafielForSelect();
-  }, [])
-
-
-  // To set the initial values according to the task
-  useEffect(() => {
-    // reset({ title: task.title })
-
-    // setBadgeText(task.badgeText || [])
-    setDate(new Date())
-  }, [reset])
-
-  // const ValorData = (datos: number) => {
-  //   setTypePlanFilter(datos);
-
-  // }
-
-
-  const OnContractSelected = (contractCode: number) => {
-
-    setContractSelected(contractCode);
-  }
-
-
-  const OnPlanventafielSelected = (custServCode: string) => {
-
-    setPlanventafielSelected(custServCode);
-  }
-
- 
-
-
-  // const onSwitchChange = (value: boolean) => {
-
-  //   setClientProspect(value);
-  // }
+  const hasProduct = products.some(item => String(item.productCode) === String(productSelected))
+  const hasServiceType = serviceTypes.some(item => String(item.serviceTypeCode) === String(serviceTypeSelected))
+  const hasCurrency = currencies.some(item => String(item.currencyCode) === String(currencySelected))
 
   return (
-    <div>
-      <Drawer
-        open={open}
-        anchor='right'
-        variant='temporary'
-        ModalProps={{ keepMounted: true }}
-        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400, md: 1000 } } }}
-        onClose={handleClose}
+    <Drawer
+      open={open}
+      anchor='right'
+      variant='temporary'
+      ModalProps={{ keepMounted: true }}
+      PaperProps={{ 'aria-labelledby': 'crear-negociacion-cliente-title' }}
+      SlideProps={{
+        onExited: () => {
+          if (!successDescription) return
+
+          setSuccessDescription(null)
+          void Swal.fire({
+            icon: 'success',
+            title: 'Negociación creada',
+            text: 'Se ha creado la negociación ' + successDescription + ' con éxito',
+            confirmButtonText: 'Aceptar'
+          })
+        }
+      }}
+      onClose={() => {
+        if (!isSubmitting) handleClose()
+      }}
+      sx={negotiationDrawerSx}
+    >
+      <Box
+        component='form'
+        noValidate
+        onSubmit={handleSubmit(handleSave)}
+        sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}
       >
-        <div className='flex justify-between items-center pli-6 plb-5 border-be'>
-          <Typography variant='h5'>Crear Negociación de Cliente</Typography>
-          <IconButton size='small' onClick={handleClose}>
-            <i className='tabler-x text-2xl text-textPrimary' />
-          </IconButton>
-        </div>
-        <div className='p-6'>
-          <form className='flex flex-col gap-y-5' onSubmit={handleSubmit(updateTask)}>
-            <Box sx={{ flexGrow: 1 }}>
-              <Grid container spacing={3} >
-                <Grid item xs={6}>
-                  <Grid item xs={12}>
-                    <Grid item xs={5}>
-                      <CustomTextField
-                        fullWidth
-                        label='Descripcion'
-                        value={description}
-                        onChange={e => setDescription(e.target.value)}
-                      />
-                    </Grid>
-                  </Grid>
-                  <br />
+        <NegotiationDrawerHeader
+          title='Crear Negociación de Cliente'
+          titleId='crear-negociacion-cliente-title'
+          subtitle='Registra una nueva oportunidad de venta'
+          onClose={handleClose}
+          disabled={isSubmitting}
+        />
 
-                  <Grid container spacing={1} >
-                    <Grid item xs={7}>
-                      {/* <FiltroTipoPlan ValorData={x => ValorData(Number(x))} size='is-[250px]' valordefecto={0} label='Tipo de Plan' /> */}
-                      <CustomTextField
-                        select
-                        fullWidth
-                        label='Plan'
-                        value={planventafielSelected}
-                        onChange={x => {
-                          OnPlanventafielSelected(x.target.value)
-                        }}
-                      >
-                        {/* Campo de búsqueda */}
-
-                        <MenuItem value={0}>
-                          Todos los Planes
-                        </MenuItem>
-                        {
-                          PlansVentafielForSelect?.map((plan) => (
-                            <MenuItem value={plan?.planPrice} key={plan?.planCode}>
-                              {plan?.planNames}
-                            </MenuItem>
-                          ))
-                        }
-                      </CustomTextField>
-                    </Grid>
-                    <Grid item xs={5}>
-                      <CustomTextField
-                        fullWidth
-                        label='Cantidad de transacciones'
-                        value={quantity}
-                        onChange={e => setQuantity(Number(e.target.value))}
-                      />
-                    </Grid>
-                  </Grid>
-
-                  <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      select
-                      disabled
-                      fullWidth
-                      label='Cliente'
-                      value={prospect.ClienteId}
-                    >
-                      <MenuItem value={prospect.ClienteId}>
-                        {prospect.ClienteName}
-                      </MenuItem>
-                    </CustomTextField>
-                  </Grid>
-
-                  <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      select
-                      disabled
-                      fullWidth
-                      label='Contacto'
-                      value={prospect.contactCode}
-                    >
-                      <MenuItem value={prospect.contactCode}>
-                        {prospect.contactName}
-                      </MenuItem>
-
-                    </CustomTextField>
-
-                  </Grid>
-                  <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      select
-                      fullWidth
-                      label='Contrato'
-                      value={contractsSelected}
-                      onChange={x => {
-                        OnContractSelected(Number(x.target.value))
-                      }}
-                    >
-
-                      {
-                        [1, 2, 3, 4, 5, 6].map(id => (
-                          <MenuItem value={id} key={id}>
-                            a {id === 1 ? id + ' año' : id + ' años'}
-                          </MenuItem>
-                        ))
-                      }
-                    </CustomTextField>
-
-                  </Grid>
-                  <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      select
-                      disabled
-                      fullWidth
-                      label='Vendedor'
-                      value={prospect.salesPersonName || 'No disponible'}
-                    >
-                      <MenuItem value={prospect.salesPersonName || 'No disponible'}>
-                        {prospect.salesPersonName || 'No disponible'}
-                      </MenuItem>
-                    </CustomTextField>
-
-                  </Grid>
-                </Grid>
-                <Grid item xs={6}>
-                  <Grid item xs={12}>
-                    <CustomTextField
-                      select
-                      label="Producto"
-                      onChange={x => {
-                        ProductsServSelected(x.target.value)
-                      }}
-                      value={productsSelected}
-                      fullWidth
-                      disabled={true}
-                    >
-                      <MenuItem value="Todos">
-                        Todos los Productos
-                      </MenuItem>
-                      {
-                        productsForSelect.map(product => (
-                          <MenuItem key={product?.productCode} value={product?.productCode} >
-                            {product?.producName}
-                          </MenuItem>
-                        ))
-                      }
-
-
-                    </CustomTextField>
-                  </Grid>
-                  <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      fullWidth
-                      label='Total'
-                      value={planventafielSelected}
-                      disabled={true}
-                    />
-
-                  </Grid>
-                  <br />
-                  <Grid item xs={12}>
-                    <CustomTextField
-                      select
-                      label="service"
-                      onChange={x => {
-                        setServiceTypeSelected(x.target.value)
-                      }}
-                      value={serviceTypeSelected}
-                      fullWidth
-                      disabled={true}
-                    >
-                      <MenuItem value="Todos">
-                        Todos los Servicios
-                      </MenuItem>
-                      {
-                        serviceTypeForSelect.map(serviceType => (
-                          <MenuItem key={serviceType.serviceTypeCode} value={serviceType.serviceTypeCode} >
-                            {serviceType.serviceTypeName}
-                          </MenuItem>
-                        ))
-                      }
-
-
-                    </CustomTextField>
-                  </Grid>
-
-                  <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      fullWidth
-                      label='Moneda'
-                      select
-                      onChange={x => {
-                        setCurrencySelected(x.target.value)
-                      }}
-                      value={currencySelected}
-                      disabled={true}
-                    >
-                      <MenuItem value="Todos">
-                        Todas las Monedas
-                      </MenuItem>
-                      {
-                        currencyForSelect.map(currency => (
-                          <MenuItem key={currency?.currencyCode} value={currency?.currencyCode} >
-                            {currency?.currencyName}
-                          </MenuItem>
-                        ))
-                      }
-                    </CustomTextField>
-
-                  </Grid>
-                  <br />
-                  <Grid item xs={12}>
-                    <AppReactDatepicker
-                      selected={date ? new Date(date) : new Date()}
-                      id='basic-input'
-                      onChange={(date: Date | null) => {
-                        date !== null && setDate(date)
-                      }}
-                      placeholderText='Click to select a date'
-                      dateFormat={'d MMMM, yyyy'}
-                      customInput={<CustomTextField label='Due Date' fullWidth />}
-                    />
-                  </Grid>
-                  <br />
-                  <Grid item xs={12}>
-
-                    <CustomTextField
-                      select
-                      fullWidth
-                      disabled
-                      label='Servicio al Cliente'
-                      value={prospect.customerService || 'No disponible'}
-                    >
-                      <MenuItem value={prospect.customerService || 'No disponible'}>
-                        {prospect.customerService || 'No disponible'}
-                      </MenuItem>
-                    </CustomTextField>
-
-                  </Grid>
-                </Grid>
+        <Box sx={negotiationDrawerContentSx}>
+          <NegotiationSection title='Cliente y Contacto' icon='user' color='primary'>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  select
+                  disabled
+                  fullWidth
+                  label='Cliente'
+                  value={prospect.ClienteId}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='building' /> }}
+                >
+                  <MenuItem value={prospect.ClienteId}>{prospect.ClienteName}</MenuItem>
+                </CustomTextField>
               </Grid>
-            </Box>
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  select
+                  disabled
+                  fullWidth
+                  label='Contacto'
+                  value={prospect.contactCode}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='user' /> }}
+                >
+                  <MenuItem value={prospect.contactCode}>{prospect.contactName}</MenuItem>
+                </CustomTextField>
+              </Grid>
+            </Grid>
+          </NegotiationSection>
 
-            <br />
-            <div className='flex gap-4'>
+          <NegotiationSection title='Detalle de la Negociación' icon='tag' color='info'>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={4}>
+                <Controller
+                  name='description'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      required
+                      label='Descripción'
+                      placeholder='Nombre de la negociación'
+                      error={!!errors.description}
+                      helperText={errors.description?.message}
+                      InputProps={{ startAdornment: <NegotiationFieldIcon icon='tag' /> }}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <CustomTextField
+                  select
+                  disabled
+                  fullWidth
+                  label='Tipo de servicio'
+                  value={hasServiceType ? serviceTypeSelected : ''}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='apps' /> }}
+                >
+                  <MenuItem value=''>No disponible</MenuItem>
+                  {serviceTypes.map(item => (
+                    <MenuItem key={item.serviceTypeCode} value={item.serviceTypeCode}>{item.serviceTypeName}</MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <CustomTextField
+                  select
+                  disabled
+                  fullWidth
+                  label='Producto'
+                  value={hasProduct ? productSelected : ''}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='package' /> }}
+                >
+                  <MenuItem value=''>No disponible</MenuItem>
+                  {products.map(product => (
+                    <MenuItem key={product.productCode} value={product.productCode}>{product.producName}</MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+            </Grid>
+          </NegotiationSection>
 
+          <NegotiationSection title='Plan y Condiciones' icon='stack-2' color='success'>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  label='Plan'
+                  value={planSelected}
+                  onChange={event => setPlanSelected(event.target.value)}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='stack-2' /> }}
+                >
+                  <MenuItem value={0}>Todos los Planes</MenuItem>
+                  {plans.map(plan => (
+                    <MenuItem value={plan.planPrice} key={plan.planCode}>{plan.planNames}</MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  select
+                  fullWidth
+                  required
+                  label='Contrato'
+                  value={contractSelected}
+                  onChange={event => setContractSelected(Number(event.target.value))}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='file-text' /> }}
+                >
+                  {[1, 2, 3, 4, 5, 6].map(id => (
+                    <MenuItem value={id} key={id}>{id === 1 ? 'A 1 año' : 'A ' + id + ' años'}</MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  select
+                  disabled
+                  fullWidth
+                  label='Moneda'
+                  value={hasCurrency ? currencySelected : ''}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='currency-dollar' /> }}
+                >
+                  <MenuItem value=''>No disponible</MenuItem>
+                  {currencies.map(currency => (
+                    <MenuItem key={currency.currencyCode} value={currency.currencyCode}>{currency.currencyName}</MenuItem>
+                  ))}
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
+                <CustomTextField
+                  disabled
+                  fullWidth
+                  label='Total'
+                  value={planSelected}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='currency-dollar' /> }}
+                />
+              </Grid>
+            </Grid>
+          </NegotiationSection>
 
-              <Button variant='tonal' color='secondary' type='button' onClick={handleClose}>
-                Cancelar
-              </Button>
+          <NegotiationSection title='Volumen y Operación' icon='building-store' color='warning'>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6}>
+                <Controller
+                  name='quantity'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      required
+                      type='number'
+                      label='Cantidad de transacciones'
+                      error={!!errors.quantity}
+                      helperText={errors.quantity?.message}
+                      inputProps={{ min: 1, step: 1 }}
+                      InputProps={{ startAdornment: <NegotiationFieldIcon icon='chart-line' /> }}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  fullWidth
+                  label='Cantidad de sucursales'
+                  value='No disponible'
+                  InputProps={{ readOnly: true, startAdornment: <NegotiationFieldIcon icon='building-store' /> }}
+                />
+              </Grid>
+            </Grid>
+          </NegotiationSection>
 
-              <Button variant='contained' color='primary' onClick={() => updateTask()} >
-                Guardar
-              </Button>
+          <NegotiationSection title='Equipo comercial' icon='users' color='info'>
+            <Grid container spacing={3}>
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  select
+                  disabled
+                  fullWidth
+                  label='Vendedor'
+                  value={prospect.salesPersonName || 'No disponible'}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='user' /> }}
+                >
+                  <MenuItem value={prospect.salesPersonName || 'No disponible'}>{prospect.salesPersonName || 'No disponible'}</MenuItem>
+                </CustomTextField>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <CustomTextField
+                  select
+                  disabled
+                  fullWidth
+                  label='Servicio al Cliente'
+                  value={prospect.customerService || 'No disponible'}
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='headset' /> }}
+                >
+                  <MenuItem value={prospect.customerService || 'No disponible'}>{prospect.customerService || 'No disponible'}</MenuItem>
+                </CustomTextField>
+              </Grid>
+            </Grid>
+          </NegotiationSection>
 
-              {/*
-              <Button variant='tonal' color='error' type='reset' onClick={handleReset}>
-                Eliminar
-              </Button> */}
-            </div>
-          </form>
-        </div>
-      </Drawer>
-    </div>
+          <NegotiationSection title='Fecha de cierre' icon='calendar-event' color='primary'>
+            <AppReactDatepicker
+              selected={date}
+              id='negociacion-cliente-close-date'
+              onChange={(selectedDate: Date | null) => {
+                if (selectedDate) setDate(selectedDate)
+              }}
+              locale={es}
+              dateFormat="d 'de' MMMM 'de' yyyy"
+              customInput={
+                <CustomTextField
+                  required
+                  fullWidth
+                  label='Fecha de cierre'
+                  InputProps={{ startAdornment: <NegotiationFieldIcon icon='calendar-event' /> }}
+                />
+              }
+            />
+          </NegotiationSection>
+
+          {saveError && <Typography color='error' role='alert' variant='body2'>{saveError}</Typography>}
+        </Box>
+
+        <NegotiationDrawerFooter onClose={handleClose} isSubmitting={isSubmitting} />
+      </Box>
+    </Drawer>
   )
 }
 

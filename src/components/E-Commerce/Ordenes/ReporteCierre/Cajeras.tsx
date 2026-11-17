@@ -93,7 +93,8 @@ const columnHelper = createColumnHelper<CajeraRow>()
 
 const Cajeras = () => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
-  const showSucursalFilter = Number(valor.userSucursal) === Number(valor.empresaId)
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
+  const showSucursalFilter = !isBranchLimited
 
   const [data, setData] = useState<CajeraRow[]>([])
   const [loading, setLoading] = useState<boolean>(false)
@@ -141,6 +142,10 @@ const Cajeras = () => {
       setLoading(true)
 
       try {
+        const currentSucursalId = showSucursalFilter
+          ? (filterSucursal !== '0' ? filterSucursal : undefined)
+          : (isBranchLimited ? String(valor.userSucursal) : undefined)
+
         const params = {
           empresaId: valor.empresaId,
           pageNumber,
@@ -149,7 +154,7 @@ const Cajeras = () => {
           ...(fechaYear !== '0' ? { anio: fechaYear } : {}),
           ...(fechaMonth !== '0' ? { mes: fechaMonth } : {}),
           ...(fechaDay !== '0' ? { dia: fechaDay } : {}),
-          ...(filterSucursal !== '0' ? { sucursalId: filterSucursal } : {})
+          ...(currentSucursalId ? { sucursalId: currentSucursalId } : {})
         }
 
         const response = await GetCajeraResumen(params) as PagedResponse<CajeraResumen>

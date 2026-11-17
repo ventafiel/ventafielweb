@@ -14,18 +14,18 @@ export default function FooterPalapizza({ cartCount, confirmOrderPath, onSaveChe
     const subTotalCart = useStoreEcommerce(state => state.subTotalCart);
     
     return (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E0E0E0] bg-white">
-            <div className="mx-auto flex h-[64px] max-w-[1180px] shrink-0 items-center justify-between px-[22px] py-[14px]">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/[0.03] bg-white shadow-[0_-3px_16px_rgba(0,0,0,0.025)]">
+            <div className="mx-auto flex h-[64px] max-w-[1180px] shrink-0 items-center justify-between px-3 py-2">
                 <div className="flex items-center justify-between w-full">
-                    <div className="leading-tight text-[#111827]">
-                        <div className="text-[17px] sm:text-[18px] font-medium">Subtotal</div>
-                        <div className="text-[18px] sm:text-[20px] font-semibold">${subTotalCart.toFixed(2)}</div>
+                    <div className="leading-tight text-[#111111]">
+                        <div className="text-xs font-normal text-[#555]">Subtotal</div>
+                        <div className="text-lg font-bold">RD${subTotalCart.toFixed(2)}</div>
                     </div>
 
                     <Link
                         href={confirmOrderPath}
                         onClick={onSaveCheckoutContext}
-                        className="flex items-center justify-center gap-[1px] rounded-[8px] bg-[#FE281D] px-[15px] py-[7px]"
+                        className="flex items-center justify-center gap-1 rounded-full bg-[#ff252e] px-5 py-2 transition-colors hover:bg-[#e51c25]"
                     >
                         <span
                             style={{
@@ -34,7 +34,7 @@ export default function FooterPalapizza({ cartCount, confirmOrderPath, onSaveChe
                                 fontFamily: "Mulish, sans-serif",
                                 fontSize: "14px",
                                 fontStyle: "normal",
-                                fontWeight: 500,
+                                fontWeight: 700,
                                 lineHeight: "170%",
                                 textTransform: "capitalize",
                             }}

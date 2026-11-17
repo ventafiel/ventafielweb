@@ -7,9 +7,9 @@ import CalendarWrapperNegociaciones from './CalendarWrapperNegociaciones'
 
 const Calendario = () => {
   return (
-    <Card className='overflow-visible'>
-      <AppFullCalendar className='app-calendar'>
-        <div className='p-6 pbe-0 flex-grow overflow-visible bg-backgroundPaper rounded-e-[6px] rounded-s-[6px] md:rounded-s-[0px]'>
+    <Card sx={{ overflow: 'visible', borderRadius: 3 }}>
+      <AppFullCalendar className='app-calendar negotiations-calendar'>
+        <div className='crm-calendar-content'>
           <CalendarWrapperNegociaciones />
         </div>
       </AppFullCalendar>

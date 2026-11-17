@@ -164,6 +164,8 @@ const TableProducts = ({ tableData, params }: Props) => {
 
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const isPalaPizza = IsPalaPizza(valor.empresaId);
+  const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId));
+  const showSucursalFilter = !isBranchLimited;
 
   // // States
   // const [addUserOpen, setAddUserOpen] = useState(false)
@@ -188,7 +190,7 @@ const TableProducts = ({ tableData, params }: Props) => {
   const [giftProduct, setGiftProduct] = useState<ProductosTypes2 | null>(null)
 
   const [sucursales, setSucursales] = useState<SucursalesTypes[]>([])
-  const [statusSucursal, setStatusSucursal] = useState<string>('0')
+  const [statusSucursal, setStatusSucursal] = useState<string>(() => isBranchLimited ? String(valor.userSucursal) : '0')
 
   useEffect(() => {
     if (!isPalaPizza || !valor?.rnc) return
@@ -201,14 +203,20 @@ const TableProducts = ({ tableData, params }: Props) => {
       .then((sucursalesData) => {
         if (!isActive) return
 
-        const sucursalesDisponibles = Array.isArray(sucursalesData) ? sucursalesData : []
+        let sucursalesDisponibles = Array.isArray(sucursalesData) ? sucursalesData : []
 
-        setSucursales(sucursalesDisponibles)
-
-        if (sucursalesDisponibles.length > 0) {
-          setStatusSucursal(String(sucursalesDisponibles[0].empresaid))
+        if (isBranchLimited) {
+          sucursalesDisponibles = sucursalesDisponibles.filter(s => Number(s.empresaid) === Number(valor.userSucursal))
+          setSucursales(sucursalesDisponibles)
+          setStatusSucursal(String(valor.userSucursal))
         } else {
-          setStatusSucursal('0')
+          setSucursales(sucursalesDisponibles)
+
+          if (sucursalesDisponibles.length > 0) {
+            setStatusSucursal(String(sucursalesDisponibles[0].empresaid))
+          } else {
+            setStatusSucursal('0')
+          }
         }
       })
       .finally(() => {
@@ -220,7 +228,7 @@ const TableProducts = ({ tableData, params }: Props) => {
     return () => {
       isActive = false
     }
-  }, [isPalaPizza, valor?.rnc])
+  }, [isPalaPizza, valor?.rnc, isBranchLimited, valor?.userSucursal])
 
   useEffect(() => {
     if (isSucursalesLoading) return
@@ -811,7 +819,7 @@ const TableProducts = ({ tableData, params }: Props) => {
           <Grid container spacing={0} sx={{ width: 'auto', gap: '10px' }}>
 
             {
-              isPalaPizza && (
+              isPalaPizza && showSucursalFilter && (
                 <Grid item xs='auto'>
                   <CustomTextField
                     select

@@ -80,6 +80,7 @@ import type { ColumnType, TaskType, NegotiationType } from '@/types/apps/kanbanT
 import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux-store'
 import { getCurrentTask } from '@/redux-store/slices/kanban'
+import { MagyNetApi } from '@/libs/ApiConfi';
 
 type ReporteCierreDetailsProps = {
     open: boolean
@@ -169,6 +170,17 @@ const formatDate = (value?: string | null) => {
     return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('es-DO')
 }
 
+const formatPrice = (value: number | string | null | undefined) => {
+    if (value === null || value === undefined || value === '') return '$0.00'
+
+    const cleanValue = typeof value === 'string' ? value.replace(/,/g, '') : value
+    const num = Number(cleanValue)
+
+    if (isNaN(num)) return '$0.00'
+
+    return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
 const ExpandableText = ({ text, max = 150 }: { text: string; max?: number }) => {
     const [expanded, setExpanded] = useState(false)
 
@@ -218,7 +230,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
 
     const [openAgendarCita, setOpenAgendarCita] = useState(false)
     const [typeAgenda, setTypeAgenda] = useState<number>(1)
-    const [selectedDealForCita, setSelectedDealForCita] = useState({ id: 0, title: '', description: '' })
+    const [selectedDealForCita, setSelectedDealForCita] = useState({ id: 0, title: '', description: '', sellerId: '' })
 
     const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
     const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState({ id: 0, title: '', description: '' })
@@ -226,6 +238,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
     const [actualDealId, setActualDealId] = useState<number | undefined>(undefined)
     const [handleNewTask, setHandleNewTask] = useState(false)
     const [internalRequestDialogOpen, setInternalServiceRequestsDialogOpen] = useState(false)
+    const [sellerIdFromDeal, setSellerIdFromDeal] = useState<string>("")
 
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
     const [deleteDealId, setDeleteDealId] = useState<number | null>(null)
@@ -309,7 +322,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             const token = await getToken()
 
             const response = await fetch(
-                `https://apicloud.magycorp.com:48028/api/deals/DealReportByPhase?companyID=TB&Year=2025&DealsMonth=${month}&SellerId=${sellerId}&PhaseID=${phaseId}&DateFilter=3&Close=true&limit=9999&Page=1&currentUserId=1369&CompanySelected=TB`,
+                `${MagyNetApi}/deals/DealReportByPhase?companyID=TB&Year=2025&DealsMonth=${month}&SellerId=${sellerId}&PhaseID=${phaseId}&DateFilter=3&Close=true&limit=9999&Page=1&currentUserId=1369&CompanySelected=TB`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -403,7 +416,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                        setSelectedDealForCita({ id: deal.DealsId, title: titleForDialogs, description })
+                        setSelectedDealForCita({ id: deal.DealsId, title: titleForDialogs, description, sellerId: deal.SellerId.toString() })
                         setTypeAgenda(1)
                         setOpenAgendarCita(true)
                     }
@@ -415,7 +428,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 menuItemProps: {
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
-                        setSelectedDealForCita({ id: deal.DealsId, title: titleForDialogs, description })
+                        setSelectedDealForCita({ id: deal.DealsId, title: titleForDialogs, description, sellerId: deal.SellerId.toString() })
                         setTypeAgenda(3)
                         setOpenAgendarCita(true)
                     }
@@ -463,6 +476,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
                         setActualDealId(deal.DealsId)
+                        setSellerIdFromDeal(deal.SellerId.toString())
                         setHandleNewTask(true)
                     }
                 }
@@ -474,6 +488,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                     className: 'flex items-center gap-2 text-textSecondary',
                     onClick: () => {
                         setActualDealId(deal.DealsId)
+                        setSellerIdFromDeal(deal.SellerId.toString())
                         setInternalServiceRequestsDialogOpen(true)
                     }
                 }
@@ -578,7 +593,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 header: 'P.Unitario',
                 cell: ({ row }) => (
                     <Typography className='font-medium text-center' color='text.primary'>
-                        ${Number(row.original.UnitPrice ?? 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {formatPrice(row.original.UnitPrice)}
                     </Typography>
                 )
             }),
@@ -665,8 +680,26 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
         [handleViewNegotiation, nPhases]
     )
 
+    const filteredData = useMemo(() => {
+        return data.filter(item => {
+            const phase = (
+                item.PhaseName ||
+                item.PhaseDescription ||
+                nPhases.find(p => p.Id === item.PhaseId)?.Name ||
+                ''
+            ).toLowerCase().trim()
+
+            const phaseId = Number(item.PhaseId)
+
+            if (phaseId === 6 || phaseId === 8) return false
+            if (phase.includes('ganad') || phase.includes('perdid')) return false
+
+            return true
+        })
+    }, [data, nPhases])
+
     const table = useReactTable({
-        data: data,
+        data: filteredData,
         columns,
         filterFns: {
             fuzzy: fuzzyFilter
@@ -749,7 +782,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                                 </div>
                             </div>
                             <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-                                <Buttonexport data={data} />
+                                <Buttonexport data={filteredData} />
                             </div>
                         </CardContent>
                         <div className='overflow-x-auto'>
@@ -843,6 +876,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
                 onClose={() => setOpenAgendarCita(false)}
                 title={selectedDealForCita.title}
                 dealId={selectedDealForCita.id}
+                sellerId={selectedDealForCita.sellerId}
                 description={selectedDealForCita.description}
             />
 
@@ -854,6 +888,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
 
             <InternalServiceRequestsTable
                 dealId={actualDealId}
+                sellerId={sellerIdFromDeal}
                 internalRequestDialogOpen={internalRequestDialogOpen}
                 setInternalServiceRequestsDialogOpen={setInternalServiceRequestsDialogOpen}
             />
