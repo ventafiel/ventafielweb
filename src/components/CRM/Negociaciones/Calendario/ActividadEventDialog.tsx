@@ -1,5 +1,10 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import { ContentState, EditorState } from 'draft-js'
+import type { EntityInstance } from 'draft-js'
+
+import AppReactDraftWysiwyg from '@/libs/styles/AppReactDraftWysiwyg'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
@@ -12,13 +17,68 @@ import Typography from '@mui/material/Typography'
 import { ACTIVITY_TYPES, isActivityOverdue, parseCalendarDate } from './calendarActivities'
 import type { CalendarActivity } from './calendarActivities'
 
-const Field = ({ label, value }: { label: string; value?: string }) =>
+// Reutilizamos el editor en modo lectura para mostrar las notas de actividades y citas.
+// CitaEventDialog también utiliza este componente; el formato se mantiene en una sola implementación.
+export const ActivityNotesContent = ({ value }: { value: string }) => {
+  const [editorState, setEditorState] = useState(() =>
+    EditorState.createWithContent(ContentState.createFromText(value))
+  )
+
+  useEffect(() => {
+    let cancelled = false
+
+    setEditorState(EditorState.createWithContent(ContentState.createFromText(value)))
+
+    // Conservamos las notas antiguas en texto simple y recuperamos el formato de las nuevas.
+    if (/<\/?[a-z][^>]*>/i.test(value)) {
+      void import('html-to-draftjs').then(({ default: htmlToDraft }) => {
+        if (cancelled) return
+        const { contentBlocks, entityMap } = htmlToDraft(value)
+        let content = ContentState.createFromBlockArray(contentBlocks, entityMap)
+
+        // Los enlaces solo pueden abrir páginas web o direcciones de correo.
+        entityMap?.forEach((entity: EntityInstance, key: string) => {
+          if (entity.getType() === 'LINK' && !/^(https?:\/\/|mailto:)/i.test(entity.getData().url || '')) {
+            content = content.mergeEntityData(key, { url: '' })
+          }
+        })
+        setEditorState(EditorState.createWithContent(content))
+      })
+    }
+
+    return () => {
+      cancelled = true
+    }
+  }, [value])
+
+  return (
+    <AppReactDraftWysiwyg
+      editorState={editorState}
+      readOnly
+      toolbarHidden
+      ariaLabel='Notas de la actividad'
+      boxProps={{
+        sx: {
+          '& .rdw-editor-wrapper': { border: 0 },
+          '& .rdw-editor-wrapper .rdw-editor-main': { minHeight: 0, p: 0, overflowWrap: 'anywhere' },
+          '& .public-DraftStyleDefault-block': { my: 1 }
+        }
+      }}
+    />
+  )
+}
+
+const Field = ({ label, value, richText = false }: { label: string; value?: string; richText?: boolean }) =>
   value ? (
     <Grid item xs={12} sm={6}>
       <Typography variant='caption' color='text.secondary'>
         {label}
       </Typography>
-      <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{value}</Typography>
+      {richText ? (
+        <ActivityNotesContent value={value} />
+      ) : (
+        <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{value}</Typography>
+      )}
     </Grid>
   ) : null
 
@@ -54,7 +114,7 @@ const ActividadEventDialog = ({ activity, onClose }: { activity: CalendarActivit
           <Field label='Responsable / Creador' value={activity.responsibleName} />
           <Field label='Objetivo / Asunto' value={activity.subject} />
           <Field label='Estado registrado' value={activity.status} />
-          <Field label='Descripción' value={activity.description} />
+          <Field label='Descripción' value={activity.description} richText />
           <Field label='Conclusión' value={activity.conclusion} />
         </Grid>
       </DialogContent>

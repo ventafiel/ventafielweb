@@ -55,6 +55,7 @@ import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewIn
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import type { ScheduleDealDetails } from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
 import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
 import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
@@ -272,7 +273,7 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
 
   // const [selectedYear, setSelectedYear] = useState<number>(0)
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
-  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string, sellerId: string }>({ id: 0, title: '', description: '', sellerId: '' })
+  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string, sellerId: string, negotiation?: ScheduleDealDetails }>({ id: 0, title: '', description: '', sellerId: '' })
   const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
   const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
@@ -637,6 +638,7 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setSelectedDealForCita({
+            negotiation: deal,
             id: deal.number,
             title: deal.clientProspectName,
             description: deal.description,
@@ -654,6 +656,7 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setSelectedDealForCita({
+            negotiation: deal,
             id: deal.number,
             title: deal.clientProspectName,
             description: deal.description,
@@ -1144,6 +1147,7 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
             interactionType={selectedDealForDetalle.type}
           />
 
+          {/* El mismo formulario conserva el contexto de la negociación y refresca el detalle al guardar. */}
           <AgendarCita
             type={typeAgenda}
             open={openAgendarCita}
@@ -1151,6 +1155,8 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
             title={selectedDealForCita.title}
             dealId={selectedDealForCita.id}
             sellerId={selectedDealForCita.sellerId}
+            negotiation={selectedDealForCita.negotiation}
+            onCreated={() => { void fetchData() }}
             description={selectedDealForCita.description}
           />
 
