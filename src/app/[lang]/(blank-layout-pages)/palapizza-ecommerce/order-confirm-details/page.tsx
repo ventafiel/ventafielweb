@@ -1,6 +1,7 @@
 "use client";
 
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
+import ProductConfigurationSummary from "@/components/PalapizzaEcommerce/ProductConfigurationSummary";
 import HeaderMyOrder from "../../../../../components/PalapizzaEcommerce/HeaderMyOrder";
 import TotalsCard from "../../../../../components/PalapizzaEcommerce/TotalsCard";
 import type { Product } from "@/components/PalapizzaEcommerce/ProductsCard";
@@ -13,10 +14,10 @@ const poppins = Poppins({
     variable: "--font-poppins",
 });
 
-function ProductCard({ title, img }: Product) {
+function ProductCard({ title, img, configuration }: Product) {
     return (
         <article
-            className="flex h-[70px] w-full items-center gap-[30px] rounded-[12px] border border-[#DEDEDE] bg-white p-[6px]"
+            className="flex min-h-[70px] w-full items-center gap-[30px] rounded-[12px] border border-[#DEDEDE] bg-white p-[6px]"
             style={{ boxShadow: "0 0 4px 0 rgba(0, 0, 0, 0.25)" }}
         >
             <div
@@ -34,6 +35,7 @@ function ProductCard({ title, img }: Product) {
                 }}
             />
 
+            <div className="min-w-0 flex-1">
             <h2
                 className="flex-1"
                 style={{
@@ -47,6 +49,8 @@ function ProductCard({ title, img }: Product) {
             >
                 {title}
             </h2>
+            <ProductConfigurationSummary configuration={configuration} />
+            </div>
         </article>
     );
 }

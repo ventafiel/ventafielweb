@@ -2,6 +2,25 @@
 
 import { Ecommerce } from '../ApiConfi'
 
+export const GetPromocionesApp = async ({ empresaId, sucursalId }) => {
+  const query = new URLSearchParams({
+    empresaId: String(empresaId),
+    sucursalId: String(sucursalId)
+  })
+
+  const response = await fetch(`${Ecommerce}/Banners/GetPromocionesApp?${query}`, {
+    method: 'GET',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  })
+
+  if (!response.ok) {
+    throw new Error(`No se pudieron cargar las promociones: HTTP ${response.status}`)
+  }
+
+  return response.json()
+}
+
 /**
  * GET /api/Banners/GetBanners
  * @param {{ empresaid: number }} params
