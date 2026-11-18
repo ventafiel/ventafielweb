@@ -17,6 +17,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { ActualizarConclusionPresentacion } from '@/libs/CRMApi/NegotiationsRequests'
 import type { PresentacionCalendarDTO } from '@/libs/CRMApi/PresentacionesCalendarApi'
 import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
+import { limpiarHtml } from "@/components/CRM/Funciones/Funciones"
 
 type Props = {
   open: boolean
@@ -125,7 +126,7 @@ const PresentacionEventDialog = ({ open, onClose, presentacion, deals, onUpdated
       <DialogContent dividers>
         <Grid container spacing={3}>
           <Grid item xs={12} sm={6}>
-            <Field label='Cliente / Prospecto' value={cliente} />
+            <Field label='Titulo' value={cliente} />
           </Grid>
           <Grid item xs={6} sm={3}>
             <Field label='Fecha de creación' value={createdAt} />
@@ -178,7 +179,7 @@ const PresentacionEventDialog = ({ open, onClose, presentacion, deals, onUpdated
                 color='text.primary'
                 sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
               >
-                {descripcion}
+                {limpiarHtml(descripcion)}
               </Typography>
             </Grid>
           )}

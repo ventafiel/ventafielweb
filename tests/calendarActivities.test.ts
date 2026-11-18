@@ -68,6 +68,11 @@ test('appointments and scheduled calls use their real type, time and end date', 
   assert.equal(activity.start, row.StarDate)
   assert.equal(activity.end, row.EndDate)
   assert.equal(activityTone(activity, now), 'scheduled')
+  const callWithConclusion = agendaActivity({ ...row, Conclusion: 'Seguimiento de llamada' })!
+
+  assert.equal(callWithConclusion.completed, true)
+  assert.equal(activityTone(callWithConclusion, now), 'scheduled')
+  assert.ok(calendarEvent(callWithConclusion, now).classNames?.includes('crm-calendar-event--scheduled'))
   assert.equal(agendaActivity({ ...row, AgendaType: 1 })!.kind, 'visita-agendada')
 })
 
