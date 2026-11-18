@@ -8,6 +8,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
+import { limpiarHtml } from "@/components/CRM/Funciones/Funciones"
 
 import { ACTIVITY_TYPES, isActivityOverdue, parseCalendarDate } from './calendarActivities'
 import type { CalendarActivity } from './calendarActivities'
@@ -46,7 +47,7 @@ const ActividadEventDialog = ({ activity, onClose }: { activity: CalendarActivit
       </DialogTitle>
       <DialogContent dividers>
         <Grid container spacing={4}>
-          <Field label='Cliente / Prospecto' value={activity.title} />
+          <Field label='Titulo' value={activity.title} />
           <Field label='Negociación' value={activity.dealId ? `#${activity.dealId}` : undefined} />
           <Field label='Inicio' value={formatDate(activity.start)} />
           <Field label='Fin / Fecha límite' value={formatDate(activity.end || activity.dueAt)} />
@@ -54,7 +55,7 @@ const ActividadEventDialog = ({ activity, onClose }: { activity: CalendarActivit
           <Field label='Responsable / Creador' value={activity.responsibleName} />
           <Field label='Objetivo / Asunto' value={activity.subject} />
           <Field label='Estado registrado' value={activity.status} />
-          <Field label='Descripción' value={activity.description} />
+          <Field label='Descripción' value={limpiarHtml(activity.description)} />
           <Field label='Conclusión' value={activity.conclusion} />
         </Grid>
       </DialogContent>

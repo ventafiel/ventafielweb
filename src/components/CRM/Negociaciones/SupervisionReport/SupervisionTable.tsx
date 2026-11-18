@@ -60,6 +60,7 @@ import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import SupervisionDetailByMonth from './SupervisionDetailByMonth'
 import CustomSelectVendedoresVF from '../../CustomSelectVendedoresVF'
+import { MagyNetApi } from '@/libs/ApiConfi'
 
 declare module '@tanstack/table-core' {
     interface FilterFns {
@@ -199,7 +200,7 @@ const SupervisionTable = () => {
 
                 // `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
 
-                `https://apicloud.magycorp.com:48028/api/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
+                `${MagyNetApi}/deals/GetSalesSupervisorVenta?CompanyId=TB&year=${selectedYear}&month=0&deparmentId=0&SalesCode=${selectedSellerId}&currentUserId=${UserID}&CompanySelected=TB`,
                 {
                     headers: {
                         'Authorization': `Bearer ${token}`,
