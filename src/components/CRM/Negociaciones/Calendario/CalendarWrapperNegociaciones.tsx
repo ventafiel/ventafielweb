@@ -1,348 +1,258 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { EventInput, EventClickArg } from '@fullcalendar/core'
+import type { EventClickArg } from '@fullcalendar/core'
 import type FullCalendar from '@fullcalendar/react'
 
+import Alert from '@mui/material/Alert'
+import Button from '@mui/material/Button'
+import ButtonBase from '@mui/material/ButtonBase'
+import Divider from '@mui/material/Divider'
+import IconButton from '@mui/material/IconButton'
+import LinearProgress from '@mui/material/LinearProgress'
+import ListItemIcon from '@mui/material/ListItemIcon'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import Popover from '@mui/material/Popover'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
-import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
 
-import { GetSupervisionNegociaciones } from '@/libs/CRMApi/NegotiationsRequests'
-import { GetCalendarList } from '@/libs/CRMApi/CalendarRequestApi'
-import {
-  GetAllPresentacionesForYear,
-  type PresentacionCalendarDTO
-} from '@/libs/CRMApi/PresentacionesCalendarApi'
-import {
-  GetCitasForVisibleRange,
-  type CitaCalendarioDTO
-} from '@/libs/CRMApi/CalendarNegociacionesApi'
-import type { SupervidorNegociacionDTO } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
+import CustomTextField from '@core/components/mui/TextField'
 import CustomSelectVendedoresVF from '@/components/CRM/CustomSelectVendedoresVF'
+import type { CalendarSession } from '@/libs/CRMApi/ActividadesCalendarApi'
 import CalendarNegociaciones from './CalendarNegociaciones'
 import NegociacionDetailsDialog from './NegociacionDetailsDialog'
 import PresentacionEventDialog from './PresentacionEventDialog'
-import CitaEventDialog from './CitaEventDialog'
 import AgendarPresentacionDialog from './AgendarPresentacionDialog'
+import ActividadEventDialog from './ActividadEventDialog'
+import AgendarActividadDialog, { CREATE_ACTIVITY_LABELS } from './AgendarActividadDialog'
+import type { CreateActivityAction } from './AgendarActividadDialog'
+import { ACTIVITY_TYPES, calendarEvent, isActivityOverdue } from './calendarActivities'
+import type { ActivityKind, CalendarActivity } from './calendarActivities'
+import { useCalendarActivities } from './useCalendarActivities'
+import type { CalendarRange } from './useCalendarActivities'
 
-const GREEN = '#4CAF50'
-const BLUE = '#2196F3'
-const PURPLE = '#9C27B0'
-
-type FilterValue = 'all' | 'deals' | 'presentaciones' | 'citas'
-
-const toYMD = (value: string | Date): string => {
-  if (typeof value === 'string') return value.slice(0, 10)
-  const y = value.getFullYear()
-  const m = String(value.getMonth() + 1).padStart(2, '0')
-  const d = String(value.getDate()).padStart(2, '0')
-
-  return `${y}-${m}-${d}`
+type ActivityFilter = 'all' | 'overdue' | ActivityKind
+const MAIN_TYPES: ActivityKind[] = ['llamada-realizada', 'llamada-agendada', 'visita-realizada', 'visita-agendada']
+const MORE_TYPES: ActivityKind[] = ['presentacion', 'cita', 'tarea', 'solicitud', 'negociacion']
+const CREATE_ICONS: Record<CreateActivityAction, string> = {
+  llamada: 'tabler-phone-plus',
+  visita: 'tabler-calendar-plus',
+  'llamada-realizada': 'tabler-phone-check',
+  'visita-realizada': 'tabler-calendar-check',
+  tarea: 'tabler-checkbox',
+  solicitud: 'tabler-ticket'
 }
 
 const CalendarWrapperNegociaciones = () => {
-  const valor = JSON.parse(localStorage.getItem('Values') || '{}')
-  const supervisorId = Number(valor.sellerId) || 0
-
-  const [deals, setDeals] = useState<SupervidorNegociacionDTO[]>([])
-  const [presentaciones, setPresentaciones] = useState<PresentacionCalendarDTO[]>([])
-
-  const [filter, setFilter] = useState<FilterValue>('all')
-  const [selectedSellerId, setSelectedSellerId] = useState<number>(supervisorId)
-
-  const [selectedDeal, setSelectedDeal] = useState<SupervidorNegociacionDTO | null>(null)
-  const [dialogOpen, setDialogOpen] = useState(false)
-
-  const [selectedPresentacion, setSelectedPresentacion] = useState<PresentacionCalendarDTO | null>(null)
-  const [presentacionDialogOpen, setPresentacionDialogOpen] = useState(false)
-
-  const [citas, setCitas] = useState<CitaCalendarioDTO[]>([])
-  const [selectedCita, setSelectedCita] = useState<CitaCalendarioDTO | null>(null)
-  const [citaDialogOpen, setCitaDialogOpen] = useState(false)
-
-  const [rangoVisible, setRangoVisible] = useState<{ start: Date; end: Date; view: string } | null>(null)
-  const [agendarOpen, setAgendarOpen] = useState(false)
-
+  const [userSession, setUserSession] = useState<CalendarSession | null>(null)
+  const [sessionError, setSessionError] = useState(false)
+  const [selectedSellerId, setSelectedSellerId] = useState(0)
+  const [filter, setFilter] = useState<ActivityFilter>('all')
+  const [range, setRange] = useState<CalendarRange | null>(null)
+  const [selectedActivity, setSelectedActivity] = useState<CalendarActivity | null>(null)
+  const [presentationOpen, setPresentationOpen] = useState(false)
+  const [createAction, setCreateAction] = useState<CreateActivityAction | null>(null)
+  const [createAnchor, setCreateAnchor] = useState<HTMLElement | null>(null)
+  const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null)
+  const [dateAnchor, setDateAnchor] = useState<HTMLElement | null>(null)
+  const [calendarTitle, setCalendarTitle] = useState('')
+  const [calendarMonth, setCalendarMonth] = useState('')
+  const [currentView, setCurrentView] = useState('dayGridMonth')
+  const [now, setNow] = useState(() => new Date())
   const calendarRef = useRef<FullCalendar>(null)
-  const [calendarTitle, setCalendarTitle] = useState<string>('')
-  const [currentView, setCurrentView] = useState<string>('dayGridMonth')
-
-  // Cache local: sellerId (number) → IdEmployee resuelto vía GetCalendarList
-  const employeeBySellerCache = useRef<Map<number, number>>(new Map())
-
-  const getApi = () => calendarRef.current?.getApi()
-  const goPrev = () => getApi()?.prev()
-  const goNext = () => getApi()?.next()
-  const goToday = () => getApi()?.today()
-  const changeView = (view: string) => getApi()?.changeView(view)
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // year=0 trae todas las negociaciones, sellerId=0 = todos los vendedores
-        const resp = await GetSupervisionNegociaciones(1, 1000, 0, selectedSellerId, 1, null)
+    let values: Record<string, any> = {}
 
-        if (Array.isArray(resp)) setDeals(resp)
-      } catch (err) {
-        console.error('Error cargando negociaciones para el calendario:', err)
-      }
-    }
-
-    fetchData()
-  }, [selectedSellerId])
-
-  const fetchPresentaciones = useCallback(async () => {
     try {
-      const userValues = JSON.parse(localStorage.getItem('Values') || '{}')
-      const currentUserId = Number(userValues.usuarioid ?? 1335)
-      const year = new Date().getFullYear()
-
-      const resp = await GetAllPresentacionesForYear(year, selectedSellerId, currentUserId)
-
-      setPresentaciones(resp)
-    } catch (err) {
-      console.error('Error cargando presentaciones para el calendario:', err)
+      values = JSON.parse(localStorage.getItem('Values') || '{}') || {}
+    } catch {
+      /* Sesión no disponible. */
     }
-  }, [selectedSellerId])
+    if (!Number(values.usuarioid)) {
+      setSessionError(true)
 
-  useEffect(() => {
-    fetchPresentaciones()
-  }, [fetchPresentaciones])
-
-  useEffect(() => {
-    if (!rangoVisible) return
-
-    const controller = new AbortController()
-
-    const fetchCitas = async () => {
-      try {
-        const userValues = JSON.parse(localStorage.getItem('Values') || '{}')
-        const departmentId = Number(userValues.deparmentId ?? userValues.departmentId ?? 32)
-        const currentUserId = Number(userValues.usuarioid ?? 1335)
-        const companySelected = String(userValues.companycode ?? 'TB')
-
-        let idEmployee = 0
-
-        if (selectedSellerId !== 0) {
-   
-          const cached = employeeBySellerCache.current.get(selectedSellerId)
-
-          if (cached !== undefined && cached !== 0) {
-            idEmployee = cached
-          } else {
-            const paddedSellerId = String(selectedSellerId).padStart(2, '0')
-            const year = rangoVisible.start.getFullYear()
-
-            const resp: any = await GetCalendarList({
-              year,
-              sellerId: paddedSellerId,
-              currentUserId,
-              companySelected
-            }).catch(() => null)
-
-            const rows = Array.isArray(resp) ? resp : (resp?.data ?? resp?.result ?? [])
-            const firstRow = rows[0]
-
-            idEmployee = Number(firstRow?.IdEmployee ?? 0)
-
-            if (idEmployee > 0) {
-              employeeBySellerCache.current.set(selectedSellerId, idEmployee)
-            }
-          }
-
-          if (idEmployee === 0) {
-            if (!controller.signal.aborted) setCitas([])
-
-            return
-          }
-        }
-
-        if (controller.signal.aborted) return
-
-        const resp = await GetCitasForVisibleRange({
-          start: rangoVisible.start,
-          end: rangoVisible.end,
-          departmentId,
-          currentUserId,
-          companySelected,
-          idEmployee,
-          signal: controller.signal
-        })
-
-        if (!controller.signal.aborted) setCitas(resp)
-      } catch (err) {
-        if (!controller.signal.aborted) console.error('Error cargando citas para el calendario:', err)
-      }
+      return
     }
+    const sellerId = Number(values.sellerId) || 0
 
-    fetchCitas()
-
-    return () => controller.abort()
-  }, [selectedSellerId, rangoVisible])
-
-  const dealEvents = useMemo<EventInput[]>(
-    () =>
-      deals
-        .filter(d => !!d.closeDate)
-        .map(d => ({
-          id: `deal-${d.number}`,
-          title: `${d.clientProspectName} — $${d.amount.toLocaleString()}`,
-          start: d.closeDate!,
-          end: d.closeDate!,
-          allDay: false,
-          backgroundColor: GREEN,
-          borderColor: GREEN,
-          textColor: '#fff',
-          extendedProps: { deal: d, eventType: 'deal' }
-        })),
-    [deals]
-  )
-
-  const presentacionEvents = useMemo<EventInput[]>(
-    () =>
-      presentaciones.map((p, i) => ({
-        id: `pres-${p.ContactCode || 'x'}-${i}`,
-        title: `${p.ContactName || p.CompanyName || 'Presentación'} — Presentación`,
-        start: p.CreatedAt,
-        end: p.CreatedAt,
-        allDay: false,
-        backgroundColor: BLUE,
-        borderColor: BLUE,
-        textColor: '#fff',
-        extendedProps: { presentacion: p, eventType: 'presentacion' }
-      })),
-    [presentaciones]
-  )
-
-  const citaEvents = useMemo<EventInput[]>(
-    () =>
-      citas
-        .filter(c => !!c.StarDate)
-        .map(c => ({
-          id: `cita-${c.AppoimentId}`,
-          title: `${c.AppoimentTitle || 'Cita'} — ${c.ProspectName || ''}`,
-          start: c.StarDate,
-          end: c.StarDate,
-          allDay: false,
-          backgroundColor: PURPLE,
-          borderColor: PURPLE,
-          textColor: '#fff',
-          extendedProps: { cita: c, eventType: 'cita' }
-        })),
-    [citas]
-  )
-
-  const events = useMemo<EventInput[]>(() => {
-    if (filter === 'deals') return dealEvents
-    if (filter === 'presentaciones') return presentacionEvents
-    if (filter === 'citas') return citaEvents
-
-    return [...dealEvents, ...presentacionEvents, ...citaEvents]
-  }, [filter, dealEvents, presentacionEvents, citaEvents])
-
-  const dealsEnRango = useMemo(() => {
-    if (!rangoVisible) return deals
-
-    const startYMD = toYMD(rangoVisible.start)
-    const endYMD = toYMD(rangoVisible.end)
-
-    return deals.filter(d => {
-      if (!d.closeDate) return false
-
-      const ymd = toYMD(d.closeDate)
-
-
-      // activeEnd es exclusivo en FullCalendar → usar < endYMD
-      return ymd >= startYMD && ymd < endYMD
+    setSelectedSellerId(sellerId)
+    setUserSession({
+      sellerId,
+      currentUserId: Number(values.usuarioid) || 0,
+      departmentId: Number(values.deparmentId ?? values.departmentId) || 32,
+      companySelected: String(values.companycode ?? values.companySelected ?? 'TB')
     })
-  }, [deals, rangoVisible])
+
+    const timer = window.setInterval(() => setNow(new Date()), 60_000)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const session = useMemo(
+    () => (userSession ? { ...userSession, sellerId: selectedSellerId } : null),
+    [userSession, selectedSellerId]
+  )
+  const { activities, deals, errors, loading, refresh } = useCalendarActivities(session, range)
+  const openDeals = useMemo(() => deals.filter(deal => ![6, 7, 8].includes(Number(deal.phaseID))), [deals])
+
+  const filteredActivities = useMemo(
+    () =>
+      activities.filter(
+        activity =>
+          filter === 'all' || (filter === 'overdue' ? isActivityOverdue(activity, now) : activity.kind === filter)
+      ),
+    [activities, filter, now]
+  )
+  const events = useMemo(
+    () => filteredActivities.map(activity => calendarEvent(activity, now)),
+    [filteredActivities, now]
+  )
+
+  const handleDatesSet = useCallback((info: CalendarRange & { title: string; date: Date }) => {
+    setCalendarTitle(info.title)
+    setCalendarMonth(`${info.date.getFullYear()}-${String(info.date.getMonth() + 1).padStart(2, '0')}`)
+    setCurrentView(info.view)
+    setRange(previous =>
+      previous &&
+      previous.view === info.view &&
+      previous.start.getTime() === info.start.getTime() &&
+      previous.end.getTime() === info.end.getTime()
+        ? previous
+        : { start: info.start, end: info.end, view: info.view }
+    )
+  }, [])
 
   const handleEventClick = (info: EventClickArg) => {
-    const type = info.event.extendedProps?.eventType
+    const activity = info.event.extendedProps.activity as CalendarActivity | undefined
 
-    if (type === 'presentacion') {
-      const pres = info.event.extendedProps?.presentacion as PresentacionCalendarDTO | undefined
+    if (activity) setSelectedActivity(activity)
+  }
 
-      if (pres) {
-        setSelectedPresentacion(pres)
-        setPresentacionDialogOpen(true)
-      }
+  const selectFilter = (value: ActivityFilter) => {
+    setFilter(previous => (previous === value ? 'all' : value))
+    setFilterAnchor(null)
+  }
 
-      return
-    }
-
-    if (type === 'cita') {
-      const c = info.event.extendedProps?.cita as CitaCalendarioDTO | undefined
-
-      if (c) {
-        setSelectedCita(c)
-        setCitaDialogOpen(true)
-      }
-
-      return
-    }
-
-    const deal = info.event.extendedProps?.deal as SupervidorNegociacionDTO | undefined
-
-    if (deal) {
-      setSelectedDeal(deal)
-      setDialogOpen(true)
-    }
+  const createActivity = (action: CreateActivityAction) => {
+    setCreateAnchor(null)
+    setCreateAction(action)
   }
 
   return (
     <>
-      <div className='flex items-center justify-between gap-4 mb-2 flex-wrap'>
-        <div className='flex items-center gap-2'>
-          <IconButton size='small' onClick={goPrev} aria-label='Anterior'>
+      <div className='crm-calendar-toolbar'>
+        <div className='crm-calendar-navigation'>
+          <IconButton size='small' onClick={() => calendarRef.current?.getApi().prev()} aria-label='Periodo anterior'>
             <i className='tabler-chevron-left' />
           </IconButton>
-          <Button size='small' variant='tonal' onClick={goToday}>Hoy</Button>
-          <IconButton size='small' onClick={goNext} aria-label='Siguiente'>
+          <Button size='small' className='crm-calendar-today' onClick={() => calendarRef.current?.getApi().today()}>
+            Hoy
+          </Button>
+          <IconButton size='small' onClick={() => calendarRef.current?.getApi().next()} aria-label='Periodo siguiente'>
             <i className='tabler-chevron-right' />
           </IconButton>
-          <Typography variant='h6' className='ms-2'>{calendarTitle}</Typography>
+          <Button
+            className='crm-calendar-title'
+            color='inherit'
+            onClick={event => setDateAnchor(event.currentTarget)}
+            endIcon={<i className='tabler-chevron-down' />}
+            aria-label='Seleccionar mes y año'
+          >
+            {calendarTitle || 'Calendario'}
+          </Button>
         </div>
 
-        <Button
-          variant='contained'
-          color='primary'
-          size='small'
-          startIcon={<i className='tabler-plus' />}
-          onClick={() => setAgendarOpen(true)}
-        >
-          Agendar Presentación
-        </Button>
+        <div className='crm-calendar-seller'>
+          {userSession && (
+            <CustomSelectVendedoresVF
+              label=''
+              onSellerSelect={sellerId => setSelectedSellerId(Number(sellerId) || 0)}
+            />
+          )}
+        </div>
+
+        <div className='crm-calendar-actions'>
+          <Tooltip title='Actualizar actividades'>
+            <span>
+              <IconButton size='small' onClick={refresh} disabled={loading} aria-label='Actualizar actividades'>
+                <i className='tabler-refresh' />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Button
+            variant='contained'
+            size='small'
+            className='crm-calendar-create'
+            disabled={!userSession}
+            startIcon={<i className='tabler-plus' />}
+            endIcon={<i className='tabler-chevron-down' />}
+            aria-haspopup='menu'
+            aria-expanded={!!createAnchor}
+            aria-controls={createAnchor ? 'calendar-create-menu' : undefined}
+            onClick={event => setCreateAnchor(event.currentTarget)}
+          >
+            Agendar actividad
+          </Button>
+        </div>
       </div>
 
-      <div className='flex items-center justify-between gap-4 mb-3 flex-wrap'>
-        <ToggleButtonGroup
-          value={filter}
-          exclusive
-          size='small'
-          onChange={(_, v) => v && setFilter(v as FilterValue)}
-        >
-          <ToggleButton value='all'>Todo</ToggleButton>
-          <ToggleButton value='deals'>Negociaciones</ToggleButton>
-          <ToggleButton value='presentaciones'>Presentaciones</ToggleButton>
-          <ToggleButton value='citas'>Citas</ToggleButton>
-        </ToggleButtonGroup>
-
-        <div className='min-w-[220px]'>
-          <CustomSelectVendedoresVF
-            label=''
-            onSellerSelect={sellerId => setSelectedSellerId(Number(sellerId) || 0)}
-          />
+      <div className='crm-calendar-filters'>
+        <div className='crm-calendar-legend' role='group' aria-label='Filtrar por tipo de actividad'>
+          <ButtonBase
+            className={`crm-calendar-legend-heading ${filter === 'all' ? 'is-active' : ''}`}
+            onClick={() => setFilter('all')}
+            aria-pressed={filter === 'all'}
+            title='Mostrar todos los tipos de actividad'
+          >
+            Tipos de actividad:
+          </ButtonBase>
+          {MAIN_TYPES.map(kind => (
+            <ButtonBase
+              key={kind}
+              className={`crm-calendar-legend-item ${filter === kind ? 'is-active' : ''}`}
+              onClick={() => selectFilter(kind)}
+              aria-pressed={filter === kind}
+            >
+              <span className={`crm-calendar-legend-icon crm-calendar-tone--${ACTIVITY_TYPES[kind].tone}`}>
+                <i className={ACTIVITY_TYPES[kind].icon} aria-hidden />
+              </span>
+              {ACTIVITY_TYPES[kind].label}
+            </ButtonBase>
+          ))}
+          <ButtonBase
+            className={`crm-calendar-legend-item crm-calendar-overdue ${filter === 'overdue' ? 'is-active' : ''}`}
+            onClick={() => selectFilter('overdue')}
+            aria-pressed={filter === 'overdue'}
+          >
+            <i className='tabler-alert-circle-filled' aria-hidden />
+            Actividad vencida
+          </ButtonBase>
+          <Button
+            size='small'
+            color='inherit'
+            className={
+              MORE_TYPES.includes(filter as ActivityKind) ? 'crm-calendar-more is-active' : 'crm-calendar-more'
+            }
+            onClick={event => setFilterAnchor(event.currentTarget)}
+            endIcon={<i className='tabler-chevron-down' />}
+            aria-haspopup='menu'
+            aria-expanded={!!filterAnchor}
+          >
+            {MORE_TYPES.includes(filter as ActivityKind) ? ACTIVITY_TYPES[filter as ActivityKind].label : 'Más tipos'}
+          </Button>
         </div>
 
         <ToggleButtonGroup
           value={currentView}
           exclusive
           size='small'
-          onChange={(_, v) => v && changeView(v)}
+          className='crm-calendar-views'
+          aria-label='Vista del calendario'
+          onChange={(_, view) => view && calendarRef.current?.getApi().changeView(view)}
         >
           <ToggleButton value='dayGridMonth'>Mes</ToggleButton>
           <ToggleButton value='timeGridWeek'>Semana</ToggleButton>
@@ -351,69 +261,167 @@ const CalendarWrapperNegociaciones = () => {
         </ToggleButtonGroup>
       </div>
 
-      <div className='flex items-center gap-3 text-xs mb-3' style={{ color: 'var(--mui-palette-text-secondary)' }}>
-        <span className='inline-flex items-center gap-1'>
-          <span style={{ width: 10, height: 10, borderRadius: 2, background: GREEN, display: 'inline-block' }} />
-          Negociaciones
-        </span>
-        <span className='inline-flex items-center gap-1'>
-          <span style={{ width: 10, height: 10, borderRadius: 2, background: BLUE, display: 'inline-block' }} />
-          Presentaciones
-        </span>
-        <span className='inline-flex items-center gap-1'>
-          <span style={{ width: 10, height: 10, borderRadius: 2, background: PURPLE, display: 'inline-block' }} />
-          Citas
-        </span>
+      {sessionError && (
+        <Alert severity='warning' className='crm-calendar-load-error'>
+          No se encontró una sesión de usuario válida. Inicia sesión para cargar las actividades.
+        </Alert>
+      )}
+      {errors.length > 0 && (
+        <Alert
+          severity='warning'
+          className='crm-calendar-load-error'
+          action={
+            <Button color='inherit' size='small' onClick={refresh} disabled={loading}>
+              Reintentar
+            </Button>
+          }
+        >
+          No se pudieron cargar: {errors.join(', ')}. Se muestran las demás actividades disponibles.
+        </Alert>
+      )}
+      <div className='crm-calendar-loading' aria-live='polite' aria-busy={loading}>
+        {loading && (
+          <>
+            <LinearProgress />
+            <span className='sr-only'>Cargando actividades</span>
+          </>
+        )}
       </div>
 
       <CalendarNegociaciones
         ref={calendarRef}
         events={events}
         onEventClick={handleEventClick}
-        onDatesSet={info => {
-          setCalendarTitle(info.title)
-          setCurrentView(info.view)
-          setRangoVisible(prev => {
-            if (
-              prev &&
-              prev.view === info.view &&
-              prev.start.getTime() === info.start.getTime() &&
-              prev.end.getTime() === info.end.getTime()
-            ) {
-              return prev
-            }
-
-            return { start: info.start, end: info.end, view: info.view }
-          })
-        }}
+        onDatesSet={handleDatesSet}
       />
+
+      <div className='crm-calendar-footer'>
+        <Typography variant='caption' color='text.secondary'>
+          {loading
+            ? 'Cargando actividades…'
+            : `${filteredActivities.length} ${filteredActivities.length === 1 ? 'actividad' : 'actividades'}`}
+          {filter !== 'all' && ' · Filtro activo'}
+        </Typography>
+        {filter !== 'all' && (
+          <Button size='small' onClick={() => setFilter('all')}>
+            Mostrar todas
+          </Button>
+        )}
+      </div>
+
+      <Menu
+        id='calendar-create-menu'
+        anchorEl={createAnchor}
+        open={!!createAnchor}
+        onClose={() => setCreateAnchor(null)}
+      >
+        {(['llamada', 'visita'] as const).map(action => (
+          <MenuItem key={action} onClick={() => createActivity(action)}>
+            <ListItemIcon>
+              <i className={CREATE_ICONS[action]} />
+            </ListItemIcon>
+            {CREATE_ACTIVITY_LABELS[action]}
+          </MenuItem>
+        ))}
+        <MenuItem
+          onClick={() => {
+            setCreateAnchor(null)
+            setPresentationOpen(true)
+          }}
+        >
+          <ListItemIcon>
+            <i className='tabler-presentation' />
+          </ListItemIcon>
+          Agendar presentación
+        </MenuItem>
+        <Divider />
+        {(['llamada-realizada', 'visita-realizada', 'tarea', 'solicitud'] as const).map(action => (
+          <MenuItem key={action} onClick={() => createActivity(action)}>
+            <ListItemIcon>
+              <i className={CREATE_ICONS[action]} />
+            </ListItemIcon>
+            {CREATE_ACTIVITY_LABELS[action]}
+          </MenuItem>
+        ))}
+      </Menu>
+
+      <Menu anchorEl={filterAnchor} open={!!filterAnchor} onClose={() => setFilterAnchor(null)}>
+        <MenuItem
+          selected={filter === 'all'}
+          onClick={() => {
+            setFilter('all')
+            setFilterAnchor(null)
+          }}
+        >
+          Todas las actividades
+        </MenuItem>
+        {MORE_TYPES.map(kind => (
+          <MenuItem key={kind} selected={filter === kind} onClick={() => selectFilter(kind)}>
+            <ListItemIcon>
+              <i className={ACTIVITY_TYPES[kind].icon} />
+            </ListItemIcon>
+            {ACTIVITY_TYPES[kind].label}
+          </MenuItem>
+        ))}
+      </Menu>
+
+      <Popover
+        anchorEl={dateAnchor}
+        open={!!dateAnchor}
+        onClose={() => setDateAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      >
+        <div className='p-4'>
+          <CustomTextField
+            type='month'
+            label='Mes y año'
+            value={calendarMonth}
+            InputLabelProps={{ shrink: true }}
+            onChange={event => {
+              const value = event.target.value
+
+              if (!/^\d{4}-\d{2}$/.test(value)) return
+              setCalendarMonth(value)
+              calendarRef.current?.getApi().gotoDate(`${value}-01`)
+              setDateAnchor(null)
+            }}
+          />
+        </div>
+      </Popover>
 
       <NegociacionDetailsDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        deal={selectedDeal}
+        open={selectedActivity?.kind === 'negociacion'}
+        onClose={() => setSelectedActivity(null)}
+        deal={selectedActivity?.deal || null}
       />
-
       <PresentacionEventDialog
-        open={presentacionDialogOpen}
-        onClose={() => setPresentacionDialogOpen(false)}
-        presentacion={selectedPresentacion}
+        open={selectedActivity?.kind === 'presentacion'}
+        onClose={() => setSelectedActivity(null)}
+        presentacion={selectedActivity?.presentation || null}
         deals={deals}
-        onUpdated={fetchPresentaciones}
+        onUpdated={refresh}
       />
-
-      <CitaEventDialog
-        open={citaDialogOpen}
-        onClose={() => setCitaDialogOpen(false)}
-        cita={selectedCita}
+      <ActividadEventDialog
+        activity={
+          selectedActivity && !['negociacion', 'presentacion'].includes(selectedActivity.kind) ? selectedActivity : null
+        }
+        onClose={() => setSelectedActivity(null)}
       />
-
       <AgendarPresentacionDialog
-        open={agendarOpen}
-        onClose={() => setAgendarOpen(false)}
-        deals={dealsEnRango}
-        onCreated={fetchPresentaciones}
+        open={presentationOpen}
+        onClose={() => setPresentationOpen(false)}
+        deals={openDeals}
+        onCreated={refresh}
       />
+      {createAction && (
+        <AgendarActividadDialog
+          key={createAction}
+          action={createAction}
+          deals={openDeals}
+          onClose={() => setCreateAction(null)}
+          onCreated={refresh}
+        />
+      )}
     </>
   )
 }

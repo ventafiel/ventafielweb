@@ -55,6 +55,7 @@ import NewInteractionDialog from '@/components/Negotiations/kanban/Dialogs/NewIn
 import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import type { ScheduleDealDetails } from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
 import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
 import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
@@ -86,7 +87,7 @@ export interface SupervidorNegociacionDTO {
   phase: string
   amount: number
   product: string
-  sellerId: number
+  sellerId: string
   sellerName: string
   sellerEmail: string
   sellerPhoto: string
@@ -268,10 +269,11 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
   const [loadingNegotiation, setLoadingNegotiation] = useState(false)
   const [detalleDrawerOpen, setDetalleDrawerOpen] = useState(false)
   const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests' }>({ id: 0, description: '' })
+  const [sellerIdFromDeal, setSellerIdFromDeal] = useState<string>("");
 
   // const [selectedYear, setSelectedYear] = useState<number>(0)
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
-  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
+  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string, sellerId: string, negotiation?: ScheduleDealDetails }>({ id: 0, title: '', description: '', sellerId: '' })
   const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
   const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
@@ -636,9 +638,11 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setSelectedDealForCita({
+            negotiation: deal,
             id: deal.number,
             title: deal.clientProspectName,
-            description: deal.description
+            description: deal.description,
+            sellerId: deal.sellerId
           })
           setTypeAgenda(1)
           setOpenAgendarCita(true)
@@ -652,9 +656,11 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setSelectedDealForCita({
+            negotiation: deal,
             id: deal.number,
             title: deal.clientProspectName,
-            description: deal.description
+            description: deal.description,
+            sellerId: deal.sellerId
           })
           setTypeAgenda(3)
           setOpenAgendarCita(true)
@@ -707,6 +713,7 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setActualDealId(deal.number)
+          setSellerIdFromDeal(deal.sellerId);
           setHandleNewTask(true)
         }
       }
@@ -718,6 +725,7 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setActualDealId(deal.number)
+          setSellerIdFromDeal(deal.sellerId);
           setInternalServiceRequestsDialogOpen(true)
         }
       }
@@ -1139,12 +1147,16 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
             interactionType={selectedDealForDetalle.type}
           />
 
+          {/* El mismo formulario conserva el contexto de la negociación y refresca el detalle al guardar. */}
           <AgendarCita
             type={typeAgenda}
             open={openAgendarCita}
             onClose={() => setOpenAgendarCita(false)}
             title={selectedDealForCita.title}
             dealId={selectedDealForCita.id}
+            sellerId={selectedDealForCita.sellerId}
+            negotiation={selectedDealForCita.negotiation}
+            onCreated={() => { void fetchData() }}
             description={selectedDealForCita.description}
           />
 
@@ -1184,6 +1196,7 @@ const NegotiationsPerMonthDetails = ({ openDialog, selectedSellerCode, sellerNam
 
           <InternalServiceRequestsTable
             dealId={actualDealId}
+            sellerId={sellerIdFromDeal}
             internalRequestDialogOpen={internalRequestDialogOpen}
             setInternalServiceRequestsDialogOpen={setInternalServiceRequestsDialogOpen}
           />

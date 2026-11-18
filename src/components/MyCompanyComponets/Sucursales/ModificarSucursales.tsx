@@ -176,7 +176,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   const dialogTextos = textos!.Empresa.EmpresaSubMenu.DialogSucursal
   const empresaTextos = textos!.Empresa.EmpresaSubMenu.LabelsEmpresa
 
-  const [data, setData] = useState<SucursalesTypes>(...[dataTable])
+  const [data, setData] = useState<SucursalesTypes>(() => applyBranch(dataTable, dataTable))
   const [loadedBranchId, setLoadedBranchId] = useState<number | null>(null)
 
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
@@ -231,7 +231,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
     let cancelled = false
     const selectedBranchId = resolveBranchId(dataTable)
 
-    setData(dataTable)
+    setData(applyBranch(dataTable, dataTable))
 
     if (!selectedBranchId) {
       setLoadedBranchId(null)

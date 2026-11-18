@@ -8,10 +8,26 @@ import { usePathname, useSearchParams } from "next/navigation";
 import ProductsCard, { type Product } from "../../../../components/PalapizzaEcommerce/ProductsCard";
 import FooterPalapizza from "../../../../components/PalapizzaEcommerce/FooterPalapizza";
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
-import { GetProducts } from "@/libs/ShoppingApi/ProductosRequest";
-import { GetBanners } from "@/libs/ShoppingApi/BannersRequest";
+import { GetAllCategories, GetProductsApp } from "@/libs/ShoppingApi/ProductosRequest";
+import { GetPromocionesApp } from "@/libs/ShoppingApi/BannersRequest";
 import type { BannerApi } from "@/types/apps/Shopping/BannerTypes";
 import { Poppins } from "next/font/google";
+import { useEcommerceCacheScope } from "@/hooks/useEcommerceCacheScope";
+import { cachedEcommerceRequest } from "@/store/PalaPizzaEcommerce/ApiCacheStore";
+import { GetSucursalesApp } from "@/libs/FidelizacionApi/FidelizacionSucursales";
+
+type Sucursal = {
+    empresaid: number;
+    nombre: string;
+};
+
+const parseIntegerParam = (value: string | null): number | null => {
+    if (!value || !/^\d+$/.test(value)) return null;
+
+    const number = Number(value);
+
+    return Number.isSafeInteger(number) ? number : null;
+};
 
 const poppins = Poppins({
     subsets: ["latin"],
@@ -29,7 +45,6 @@ type DrawerCategory = {
 const PALA_PIZZA_EMPRESA_ID = 1339;
 
 const DRAWER_CATEGORIES: DrawerCategory[] = [
-    { id: 0, label: "Todos" },
     { id: 87, label: "Entradas" },
     { id: 91, label: "Pizzas" },
     { id: 92, label: "Pastas" },
@@ -37,6 +52,16 @@ const DRAWER_CATEGORIES: DrawerCategory[] = [
     { id: 106, label: "Postres" },
     { id: 107, label: "Extras" },
 ];
+
+const mapDrawerCategories = (items: { id: number; nombre: string }[]): DrawerCategory[] => {
+    const normalize = (name: string) => name.trim().toLowerCase().replace(/^postres$/, "postre");
+
+    return DRAWER_CATEGORIES.flatMap(category => {
+        const match = items.find(item => normalize(item.nombre) === normalize(category.label));
+
+        return match ? [{ id: match.id, label: category.label }] : [];
+    });
+};
 
 export default function PalapizzaEcommercePage() {
     const cartCount = useStoreEcommerce(state => state.totalCartItems);
@@ -50,8 +75,87 @@ export default function PalapizzaEcommercePage() {
     const [bannersError, setBannersError] = useState("");
     const pathname = usePathname();
     const searchParams = useSearchParams();
+    const { cacheScope, cacheRevision } = useEcommerceCacheScope(searchParams.toString());
 
-    const confirmOrderPath = `${pathname.replace(/\/$/, "")}/confirm-order`;
+    const posconfig_id = parseIntegerParam(searchParams.get("posconfig_id"));
+    const floor_id = parseIntegerParam(searchParams.get("floor_id"));
+    const table_number = parseIntegerParam(searchParams.get("table_number"));
+    const [categories, setCategories] = useState<DrawerCategory[]>([]);
+    const [categoriesError, setCategoriesError] = useState("");
+    const [categoryScope, setCategoryScope] = useState<string | null>(null);
+    const [sucursales, setSucursales] = useState<Sucursal[]>([]);
+    const [isSucursalesLoading, setIsSucursalesLoading] = useState(true);
+    const [sucursalesError, setSucursalesError] = useState("");
+
+    useEffect(() => {
+        setCategories([]);
+        setCategoryScope(null);
+        setActiveCategory(0);
+        setProducts([]);
+    }, [cacheScope]);
+
+    const sucursal = posconfig_id === null ? undefined : sucursales.find(
+        item => Number(item.empresaid) === posconfig_id
+    );
+
+    const sucursalName = posconfig_id === null
+        ? "Sucursal no especificada"
+        : isSucursalesLoading
+            ? "Cargando..."
+            : sucursalesError || sucursal?.nombre || "Sucursal no encontrada";
+
+    useEffect(() => {
+        let active = true;
+
+        setIsSucursalesLoading(true);
+        setSucursalesError("");
+        cachedEcommerceRequest(cacheScope, "sucursales", { empresaid: PALA_PIZZA_EMPRESA_ID }, () => GetSucursalesApp({ empresaid: PALA_PIZZA_EMPRESA_ID }))
+            .then(result => {
+                if (!Array.isArray(result)) throw new Error("Respuesta de sucursales no valida");
+
+                if (active) setSucursales(result);
+            })
+            .catch(error => {
+                console.error("Error al cargar sucursales:", error);
+
+                if (active) setSucursalesError("No se pudo cargar la sucursal");
+            })
+            .finally(() => {
+                if (active) setIsSucursalesLoading(false);
+            });
+
+        return () => { active = false; };
+    }, [cacheScope, cacheRevision]);
+
+    useEffect(() => {
+        let active = true;
+
+        setCategoriesError("");
+
+        if (posconfig_id === null) return;
+
+        cachedEcommerceRequest(cacheScope, "categorias", { EmpresaId: posconfig_id }, () => GetAllCategories({ EmpresaId: posconfig_id }))
+            .then(result => {
+                if (!Array.isArray(result)) throw new Error("Respuesta de categorias no valida");
+
+                if (active) {
+                    const matchedCategories = mapDrawerCategories(result);
+
+                    setCategories(matchedCategories);
+                    setCategoryScope(cacheScope);
+                    setActiveCategory(current => matchedCategories.some(category => category.id === current) ? current : matchedCategories[0]?.id ?? 0);
+                }
+            })
+            .catch(error => {
+                console.error("Error al cargar categorias:", error);
+
+                if (active) setCategoriesError("No se pudieron cargar las categorias.");
+            });
+
+        return () => { active = false; };
+    }, [posconfig_id, cacheScope, cacheRevision]);
+
+    const confirmOrderPath = `${pathname.replace(/\/$/, "")}/confirm-order?${searchParams.toString()}`;
 
     const mapProducts = (result: any): Product[] => {
         const items = Array.isArray(result) ? result : [];
@@ -61,8 +165,11 @@ export default function PalapizzaEcommercePage() {
             title: item.nombre ?? item.Nombre ?? "Producto",
             description: item.descripcion ?? "",
             price: Number(item.precio ?? 0),
-            img: item.imagenUrl ?? item.imageUrl ?? item.productImages?.[0]?.imageUrl ?? "/images/cards/1.png",
+            img: [item.imagenUrl, item.imageUrl, ...(item.productImages ?? []).map((image: any) => image.imageUrl)]
+                .find((url: unknown) => typeof url === "string" && url.trim().length > 0)
+                ?? "/images/palapizzaicons/product-placeholder.png",
             quantity: Number(item.quantity ?? 1),
+            type: item.type ?? null,
             productConfg: Array.isArray(item.productConfg) ? item.productConfg : [],
             productConfgFood: Array.isArray(item.productConfgFood) ? item.productConfgFood : [],
             variantCategory: Number(item.variantCategory ?? 0),
@@ -73,15 +180,29 @@ export default function PalapizzaEcommercePage() {
     useEffect(() => {
         let active = true;
 
-        // Los productos se mantienen consultando la empresa 8, como funcionaba originalmente.
         setIsProductsLoading(true);
         setProductsError("");
-        GetProducts({
-            empresaid: 8,
-            status: "0",
-            statusCategoria: activeCategory,
-            sucursalID: 0,
-        })
+
+        if (posconfig_id === null) {
+            setProducts([]);
+            setProductsError("Falta una sucursal valida en la URL (posconfig_id).");
+            setIsProductsLoading(false);
+
+            return;
+        }
+
+        if (categoryScope !== cacheScope || activeCategory === 0 || !categories.some(category => category.id === activeCategory)) {
+            setProducts([]);
+            setIsProductsLoading(false);
+
+            return;
+        }
+
+        cachedEcommerceRequest(cacheScope, "productos", {
+            empresaid: 1339, categoriaId: activeCategory, sucursalId: posconfig_id,
+        }, () => GetProductsApp({
+            empresaid: 1339, categoriaId: activeCategory, sucursalId: posconfig_id,
+        }))
             .then(result => {
                 if (!Array.isArray(result)) throw new Error("Respuesta de productos no valida");
 
@@ -100,63 +221,51 @@ export default function PalapizzaEcommercePage() {
             });
 
         return () => { active = false; };
-    }, [activeCategory]);
+    }, [activeCategory, posconfig_id, categories, categoryScope, cacheScope, cacheRevision]);
 
     useEffect(() => {
         let active = true;
-        const empresaId = PALA_PIZZA_EMPRESA_ID;
 
-        // Los banners se consultan por separado desde la empresa de Pala Pizza.
-        setIsBannersLoading(true);
+        setBanners([]);
         setBannersError("");
-        if (!empresaId) {
-            setBanners([]);
-            setBannersError("No se encontró la empresa para cargar los banners.");
+        setIsBannersLoading(true);
+
+        if (posconfig_id === null) {
+            setBannersError("Falta una sucursal valida en la URL para cargar las promociones.");
             setIsBannersLoading(false);
 
-            return () => { active = false; };
+            return;
         }
 
-        GetBanners({ empresaid: empresaId })
+        cachedEcommerceRequest(cacheScope, "banners", { empresaId: PALA_PIZZA_EMPRESA_ID, sucursalId: posconfig_id }, () => GetPromocionesApp({ empresaId: PALA_PIZZA_EMPRESA_ID, sucursalId: posconfig_id }))
             .then(result => {
                 const bannerResponse = result as BannerApi[] | {
                     data?: BannerApi[];
                     result?: BannerApi[];
-                };
+                } | null;
                 const bannerItems = Array.isArray(bannerResponse)
                     ? bannerResponse
-                    : Array.isArray(bannerResponse.data)
+                    : Array.isArray(bannerResponse?.data)
                         ? bannerResponse.data
-                        : Array.isArray(bannerResponse.result)
+                        : Array.isArray(bannerResponse?.result)
                             ? bannerResponse.result
                             : null;
 
                 if (!bannerItems) throw new Error("Respuesta de banners no valida");
 
-                // Solo se muestran banners activos; se aceptan los nombres de propiedades de ambas respuestas.
-                const visibleBanners = bannerItems.filter((banner: BannerApi) => {
-                    const rawBanner = banner as BannerApi & { Estado?: string; Activo?: boolean };
-                    const estado = String(rawBanner.estado ?? rawBanner.Estado ?? "").trim().toLowerCase();
-
-                    return estado === "activo" || rawBanner.activo === true || rawBanner.Activo === true;
-                });
-
-                if (active) setBanners(visibleBanners);
+                if (active) setBanners(bannerItems);
             })
             .catch(error => {
                 console.error("Error al cargar banners:", error);
 
-                if (active) {
-                    setBanners([]);
-                    setBannersError("No se pudieron cargar los banners.");
-                }
+                if (active) setBannersError("No se pudieron cargar los banners.");
             })
             .finally(() => {
                 if (active) setIsBannersLoading(false);
             });
 
         return () => { active = false; };
-    }, [searchParams]);
+    }, [posconfig_id, cacheScope, cacheRevision]);
 
     const saveCheckoutContext = () => {
         const empresaId = searchParams.get("empresaid") ?? "";
@@ -165,6 +274,10 @@ export default function PalapizzaEcommercePage() {
         sessionStorage.setItem(
             "palapizzaCheckoutContext",
             JSON.stringify({
+                query: searchParams.toString(),
+                posconfig_id,
+                floor_id,
+                table_number,
                 empresaid: empresaId,
                 mesaid: mesaId,
             })
@@ -185,9 +298,9 @@ export default function PalapizzaEcommercePage() {
     });
 
     return (
-        <div className={`pala-pizza-font ${poppins.variable} h-dvh overflow-hidden bg-[#fafafa]`}>
-            <div className="mx-auto flex h-full min-h-0 max-w-[1180px] flex-col px-3 pb-2 pt-1 sm:px-4 sm:pt-2">
-                <HeaderPalapizza />
+        <div className={`pala-pizza-font ${poppins.variable} h-dvh overflow-hidden bg-[#f8f8f8]`}>
+            <div className="mx-auto flex h-full min-h-0 max-w-[1180px] flex-col px-2 pb-2 pt-2 sm:px-4 sm:pt-3">
+                <HeaderPalapizza sucursalName={sucursalName} tableNumber={table_number} />
 
                 <div className="mt-2">
                     <SearchFilter className="w-full" value={searchText} onChange={setSearchText} />
@@ -197,9 +310,12 @@ export default function PalapizzaEcommercePage() {
                     <DraweCategories
                         activeCategory={activeCategory}
                         setActiveCategory={setActiveCategory}
-                        categories={DRAWER_CATEGORIES}
+                        categories={categories}
                     />
-                    <div className="mt-2 min-h-0 flex-1 overflow-y-auto pb-16">
+                    {categoriesError && (
+                        <p role="alert" className="mt-2 text-sm text-red-600">{categoriesError}</p>
+                    )}
+                    <div className="mt-2 min-h-0 flex-1 overflow-y-auto pb-20">
 
                         {/* Los banners se mantienen en 16:9 porque las imágenes se crean en 1600x900. */}
                         {isBannersLoading ? (
@@ -228,22 +344,20 @@ export default function PalapizzaEcommercePage() {
                             </div>
                         ) : null}
                         <div className="mt-2 flex items-center justify-between">
-                            <h2 className="text-[17px] font-extrabold text-[#151515]">
-                                {DRAWER_CATEGORIES.find(category => category.id === activeCategory)?.label === "Todos"
-                                    ? "Pizzas"
-                                    : DRAWER_CATEGORIES.find(category => category.id === activeCategory)?.label}
+                            <h2 className="text-xl font-bold text-[#111111]">
+                                {categories.find(category => category.id === activeCategory)?.label}
                             </h2>
-                            <button type="button" className="text-[10px] font-semibold text-[#0F7D40]">Ver todo ›</button>
+                            <button type="button" className="text-xs font-medium text-[#287d00]">Ver todo ›</button>
                         </div>
-                        <div className="mt-1 space-y-1.5">
+                        <div className="mt-2 space-y-2">
                                 {isProductsLoading ? (
                                     Array.from({ length: 5 }).map((_, index) => (
                                         <div
                                             key={`product-skeleton-${index}`}
-                                            className="flex min-h-[68px] animate-pulse items-center gap-[9px] rounded-[9px] border border-[#ededed] bg-white p-[6px]"
+                                            className="flex min-h-[104px] animate-pulse items-center gap-3 rounded-xl bg-white p-1"
                                             aria-hidden="true"
                                         >
-                                            <div className="h-[58px] w-[111px] shrink-0 rounded-[8px] bg-[#e5e5e5]" />
+                                            <div className="h-[96px] w-[128px] shrink-0 rounded-[8px] bg-[#e5e5e5]" />
                                             <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch py-1">
                                                 <div className="h-3 w-2/3 rounded-full bg-[#e5e5e5]" />
                                                 <div className="h-2 w-full rounded-full bg-[#eeeeee]" />

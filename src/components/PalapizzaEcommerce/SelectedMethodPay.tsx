@@ -11,7 +11,7 @@ type SelectedMethodPayProps = {
 export default function SelectedMethodPay({ onClose, paymentMethod, onSelectMethod }: SelectedMethodPayProps) {
   const containerStyle: React.CSSProperties = {
     display: "flex",
-    width: "375px",
+    width: "min(100vw, 420px)",
     padding: "31px 20px 25px 20px",
     flexDirection: "column",
     alignItems: "center",

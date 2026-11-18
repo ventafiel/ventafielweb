@@ -2,21 +2,32 @@
 
 import { EmpresaApI } from '../ApiConfi'
 
-export const GetSucursales = async params => {
-  try {
-    const token = localStorage.getItem('Token');
-    
-    const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${params.rnc}&status=${params.status}`, {
-      method: 'GET',
-       headers: {  
-        Authorization: `Bearer ${token.slice(1, -1)}`
-      }
-    })
+export const GetSucursalesApp = async ({ empresaid }) => {
+  const query = new URLSearchParams({ empresaid: String(empresaid) })
+  const response = await fetch(`${EmpresaApI}/Empresas/GetSucursalesApp?${query}`, {
+    method: 'GET',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' }
+  })
 
-    return response.json()
-  } catch (error) {
-    throw new Error(error)
+  if (!response.ok) {
+    throw new Error(`No se pudieron cargar las sucursales: HTTP ${response.status}`)
   }
+
+  return response.json()
+}
+
+export const GetSucursales = async params => {
+  const response = await fetch(`${EmpresaApI}/Empresas/GetSucursal?rncReal=${params.rnc}&status=${params.status}`, {
+    method: 'GET',
+    cache: 'no-store'
+  })
+
+  if (!response.ok) {
+    throw new Error(`No se pudieron cargar las sucursales: HTTP ${response.status}`)
+  }
+
+  return response.json()
 }
 
 export const InsertNewSucursal = async params => {

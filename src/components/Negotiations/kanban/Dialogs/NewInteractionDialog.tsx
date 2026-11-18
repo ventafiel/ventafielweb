@@ -13,6 +13,7 @@ import { useAtomValue } from 'jotai'
 import { negotiationsAtom, type NegotiationType } from '@/atoms/negotiationsAtom'
 import { getToken } from '@/libs/ContactosApi/ContactosRequestApi'
 import { GetNegotiationbyId } from '@/libs/CRMApi/NegotiationsRequests'
+import { MagyNetApi } from "@/libs/ApiConfi.js"
 
 /*interface InteractionType {
     InteractionTemplateCode: string;
@@ -27,11 +28,12 @@ interface ContactProspect {
 type Prop = {
     open: boolean
     onClose: () => void
+    iteractionCreated?: () => void
     dealId: number
     type: 'LLAMADA' | 'VISITA'
 }
 
-const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
+const NewInteractionDialog = ({ open, onClose, iteractionCreated, dealId, type }: Prop) => {
     const negotiations = useAtomValue(negotiationsAtom)
 
     const [currentNegotiation, setCurrentNegotiation] = useState<NegotiationType | undefined>(undefined)
@@ -60,7 +62,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
 
         return () => clearTimeout(t)
     }, [alert])
-    
+
 
     const handleInputChange = (field: string, value: any) => {
         setData((prev: any) => ({
@@ -98,7 +100,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
             if (!currentNegotiation) return
 
             try {
-                const response = await fetch(`https://apicloud.magycorp.com:48028/api/contacts/GetContactByProspect?contactCode=${currentNegotiation.contactDocument}&companyCode=TB`, {
+                const response = await fetch(`${MagyNetApi}/contacts/GetContactByProspect?contactCode=${currentNegotiation.contactDocument}&companyCode=TB`, {
                     method: 'GET',
                     headers: {
                         "Content-Type": "application/json",
@@ -172,7 +174,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
             }
 
             // await fetch('http://localhost:44308/api/interactions', {
-            await fetch('https://apicloud.magycorp.com:48028/api/interactions', {
+            await fetch(`${MagyNetApi}/interactions`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -181,6 +183,7 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                 body: JSON.stringify(body)
             }).then(() => {
                 setAlert({ message: 'Interaction created successfully', severity: 'success' })
+                iteractionCreated && iteractionCreated();
                 handleClose()
             })
 
@@ -336,10 +339,10 @@ const NewInteractionDialog = ({ open, onClose, dealId, type }: Prop) => {
                     </CardContent>
                     <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', gap: 3 }}>
                         <Button onClick={onClose} variant='tonal' color='secondary'>
-                            Close
+                            Cerrar
                         </Button>
                         <Button onClick={() => { createInteraction() }} variant='tonal'>
-                            Save
+                            Guardar
                         </Button>
                     </Grid>
                 </DialogContent>

@@ -89,7 +89,7 @@ export const GetAllPresentacionesForYear = async (
 
   if (Number(sellerId) !== 0) reportParams.sellerId = sellerId
 
-  const report: any = await GetPresentationsReport(reportParams).catch(() => [])
+  const report: any = await GetPresentationsReport(reportParams)
   const rows = Array.isArray(report) ? report : []
 
   // Construir pares únicos (SalesCode, month) con conteo > 0
@@ -117,9 +117,9 @@ export const GetAllPresentacionesForYear = async (
 
   const results = await Promise.all(
     pares.map(p =>
-      fetchDetails(year, p.month, p.sellerId, currentUserId).catch(() => [] as PresentacionCalendarDTO[])
+      fetchDetails(year, p.month, p.sellerId, currentUserId)
     )
   )
 
-  return results.flat().filter(p => isValidDate(p.CreatedAt))
+  return results.flat().filter(p => isValidDate(p.StarDate || '') || isValidDate(p.CreatedAt))
 }

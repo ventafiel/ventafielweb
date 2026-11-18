@@ -52,11 +52,12 @@ const schema = object({
 interface NewInternalServiceRequestFormProps {
   internalRequestFormDialogOpen: boolean;
   DealId: number|undefined;
+  sellerId: string;
   setInternalRequestFormDialogOpen: (open: boolean) => void;
   resetTableData: () => void;
 }
 
-const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, setInternalRequestFormDialogOpen, resetTableData }: NewInternalServiceRequestFormProps) => {
+const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, sellerId, setInternalRequestFormDialogOpen, resetTableData }: NewInternalServiceRequestFormProps) => {
 
   // States
   const [open, setOpen] = useState<boolean>(false);
@@ -143,8 +144,9 @@ const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, 
 
     setIsLoading(true);
 
-    const valor = JSON.parse(localStorage.getItem('Values') || '{}')
-    const sellerId = Number(valor.sellerId) || 0
+    // const valor = JSON.parse(localStorage.getItem('Values') || '{}')
+
+    // const sellerId = Number(valor.sellerId) || 0
 
     const params = {
             Descripcion: data.Details,
@@ -155,6 +157,7 @@ const NewInternalServiceRequestForm = ({ internalRequestFormDialogOpen, DealId, 
             Valoracion: 0,
             Company: 'TB',
             UserCreator: sellerId,
+            sellerCode: sellerId,
             from: 'VF',
             Attachment: null,
             DescriptionShort: data.Description,

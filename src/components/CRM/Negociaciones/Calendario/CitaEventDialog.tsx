@@ -1,5 +1,7 @@
 'use client'
 
+import { ActivityNotesContent } from './ActividadEventDialog'
+
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -85,11 +87,12 @@ const CitaEventDialog = ({ open, onClose, cita }: Props) => {
                 Descripción
               </Typography>
               <Typography
+                component='div'
                 className='font-medium'
                 color='text.primary'
                 sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
               >
-                {cita.Description}
+                <ActivityNotesContent value={cita.Description} />
               </Typography>
             </Grid>
           )}
