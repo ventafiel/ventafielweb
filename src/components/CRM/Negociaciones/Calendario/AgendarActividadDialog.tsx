@@ -49,6 +49,7 @@ const AgendarActividadDialog = ({
   const [confirmed, setConfirmed] = useState(false)
 
   if (confirmed && deal) {
+    // Ambas acciones usan el mismo formulario y guardado; cambia el tipo inicial de agenda.
     if (action === 'llamada' || action === 'visita') {
       return (
         <AgendarCita
@@ -60,6 +61,7 @@ const AgendarActividadDialog = ({
           title={deal.clientProspectName}
           description={deal.description}
           sellerId={deal.sellerId}
+          negotiation={deal}
         />
       )
     }

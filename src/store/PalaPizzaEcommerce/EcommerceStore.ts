@@ -9,6 +9,8 @@ export type HistoryOrder = {
     total: number;
     propina: number;
     date: string;
+    note?: string;
+    paymentMethod?: "card" | "cash" | null;
     fiscalReceipt?: {
         enabled: boolean;
         rnc: string;
@@ -20,105 +22,55 @@ interface StoreEcommerce {
     subTotalCart: number;
     contentsCart: Product[];
     historyOrders: HistoryOrder[];
-    addProductToCart: (product: Product) => void;
-    increaseQuantityInCart: (price: number) => void;
-    removeProductFromCart: (price: number) => void;
-    removeQuantityFromCart: (price: number) => void;
+    addProductToCart: (product: Product, quantity?: number) => void;
+    increaseQuantityInCart: (id: string) => void;
+    removeProductFromCart: (id: string) => void;
+    removeQuantityFromCart: (id: string) => void;
     registerCompletedOrder: (order: HistoryOrder) => void;
     removeCartCompleted: () => void;
 }
 
+const cartTotals = (contentsCart: Product[]) => ({
+    contentsCart,
+    totalCartItems: contentsCart.reduce((total, item) => total + item.quantity, 0),
+    subTotalCart: Math.round(contentsCart.reduce((total, item) => total + item.price * item.quantity, 0) * 100) / 100,
+});
+
 export const useStoreEcommerce = create<StoreEcommerce>()(
     devtools(
         persist<StoreEcommerce>(
-            (set, get) => ({
+            (set) => ({
                 totalCartItems: 0,
                 subTotalCart: 0,
                 contentsCart: [],
                 historyOrders: [],
-                addProductToCart: (product) => {
-                    let contentsCart : Product[] = [];
+                addProductToCart: (product, quantity = 1) => {
+                    if (!Number.isSafeInteger(quantity) || quantity < 1 || !Number.isFinite(product.price)) return;
 
-                    const duplicate = get().contentsCart.findIndex((p) => p.price === product.price);
+                    set(state => {
+                        const existing = state.contentsCart.find(item => item.id === product.id);
+                        const contentsCart = existing
+                            ? state.contentsCart.map(item => item.id === product.id
+                                ? { ...product, quantity: item.quantity + quantity }
+                                : item)
+                            : [...state.contentsCart, { ...product, quantity }];
 
-                    if (duplicate >= 0) {
-                        contentsCart = get().contentsCart.map(p => p.price === product.price ? {
-                            ...p,
-                            quantity: p.quantity + 1
-                        } : p);
-                    } else {
-                        contentsCart = [
-                            ...get().contentsCart, 
-                            { ...product, quantity: 1 }
-                        ];
-                    }
-
-                    set(() => ({
-                        contentsCart,
-                        totalCartItems: get().totalCartItems + 1,
-                        subTotalCart: get().subTotalCart + product.price
-                    }));
-
-                // set((state) => ({
-                //     contentsCart: [...state.contentsCart, product],
-                //     totalCartItems: state.totalCartItems + 1,
-                // }));
-            },
-            increaseQuantityInCart: (price) => {
-                const product = get().contentsCart.find(item => item.price === price);
-
-                if (!product) {
-                    console.error("No se encontro el producto en el carrito para aumentar su cantidad.", price);
-
-                    return;
-                }
-
-                set((state) => ({
-                    contentsCart: state.contentsCart.map(item => item.price === price
+                        return cartTotals(contentsCart);
+                    });
+                },
+                increaseQuantityInCart: id => {
+                    set(state => cartTotals(state.contentsCart.map(item => item.id === id
                         ? { ...item, quantity: item.quantity + 1 }
-                        : item
-                    ),
-                    totalCartItems: state.totalCartItems + 1,
-                    subTotalCart: state.subTotalCart + price,
-                }));
-            },
-            removeProductFromCart: (price) => {
-                const contentsCart = get().contentsCart.filter((p) => p.price !== price);
-                const quantity = get().contentsCart.find((p) => p.price === price)!.quantity;
-                const productPrice = get().contentsCart.find((p) => p.price === price)!.price;
-
-                set(() => ({
-                    contentsCart,
-                    totalCartItems: get().totalCartItems - quantity,
-                    subTotalCart: get().subTotalCart - (productPrice * quantity)
-                }));
-            },
-            removeQuantityFromCart: (price) => {
-                const product = get().contentsCart.find((p) => p.price === price);
-
-                if (product?.quantity === 1) {
-                    const contentsCart = get().contentsCart.filter((p) => p.price !== price);
-
-                    set(() => ({
-                        contentsCart,
-                        totalCartItems: get().totalCartItems - 1,
-                        subTotalCart: get().subTotalCart - product.price
-                    }));
-
-                    return;
-                }
-
-                const contentsCart = get().contentsCart.map(p => p.price === price ? {
-                    ...p,
-                    quantity: p.quantity - 1
-                } : p);
-
-                set(() => ({
-                    contentsCart,
-                    totalCartItems: get().totalCartItems - 1,
-                    subTotalCart: get().subTotalCart - product!.price
-                }));
-            },
+                        : item)));
+                },
+                removeProductFromCart: id => {
+                    set(state => cartTotals(state.contentsCart.filter(item => item.id !== id)));
+                },
+                removeQuantityFromCart: id => {
+                    set(state => cartTotals(state.contentsCart.map(item => item.id === id
+                        ? { ...item, quantity: item.quantity - 1 }
+                        : item).filter(item => item.quantity > 0)));
+                },
                 registerCompletedOrder: (order) => {
                     set((state) => ({
                         historyOrders: [...state.historyOrders, order],

@@ -120,19 +120,20 @@ export default function DraweCategories({ activeCategory, setActiveCategory, cat
                     <button
                         key={category.id}
                         onClick={() => setActiveCategory(category.id)}
-                        className="h-[60px] w-[58px] shrink-0"
+                        aria-pressed={isActive}
+                        className="h-[64px] w-[62px] shrink-0 transition-colors"
                         style={{
                             display: "flex",
-                            height: "60px",
+                            height: "64px",
                             padding: "6px 9px",
                             flexDirection: "column",
                             justifyContent: "center",
                             alignItems: "center",
                             gap: "6.958px",
                             alignSelf: "stretch",
-                            borderRadius: "6px",
-                            background: isActive ? "#0F7D40" : "transparent",
-                            border: isActive ? "1px solid #0F7D40" : "1px solid transparent",
+                            borderRadius: "10px",
+                            background: isActive ? "#287d00" : "#f5f5f5",
+                            border: "1px solid transparent",
                             cursor: "pointer",
                         }}
                     >
@@ -143,7 +144,7 @@ export default function DraweCategories({ activeCategory, setActiveCategory, cat
                             style={{
                                 color: isActive ? "#FFF" : "#000",
                                 fontFamily: "Mulish, sans-serif",
-                                fontSize: "12px",
+                                fontSize: "11px",
                                 fontStyle: "normal",
                                 fontWeight: 500,
                                 lineHeight: "100%",

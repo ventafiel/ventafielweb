@@ -48,6 +48,7 @@ import KanbanDrawer from '@/components/Negotiations/kanban/KanbanDrawer'
 import SupervisionDetalleDrawer from './SupervisionDetalleDrawer'
 import ProyeccionGrid from './ProyeccionGrid'
 import AgendarCita from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
+import type { ScheduleDealDetails } from '@/components/Negotiations/kanban/Dialogs/AgendarCita'
 import AgendarPresentacionDialog from '@/components/CRM/Negociaciones/Calendario/AgendarPresentacionDialog'
 import NewTaskDialog from '@/components/Negotiations/kanban/Dialogs/NewTaskDialog'
 import InternalServiceRequestsTable from '@/components/CRM/Negociaciones/InternalServiceRequests/InternalServiceRequestsTable'
@@ -219,7 +220,7 @@ const SupervisionNegociacionesTable = () => {
   const [selectedDealForDetalle, setSelectedDealForDetalle] = useState<{ id: number, description: string, type?: 'LLAMADA' | 'VISITA' | 'TAREA' | 'requests' }>({ id: 0, description: '' })
   const [selectedYear, setSelectedYear] = useState<number>(0)
   const [openAgendarCita, setOpenAgendarCita] = useState(false)
-  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string, sellerId: string }>({ id: 0, title: '', description: '', sellerId: '' })
+  const [selectedDealForCita, setSelectedDealForCita] = useState<{ id: number, title: string, description: string, sellerId: string, negotiation?: ScheduleDealDetails }>({ id: 0, title: '', description: '', sellerId: '' })
   const [openAgendarPresentacion, setOpenAgendarPresentacion] = useState(false)
   const [selectedDealForPresentacion, setSelectedDealForPresentacion] = useState<{ id: number, title: string, description: string }>({ id: 0, title: '', description: '' })
   const [updatingPhase, setUpdatingPhase] = useState<{ [key: number]: boolean }>({})
@@ -600,8 +601,9 @@ const SupervisionNegociacionesTable = () => {
       menuItemProps: {
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
-
+          // El tipo 1 crea la cita automáticamente en el calendario de este vendedor.
           setSelectedDealForCita({
+            negotiation: deal,
             id: deal.number,
             title: deal.clientProspectName,
             description: deal.description,
@@ -619,6 +621,7 @@ const SupervisionNegociacionesTable = () => {
         className: 'flex items-center gap-2 text-textSecondary',
         onClick: () => {
           setSelectedDealForCita({
+            negotiation: deal,
             id: deal.number,
             title: deal.clientProspectName,
             description: deal.description,
@@ -1111,6 +1114,7 @@ const SupervisionNegociacionesTable = () => {
         interactionType={selectedDealForDetalle.type}
       />
 
+      {/* Enviamos la negociación al formulario único y recargamos la tabla después de guardar. */}
       <AgendarCita
         type={typeAgenda}
         open={openAgendarCita}
@@ -1119,6 +1123,8 @@ const SupervisionNegociacionesTable = () => {
         dealId={selectedDealForCita.id}
         description={selectedDealForCita.description}
         sellerId={selectedDealForCita.sellerId}
+        negotiation={selectedDealForCita.negotiation}
+        onCreated={() => { void fetchData() }}
       />
 
       <AgendarPresentacionDialog
