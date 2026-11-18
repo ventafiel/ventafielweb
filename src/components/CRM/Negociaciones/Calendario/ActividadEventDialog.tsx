@@ -115,7 +115,7 @@ const ActividadEventDialog = ({ activity, onClose }: { activity: CalendarActivit
           <Field label='Responsable / Creador' value={activity.responsibleName} />
           <Field label='Objetivo / Asunto' value={activity.subject} />
           <Field label='Estado registrado' value={activity.status} />
-          <Field label='Descripción' value={limpiarHtml(activity.description)} richText />
+          <Field label='Descripción' value={limpiarHtml(activity.description ?? "") ?? ""} richText />
           <Field label='Conclusión' value={activity.conclusion} />
         </Grid>
       </DialogContent>
