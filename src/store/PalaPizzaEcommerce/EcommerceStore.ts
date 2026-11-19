@@ -9,6 +9,11 @@ export type HistoryOrder = {
     total: number;
     propina: number;
     date: string;
+    checkoutContext?: {
+        query: string;
+        posconfig_id: number | null;
+        table_number: number | null;
+    };
     note?: string;
     paymentMethod?: "card" | "cash" | null;
     fiscalReceipt?: {
