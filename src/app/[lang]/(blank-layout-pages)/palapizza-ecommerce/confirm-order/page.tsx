@@ -13,9 +13,10 @@ import { GetSucursalesApp } from "@/libs/FidelizacionApi/FidelizacionSucursales"
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
 import type { Product } from "@/components/PalapizzaEcommerce/ProductsCard";
 import type { HistoryOrder } from "@/store/PalaPizzaEcommerce/EcommerceStore";
+import { calculateOrderTotals, formatOrderAmount } from "@/store/PalaPizzaEcommerce/orderTotals";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], display: "swap", variable: "--font-poppins" });
-const money = (value: number) => `RD$${value.toFixed(2)}`;
+const money = formatOrderAmount;
 const panel = "rounded-[20px] border border-black/[0.05] bg-white p-3 shadow-[0_4px_14px_rgba(0,0,0,0.035)] sm:p-4";
 const integer = (value: unknown): number | null => typeof value === "number" && Number.isSafeInteger(value) ? value
     : typeof value === "string" && /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
@@ -72,12 +73,14 @@ export default function ConfirmOrderPage() {
     const [orderConfirmCountdown, setOrderConfirmCountdown] = useState(3);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<"card" | "cash" | null>(null);
     const productsInCart = useStoreEcommerce(state => state.contentsCart);
-    const subTotalCart = useStoreEcommerce(state => state.subTotalCart);
     const registerCompletedOrder = useStoreEcommerce(state => state.registerCompletedOrder);
     const removeCartCompleted = useStoreEcommerce(state => state.removeCartCompleted);
-    const tipAmount = Math.round(subTotalCart * 10) / 100;
-    const itbisAmount = Math.round(subTotalCart * 18) / 100;
-    const totalAmount = Math.round((subTotalCart + itbisAmount + tipAmount) * 100) / 100;
+    const {
+        subTotal: subTotalCart,
+        propina: tipAmount,
+        itbis: itbisAmount,
+        total: totalAmount,
+    } = calculateOrderTotals(productsInCart);
     const catalogPath = `/${params.lang ?? "es"}/palapizza-ecommerce${returnQuery ? `?${returnQuery}` : ""}`;
 
     useEffect(() => {
@@ -122,6 +125,11 @@ export default function ConfirmOrderPage() {
                 products: productsInCart, subTotal: subTotalCart, itbis: itbisAmount, total: totalAmount,
                 propina: tipAmount, date: new Date().toISOString(), note: note.trim(), paymentMethod: selectedPaymentMethod,
                 fiscalReceipt: { enabled: isFiscalReceiptEnabled, rnc: fiscalRnc.trim() },
+                checkoutContext: {
+                    query: returnQuery,
+                    posconfig_id: context.posconfig_id,
+                    table_number: context.table_number,
+                },
             };
             registerCompletedOrder(completedOrder);
             removeCartCompleted();
@@ -129,7 +137,7 @@ export default function ConfirmOrderPage() {
         }, 3000);
 
         return () => { window.clearInterval(interval); window.clearTimeout(timeout); };
-    }, [isOrderConfirmOpen, productsInCart, subTotalCart, itbisAmount, totalAmount, tipAmount, note, selectedPaymentMethod, isFiscalReceiptEnabled, fiscalRnc, registerCompletedOrder, removeCartCompleted, router, params.lang, returnQuery]);
+    }, [isOrderConfirmOpen, productsInCart, subTotalCart, itbisAmount, totalAmount, tipAmount, note, selectedPaymentMethod, isFiscalReceiptEnabled, fiscalRnc, registerCompletedOrder, removeCartCompleted, router, params.lang, returnQuery, context.posconfig_id, context.table_number]);
 
     const saveFiscalReceipt = () => {
         if (!fiscalRnc.trim()) {

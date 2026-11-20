@@ -265,6 +265,7 @@ export const isActivityOverdue = (activity: CalendarActivity, now = new Date()) 
 export const activityTone = (activity: CalendarActivity, now = new Date()) => {
   if (isActivityOverdue(activity, now)) return 'overdue'
   if (activity.cancelled) return 'cancelled'
+  if (activity.kind === 'llamada-agendada') return 'scheduled'
   if (activity.completed && activity.kind !== 'negociacion') return 'completed'
 
   return ACTIVITY_TYPES[activity.kind].tone

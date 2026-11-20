@@ -14,6 +14,8 @@ import {
   getPhaseHexColor,
   type SupervidorNegociacionDTO
 } from '@/components/CRM/Negociaciones/SupervisionNegociaciones/SupervisionNegociacionesTable'
+import { limpiarHtml } from "@/components/CRM/Funciones/Funciones"
+
 
 type Props = {
   open: boolean
@@ -39,13 +41,14 @@ const NegociacionDetailsDialog = ({ open, onClose, deal }: Props) => {
     ? new Date(deal.closeDate).toLocaleString('es')
     : 'Sin fecha de cierre'
 
+ 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
       <DialogTitle>Negociación #{deal.number}</DialogTitle>
       <DialogContent dividers>
         <Grid container spacing={3}>
           <Grid item xs={12} sm={6}>
-            <Field label='Cliente / Prospecto' value={deal.clientProspectName} />
+            <Field label='Titulo' value={deal.clientProspectName} />
           </Grid>
           <Grid item xs={12} sm={6}>
             <Field
@@ -115,7 +118,7 @@ const NegociacionDetailsDialog = ({ open, onClose, deal }: Props) => {
 
           {deal.description && (
             <Grid item xs={12}>
-              <Field label='Descripción' value={deal.description} />
+              <Field label='Descripción' value={limpiarHtml(deal.description)} />
             </Grid>
           )}
         </Grid>
