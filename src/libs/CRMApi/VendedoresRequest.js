@@ -49,14 +49,21 @@ export const GetAllSupervisor = async () => {
 }
 
 export const GetFilterVendedorBySupervisorId = async params => {
+  // Existing selectors pass an ID; KPI callers pass { sellerId, controller }.
+  const sellerId = typeof params === 'object' && params !== null ? params.sellerId : params
+  const signal = params?.controller?.signal
+
   try {
-    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetFilterVendedorBySupervisorId?SellerId=${params}`, {
-      method: 'GET'
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetFilterVendedorBySupervisorId?SellerId=${sellerId}`, {
+      method: 'GET',
+      signal
     })
 
-    return response.json()
+    return await response.json()
   } catch (error) {
-    throw new Error(error)
+    if (signal?.aborted) return
+
+    throw error
   }
 }
 
@@ -360,5 +367,25 @@ export const GetFilterEmployees = async () => {
     return response.json()
   } catch (error) {
     throw new Error(error)
+  }
+}
+
+export const GetKpiVentas = async (params) => {
+  const signal = params.controller?.signal
+
+  try {
+    const response = await fetch(`${CrmApi}/CRM/Vendedores/GetKpiVentas?cod_vendedor=${params.codigoVendedor}&year=${params.year}`, {
+      method: 'GET',
+      signal
+    })
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+    return await response.json()
+  }
+  catch (error) {
+    if (signal?.aborted) return
+
+    throw error
   }
 }
