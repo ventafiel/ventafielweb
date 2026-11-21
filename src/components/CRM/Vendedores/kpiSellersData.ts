@@ -170,7 +170,7 @@ export const devolviendoMetricasDeNegociaciones = (sellers: SellerForKpiType[]):
     role: 'Ejecutivo de Ventas',
     avatar: profile.avatar,
     active: true,
-    year: profile.year ?? 2026,
+    year:  2026,
     months,
     previousYear: months.map(row => ({
       ...row,
