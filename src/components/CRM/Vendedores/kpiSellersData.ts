@@ -48,16 +48,16 @@ export type KpiVentaType = {
   ventas: number;
   cumplimiento: number;
   negociaciones: number;
-  Ganadas : number;
-  Perdidas : number;
-  Cierres : number;
-  Cerradas : number;
-  Propuestas : number;
+  ganadas : number;
+  perdidas : number;
+  cierres : number;
+  cerradas : number;
+  propuestas : number;
   tasaCierre: number;
   ticketProm: number;
   ciclo: number;
-  Prospectos : number;
-  Calificados : number;
+  prospectos : number;
+  calificados : number;
 }
 
 export const KPI_MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
