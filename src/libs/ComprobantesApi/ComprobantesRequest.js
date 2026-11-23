@@ -23,6 +23,27 @@ export const GetAllComprobantes = async params => {
   }
 }
 
+export const GetComprobantesKpis = async params => {
+  try {
+    const token = localStorage.getItem('Token');
+
+    const response = await fetch(
+      `${ComprobantesApI}/comprobante/getComprobantesKpis?rnc_empresa=${params.rnc}&month=${params.month}&year=${params.year}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token.slice(1, -1)}` } : {})
+        }
+      }
+    )
+
+    return response.json()
+  } catch (error) {
+    throw error
+  }
+}
+
 export const GetAllComprobantesCards = async params => {
   try {
     const token = localStorage.getItem('Token');
