@@ -10,6 +10,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
+import Divider from '@mui/material/Divider'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -55,6 +56,7 @@ import type { FacturaType } from '@/types/apps/Comprobantes/ComprobantesTypes'
 // Component Imports
 
 import CustomTextField from '@core/components/mui/TextField'
+import CustomChip from '@core/components/mui/Chip'
 
 // Util Imports
 // import { getLocalizedUrl } from '@/utils/i18n'
@@ -182,6 +184,269 @@ const yearsList = getYearsList()
 */
 const columnHelper = createColumnHelper<CustomerTypeWithAction>()
 
+const formatCurrency = (amount: number | string | undefined | null) => {
+  if (amount === undefined || amount === null || amount === '') return '-'
+  if (amount === 'Cargando...') return 'Cargando...'
+  const num = typeof amount === 'string' ? parseFloat(amount) : amount
+  if (isNaN(num)) return '-'
+
+  const isNegative = num < 0
+  const formatted = Math.abs(num).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })
+
+  return `${isNegative ? '-' : ''}RD$ ${formatted}`
+}
+
+const formatDateTime = (dateStr?: string | null, includeTime = true) => {
+  if (!dateStr || dateStr === 'Cargando...') {
+    return { date: dateStr || '-', time: '' }
+  }
+
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) {
+    return { date: dateStr, time: '' }
+  }
+
+  const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  const day = d.getDate().toString().padStart(2, '0')
+  const month = months[d.getMonth()]
+  const year = d.getFullYear()
+
+  if (!includeTime) {
+    return { date: `${day} ${month} ${year}`, time: '' }
+  }
+
+  let hours = d.getHours()
+  const minutes = d.getMinutes().toString().padStart(2, '0')
+  const ampm = hours >= 12 ? 'p. m.' : 'a. m.'
+  hours = hours % 12
+  hours = hours ? hours : 12
+  const formattedHours = hours.toString().padStart(2, '0')
+
+  const hasTime = dateStr.includes('T') || dateStr.includes(':')
+
+  return {
+    date: `${day} ${month} ${year}`,
+    time: hasTime ? `${formattedHours}:${minutes} ${ampm}` : ''
+  }
+}
+
+const getTipoBadge = (row: FacturaType) => {
+  const num = row.numero || ''
+  const match = num.match(/^([EB]\d{2})/)
+  if (match) return match[1]
+
+  const tipo = (row.tipoFactura || '').toLowerCase()
+  if (tipo.includes('crédito') || tipo.includes('credito fiscal')) return 'E31'
+  if (tipo.includes('consumidor') || tipo.includes('consumo') || tipo.includes('contado')) return 'E32'
+  if (tipo.includes('débito') || tipo.includes('debito')) return 'E33'
+  if (tipo.includes('anula') || tipo.includes('nota de credito')) return 'E34'
+  if (tipo.includes('gubernamental')) return 'E45'
+  if (tipo.includes('especial')) return 'E44'
+  if (row.tipoFactura && row.tipoFactura.length <= 4) return row.tipoFactura
+
+  return row.tipoFactura || '-'
+}
+
+const renderFormaPago = (forma?: string | null) => {
+  if (!forma || forma === 'Cargando...') return <Typography variant='body2'>Cargando...</Typography>
+  const f = forma.toString().trim().toLowerCase()
+
+  // E / Exento -> se queda con la 'E'
+  if (f === 'e' || f.includes('exen')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='warning'
+        label='E'
+      />
+    )
+  }
+
+  // 1 - Efectivo
+  if (f === '1' || f.includes('efectivo')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='success'
+        icon={<i className='tabler-cash text-xs' />}
+        label='Efectivo'
+      />
+    )
+  }
+
+  // 2 - Cheque / Transferencia / Depósito
+  if (
+    f === '2' ||
+    f.includes('transf') ||
+    f.includes('cheque') ||
+    f.includes('dep') ||
+    f.includes('depsito') ||
+    f.includes('depósito')
+  ) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='primary'
+        icon={<i className='tabler-arrows-exchange text-xs' />}
+        label='Transferencia'
+      />
+    )
+  }
+
+  // 3 - Tarjeta Débito / Crédito
+  if (f === '3' || f.includes('tarjeta')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='info'
+        icon={<i className='tabler-credit-card text-xs' />}
+        label='Tarjeta'
+      />
+    )
+  }
+
+  // 4 - Venta a Crédito
+  if (
+    f === '4' ||
+    f.includes('venta a cr') ||
+    f.includes('venta a crédito') ||
+    f.includes('venta a credito') ||
+    f === 'crédito' ||
+    f === 'credito'
+  ) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='secondary'
+        icon={<i className='tabler-file-invoice text-xs' />}
+        label='Crédito'
+      />
+    )
+  }
+
+  // 6 - Nota de Crédito
+  if (
+    f === '6' ||
+    f.includes('nota de cr') ||
+    f.includes('nota de credito') ||
+    f.includes('nota de crédito')
+  ) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='warning'
+        icon={<i className='tabler-receipt text-xs' />}
+        label='Nota de crédito'
+      />
+    )
+  }
+
+  // 7 - MIXTO
+  if (f === '7' || f.includes('mixto')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='info'
+        icon={<i className='tabler-layers-subtract text-xs' />}
+        label='Mixto'
+      />
+    )
+  }
+
+  return (
+    <CustomChip
+      round='true'
+      size='small'
+      variant='tonal'
+      color='secondary'
+      label={forma}
+    />
+  )
+}
+
+const renderEstadoDGII = (status?: string | null) => {
+  if (status === 'Cargando...') return <Typography variant='body2'>Cargando...</Typography>
+  if (!status || !status.toString().trim()) {
+    return <Typography color='text.secondary'>-</Typography>
+  }
+  const s = status.toString().trim().toLowerCase()
+  if (s.includes('aceptado') || s.includes('aprobado') || s.includes('vigente')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='success'
+        icon={<i className='tabler-circle-check text-xs' />}
+        label='Aceptado'
+      />
+    )
+  }
+  if (s.includes('proceso') || s.includes('pendiente') || s.includes('enviado')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='warning'
+        icon={<i className='tabler-clock text-xs' />}
+        label='En proceso'
+      />
+    )
+  }
+  if (s.includes('rechazado') || s.includes('error') || s.includes('fallido')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='error'
+        icon={<i className='tabler-alert-triangle text-xs' />}
+        label='Rechazado'
+      />
+    )
+  }
+  if (s.includes('anulado') || s.includes('cancelado')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='secondary'
+        icon={<i className='tabler-ban text-xs' />}
+        label='Anulado'
+      />
+    )
+  }
+  
+  return (
+    <CustomChip
+      round='true'
+      size='small'
+      variant='tonal'
+      color='primary'
+      label={status}
+    />
+  )
+}
+
 const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: { FiltroData: FiltroType; handleAnioState: (state: string) => void; handleMesState: (state: string) => void }) => {
   const [ValoresFiltro, setValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
@@ -234,621 +499,589 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
 
   useEffect(() => {
-    handleAnioState(String(año))
+  if (ValoresFiltro.anio) {
+    handleAnioState(String(ValoresFiltro.anio))
     setAnio(Number(ValoresFiltro.anio))
-  }, [año])
-
-  useEffect(() => {
-    handleMesState(String(mes))
-    setMes(Number(ValoresFiltro.mes))
-  }, [mes])
-
-  // Hooks
-  // const { lang: locale } = useParams()
-
-  //TODO: traer comprobantes
-
-  const handleClickOpen = (factura: FacturaType) => {
-    setSelectedFactura(factura)
-    setOpenAnular(true)
   }
+}, [ValoresFiltro.anio])
+
+  useEffect(() => {
+if (ValoresFiltro.mes) {
+  handleMesState(String(ValoresFiltro.mes))
+  setMes(Number(ValoresFiltro.mes))
+}
+  }, [ValoresFiltro.mes])
+
+// Hooks
+// const { lang: locale } = useParams()
+
+//TODO: traer comprobantes
+
+const handleClickOpen = (factura: FacturaType) => {
+  setSelectedFactura(factura)
+  setOpenAnular(true)
+}
 
 
 
 
-  const GetComprobantes = async () => {
+const GetComprobantes = async () => {
 
-    setData(Array(params.rows).fill({
-      tipoFactura: "Cargando...",
-      numero: "Cargando...",
-      fecha: "Cargando...",
-      rnc: "Cargando...",
-      rnc_cliente: "Cargando...",
-      referencia: "Cargando...",
-      nombre_cliente: "Cargando...",
-      tarjetaHabiente: "Cargando...",
-      identificacion: "Cargando...",
-      producto: "Cargando...",
-      tarjetaid: "Cargando...",
-      cantidad: 0,
-      monto: 0,
-      impuesto: 0,
-      total: 0,
-      terminal: "Cargando...",
-      operario: "Cargando...",
-      grupo: "Cargando...",
-      kilometraje: "Cargando...",
-      rendimiento: "Cargando...",
-      estado: "Cargando...",
-      propina: 0,
-      fecha_vence: "Cargando...",
-      formapago: "Cargando..."
-    }))
+  setData(Array(params.rows).fill({
+    tipoFactura: "Cargando...",
+    numero: "Cargando...",
+    fecha: "Cargando...",
+    rnc: "Cargando...",
+    rnc_cliente: "Cargando...",
+    referencia: "Cargando...",
+    nombre_cliente: "Cargando...",
+    tarjetaHabiente: "Cargando...",
+    identificacion: "Cargando...",
+    producto: "Cargando...",
+    tarjetaid: "Cargando...",
+    cantidad: 0,
+    monto: 0,
+    impuesto: 0,
+    total: 0,
+    terminal: "Cargando...",
+    operario: "Cargando...",
+    grupo: "Cargando...",
+    kilometraje: "Cargando...",
+    rendimiento: "Cargando...",
+    estado: "Cargando...",
+    propina: 0,
+    fecha_vence: "Cargando...",
+    formapago: "Cargando..."
+  }))
 
-    try {
-      const res = await GetAllComprobantes(params);
+  try {
+    const res = await GetAllComprobantes(params);
 
-      setData(res.comprobantes);
-      setTotal(res.total);
-    } catch (e) {
-      setData([]);
-      console.error(e)
-    }
+    setData(res.comprobantes);
+    setTotal(res.total);
+  } catch (e) {
+    setData([]);
+    console.error(e)
   }
+}
 
-  //TODO: Se utiliza atom como manejador de estado para comunicarnos con el componente de los filtros >ListTableOptions
-  useEffect(() => {
-    params.year = Number(ValoresFiltro.anio);
-    params.month = Number(ValoresFiltro.mes);
-    params.page = ValoresFiltro.page;
-    params.rows = ValoresFiltro.rows;
-    params.forma_pago = (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '';
-    params.nombre_cliente = (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '';
-    params.rnc_cliente = ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '';
-    params.tipofactura = ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo);
-    params.producto = ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '';
-    params.terminal = ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '';
-    params.operario = ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || '';
+//TODO: Se utiliza atom como manejador de estado para comunicarnos con el componente de los filtros >ListTableOptions
+useEffect(() => {
+  params.year = Number(ValoresFiltro.anio);
+  params.month = Number(ValoresFiltro.mes);
+  params.page = ValoresFiltro.page;
+  params.rows = ValoresFiltro.rows;
+  params.forma_pago = (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '';
+  params.nombre_cliente = (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '';
+  params.rnc_cliente = ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '';
+  params.tipofactura = ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo);
+  params.producto = ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '';
+  params.terminal = ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '';
+  params.operario = ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || '';
 
-  }, [ValoresFiltro])
+}, [ValoresFiltro])
 
-  useEffect(() => {
-    GetComprobantes();
-  }, [ValoresFiltro.page, ValoresFiltro.rows])
+useEffect(() => {
+  GetComprobantes();
+}, [ValoresFiltro.page, ValoresFiltro.rows])
 
-  const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
-    () => [
-      {
-        id: 'actions',
-        header: () => null,
-        cell: ({ row }) => (
-          <div style={{ display: 'inline-block', marginRight: '10px' }}>
-            <PermisosAcciones
-              submoduloId={SUBMODULE_IDS.VOUCHERS}
-              options={[
-                {
-                  text: 'Imprimir factura pequeña',
-                  icon: 'tabler-file-type-pdf text-[22px]',
-                  accionId: ACTION_IDS.IMPRIMIR_FACTURA_PEQUENA,
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      router.push('/Vouchers/Prints/FacturaPequena');
-                      setFactura(row.original as FacturaType);
-                    }
-                  }
+const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
+  () => [
+    {
+      id: 'actions',
+      header: 'Acciones',
+      cell: ({ row }) => (
+        <div style={{ display: 'inline-block' }}>
+          <PermisosAcciones
+            submoduloId={SUBMODULE_IDS.VOUCHERS}
+            options={[
+              {
+                text: 'Imprimir factura pequeña',
+                icon: 'tabler-printer text-[20px]',
+                accionId: ACTION_IDS.IMPRIMIR_FACTURA_PEQUENA,
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },
-                {
-                  text: 'Imprimir factura grande',
-                  icon: 'tabler-file-type-pdf text-[22px]',
-                  accionId: ACTION_IDS.IMPRIMIR_FACTURA_GRANDE,
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      router.push('/Vouchers/Prints/FacturaGrande');
-                      setFactura(row.original as FacturaType);
-                    }
-                  }
-                },
-                {
-                  text: 'Anular comprobante',
-                  icon: 'tabler-ban text-[22px]',
-                  accionId: ACTION_IDS.ANULAR_COMPROBANTE,
-                  linkProps: {
-                    className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
-                  },
-                  menuItemProps: {
-                    disabled: false,
-                    onClick: () => {
-                      handleClickOpen(row.original as FacturaType)
-                    }
+                menuItemProps: {
+                  disabled: false,
+                  onClick: () => {
+                    router.push('/Vouchers/Prints/FacturaPequena')
+                    setFactura(row.original as FacturaType)
                   }
                 }
-              ]}
-            >
-              {(filteredOptions) => (
-                <OptionMenu
-                  iconClassName='text-[22px] text-textSecondary'
-                  options={filteredOptions}
-                />
-              )}
-            </PermisosAcciones>
-          </div>
-        )
-      },
-      columnHelper.accessor('rnc', {
-        header: 'Rnc',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.rnc_cliente}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('nombre_cliente', {
-        header: 'Nombre',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.nombre_cliente}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('producto', {
-        header: 'Producto',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.producto}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('monto', {
-        header: 'Monto',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.monto}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('tipoFactura', {
-        header: 'Tipo de Facturas',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.tipoFactura}
-              </Typography>
-              {/* <Typography variant='body2'>{row.original.companyEmail}</Typography> */}
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('fecha', {
-        header: 'fecha',
-        cell: ({ row }) => {
-          const fecha = row.original.fecha;
-          const isValidDate = fecha && !isNaN(new Date(fecha).getTime());
-          const formattedDate = isValidDate ? new Date(fecha).toISOString().split('T')[0] : 'Cargando...';
-
-          return (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {formattedDate}
-                </Typography>
-              </div>
-            </div>
-          );
-        }
-      }),
-      columnHelper.accessor('numero', {
-        header: 'Numero',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.numero}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-
-      columnHelper.accessor('fecha_vence', {
-        header: 'Vence',
-        cell: ({ row }) => {
-          const fecha = row.original.fecha_vence;
-          const isValidDate = fecha && !isNaN(new Date(fecha).getTime());
-          const formattedDate = isValidDate ? new Date(fecha).toISOString().split('T')[0] : 'Cargando...';
-
-          return (
-            <div className='flex items-center gap-3'>
-              <div className='flex flex-col'>
-                <Typography className='font-medium' color='text.primary'>
-                  {formattedDate}
-                </Typography>
-              </div>
-            </div>
-          );
-        }
-      }),
-      columnHelper.accessor('operario', {
-        header: 'Operario',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.operario}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('terminal', {
-        header: 'Terminal',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.terminal}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('cantidad', {
-        header: 'Cantidad',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.cantidad}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('impuesto', {
-        header: 'Itbis',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.impuesto}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),
-      columnHelper.accessor('propina', {
-        header: '10%Ley',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.propina}
-              </Typography>
-            </div>
-          </div>
-        )
-      }), columnHelper.accessor('estado', {
-        header: 'Estado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.estado}
-              </Typography>
-            </div>
-          </div>
-        )
-      }), columnHelper.accessor('formapago', {
-        header: 'Forma de Pago',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.formapago}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),columnHelper.accessor('StatusDgii', {
-        header: 'Estatus DGII',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.StatusDgii}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),columnHelper.accessor('encfTracker', {
-        header: 'Codigo QR',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.encfTracker}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),columnHelper.accessor('ncfModificado', {
-        header: 'Encf Modificado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.ncfModificado}
-              </Typography>
-            </div>
-          </div>
-        )
-      }),columnHelper.accessor('fechaModificado', {
-        header: 'Fecha Modificado',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.fechaModificado}
-              </Typography>
-            </div>
-          </div>
-        )
-      })
-    ],
-    []
-  )
-
-  const table = useReactTable({
-    data: data as FacturaType[],
-    columns,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
-    state: {
-      globalFilter
-    },
-    initialState: {
-      pagination: {
-        pageSize: 10
-      }
-    },
-    globalFilterFn: fuzzyFilter,
-    getCoreRowModel: getCoreRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-    getFacetedMinMaxValues: getFacetedMinMaxValues()
-  })
-
-
-  const OncloseHandler = () => {
-    setOpenCreate(false)
-  }
-
-  const OncloseHandler2 = () => {
-    setOpenAnular(false)
-  }
-
-  return (
-    <>
-      <div className=''>
-        <AnularComprobanteModal
-          open={openAnular}
-          onClose={OncloseHandler2}
-          data={selectedFactura ? ({
-            ncf: '34',
-            rnc_empresa: selectedFactura.rnc || '',
-            rnc_cliente: selectedFactura.rnc_cliente || '',
-            razon_social: selectedFactura.nombre_cliente || '',
-            monto: selectedFactura.monto,
-            itbis: selectedFactura.impuesto,
-            formapago: selectedFactura.formapago,
-            operario: selectedFactura.operario,
-            terminal: selectedFactura.terminal,
-            producto: selectedFactura.producto,
-            date: selectedFactura.fecha,
-            InformacionReferencia: {
-              NCFModificado: selectedFactura.ncf || '',
-              FechaNCFModificado: (() => {
-                const targetDate = selectedFactura.fecha_vence || selectedFactura.fecha;
-
-                if (!targetDate) return '';
-                const d = new Date(targetDate);
-
-                return isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0];
-              })(),
-              CodigoModificacion: '',
-              RazonModificacion: ''
-            }
-          } as Partial<FormDataType>) : undefined}
-          onConfirm={(data) => {
-            console.log('Anulación enviada:', data)
-            GetComprobantes()
-          }}
-        />
-      </div>
-      <Card>
-        <ListTableOptions
-          FiltroData={dataFiltro}
-          title='Comprobantes'
-          formaPago={true}
-        />
-
-        <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-          <div className='flex items-center justify-between gap-4'>
-            <div className='flex items-center gap-2'>
-              <DebouncedInput
-                value={globalFilter ?? ''}
-                onChange={value => setGlobalFilter(String(value))}
-                placeholder='Buscar'
-                className='is-[250px] step-3'
+              },
+              {
+                text: 'Imprimir factura grande',
+                icon: 'tabler-printer text-[20px]',
+                accionId: ACTION_IDS.IMPRIMIR_FACTURA_GRANDE,
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: false,
+                  onClick: () => {
+                    router.push('/Vouchers/Prints/FacturaGrande')
+                    setFactura(row.original as FacturaType)
+                  }
+                }
+              },
+              {
+                text: 'Anular',
+                icon: 'tabler-circle-x text-[20px] text-error',
+                accionId: ACTION_IDS.ANULAR_COMPROBANTE,
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-error'
+                },
+                menuItemProps: {
+                  disabled: false,
+                  onClick: () => {
+                    handleClickOpen(row.original as FacturaType)
+                  }
+                }
+              },
+              {
+                text: 'Ver anulación',
+                icon: 'tabler-file-search text-[20px]',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: true
+                }
+              },
+              {
+                text: 'Reenviar',
+                icon: 'tabler-send text-[20px]',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: true
+                }
+              },
+              {
+                text: 'Estado de factura',
+                icon: 'tabler-info-circle text-[20px]',
+                linkProps: {
+                  className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
+                },
+                menuItemProps: {
+                  disabled: true
+                }
+              }
+            ]}
+          >
+            {(filteredOptions) => (
+              <OptionMenu
+                icon='tabler-dots'
+                iconClassName='text-[20px] text-textSecondary'
+                iconButtonProps={{
+                  size: 'small',
+                  className: 'border border-[var(--mui-palette-divider)] rounded px-1'
+                }}
+                options={filteredOptions}
               />
-            </div>
-          </div>
-          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-            <Typography className='hidden sm:block'>Show</Typography>
-
-            {/*//TODO:  2. Componente encargado de elegir el numero que se quiere traer de filas, el onChange dispara el cambio de rows*/}
-            <CustomTextField
-              select
-              value={table.getState().pagination.pageSize}
-              onChange={(e) => {
-                table.setPageSize(Number(e.target.value))
-                setValoresFiltro((prevValue) => ({
-                  ...prevValue,
-                  rows: Number(e.target.value),
-                  page: 1
-                }))
-
-              }}
-              className='is-[70px]'
-            >
-              <MenuItem value='10'>10</MenuItem>
-              <MenuItem value='25'>25</MenuItem>
-              <MenuItem value='50'>50</MenuItem>
-            </CustomTextField>
-            <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { GetComprobantes() }}>
-              Buscar
-            </Button>
-            <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
-              <div className='step-4'>
-                <Buttonexport data={data} />
-              </div>
-            </AccionPermisoWrapper>
-            <AccionPermisoWrapper accionId={ACTION_IDS.VOUCHER_CREAR_FACTURA}>
-              <Button
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                className='is-full sm:is-auto step-5'
-                onClick={() => setOpenCreate(true)}
-              >
-                Crear Factura
-              </Button>
-            </AccionPermisoWrapper>
-          </div>
-        </CardContent>
-        <div className='overflow-x-auto'>
-          <table className={tableStyles.table}>
-            <thead>
-              {table.getHeaderGroups().map(headerGroup => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <th key={header.id}>
-                      {header.isPlaceholder ? null : (
-                        <>
-                          <div
-                            className={classnames({
-                              'flex items-center': header.column.getIsSorted(),
-                              'cursor-pointer select-none': header.column.getCanSort()
-                            })}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {{
-                              asc: <i className='tabler-chevron-up text-xl' />,
-                              desc: <i className='tabler-chevron-down text-xl' />
-                            }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                          </div>
-                        </>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            {(table.getFilteredRowModel().rows.length == 0) ? (
-              <tbody>
-                <tr>
-                  <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                    No data available
-                  </td>
-                </tr>
-              </tbody>
-            ) : (
-              <tbody>
-                {table
-                  .getRowModel()
-                  .rows.slice(0, table.getState().pagination.pageSize)
-                  .map(row => {
-                    return (
-                      <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                        {row.getVisibleCells().map(cell => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
-                      </tr>
-                    )
-                  })}
-              </tbody>
             )}
-          </table>
+          </PermisosAcciones>
         </div>
-        <TablePagination
-          component={() =>
-
-            //TODO:  1. para implementar la paginación en otro componente, empezar por integrar este componente
-            //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
-            <TablePaginationComponentv2
-              table={table}
-              total={total}
-              onChange={(e) => {
-                setValoresFiltro((prevValue) => ({
-                  ...prevValue,
-                  page: e
-                }))
-              }}
-              selectedPage={ValoresFiltro.page}
-            />}
-          count={table.getFilteredRowModel().rows.length}
-          rowsPerPage={table.getState().pagination.pageSize}
-          page={table.getState().pagination.pageIndex}
-          onPageChange={(_, page) => {
-            table.setPageIndex(page)
-            setValoresFiltro((prevValue) => ({
-              ...prevValue,
-              page: page
-            }))
+      )
+    },
+    columnHelper.accessor('numero', {
+      header: 'e-NCF',
+      cell: ({ row }) => (
+        <Typography
+          className='font-semibold cursor-pointer hover:underline'
+          color='primary.main'
+          onClick={() => {
+            router.push('/Vouchers/Prints/FacturaGrande')
+            setFactura(row.original as FacturaType)
           }}
-          onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+        >
+          {row.original.numero || '-'}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('fecha', {
+      header: 'Fecha emisión',
+      cell: ({ row }) => {
+        const formatted = formatDateTime(row.original.fecha)
+
+        return (
+          <div className='flex flex-col leading-tight'>
+            <Typography className='font-medium text-sm' color='text.primary'>
+              {formatted.date}
+            </Typography>
+            {formatted.time ? (
+              <Typography variant='caption' color='text.secondary'>
+                {formatted.time}
+              </Typography>
+            ) : null}
+          </div>
+        )
+      }
+    }),
+    columnHelper.accessor('nombre_cliente', {
+      header: 'Cliente / Razón social',
+      cell: ({ row }) => (
+        <div className='flex flex-col'>
+          <Typography className='font-medium' color='text.primary'>
+            {row.original.nombre_cliente || '-'}
+          </Typography>
+          {row.original.rnc_cliente ? (
+            <Typography variant='caption' color='text.secondary'>
+              RNC: {row.original.rnc_cliente}
+            </Typography>
+          ) : null}
+        </div>
+      )
+    }),
+    columnHelper.accessor('monto', {
+      header: 'Monto total',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {formatCurrency(row.original.monto)}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('impuesto', {
+      header: 'ITBIS',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {formatCurrency(row.original.impuesto)}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('formapago', {
+      header: 'Forma de pago',
+      cell: ({ row }) => renderFormaPago(row.original.formapago)
+    }),
+    columnHelper.accessor('StatusDgii', {
+      header: 'Estado DGII',
+      cell: ({ row }) => renderEstadoDGII(row.original.StatusDgii)
+    }),
+    columnHelper.accessor('fecha_vence', {
+      header: 'Fecha vencimiento',
+      cell: ({ row }) => {
+        const formatted = formatDateTime(row.original.fecha_vence, false)
+
+        return (
+          <Typography className='font-medium text-sm' color='text.primary'>
+            {formatted.date}
+          </Typography>
+        )
+      }
+    }),
+    columnHelper.accessor('ncfModificado', {
+      header: 'NCF Modificado',
+      cell: ({ row }) => (
+        row.original.ncfModificado ? (
+          <Typography className='font-medium hover:underline cursor-pointer' color='primary.main'>
+            {row.original.ncfModificado}
+          </Typography>
+        ) : (
+          <Typography color='text.secondary'>-</Typography>
+        )
+      )
+    }),
+    columnHelper.accessor('fechaModificado', {
+      header: 'Fecha Modificado',
+      cell: ({ row }) => {
+        if (!row.original.fechaModificado || row.original.fechaModificado === '-') {
+          return <Typography color='text.secondary'>-</Typography>
+        }
+        const formatted = formatDateTime(row.original.fechaModificado)
+
+        return (
+          <div className='flex flex-col leading-tight'>
+            <Typography className='font-medium text-sm' color='text.primary'>
+              {formatted.date}
+            </Typography>
+            {formatted.time ? (
+              <Typography variant='caption' color='text.secondary'>
+                {formatted.time}
+              </Typography>
+            ) : null}
+          </div>
+        )
+      }
+    }),
+    columnHelper.accessor('producto', {
+      header: 'Producto',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.producto || '-'}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('cantidad', {
+      header: 'Cantidad',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.cantidad ?? '-'}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('operario', {
+      header: 'Operador',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.operario || '-'}
+        </Typography>
+      )
+    }),
+    columnHelper.accessor('terminal', {
+      header: 'Terminal',
+      cell: ({ row }) => (
+        <Typography className='font-medium' color='text.primary'>
+          {row.original.terminal || '-'}
+        </Typography>
+      )
+    }),
+    columnHelper.display({
+      id: 'tipo',
+      header: 'Tipo',
+      cell: ({ row }) => (
+        <CustomChip
+          round='true'
+          size='small'
+          variant='tonal'
+          color='primary'
+          label={getTipoBadge(row.original)}
         />
-        <Grid>
-          <DialogCreateFactura
-            open={openCreate}
-            onClose={OncloseHandler}
-            Filtros={FiltroData != null ? FiltroData : []}
-          />
-        </Grid>
-      </Card>
-    </>
-  )
+      )
+    })
+  ],
+  []
+)
+
+const table = useReactTable({
+  data: data as FacturaType[],
+  columns,
+  filterFns: {
+    fuzzy: fuzzyFilter
+  },
+  state: {
+    globalFilter
+  },
+  initialState: {
+    pagination: {
+      pageSize: 10
+    }
+  },
+  globalFilterFn: fuzzyFilter,
+  getCoreRowModel: getCoreRowModel(),
+  onGlobalFilterChange: setGlobalFilter,
+  getFilteredRowModel: getFilteredRowModel(),
+  getSortedRowModel: getSortedRowModel(),
+  getPaginationRowModel: getPaginationRowModel(),
+  getFacetedRowModel: getFacetedRowModel(),
+  getFacetedUniqueValues: getFacetedUniqueValues(),
+  getFacetedMinMaxValues: getFacetedMinMaxValues()
+})
+
+
+const OncloseHandler = () => {
+  setOpenCreate(false)
+}
+
+const OncloseHandler2 = () => {
+  setOpenAnular(false)
+}
+
+return (
+  <>
+    <div className=''>
+      <AnularComprobanteModal
+        open={openAnular}
+        onClose={OncloseHandler2}
+        data={selectedFactura ? ({
+          ncf: '34',
+          rnc_empresa: selectedFactura.rnc || '',
+          rnc_cliente: selectedFactura.rnc_cliente || '',
+          razon_social: selectedFactura.nombre_cliente || '',
+          monto: selectedFactura.monto,
+          itbis: selectedFactura.impuesto,
+          formapago: selectedFactura.formapago,
+          operario: selectedFactura.operario,
+          terminal: selectedFactura.terminal,
+          producto: selectedFactura.producto,
+          date: selectedFactura.fecha,
+          InformacionReferencia: {
+            NCFModificado: selectedFactura.ncf || '',
+            FechaNCFModificado: (() => {
+              const targetDate = selectedFactura.fecha_vence || selectedFactura.fecha;
+
+              if (!targetDate) return '';
+              const d = new Date(targetDate);
+
+              return isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0];
+            })(),
+            CodigoModificacion: '',
+            RazonModificacion: ''
+          }
+        } as Partial<FormDataType>) : undefined}
+        onConfirm={(data) => {
+          console.log('Anulación enviada:', data)
+          GetComprobantes()
+        }}
+      />
+    </div>
+    <Card>
+      <ListTableOptions
+        FiltroData={dataFiltro}
+        title='Comprobantes'
+        formaPago={true}
+      />
+      <Divider />
+
+      <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
+        <div className='flex items-center justify-between gap-4'>
+          <div className='flex items-center gap-2'>
+            <DebouncedInput
+              value={globalFilter ?? ''}
+              onChange={value => setGlobalFilter(String(value))}
+              placeholder='Buscar por e-NCF, cliente, producto...'
+              className='is-[320px] step-3'
+            />
+          </div>
+        </div>
+        <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+          <Typography className='hidden sm:block text-sm' color='text.secondary'>
+            {total > 0
+              ? `${((ValoresFiltro.page || 1) - 1) * (ValoresFiltro.rows || 10) + 1} - ${Math.min((ValoresFiltro.page || 1) * (ValoresFiltro.rows || 10), total)} de ${total.toLocaleString()}`
+              : '0 de 0'}
+          </Typography>
+
+          <CustomTextField
+            select
+            value={table.getState().pagination.pageSize}
+            onChange={(e) => {
+              table.setPageSize(Number(e.target.value))
+              setValoresFiltro((prevValue) => ({
+                ...prevValue,
+                rows: Number(e.target.value),
+                page: 1
+              }))
+            }}
+            className='is-[70px]'
+          >
+            <MenuItem value='10'>10</MenuItem>
+            <MenuItem value='25'>25</MenuItem>
+            <MenuItem value='50'>50</MenuItem>
+          </CustomTextField>
+          <Button startIcon={<i className='tabler-search' />} className='is-full sm:is-auto' onClick={() => { GetComprobantes() }}>
+            Buscar
+          </Button>
+          <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
+            <div className='step-4'>
+              <Buttonexport data={data} />
+            </div>
+          </AccionPermisoWrapper>
+          <AccionPermisoWrapper accionId={ACTION_IDS.VOUCHER_CREAR_FACTURA}>
+            <Button
+              variant='contained'
+              startIcon={<i className='tabler-plus' />}
+              className='is-full sm:is-auto step-5'
+              onClick={() => setOpenCreate(true)}
+            >
+              Crear Factura
+            </Button>
+          </AccionPermisoWrapper>
+        </div>
+      </CardContent>
+      <div className='overflow-x-auto'>
+        <table className={tableStyles.table}>
+          <thead>
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <th key={header.id}>
+                    {header.isPlaceholder ? null : (
+                      <>
+                        <div
+                          className={classnames({
+                            'flex items-center': header.column.getIsSorted(),
+                            'cursor-pointer select-none': header.column.getCanSort()
+                          })}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {{
+                            asc: <i className='tabler-chevron-up text-xl' />,
+                            desc: <i className='tabler-chevron-down text-xl' />
+                          }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
+                        </div>
+                      </>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          {(table.getFilteredRowModel().rows.length == 0) ? (
+            <tbody>
+              <tr>
+                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
+                  No data available
+                </td>
+              </tr>
+            </tbody>
+          ) : (
+            <tbody>
+              {table
+                .getRowModel()
+                .rows.slice(0, table.getState().pagination.pageSize)
+                .map(row => {
+                  return (
+                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                      {row.getVisibleCells().map(cell => (
+                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      ))}
+                    </tr>
+                  )
+                })}
+            </tbody>
+          )}
+        </table>
+      </div>
+      <TablePagination
+        component={() =>
+
+          //TODO:  1. para implementar la paginación en otro componente, empezar por integrar este componente
+          //total = numero total de los datos obtenidos, selectedPage = pagina seleccionada, cuando cambia la paginacion se dispara el onChange
+          <TablePaginationComponentv2
+            table={table}
+            total={total}
+            onChange={(e) => {
+              setValoresFiltro((prevValue) => ({
+                ...prevValue,
+                page: e
+              }))
+            }}
+            selectedPage={ValoresFiltro.page}
+          />}
+        count={table.getFilteredRowModel().rows.length}
+        rowsPerPage={table.getState().pagination.pageSize}
+        page={table.getState().pagination.pageIndex}
+        onPageChange={(_, page) => {
+          table.setPageIndex(page)
+          setValoresFiltro((prevValue) => ({
+            ...prevValue,
+            page: page
+          }))
+        }}
+        onRowsPerPageChange={e => table.setPageSize(Number(e.target.value))}
+      />
+      <Grid>
+        <DialogCreateFactura
+          open={openCreate}
+          onClose={OncloseHandler}
+          Filtros={FiltroData != null ? FiltroData : []}
+        />
+      </Grid>
+    </Card>
+  </>
+)
 }
 
 export default ComprobantesListTable

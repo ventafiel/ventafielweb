@@ -1,584 +1,569 @@
+'use client'
+
 import React, { useState, useEffect } from 'react'
 
 // MUI Imports
 import CardContent from '@mui/material/CardContent'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
+
 import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
 import { useAtom } from 'jotai'
-
-import type { formasPago } from './atom';
+import type { formasPago } from './atom'
 import { ResValoresFiltro } from './atom'
 
-
-export const ListTableOptions = ({ FiltroData, title, formaPago }: { FiltroData: FiltroType, title: string, formaPago: boolean }) => {
-
-    const [dataFiltro, setDataFiltro] = useState(...[FiltroData])
+export const ListTableOptions = ({
+  FiltroData,
+  formaPago
+}: {
+  FiltroData: FiltroType
+  title?: string
+  formaPago: boolean
+}) => {
+  const [dataFiltro, setDataFiltro] = useState(FiltroData)
 
     function getMonthsList() {
-        const months = [
-            { id: 1, name: 'Enero' },
-            { id: 2, name: 'Febrero' },
-            { id: 3, name: 'Marzo' },
-            { id: 4, name: 'Abril' },
-            { id: 5, name: 'Mayo' },
-            { id: 6, name: 'Junio' },
-            { id: 7, name: 'Julio' },
-            { id: 8, name: 'Agosto' },
-            { id: 9, name: 'Septiembre' },
-            { id: 10, name: 'Octubre' },
-            { id: 11, name: 'Noviembre' },
-            { id: 12, name: 'Diciembre' }
-        ]
+      const months = [
+        { id: 1, name: 'Enero' },
+        { id: 2, name: 'Febrero' },
+        { id: 3, name: 'Marzo' },
+        { id: 4, name: 'Abril' },
+        { id: 5, name: 'Mayo' },
+        { id: 6, name: 'Junio' },
+        { id: 7, name: 'Julio' },
+        { id: 8, name: 'Agosto' },
+        { id: 9, name: 'Septiembre' },
+        { id: 10, name: 'Octubre' },
+        { id: 11, name: 'Noviembre' },
+        { id: 12, name: 'Diciembre' }
+      ]
 
-        const currentMonthIndex = new Date().getMonth()
-
-        const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
+      const currentMonthIndex = new Date().getMonth()
+      const monthsList = months.slice(currentMonthIndex).concat(months.slice(0, currentMonthIndex))
 
         return monthsList.sort((a, b) => a.id - b.id)
-    }
+      }
 
-    function getYearsList() {
+      function getYearsList() {
         const currentYear = new Date().getFullYear()
-
         const yearsList = []
 
         for (let i = 0; i < 15; i++) {
-            yearsList.push(currentYear - i)
+          yearsList.push(currentYear - i)
         }
 
-        return yearsList
-    }
-
-    const [mesV, setMesV] = useState(String((new Date).getMonth() + 1))
-    const [anioV, setAnioV] = useState(String(new Date().getFullYear()))
-
-
-    const metodosPago: formasPago[] = [
-        {
-            valor: '1',
-            metodo: 'Efectivo',
-            allSelected: true
-        },
-        {
-            valor: '2',
-            metodo: 'Cheque/Transferencia/Depósito',
-            allSelected: true
-        },
-        {
-            valor: '3',
-            metodo: 'Tarjeta de Débito/Credito',
-            allSelected: true
-        },
-        {
-            valor: '4',
-            metodo: 'Venta a crédito',
-            allSelected: true
-        },
-        {
-            valor: '6',
-            metodo: 'Nota de crédito',
-            allSelected: true
-        },
-        {
-            valor: '7',
-            metodo: 'MIXTO',
-            allSelected: true
+          return yearsList
         }
-    ]
 
+        const [mesV, setMesV] = useState(String(new Date().getMonth() + 1))
+        const [anioV, setAnioV] = useState(String(new Date().getFullYear()))
+        const [sucursalV, setSucursalV] = useState('Todos')
+        const [terminalV, setTerminalV] = useState('Todos')
+        const [operarioV, setOperarioV] = useState('Todos')
+        const [clienteV, setClienteV] = useState('Todos')
+        const [productoV, setProductoV] = useState('Todos')
+        const [tipoFacturaV, setTipoFacturaV] = useState('Todos')
+        const [formaPagoV, setFormaPagoV] = useState('Todos')
 
-    //const valor = JSON.parse(localStorage.getItem('Values')!)
-
-    const monthsList = getMonthsList()
-
-    const yearsList = getYearsList()
-
-    const [, setResValoresFiltro] = useAtom(ResValoresFiltro);
-
-    /*const ValoresFiltro: FiltroType = {
-        productos: dataFiltro.productos || [{ nombre: '' }],
-        getOperarios: dataFiltro.getOperarios || [{ usuario: '' }],
-        getTerminales: dataFiltro.getTerminales || [
-            {
-                terminal: ''
-            }
-        ],
-        getClientes: dataFiltro.getClientes || [{ nombre: '' }],
-        tiposFacturas: { tipos: dataFiltro.tiposFacturas.tipos || [{ nombre: '' }] },
-        sucursales: dataFiltro.sucursales || [
-            {
-                rnc: '',
-                nombre: ''
-            }
+        const metodosPago: formasPago[] = [
+          { valor: '1', metodo: 'Efectivo', allSelected: true },
+          { valor: '2', metodo: 'Cheque/Transferencia/Depósito', allSelected: true },
+          { valor: '3', metodo: 'Tarjeta de Débito/Credito', allSelected: true },
+          { valor: '4', metodo: 'Venta a crédito', allSelected: true },
+          { valor: '6', metodo: 'Nota de crédito', allSelected: true },
+          { valor: '7', metodo: 'MIXTO', allSelected: true },
+          { valor: 'E', metodo: 'E', allSelected: true }
         ]
-    }*/
 
+      const monthsList = getMonthsList()
+      const yearsList = getYearsList()
+      const [, setResValoresFiltro] = useAtom(ResValoresFiltro)
 
-    /*const onHandleChange = async () => {
-        try {
-            // const FechaDesde = dateDesde?.getFullYear() + '-' + (dateDesde?.getMonth() + 1) + '-' + dateDesde?.getDate()
-            // const FechaHasta = dateHasta?.getFullYear() + '-' + (dateHasta?.getMonth() + 1) + '-' + dateHasta?.getDate()
-             const operario = String(ValoresFiltro.getOperarios.map(x => x.usuario)) || ''
-             const terminal = String(ValoresFiltro.getTerminales.map(x => x.terminal)) || ''
-             const producto = String(ValoresFiltro.productos.map(x => x.nombre)) || ''
-             const tipofactura = String(ValoresFiltro.tiposFacturas.tipos.map(x => x.tipo)) || ''
-             const nombre_cliente = String(ValoresFiltro.getClientes.map(x => x.nombre)) || ''
+      const initFormaPago = () => {
+        setResValoresFiltro(prevValue => ({
+          ...prevValue,
+          metodoPago: {
+            metodo: String([...metodosPago].map(x => x.metodo)),
+            valor: String([...metodosPago].map(x => x.valor)),
+            allSelected: Boolean([...metodosPago].map(x => x.metodo))
+          }
+        }))
+      }
 
-            const params: resFiltro = {
-                rnc: sucursales || valor.rnc,
-                mes: mes,
-                anio: anioV,
-                operario: operario,
-                terminal: terminal,
-                producto: producto,
-                tiposFacturas: { tipos: tipofactura },
-                nombre_cliente: cliente
+      const initProductos = () => {
+        setResValoresFiltro(prevValue => ({
+          ...prevValue,
+          producto: {
+            producto: String([...(dataFiltro?.productos || [])].map(x => x.nombre)),
+            allSelected: true
+          }
+        }))
+      }
+
+      const initTerminales = () => {
+        setResValoresFiltro(prevValue => ({
+          ...prevValue,
+          terminal: {
+            terminal: String([...(dataFiltro?.getTerminales || [])].map(x => x.terminal)),
+            allSelected: true
+          }
+        }))
+      }
+
+      const initClientes = () => {
+        setResValoresFiltro(prevValue => ({
+          ...prevValue,
+          nombre_cliente: {
+            nombre_cliente: String([...(dataFiltro?.getClientes || [])].map(x => x.nombre)),
+            allSelected: true
+          }
+        }))
+      }
+
+      const initOperarios = () => {
+        setResValoresFiltro(prevValue => ({
+          ...prevValue,
+          operario: {
+            operario: String([...(dataFiltro?.getOperarios || [])].map(x => x.usuario)),
+            allSelected: true
+          }
+        }))
+      }
+
+      const initTipoFacturas = () => {
+        setResValoresFiltro(prevValue => ({
+          ...prevValue,
+          tiposFacturas: {
+            tipos: {
+              tipo: String([...(dataFiltro?.tiposFacturas?.tipos || [])].map(x => x.tipo)),
+              nombre: String([...(dataFiltro?.tiposFacturas?.tipos || [])].map(x => x.nombre)),
+              allSelected: true
             }
+          }
+        }))
+      }
 
+      const initSucursales = () => {
+        setResValoresFiltro(prevValue => ({
+          ...prevValue,
+          rnc: {
+            rnc: String([...(dataFiltro?.sucursales || [])].map(x => x.rnc)),
+            allSelected: true
+          }
+        }))
+      }
 
-        } catch (error) {
-            console.error('Error fetching customers:', error)
-        }
-    }*/
+      const handleResetFilters = () => {
+        const currentYear = String(new Date().getFullYear())
+        const currentMonth = String(new Date().getMonth() + 1)
 
-    const initFormaPago = () => {
-        setResValoresFiltro((prevValue) => ({
-            ...prevValue,
-            metodoPago: {
-                metodo: String([...metodosPago].map(x => x.metodo)),
-                valor: String([...metodosPago].map(x => x.valor)),
-                allSelected: Boolean([...metodosPago].map(x => x.metodo))
-            }
-        }));
-    }
+        setAnioV(currentYear)
+        setMesV(currentMonth)
+        setSucursalV('Todos')
+        setTerminalV('Todos')
+        setOperarioV('Todos')
+        setClienteV('Todos')
+        setProductoV('Todos')
+        setTipoFacturaV('Todos')
+        setFormaPagoV('Todos')
 
-    const initProductos = () => {
-        setResValoresFiltro((prevValue) => ({
-            ...prevValue,
-            producto: {
-                producto: String([...dataFiltro?.productos].map(x => x.nombre)),
-                allSelected: true
-            }
-        }));
-    }
+        initSucursales()
+        initTerminales()
+        initOperarios()
+        initClientes()
+        initProductos()
+        initTipoFacturas()
+        initFormaPago()
 
-    const initTerminales = () => {
-        setResValoresFiltro((prevValue) => ({
-            ...prevValue,
-            terminal: {
-                terminal: String([...dataFiltro?.getTerminales].map(x => x.terminal)),
-                allSelected: true
-            }
-        }));
-    }
-
-    const initClientes = () => {
-        setResValoresFiltro((prevValue) => ({
-            ...prevValue,
-            nombre_cliente: {
-                nombre_cliente: String([...dataFiltro?.getClientes].map(x => x.nombre)),
-                allSelected: true
-            }
-        }));
-    }
-
-    const initOperarios = () => {
-        setResValoresFiltro((prevValue) => ({
-            ...prevValue,
-            operario: {
-                operario: String([...dataFiltro?.getOperarios].map(x => x.usuario)),
-                allSelected: true
-            }
-        }));
-    }
-
-    const initTipoFacturas = () => {
-        setResValoresFiltro((prevValue) => ({
-            ...prevValue,
-            tiposFacturas: {
-                tipos: {
-                    tipo: String([...dataFiltro?.tiposFacturas.tipos].map(x => x.tipo)),
-                    nombre: String([...dataFiltro?.tiposFacturas.tipos].map(x => x.nombre)),
-                    allSelected: true
-                }
-            }
-        }));
-    }
-
-    const initSucursales = () => {
-        setResValoresFiltro((prevValue) => ({
-            ...prevValue,
-            rnc: {
-                rnc: String([...dataFiltro?.sucursales].map(x => x.rnc)),
-                allSelected: true
-            }
-        }));
-    }
-
-
-    useEffect(() => {
+        setResValoresFiltro(prev => ({
+          ...prev,
+          anio: currentYear,
+          mes: currentMonth,
+          page: 1
+        }))
+      }
+    
+      useEffect(() => {
         setDataFiltro(FiltroData)
-    }, [FiltroData, setDataFiltro])
-
-
-    useEffect(() => {
+      }, [FiltroData])
+    
+      useEffect(() => {
         setResValoresFiltro({
-            producto: {
-                producto: String([...dataFiltro?.productos].map(x => x.nombre)),
-                allSelected: true
-            },
-            operario: {
-                operario: String([...dataFiltro?.getOperarios].map(x => x.usuario)),
-                allSelected: true
-            },
-            terminal: {
-                terminal: String([...dataFiltro?.getTerminales].map(x => x.terminal)),
-                allSelected: true
-            },
-            nombre_cliente: {
-                nombre_cliente: String([...dataFiltro?.getClientes].map(x => x.nombre)),
-                allSelected: true
-            },
-            tiposFacturas: {
-                tipos: {
-                    tipo: String([...dataFiltro?.tiposFacturas.tipos].map(x => x.tipo)),
-                    nombre: String([...dataFiltro?.tiposFacturas.tipos].map(x => x.nombre)),
-                    allSelected: true
+          producto: {
+            producto: String([...(dataFiltro?.productos || [])].map(x => x.nombre)),
+            allSelected: true
+          },
+          operario: {
+            operario: String([...(dataFiltro?.getOperarios || [])].map(x => x.usuario)),
+            allSelected: true
+          },
+          terminal: {
+            terminal: String([...(dataFiltro?.getTerminales || [])].map(x => x.terminal)),
+            allSelected: true
+          },
+          nombre_cliente: {
+            nombre_cliente: String([...(dataFiltro?.getClientes || [])].map(x => x.nombre)),
+            allSelected: true
+          },
+          tiposFacturas: {
+            tipos: {
+              tipo: String([...(dataFiltro?.tiposFacturas?.tipos || [])].map(x => x.tipo)),
+              nombre: String([...(dataFiltro?.tiposFacturas?.tipos || [])].map(x => x.nombre)),
+              allSelected: true
+            }
+      },
+        rnc: {
+          rnc: String([...(dataFiltro?.sucursales || [])].map(x => x.rnc)),
+      allSelected: true
+    },
+    metodoPago: {
+      metodo: String([...metodosPago].map(x => x.metodo)),
+        valor: String([...metodosPago].map(x => x.valor)),
+          allSelected: Boolean([...metodosPago].map(x => x.metodo))
+    },
+    mes: mesV,
+      anio: anioV,
+        page: 1,
+          rows: 10
+  })
+}, [FiltroData, dataFiltro])
+
+return (
+  <CardContent className='p-6 step-22'>
+    {/* Cabecera del panel de filtros */}
+    <div className='flex items-center justify-between mb-5 flex-wrap gap-2'>
+      <div className='flex items-center gap-2'>
+        <i className='tabler-filter text-primary text-2xl' />
+        <div>
+          <Typography variant='h6' className='font-bold leading-tight' color='text.primary'>
+            Filtros de comprobantes
+          </Typography>
+          <Typography variant='caption' color='text.secondary'>
+            Ajusta los criterios de búsqueda para consultar tus comprobantes
+          </Typography>
+        </div>
+      </div>
+      <Button
+        size='small'
+        variant='tonal'
+        color='secondary'
+        startIcon={<i className='tabler-rotate text-lg' />}
+        onClick={handleResetFilters}
+      >
+        Restablecer
+      </Button>
+    </div>
+
+    {/* Grid 3 x 3 simétrico con los 9 filtros ocupando el 100% */}
+    <Grid container spacing={4}>
+      {/* 1. Año */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Año'
+          id='select-anio'
+          value={anioV}
+          onChange={e => {
+            setAnioV(e.target.value)
+            setResValoresFiltro(prevValue => ({
+              ...prevValue,
+              anio: e.target.value,
+              page: 1
+            }))
+          }}
+        >
+          {yearsList.map((year, index) => (
+            <MenuItem key={index} value={year}>
+              {year}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
+
+      {/* 2. Mes */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Mes'
+          id='select-month'
+          value={mesV}
+          onChange={e => {
+            setMesV(e.target.value)
+            setResValoresFiltro(prevValue => ({
+              ...prevValue,
+              mes: e.target.value,
+              page: 1
+            }))
+          }}
+        >
+          {monthsList.map((month, index) => (
+            <MenuItem key={index} value={month.id}>
+              {month.name}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
+
+      {/* 3. Sucursales */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Sucursales'
+          value={sucursalV}
+          onChange={e => {
+            setSucursalV(e.target.value)
+            if (e.target.value === 'Todos') {
+              initSucursales()
+            } else {
+              setResValoresFiltro(prevValue => ({
+                ...prevValue,
+                rnc: {
+                  rnc: e.target.value,
+                  allSelected: false
                 },
+                page: 1
+              }))
+            }
+          }}
+        >
+          <MenuItem key='all' value='Todos'>
+            Todas las sucursales
+          </MenuItem>
+          {dataFiltro?.sucursales?.map(x => (
+            <MenuItem key={x.rnc || ''} value={x.rnc || ''}>
+              {x.nombre}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
-            },
-            rnc: {
-                rnc: String([...dataFiltro?.sucursales].map(x => x.rnc)) /*|| valor.rnc*/,
-                allSelected: true
-            },
-            metodoPago: {
-                metodo: String([...metodosPago].map(x => x.metodo)),
-                valor: String([...metodosPago].map(x => x.valor)),
-                allSelected: Boolean([...metodosPago].map(x => x.metodo))
-            },
-            mes: mesV,
-            anio: anioV,
-            page: 1,
-            rows: 10
+      {/* 4. Terminales */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Terminales'
+          value={terminalV}
+          onChange={e => {
+            setTerminalV(e.target.value)
+            if (e.target.value === 'Todos') {
+              initTerminales()
+            } else {
+              setResValoresFiltro(prevValue => ({
+                ...prevValue,
+                terminal: {
+                  terminal: e.target.value,
+                  allSelected: false
+                },
+                page: 1
+              }))
+            }
+          }}
+        >
+          <MenuItem key='all' value='Todos'>
+            Todas las terminales
+          </MenuItem>
+          {dataFiltro?.getTerminales?.map(x => (
+            <MenuItem key={x.terminal} value={x.terminal}>
+              {x.terminal}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
-        });
-    }, [FiltroData, dataFiltro])
+      {/* 5. Operarios */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Operarios'
+          value={operarioV}
+          onChange={e => {
+            setOperarioV(e.target.value)
+            if (e.target.value === 'Todos') {
+              initOperarios()
+            } else {
+              setResValoresFiltro(prevValue => ({
+                ...prevValue,
+                operario: {
+                  operario: e.target.value,
+                  allSelected: false
+                },
+                page: 1
+              }))
+            }
+          }}
+        >
+          <MenuItem key='all' value='Todos'>
+            Todos los operarios
+          </MenuItem>
+          {dataFiltro?.getOperarios?.map(x => (
+            <MenuItem key={x.usuario} value={x.usuario}>
+              {x.usuario}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
+      {/* 6. Clientes */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Clientes'
+          value={clienteV}
+          onChange={e => {
+            setClienteV(e.target.value)
+            if (e.target.value === 'Todos') {
+              initClientes()
+            } else {
+              setResValoresFiltro(prevValue => ({
+                ...prevValue,
+                nombre_cliente: {
+                  nombre_cliente: e.target.value,
+                  allSelected: false
+                },
+                page: 1
+              }))
+            }
+          }}
+        >
+          <MenuItem key='all' value='Todos'>
+            Todos los clientes
+          </MenuItem>
+          {dataFiltro?.getClientes?.map(x => (
+            <MenuItem key={x.nombre} value={x.nombre}>
+              {x.nombre}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
+      {/* 7. Productos */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Productos'
+          value={productoV}
+          onChange={e => {
+            setProductoV(e.target.value)
+            if (e.target.value === 'Todos') {
+              initProductos()
+            } else {
+              setResValoresFiltro(prevValue => ({
+                ...prevValue,
+                producto: {
+                  producto: e.target.value,
+                  allSelected: false
+                },
+                page: 1
+              }))
+            }
+          }}
+        >
+          <MenuItem key='Todos' value='Todos'>
+            Todos los productos
+          </MenuItem>
+          {dataFiltro?.productos?.map(x => (
+            <MenuItem key={x.nombre} value={x.nombre}>
+              {x.nombre}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
-    return (
-        <Grid container spacing={6} className='step-22'>
-            <Grid item xs={15} sm={6} md={4} lg={4}>
-                <h1>{title}</h1>
-                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex items-center gap-3'>
-                            {/* <AppReactDatepicker
-              boxProps={{ className: 'is-full' }}
-              selected={dateDesde}
-              className='min-is-[300px]'
-              dateFormat={'yyyy-MM-dd'}
-              onChange={(date: Date) => setdateDesde(date)}
-              customInput={<TextField label='Fecha Desde' />}
-            /> */}
-                            <CustomTextField
-                                select
-                                id='select-anio'
-                                label='Año'
-                                value={anioV}
-                                onChange={(e) => {
-                                    setResValoresFiltro((prevValue) => ({
-                                        ...prevValue,
-                                        anio: e.target.value
-                                    }));
-                                    setAnioV(e.target.value)
-                                }}
-                                className='min-is-[300px]'
-                                SelectProps={{ displayEmpty: true }}
-                            >
-                                <MenuItem value=''>Año</MenuItem>
-                                {/* Itera sobre los años para generar opciones */}
-                                {yearsList.map((year, index) => (
-                                    <MenuItem key={index} value={year}>
-                                        {year}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                        <div className='flex items-center gap-2'>
-                            {/* <AppReactDatepicker
-              boxProps={{ className: 'is-full' }}
-              selected={dateHasta}
-              className='min-is-[300px]'
-              dateFormat={'yyyy-MM-dd'}
-              onChange={(date: Date) => setdateHasta(date)}
-              customInput={<TextField label='Fecha Hasta' />}
-            /> */}
-                            <CustomTextField
-                                select
-                                label='Mes'
-                                id='select-month'
-                                value={mesV}
-                                onChange={(e) => {
-                                    setResValoresFiltro((prevValue) => ({
-                                        ...prevValue,
-                                        mes: e.target.value
-                                    }));
-                                    setMesV(e.target.value)
-                                }
+      {/* 8. Tipos de Facturas */}
+      <Grid item xs={12} sm={6} md={4}>
+        <CustomTextField
+          select
+          fullWidth
+          size='small'
+          label='Tipos de Facturas'
+          value={tipoFacturaV}
+          onChange={e => {
+            setTipoFacturaV(e.target.value)
+            if (e.target.value === 'Todos') {
+              initTipoFacturas()
+            } else {
+              const values: string[] = e.target.value.split(',')
+              setResValoresFiltro(prevValue => ({
+                ...prevValue,
+                tiposFacturas: {
+                  tipos: {
+                    nombre: values[0],
+                    tipo: values[1],
+                    allSelected: false
+                  }
+                },
+                page: 1
+              }))
+            }
+          }}
+        >
+          <MenuItem key='all' value='Todos'>
+            Todos los tipos
+          </MenuItem>
+          {dataFiltro?.tiposFacturas?.tipos?.map(x => (
+            <MenuItem key={x.tipo} value={`${x.nombre},${x.tipo}`}>
+              {x.nombre}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </Grid>
 
-                                }
-                                className='min-is-[300px]'
-                                SelectProps={{ displayEmpty: true }}
-                            >
-                                <MenuItem value=''>Mes</MenuItem>
-                                {/* Itera sobre los meses para generar opciones */}
-                                {monthsList.map((month, index) => (
-                                    <MenuItem key={index} value={month.id}>
-                                        {month.name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                label='Sucursales'
-                                variant='outlined'
-                                defaultValue={'Todos'}
-                                className='min-is-[300px]'
-                                onChange={e => {
-                                    if (e.target.value === 'Todos') {
-                                        initSucursales();
-                                    } else {
-                                        setResValoresFiltro((prevValue) => ({
-                                            ...prevValue,
-                                            rnc: {
-                                                rnc: e.target.value,
-                                                allSelected: false
-                                            }
-                                        }));
-                                    }
-                                }}
-                            >
-                                <MenuItem key='all' value='Todos'>Todos</MenuItem>
-
-                                {dataFiltro?.sucursales.map(x => (
-                                    <MenuItem key={x.rnc || ''} value={x.rnc || ''}>
-                                        {x.nombre}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                label='Terminales'
-                                variant='outlined'
-                                defaultValue={'Todos'}
-                                className='min-is-[300px]'
-                                onChange={e => {
-                                    if (e.target.value === 'Todos') {
-                                        initTerminales();
-                                    } else {
-                                        setResValoresFiltro((prevValue) => ({
-                                            ...prevValue,
-                                            terminal: {
-                                                terminal: e.target.value,
-                                                allSelected: false
-                                            }
-                                        }));
-                                    }
-                                }}
-                            >
-                                <MenuItem key='all' value='Todos'>Todos</MenuItem>
-
-                                {dataFiltro?.getTerminales.map(x => (
-                                    <MenuItem key={x.terminal} value={x.terminal}>
-                                        {x.terminal}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                    </div>
-                    <div></div>
-                </CardContent>
-                <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                label='Productos'
-                                variant='outlined'
-                                defaultValue={'Todos'}
-                                className='min-is-[300px]'
-                                onChange={e => {
-                                    if (e.target.value == 'Todos') {
-                                        initProductos();
-                                    } else {
-                                        setResValoresFiltro((prevValue) => ({
-                                            ...prevValue,
-                                            producto: {
-                                                producto: e.target.value,
-                                                allSelected: false
-                                            }
-                                        }));
-
-                                    }
-                                }}
-                            >
-                                <MenuItem key='Todos' value='Todos'>Todos</MenuItem>
-
-                                {dataFiltro?.productos.map(x => (
-                                    <MenuItem key={x.nombre} value={x.nombre}>
-                                        {x.nombre}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                label='Operarios'
-                                defaultValue={'Todos'}
-                                variant='outlined'
-                                className='min-is-[300px]'
-                                onChange={e => {
-                                    if (e.target.value == 'Todos') {
-
-                                        initOperarios();
-                                    } else {
-                                        setResValoresFiltro((prevValue) => ({
-                                            ...prevValue,
-                                            operario: {
-                                                operario: e.target.value,
-                                                allSelected: false
-                                            }
-                                        }));
-                                    }
-                                }}
-                            >
-                                <MenuItem key='all' value='Todos'>Todos</MenuItem>
-
-                                {dataFiltro?.getOperarios.map(x => (
-                                    <MenuItem key={x.usuario} value={x.usuario}>
-                                        {x.usuario}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                label='Clientes'
-                                variant='outlined'
-                                className='min-is-[300px]'
-                                defaultValue={'Todos'}
-                                onChange={e => {
-                                    if (e.target.value == 'Todos') {
-                                        initClientes();
-                                    } else {
-                                        setResValoresFiltro((prevValue) => ({
-                                            ...prevValue,
-                                            nombre_cliente: {
-                                                nombre_cliente: e.target.value,
-                                                allSelected: false
-                                            }
-                                        }));
-                                    }
-                                }}
-                            >
-                                <MenuItem key='all' value='Todos'>Todos</MenuItem>
-
-                                {dataFiltro?.getClientes.map(x => (
-                                    <MenuItem key={x.nombre} value={x.nombre}>
-                                        {x.nombre}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                label='Tipos de Facturas'
-                                variant='outlined'
-                                className='min-is-[300px]'
-                                defaultValue={'Todos'}
-                                onChange={e => {
-                                    if (e.target.value == 'Todos') {
-                                        initTipoFacturas();
-                                    } else {
-                                        const values: string[] = (e.target.value).split(',');
-
-                                        setResValoresFiltro((prevValue) => ({
-                                            ...prevValue,
-                                            tiposFacturas: {
-                                                tipos: {
-                                                    nombre: values[0],
-                                                    tipo: values[1],
-                                                    allSelected: false
-                                                }
-                                            }
-                                        }));
-                                    }
-                                }}
-                            >
-                                <MenuItem key='all' value='Todos'>Todos</MenuItem>
-
-                                {dataFiltro?.tiposFacturas.tipos.map(x => (
-                                    <MenuItem key={x.tipo} value={`${x.nombre},${x.tipo}`}>
-                                        {x.nombre}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                    </div>
-                    <div></div>
-                </CardContent>
-                {(formaPago &&
-                    <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
-                        <div className='flex items-center gap-2'>
-                            <CustomTextField
-                                select
-                                label='Formas de pagos'
-                                variant='outlined'
-                                className='min-is-[300px]'
-                                defaultValue={'Todos'}
-                                onChange={e => {
-                                    if (e.target.value == 'Todos') {
-                                        initFormaPago();
-                                    } else {
-                                        const values: string[] = (e.target.value).split(',');
-
-                                        setResValoresFiltro((prevValue) => ({
-                                            ...prevValue,
-
-                                            metodoPago: {
-                                                metodo: values[1],
-                                                valor: values[0],
-                                                allSelected: false
-                                            }
-                                        }));
-                                    }
-                                }}
-                            >
-                                <MenuItem key='all' value='Todos'>Todos</MenuItem>
-
-                                {metodosPago.map(x => (
-                                    <MenuItem key={x.valor} value={`${x.valor},${x.metodo}`} >
-                                        {x.metodo}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                        </div>
-                    </CardContent>
-                )}
-
-            </Grid>
-        </Grid >
-
-    )
+      {/* 9. Formas de pago */}
+      {formaPago && (
+        <Grid item xs={12} sm={6} md={4}>
+          <CustomTextField
+            select
+            fullWidth
+            size='small'
+            label='Formas de pago'
+            value={formaPagoV}
+            onChange={e => {
+              setFormaPagoV(e.target.value)
+              if (e.target.value === 'Todos') {
+                initFormaPago()
+              } else {
+                const values: string[] = e.target.value.split(',')
+                setResValoresFiltro(prevValue => ({
+                  ...prevValue,
+                  metodoPago: {
+                    metodo: values[1],
+                    valor: values[0],
+                    allSelected: false
+                  },
+                  page: 1
+                }))
+              }
+            }}
+          >
+            <MenuItem key='all' value='Todos'>
+              Todas las formas de pago
+            </MenuItem>
+            {metodosPago.map(x => (
+              <MenuItem key={x.valor} value={`${x.valor},${x.metodo}`}>
+                {x.metodo}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+        </Grid>
+      )}
+    </Grid>
+  </CardContent>
+)
 }
