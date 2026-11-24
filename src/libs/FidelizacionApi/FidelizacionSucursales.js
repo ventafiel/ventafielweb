@@ -111,7 +111,7 @@ const getUserSucursal = () => {
 }
 
 export const UpdateSucursal = async params => {
-  console.log(params)
+  const paymentId = Number(params.paymentId)
 
   try {
     const response = await fetch(`${EmpresaApI}/Empresas/UpdateSucursal`, {
@@ -139,6 +139,7 @@ export const UpdateSucursal = async params => {
         // Usa el mismo nombre del DTO al actualizar el token de una sucursal existente.
         tokenPedidoYa: params.tokenPedidoYa || '',
         hasPedidoYaProd: Boolean(params.hasPedidoYaProd),
+        PaymentId: Number.isInteger(paymentId) && paymentId > 0 ? paymentId : undefined,
         userSucursal: getUserSucursal()
       })
     })

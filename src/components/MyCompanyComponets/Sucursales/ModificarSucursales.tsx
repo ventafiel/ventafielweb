@@ -12,6 +12,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import UseFidelizacionRequestApi from '@/hooks/UseFidelizacionRequestApi'
 import { getAllCountries, getAllCities, getAllStates } from '@/libs/FidelizacionApi/FidelizacionRequestApi'
 import { GetBranchByBranchID, UpdateSucursal } from '@/libs/FidelizacionApi/FidelizacionSucursales'
+import { getPaymentMethods, type PaymentMethod } from '@/libs/Ecommerce/PaymentMethodsRequest'
 import BranchLocationMap from '@/components/MyCompanyComponets/Sucursales/BranchLocationMap'
 
 import DialogCloseButton from '@components/utils/DialogCloseButton'
@@ -29,6 +30,7 @@ interface Country {
 
 type Prop = {
   open: boolean
+  showPaymentMethods: boolean
   onClose: () => void
   Refrescardata: () => void
   dataTable: SucursalesTypes
@@ -76,8 +78,10 @@ function unwrapBranch(response: any) {
   return response
 }
 
-function applyBranch(current: SucursalesTypes, branch: Record<string, any>): SucursalesTypes {
+function applyBranch(current: SucursalesTypes, branch?: Record<string, any> | null): SucursalesTypes {
   const next = { ...current }
+
+  if (!branch) return next
 
   const assignText = (field: keyof SucursalesTypes, keys: string[]) => {
     const value = firstDefined(branch, keys)
@@ -100,6 +104,15 @@ function applyBranch(current: SucursalesTypes, branch: Record<string, any>): Suc
   assignId('paisid', ['paisid', 'PaisId', 'pais', 'Pais', 'countryCode', 'CountryCode'])
   assignId('estadoid', ['estadoid', 'EstadoId', 'estado', 'Estado', 'stateCode', 'StateCode'])
   assignId('ciudadid', ['ciudadid', 'CiudadId', 'ciudad', 'Ciudad', 'cityId', 'CityId'])
+  assignId('companyId', ['companyId', 'CompanyId'])
+
+  const paymentKey = ['paymentId', 'PaymentId'].find(key => Object.hasOwnProperty.call(branch, key))
+
+  if (paymentKey) {
+    const paymentId = Number(branch[paymentKey])
+
+    next.paymentId = Number.isInteger(paymentId) && paymentId > 0 ? paymentId : null
+  }
   assignText('latitud', ['latitud', 'Latitud', 'latitude', 'Latitude', 'lat', 'Lat'])
   assignText('longitud', ['longitud', 'Longitud', 'longitude', 'Longitude', 'lng', 'Lng', 'lon', 'Lon'])
 
@@ -169,7 +182,7 @@ function applyBranch(current: SucursalesTypes, branch: Record<string, any>): Suc
   return next
 }
 
-const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) => {
+const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata, showPaymentMethods }: Prop) => {
   const { setCurrentStep, currentStep } = useTour()
   const params = useParams()
   const textos = TraduccionPages(params)
@@ -183,6 +196,9 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
     null
   )
 
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([])
+  const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(false)
+  const [paymentMethodsError, setPaymentMethodsError] = useState('')
   const [estadoOptions, setEstadoOptions] = useState<any[]>([])
   const [ciudadOptions, setCiudadOptions] = useState<any[]>([])
   const countryRequest = UseFidelizacionRequestApi(getAllCountries)
@@ -192,6 +208,9 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
 
   const branchId = open ? resolveBranchId(dataTable) : undefined
   const loadingBranch = Boolean(branchId) && loadedBranchId !== branchId
+  const companyId = Number(data.companyId)
+  const selectedPaymentId = Number(data.paymentId)
+  const paymentValue = paymentMethods.some(method => method.id === selectedPaymentId) ? selectedPaymentId : ''
 
   useEffect(() => {
     if (open && currentStep < 19) {
@@ -231,6 +250,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
     let cancelled = false
     const selectedBranchId = resolveBranchId(dataTable)
 
+    setLoadedBranchId(null)
     setData(applyBranch(dataTable, dataTable))
 
     if (!selectedBranchId) {
@@ -267,6 +287,30 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
   }, [open, dataTable])
 
   useEffect(() => {
+    setPaymentMethods([])
+    setPaymentMethodsError('')
+    setPaymentMethodsLoading(false)
+
+    if (!open || !showPaymentMethods || loadingBranch || !Number.isInteger(companyId) || companyId <= 0) return
+
+    const controller = new AbortController()
+
+    setPaymentMethodsLoading(true)
+    getPaymentMethods(companyId, controller.signal)
+      .then(methods => {
+        if (!controller.signal.aborted) setPaymentMethods(methods)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setPaymentMethodsError('No se pudieron cargar los métodos de pago')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setPaymentMethodsLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [open, showPaymentMethods, branchId, loadingBranch, companyId])
+
+  useEffect(() => {
     getAllCities(data?.paisid)
       .then(result => {
         setCiudadOptions(Array.isArray(result) ? result : [])
@@ -291,7 +335,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
     isSubmittingRef.current = true
     setIsSubmitting(true)
 
-    UpdateSucursal(data)
+    UpdateSucursal({ ...data, paymentId: showPaymentMethods ? data.paymentId : undefined })
       .then(response => {
         setAlert({ message: response, severity: 'success' })
         Refrescardata?.()
@@ -478,6 +522,30 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                   placeholder='-69.8116203999998'
                 />
               </Grid>
+              {showPaymentMethods && (
+                <Grid item xs={12} sm={6}>
+                  <CustomTextField
+                    id='branch-payment-method'
+                    label='Método de pago'
+                    select
+                    fullWidth
+                    disabled={loadingBranch || paymentMethodsLoading || isSubmitting || paymentMethods.length === 0}
+                    error={Boolean(paymentMethodsError)}
+                    helperText={paymentMethodsError}
+                    value={paymentValue}
+                    onChange={e => handleInputChange('paymentId', e.target.value === '' ? '' : Number(e.target.value))}
+                  >
+                    <MenuItem value='' aria-label='Sin método de pago'>
+                      &nbsp;
+                    </MenuItem>
+                    {paymentMethods.map(method => (
+                      <MenuItem key={method.id} value={method.id}>
+                        {method.name}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                </Grid>
+              )}
               <BranchDeliverySettings data={data} onChange={handleInputChange} />
               <Grid item xs={12}>
                 <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
@@ -505,7 +573,7 @@ const ModificarSucursales = ({ open, onClose, dataTable, Refrescardata }: Prop) 
                     handlesModifeSucursales(data)
                   }}
                   variant='tonal'
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || loadingBranch}
                 >
                   {dialogTextos.boton1}
                 </Button>
