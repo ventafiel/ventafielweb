@@ -191,6 +191,14 @@ export type SellerType = {
   rolid?: number
 }
 
+export type SellerForKpiType = {
+  id: string
+  name: string
+  avatar: string
+  factor: number
+
+}
+
 export type SupervisorData = {
   usuarioid: number
   nombre: string

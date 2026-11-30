@@ -27,6 +27,8 @@ export type SucursalesTypes = {
   activarPedidoYa?: boolean
   hasPedidoYaProd?: boolean
   tokenPedidoYa?: string
+  companyId?: number | string
+  paymentId?: number | string | null
   branchId?: number
   branchid?: number
   sucursalid?: number
