@@ -10,7 +10,8 @@ import QRCode from 'react-qr-code'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
-import Box from '@mui/material/Box'
+
+// import Box from '@mui/material/Box'
 
 // Store Imports
 import { FacturaComprobante } from '@/components/Comprobantes/atom'
@@ -72,6 +73,7 @@ export default function FacturaGrande() {
       const dPart = val.split('T')[0]
       const [y, m, d] = dPart.split('-')
       if (y && m && d) return `${d}/${m}/${y}`
+
       return val
     } catch {
       return val || ''
@@ -85,6 +87,7 @@ export default function FacturaGrande() {
       const [y, m, d] = dPart.split('-')
       const time = tPart ? tPart.split('.')[0] : '00:00:00'
       if (y && m && d) return `${d}-${m}-${y} ${time}`
+      
       return val
     } catch {
       return val || ''
@@ -94,6 +97,7 @@ export default function FacturaGrande() {
   const formatMoney = (val?: number | string | null) => {
     const num = Number(val)
     if (isNaN(num)) return '0.00'
+
     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   }
 
@@ -104,6 +108,7 @@ export default function FacturaGrande() {
       return new URL(tracker).searchParams.get('CodigoSeguridad') || ''
     } catch {
       const match = tracker.match(/CodigoSeguridad=([^&]+)/i)
+
       return match ? match[1] : isDemo ? 'KrVWCM' : ''
     }
   }
