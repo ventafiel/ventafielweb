@@ -49,6 +49,7 @@ import OptionMenu from '@/@core/components/option-menu'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import sweealert from 'sweetalert2'
 import DialogDeliveryAsing from '../DialogDeliveryAsing'
+import DialogNotificarRetraso from './DialogNotificarRetraso'
 import { ACTION_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../../PermisosAcciones'
 import AccionPermisoWrapper from '../../AccionPermisoWrapper'
@@ -259,6 +260,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const valor = JSON.parse(localStorage.getItem('Values')!)
   const [orders] = useState<OrdersStatusType[]>([])
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [openRetraso, setOpenRetraso] = useState(false)
+  const [selectedOrderRetraso, setSelectedOrderRetraso] = useState<any | null>(null)
   const [verboton, setverboton] = useState(false)
   const [datosparams, setdatosparams] = useState({})
 
@@ -826,6 +829,18 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         }
                       }
                     }
+                  },
+                  {
+                    text: 'Notificar retraso',
+                    icon: 'tabler-clock-exclamation text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#7367F029', color: '#7367F0', marginBottom: '10px' },
+                      onClick: () => {
+                        setSelectedOrderRetraso(row.original)
+                        setOpenRetraso(true)
+                      }
+                    }
                   }
                 ] : [
                   {
@@ -1045,6 +1060,18 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                       }
                     }
                   }] : []),
+                  {
+                    text: 'Notificar retraso',
+                    icon: 'tabler-clock-exclamation text-[22px]',
+                    menuItemProps: {
+                      className: 'flex items-center gap-5 text-textSecondary',
+                      style: { backgroundColor: '#7367F029', color: '#7367F0', marginBottom: '10px' },
+                      onClick: () => {
+                        setSelectedOrderRetraso(row.original)
+                        setOpenRetraso(true)
+                      }
+                    }
+                  }
                 ]}
               >
                 {(filteredOptions) => (
@@ -1351,6 +1378,15 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         title='Deliverys'
         description='Debe de sele'
         datosparams={datosparams}
+      />
+      <DialogNotificarRetraso
+        open={openRetraso}
+        onClose={() => {
+          setOpenRetraso(false)
+          setSelectedOrderRetraso(null)
+        }}
+        order={selectedOrderRetraso}
+        empresaIdFallback={valor?.empresaId}
       />
       <Card>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
