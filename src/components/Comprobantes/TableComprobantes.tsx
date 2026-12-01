@@ -435,7 +435,7 @@ const renderEstadoDGII = (status?: string | null) => {
       />
     )
   }
-  
+
   return (
     <CustomChip
       round='true'
@@ -477,7 +477,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
 
 
-  const params = {
+  const [params, setParams] = useState( {
     rnc: Values.rnc,
     clienteId: Values.clienteId,
     month: mes,
@@ -492,7 +492,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
     terminal: '',
     operario: '',
 
-  }
+  })
 
   const [total, setTotal] = useState(0);
 
@@ -567,23 +567,38 @@ const GetComprobantes = async () => {
 
 //TODO: Se utiliza atom como manejador de estado para comunicarnos con el componente de los filtros >ListTableOptions
 useEffect(() => {
-  params.year = Number(ValoresFiltro.anio);
-  params.month = Number(ValoresFiltro.mes);
-  params.page = ValoresFiltro.page;
-  params.rows = ValoresFiltro.rows;
-  params.forma_pago = (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '';
-  params.nombre_cliente = (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '';
-  params.rnc_cliente = ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '';
-  params.tipofactura = ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo);
-  params.producto = ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '';
-  params.terminal = ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '';
-  params.operario = ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || '';
 
+  setParams(prevalue => ({
+    ...prevalue,
+    year: Number(ValoresFiltro.anio),
+    month: Number(ValoresFiltro.mes),
+    page: ValoresFiltro.page,
+    rows: ValoresFiltro.rows,
+    forma_pago: (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '',
+    nombre_cliente: (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '',
+    rnc_cliente: ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '',
+    tipofactura: ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo),
+    producto: ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '',
+    terminal: ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '',
+    operario: ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || ''
+  }))
+
+  // params.year = Number(ValoresFiltro.anio);
+  // params.month = Number(ValoresFiltro.mes);
+  // params.page = ValoresFiltro.page;
+  // params.rows = ValoresFiltro.rows;
+  // params.forma_pago = (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '';
+  // params.nombre_cliente = (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '';
+  // params.rnc_cliente = ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '';
+  // params.tipofactura = ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo);
+  // params.producto = ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '';
+  // params.terminal = ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '';
+  // params.operario = ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || '';
 }, [ValoresFiltro])
 
 useEffect(() => {
   GetComprobantes();
-}, [ValoresFiltro.page, ValoresFiltro.rows])
+}, [ValoresFiltro.page, ValoresFiltro.rows, params])
 
 const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
   () => [
@@ -635,6 +650,7 @@ const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
                 menuItemProps: {
                   disabled: false,
                   onClick: () => {
+
                     handleClickOpen(row.original as FacturaType)
                   }
                 }
@@ -921,7 +937,7 @@ return (
           }
         } as Partial<FormDataType>) : undefined}
         onConfirm={(data) => {
-          console.log('Anulación enviada:', data)
+          data
           GetComprobantes()
         }}
       />
