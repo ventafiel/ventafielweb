@@ -491,6 +491,7 @@ const SucursalesListTable = ({ params }: Props) => {
         <DialogCreateSucursales open={create} onClose={handleClose} Refrescardata={Refrescardata} />
         <ModificarSucursales
           open={modificar}
+          showPaymentMethods={isPalaPizza}
           dataTable={datatable}
           onClose={handleClose}
           Refrescardata={Refrescardata}
