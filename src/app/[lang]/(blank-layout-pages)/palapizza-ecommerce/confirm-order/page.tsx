@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Poppins } from "next/font/google";
 import SelectedMethodPay from "@/components/PalapizzaEcommerce/SelectedMethodPay";
@@ -13,7 +13,10 @@ import { GetSucursalesApp } from "@/libs/FidelizacionApi/FidelizacionSucursales"
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
 import type { Product } from "@/components/PalapizzaEcommerce/ProductsCard";
 import type { HistoryOrder } from "@/store/PalaPizzaEcommerce/EcommerceStore";
-import { calculateOrderTotals, formatOrderAmount } from "@/store/PalaPizzaEcommerce/orderTotals";
+import { buildQrOrder, calculateOrderTotals, formatOrderAmount, readProductTaxRate } from "@/store/PalaPizzaEcommerce/orderTotals";
+
+import { postOrderQr } from "@/libs/Ecommerce/OrdersQrRequest";
+import { GetProductsDetailsApp } from "@/libs/ShoppingApi/ProductosRequest";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], display: "swap", variable: "--font-poppins" });
 const money = formatOrderAmount;
@@ -61,7 +64,7 @@ export default function ConfirmOrderPage() {
     const [returnQuery, setReturnQuery] = useState(query);
     const [contextReady, setContextReady] = useState(false);
     const { cacheScope, cacheRevision } = useEcommerceCacheScope(contextReady ? returnQuery : null);
-    const [context, setContext] = useState<{ posconfig_id: number | null; table_number: number | null }>({ posconfig_id: null, table_number: null });
+    const [context, setContext] = useState<{ posconfig_id: number | null; floor_id: number | null; table_number: number | null }>({ posconfig_id: null, floor_id: null, table_number: null });
     const [sucursalName, setSucursalName] = useState("Cargando...");
     const [isFiscalReceiptEnabled, setIsFiscalReceiptEnabled] = useState(false);
     const [isFiscalReceiptEditing, setIsFiscalReceiptEditing] = useState(false);
@@ -72,15 +75,22 @@ export default function ConfirmOrderPage() {
     const [isOrderConfirmOpen, setIsOrderConfirmOpen] = useState(false);
     const [orderConfirmCountdown, setOrderConfirmCountdown] = useState(3);
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<"card" | "cash" | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState("");
+    const [taxLoading, setTaxLoading] = useState(false);
+    const [taxRetry, setTaxRetry] = useState(0);
+    const submitting = useRef(false);
+    const updateProductTaxRates = useStoreEcommerce(state => state.updateProductTaxRates);
     const productsInCart = useStoreEcommerce(state => state.contentsCart);
     const registerCompletedOrder = useStoreEcommerce(state => state.registerCompletedOrder);
     const removeCartCompleted = useStoreEcommerce(state => state.removeCartCompleted);
+    const calculatedTotals = calculateOrderTotals(productsInCart);
     const {
         subTotal: subTotalCart,
         propina: tipAmount,
         itbis: itbisAmount,
         total: totalAmount,
-    } = calculateOrderTotals(productsInCart);
+    } = calculatedTotals;
     const catalogPath = `/${params.lang ?? "es"}/palapizza-ecommerce${returnQuery ? `?${returnQuery}` : ""}`;
 
     useEffect(() => {
@@ -97,7 +107,7 @@ export default function ConfirmOrderPage() {
         }
         setReturnQuery(url.toString());
         setContextReady(true);
-        setContext({ posconfig_id: integer(url.get("posconfig_id")) ?? integer(saved.posconfig_id), table_number: integer(url.get("table_number")) ?? integer(saved.table_number) });
+        setContext({ posconfig_id: integer(url.get("posconfig_id")) ?? integer(saved.posconfig_id), floor_id: integer(url.get("floor_id")) ?? integer(saved.floor_id), table_number: integer(url.get("table_number")) ?? integer(saved.table_number) });
     }, [query]);
 
     useEffect(() => {
@@ -117,27 +127,49 @@ export default function ConfirmOrderPage() {
     }, [context.posconfig_id, cacheScope, cacheRevision]);
 
     useEffect(() => {
+        if (context.posconfig_id === null) return;
+        const missing = productsInCart.filter(product => readProductTaxRate(product.itbis) === null);
+        if (!missing.length) {
+            setTaxLoading(false);
+
+            return;
+        }
+        const controller = new AbortController();
+        const ids = [...new Set(missing.map(product => product.sourceProductId ?? product.id))].filter(id => /^\d+$/.test(id));
+        setTaxLoading(true);
+        Promise.all(ids.map(async id => {
+            try {
+                const response = await GetProductsDetailsApp({ empresaid: context.posconfig_id, productoId: Number(id) }, { signal: controller.signal });
+                const rate = Number(response?.infoProduct?.id) === Number(id) ? readProductTaxRate(response?.infoProduct?.itbis) : null;
+
+                return { id, rate };
+            } catch {
+                return { id, rate: null };
+            }
+        })).then(results => {
+            if (controller.signal.aborted) return;
+            const rates: Record<string, number> = {};
+            for (const { id, rate } of results) {
+                if (rate === null) continue;
+                for (const product of missing) if ((product.sourceProductId ?? product.id) === id) rates[product.id] = rate;
+            }
+            if (Object.keys(rates).length) updateProductTaxRates(rates);
+            setTaxLoading(false);
+        });
+
+        return () => controller.abort();
+    }, [productsInCart, context.posconfig_id, taxRetry, updateProductTaxRates]);
+
+    useEffect(() => {
         if (!isOrderConfirmOpen) return;
         setOrderConfirmCountdown(3);
         const interval = window.setInterval(() => setOrderConfirmCountdown(value => Math.max(0, value - 1)), 1000);
         const timeout = window.setTimeout(() => {
-            const completedOrder: HistoryOrder = {
-                products: productsInCart, subTotal: subTotalCart, itbis: itbisAmount, total: totalAmount,
-                propina: tipAmount, date: new Date().toISOString(), note: note.trim(), paymentMethod: selectedPaymentMethod,
-                fiscalReceipt: { enabled: isFiscalReceiptEnabled, rnc: fiscalRnc.trim() },
-                checkoutContext: {
-                    query: returnQuery,
-                    posconfig_id: context.posconfig_id,
-                    table_number: context.table_number,
-                },
-            };
-            registerCompletedOrder(completedOrder);
-            removeCartCompleted();
             router.push(`/${params.lang ?? "es"}/palapizza-ecommerce/order-confirm-details${returnQuery ? `?${returnQuery}` : ""}`);
         }, 3000);
 
         return () => { window.clearInterval(interval); window.clearTimeout(timeout); };
-    }, [isOrderConfirmOpen, productsInCart, subTotalCart, itbisAmount, totalAmount, tipAmount, note, selectedPaymentMethod, isFiscalReceiptEnabled, fiscalRnc, registerCompletedOrder, removeCartCompleted, router, params.lang, returnQuery, context.posconfig_id, context.table_number]);
+    }, [isOrderConfirmOpen, router, params.lang, returnQuery]);
 
     const saveFiscalReceipt = () => {
         if (!fiscalRnc.trim()) {
@@ -148,8 +180,9 @@ export default function ConfirmOrderPage() {
         setIsFiscalReceiptEditing(false);
     };
 
-    const confirm = () => {
-        if (!productsInCart.length || isOrderConfirmOpen) return;
+    const confirm = async () => {
+        if (!productsInCart.length || isOrderConfirmOpen || submitting.current || taxLoading) return;
+        setSubmitError("");
         if (isFiscalReceiptEnabled && !fiscalRnc.trim()) {
             setFiscalRncError("Escribe el RNC para solicitar el comprobante fiscal.");
             setIsFiscalReceiptEditing(true);
@@ -161,18 +194,47 @@ export default function ConfirmOrderPage() {
 
             return;
         }
-        setIsOrderConfirmOpen(true);
+        if (!contextReady || context.floor_id === null || context.table_number === null) {
+            setSubmitError("Faltan floor_id o table_number en los parametros del QR.");
+
+            return;
+        }
+        submitting.current = true;
+        setIsSubmitting(true);
+        try {
+            const body = buildQrOrder(productsInCart, context.posconfig_id ?? 0, isFiscalReceiptEnabled ? fiscalRnc : "");
+            const response = await postOrderQr(body, context.floor_id, context.table_number);
+            const completedOrder: HistoryOrder = {
+                products: productsInCart, subTotal: body.subtotal, itbis: body.itbis, total: body.total, propina: body.itbisley,
+                date: new Date().toISOString(), note: note.trim(), paymentMethod: selectedPaymentMethod, serverResponse: response,
+                fiscalReceipt: { enabled: isFiscalReceiptEnabled, rnc: isFiscalReceiptEnabled ? fiscalRnc.trim() : "" },
+                checkoutContext: { query: returnQuery, posconfig_id: context.posconfig_id, floor_id: context.floor_id, table_number: context.table_number },
+            };
+            setIsOrderConfirmOpen(true);
+            try { registerCompletedOrder(completedOrder); } catch (storageError) {
+                console.warn("El pedido fue aceptado, pero no se pudo persistir el historial:", storageError);
+            }
+            try { removeCartCompleted(); } catch (storageError) {
+                console.warn("El pedido fue aceptado, pero no se pudo persistir el carrito vacio:", storageError);
+            }
+        } catch (error) {
+            setSubmitError(error instanceof Error ? error.message : "No se pudo registrar el pedido. El carrito se ha conservado.");
+        } finally {
+            submitting.current = false;
+            setIsSubmitting(false);
+        }
     };
 
     return (
         <div className={`pala-pizza-font ${poppins.variable} min-h-dvh bg-[#f8f8f8] text-[#1b202b]`}>
             <div className="mx-auto w-full max-w-[680px] px-2.5 pb-28 pt-2 sm:px-5">
-                <button type="button" onClick={() => router.push(catalogPath)} aria-label="Volver al menu" className="mb-3 flex h-7 w-7 items-center justify-center border-0 bg-transparent p-0"><Icon name="back" className="h-6 w-6" /></button>
+                <button type="button" onClick={() => router.push(catalogPath)} disabled={isSubmitting} aria-label="Volver al menu" className="mb-3 flex h-7 w-7 items-center justify-center border-0 bg-transparent p-0"><Icon name="back" className="h-6 w-6" /></button>
                 <HeaderPalapizza sucursalName={sucursalName} tableNumber={context.table_number} />
                 {!productsInCart.length ? (
                     <div className={`${panel} mt-4 py-12 text-center`}><h1 className="text-lg font-semibold">Tu carrito esta vacio</h1><button type="button" onClick={() => router.push(catalogPath)} className="mt-4 rounded-full bg-[#287d00] px-5 py-2 text-sm font-medium text-white">Explorar menu</button></div>
                 ) : (
-                    <main className="mt-4 space-y-4">
+                    <main className="mt-4 space-y-4" aria-busy={isSubmitting}>
+                        <fieldset disabled={isSubmitting || isOrderConfirmOpen} className="m-0 min-w-0 space-y-4 border-0 p-0">
                         <section className={panel} aria-labelledby="products-title">
                             <h1 id="products-title" className="border-b border-black/5 pb-2 text-base font-bold">Productos</h1>
                             <div className="divide-y divide-black/5">
@@ -202,11 +264,19 @@ export default function ConfirmOrderPage() {
                         </section>
                         <section className={panel} aria-labelledby="totals-title">
                             <h2 id="totals-title" className="border-b border-black/5 pb-2 text-base font-bold">Resumen de pago</h2>
+                            {calculatedTotals.issues.length > 0 && (
+                                <div role="alert" className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+                                    {taxLoading ? <p>Consultando informacion fiscal de los productos...</p> : <>
+                                        {calculatedTotals.issues.map(issue => <p key={issue}>{issue}</p>)}
+                                        <button type="button" onClick={() => setTaxRetry(value => value + 1)} className="mt-2 underline">Actualizar informacion fiscal</button>
+                                    </>}
+                                </div>
+                            )}
                             <dl className="mt-3 space-y-2 text-xs">
-                                <div className="flex justify-between gap-4"><dt className="text-[#788194]">Subtotal</dt><dd className="font-semibold tabular-nums">{money(subTotalCart)}</dd></div>
-                                <div className="flex justify-between gap-4"><dt className="text-[#788194]">Itbis (18%)</dt><dd className="font-semibold tabular-nums">{money(itbisAmount)}</dd></div>
-                                <div className="flex justify-between gap-4"><dt className="text-[#788194]">Propina de ley (10%)</dt><dd className="font-semibold tabular-nums">{money(tipAmount)}</dd></div>
-                                <div className="flex justify-between gap-4 border-t border-black/5 pt-3 text-base font-bold"><dt>Total</dt><dd aria-live="polite" className="tabular-nums">{money(totalAmount)}</dd></div>
+                                <div className="flex justify-between gap-4"><dt className="text-[#788194]">Subtotal</dt><dd className="font-semibold tabular-nums">{calculatedTotals.issues.length ? "Pendiente" : money(subTotalCart)}</dd></div>
+                                <div className="flex justify-between gap-4"><dt className="text-[#788194]">ITBIS incluido (18%)</dt><dd className="font-semibold tabular-nums">{calculatedTotals.issues.length ? "Pendiente" : money(itbisAmount)}</dd></div>
+                                <div className="flex justify-between gap-4"><dt className="text-[#788194]">10% de ley</dt><dd className="font-semibold tabular-nums">{calculatedTotals.issues.length ? "Pendiente" : money(tipAmount)}</dd></div>
+                                <div className="flex justify-between gap-4 border-t border-black/5 pt-3 text-base font-bold"><dt>Total a pagar</dt><dd aria-live="polite" className="tabular-nums">{calculatedTotals.issues.length ? "Pendiente" : money(totalAmount)}</dd></div>
                             </dl>
                         </section>
                         <section className={panel} aria-label="Comprobante fiscal">
@@ -228,8 +298,10 @@ export default function ConfirmOrderPage() {
                             )}
                         </section>
                         <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#f8f8f8] via-[#f8f8f8] to-transparent px-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-5">
-                            <button type="button" onClick={confirm} disabled={isOrderConfirmOpen} className="mx-auto block h-12 w-full max-w-[640px] rounded-full border-0 bg-[#ff252e] text-sm font-semibold text-white transition-colors hover:bg-[#e51c25] disabled:opacity-50">Confirmar orden</button>
+                            {submitError && <p role="alert" className="mx-auto mb-2 max-w-[640px] rounded-lg bg-red-50 p-3 text-xs text-red-700">{submitError}</p>}
+                            <button type="button" onClick={confirm} disabled={isOrderConfirmOpen || isSubmitting || taxLoading || calculatedTotals.issues.length > 0} className="mx-auto block h-12 w-full max-w-[640px] rounded-full border-0 bg-[#ff252e] text-sm font-semibold text-white transition-colors hover:bg-[#e51c25] disabled:opacity-50">{isSubmitting ? "Enviando pedido..." : "Confirmar orden"}</button>
                         </div>
+                        </fieldset>
                     </main>
                 )}
             </div>
