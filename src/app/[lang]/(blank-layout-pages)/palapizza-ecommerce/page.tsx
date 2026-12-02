@@ -14,6 +14,7 @@ import type { BannerApi } from "@/types/apps/Shopping/BannerTypes";
 import { Poppins } from "next/font/google";
 import { useEcommerceCacheScope } from "@/hooks/useEcommerceCacheScope";
 import { cachedEcommerceRequest } from "@/store/PalaPizzaEcommerce/ApiCacheStore";
+import { readProductTaxRate } from "@/store/PalaPizzaEcommerce/orderTotals";
 import { GetSucursalesApp } from "@/libs/FidelizacionApi/FidelizacionSucursales";
 
 type Sucursal = {
@@ -165,6 +166,7 @@ export default function PalapizzaEcommercePage() {
             title: item.nombre ?? item.Nombre ?? "Producto",
             description: item.descripcion ?? "",
             price: Number(item.precio ?? 0),
+            itbis: readProductTaxRate(item.itbis),
             img: [item.imagenUrl, item.imageUrl, ...(item.productImages ?? []).map((image: any) => image.imageUrl)]
                 .find((url: unknown) => typeof url === "string" && url.trim().length > 0)
                 ?? "/images/palapizzaicons/product-placeholder.png",

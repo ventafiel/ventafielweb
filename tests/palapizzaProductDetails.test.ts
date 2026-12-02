@@ -123,6 +123,7 @@ test('la tarjeta abre detalle para combos, agrega los demas y conserva los param
     const exports: any = {}
     const context = {exports, require: (name: string) => {
         if (name === 'react') return React
+        if (name.includes('orderTotals')) return {formatOrderAmount: (value: number) => `RD$${value.toFixed(2)}`}
         if (name === 'next/navigation') return {
             useRouter: () => ({push: (path: string) => pushes.push(path)}),
             usePathname: () => '/es/palapizza-ecommerce',

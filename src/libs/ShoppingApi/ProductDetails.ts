@@ -24,6 +24,7 @@ export type ProductDetailsResponse = {
         nombre: string;
         descripcion?: string | null;
         precio: number;
+        itbis?: number | null;
         imagenUrl?: string | null;
         type?: string | null;
         productImages?: { imageUrl?: string | null }[] | null;
