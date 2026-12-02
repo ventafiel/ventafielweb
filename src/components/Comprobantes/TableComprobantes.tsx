@@ -10,7 +10,6 @@ import React, { useState, useEffect, useMemo } from 'react'
 // MUI Imports
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Divider from '@mui/material/Divider'
 
 // import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -28,6 +27,7 @@ import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   createColumnHelper,
+  createTable,
   flexRender,
   getCoreRowModel,
   useReactTable,
@@ -76,7 +76,7 @@ import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
 
 //import { ResValoresFiltro } from './atom'
 //import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
-import { GetAllComprobantes } from '@/libs/ComprobantesApi/ComprobantesRequest'
+import { GetAllComprobantes, GetComprobantesParaExportar } from '@/libs/ComprobantesApi/ComprobantesRequest'
 import { FacturaComprobante, ResValoresFiltro } from './atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
@@ -86,6 +86,7 @@ import type { FormDataType } from './DialogAnularNcf'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../PermisosAcciones'
 import AccionPermisoWrapper from '../AccionPermisoWrapper'
+import ExportComprobantesTxt from './ExportComprobantesTxt'
 
 
 declare module '@tanstack/table-core' {
@@ -451,9 +452,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const [ValoresFiltro, setValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
 
-  const [año, setAnio] = useState<number>(Number(ValoresFiltro.anio))
-  const [mes, setMes] = useState<number>(Number(ValoresFiltro.mes))
-  const Values = JSON.parse(localStorage.getItem('Values')!)
+  const { rnc, clienteId } = JSON.parse(localStorage.getItem('Values')!)
 
   const router = useRouter();
 
@@ -477,39 +476,35 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
 
 
 
-  const [params, setParams] = useState( {
-    rnc: Values.rnc,
-    clienteId: Values.clienteId,
-    month: mes,
-    year: año,
-    page: 1,
-    rows: 10,
-    forma_pago: '',
-    nombre_cliente: '',
-    rnc_cliente: '',
-    tipofactura: 0,
-    producto: '',
-    terminal: '',
-    operario: '',
-
-  })
+  const params = useMemo(
+    () => ({
+      rnc,
+      clienteId,
+      year: Number(ValoresFiltro.anio),
+      month: Number(ValoresFiltro.mes),
+      page: ValoresFiltro.page,
+      rows: ValoresFiltro.rows,
+      forma_pago: (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '',
+      nombre_cliente: (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '',
+      rnc_cliente: ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '',
+      tipofactura: ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo),
+      producto: ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '',
+      terminal: ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '',
+      operario: ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || ''
+    }),
+    [rnc, clienteId, ValoresFiltro]
+  )
 
   const [total, setTotal] = useState(0);
 
 
 
   useEffect(() => {
-  if (ValoresFiltro.anio) {
-    handleAnioState(String(ValoresFiltro.anio))
-    setAnio(Number(ValoresFiltro.anio))
-  }
-}, [ValoresFiltro.anio])
+    if (ValoresFiltro.anio) handleAnioState(String(ValoresFiltro.anio))
+  }, [ValoresFiltro.anio])
 
   useEffect(() => {
-if (ValoresFiltro.mes) {
-  handleMesState(String(ValoresFiltro.mes))
-  setMes(Number(ValoresFiltro.mes))
-}
+    if (ValoresFiltro.mes) handleMesState(String(ValoresFiltro.mes))
   }, [ValoresFiltro.mes])
 
 // Hooks
@@ -565,40 +560,9 @@ const GetComprobantes = async () => {
   }
 }
 
-//TODO: Se utiliza atom como manejador de estado para comunicarnos con el componente de los filtros >ListTableOptions
-useEffect(() => {
-
-  setParams(prevalue => ({
-    ...prevalue,
-    year: Number(ValoresFiltro.anio),
-    month: Number(ValoresFiltro.mes),
-    page: ValoresFiltro.page,
-    rows: ValoresFiltro.rows,
-    forma_pago: (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '',
-    nombre_cliente: (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '',
-    rnc_cliente: ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '',
-    tipofactura: ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo),
-    producto: ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '',
-    terminal: ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '',
-    operario: ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || ''
-  }))
-
-  // params.year = Number(ValoresFiltro.anio);
-  // params.month = Number(ValoresFiltro.mes);
-  // params.page = ValoresFiltro.page;
-  // params.rows = ValoresFiltro.rows;
-  // params.forma_pago = (ValoresFiltro.metodoPago?.allSelected ? '' : ValoresFiltro.metodoPago?.metodo) || '';
-  // params.nombre_cliente = (ValoresFiltro.nombre_cliente?.allSelected ? '' : ValoresFiltro.nombre_cliente?.nombre_cliente) || '';
-  // params.rnc_cliente = ValoresFiltro.rnc?.allSelected ? '' : ValoresFiltro.rnc?.rnc || '';
-  // params.tipofactura = ValoresFiltro.tiposFacturas?.tipos?.allSelected ? 0 : Number(ValoresFiltro.tiposFacturas?.tipos?.tipo);
-  // params.producto = ValoresFiltro.producto?.allSelected ? '' : ValoresFiltro.producto?.producto || '';
-  // params.terminal = ValoresFiltro.terminal?.allSelected ? '' : ValoresFiltro.terminal?.terminal || '';
-  // params.operario = ValoresFiltro.operario?.allSelected ? '' : ValoresFiltro.operario?.operario || '';
-}, [ValoresFiltro])
-
 useEffect(() => {
   GetComprobantes();
-}, [ValoresFiltro.page, ValoresFiltro.rows, params])
+}, [params])
 
 const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
   () => [
@@ -895,6 +859,22 @@ const table = useReactTable({
   getFacetedMinMaxValues: getFacetedMinMaxValues()
 })
 
+const visibleRows = table.getRowModel().rows.slice(0, table.getState().pagination.pageSize)
+
+const loadInvoicesForExport = async () => {
+  const options = table.options
+  const state = table.getState()
+  const invoices = await GetComprobantesParaExportar(params)
+
+  const exportTable = createTable({
+    ...options,
+    data: invoices,
+    state,
+    autoResetPageIndex: false
+  })
+
+  return exportTable.getPrePaginationRowModel().rows.map(row => row.original)
+}
 
 const OncloseHandler = () => {
   setOpenCreate(false)
@@ -942,14 +922,15 @@ return (
         }}
       />
     </div>
-    <Card>
+    <Card className='mbe-4'>
       <ListTableOptions
         FiltroData={dataFiltro}
         title='Comprobantes'
         formaPago={true}
       />
-      <Divider />
+    </Card>
 
+    <Card>
       <CardContent className='flex justify-between flex-col items-start md:items-center md:flex-row gap-4'>
         <div className='flex items-center justify-between gap-4'>
           <div className='flex items-center gap-2'>
@@ -989,8 +970,9 @@ return (
             Buscar
           </Button>
           <AccionPermisoWrapper accionId={ACTION_IDS.EXPORTAR}>
-            <div className='step-4'>
+            <div className='step-4 flex flex-wrap items-center gap-2'>
               <Buttonexport data={data} />
+              <ExportComprobantesTxt loadInvoices={loadInvoicesForExport} />
             </div>
           </AccionPermisoWrapper>
           <AccionPermisoWrapper accionId={ACTION_IDS.VOUCHER_CREAR_FACTURA}>
@@ -1044,18 +1026,13 @@ return (
             </tbody>
           ) : (
             <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
+              {visibleRows.map(row => (
+                <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
+                  {row.getVisibleCells().map(cell => (
+                    <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           )}
         </table>
