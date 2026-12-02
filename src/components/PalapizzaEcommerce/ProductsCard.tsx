@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ConfiguredSelection } from "@/libs/ShoppingApi/ProductDetails";
+import { formatOrderAmount } from "@/store/PalaPizzaEcommerce/orderTotals";
 import { useStoreEcommerce } from "../../store/PalaPizzaEcommerce/EcommerceStore";
  
 export type Product = {
@@ -12,6 +13,7 @@ export type Product = {
     price: number;
     img: string;
     quantity: number;
+    itbis?: number | null;
     type?: string | null;
     sourceProductId?: string;
     configuration?: ConfiguredSelection[];
@@ -93,7 +95,7 @@ export default function ProductsCard({ product }: Props) {
             <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-1">
                 <h3 className="m-0 text-[13px] font-bold leading-snug text-[#111111] sm:text-sm">{product.title}</h3>
                 <p className="m-0 line-clamp-2 text-[11px] font-normal leading-[1.4] text-[#8a8a8a]">{product.description}</p>
-                <span className="mt-0.5 text-[13px] font-bold leading-snug text-[#287d00]">RD${product.price}</span>
+                <span className="mt-0.5 text-[13px] font-bold leading-snug text-[#287d00]">{formatOrderAmount(product.price)}</span>
             </div>
             <div className="flex shrink-0 items-end py-1 pr-1" onClick={event => event.stopPropagation()}>
                 {quantity > 0 ? (

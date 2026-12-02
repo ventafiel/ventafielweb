@@ -1,4 +1,5 @@
 import type { Product } from "@/components/PalapizzaEcommerce/ProductsCard";
+import { calculateOrderTotals } from "./orderTotals";
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 
@@ -9,10 +10,12 @@ export type HistoryOrder = {
     total: number;
     propina: number;
     date: string;
+    serverResponse?: unknown;
     checkoutContext?: {
         query: string;
         posconfig_id: number | null;
         table_number: number | null;
+        floor_id?: number | null;
     };
     note?: string;
     paymentMethod?: "card" | "cash" | null;
@@ -28,6 +31,7 @@ interface StoreEcommerce {
     contentsCart: Product[];
     historyOrders: HistoryOrder[];
     addProductToCart: (product: Product, quantity?: number) => void;
+    updateProductTaxRates: (rates: Record<string, number>) => void;
     increaseQuantityInCart: (id: string) => void;
     removeProductFromCart: (id: string) => void;
     removeQuantityFromCart: (id: string) => void;
@@ -38,7 +42,7 @@ interface StoreEcommerce {
 const cartTotals = (contentsCart: Product[]) => ({
     contentsCart,
     totalCartItems: contentsCart.reduce((total, item) => total + item.quantity, 0),
-    subTotalCart: Math.round(contentsCart.reduce((total, item) => total + item.price * item.quantity, 0) * 100) / 100,
+    subTotalCart: calculateOrderTotals(contentsCart).amount,
 });
 
 export const useStoreEcommerce = create<StoreEcommerce>()(
@@ -62,6 +66,11 @@ export const useStoreEcommerce = create<StoreEcommerce>()(
 
                         return cartTotals(contentsCart);
                     });
+                },
+                updateProductTaxRates: rates => {
+                    set(state => ({ contentsCart: state.contentsCart.map(item => Object.prototype.hasOwnProperty.call(rates, item.id)
+                        ? { ...item, itbis: rates[item.id] }
+                        : item) }));
                 },
                 increaseQuantityInCart: id => {
                     set(state => cartTotals(state.contentsCart.map(item => item.id === id
