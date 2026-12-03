@@ -23,7 +23,7 @@ function Usuarios() {
         <div>
             <Grid container spacing={6}>
                 <Grid item xs={12}>
-                    <TableUsuarios tableData={[{}]} />
+                    <TableUsuarios tableData={[]} showUserSummary />
                 </Grid>
             </Grid>
         </div>
