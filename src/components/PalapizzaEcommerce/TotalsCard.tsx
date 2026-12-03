@@ -33,15 +33,15 @@ export default function TotalsCard({
                     <dd className="font-semibold tabular-nums">{formatOrderAmount(subTotal)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                    <dt>Propina</dt>
-                    <dd className="font-semibold tabular-nums">{formatOrderAmount(propina)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                    <dt>Impuestos</dt>
+                    <dt>ITBIS incluido (18%)</dt>
                     <dd className="font-semibold tabular-nums">{formatOrderAmount(itbis)}</dd>
                 </div>
+                <div className="flex justify-between gap-4">
+                    <dt>10% de ley</dt>
+                    <dd className="font-semibold tabular-nums">{formatOrderAmount(propina)}</dd>
+                </div>
                 <div className="flex justify-between gap-4 border-t border-black/10 pt-3 text-base font-bold">
-                    <dt>Total</dt>
+                    <dt>Total a pagar</dt>
                     <dd className="tabular-nums">{formatOrderAmount(total)}</dd>
                 </div>
             </dl>
