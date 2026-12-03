@@ -50,6 +50,33 @@ const formatCurrency = (value: number, currencyCode = 'DOP') => {
   }).format(Number(value) || 0)
 }
 
+const getNormalizedUom = (uom?: string | null) => (uom ? String(uom).trim().toUpperCase() : '')
+
+const isNonUnitUom = (uom?: string | null) => {
+  const normalized = getNormalizedUom(uom)
+
+  return Boolean(normalized && normalized !== 'UND')
+}
+
+const getEffectiveQty = (item: productosType) => {
+  if (isNonUnitUom(item.UOM) && item.QTYDecimal !== null && item.QTYDecimal !== undefined) {
+    return Number(item.QTYDecimal) || 0
+  }
+
+  return Number(item.QTY ?? 0)
+}
+
+const formatEffectiveQty = (item: productosType) => {
+  const uom = getNormalizedUom(item.UOM)
+  const qty = getEffectiveQty(item)
+
+  if (isNonUnitUom(item.UOM)) {
+    return `${qty.toFixed(2)} ${uom}`
+  }
+
+  return uom ? `${qty} ${uom}` : String(qty)
+}
+
 export default function OrdenesDetailTable({ dataTable, currencyCode = 'DOP' }: Props) {
   const params = useParams()
 
@@ -80,24 +107,29 @@ export default function OrdenesDetailTable({ dataTable, currencyCode = 'DOP' }: 
       }),
       columnHelper.accessor('Monto', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Precio,
-        cell: ({ row }) => (
-          <Typography color='text.primary' className='font-medium'>
-            {formatCurrency(row.original.Monto ?? 0, currencyCode)}
-          </Typography>
-        )
+        cell: ({ row }) => {
+          const uom = getNormalizedUom(row.original.UOM)
+          const formattedPrice = formatCurrency(row.original.Monto ?? 0, currencyCode)
+
+          return (
+            <Typography color='text.primary' className='font-medium'>
+              {isNonUnitUom(row.original.UOM) ? `${formattedPrice} / ${uom}` : formattedPrice}
+            </Typography>
+          )
+        }
       }),
       columnHelper.accessor('qty', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.QTY,
         cell: ({ row }) => (
           <Typography color='text.primary' className='font-medium'>
-            {row.original.QTY}
+            {formatEffectiveQty(row.original)}
           </Typography>
         )
       }),
       columnHelper.accessor('total', {
         header: TraduccionPages(params)?.Compras.ComprasSubMenu.OrderDetails.Total,
         cell: ({ row }) => {
-          const itemTotal = Number(row.original.Monto ?? 0) * Number(row.original.QTY ?? 1)
+          const itemTotal = Number(row.original.Monto ?? 0) * getEffectiveQty(row.original)
 
           return (
             <Typography color='text.primary' className='font-medium'>

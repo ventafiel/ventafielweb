@@ -167,6 +167,11 @@ export const InsertProducts = async params => {
         puntos: params.puntos,
         estadoId: params.estadoId,
         PurchasePrice: params.purchasePrice,
+        uom: params.uom ?? null,
+        incrementoCantidad:
+          params.incrementoCantidad !== undefined && params.incrementoCantidad !== null && params.incrementoCantidad !== ''
+            ? Number(params.incrementoCantidad)
+            : null,
 
         productImages: params.productImages,
         variantCategory: params.variantCategory,
@@ -278,6 +283,11 @@ export const UpdateProductos = async params => {
         purchasePrice: params.purchasePrice,
         isEnable: params.isEnable,
         usuarioid: params.usuarioid,
+        uom: params.uom ?? null,
+        incrementoCantidad:
+          params.incrementoCantidad !== undefined && params.incrementoCantidad !== null && params.incrementoCantidad !== ''
+            ? Number(params.incrementoCantidad)
+            : null,
         productImages: params.productImages,
         variantCategory: params.variantCategory,
         productConfg: params.productConfg,
