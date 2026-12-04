@@ -29,7 +29,7 @@ import AgendarPresentacionDialog from './AgendarPresentacionDialog'
 import ActividadEventDialog from './ActividadEventDialog'
 import AgendarActividadDialog, { CREATE_ACTIVITY_LABELS } from './AgendarActividadDialog'
 import type { CreateActivityAction } from './AgendarActividadDialog'
-import { ACTIVITY_TYPES, calendarEvent, isActivityOverdue } from './calendarActivities'
+import { ACTIVITY_TYPES, calendarEvent, displayKind, isActivityOverdue } from './calendarActivities'
 import type { ActivityKind, CalendarActivity } from './calendarActivities'
 import { useCalendarActivities } from './useCalendarActivities'
 import type { CalendarRange } from './useCalendarActivities'
@@ -103,7 +103,7 @@ const CalendarWrapperNegociaciones = () => {
     () =>
       activities.filter(
         activity =>
-          filter === 'all' || (filter === 'overdue' ? isActivityOverdue(activity, now) : activity.kind === filter)
+          filter === 'all' || (filter === 'overdue' ? isActivityOverdue(activity, now) : displayKind(activity) === filter)
       ),
     [activities, filter, now]
   )
@@ -406,6 +406,7 @@ const CalendarWrapperNegociaciones = () => {
           selectedActivity && !['negociacion', 'presentacion'].includes(selectedActivity.kind) ? selectedActivity : null
         }
         onClose={() => setSelectedActivity(null)}
+        onUpdated={refresh}
       />
       <AgendarPresentacionDialog
         open={presentationOpen}

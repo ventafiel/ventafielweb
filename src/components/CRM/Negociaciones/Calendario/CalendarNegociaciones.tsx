@@ -10,7 +10,7 @@ import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import esLocale from '@fullcalendar/core/locales/es'
 
-import { ACTIVITY_TYPES, isActivityOverdue } from './calendarActivities'
+import { ACTIVITY_TYPES, displayKind, isActivityOverdue } from './calendarActivities'
 import type { CalendarActivity } from './calendarActivities'
 
 type Props = {
@@ -23,12 +23,13 @@ const renderActivity = (info: EventContentArg) => {
   const activity = info.event.extendedProps.activity as CalendarActivity | undefined
 
   if (!activity) return info.event.title
-  const config = ACTIVITY_TYPES[activity.kind]
+  const kind = displayKind(activity)
+  const config = ACTIVITY_TYPES[kind]
 
   return (
     <div className='crm-calendar-event-content'>
       <i
-        className={`${config.icon} crm-calendar-event-icon${activity.kind === 'llamada-agendada' ? ' crm-calendar-event-icon--scheduled-call' : ''}`}
+        className={`${config.icon} crm-calendar-event-icon${kind === 'llamada-agendada' ? ' crm-calendar-event-icon--scheduled-call' : ''}`}
         aria-hidden
       />
       <div className='crm-calendar-event-text'>
@@ -77,7 +78,7 @@ const CalendarNegociaciones = forwardRef<FullCalendar, Props>(({ events, onEvent
               ? 'Vencida'
               : 'Pendiente'
 
-        info.el.title = `${ACTIVITY_TYPES[activity.kind].label} · ${activity.title}\n${new Date(activity.start).toLocaleString('es-DO')} · ${status}`
+        info.el.title = `${ACTIVITY_TYPES[displayKind(activity)].label} · ${activity.title}\n${new Date(activity.start).toLocaleString('es-DO')} · ${status}`
         info.el.setAttribute('aria-label', info.el.title)
         info.el.setAttribute('role', 'button')
         info.el.tabIndex = 0
