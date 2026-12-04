@@ -211,8 +211,10 @@ const AgendarCita = ({
   sellerId,
   type,
   negotiation,
-  fechaProgramada,
-  onDelete
+  fechaProgramada
+
+  /*,
+  onDelete*/
 }: AgendarCitaProps) => {
   const [selectedCalendarId, setSelectedCalendarId] = useState<number | ''>('')
   const [context, setContext] = useState<CalendarContext | null>(null)
