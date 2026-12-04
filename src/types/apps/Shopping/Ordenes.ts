@@ -48,6 +48,9 @@ export type productosType = {
   nombreproduct?: string
   descriptionproduct: string
   variantId: number
+  ProductoPrincipalId?: number | null
+  QTYDecimal?: number | null
+  UOM?: string | null
   TarifaEnvio: number
   DireccionEntrega: string
   Total: number

@@ -18,6 +18,8 @@ export type ProductosTypes2 = {
 
   code: string
   unidad_medida: string
+  uom?: string | null
+  incrementoCantidad?: number | string | null
   empresaid: number
   isEnable: boolean
   puntos: number

@@ -14,10 +14,11 @@ import {
     isHalf, optionKey, orderedGroups, unitPrice, visibleGroups,
 } from "@/libs/ShoppingApi/ProductDetails";
 import type { DetailGroup, DetailSelection, ProductDetailsResponse } from "@/libs/ShoppingApi/ProductDetails";
+import { formatOrderAmount, readProductTaxRate } from "@/store/PalaPizzaEcommerce/orderTotals";
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], display: "swap" });
-const money = (value: number) => `RD$${value.toFixed(2)}`;
+const money = formatOrderAmount;
 const integerParam = (value: string | null) => value && /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
 const placeholder = "/images/palapizzaicons/product-placeholder.png";
 
@@ -174,6 +175,7 @@ export default function ProductDetailPage() {
             img: image,
             type: detail.infoProduct.type,
             price,
+            itbis: readProductTaxRate(detail.infoProduct.itbis),
             quantity: 1,
             configuration: chosenConfiguration,
         };

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Poppins } from "next/font/google";
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
-import { calculateOrderTotals, formatOrderAmount } from "@/store/PalaPizzaEcommerce/orderTotals";
+import { formatOrderAmount } from "@/store/PalaPizzaEcommerce/orderTotals";
 import { cachedEcommerceRequest } from "@/store/PalaPizzaEcommerce/ApiCacheStore";
 import { useEcommerceCacheScope } from "@/hooks/useEcommerceCacheScope";
 import { GetSucursalesApp } from "@/libs/FidelizacionApi/FidelizacionSucursales";
@@ -64,7 +64,9 @@ export default function OrderConfirmPage() {
     );
     const orderContext = lastOrder?.checkoutContext;
     const products = lastOrder?.products ?? [];
-    const totals = calculateOrderTotals(products, lastOrder?.propina);
+    const totals = { subTotal: lastOrder?.subTotal ?? 0, itbis: lastOrder?.itbis ?? 0,
+        propina: lastOrder?.propina ?? 0, total: lastOrder?.total ?? 0,
+        quantity: products.reduce((total, product) => total + product.quantity, 0) };
     const [returnQuery, setReturnQuery] = useState(query);
     const [contextReady, setContextReady] = useState(false);
     const [context, setContext] = useState<{

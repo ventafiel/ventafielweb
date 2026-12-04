@@ -1,6 +1,7 @@
 "use client";
 
 import { useStoreEcommerce } from "@/store/PalaPizzaEcommerce/EcommerceStore";
+import { formatOrderAmount } from "@/store/PalaPizzaEcommerce/orderTotals";
 import Link from "next/link";
 import React from "react";
 
@@ -18,8 +19,8 @@ export default function FooterPalapizza({ cartCount, confirmOrderPath, onSaveChe
             <div className="mx-auto flex h-[64px] max-w-[1180px] shrink-0 items-center justify-between px-3 py-2">
                 <div className="flex items-center justify-between w-full">
                     <div className="leading-tight text-[#111111]">
-                        <div className="text-xs font-normal text-[#555]">Subtotal</div>
-                        <div className="text-lg font-bold">RD${subTotalCart.toFixed(2)}</div>
+                        <div className="text-xs font-normal text-[#555]">Importe de productos</div>
+                        <div className="text-lg font-bold">{formatOrderAmount(subTotalCart)}</div>
                     </div>
 
                     <Link
