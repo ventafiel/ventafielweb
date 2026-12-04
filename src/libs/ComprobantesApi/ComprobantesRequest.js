@@ -153,3 +153,35 @@ export const ActivarComprobanteElectronico = async params => {
     throw error
   }
 }
+
+export const GetComprobanteEstatus = async ({ rnc, ncf }) => {
+  const token = localStorage.getItem('Token')
+  const cleanToken = token && token.startsWith('"') && token.endsWith('"') ? token.slice(1, -1) : token
+
+  const query = new URLSearchParams({
+    rnc: String(rnc ?? '').trim(),
+    ncf: String(ncf ?? '').trim()
+  })
+
+  const response = await fetch(`${ComprobantesApI}/comprobante/GetComprobanteEstatus?${query.toString()}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(cleanToken ? { Authorization: `Bearer ${cleanToken}` } : {})
+    }
+  })
+
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const errorMessage =
+      data?.response?.Message || data?.Message || data?.message || data?.error || `Error HTTP ${response.status}`
+
+    const err = new Error(errorMessage)
+
+    err.status = response.status
+    throw err
+  }
+
+  return data
+}
