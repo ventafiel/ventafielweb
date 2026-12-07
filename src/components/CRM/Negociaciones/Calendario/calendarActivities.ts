@@ -33,6 +33,15 @@ export type CalendarActivity = {
   dealId?: number
   deal?: SupervidorNegociacionDTO
   presentation?: PresentacionCalendarDTO
+
+  /** Id del registro en la tabla Agenda (MagyNet); permite editar y eliminar la actividad. */
+  agendaId?: number
+
+  /** Fila original de la agenda, usada para conservar sus datos al llamar a Calendar/edit. */
+  agendaRecord?: Record<string, any>
+
+  /** Estado registrado en el diálogo de la llamada: "realizada", "reprogramar" o "no-realizada". */
+  activityStatus?: string
 }
 
 export const ACTIVITY_TYPES: Record<ActivityKind, { label: string; icon: string; tone: string }> = {
@@ -204,7 +213,10 @@ export const agendaActivity = (row: ApiRow, scheduledCall = false): CalendarActi
     subject: text(row.AppoimentTitle ?? row.Title ?? row.title),
     description: text(row.Description ?? row.description),
     sellerName: text(row.SellerName ?? row.sellerName ?? row.CreatorName),
-    dealId: Number(row.DealsId ?? row.DealId ?? row.dealId) || undefined
+    dealId: Number(row.DealsId ?? row.DealId ?? row.dealId) || undefined,
+    agendaId: Number(id) || undefined,
+    agendaRecord: row,
+    activityStatus: normalized(row.ActivityStatus ?? row.activityStatus) || undefined
   }
 }
 
@@ -262,7 +274,20 @@ export const isActivityOverdue = (activity: CalendarActivity, now = new Date()) 
   return deadline.getTime() < now.getTime()
 }
 
+/** Indica si la llamada agendada se registró con el estado "Llamada realizada" (ActivityStatus de la agenda). */
+const isCallMarkedDone = (activity: CalendarActivity) =>
+  activity.kind === 'llamada-agendada' && activity.activityStatus === 'realizada' && !activity.cancelled
+
+/**
+ * Tipo con el que se muestra la actividad en el calendario.
+ * Solo las llamadas agendadas registradas como "realizada" se ven como llamada realizada;
+ * el resto sigue como llamada agendada.
+ */
+export const displayKind = (activity: CalendarActivity): ActivityKind =>
+  isCallMarkedDone(activity) ? 'llamada-realizada' : activity.kind
+
 export const activityTone = (activity: CalendarActivity, now = new Date()) => {
+  if (isCallMarkedDone(activity)) return 'completed'
   if (isActivityOverdue(activity, now)) return 'overdue'
   if (activity.cancelled) return 'cancelled'
   if (activity.kind === 'llamada-agendada') return 'scheduled'
@@ -299,7 +324,15 @@ export const mergeActivities = (activities: Array<CalendarActivity | null>) => {
             kind: previous.kind === 'llamada-agendada' ? previous.kind : activity.kind,
             completed: previous.completed || activity.completed,
             conclusion: activity.conclusion || previous.conclusion,
-            dealId: activity.dealId || previous.dealId
+            dealId: activity.dealId || previous.dealId,
+            agendaId: activity.agendaId || previous.agendaId,
+            activityStatus: activity.activityStatus || previous.activityStatus,
+
+            // Conservamos los campos de ambas fuentes (reporte de llamadas y registro de la agenda).
+            agendaRecord:
+              previous.agendaRecord || activity.agendaRecord
+                ? { ...previous.agendaRecord, ...activity.agendaRecord }
+                : undefined
           }
         : activity
     )
