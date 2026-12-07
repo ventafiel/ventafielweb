@@ -1040,14 +1040,44 @@ export const AgendarPresentacion = async (payload) => {
     });
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw await presentationError(response, 'agendar la presentación');
     }
 
-    return await response.json();
+    const result = await response.json();
+
+    if (!Number(result)) throw new Error('El servidor no devolvió la presentación creada.');
+
+    return result;
   } catch (error) {
     console.error('Error agendando presentación:', error);
     throw error;
   }
+}
+
+const presentationError = async (response, action) => {
+  const detail = (await response.text().catch(() => '')).replace(/^"|"$/g, '')
+
+  return new Error(`No se pudo ${action} (HTTP ${response.status})${detail ? `: ${detail}` : ''}`)
+}
+
+/** Estado y resultado guardados de una presentación (ActivityTrackings). Devuelve null si no existe. */
+export const GetPresentacionResultado = async (activityTrackingId) => {
+  const token = localStorage.getItem('Token');
+  const url = `${CrmApi}/CRM/Negociaciones/GetPresentacionResultado?activityTrackingId=${activityTrackingId}`;
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Accept': 'application/json',
+      Authorization: `Bearer ${token.slice(1, -1)}`
+    }
+  });
+
+  if (!response.ok) {
+    throw await presentationError(response, 'cargar la presentación guardada');
+  }
+
+  return await response.json();
 }
 
 export const ActualizarConclusionPresentacion = async (payload) => {
@@ -1066,10 +1096,14 @@ export const ActualizarConclusionPresentacion = async (payload) => {
     });
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw await presentationError(response, 'guardar la presentación');
     }
 
-    return await response.json();
+    const result = await response.json();
+
+    if (result === false) throw new Error('El servidor no confirmó el guardado de la presentación.');
+
+    return result;
   } catch (error) {
     console.error('Error actualizando conclusión:', error);
     throw error;
