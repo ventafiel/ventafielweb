@@ -3,24 +3,64 @@
 import { ComprobantesApI } from '../ApiConfi'
 
 export const GetAllComprobantes = async params => {
-  try {
-    const token = localStorage.getItem('Token');
+  const token = localStorage.getItem('Token')
 
-    const response = await fetch(
-      `${ComprobantesApI}/comprobante/GetComprobantes?rnc_empresa=${params.rnc}&clienteid=${params.clienteId}&month=${params.month}&year=${params.year}&rows=${params.rows}&page=${params.page}&forma_pago=${params.forma_pago}&nombre_cliente=${params.nombre_cliente}&rnc_cliente=${params.rnc_cliente}&tipoFactura=${params.tipofactura}&producto=${params.producto}&terminal=${params.terminal}&operario=${params.operario}`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token.slice(1, -1)}`
-        }
-      }
-    )
+  const query = new URLSearchParams({
+    rnc_empresa: params.rnc,
+    clienteid: params.clienteId,
+    month: params.month,
+    year: params.year,
+    rows: params.rows,
+    page: params.page,
+    forma_pago: params.forma_pago,
+    nombre_cliente: params.nombre_cliente,
+    rnc_cliente: params.rnc_cliente,
+    tipoFactura: params.tipofactura,
+    producto: params.producto,
+    terminal: params.terminal,
+    operario: params.operario
+  })
 
-    return response.json()
-  } catch (error) {
-    throw new error(error)
+  const response = await fetch(`${ComprobantesApI}/comprobante/GetComprobantes?${query}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token.slice(1, -1)}`
+    }
+  })
+
+  if (!response.ok) throw new Error(`Error al consultar comprobantes (${response.status})`)
+
+  return response.json()
+}
+
+/** @returns {Promise<import('@/types/apps/Comprobantes/ComprobantesTypes').FacturaType[]>} */
+export const GetComprobantesParaExportar = async params => {
+  const rows = 50
+  const invoices = []
+  let total = 0
+
+  for (let page = 1; page === 1 || invoices.length < total; page++) {
+    const result = await GetAllComprobantes({ ...params, rows, page })
+    const reportedTotal = Number(result?.total)
+
+    if (page === 1) total = reportedTotal
+
+    if (
+      result?.total == null ||
+      !Number.isSafeInteger(total) ||
+      total < 0 ||
+      reportedTotal !== total ||
+      !Array.isArray(result.comprobantes) ||
+      result.comprobantes.length !== Math.min(rows, total - invoices.length)
+    ) {
+      throw new Error('No se pudieron cargar todas las páginas de comprobantes.')
+    }
+
+    invoices.push(...result.comprobantes)
   }
+
+  return invoices
 }
 
 export const GetComprobantesKpis = async params => {
