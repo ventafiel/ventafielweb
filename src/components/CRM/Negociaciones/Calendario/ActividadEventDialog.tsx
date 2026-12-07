@@ -17,6 +17,7 @@ import { limpiarHtml } from "@/components/CRM/Funciones/Funciones"
 
 import { ACTIVITY_TYPES, isActivityOverdue, parseCalendarDate } from './calendarActivities'
 import type { CalendarActivity } from './calendarActivities'
+import LlamadaEventDialog from './LlamadaEventDialog'
 
 // Reutilizamos el editor en modo lectura para mostrar las notas de actividades y citas.
 // CitaEventDialog también utiliza este componente; el formato se mantiene en una sola implementación.
@@ -85,7 +86,17 @@ const Field = ({ label, value, richText = false }: { label: string; value?: stri
 
 const formatDate = (value?: string) => (value ? parseCalendarDate(value).toLocaleString('es-DO') : '')
 
-const ActividadEventDialog = ({ activity, onClose }: { activity: CalendarActivity | null; onClose: () => void }) => {
+const ActividadEventDialog = ({
+  activity,
+  onClose,
+  onUpdated
+}: {
+  activity: CalendarActivity | null
+  onClose: () => void
+
+  /** Se llama después de editar o eliminar una llamada para refrescar el calendario. */
+  onUpdated?: () => void
+}) => {
   if (!activity) return null
   const overdue = isActivityOverdue(activity)
   const status = activity.cancelled
@@ -97,6 +108,20 @@ const ActividadEventDialog = ({ activity, onClose }: { activity: CalendarActivit
         : activity.kind === 'solicitud' && !activity.status
           ? 'Registrada'
           : 'Pendiente'
+
+  // Las llamadas usan el diseño de registro de resultado; el resto de actividades conserva el detalle simple.
+  if (activity.kind === 'llamada-agendada' || activity.kind === 'llamada-realizada') {
+    return (
+      <LlamadaEventDialog
+        key={activity.id}
+        activity={activity}
+        overdue={overdue}
+        status={status}
+        onClose={onClose}
+        onUpdated={onUpdated}
+      />
+    )
+  }
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth='sm'>

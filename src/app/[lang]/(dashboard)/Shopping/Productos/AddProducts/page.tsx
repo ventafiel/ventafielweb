@@ -166,7 +166,7 @@ function AddProductos() {
       isActive: customOptionActive,
       sortOrder: editingOptionIdx !== null ? editingOptionIdx : customOptionsList.length
     }
-    
+
     if (editingOptionIdx !== null) {
       const updated = customOptionsList.map((opt, idx) => idx === editingOptionIdx ? newOption : opt)
 
@@ -394,6 +394,8 @@ function AddProductos() {
     nombreEstados: '',
     Nombre: '',
     unidad_medida: '',
+    uom: '',
+    incrementoCantidad: '',
     categorias: [1],
     status: [{ ID: 0, nombre: 'Published' }],
     imagenUrl: '',
@@ -423,6 +425,8 @@ function AddProductos() {
     puntos: data.puntos,
     puntosTotal: data.puntosTotal,
     unidad_medida: data.unidad_medida,
+    uom: data.uom,
+    incrementoCantidad: data.incrementoCantidad,
 
     itbis: data.itbis,
     etiquetaId: data.etiquetaId,
@@ -707,6 +711,15 @@ function AddProductos() {
         return showAlert('error', 'Por favor digite la cantidad del producto');
       }
 
+      if (value?.uom === 'UND') {
+        if (value.incrementoCantidad !== '' && value.incrementoCantidad !== null && value.incrementoCantidad !== undefined && Number(value.incrementoCantidad) % 1 !== 0) {
+          return showAlert('error', 'Para la unidad de medida "UND", los incrementos deben ser números enteros (sin decimales)');
+        }
+        if (value.quantity && Number(value.quantity) % 1 !== 0) {
+          return showAlert('error', 'Para la unidad de medida "UND", la cantidad debe ser un número entero (sin decimales)');
+        }
+      }
+
       if (selectedCategories.length === 0 && (!value?.categoryId || value.categoryId === 0)) {
         return showAlert('error', 'Por favor seleccione al menos una categoría');
       }
@@ -830,6 +843,11 @@ function AddProductos() {
             code: value.code || '1',
             itbis: value.itbis !== undefined && value.itbis !== null ? Number(value.itbis) : 0,
             etiquetaId: value.etiquetaId ?? null,
+            uom: value.uom || null,
+            incrementoCantidad:
+              value.incrementoCantidad !== undefined && value.incrementoCantidad !== null && value.incrementoCantidad !== ''
+                ? Number(value.incrementoCantidad)
+                : null,
             variantCategory: Number(VariantCategory),
             productConfg: value.productConfg.map(v => ({ ...v, config_id: 0 })),
             productConfgFood: value.productConfgFood.map(v => ({ ...v, config_id: 0 })),
@@ -839,20 +857,20 @@ function AddProductos() {
               ...img,
               empresaid: sucursal.empresaid
             })),
-            VariantesCategorias: Number(VariantCategory) === 4 
+            VariantesCategorias: Number(VariantCategory) === 4
               ? customVariantCategories.map(cat => ({
-                  name: cat.name,
-                  selectionType: cat.selectionType,
-                  isRequired: cat.isRequired,
-                  isActive: cat.isActive,
-                  opciones: cat.opciones.map((opt: any, index: number) => ({
-                    name: opt.name,
-                    additionalPrice: Number(opt.additionalPrice) || 0,
-                    quantity: Number(opt.quantity) || 0,
-                    isActive: opt.isActive !== undefined ? (opt.isActive === true || opt.isActive === 'true' || opt.isActive === 1 || opt.isActive === '1') : true,
-                    sortOrder: opt.sortOrder !== undefined ? opt.sortOrder : index
-                  }))
+                name: cat.name,
+                selectionType: cat.selectionType,
+                isRequired: cat.isRequired,
+                isActive: cat.isActive,
+                opciones: cat.opciones.map((opt: any, index: number) => ({
+                  name: opt.name,
+                  additionalPrice: Number(opt.additionalPrice) || 0,
+                  quantity: Number(opt.quantity) || 0,
+                  isActive: opt.isActive !== undefined ? (opt.isActive === true || opt.isActive === 'true' || opt.isActive === 1 || opt.isActive === '1') : true,
+                  sortOrder: opt.sortOrder !== undefined ? opt.sortOrder : index
                 }))
+              }))
               : []
           };
 
@@ -1105,9 +1123,17 @@ function AddProductos() {
                       placeholder='Cantidad'
                       label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
                       value={value?.quantity}
-                      onChange={(e) =>
-                        setValue({ ...value, quantity: isNaN(Number(e.target.value)) ? 0 : Number(e.target.value) })
-                      }
+                      onChange={(e) => {
+                        let val = e.target.value
+                        if (value?.uom === 'UND') {
+                          val = val.replace(/[.,].*$/, '')
+                        }
+                        setValue({ ...value, quantity: isNaN(Number(val)) ? 0 : Number(val) })
+                      }}
+                      inputProps={{
+                        step: value?.uom === 'UND' ? '1' : 'any',
+                        min: '0'
+                      }}
                     />
                   </div>
                 </div>
@@ -1195,10 +1221,10 @@ function AddProductos() {
                       value={value?.code}
                       onChange={e => {
                         const inputValue = e.target.value;
-                        
+
                         // Esta Regex elimina todo lo que NO sea un número (0-9) o un guion (-)
                         const soloNumerosYGuion = inputValue.replace(/[^0-9-]/g, '');
-                        
+
                         setValue({ ...value, code: soloNumerosYGuion });
                       }}
                     />
@@ -1236,10 +1262,10 @@ function AddProductos() {
                         value?.itbis === null || value?.itbis === undefined
                           ? ''
                           : Number(value.itbis) === 1 || Number(value.itbis) === 0.5
-                          ? '1'
-                          : Number(value.itbis) === 0
-                          ? '0'
-                          : String(value.itbis)
+                            ? '1'
+                            : Number(value.itbis) === 0
+                              ? '0'
+                              : String(value.itbis)
                       }
                       onChange={e => {
                         const selected = e.target.value
@@ -1283,717 +1309,789 @@ function AddProductos() {
                   </div>
                 </div>
               </Grid>
-            </CardContent>
-          </Card>
-        </Grid>
+              <Grid item xs={12} sm={8} md={8} lg={6} style={{ marginBottom: '16px' }}>
+                <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                  <div className='flex flex-col gap-4'>
+                    <CustomTextField
+                      select
+                      className='is-[260px]'
+                      label='Unidad de medida'
+                      value={value?.uom || ''}
+                    onChange={e => {
+                      const newUom = e.target.value
+                      let updatedIncremento = value?.incrementoCantidad
+                      let updatedQuantity = value?.quantity
 
-        <Grid item xs={12} sm={8} md={7} lg={7} className='step-29'>
-          <Card style={{ height: '100%', marginBottom: '16px', display: 'flex', flexDirection: 'column' }}>
-            <CardHeader
-              title='Imagen de Producto'
-              titleTypographyProps={{ fontSize: 16 }}
-            />
-            <CardContent
-              className='mx-6 mb-6 py-6'
-              sx={{
-                border: '2px dashed #ccc',
-                borderRadius: '8px',
-                textAlign: 'center',
-                cursor: 'pointer',
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={dropImage}
-            >
-              <input id="hidden-input" type="file" accept="image/webp,image/jpeg,image/png" hidden multiple onChange={handleBrowseImage} />
-              {imagePreviews.length === 0 ? (
-                <>
-                  <Box
-                    sx={{
-                      margin: '1rem',
-                      width: '40px',
-                      height: '40px',
-                      backgroundColor: '#f5f5f5',
-                      display: 'inline-flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: '0.5rem',
-                      cursor: 'pointer'
+                      if (newUom === 'UND') {
+                        if (updatedIncremento !== '' && updatedIncremento !== null && updatedIncremento !== undefined) {
+                          const numInc = Number(updatedIncremento)
+                          if (!isNaN(numInc)) {
+                            updatedIncremento = Math.max(1, Math.floor(numInc))
+                          }
+                        }
+                        if (updatedQuantity) {
+                          updatedQuantity = Math.floor(Number(updatedQuantity))
+                        }
+                      }
+
+                      setValue({
+                        ...value,
+                        uom: newUom,
+                        incrementoCantidad: updatedIncremento,
+                        quantity: updatedQuantity
+                      })
                     }}
-                    onClick={() => document.getElementById('hidden-input')?.click()}
-                  >
-                    <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
-                  </Box>
-                  <Typography variant='body1'>
-                    Arrastre y suelte su imagen aquí
-                  </Typography>
-                  <Typography variant='body2' color='text.secondary'>1080 × 1080 px · WebP, JPG o PNG</Typography>
-                  <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
-                    o
-                  </Typography>
-                  <Button variant='tonal' component='label' color='primary'>
-                    Explorar Imagen
-                    <input
-                      type='file'
-                      accept='image/webp,image/jpeg,image/png'
-                      hidden
-                      multiple
-                      onChange={handleBrowseImage}
-                    />
-                  </Button>
-                </>
-              ) : (
-                <Box sx={{ width: '100%' }}>
-                  <Grid container spacing={2}>
-                    {imagePreviews.map((src, idx) => (
-                      <Grid item xs={6} sm={4} md={3} key={idx}>
-                        <Box sx={{ position: 'relative' }}>
-                          <img src={src} alt={`img-${idx}`} style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }} />
-                          <IconButton size='small' onClick={() => removeImageAt(idx)} sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'white' }}>
-                            <i className='tabler-x' />
-                          </IconButton>
-                        </Box>
-                      </Grid>
-                    ))}
-                    {imagePreviews.length < 10 && (
-                      <Grid item xs={12}>
-                        <Button variant='tonal' component='label' color='primary'>
-                          Agregar más imágenes (máx 10)
-                          <input type='file' accept='image/webp,image/jpeg,image/png' hidden multiple onChange={handleBrowseImage} />
-                        </Button>
-                      </Grid>
-                    )}
-                  </Grid>
-                </Box>
-              )}
-            </CardContent>
-          </Card>
-          <Grid item xs={12} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
-              <Button
-                style={{ marginBottom: '16px' }}
-                color='secondary'
-                variant='tonal'
-                className='capitalize'
-                onClick={() => Descartar()}
-              >
-                {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descartar}
-              </Button>
-              <Button
-                style={{ marginBottom: '16px' }}
-                variant='tonal'
-                className='capitalize'
-                onClick={() => GuardarProducto(data)}
-              >
-                {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.GuardarProducto}
-              </Button>
-            </div>
-          </Grid>
-        </Grid>
-        <Grid item xs={12} sm={4} md={5} lg={5}>
-          <Card style={{ minHeight: '600px', position: 'relative', paddingBottom: '20px' }}>
-            <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.variants}>
+                    >
+                    <MenuItem value=''>Seleccione unidad</MenuItem>
+                    <MenuItem value='GAL'>GAL (Galón)</MenuItem>
+                    <MenuItem value='UND'>UND (Unidad)</MenuItem>
+                    <MenuItem value='LB'>LB (Libra)</MenuItem>
+                    <MenuItem value='KG'>KG (Kilogramo)</MenuItem>
+                    <MenuItem value='ML'>ML (Mililitro)</MenuItem>
+                    <MenuItem value='OZ'>OZ (Onza)</MenuItem>
+                    <MenuItem value='G'>G (Gramo)</MenuItem>
+                  </CustomTextField>
+                </div>
+              </div>
+            </Grid>
+            <Grid item xs={12} sm={8} md={8} lg={6} style={{ marginBottom: '16px' }}>
+              <div className='flex justify-between flex-col gap-4 flex-wrap sm:flex-row'>
+                <div className='flex flex-col gap-4'>
+                  <CustomTextField
+                    className='is-[260px]'
+                    type='number'
+                    inputProps={{
+                      step: value?.uom === 'UND' ? '1' : 'any',
+                      min: '0'
+                    }}
+                    placeholder={value?.uom === 'UND' ? 'Ej: 1 (solo enteros)' : 'Ej: 1 o 0.5'}
+                    label='Incrementos'
+                    value={value?.incrementoCantidad !== undefined && value?.incrementoCantidad !== null ? value.incrementoCantidad : ''}
+                    onChange={e => {
+                      let val = e.target.value
+                      if (value?.uom === 'UND') {
+                        val = val.replace(/[.,].*$/, '')
+                      }
+                      setValue({ ...value, incrementoCantidad: val })
+                    }}
+                    helperText={value?.uom === 'UND' ? 'En unidades solo se permiten enteros' : undefined}
+                  />
+                </div>
+              </div>
+            </Grid>
+          </CardContent>
+        </Card>
+      </Grid>
 
-            </CardHeader>
-            <Grid item xs={12} style={{
-              display: 'flex', alignItems: 'start', justifyContent: 'end',
-              position: 'absolute', top: 15, right: 20
-            }}>
-              <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                <InputLabel id='demo-select-small-label'>Categoria</InputLabel>
-                <Select
-                  labelId='demo-select-small-label'
-                  id='demo-select-small'
-                  value={String(VariantCategory) /*value?.productConfg.size*/}
-                  label='Tamaño'
-                  onChange={handlesetVariantCategoryChange}
+      <Grid item xs={12} sm={8} md={7} lg={7} className='step-29'>
+        <Card style={{ height: '100%', marginBottom: '16px', display: 'flex', flexDirection: 'column' }}>
+          <CardHeader
+            title='Imagen de Producto'
+            titleTypographyProps={{ fontSize: 16 }}
+          />
+          <CardContent
+            className='mx-6 mb-6 py-6'
+            sx={{
+              border: '2px dashed #ccc',
+              borderRadius: '8px',
+              textAlign: 'center',
+              cursor: 'pointer',
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={dropImage}
+          >
+            <input id="hidden-input" type="file" accept="image/webp,image/jpeg,image/png" hidden multiple onChange={handleBrowseImage} />
+            {imagePreviews.length === 0 ? (
+              <>
+                <Box
+                  sx={{
+                    margin: '1rem',
+                    width: '40px',
+                    height: '40px',
+                    backgroundColor: '#f5f5f5',
+                    display: 'inline-flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: '0.5rem',
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => document.getElementById('hidden-input')?.click()}
                 >
-                  <MenuItem value={3}>
-                    Ninguna
-                  </MenuItem>
-                  {/* <MenuItem value={1}>
+                  <i className='tabler-upload' style={{ fontSize: '22px', color: 'secondary' }} />
+                </Box>
+                <Typography variant='body1'>
+                  Arrastre y suelte su imagen aquí
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>1080 × 1080 px · WebP, JPG o PNG</Typography>
+                <Typography variant='body2' color='secondary' sx={{ margin: '0.5rem 0' }}>
+                  o
+                </Typography>
+                <Button variant='tonal' component='label' color='primary'>
+                  Explorar Imagen
+                  <input
+                    type='file'
+                    accept='image/webp,image/jpeg,image/png'
+                    hidden
+                    multiple
+                    onChange={handleBrowseImage}
+                  />
+                </Button>
+              </>
+            ) : (
+              <Box sx={{ width: '100%' }}>
+                <Grid container spacing={2}>
+                  {imagePreviews.map((src, idx) => (
+                    <Grid item xs={6} sm={4} md={3} key={idx}>
+                      <Box sx={{ position: 'relative' }}>
+                        <img src={src} alt={`img-${idx}`} style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }} />
+                        <IconButton size='small' onClick={() => removeImageAt(idx)} sx={{ position: 'absolute', top: 4, right: 4, bgcolor: 'white' }}>
+                          <i className='tabler-x' />
+                        </IconButton>
+                      </Box>
+                    </Grid>
+                  ))}
+                  {imagePreviews.length < 10 && (
+                    <Grid item xs={12}>
+                      <Button variant='tonal' component='label' color='primary'>
+                        Agregar más imágenes (máx 10)
+                        <input type='file' accept='image/webp,image/jpeg,image/png' hidden multiple onChange={handleBrowseImage} />
+                      </Button>
+                    </Grid>
+                  )}
+                </Grid>
+              </Box>
+            )}
+          </CardContent>
+        </Card>
+        <Grid item xs={12} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>
+            <Button
+              style={{ marginBottom: '16px' }}
+              color='secondary'
+              variant='tonal'
+              className='capitalize'
+              onClick={() => Descartar()}
+            >
+              {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.Descartar}
+            </Button>
+            <Button
+              style={{ marginBottom: '16px' }}
+              variant='tonal'
+              className='capitalize'
+              onClick={() => GuardarProducto(data)}
+            >
+              {TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.GuardarProducto}
+            </Button>
+          </div>
+        </Grid>
+      </Grid>
+      <Grid item xs={12} sm={4} md={5} lg={5}>
+        <Card style={{ minHeight: '600px', position: 'relative', paddingBottom: '20px' }}>
+          <CardHeader title={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.variants}>
+
+          </CardHeader>
+          <Grid item xs={12} style={{
+            display: 'flex', alignItems: 'start', justifyContent: 'end',
+            position: 'absolute', top: 15, right: 20
+          }}>
+            <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+              <InputLabel id='demo-select-small-label'>Categoria</InputLabel>
+              <Select
+                labelId='demo-select-small-label'
+                id='demo-select-small'
+                value={String(VariantCategory) /*value?.productConfg.size*/}
+                label='Tamaño'
+                onChange={handlesetVariantCategoryChange}
+              >
+                <MenuItem value={3}>
+                  Ninguna
+                </MenuItem>
+                {/* <MenuItem value={1}>
                     Ropa
                   </MenuItem>
                   <MenuItem value={2}>
                     Comida
                   </MenuItem> */}
-                  <MenuItem value={4}>
-                    Personalizada
-                  </MenuItem>
-                  {/* <MenuItem value={2}>
+                <MenuItem value={4}>
+                  Personalizada
+                </MenuItem>
+                {/* <MenuItem value={2}>
                     chaqueta
                   </MenuItem> */}
-                  {/*productSizes.map(ps => (
+                {/*productSizes.map(ps => (
                       <MenuItem key={ps.size_id} value={ps.size}>
                         {ps.size}
                       </MenuItem>
                     ))*/}
-                </Select>
-              </FormControl>
-            </Grid>
-            {
-              VariantCategory.toString() === '' &&
-              <Alert severity='error' style={{ margin: 20 }}>
-                Para Continuar debe selecionar una categoria para Variantes
-              </Alert>
-            }
-            {
-              Number(VariantCategory) === 3 &&
-              <Alert severity='info' style={{ margin: 20 }}>
-                Se ha liberado cantidad para digitarla manualmente
-              </Alert>
-            }
-            {Number(VariantCategory) === 1 &&
-              <CardContent>
-                <Grid container spacing={1}>
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      <InputLabel id='demo-select-small-label'>Tamaño</InputLabel>
-                      <Select
-                        labelId='demo-select-small-label'
-                        id='demo-select-small'
-                        value={size}
-                        label='Tamaño'
-                        onChange={handleSizeChange}
-                      >
-                        <MenuItem value=''>
-                          <em>None</em>
+              </Select>
+            </FormControl>
+          </Grid>
+          {
+            VariantCategory.toString() === '' &&
+            <Alert severity='error' style={{ margin: 20 }}>
+              Para Continuar debe selecionar una categoria para Variantes
+            </Alert>
+          }
+          {
+            Number(VariantCategory) === 3 &&
+            <Alert severity='info' style={{ margin: 20 }}>
+              Se ha liberado cantidad para digitarla manualmente
+            </Alert>
+          }
+          {Number(VariantCategory) === 1 &&
+            <CardContent>
+              <Grid container spacing={1}>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <InputLabel id='demo-select-small-label'>Tamaño</InputLabel>
+                    <Select
+                      labelId='demo-select-small-label'
+                      id='demo-select-small'
+                      value={size}
+                      label='Tamaño'
+                      onChange={handleSizeChange}
+                    >
+                      <MenuItem value=''>
+                        <em>None</em>
+                      </MenuItem>
+                      {productSizes.map(ps => (
+                        <MenuItem key={ps.size_id} value={ps.size}>
+                          {ps.size}
                         </MenuItem>
-                        {productSizes.map(ps => (
-                          <MenuItem key={ps.size_id} value={ps.size}>
-                            {ps.size}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      <InputLabel id='demo-select-small-label'>Color</InputLabel>
-                      <Select
-                        labelId='demo-select-small-label'
-                        id='demo-select-small'
-                        value={color}
-                        label='Color'
-                        onChange={handleColorChange}
-                      >
-                        <MenuItem value=''>
-                          <em>None</em>
-                        </MenuItem>
-                        {productColors.map(pc => (
-                          <MenuItem key={pc.color_id} value={pc.color}>
-                            {pc.color}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      <InputLabel id='demo-select-small-label'>Color</InputLabel>
-                      <Select
-                        labelId='demo-select-small-label'
-                        id='demo-select-small'
-                        value={color}
-                        label='Color'
-                        onChange={handleColorChange}
-                      >
-                        <MenuItem value=''>
-                          <em>None</em>
-                        </MenuItem>
-                        {productColors.map(pc => (
-                          <MenuItem key={pc.color_id} value={pc.color}>
-                            {pc.color}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      <Button
-                        variant='contained'
-                        size='small'
-                        onClick={() => {
-                          if (size == '' || color == '') {
-                            setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
-                            setTimeout(() => {
-                              setAlert(null)
-                            }, 8000)
-                          } else {
-                            AddVariantToList({
-                              config_id: variantCounter,
-                              size: size,
-                              sizeid: sizeid,
-                              color: color,
-                              colorid: colorid,
-                              quantity: 0,
-                              eneable: true
-                            })
-                          }
-                        }}
-                      >
-                        <i className='tabler-plus' />
-                      </Button>
-                    </FormControl>
-                  </Grid>
-                </Grid>
-                <br></br>
-                <Paper sx={{ height: 400, width: '100%' }}>
-                  <DataGrid
-                    rows={value?.productConfg}
-                    columns={columns}
-                    getRowId={row => row.config_id}
-                    initialState={{ pagination: { paginationModel } }}
-                    pageSizeOptions={[5, 10]}
-                    disableRowSelectionOnClick
-                    sx={{ border: 0 }}
-                  />
-                </Paper>
-              </CardContent>
-            }
-            {Number(VariantCategory) === 2 &&
-              <CardContent>
-                <Grid container spacing={1}>
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-
-                      <TextField
-                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.productOption}
-                        id='outlined-size-small'
-                        value={ProdOpt /*value?.productConfg.quantity*/}
-                        onChange={handleprodOptChange}
-                        size='small'
-                        style={{ width: '100px' }}
-                      />
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      <TextField
-                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.addedPrice}
-                        id='outlined-size-small'
-                        value={AddedPrice /*value?.productConfg.quantity*/}
-                        onChange={handleAddedPriceChange}
-                        size='small'
-                        style={{ width: '100px' }}
-                      />
-                    </FormControl>
-                  </Grid>
-
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
-                      <TextField
-                        label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
-                        id='outlined-size-small'
-                        value={quantity /*value?.productConfg.quantity*/}
-                        onChange={handlequantityChange}
-                        size='small'
-                        style={{ width: '100px' }}
-                      />
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
-                      <Button
-                        variant='contained'
-                        size='small'
-                        onClick={() => {
-
-                          if (ProdOpt == '' || AddedPrice == '' || Number(quantity) == 0) {
-
-                            setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
-
-                            setTimeout(() => {
-                              setAlert(null)
-                            }, 8000)
-                          } else {
-                            AddFoodVariantToList({
-                              config_id: variantCounter,
-                              productOption: ProdOpt,
-                              priceAdded: isNaN(Number(AddedPrice)) ? 0 : Number(AddedPrice),
-                              quantity: isNaN(Number(quantity)) ? 0 : Number(quantity),
-                              eneable: true
-                            })
-                          }
-
-                        }}
-                      >
-                        <i className='tabler-plus' />
-                      </Button>
-                    </FormControl>
-                  </Grid>
-                </Grid>
-
-                <br></br>
-                <Paper sx={{ height: 400, width: '100%' }}>
-                  <DataGrid
-                    rows={value?.productConfgFood}
-                    columns={columnsFood}
-                    getRowId={row => row.config_id}
-                    initialState={{ pagination: { paginationModel } }}
-                    pageSizeOptions={[5, 10]}
-                    disableRowSelectionOnClick
-                    sx={{ border: 0 }}
-                  />
-                </Paper>
-              </CardContent>
-            }
-            {Number(VariantCategory) === 4 && (
-              <CardContent>
-                <Box sx={{ border: editingCategoryIdx !== null ? '2px solid' : '1px solid rgba(50, 71, 92, 0.12)', borderColor: editingCategoryIdx !== null ? 'primary.main' : 'rgba(50, 71, 92, 0.12)', borderRadius: '6px', p: 4, mb: 4 }}>
-                  <Typography variant='h6' sx={{ mb: 3 }}>
-                    {editingCategoryIdx !== null ? 'Editar Categoría Personalizada' : 'Nueva Categoría Personalizada'}
-                  </Typography>
-                  <Grid container spacing={4}>
-                    <Grid item xs={12} sm={6}>
-                      <TextField
-                        fullWidth
-                        label='Nombre de la Categoría'
-                        value={customCategoryName}
-                        onChange={e => setCustomCategoryName(e.target.value)}
-                        size='small'
-                        placeholder='Ej. Ingredientes Extra'
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                      <FormControl fullWidth size='small'>
-                        <InputLabel id='custom-selection-label'>Tipo de Selección</InputLabel>
-                        <Select
-                          labelId='custom-selection-label'
-                          id='custom-selection-select'
-                          value={customSelectionType}
-                          label='Tipo de Selección'
-                          onChange={e => setCustomSelectionType(e.target.value)}
-                        >
-                          <MenuItem value='single'>Simple (Selección Única)</MenuItem>
-                          <MenuItem value='multiple'>Múltiple (Selección Múltiple)</MenuItem>
-                        </Select>
-                      </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center' }}>
-                      <FormControlLabel
-                        control={
-                          <Switch
-                            checked={customIsRequired}
-                            onChange={e => setCustomIsRequired(e.target.checked)}
-                          />
-                        }
-                        label='Es obligatorio'
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center' }}>
-                      <FormControlLabel
-                        control={
-                          <Switch
-                            checked={customIsActive}
-                            onChange={e => setCustomIsActive(e.target.checked)}
-                          />
-                        }
-                        label='Activo'
-                      />
-                    </Grid>
-                  </Grid>
-
-                  <Divider sx={{ my: 4 }} />
-
-                  <Typography variant='body1' sx={{ fontWeight: 600, mb: 2 }}>
-                    {editingOptionIdx !== null ? 'Editar Opción de la Categoría' : 'Agregar Opciones a la Categoría'}
-                  </Typography>
-                  <Grid container spacing={4} alignItems='center'>
-                    <Grid item xs={12} sm={4}>
-                      <TextField
-                        fullWidth
-                        label='Nombre de la Opción'
-                        value={customOptionName}
-                        onChange={e => setCustomOptionName(e.target.value)}
-                        size='small'
-                        placeholder='Ej. Queso Extra'
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={3}>
-                      <TextField
-                        fullWidth
-                        type='number'
-                        label='Precio Adicional'
-                        value={customOptionPrice}
-                        onChange={e => setCustomOptionPrice(e.target.value)}
-                        size='small'
-                        placeholder='0.00'
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={3}>
-                      <TextField
-                        fullWidth
-                        type='number'
-                        label='Cantidad'
-                        value={customOptionQuantity}
-                        onChange={e => setCustomOptionQuantity(e.target.value)}
-                        size='small'
-                        placeholder='0'
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={2} sx={{ display: 'flex', justifyContent: 'center' }}>
-                      <FormControlLabel
-                        control={
-                          <Switch
-                            checked={customOptionActive}
-                            onChange={e => setCustomOptionActive(e.target.checked)}
-                            size='small'
-                          />
-                        }
-                        label='Activa'
-                      />
-                    </Grid>
-                    <Grid item xs={12} sm={1} sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
-                      {editingOptionIdx !== null && (
-                        <Button
-                          variant='outlined'
-                          color='secondary'
-                          size='small'
-                          onClick={() => {
-                            setCustomOptionName('')
-                            setCustomOptionPrice('')
-                            setCustomOptionQuantity('')
-                            setCustomOptionActive(true)
-                            setEditingOptionIdx(null)
-                          }}
-                        >
-                          x
-                        </Button>
-                      )}
-                      <Button
-                        variant='contained'
-                        size='small'
-                        onClick={handleAddCustomOption}
-                      >
-                        {editingOptionIdx !== null ? <i className='tabler-check' /> : <i className='tabler-plus' />}
-                      </Button>
-                    </Grid>
-                  </Grid>
-
-                  {customOptionsList.length > 0 && (
-                    <Box sx={{ mt: 4, maxHeight: 150, overflowY: 'auto', border: '1px dashed rgba(50, 71, 92, 0.12)', borderRadius: '4px', p: 2 }}>
-                      <Typography variant='body2' sx={{ mb: 1, fontWeight: 500 }}>
-                        Opciones añadidas para esta categoría:
-                      </Typography>
-                      {customOptionsList.map((opt, index) => (
-                        <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1, borderBottom: index < customOptionsList.length - 1 ? '1px solid rgba(50, 71, 92, 0.08)' : 'none' }}>
-                          <Typography variant='body2' sx={{ fontWeight: editingOptionIdx === index ? 600 : 400, color: editingOptionIdx === index ? 'primary.main' : 'inherit' }}>
-                            {opt.name} {opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} {opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''} {!opt.isActive ? ' - [Inactivo]' : ''}
-                            {editingOptionIdx === index ? ' (Editando...)' : ''}
-                          </Typography>
-                          <Box>
-                            <IconButton
-                              size='small'
-                              color='primary'
-                              onClick={() => handleEditCustomOption(index)}
-                              sx={{ mr: 1 }}
-                            >
-                              <EditIcon fontSize='small' />
-                            </IconButton>
-                            <IconButton
-                              size='small'
-                              color='error'
-                              onClick={() => handleDeleteCustomOption(index)}
-                            >
-                              <DeleteIcon fontSize='small' />
-                            </IconButton>
-                          </Box>
-                        </Box>
                       ))}
-                    </Box>
-                  )}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <InputLabel id='demo-select-small-label'>Color</InputLabel>
+                    <Select
+                      labelId='demo-select-small-label'
+                      id='demo-select-small'
+                      value={color}
+                      label='Color'
+                      onChange={handleColorChange}
+                    >
+                      <MenuItem value=''>
+                        <em>None</em>
+                      </MenuItem>
+                      {productColors.map(pc => (
+                        <MenuItem key={pc.color_id} value={pc.color}>
+                          {pc.color}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <InputLabel id='demo-select-small-label'>Color</InputLabel>
+                    <Select
+                      labelId='demo-select-small-label'
+                      id='demo-select-small'
+                      value={color}
+                      label='Color'
+                      onChange={handleColorChange}
+                    >
+                      <MenuItem value=''>
+                        <em>None</em>
+                      </MenuItem>
+                      {productColors.map(pc => (
+                        <MenuItem key={pc.color_id} value={pc.color}>
+                          {pc.color}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <Button
+                      variant='contained'
+                      size='small'
+                      onClick={() => {
+                        if (size == '' || color == '') {
+                          setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+                          setTimeout(() => {
+                            setAlert(null)
+                          }, 8000)
+                        } else {
+                          AddVariantToList({
+                            config_id: variantCounter,
+                            size: size,
+                            sizeid: sizeid,
+                            color: color,
+                            colorid: colorid,
+                            quantity: 0,
+                            eneable: true
+                          })
+                        }
+                      }}
+                    >
+                      <i className='tabler-plus' />
+                    </Button>
+                  </FormControl>
+                </Grid>
+              </Grid>
+              <br></br>
+              <Paper sx={{ height: 400, width: '100%' }}>
+                <DataGrid
+                  rows={value?.productConfg}
+                  columns={columns}
+                  getRowId={row => row.config_id}
+                  initialState={{ pagination: { paginationModel } }}
+                  pageSizeOptions={[5, 10]}
+                  disableRowSelectionOnClick
+                  sx={{ border: 0 }}
+                />
+              </Paper>
+            </CardContent>
+          }
+          {Number(VariantCategory) === 2 &&
+            <CardContent>
+              <Grid container spacing={1}>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
 
-                  <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-                    {editingCategoryIdx !== null && (
+                    <TextField
+                      label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.productOption}
+                      id='outlined-size-small'
+                      value={ProdOpt /*value?.productConfg.quantity*/}
+                      onChange={handleprodOptChange}
+                      size='small'
+                      style={{ width: '100px' }}
+                    />
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <TextField
+                      label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.addedPrice}
+                      id='outlined-size-small'
+                      value={AddedPrice /*value?.productConfg.quantity*/}
+                      onChange={handleAddedPriceChange}
+                      size='small'
+                      style={{ width: '100px' }}
+                    />
+                  </FormControl>
+                </Grid>
+
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    {/* <InputLabel id='demo-select-small-label'>Cantidad</InputLabel> */}
+                    <TextField
+                      label={TraduccionPages(params)?.Compras.ComprasSubMenu.AñadirProducto.QTY}
+                      id='outlined-size-small'
+                      value={quantity /*value?.productConfg.quantity*/}
+                      onChange={handlequantityChange}
+                      size='small'
+                      style={{ width: '100px' }}
+                    />
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <FormControl sx={{ m: 1, minWidth: 120 }} size='small'>
+                    <Button
+                      variant='contained'
+                      size='small'
+                      onClick={() => {
+
+                        if (ProdOpt == '' || AddedPrice == '' || Number(quantity) == 0) {
+
+                          setAlert({ severity: 'error', message: 'Por favor de Poner todos los datos de las variantes' })
+
+                          setTimeout(() => {
+                            setAlert(null)
+                          }, 8000)
+                        } else {
+                          AddFoodVariantToList({
+                            config_id: variantCounter,
+                            productOption: ProdOpt,
+                            priceAdded: isNaN(Number(AddedPrice)) ? 0 : Number(AddedPrice),
+                            quantity: isNaN(Number(quantity)) ? 0 : Number(quantity),
+                            eneable: true
+                          })
+                        }
+
+                      }}
+                    >
+                      <i className='tabler-plus' />
+                    </Button>
+                  </FormControl>
+                </Grid>
+              </Grid>
+
+              <br></br>
+              <Paper sx={{ height: 400, width: '100%' }}>
+                <DataGrid
+                  rows={value?.productConfgFood}
+                  columns={columnsFood}
+                  getRowId={row => row.config_id}
+                  initialState={{ pagination: { paginationModel } }}
+                  pageSizeOptions={[5, 10]}
+                  disableRowSelectionOnClick
+                  sx={{ border: 0 }}
+                />
+              </Paper>
+            </CardContent>
+          }
+          {Number(VariantCategory) === 4 && (
+            <CardContent>
+              <Box sx={{ border: editingCategoryIdx !== null ? '2px solid' : '1px solid rgba(50, 71, 92, 0.12)', borderColor: editingCategoryIdx !== null ? 'primary.main' : 'rgba(50, 71, 92, 0.12)', borderRadius: '6px', p: 4, mb: 4 }}>
+                <Typography variant='h6' sx={{ mb: 3 }}>
+                  {editingCategoryIdx !== null ? 'Editar Categoría Personalizada' : 'Nueva Categoría Personalizada'}
+                </Typography>
+                <Grid container spacing={4}>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      fullWidth
+                      label='Nombre de la Categoría'
+                      value={customCategoryName}
+                      onChange={e => setCustomCategoryName(e.target.value)}
+                      size='small'
+                      placeholder='Ej. Ingredientes Extra'
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <FormControl fullWidth size='small'>
+                      <InputLabel id='custom-selection-label'>Tipo de Selección</InputLabel>
+                      <Select
+                        labelId='custom-selection-label'
+                        id='custom-selection-select'
+                        value={customSelectionType}
+                        label='Tipo de Selección'
+                        onChange={e => setCustomSelectionType(e.target.value)}
+                      >
+                        <MenuItem value='single'>Simple (Selección Única)</MenuItem>
+                        <MenuItem value='multiple'>Múltiple (Selección Múltiple)</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center' }}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={customIsRequired}
+                          onChange={e => setCustomIsRequired(e.target.checked)}
+                        />
+                      }
+                      label='Es obligatorio'
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'center' }}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={customIsActive}
+                          onChange={e => setCustomIsActive(e.target.checked)}
+                        />
+                      }
+                      label='Activo'
+                    />
+                  </Grid>
+                </Grid>
+
+                <Divider sx={{ my: 4 }} />
+
+                <Typography variant='body1' sx={{ fontWeight: 600, mb: 2 }}>
+                  {editingOptionIdx !== null ? 'Editar Opción de la Categoría' : 'Agregar Opciones a la Categoría'}
+                </Typography>
+                <Grid container spacing={4} alignItems='center'>
+                  <Grid item xs={12} sm={4}>
+                    <TextField
+                      fullWidth
+                      label='Nombre de la Opción'
+                      value={customOptionName}
+                      onChange={e => setCustomOptionName(e.target.value)}
+                      size='small'
+                      placeholder='Ej. Queso Extra'
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3}>
+                    <TextField
+                      fullWidth
+                      type='number'
+                      label='Precio Adicional'
+                      value={customOptionPrice}
+                      onChange={e => setCustomOptionPrice(e.target.value)}
+                      size='small'
+                      placeholder='0.00'
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3}>
+                    <TextField
+                      fullWidth
+                      type='number'
+                      label='Cantidad'
+                      value={customOptionQuantity}
+                      onChange={e => setCustomOptionQuantity(e.target.value)}
+                      size='small'
+                      placeholder='0'
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={2} sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={customOptionActive}
+                          onChange={e => setCustomOptionActive(e.target.checked)}
+                          size='small'
+                        />
+                      }
+                      label='Activa'
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={1} sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+                    {editingOptionIdx !== null && (
                       <Button
                         variant='outlined'
                         color='secondary'
+                        size='small'
                         onClick={() => {
-                          setCustomCategoryName('')
-                          setCustomSelectionType('single')
-                          setCustomIsRequired(false)
-                          setCustomIsActive(true)
-                          setCustomOptionsList([])
-                          setEditingCategoryIdx(null)
+                          setCustomOptionName('')
+                          setCustomOptionPrice('')
+                          setCustomOptionQuantity('')
+                          setCustomOptionActive(true)
                           setEditingOptionIdx(null)
                         }}
                       >
-                        Cancelar Edición
+                        x
                       </Button>
                     )}
                     <Button
                       variant='contained'
-                      onClick={handleAddCustomCategory}
+                      size='small'
+                      onClick={handleAddCustomOption}
                     >
-                      {editingCategoryIdx !== null ? 'Actualizar Categoría de Variante' : 'Agregar Categoría de Variante'}
+                      {editingOptionIdx !== null ? <i className='tabler-check' /> : <i className='tabler-plus' />}
                     </Button>
-                  </Box>
-                </Box>
+                  </Grid>
+                </Grid>
 
-                {customVariantCategories.length > 0 && (
-                  <Box sx={{ mt: 6 }}>
-                    <Typography variant='h6' sx={{ mb: 3 }}>
-                      Categorías de Variantes Creadas
+                {customOptionsList.length > 0 && (
+                  <Box sx={{ mt: 4, maxHeight: 150, overflowY: 'auto', border: '1px dashed rgba(50, 71, 92, 0.12)', borderRadius: '4px', p: 2 }}>
+                    <Typography variant='body2' sx={{ mb: 1, fontWeight: 500 }}>
+                      Opciones añadidas para esta categoría:
                     </Typography>
-                    {customVariantCategories.map((cat, catIdx) => (
-                      <Paper key={catIdx} sx={{ p: 4, mb: 3, border: editingCategoryIdx === catIdx ? '2px solid' : '1px solid rgba(50, 71, 92, 0.12)', borderColor: editingCategoryIdx === catIdx ? 'primary.main' : 'rgba(50, 71, 92, 0.12)' }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                          <Box>
-                            <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
-                              {cat.name} {editingCategoryIdx === catIdx ? ' (Editando...)' : ''}
-                            </Typography>
-                            <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
-                              <Chip size='small' label={cat.selectionType === 'single' ? 'Simple' : 'Múltiple'} color='primary' variant='outlined' />
-                              {cat.isRequired && <Chip size='small' label='Requerido' color='warning' variant='outlined' />}
-                              <Chip size='small' label={cat.isActive ? 'Activo' : 'Inactivo'} color={cat.isActive ? 'success' : 'default'} variant='outlined' />
-                            </Box>
-                          </Box>
-                          <Box>
-                            <IconButton
-                              color='primary'
-                              onClick={() => handleEditCustomCategory(catIdx)}
-                              sx={{ mr: 1 }}
-                            >
-                              <EditIcon />
-                            </IconButton>
-                            <IconButton
-                              color='error'
-                              onClick={() => handleDeleteCustomCategory(catIdx)}
-                            >
-                              <DeleteIcon />
-                            </IconButton>
-                          </Box>
+                    {customOptionsList.map((opt, index) => (
+                      <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1, borderBottom: index < customOptionsList.length - 1 ? '1px solid rgba(50, 71, 92, 0.08)' : 'none' }}>
+                        <Typography variant='body2' sx={{ fontWeight: editingOptionIdx === index ? 600 : 400, color: editingOptionIdx === index ? 'primary.main' : 'inherit' }}>
+                          {opt.name} {opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} {opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''} {!opt.isActive ? ' - [Inactivo]' : ''}
+                          {editingOptionIdx === index ? ' (Editando...)' : ''}
+                        </Typography>
+                        <Box>
+                          <IconButton
+                            size='small'
+                            color='primary'
+                            onClick={() => handleEditCustomOption(index)}
+                            sx={{ mr: 1 }}
+                          >
+                            <EditIcon fontSize='small' />
+                          </IconButton>
+                          <IconButton
+                            size='small'
+                            color='error'
+                            onClick={() => handleDeleteCustomOption(index)}
+                          >
+                            <DeleteIcon fontSize='small' />
+                          </IconButton>
                         </Box>
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, pl: 2, borderLeft: '2px solid rgba(50, 71, 92, 0.12)' }}>
-                          {cat.opciones.map((opt: any, optIdx: number) => (
-                            <Chip
-                              key={optIdx}
-                              size='small'
-                              label={`${opt.name} ${opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} ${opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''}`}
-                              color={opt.isActive ? 'default' : 'secondary'}
-                              sx={{ opacity: opt.isActive ? 1 : 0.6 }}
-                            />
-                          ))}
-                        </Box>
-                      </Paper>
+                      </Box>
                     ))}
                   </Box>
                 )}
-              </CardContent>
-            )}
-          </Card>
-        </Grid>
-      </Grid>
-      {openStockDialog && (
-        <Dialog open={openStockDialog} onClose={() => setOpenStockDialog(false)} maxWidth="xs" fullWidth>
-          <DialogTitle sx={{ textAlign: 'center', fontWeight: 600, fontSize: 24, pb: 1 }}>
-            Gestionar Stock
-          </DialogTitle>
-          <DialogContent>
-            {selectedVariant && (
-              <Box mb={3} mt={1}>
-                <Typography component="span" sx={{ color: theme.palette.text.secondary, fontWeight: 500, fontSize: 16 }}>
-                  Variante:
-                </Typography>
-                <Typography component="span" sx={{ fontWeight: 700, color: theme.palette.text.primary, fontSize: 16, ml: 1 }}>
-                  {('size' in selectedVariant && 'color' in selectedVariant)
-                    ? `${selectedVariant.size} / ${selectedVariant.color}`
-                    : ('productOption' in selectedVariant)
-                      ? selectedVariant.productOption
-                      : 'Variante'
-                  }
-                </Typography>
-              </Box>
-            )}
-            <Box display="flex" flexDirection="column" gap={4} minWidth={350}>
-              {sucursales.map((sucursal, idx) => (
-                <Box key={idx} display="flex" alignItems="center" justifyContent="space-between" gap={3}>
-                  <Typography sx={{ fontSize: 16, minWidth: 90, color: theme.palette.text.primary }}>{sucursal.nombre || `Sucursal ${idx + 1}`}</Typography>
-                  <TextField
-                    label="Cantidad"
-                    type="number"
-                    value={stockSucursal[idx] || 0}
-                    onChange={e => {
-                      const val = Number(e.target.value);
-                      const newArr = [...stockSucursal];
 
-                      newArr[idx] = isNaN(val) ? 0 : val;
-                      setStockSucursal(newArr);
-                    }}
-                    size="small"
-                    sx={{ width: 140 }}
-                  />
+                <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                  {editingCategoryIdx !== null && (
+                    <Button
+                      variant='outlined'
+                      color='secondary'
+                      onClick={() => {
+                        setCustomCategoryName('')
+                        setCustomSelectionType('single')
+                        setCustomIsRequired(false)
+                        setCustomIsActive(true)
+                        setCustomOptionsList([])
+                        setEditingCategoryIdx(null)
+                        setEditingOptionIdx(null)
+                      }}
+                    >
+                      Cancelar Edición
+                    </Button>
+                  )}
+                  <Button
+                    variant='contained'
+                    onClick={handleAddCustomCategory}
+                  >
+                    {editingCategoryIdx !== null ? 'Actualizar Categoría de Variante' : 'Agregar Categoría de Variante'}
+                  </Button>
                 </Box>
-              ))}
-            </Box>
-          </DialogContent>
-          <DialogActions sx={{ justifyContent: 'center', pb: 3, pt: 2 }}>
-            <Button onClick={() => setOpenStockDialog(false)} color="secondary" variant="outlined" sx={{ minWidth: 120 }}>
-              Cancelar
-            </Button>
-            <Button
-              onClick={() => {
-                if (selectedVariant) {
-                  const total = stockSucursal.reduce((a, b) => a + b, 0);
+              </Box>
 
-
-                  const sucursalesConStock: SucursalStock[] = sucursales
-                    .map((sucursal, idx) => ({
-                      empresaid: sucursal.empresaid,
-                      nombre: sucursal.nombre,
-                      cantidad: stockSucursal[idx] || 0
-                    }))
-                    .filter(s => s.cantidad > 0);
-
-
-                  if (Number(VariantCategory) === 1) {
-
-                    const updated = value.productConfg.map(v =>
-                      v.config_id === selectedVariant.config_id
-                        ? {
-                          ...v,
-                          quantity: total,
-                          sucursalesStock: sucursalesConStock
-                        }
-                        : v
-                    );
-
-                    setValue({ ...value, productConfg: updated });
-                  } else if (Number(VariantCategory) === 2) {
-                    // Variantes de comida
-                    const updated = value.productConfgFood.map(v =>
-                      v.config_id === selectedVariant.config_id
-                        ? {
-                          ...v,
-                          quantity: total,
-                          sucursalesStock: sucursalesConStock
-                        }
-                        : v
-                    );
-
-                    setValue({ ...value, productConfgFood: updated });
-                  }
-
-                  setOpenStockDialog(false);
+              {customVariantCategories.length > 0 && (
+                <Box sx={{ mt: 6 }}>
+                  <Typography variant='h6' sx={{ mb: 3 }}>
+                    Categorías de Variantes Creadas
+                  </Typography>
+                  {customVariantCategories.map((cat, catIdx) => (
+                    <Paper key={catIdx} sx={{ p: 4, mb: 3, border: editingCategoryIdx === catIdx ? '2px solid' : '1px solid rgba(50, 71, 92, 0.12)', borderColor: editingCategoryIdx === catIdx ? 'primary.main' : 'rgba(50, 71, 92, 0.12)' }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                        <Box>
+                          <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
+                            {cat.name} {editingCategoryIdx === catIdx ? ' (Editando...)' : ''}
+                          </Typography>
+                          <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+                            <Chip size='small' label={cat.selectionType === 'single' ? 'Simple' : 'Múltiple'} color='primary' variant='outlined' />
+                            {cat.isRequired && <Chip size='small' label='Requerido' color='warning' variant='outlined' />}
+                            <Chip size='small' label={cat.isActive ? 'Activo' : 'Inactivo'} color={cat.isActive ? 'success' : 'default'} variant='outlined' />
+                          </Box>
+                        </Box>
+                        <Box>
+                          <IconButton
+                            color='primary'
+                            onClick={() => handleEditCustomCategory(catIdx)}
+                            sx={{ mr: 1 }}
+                          >
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton
+                            color='error'
+                            onClick={() => handleDeleteCustomCategory(catIdx)}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </Box>
+                      </Box>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, pl: 2, borderLeft: '2px solid rgba(50, 71, 92, 0.12)' }}>
+                        {cat.opciones.map((opt: any, optIdx: number) => (
+                          <Chip
+                            key={optIdx}
+                            size='small'
+                            label={`${opt.name} ${opt.additionalPrice > 0 ? `(+$${opt.additionalPrice.toFixed(2)})` : ''} ${opt.quantity !== undefined && opt.quantity !== null ? `(Cant: ${opt.quantity})` : ''}`}
+                            color={opt.isActive ? 'default' : 'secondary'}
+                            sx={{ opacity: opt.isActive ? 1 : 0.6 }}
+                          />
+                        ))}
+                      </Box>
+                    </Paper>
+                  ))}
+                </Box>
+              )}
+            </CardContent>
+          )}
+        </Card>
+      </Grid>
+    </Grid>
+      {
+    openStockDialog && (
+      <Dialog open={openStockDialog} onClose={() => setOpenStockDialog(false)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ textAlign: 'center', fontWeight: 600, fontSize: 24, pb: 1 }}>
+          Gestionar Stock
+        </DialogTitle>
+        <DialogContent>
+          {selectedVariant && (
+            <Box mb={3} mt={1}>
+              <Typography component="span" sx={{ color: theme.palette.text.secondary, fontWeight: 500, fontSize: 16 }}>
+                Variante:
+              </Typography>
+              <Typography component="span" sx={{ fontWeight: 700, color: theme.palette.text.primary, fontSize: 16, ml: 1 }}>
+                {('size' in selectedVariant && 'color' in selectedVariant)
+                  ? `${selectedVariant.size} / ${selectedVariant.color}`
+                  : ('productOption' in selectedVariant)
+                    ? selectedVariant.productOption
+                    : 'Variante'
                 }
-              }}
-              variant="contained"
-              sx={{ minWidth: 120 }}
-            >
-              Guardar
-            </Button>
-          </DialogActions>
-        </Dialog>
-      )}
-    </div>
+              </Typography>
+            </Box>
+          )}
+          <Box display="flex" flexDirection="column" gap={4} minWidth={350}>
+            {sucursales.map((sucursal, idx) => (
+              <Box key={idx} display="flex" alignItems="center" justifyContent="space-between" gap={3}>
+                <Typography sx={{ fontSize: 16, minWidth: 90, color: theme.palette.text.primary }}>{sucursal.nombre || `Sucursal ${idx + 1}`}</Typography>
+                <TextField
+                  label="Cantidad"
+                  type="number"
+                  value={stockSucursal[idx] || 0}
+                  onChange={e => {
+                    const val = Number(e.target.value);
+                    const newArr = [...stockSucursal];
+
+                    newArr[idx] = isNaN(val) ? 0 : val;
+                    setStockSucursal(newArr);
+                  }}
+                  size="small"
+                  sx={{ width: 140 }}
+                />
+              </Box>
+            ))}
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ justifyContent: 'center', pb: 3, pt: 2 }}>
+          <Button onClick={() => setOpenStockDialog(false)} color="secondary" variant="outlined" sx={{ minWidth: 120 }}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={() => {
+              if (selectedVariant) {
+                const total = stockSucursal.reduce((a, b) => a + b, 0);
+
+
+                const sucursalesConStock: SucursalStock[] = sucursales
+                  .map((sucursal, idx) => ({
+                    empresaid: sucursal.empresaid,
+                    nombre: sucursal.nombre,
+                    cantidad: stockSucursal[idx] || 0
+                  }))
+                  .filter(s => s.cantidad > 0);
+
+
+                if (Number(VariantCategory) === 1) {
+
+                  const updated = value.productConfg.map(v =>
+                    v.config_id === selectedVariant.config_id
+                      ? {
+                        ...v,
+                        quantity: total,
+                        sucursalesStock: sucursalesConStock
+                      }
+                      : v
+                  );
+
+                  setValue({ ...value, productConfg: updated });
+                } else if (Number(VariantCategory) === 2) {
+                  // Variantes de comida
+                  const updated = value.productConfgFood.map(v =>
+                    v.config_id === selectedVariant.config_id
+                      ? {
+                        ...v,
+                        quantity: total,
+                        sucursalesStock: sucursalesConStock
+                      }
+                      : v
+                  );
+
+                  setValue({ ...value, productConfgFood: updated });
+                }
+
+                setOpenStockDialog(false);
+              }
+            }}
+            variant="contained"
+            sx={{ minWidth: 120 }}
+          >
+            Guardar
+          </Button>
+        </DialogActions>
+      </Dialog>
+    )
+  }
+    </div >
   )
 }
 

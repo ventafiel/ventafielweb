@@ -83,6 +83,7 @@ import TablePaginationComponentv2 from '../TablePaginationComponentv2'
 import { useRouter } from 'next/navigation'
 import AnularComprobanteModal from './DialogAnularNcf'
 import type { FormDataType } from './DialogAnularNcf'
+import DialogEstadoFactura from './DialogEstadoFactura'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../PermisosAcciones'
 import AccionPermisoWrapper from '../AccionPermisoWrapper'
@@ -469,6 +470,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const [, setFactura] = useAtom(FacturaComprobante);
   const [openCreate, setOpenCreate] = useState<boolean>(false)
   const [openAnular, setOpenAnular] = useState<boolean>(false)
+  const [openEstado, setOpenEstado] = useState<boolean>(false)
+  const [estadoNcf, setEstadoNcf] = useState<string>('')
 
   // const [dialogType, setDialogType] = useState<number>(0)
   // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -646,7 +649,13 @@ const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
                   className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                 },
                 menuItemProps: {
-                  disabled: true
+                  disabled: false,
+                  onClick: () => {
+                    const ncfValue = row.original.numero || row.original.ncf || ''
+
+                    setEstadoNcf(ncfValue)
+                    setOpenEstado(true)
+                  }
                 }
               }
             ]}
@@ -920,6 +929,12 @@ return (
           data
           GetComprobantes()
         }}
+      />
+      <DialogEstadoFactura
+        open={openEstado}
+        onClose={() => setOpenEstado(false)}
+        rnc={Values?.rnc || ''}
+        ncf={estadoNcf}
       />
     </div>
     <Card className='mbe-4'>

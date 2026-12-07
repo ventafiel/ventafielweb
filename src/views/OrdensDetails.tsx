@@ -134,7 +134,17 @@ export default function OrdenesDetail() {
   const [valor, setValor] = useState<any>(null)
   const router = useRouter()
 
-  const subtotal = orderMounts?.Subtotal ?? data.reduce((acc, it) => acc + ((Number(it.Monto) || 0) * (Number(it.QTY) || 1)), 0)
+  const getItemEffectiveQty = (it: productosType) => {
+    const uom = it.UOM ? String(it.UOM).trim().toUpperCase() : ''
+
+    if (uom && uom !== 'UND' && it.QTYDecimal !== null && it.QTYDecimal !== undefined) {
+      return Number(it.QTYDecimal) || 0
+    }
+
+    return Number(it.QTY ?? 1)
+  }
+
+  const subtotal = orderMounts?.Subtotal ?? data.reduce((acc, it) => acc + ((Number(it.Monto) || 0) * getItemEffectiveQty(it)), 0)
   const tarifaenvio = orderMounts?.TarifaEnvio ?? (data?.[0]?.TarifaEnvio ?? 0)
   const impuesto = orderMounts?.TotalITBIS ?? (data?.[0]?.ITBS ?? 0)
   const total = orderMounts?.Total ?? (data?.[0]?.Total ?? (Number(subtotal) + Number(tarifaenvio) + Number(impuesto)))
