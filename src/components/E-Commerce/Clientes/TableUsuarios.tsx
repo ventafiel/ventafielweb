@@ -81,6 +81,8 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
 import { ACTION_IDS } from '@/const/actionIds'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
+import { IsPalaPizza } from '@/utils/palapizza'
+import UserSummaryCards from './UserSummaryCards'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
@@ -163,7 +165,7 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
+const TableUsuarios = ({ tableData, showUserSummary }: { tableData?: any[]; showUserSummary?: boolean }) => {
     const params = useParams()
     const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
 
@@ -178,6 +180,7 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     const [data, setData] = useState(...[tableData])
     const [globalFilter, setGlobalFilter] = useState('')
     const [updateTrigger, setUpdateTrigger] = useState(false)
+    const [loadedEmpresaId, setLoadedEmpresaId] = useState<number | string>()
 
     const [alert, ] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -204,17 +207,25 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
     }
 
     useEffect(() => {
+        let active = true
         const params = {
             empresaid: empresaId
         }
 
         GetClientes(params)
             .then(result => {
-                setData(result)
+                if (active) {
+                    setData(result)
+                    setLoadedEmpresaId(empresaId)
+                }
             })
             .catch(error => {
                 console.error('Error fetching states:', error)
             })
+
+        return () => {
+            active = false
+        }
     }, [empresaId, updateTrigger])
 
 
@@ -391,6 +402,9 @@ const TableUsuarios = ({ tableData }: { tableData?: any[] }) => {
                         {alert.message}
                     </Alert>
                 </div>
+            )}
+            {showUserSummary && IsPalaPizza(empresaId) && (
+                <UserSummaryCards users={loadedEmpresaId === empresaId ? data : undefined} />
             )}
             <Card>
                 <DialogCrearCliente
