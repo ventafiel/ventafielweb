@@ -5,11 +5,9 @@ import CalendarTodayOutlined from '@mui/icons-material/CalendarTodayOutlined'
 import DateRangeOutlined from '@mui/icons-material/DateRangeOutlined'
 import GroupOutlined from '@mui/icons-material/GroupOutlined'
 import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined'
-import { format, isValid, parseISO, startOfISOWeek } from 'date-fns'
 
-import type { ClientesTypes } from '@/types/apps/Shopping/ClientesTypes'
+import type { RegistrationData } from './userReportData'
 
-const calendarDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santo_Domingo' })
 const numberFormat = new Intl.NumberFormat('es-DO', { useGrouping: true })
 
 const cards = [
@@ -19,49 +17,7 @@ const cards = [
     { key: 'today', label: 'Creados hoy', Icon: ScheduleOutlined }
 ] as const
 
-function countUsers(users?: Pick<ClientesTypes, 'fechaCreacion'>[]) {
-    if (!users) return
-
-    const today = calendarDate.format(new Date())
-    const monthStart = today.slice(0, 7) + '-01'
-    const weekStart = format(startOfISOWeek(parseISO(today)), 'yyyy-MM-dd')
-
-    let month = 0
-    let week = 0
-    let day = 0
-    let hasCreationDates = users.length === 0
-
-    for (const { fechaCreacion } of users) {
-        if (!fechaCreacion) continue
-
-        const parsed = parseISO(fechaCreacion)
-
-        if (!isValid(parsed)) continue
-
-        // SQL dates without an offset already represent the local calendar date.
-        const created = /(?:Z|[+-]\d{2}:\d{2})$/i.test(fechaCreacion)
-            ? calendarDate.format(parsed)
-            : fechaCreacion.slice(0, 10)
-
-        hasCreationDates = true
-
-        if (created > today) continue
-        if (created >= monthStart) month++
-        if (created >= weekStart) week++
-        if (created === today) day++
-    }
-
-    return {
-        total: users.length,
-        month: hasCreationDates ? month : undefined,
-        week: hasCreationDates ? week : undefined,
-        today: hasCreationDates ? day : undefined
-    }
-}
-
-export default function UserSummaryCards({ users }: { users?: ClientesTypes[] }) {
-    const counts = countUsers(users)
-
+export default function UserSummaryCards({ counts }: { counts?: RegistrationData['counts'] }) {
     return (
         <Box
             sx={{

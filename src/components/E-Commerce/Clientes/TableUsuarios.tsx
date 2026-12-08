@@ -82,7 +82,7 @@ import Alert from '@mui/material/Alert'
 import { ACTION_IDS } from '@/const/actionIds'
 import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { IsPalaPizza } from '@/utils/palapizza'
-import UserSummaryCards from './UserSummaryCards'
+import UserRegistrationReport from './UserRegistrationReport'
 
 // import CustomAvatar from '@/@core/components/mui/Avatar'
 // import { getInitials } from '@/utils/getInitials'
@@ -165,9 +165,10 @@ const DebouncedInput = ({
 // Column Definitions
 const columnHelper = createColumnHelper<UsersTypeWithAction>()
 
-const TableUsuarios = ({ tableData, showUserSummary }: { tableData?: any[]; showUserSummary?: boolean }) => {
+const TableUsuarios = ({ tableData, showUserReport }: { tableData?: any[]; showUserReport?: boolean }) => {
     const params = useParams()
     const { empresaId } = JSON.parse(localStorage.getItem('Values')!)
+    const reportEnabled = Boolean(showUserReport && IsPalaPizza(empresaId))
 
    // const { usuarioid } = JSON.parse(localStorage.getItem('Values')!)
 
@@ -180,7 +181,8 @@ const TableUsuarios = ({ tableData, showUserSummary }: { tableData?: any[]; show
     const [data, setData] = useState(...[tableData])
     const [globalFilter, setGlobalFilter] = useState('')
     const [updateTrigger, setUpdateTrigger] = useState(false)
-    const [loadedEmpresaId, setLoadedEmpresaId] = useState<number | string>()
+    const [reportRequest, setReportRequest] = useState<{ empresaId: number | string; status: 'ready' | 'error' }>()
+    const reportStatus = reportRequest && reportRequest.empresaId === empresaId ? reportRequest.status : undefined
 
     const [alert, ] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
         null
@@ -193,7 +195,7 @@ const TableUsuarios = ({ tableData, showUserSummary }: { tableData?: any[]; show
     }
 
     const handleCloseUpdate = () => {
-        setUpdateTrigger(!updateTrigger)
+        setUpdateTrigger(previous => !previous)
         setOpen(false)
     }
 
@@ -212,21 +214,24 @@ const TableUsuarios = ({ tableData, showUserSummary }: { tableData?: any[]; show
             empresaid: empresaId
         }
 
-        GetClientes(params)
+        if (reportEnabled) setReportRequest(previous => previous?.status === 'error' ? undefined : previous)
+
+        GetClientes(params, reportEnabled)
             .then(result => {
                 if (active) {
                     setData(result)
-                    setLoadedEmpresaId(empresaId)
+                    if (reportEnabled) setReportRequest({ empresaId, status: 'ready' })
                 }
             })
             .catch(error => {
                 console.error('Error fetching states:', error)
+                if (active && reportEnabled) setReportRequest({ empresaId, status: 'error' })
             })
 
         return () => {
             active = false
         }
-    }, [empresaId, updateTrigger])
+    }, [empresaId, reportEnabled, updateTrigger])
 
 
    /* const EditHabilitar = async (row: ClientesTypes) => {
@@ -403,8 +408,13 @@ const TableUsuarios = ({ tableData, showUserSummary }: { tableData?: any[]; show
                     </Alert>
                 </div>
             )}
-            {showUserSummary && IsPalaPizza(empresaId) && (
-                <UserSummaryCards users={loadedEmpresaId === empresaId ? data : undefined} />
+            {reportEnabled && (
+                <UserRegistrationReport
+                    key={empresaId}
+                    users={reportStatus === 'ready' ? data : undefined}
+                    failed={reportStatus === 'error'}
+                    onRetry={() => setUpdateTrigger(previous => !previous)}
+                />
             )}
             <Card>
                 <DialogCrearCliente

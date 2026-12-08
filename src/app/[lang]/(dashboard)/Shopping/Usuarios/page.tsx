@@ -1,29 +1,29 @@
 'use client'
-import TableUsuarios from '@/components/E-Commerce/Clientes/TableUsuarios'
+
+import dynamic from 'next/dynamic'
 import { Grid } from '@mui/material'
 import { useTour } from '@reactour/tour'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
+
+const TableUsuarios = dynamic(() => import('@/components/E-Commerce/Clientes/TableUsuarios'), { ssr: false })
 
 function Usuarios() {
     const { setIsOpen, setCurrentStep } = useTour()
 
-    // TOUR
-    const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
-
     useEffect(() => {
-        if (isTourOpen) {
+        if (localStorage.getItem('isTourOpen') === 'true') {
             setIsOpen(true)
 
             setCurrentStep(8)
             localStorage.setItem('currentStep', String(8))
         }
-    }, [isTourOpen, setIsOpen, setCurrentStep])
+    }, [setIsOpen, setCurrentStep])
 
     return (
         <div>
             <Grid container spacing={6}>
                 <Grid item xs={12}>
-                    <TableUsuarios tableData={[]} showUserSummary />
+                    <TableUsuarios tableData={[]} showUserReport />
                 </Grid>
             </Grid>
         </div>
