@@ -449,6 +449,28 @@ const renderEstadoDGII = (status?: string | null) => {
   )
 }
 
+const getRncFromEncfTracker = (encfTracker?: string | null): string => {
+  if (!encfTracker || typeof encfTracker !== 'string') return ''
+
+  try {
+    const parsedUrl = new URL(encfTracker)
+
+    for (const [key, value] of parsedUrl.searchParams.entries()) {
+      if (key.toLowerCase() === 'rncemisor' && value.trim()) {
+        return value.trim()
+      }
+    }
+  } catch {
+    const match = encfTracker.match(/[?&]rncemisor=([^&]+)/i)
+
+    if (match?.[1]) {
+      return decodeURIComponent(match[1]).trim()
+    }
+  }
+
+  return ''
+}
+
 const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: { FiltroData: FiltroType; handleAnioState: (state: string) => void; handleMesState: (state: string) => void }) => {
   const [ValoresFiltro, setValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
@@ -472,6 +494,8 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const [openAnular, setOpenAnular] = useState<boolean>(false)
   const [openEstado, setOpenEstado] = useState<boolean>(false)
   const [estadoNcf, setEstadoNcf] = useState<string>('')
+  const [estadoRnc, setEstadoRnc] = useState<string>('')
+  const [estadoEncfTracker, setEstadoEncfTracker] = useState<string | null>(null)
 
   // const [dialogType, setDialogType] = useState<number>(0)
   // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -652,8 +676,12 @@ const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
                   disabled: false,
                   onClick: () => {
                     const ncfValue = row.original.numero || row.original.ncf || ''
+                    const trackerValue = row.original.encfTracker ?? null
+                    const rncValue = getRncFromEncfTracker(trackerValue) || rnc || ''
 
                     setEstadoNcf(ncfValue)
+                    setEstadoRnc(rncValue)
+                    setEstadoEncfTracker(trackerValue)
                     setOpenEstado(true)
                   }
                 }
@@ -933,8 +961,9 @@ return (
       <DialogEstadoFactura
         open={openEstado}
         onClose={() => setOpenEstado(false)}
-        rnc={rnc || ''}
+        rnc={estadoRnc}
         ncf={estadoNcf}
+        encfTracker={estadoEncfTracker}
       />
     </div>
     <Card className='mbe-4'>

@@ -213,7 +213,7 @@ export const GetComprobanteEstatus = async ({ rnc, ncf }) => {
 
   const data = await response.json().catch(() => null)
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const errorMessage =
       data?.response?.Message || data?.Message || data?.message || data?.error || `Error HTTP ${response.status}`
 

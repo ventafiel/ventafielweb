@@ -30,6 +30,7 @@ interface DialogEstadoFacturaProps {
   onClose: () => void
   rnc: string
   ncf: string
+  encfTracker?: string | null
 }
 
 const renderEstadoChip = (estado?: string | null) => {
@@ -96,13 +97,23 @@ const renderEstadoChip = (estado?: string | null) => {
   return <CustomChip round='true' size='small' variant='tonal' color='primary' label={estado} />
 }
 
-const DialogEstadoFactura: React.FC<DialogEstadoFacturaProps> = ({ open, onClose, rnc, ncf }) => {
+const DialogEstadoFactura: React.FC<DialogEstadoFacturaProps> = ({ open, onClose, rnc, ncf, encfTracker }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [noStatus, setNoStatus] = useState(false)
   const [estatusData, setEstatusData] = useState<ComprobanteEstatusResponse | null>(null)
 
   const fetchEstatus = useCallback(async () => {
+    const hasHttpTracker = typeof encfTracker === 'string' && encfTracker.trim().toLowerCase().startsWith('http')
+
+    if (!hasHttpTracker) {
+      setError(null)
+      setEstatusData(null)
+      setNoStatus(true)
+
+      return
+    }
+
     if (!rnc || !ncf) {
       setError('Falta el RNC de la empresa o el e-NCF del comprobante.')
       setNoStatus(false)
@@ -122,7 +133,7 @@ const DialogEstadoFactura: React.FC<DialogEstadoFacturaProps> = ({ open, onClose
     } catch (err: any) {
       setEstatusData(null)
 
-      if (err?.status === 400) {
+      if (typeof err?.status === 'number' && err.status !== 200) {
         setNoStatus(true)
       } else {
         setError(err instanceof Error ? err.message : 'No se pudo consultar el estado de la factura.')
@@ -130,7 +141,7 @@ const DialogEstadoFactura: React.FC<DialogEstadoFacturaProps> = ({ open, onClose
     } finally {
       setLoading(false)
     }
-  }, [rnc, ncf])
+  }, [rnc, ncf, encfTracker])
 
   useEffect(() => {
     if (open) {
