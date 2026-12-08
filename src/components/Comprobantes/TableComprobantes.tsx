@@ -933,7 +933,7 @@ return (
       <DialogEstadoFactura
         open={openEstado}
         onClose={() => setOpenEstado(false)}
-        rnc={Values?.rnc || ''}
+        rnc={rnc || ''}
         ncf={estadoNcf}
       />
     </div>
