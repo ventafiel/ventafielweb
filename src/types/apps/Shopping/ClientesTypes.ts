@@ -15,6 +15,7 @@ export type ClientesTypes = {
   cedula: string
   pais?: number
   estado?: number
+  fechaCreacion?: string | null
 }
 
 export type CountryMap = {

@@ -10,10 +10,10 @@ const getSessionToken = () => {
   return stored.startsWith('"') && stored.endsWith('"') ? stored.slice(1, -1) : stored
 }
 
-export const GetClientes = async params => {
+export const GetClientes = async (params, requireList = false) => {
   try {
     // Aceptar ambos nombres de parámetro para compatibilidad
-    const empresaIdParam = params?.empresaid ?? params?.empresaId ?? params?.empresaid ?? params?.empresaID
+    const empresaIdParam = params?.empresaid ?? params?.empresaId ?? params?.empresaID
 
     const url = `${Ecommerce}/Ecommerce/Clientes/GetClientes?empresaid=${empresaIdParam}`
 
@@ -27,11 +27,15 @@ export const GetClientes = async params => {
 
     const text = await response.text()
 
-    if (!text) return []
-
     try {
-      return JSON.parse(text)
-    } catch (err) {
+      const users = JSON.parse(text)
+
+      if (requireList && !Array.isArray(users)) throw new Error('La respuesta de clientes no contiene una lista')
+
+      return users
+    } catch (error) {
+      if (requireList) throw error
+
       return []
     }
   } catch (error) {
