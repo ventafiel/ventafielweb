@@ -677,7 +677,7 @@ const columns = useMemo<ColumnDef<CustomerTypeWithAction, any>[]>(
                   onClick: () => {
                     const ncfValue = row.original.numero || row.original.ncf || ''
                     const trackerValue = row.original.encfTracker ?? null
-                    const rncValue = getRncFromEncfTracker(trackerValue) || Values?.rnc || ''
+                    const rncValue = getRncFromEncfTracker(trackerValue) || rnc || ''
 
                     setEstadoNcf(ncfValue)
                     setEstadoRnc(rncValue)
