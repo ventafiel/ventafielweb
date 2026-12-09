@@ -42,6 +42,19 @@ const renderEstadoChip = (estado?: string | null) => {
 
   const normalized = estado.toString().trim().toLowerCase()
 
+  if (normalized.includes('condicional')) {
+    return (
+      <CustomChip
+        round='true'
+        size='small'
+        variant='tonal'
+        color='info'
+        icon={<i className='tabler-alert-circle text-xs' />}
+        label='Aceptado condicional'
+      />
+    )
+  }
+
   if (normalized.includes('aceptado') || normalized.includes('aprobado') || normalized.includes('vigente')) {
     return (
       <CustomChip
