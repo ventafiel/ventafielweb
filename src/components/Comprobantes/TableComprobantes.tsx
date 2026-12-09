@@ -79,7 +79,11 @@ import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
 
 //import { ResValoresFiltro } from './atom'
 //import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
-import { GetAllComprobantes, GetComprobantesParaExportar } from '@/libs/ComprobantesApi/ComprobantesRequest'
+import {
+  GetAllComprobantes,
+  GetComprobantesParaExportar,
+  ReenviarComprobante
+} from '@/libs/ComprobantesApi/ComprobantesRequest'
 import { FacturaComprobante, ResValoresFiltro } from './atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
