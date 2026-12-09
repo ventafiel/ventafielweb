@@ -16,6 +16,8 @@ import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Grid from '@mui/material/Grid'
 import CircularProgress from '@mui/material/CircularProgress'
+import Alert from '@mui/material/Alert'
+import Snackbar from '@mui/material/Snackbar'
 
 import OptionMenu from '@/@core/components/option-menu'
 
@@ -69,7 +71,7 @@ import DialogCreateFactura from './DialogCreateFactura'
 
 //import { GetAllConsumos, GetAllFiltrosConsumos } from '@/libs/ComprobantesApi/VentasRequest'
 
-//import { GetAllComprobantes } from '@/libs/ComprobantesApi/ComprobantesRequest'
+//import { GetAllComprobantes, ReenviarComprobante } from '@/libs/ComprobantesApi/ComprobantesRequest'
 //import { ResValoresFiltro } from './atom'
 //import { useAtom } from 'jotai'
 import { ListTableOptions } from './ListTableOptions'
@@ -77,7 +79,11 @@ import type { FiltroType } from '@/types/apps/Comprobantes/Ventas'
 
 //import { ResValoresFiltro } from './atom'
 //import { GetAllConsumos } from '@/libs/ComprobantesApi/VentasRequest'
-import { GetAllComprobantes, GetComprobantesParaExportar } from '@/libs/ComprobantesApi/ComprobantesRequest'
+import {
+  GetAllComprobantes,
+  GetComprobantesParaExportar,
+  ReenviarComprobante
+} from '@/libs/ComprobantesApi/ComprobantesRequest'
 import { FacturaComprobante, ResValoresFiltro } from './atom'
 import { useAtom } from 'jotai'
 import TablePaginationComponentv2 from '../TablePaginationComponentv2'
@@ -85,6 +91,7 @@ import { useRouter } from 'next/navigation'
 import AnularComprobanteModal from './DialogAnularNcf'
 import type { FormDataType } from './DialogAnularNcf'
 import DialogEstadoFactura from './DialogEstadoFactura'
+import DialogConfirmReenviar from './DialogConfirmReenviar'
 import { ACTION_IDS, SUBMODULE_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../PermisosAcciones'
 import AccionPermisoWrapper from '../AccionPermisoWrapper'
@@ -502,6 +509,18 @@ const getRncFromEncfTracker = (encfTracker?: string | null): string => {
   return ''
 }
 
+const canReenviarComprobante = (factura: FacturaType): boolean => {
+  const rawStatus = factura.statusDgii ?? factura.StatusDgii
+  const trimmedStatus = rawStatus?.toString().trim() ?? ''
+  const s = trimmedStatus.toLowerCase()
+  const hasValidQr = Boolean(factura.encfTracker && /^https?:\/\//i.test(factura.encfTracker.toString().trim()))
+
+  const isRechazado = s.includes('rechazado') || s.includes('error') || s.includes('fallido')
+  const isPendienteEnvio = !trimmedStatus && !hasValidQr
+
+  return isRechazado || isPendienteEnvio
+}
+
 const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: { FiltroData: FiltroType; handleAnioState: (state: string) => void; handleMesState: (state: string) => void }) => {
   const [ValoresFiltro, setValoresFiltro] = useAtom(ResValoresFiltro);
   const [globalFilter, setGlobalFilter] = useState('')
@@ -528,6 +547,13 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const [estadoNcf, setEstadoNcf] = useState<string>('')
   const [estadoRnc, setEstadoRnc] = useState<string>('')
   const [estadoEncfTracker, setEstadoEncfTracker] = useState<string | null>(null)
+  const [reenviandoNcf, setReenviandoNcf] = useState<string | null>(null)
+  const [facturaToReenviar, setFacturaToReenviar] = useState<FacturaType | null>(null)
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean
+    message: string
+    severity: 'success' | 'error' | 'info' | 'warning'
+  }>({ open: false, message: '', severity: 'info' })
 
   // const [dialogType, setDialogType] = useState<number>(0)
   // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -574,6 +600,61 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
   const handleClickOpen = (factura: FacturaType) => {
     setSelectedFactura(factura)
     setOpenAnular(true)
+  }
+
+  const handleReenviar = async (factura: FacturaType) => {
+    const ncfValue = factura.numero || factura.ncf || ''
+    const rncEmpresaValue = factura.rnc || rnc || ''
+
+    if (!rncEmpresaValue || !ncfValue) {
+      setSnackbar({
+        open: true,
+        message: 'Falta el RNC de la empresa o el e-NCF para reenviar.',
+        severity: 'warning'
+      })
+
+      return
+    }
+
+    setReenviandoNcf(ncfValue)
+
+    try {
+      const response = await ReenviarComprobante({
+        rncEmpresa: rncEmpresaValue,
+        ncf: ncfValue
+      })
+
+      const apiMessage =
+        (typeof response === 'string' && response) ||
+        response?.response?.Message ||
+        response?.message ||
+        response?.Message ||
+        'Comprobante reenviado correctamente'
+
+      const isError =
+        response?.status === false ||
+        response?.success === false ||
+        Boolean(response?.error)
+
+      setSnackbar({
+        open: true,
+        message: apiMessage,
+        severity: isError ? 'error' : 'success'
+      })
+
+      if (!isError) {
+        GetComprobantes()
+      }
+    } catch (error) {
+      setSnackbar({
+        open: true,
+        message: error instanceof Error ? error.message : 'No se pudo reenviar el comprobante.',
+        severity: 'error'
+      })
+    } finally {
+      setReenviandoNcf(null)
+      setFacturaToReenviar(null)
+    }
   }
 
 
@@ -672,7 +753,10 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
                     className: 'flex items-center is-full plb-2 pli-4 gap-2 text-textSecondary'
                   },
                   menuItemProps: {
-                    disabled: true
+                    disabled: reenviandoNcf !== null || !canReenviarComprobante(row.original as FacturaType),
+                    onClick: () => {
+                      setFacturaToReenviar(row.original as FacturaType)
+                    }
                   }
                 },
                 {
@@ -914,7 +998,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
         )
       })
     ],
-    []
+    [reenviandoNcf, params]
   )
 
   const table = useReactTable({
@@ -1011,6 +1095,33 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
           ncf={estadoNcf}
           encfTracker={estadoEncfTracker}
         />
+        <DialogConfirmReenviar
+          open={Boolean(facturaToReenviar)}
+          loading={reenviandoNcf !== null}
+          ncf={facturaToReenviar?.numero || facturaToReenviar?.ncf || ''}
+          cliente={facturaToReenviar?.nombre_cliente || ''}
+          onClose={() => setFacturaToReenviar(null)}
+          onConfirm={() => {
+            if (facturaToReenviar) {
+              handleReenviar(facturaToReenviar)
+            }
+          }}
+        />
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={4500}
+          onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        >
+          <Alert
+            onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+            severity={snackbar.severity}
+            variant='filled'
+            sx={{ width: '100%' }}
+          >
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
       </div>
       <Card className='mbe-4'>
         <ListTableOptions
