@@ -49,7 +49,14 @@ function RegistrationChart({ points, label, chartLabel, height = 270 }: {
 }) {
     const theme = useTheme()
     const chartType = points.length === 1 ? 'bar' : 'area'
-    const step = Math.ceil(points.length / 12)
+    const step = Math.max(1, Math.ceil(points.length / 12))
+    const isDark = theme.palette.mode === 'dark'
+
+    // ApexCharts no entiende variables CSS (theme.palette.divider es `rgb(var(--mui-...) / 0.12)`), por eso usa un color fijo.
+    const gridColor = isDark ? 'rgba(225, 222, 245, 0.12)' : 'rgba(47, 43, 61, 0.12)'
+
+    // Un NaN en la serie hace que ApexCharts genere paths SVG inválidos y llene la consola de errores.
+    const seriesData = points.map(point => (Number.isFinite(Number(point.total)) ? Number(point.total) : 0))
     const axisLabels = new Map(points.map((point, index) => [
         point.date,
         index % step === 0 ? (chartLabel ?? label)(point.date) : ''
@@ -62,7 +69,7 @@ function RegistrationChart({ points, label, chartLabel, height = 270 }: {
             type: 'gradient',
             gradient: { opacityFrom: 0.35, opacityTo: 0.06 }
         },
-        grid: { borderColor: theme.palette.divider },
+        grid: { borderColor: gridColor },
         dataLabels: { enabled: false },
         stroke: { width: 3 },
         markers: { size: points.length <= 12 ? 4 : 0 },
@@ -78,12 +85,20 @@ function RegistrationChart({ points, label, chartLabel, height = 270 }: {
         yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 }
     }
 
+    if (!points.length) {
+        return (
+            <Box sx={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Typography color='text.secondary'>Sin datos para mostrar</Typography>
+            </Box>
+        )
+    }
+
     return (
         <Chart
             key={chartType}
             type={chartType}
             height={height}
-            series={[{ name: 'Usuarios registrados', data: points.map(point => point.total) }]}
+            series={[{ name: 'Usuarios registrados', data: seriesData }]}
             options={options}
         />
     )
@@ -111,6 +126,9 @@ function RegistrationDetail({ data, period, title, onClose }: {
     onClose: () => void
 }) {
     const [view, setView] = useState<'daily' | 'monthly'>('daily')
+
+    // La gráfica se monta cuando el Dialog terminó de abrir; antes su ancho es 0 y ApexCharts dibuja medidas negativas.
+    const [dialogReady, setDialogReady] = useState(false)
     const detail = useMemo(() => getReportDetail(data, period), [data, period])
     const daily = view === 'daily'
     const points = daily ? detail.daily : detail.monthly
@@ -124,7 +142,14 @@ function RegistrationDetail({ data, period, title, onClose }: {
     ] as const
 
     return (
-        <Dialog open onClose={onClose} fullWidth maxWidth='md' aria-labelledby='user-report-detail'>
+        <Dialog
+            open
+            onClose={onClose}
+            fullWidth
+            maxWidth='md'
+            aria-labelledby='user-report-detail'
+            TransitionProps={{ onEntered: () => setDialogReady(true) }}
+        >
             <DialogTitle id='user-report-detail' sx={{ position: 'relative', pr: 12 }}>
                 Usuarios registrados · {title}
                 <IconButton aria-label='Cerrar detalle' onClick={onClose} sx={{ position: 'absolute', top: 12, right: 16 }}>
@@ -170,12 +195,16 @@ function RegistrationDetail({ data, period, title, onClose }: {
                             </Box>
                         ))}
                     </Box>
-                    <RegistrationChart
-                        key={view}
-                        points={points}
-                        label={label}
-                        chartLabel={daily ? chartLabel : formatShortMonth}
-                    />
+                    {dialogReady ? (
+                        <RegistrationChart
+                            key={view}
+                            points={points}
+                            label={label}
+                            chartLabel={daily ? chartLabel : formatShortMonth}
+                        />
+                    ) : (
+                        <Box sx={{ height: 270 }} />
+                    )}
                     <TableContainer sx={{ maxHeight: 250 }}>
                         <Table size='small' stickyHeader aria-label='Desglose de usuarios registrados'>
                             <TableHead>

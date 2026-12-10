@@ -26,7 +26,7 @@ import FinancialSummaryCard from '@/components/E-Commerce/Reportes/FinancialSumm
 import KpiCards from '@/components/E-Commerce/Reportes/KpiCards'
 import LatestTransactionsTable from '@/components/E-Commerce/Reportes/LatestTransactionsTable'
 import TopProductsTable from '@/components/E-Commerce/Reportes/TopProductsTable'
-import { GetReportsDataEcommerce, GetUltimasTransacciones } from '@/libs/Ecommerce/ReportesRequestApi'
+import { GetReportsDataEcommerce } from '@/libs/Ecommerce/ReportesRequestApi'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { GetInfoKeys } from '@/libs/MiEmpresaApi/UserTerminales'
 import {
@@ -79,9 +79,25 @@ export default function Reportes() {
 
   const today = useMemo(() => normalizeDateInput(new Date()), [])
 
+  // Por defecto el rango arranca el mismo dia del mes pasado (ej. 08/11 -> 08/12).
+  const lastMonth = useMemo(() => {
+    const date = new Date()
+    const day = date.getDate()
+
+    date.setDate(1)
+    date.setMonth(date.getMonth() - 1)
+
+    // Evita desbordes en meses cortos: 31/03 -> 28/02 o 29/02, no 03/03.
+    const lastDayOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+
+    date.setDate(Math.min(day, lastDayOfMonth))
+
+    return normalizeDateInput(date)
+  }, [])
+
   // Filtros usados para consultar el reporte y validar localmente las ultimas transacciones.
   const [filters, setFilters] = useState<ReportFilters>({
-    desde: today,
+    desde: lastMonth,
     hasta: today,
     comprobante: 'todos',
     metodoPago: 'todos'
@@ -101,13 +117,24 @@ export default function Reportes() {
   const [reportActivePaymentMethods, setReportActivePaymentMethods] = useState<PaymentMethodOption[]>([])
   const [reportPaymentMethods, setReportPaymentMethods] = useState<PaymentReportRow[]>([])
   const [reportBranches, setReportBranches] = useState<BranchReportRow[]>([])
-  const [topProducts, setTopProducts] = useState<TopProductRow[]>([])
+
+  // Productos de todas las sucursales; el filtro por sucursal se aplica en memoria sin volver a consultar la API.
+  const [allTopProducts, setAllTopProducts] = useState<TopProductRow[]>([])
   const [profitReport, setProfitReport] = useState<ProfitReportRow[]>([])
   const [financialSummary, setFinancialSummary] = useState<FinancialSummary>(emptyFinancialSummary)
   const [isReportLoading, setIsReportLoading] = useState(true)
 
   // Identifica la consulta mas reciente para evitar que una respuesta anterior sobrescriba filtros nuevos.
   const reportRequestId = useRef(0)
+
+  // Fechas con debounce: el input date dispara onChange por cada segmento editado y no queremos una consulta por tecla.
+  const [searchDates, setSearchDates] = useState({ desde: filters.desde, hasta: filters.hasta })
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setSearchDates({ desde: filters.desde, hasta: filters.hasta }), 600)
+
+    return () => clearTimeout(timeout)
+  }, [filters.desde, filters.hasta])
 
   useEffect(() => {
     const isTourOpen = localStorage.getItem('isTourOpen') === 'true'
@@ -171,10 +198,10 @@ export default function Reportes() {
     GetReportsDataEcommerce({
       empresaId,
       ...(isBranchLimited ? { sucursalId: String(valor.userSucursal) } : {}),
-      fechaDesde: filters.desde,
-      fechaHasta: filters.hasta
+      fechaDesde: searchDates.desde,
+      fechaHasta: searchDates.hasta
     })
-      .then(async resp => {
+      .then(resp => {
         if (requestId !== reportRequestId.current) return
 
         // Mapeo heredado: aqui se toman exactamente las mismas series que alimentaban las cards anteriores.
@@ -230,13 +257,11 @@ export default function Reportes() {
           getPaymentMethodView(getPaymentNameFromEntry(payment))
         )
 
-        const fallbackTransactions = reportTransactions.length ? [] : toArray(await GetUltimasTransacciones(empresaId))
-        const transactions = reportTransactions.length ? reportTransactions : fallbackTransactions
-
-        if (requestId !== reportRequestId.current) return
+        // Solo se usa la respuesta del reporte; ya no se hace una segunda consulta de respaldo.
+        const transactions = reportTransactions
 
         setReportBranches(branchRows)
-        if (productosSucursal === 'todas') setTopProducts(productRows)
+        setAllTopProducts(productRows)
         setProfitReport(profitRows)
         setReportActivePaymentMethods(activePaymentRows)
         setReportPaymentMethods(paymentRows)
@@ -264,27 +289,14 @@ export default function Reportes() {
       .finally(() => {
         if (requestId === reportRequestId.current) setIsReportLoading(false)
       })
-  }, [empresaId, filters.desde, filters.hasta, isBranchLimited, productosSucursal, valor?.userSucursal])
+  }, [empresaId, searchDates.desde, searchDates.hasta, isBranchLimited, valor?.userSucursal])
 
-  useEffect(() => {
-    if (!empresaId || productosSucursal === 'todas') return
+  // Cambiar la sucursal de "Productos mas vendidos" ya no consulta la base de datos: se filtra lo ya cargado.
+  const topProducts = useMemo(() => {
+    if (productosSucursal === 'todas') return allTopProducts
 
-    GetReportsDataEcommerce({
-      empresaId,
-      sucursalId: productosSucursal,
-      fechaDesde: filters.desde,
-      fechaHasta: filters.hasta
-    })
-      .then(response => {
-        const reportProductsData = response?.productosMasVendidos ?? response?.ProductosMasVendidos ?? []
-
-        setTopProducts(mapTopProducts(reportProductsData))
-      })
-      .catch(error => {
-        console.error('Error fetching top products by branch:', error)
-        setTopProducts([])
-      })
-  }, [empresaId, filters.desde, filters.hasta, isBranchLimited, productosSucursal, valor?.userSucursal])
+    return allTopProducts.filter(product => String(product.branchId) === String(productosSucursal))
+  }, [allTopProducts, productosSucursal])
 
   const formattedTransactions: TransactionRow[] = useMemo(() => {
     return dataT.map((transaccion: any) => ({
@@ -416,10 +428,10 @@ export default function Reportes() {
     addOption(empresaId, 'Principal')
     sucursales.forEach(sucursal => addOption(sucursal.empresaid, sucursal.nombre))
     reportBranches.forEach(branch => addOption(branch.id, branch.name))
-    topProducts.forEach(product => addOption(product.branchId, product.branch))
+    allTopProducts.forEach(product => addOption(product.branchId, product.branch))
 
     return Array.from(options, ([value, label]) => ({ value, label }))
-  }, [empresaId, reportBranches, sucursales, topProducts])
+  }, [empresaId, reportBranches, sucursales, allTopProducts])
 
   const filteredTopProducts = useMemo(() => {
     return [...topProducts].sort((a, b) => b.sales - a.sales)
@@ -513,7 +525,7 @@ export default function Reportes() {
 
   const clearFilters = () => {
     setFilters({
-      desde: today,
+      desde: lastMonth,
       hasta: today,
       comprobante: 'todos',
       metodoPago: 'todos'
