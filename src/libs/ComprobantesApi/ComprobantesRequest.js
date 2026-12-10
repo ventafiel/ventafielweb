@@ -213,9 +213,52 @@ export const GetComprobanteEstatus = async ({ rnc, ncf }) => {
 
   const data = await response.json().catch(() => null)
 
-  if (!response.ok) {
+  if (response.status !== 200) {
     const errorMessage =
       data?.response?.Message || data?.Message || data?.message || data?.error || `Error HTTP ${response.status}`
+
+    const err = new Error(errorMessage)
+
+    err.status = response.status
+    throw err
+  }
+
+  return data
+}
+
+export const ReenviarComprobante = async ({ rncEmpresa, ncf }) => {
+  const token = localStorage.getItem('Token')
+  const cleanToken = token && token.startsWith('"') && token.endsWith('"') ? token.slice(1, -1) : token
+
+  const response = await fetch(`${ComprobantesApI}/comprobante/Reenviar`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(cleanToken ? { Authorization: `Bearer ${cleanToken}` } : {})
+    },
+    body: JSON.stringify({
+      rncEmpresa: String(rncEmpresa ?? '').trim(),
+      ncf: String(ncf ?? '').trim()
+    })
+  })
+
+  const text = await response.text()
+  let data = null
+
+  try {
+    data = text ? JSON.parse(text) : null
+  } catch {
+    data = text
+  }
+
+  if (!response.ok) {
+    const errorMessage =
+      (typeof data === 'string' && data) ||
+      data?.response?.Message ||
+      data?.Message ||
+      data?.message ||
+      data?.error ||
+      `Error HTTP ${response.status}`
 
     const err = new Error(errorMessage)
 
