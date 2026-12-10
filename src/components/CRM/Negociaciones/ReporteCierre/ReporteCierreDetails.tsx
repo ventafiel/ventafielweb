@@ -86,6 +86,7 @@ type ReporteCierreDetailsProps = {
     open: boolean
     onClose: () => void
     month: number
+    year: number
     sellerId: number
     phaseId: number
 }
@@ -209,7 +210,7 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
     return itemRank.passed
 }
 
-const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: ReporteCierreDetailsProps) => {
+const ReporteCierreDetails = ({ open, onClose, month, year, sellerId, phaseId }: ReporteCierreDetailsProps) => {
     const [data, setData] = useState<NegotiationType2[]>([])
     const [loading, setLoading] = useState(false)
     const [globalFilter, setGlobalFilter] = useState('')
@@ -322,7 +323,7 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
             const token = await getToken()
 
             const response = await fetch(
-                `${MagyNetApi}/deals/DealReportByPhase?companyID=TB&Year=2025&DealsMonth=${month}&SellerId=${sellerId}&PhaseID=${phaseId}&DateFilter=3&Close=true&limit=9999&Page=1&currentUserId=1369&CompanySelected=TB`,
+                `${MagyNetApi}/deals/DealReportByPhase?companyID=VF&Year=${year}&DealsMonth=${month}&SellerId=${sellerId}&PhaseID=${phaseId}&DateFilter=3&Close=true&limit=9999&Page=1&currentUserId=1369&CompanySelected=TB`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -681,21 +682,23 @@ const ReporteCierreDetails = ({ open, onClose, month, sellerId, phaseId }: Repor
     )
 
     const filteredData = useMemo(() => {
-        return data.filter(item => {
-            const phase = (
-                item.PhaseName ||
-                item.PhaseDescription ||
-                nPhases.find(p => p.Id === item.PhaseId)?.Name ||
-                ''
-            ).toLowerCase().trim()
+        return data;
 
-            const phaseId = Number(item.PhaseId)
+        // return data.filter(item => {
+        //     const phase = (
+        //         item.PhaseName ||
+        //         item.PhaseDescription ||
+        //         nPhases.find(p => p.Id === item.PhaseId)?.Name ||
+        //         ''
+        //     ).toLowerCase().trim()
 
-            if (phaseId === 6 || phaseId === 8) return false
-            if (phase.includes('ganad') || phase.includes('perdid')) return false
+        //     const phaseId = Number(item.PhaseId)
 
-            return true
-        })
+        //     if (phaseId === 6 || phaseId === 8) return false
+        //     if (phase.includes('ganad') || phase.includes('perdid')) return false
+
+        //     return true
+        // })
     }, [data, nPhases])
 
     const table = useReactTable({

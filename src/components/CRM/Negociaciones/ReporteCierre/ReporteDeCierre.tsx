@@ -200,8 +200,8 @@ const ReporteDeCierre = () => {
 
         const response = await fetch(
 
-  
-            `${MagyNetApi}/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=TB&CompanyID=TB&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}&Tipo=${selectedTipo}`,
+
+            `${MagyNetApi}/deals/DealReportByAgentOrSellers?Year=${selectedYear}&CompanySelected=VF&CompanyID=VF&seller=true&BySeller=true&stage=1&close=true&ProductId=NaN&salesPersonId=${selectedSellerId == '0' ? NaN : selectedSellerId}&PhaseID=${selectedPhaseId}&ServiceRequestOption=A&currentUserId=${UserID}&StatusFilter=${selectedStatus ?? ''}&Tipo=${selectedTipo}`,
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -429,6 +429,7 @@ const ReporteDeCierre = () => {
                 open={open}
                 onClose={() => setOpen(false)}
                 month={month}
+                year={selectedYear}
                 phaseId={Number(selectedPhaseId)}
                 sellerId={selectedSellerDetail}
             />
