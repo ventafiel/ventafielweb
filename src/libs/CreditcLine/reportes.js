@@ -480,7 +480,7 @@ export const GetReporteTarjetBienteClienteCard= async clienteid => {
   
 
   try {
-    const { token } = localStorage.getItem('Token');
+    const token = localStorage.getItem('Token');
 
     const url = `${lineacredito}/perfilCliente/ReporteTarjetaHabienteCards?clienteid=${encodeURIComponent(clienteid)}`
 
