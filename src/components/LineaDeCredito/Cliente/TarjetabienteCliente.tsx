@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -52,8 +52,7 @@ const TarjetabienteCliente = () => {
 
   const valor = JSON.parse(localStorage.getItem('Values') || '{}')
 
-
-  const fetchTarjetahabientes = async (clienteid: number) => {
+  const fetchTarjetahabientes = useCallback(async (clienteid: number) => {
     try {
       setLoading(true)
       setError(null)
@@ -61,10 +60,8 @@ const TarjetabienteCliente = () => {
       // Obtener los datos de la tabla
       const response = await GetReporteTarjetBienteCliente(clienteid)
 
-
       // Obtener las estadísticas de las tarjetas
       const cardResponse = await GetReporteTarjetBienteClienteCard(clienteid)
-
 
       // Manejar los datos de la tabla
       if (Array.isArray(response)) {
@@ -93,7 +90,7 @@ const TarjetabienteCliente = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     if (valor.clienteId) {
@@ -103,13 +100,13 @@ const TarjetabienteCliente = () => {
       setError('No se pudo cargar los datos: clienteId no disponible.')
       setLoading(false)
     }
-  }, [valor.clienteId])
+  }, [valor.clienteId, fetchTarjetahabientes])
 
-  const handleRefresh = async () => {
+  const handleRefresh = useCallback(async () => {
     if (valor.clienteId) {
       await fetchTarjetahabientes(valor.clienteId)
     }
-  }
+  }, [valor.clienteId, fetchTarjetahabientes])
 
   return (
     <div>

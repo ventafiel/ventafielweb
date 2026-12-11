@@ -1284,6 +1284,7 @@ const ComprobantesListTable = ({ FiltroData, handleAnioState, handleMesState }: 
             open={openCreate}
             onClose={OncloseHandler}
             Filtros={FiltroData != null ? FiltroData : []}
+            onSuccess={() => GetComprobantes()}
           />
         </Grid>
       </Card>

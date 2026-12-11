@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   Alert,
   Box,
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -30,6 +31,7 @@ type Prop = {
   open: boolean
   onClose: () => void
   Filtros: any
+  onSuccess?: () => void
 }
 
 type FindCredencialesType = {
@@ -39,7 +41,7 @@ type FindCredencialesType = {
 const sectionCardClass =
   'rounded-xl border border-[var(--mui-palette-divider)] bg-[var(--mui-palette-action-hover)] p-4'
 
-const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
+const DialogCreateFactura = ({ open, onClose, Filtros, onSuccess }: Prop) => {
   const { setCurrentStep, currentStep } = useTour()
 
   useEffect(() => {
@@ -76,6 +78,8 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
   const [dataFiltro, setDataFiltro] = useState(...[Filtros as FacturaType])
   const [tipoMoneda, setTipoMoneda] = useState<string>('RD')
   const [tipoCambio, setTipoCambio] = useState<number | null>(null)
+  const [isSaving, setIsSaving] = useState<boolean>(false)
+  const savingRef = useRef<boolean>(false)
   const [alert, setAlert] = useState<{ message: string; severity: 'success' | 'error' | 'info' | 'warning' } | null>(
     null
   )
@@ -84,12 +88,25 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
     setDataFiltro(Filtros as FacturaType)
   }, [Filtros, setDataFiltro])
 
+  useEffect(() => {
+    if (!open) {
+      savingRef.current = false
+      setIsSaving(false)
+    }
+  }, [open])
+
   const handleClose = () => {
+    if (savingRef.current) return
     onClose()
     setCurrentStep(7)
   }
 
   const handlerSave = async () => {
+    if (savingRef.current) return
+
+    savingRef.current = true
+    setIsSaving(true)
+
     const userInfo = localStorage.getItem('Userinfo')
     const parsedUserInfo = userInfo ? JSON.parse(userInfo) : {}
     const empresaId = parsedUserInfo.empresaId
@@ -134,14 +151,23 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
       setAlert({ message: apiMessage, severity: isError ? 'error' : 'success' })
 
       if (!isError) {
+        onSuccess?.()
         setTimeout(() => {
-          handleClose()
+          savingRef.current = false
+          setIsSaving(false)
+          onClose()
+          setCurrentStep(7)
         }, 1500)
+      } else {
+        savingRef.current = false
+        setIsSaving(false)
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
 
       setAlert({ message, severity: 'error' })
+      savingRef.current = false
+      setIsSaving(false)
     } finally {
       setTimeout(() => {
         setAlert(null)
@@ -189,7 +215,7 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
           }
         }}
       >
-        <DialogCloseButton onClick={handleClose} disableRipple>
+        <DialogCloseButton onClick={handleClose} disabled={isSaving} disableRipple>
           <i className='tabler-x' />
         </DialogCloseButton>
 
@@ -564,15 +590,18 @@ const DialogCreateFactura = ({ open, onClose, Filtros }: Prop) => {
         </DialogContent>
 
         <DialogActions className='px-6 pt-2 pb-5 flex justify-end gap-3'>
-          <Button onClick={handleClose} variant='outlined' color='secondary'>
+          <Button onClick={handleClose} variant='outlined' color='secondary' disabled={isSaving}>
             Cancelar
           </Button>
           <Button
             onClick={handlerSave}
             variant='contained'
-            startIcon={<i className='tabler-check text-[18px]' />}
+            disabled={isSaving}
+            startIcon={
+              isSaving ? <CircularProgress size={16} color='inherit' /> : <i className='tabler-check text-[18px]' />
+            }
           >
-            Guardar
+            {isSaving ? 'Guardando...' : 'Guardar'}
           </Button>
         </DialogActions>
       </Dialog>
