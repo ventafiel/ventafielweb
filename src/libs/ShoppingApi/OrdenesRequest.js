@@ -502,3 +502,15 @@ export const UpdateRestrincionesVentaLegacy = async params => {
     throw new Error(error)
   }
 }
+
+// Orden con sucursal (dirección y coordenadas de retiro) y coordenadas de entrega del cliente.
+export const GetOrderWithOrderDetail = async orderId => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/GetOrderWithOrderDetail?orderId=${encodeURIComponent(orderId)}`,
+    { method: 'GET' }
+  )
+
+  if (!response.ok) throw new Error((await response.text()) || 'No se pudo cargar el detalle de la orden')
+
+  return response.json()
+}

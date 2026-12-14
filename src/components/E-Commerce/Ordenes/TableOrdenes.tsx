@@ -50,12 +50,15 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import sweealert from 'sweetalert2'
 import DialogDeliveryAsing from '../DialogDeliveryAsing'
 import DialogNotificarRetraso from './DialogNotificarRetraso'
+import DialogDetallePlataformaDelivery from './DialogDetallePlataformaDelivery'
+import type { DeliveryPlatform } from './DialogDetallePlataformaDelivery'
 import { ACTION_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../../PermisosAcciones'
 import AccionPermisoWrapper from '../../AccionPermisoWrapper'
 import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 import { IsPalaPizza } from '@/utils/palapizza'
 import { GetEmpresasTiendaByMarketplace, GetMarketplacesByTienda } from '@/libs/CRMApi/AppsRequests'
+import { deliveryIntegrations } from '@/data/integrationsData'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -161,6 +164,56 @@ const getEmpresaId = (item: any) => Number(item?.cliente_tiendaID ?? item?.Empre
 // El endpoint GetOrders resuelve el origen tanto para marketplaces como para órdenes directas.
 const getOrderAppName = (order: any): string => order?.appName?.trim() || 'Sin nombre'
 
+// Plataforma externa de la que viene el delivery (Speedy, PedidosYa, etc.).
+// Se lee del campo que devuelva GetOrders; si no viene, se intenta deducir del nombre del delivery.
+const normalizePlatformText = (value: unknown) =>
+  String(value ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+
+const findDeliveryIntegration = (value: unknown) => {
+  const normalized = normalizePlatformText(value)
+
+  if (!normalized) return null
+
+  return deliveryIntegrations.find(integration => normalized.includes(normalizePlatformText(integration.name))) ?? null
+}
+
+const findPlatformByName = (name: string) => {
+  const integration = deliveryIntegrations.find(item => item.name === name)
+
+  return { name, logo: integration?.logo }
+}
+
+const getOrderDeliveryPlatform = (order: any): { name: string; logo?: string } | null => {
+  const rawPlatform =
+    order?.PlataformaDelivery ??
+    order?.plataformaDelivery ??
+    order?.DeliveryPlatform ??
+    order?.deliveryPlatform ??
+    order?.ProveedorDelivery ??
+    order?.proveedorDelivery
+
+  if (rawPlatform && String(rawPlatform).trim()) {
+    const integration = findDeliveryIntegration(rawPlatform)
+
+    return integration ? { name: integration.name, logo: integration.logo } : { name: String(rawPlatform).trim() }
+  }
+
+  // GetOrders devuelve o.* de ecommerce_Orden:
+  // - OrderTaskId se guarda cuando la orden se envía a Speedy.
+  // - shippingId se guarda cuando la orden se envía a PedidosYa.
+  const speedyTaskId = Number(order?.OrderTaskId ?? order?.orderTaskId ?? 0)
+  const pedidosYaShippingId = String(order?.shippingId ?? order?.ShippingId ?? '').trim()
+
+  if (speedyTaskId > 0) return findPlatformByName('Speedy')
+  if (pedidosYaShippingId) return findPlatformByName('PedidosYa')
+
+  const integrationByName = findDeliveryIntegration(order?.NombreDelivery ?? order?.DeliveryName)
+
+  return integrationByName ? { name: integrationByName.name, logo: integrationByName.logo } : null
+}
+
 const uniqueOrders = (orders: any[]) => {
   const ordersByKey = new Map<string, any>()
 
@@ -262,6 +315,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [openRetraso, setOpenRetraso] = useState(false)
   const [selectedOrderRetraso, setSelectedOrderRetraso] = useState<any | null>(null)
+  const [plataformaDetalle, setPlataformaDetalle] = useState<{ order: any; platform: DeliveryPlatform } | null>(null)
   const [verboton, setverboton] = useState(false)
   const [datosparams, setdatosparams] = useState({})
 
@@ -1199,18 +1253,50 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       }),
       columnHelper.accessor('NombreDelivery', {
         header: 'Delivery',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            {row.original.FotoDelivery
-              ? <CustomAvatar src={row.original.FotoDelivery} skin='light' size={34} />
-              : <CustomAvatar skin='light' size={34} />}
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.NombreDelivery}
-              </Typography>
+        cell: ({ row }) => {
+          const platform = Number(row.original.IsInStoreSales) === 1 ? null : getOrderDeliveryPlatform(row.original)
+
+          // Delivery de plataforma externa: se muestra el logo de la plataforma y se abre su detalle al hacer clic.
+          if (platform) {
+            return (
+              <div
+                className='flex items-center gap-3 cursor-pointer'
+                role='button'
+                tabIndex={0}
+                onClick={event => {
+                  event.stopPropagation()
+                  setPlataformaDetalle({ order: row.original, platform })
+                }}
+                onKeyDown={event => {
+                  if (event.key === 'Enter') setPlataformaDetalle({ order: row.original, platform })
+                }}
+              >
+                <CustomAvatar src={platform.logo} alt={platform.name} skin='light' size={34} />
+                <div className='flex flex-col'>
+                  <Typography className='font-medium' color='text.primary'>
+                    {row.original.NombreDelivery?.trim() || platform.name}
+                  </Typography>
+                  <Typography variant='body2' color='primary.main'>
+                    {platform.name}
+                  </Typography>
+                </div>
+              </div>
+            )
+          }
+
+          return (
+            <div className='flex items-center gap-3'>
+              {row.original.FotoDelivery
+                ? <CustomAvatar src={row.original.FotoDelivery} skin='light' size={34} />
+                : <CustomAvatar skin='light' size={34} />}
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.NombreDelivery}
+                </Typography>
+              </div>
             </div>
-          </div>
-        ),
+          )
+        },
         enableSorting: true
       }),
       columnHelper.accessor('Tipo de pago', {
@@ -1352,6 +1438,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         'Método de Pago': order.Pago || 'N/A',
         'Tipo de Entrega': Number(order.IsInStoreSales) === 1 ? 'En tienda' : 'Delivery',
         'Delivery': order.NombreDelivery || order.DeliveryName || 'N/A',
+        'Plataforma Delivery': getOrderDeliveryPlatform(order)?.name || '',
         'Sucursal / App': order.appName || '',
         'Subtotal': Number(order.Subtotal || 0).toFixed(2),
         'Tarifa Envío': Number(order.TarifaEnvio || 0).toFixed(2),
@@ -1387,6 +1474,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         }}
         order={selectedOrderRetraso}
         empresaIdFallback={valor?.empresaId}
+      />
+      <DialogDetallePlataformaDelivery
+        open={Boolean(plataformaDetalle)}
+        onClose={() => setPlataformaDetalle(null)}
+        order={plataformaDetalle?.order ?? null}
+        platform={plataformaDetalle?.platform ?? null}
       />
       <Card>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

@@ -42,7 +42,7 @@ function parseCoord(value: string | number | null | undefined) {
   return parsed
 }
 
-function loadGoogleMaps() {
+export function loadGoogleMaps() {
   if (typeof window === 'undefined') return Promise.resolve()
   if (window.google?.maps?.Map) return Promise.resolve()
 
@@ -149,7 +149,7 @@ async function geocodeStreet(text: string, engine: Engine) {
   return geocodeWithNominatim(text)
 }
 
-function loadLeaflet() {
+export function loadLeaflet() {
   if (typeof window === 'undefined') return Promise.resolve(null)
   if (window.L) return Promise.resolve(window.L)
 
