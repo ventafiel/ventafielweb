@@ -1,7 +1,7 @@
 # Node.js with React
 # Build a Node.js project that uses React.
 # Al hacer merge a master: compila, publica el artefacto y migra el código a GitHub.
-
+# commentando todo y nada al mismo tiempo
 trigger:
 - master
 
