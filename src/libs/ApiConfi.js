@@ -69,7 +69,7 @@ export const AuthApI = 'https://authentication.api.tennosbusiness.com/api'
 
 export const GiftCardApi = 'https://giftcard.api.tennosbusiness.com/api'
 
-export const ComprobantesApI = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/api`
+export const ComprobantesApI = `https://localhost:7143/api`
 
 export const lineacredito = 'https://linea-credito.api.tennosbusiness.com/api'
 
