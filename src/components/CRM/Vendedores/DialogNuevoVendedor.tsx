@@ -26,6 +26,7 @@ import { useAtom } from 'jotai'
 import { UseLogin } from '@/store/loginStore'
 import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
 import './vendorStyles.css'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 
 type PropCreate = {
@@ -131,7 +132,7 @@ const DialogNuevoVendedor = ({ open, onClose, onCloseUpdate, data }: PropCreate)
       formulario.append('file', file)
 
       try {
-        const resp = await fetch('/api/Empresa', {
+        const resp = await fetch(imageUploadRoutes.Empresa, {
           body: formulario,
           method: 'POST'
         })

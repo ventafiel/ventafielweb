@@ -19,6 +19,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@/configs/i18n'
 import { getCategoriasDoctores, createDoctor, updateDoctor } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 
 
@@ -217,7 +218,7 @@ const DoctorComponent = ({ editData }: DoctorComponentProps) => {
 
     data.append('file', file)
 
-    const response = await fetch('/api/Empresa', {
+    const response = await fetch(imageUploadRoutes.Empresa, {
       method: 'POST',
       body: data
     })

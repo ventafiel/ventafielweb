@@ -16,6 +16,7 @@ import { useAtom } from 'jotai'
 import { prospectoHasError } from './atom'
 import CustomSelectVendedores from '@/components/CRM/CustomSelectVendedores'
 import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 //import type { ProspectosTableTypes } from '../../../types/apps/CRM/ProspectosTableTypes';
 //import { FormDataType } from '../../../types/apps/CRM/ClientesTableTypes';
@@ -213,7 +214,7 @@ const ProspectoForm = ({ handleClose, prospeInfo, handlerUpdateOrInsert, handler
 
       formData.append('file', file);
 
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formData,
         method: 'POST'
       });

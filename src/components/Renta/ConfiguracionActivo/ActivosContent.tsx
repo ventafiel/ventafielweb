@@ -24,6 +24,7 @@ import AccionPermisoWrapper from '@/components/AccionPermisoWrapper'
 import { ACTION_IDS } from '@/const/actionIds'
 import { RentaApi } from '@/libs/ApiConfi'
 import { DeleteImage, SaveImage } from '@/libs/Renta/Activo'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 interface ActivosContentProps {
   onCreateActivo: () => void
@@ -199,7 +200,7 @@ const ActivosContent: React.FC<ActivosContentProps> = ({ onCreateActivo }) => {
 
     formulario.append('file', file)
 
-    const response = await fetch('/api/Empresa', {
+    const response = await fetch(imageUploadRoutes.Empresa, {
       body: formulario,
       method: 'POST'
     })

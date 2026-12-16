@@ -25,6 +25,7 @@ import { InsertCategory, UpdateCategory, GetAllPrincipalCategories } from '@/lib
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { useTour } from '@reactour/tour'
 import { validateCategoryImage } from '@/utils/imageValidation'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type Props = {
   open: boolean
@@ -198,7 +199,7 @@ const AddCategoryDrawer = ({ open, setOpen, titulo, data, updateTable, empresaId
 
     formulario.append('file', file)
 
-    const response = await fetch('/api/Empresa', { body: formulario, method: 'POST' })
+    const response = await fetch(imageUploadRoutes.Empresa, { body: formulario, method: 'POST' })
 
     if (!response.ok) throw new Error('No se pudo subir la imagen de la categoría')
 
