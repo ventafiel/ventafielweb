@@ -1,7 +1,6 @@
 # Node.js with React
 # Build a Node.js project that uses React.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+# Al hacer merge a master: compila, publica el artefacto y migra el código a GitHub.
 
 trigger:
 - master
@@ -10,10 +9,22 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  BUILD_FOLDER: ''        # cambia si tu build genera otro folder
-  ARTIFACT_NAME: 'drop'
+- group: github-mirror          # Library > grupo con GITHUB_PAT (secreto)
+- name: BUILD_FOLDER
+  value: ''                     # cambia si tu build genera otro folder
+- name: ARTIFACT_NAME
+  value: 'drop'
+- name: GITHUB_REPO
+  value: 'ventafiel/ventafielweb'   # repositorio destino en GitHub
+- name: GITHUB_BRANCH
+  value: 'master'               # rama destino en GitHub (master o main)
 
 steps:
+# 0️⃣ Checkout con historial completo (necesario para el push a GitHub)
+- checkout: self
+  fetchDepth: 0
+  clean: true
+
 # 1️⃣ Node
 - task: NodeTool@0
   inputs:
@@ -56,3 +67,17 @@ steps:
     artifactName: '$(ARTIFACT_NAME)'
   displayName: 'Publish artifact'
 
+# 7️⃣ Migrar master a GitHub (solo si todo lo anterior pasó)
+- script: |
+    set -e
+    GITHUB_URL="https://${GITHUB_PAT}@github.com/${GITHUB_REPO}.git"
+
+    echo "Enviando commit $(Build.SourceVersion) a ${GITHUB_REPO} (${GITHUB_BRANCH})"
+    git push "$GITHUB_URL" HEAD:refs/heads/${GITHUB_BRANCH}
+
+    # Opcional: enviar también los tags
+    git push "$GITHUB_URL" --tags
+  displayName: 'Push master to GitHub'
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+  env:
+    GITHUB_PAT: $(GITHUB_PAT)
