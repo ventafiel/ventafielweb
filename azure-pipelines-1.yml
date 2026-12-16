@@ -1,7 +1,5 @@
 # Node.js with React
-# Build a Node.js project that uses React.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+# Al hacer merge a master: compila para validar y, si todo pasa, migra el código a GitHub.
 
 trigger:
 - master
@@ -10,10 +8,18 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  BUILD_FOLDER: ''        # cambia si tu build genera otro folder
-  ARTIFACT_NAME: 'drop'
+- group: github-mirror          # Library > grupo con GITHUB_PAT (secreto)
+- name: GITHUB_REPO
+  value: 'ventafiel/ventafielweb'   # repositorio destino en GitHub
+- name: GITHUB_BRANCH
+  value: 'master'               # rama destino en GitHub
 
 steps:
+# 0️⃣ Checkout con historial completo (necesario para el push a GitHub)
+- checkout: self
+  fetchDepth: 0
+  clean: true
+
 # 1️⃣ Node
 - task: NodeTool@0
   inputs:
@@ -30,29 +36,44 @@ steps:
     pnpm install
   displayName: 'PNPM install'
 
-# 4️⃣ Build
+# 4️⃣ Build (validación: si falla, no se publica nada en GitHub)
 - script: |
     pnpm run build
   displayName: 'PNPM build'
 
-# 5️⃣ Create artifact folder
-- task: CopyFiles@2
-  inputs:
-    SourceFolder: '$(Build.SourcesDirectory)/$(BUILD_FOLDER)'
-    Contents: |
-      **/*
-      !node_modules/**
-      !.git/**
-      !.next/cache/**
-      !coverage/**
-      !.env*
-    TargetFolder: '$(Build.ArtifactStagingDirectory)/$(BUILD_FOLDER)'
-  displayName: 'Prepare artifact folder'
+# 5️⃣ Migrar master a GitHub (solo si el build pasó)
+#    Antes del push se quitan del historial los archivos > 100 MB (límite de GitHub).
+#    La limpieza es determinista: el mismo historial siempre produce los mismos commits,
+#    así que los envíos siguientes son incrementales y no requieren --force.
+#    El repositorio de Azure NO se modifica.
+- script: |
+    set -e
+    GITHUB_URL="https://${GITHUB_PAT}@github.com/${GITHUB_REPO}.git"
 
-# 6️⃣ Publish artifact
-- task: PublishBuildArtifacts@1
-  inputs:
-    pathToPublish: '$(Build.ArtifactStagingDirectory)'
-    artifactName: '$(ARTIFACT_NAME)'
-  displayName: 'Publish artifact'
+    # Rama local apuntando al commit actual (el checkout de Azure deja HEAD desacoplado)
+    git checkout -B ${GITHUB_BRANCH}
 
+    # Instalar git-filter-repo
+    pipx install git-filter-repo
+    export PATH="$HOME/.local/bin:$PATH"
+
+    # Reemplazar en todo el historial cualquier token de GitHub que se haya
+    # escrito en el código (GitHub bloquea el push si encuentra secretos)
+    cat > "$(Agent.TempDirectory)/replacements.txt" <<'EOF'
+    regex:(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}==>***TOKEN_REMOVIDO***
+    regex:github_pat_[A-Za-z0-9_]{20,}==>***TOKEN_REMOVIDO***
+    EOF
+    sed -i 's/^[[:space:]]*//' "$(Agent.TempDirectory)/replacements.txt"
+
+    # Limpiar historial: archivos > 100 MB y tokens
+    git filter-repo --force \
+      --strip-blobs-bigger-than 100M \
+      --replace-text "$(Agent.TempDirectory)/replacements.txt" \
+      --refs ${GITHUB_BRANCH}
+
+    echo "Enviando commit $(Build.SourceVersion) a ${GITHUB_REPO} (${GITHUB_BRANCH})"
+    git push "$GITHUB_URL" ${GITHUB_BRANCH}:refs/heads/${GITHUB_BRANCH}
+  displayName: 'Push master to GitHub'
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+  env:
+    GITHUB_PAT: $(GITHUB_PAT)
