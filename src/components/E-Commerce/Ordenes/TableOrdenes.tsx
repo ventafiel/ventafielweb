@@ -330,7 +330,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
-  const [orderEmpresaIds, setOrderEmpresaIds] = useState<number[]>([])
+
+  // null = aún no se resolvieron las empresas a consultar; evita cargar las órdenes dos veces al montar.
+  const [orderEmpresaIds, setOrderEmpresaIds] = useState<number[] | null>(null)
   const [isAzulActive, setIsAzulActive] = useState(false)
   const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
   const showSucursalFilter = !isBranchLimited
@@ -580,6 +582,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   useEffect(() => {
     let isMounted = true
 
+    setOrderEmpresaIds(null)
+
     const loadOrderEmpresaIds = async () => {
       const currentEmpresaId = Number(valor.empresaId)
       const empresaIds = new Set<number>()
@@ -620,6 +624,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   }, [valor.empresaId])
 
   useEffect(() => {
+    if (orderEmpresaIds === null) return
+
     const params: any = {
 
       empresaid: valor.empresaId
@@ -1451,7 +1457,13 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     const { imagenCliente } = params
 
     if (imagenCliente) {
-      return <CustomAvatar src={imagenCliente} skin='light' size={34} />
+      // Las fotos de Google (lh3.googleusercontent.com) se niegan con 403 si llevan Referer, y "=s1337"
+      // pide la imagen a 1337px: se piden sin Referer y a 96px.
+      const src = imagenCliente.includes('googleusercontent.com')
+        ? imagenCliente.replace(/=s\d+(-c)?$/, '=s96-c')
+        : imagenCliente
+
+      return <CustomAvatar src={src} skin='light' size={34} imgProps={{ referrerPolicy: 'no-referrer' }} />
     } else {
       return <CustomAvatar skin='light' size={34}></CustomAvatar>
     }

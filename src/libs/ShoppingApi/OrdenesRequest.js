@@ -514,3 +514,15 @@ export const GetOrderWithOrderDetail = async orderId => {
 
   return response.json()
 }
+
+// historial de cambios de estado de la orden, incluyendo fecha, hora y usuario que realizó el cambio.
+export const GetOrderStatusHistory = async orderId => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/GetOrderStatusHistory?orderId=${encodeURIComponent(orderId)}`,
+    { method: 'GET' }
+  )
+
+  if (!response.ok) throw new Error((await response.text()) || 'No se pudo cargar el historial de la orden')
+
+  return response.json()
+}

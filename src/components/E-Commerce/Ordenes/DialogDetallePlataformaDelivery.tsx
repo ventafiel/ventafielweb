@@ -15,7 +15,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import classnames from 'classnames'
 
 import CustomAvatar from '@/@core/components/mui/Avatar'
-import { GetOrderWithOrderDetail } from '@/libs/ShoppingApi/OrdenesRequest'
+import { GetOrderStatusHistory, GetOrderWithOrderDetail } from '@/libs/ShoppingApi/OrdenesRequest'
 import OrderRouteMap from './DetallePlataforma/OrderRouteMap'
 import type { LatLng } from './DetallePlataforma/OrderRouteMap'
 
@@ -69,6 +69,72 @@ const pick = (obj: any, ...keys: string[]) => {
   return undefined
 }
 
+type HistoryContext = { platform: string; repartidor: string }
+
+// Pasos que se muestran en el historial del envío, en orden. Cualquier otro estado se omite.
+type HistoryStep = 'CONFIRMADO' | 'ASIGNADO' | 'EN_LOCAL' | 'RETIRADO' | 'EN_CAMINO'
+
+const HISTORY_STEPS: Record<HistoryStep, (ctx: HistoryContext) => Omit<DeliveryStatusEvent, 'fecha'>> = {
+  CONFIRMADO: ({ platform }) => ({ titulo: 'Envío confirmado', descripcion: `El local confirmó el pedido en ${platform}.` }),
+  ASIGNADO: ({ repartidor }) => ({
+    titulo: 'Repartidor asignado',
+    descripcion: repartidor ? `${repartidor} aceptó el envío.` : 'Un repartidor aceptó el envío.'
+  }),
+  EN_LOCAL: () => ({ titulo: 'Repartidor en el local', descripcion: 'El repartidor se presentó en el local.' }),
+  RETIRADO: () => ({ titulo: 'Pedido retirado', descripcion: 'El repartidor recogió el pedido.' }),
+  EN_CAMINO: () => ({ titulo: 'En camino', descripcion: 'El repartidor va hacia el cliente.' })
+}
+
+// Estado de PedidosYa (PedidosYaEnviosEventos.Estado) → paso del historial.
+const PEDIDOSYA_STEPS: Record<string, HistoryStep> = {
+  CONFIRMED: 'CONFIRMADO',
+  IN_PROGRESS: 'ASIGNADO',
+  NEAR_PICKUP: 'EN_LOCAL',
+  PICKED_UP: 'RETIRADO',
+  NEAR_DROPOFF: 'EN_CAMINO'
+}
+
+// Estatus interno (ecommerce_Status_Orden) → paso del historial, para envíos sin eventos de PedidosYa.
+const STATUS_STEPS: Record<number, HistoryStep> = {
+  15: 'CONFIRMADO',
+  18: 'ASIGNADO',
+  19: 'RETIRADO',
+  20: 'EN_CAMINO'
+}
+
+const getHistoryStep = (item: any): HistoryStep | undefined => {
+  const codigo = pick(item, 'codigo', 'Codigo')
+  const statusId = pick(item, 'statusId', 'StatusId')
+
+  if (codigo) return PEDIDOSYA_STEPS[String(codigo).toUpperCase()]
+
+  // La creación de la orden (sin código ni estatus) es la confirmación del envío.
+  if (statusId == null) return 'CONFIRMADO'
+
+  return STATUS_STEPS[Number(statusId)]
+}
+
+// Convierte la respuesta del endpoint en los pasos del historial, del más reciente al más antiguo.
+// Cada paso aparece una sola vez, con la hora en que ocurrió por primera vez.
+const toHistoryEvents = (items: any[], ctx: HistoryContext): DeliveryStatusEvent[] => {
+  const firstByStep = new Map<HistoryStep, string>()
+
+  items.forEach(item => {
+    const step = getHistoryStep(item)
+    const fecha = String(pick(item, 'fecha', 'Fecha') ?? '')
+
+    if (!step || !fecha) return
+
+    const current = firstByStep.get(step)
+
+    if (!current || new Date(fecha).getTime() < new Date(current).getTime()) firstByStep.set(step, fecha)
+  })
+
+  return Array.from(firstByStep.entries())
+    .sort(([, a], [, b]) => new Date(b).getTime() - new Date(a).getTime())
+    .map(([step, fecha]) => ({ ...HISTORY_STEPS[step](ctx), fecha }))
+}
+
 const formatDate = (value: unknown) => {
   if (!value) return ''
 
@@ -90,8 +156,7 @@ const DialogDetallePlataformaDelivery = ({ open, onClose, order, platform }: Pro
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // Historial del envío: pendiente de un endpoint que guarde los cambios de estatus de la plataforma.
-  const history: DeliveryStatusEvent[] = []
+  const [historyItems, setHistoryItems] = useState<any[]>([])
 
   const orderId = order?.ID ?? order?.id
 
@@ -102,9 +167,14 @@ const DialogDetallePlataformaDelivery = ({ open, onClose, order, platform }: Pro
     setError('')
 
     try {
-      const response = await GetOrderWithOrderDetail(orderId)
+      // El historial es secundario: si falla, el detalle se muestra igual.
+      const [response, historyResponse] = await Promise.all([
+        GetOrderWithOrderDetail(orderId),
+        GetOrderStatusHistory(orderId).catch(() => [])
+      ])
 
       setDetail(response?.order ?? response?.Order ?? null)
+      setHistoryItems(Array.isArray(historyResponse) ? historyResponse : [])
     } catch (err: any) {
       setError(err?.message || 'No se pudo cargar el detalle de la orden')
     } finally {
@@ -114,7 +184,10 @@ const DialogDetallePlataformaDelivery = ({ open, onClose, order, platform }: Pro
 
   useEffect(() => {
     if (open) loadDetail()
-    else setDetail(null)
+    else {
+      setDetail(null)
+      setHistoryItems([])
+    }
   }, [open, loadDetail])
 
   if (!order || !platform) return null
@@ -135,7 +208,10 @@ const DialogDetallePlataformaDelivery = ({ open, onClose, order, platform }: Pro
   const pickup = toLatLng(pick(sucursal, 'latitud', 'Latitud'), pick(sucursal, 'longitud', 'Longitud'))
   const dropoff = toLatLng(pick(detail, 'latitud', 'Latitud'), pick(detail, 'longitud', 'Longitud'))
 
+  // Nombre y vehículo del repartidor (propio o de PedidosYa, vienen de GetOrders)
   const deliveryName = String(order.NombreDelivery ?? '').trim()
+  const deliveryVehicle = String(order.VehiculoDelivery ?? '').trim()
+  const history = toHistoryEvents(historyItems, { platform: platform.name, repartidor: deliveryName })
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth='lg' fullWidth>
@@ -178,8 +254,8 @@ const DialogDetallePlataformaDelivery = ({ open, onClose, order, platform }: Pro
           </Typography>
         ) : null}
 
-        {/* Stepper de estatus */}
-        <Card>
+        {/* Stepper de estatus (shrink-0: evita que el diálogo lo aplaste y corte los textos) */}
+        <Card className='shrink-0'>
           <CardContent>
             <div className='flex items-start'>
               {STEPS.map((step, index) => {
@@ -267,7 +343,7 @@ const DialogDetallePlataformaDelivery = ({ open, onClose, order, platform }: Pro
                 )}
                 <div className='flex flex-col'>
                   <Typography variant='h5'>{deliveryName || 'Repartidor sin asignar'}</Typography>
-                  <Typography color='text.secondary'>Repartidor · {platform.name}</Typography>
+                  <Typography color='text.secondary'>Repartidor · {deliveryVehicle || platform.name}</Typography>
                 </div>
               </CardContent>
             </Card>
