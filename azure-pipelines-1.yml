@@ -42,15 +42,24 @@ steps:
   displayName: 'PNPM build'
 
 # 5️⃣ Migrar master a GitHub (solo si el build pasó)
+#    Antes del push se quitan del historial los archivos > 100 MB (límite de GitHub).
+#    La limpieza es determinista: el mismo historial siempre produce los mismos commits,
+#    así que los envíos siguientes son incrementales y no requieren --force.
+#    El repositorio de Azure NO se modifica.
 - script: |
     set -e
     GITHUB_URL="https://${GITHUB_PAT}@github.com/${GITHUB_REPO}.git"
 
-    echo "Enviando commit $(Build.SourceVersion) a ${GITHUB_REPO} (${GITHUB_BRANCH})"
-    git push "$GITHUB_URL" HEAD:refs/heads/${GITHUB_BRANCH}
+    # Rama local apuntando al commit actual (el checkout de Azure deja HEAD desacoplado)
+    git checkout -B ${GITHUB_BRANCH}
 
-    # Opcional: enviar también los tags
-    git push "$GITHUB_URL" --tags
+    # Instalar git-filter-repo y limpiar archivos grandes del historial
+    pipx install git-filter-repo
+    export PATH="$HOME/.local/bin:$PATH"
+    git filter-repo --force --strip-blobs-bigger-than 100M --refs ${GITHUB_BRANCH}
+
+    echo "Enviando commit $(Build.SourceVersion) a ${GITHUB_REPO} (${GITHUB_BRANCH})"
+    git push "$GITHUB_URL" ${GITHUB_BRANCH}:refs/heads/${GITHUB_BRANCH}
   displayName: 'Push master to GitHub'
   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
   env:
