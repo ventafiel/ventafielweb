@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState, useEffect, useCallback } from 'react'
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react'
 import Typography from '@mui/material/Typography'
 import TablePagination from '@mui/material/TablePagination'
 import Box from '@mui/material/Box'
@@ -140,14 +140,23 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
     }
   }, [alert])
 
+  const onRefreshRef = useRef(onRefresh)
+
+  useEffect(() => {
+    onRefreshRef.current = onRefresh
+  }, [onRefresh])
+
   const getData = useCallback(async () => {
     try {
+      if (onRefreshRef.current) {
+        await onRefreshRef.current()
+
+        return
+      }
+
       const response = await GetReporteTarjetBienteCliente(valor.clienteId)
 
-      setPrincipalData(response)
-
-      // Llamar a onRefresh para actualizar también el componente padre
-      onRefresh?.()
+      setPrincipalData(Array.isArray(response) ? response : [])
     } catch (error) {
       console.error('Error al obtener datos:', error)
       setAlert({
@@ -155,16 +164,16 @@ const TarjetahabienteTable: React.FC<TarjetahabienteTableProps> = ({
         severity: 'error'
       })
     }
-  }, [valor.clienteId, onRefresh])
+  }, [valor.clienteId])
 
   useEffect(() => {
-    getData()
-  }, [getData])
-
-  useEffect(() => {
-    if (data && data.length > 0) {
-      setPrincipalData(data)
+    if (!onRefreshRef.current && valor.clienteId) {
+      getData()
     }
+  }, [getData, valor.clienteId])
+
+  useEffect(() => {
+    setPrincipalData(Array.isArray(data) ? data : [])
   }, [data])
 
   const handleExport = () => {
