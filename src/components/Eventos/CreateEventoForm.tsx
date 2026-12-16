@@ -22,6 +22,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { CreateEvento, GetCategorias, UpdateEvento } from '@/libs/EventoApi/eventoApiRequest';
 import { NotificationFirebaseApps } from '@/libs/Notifications/NotificationMain';
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker';
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 interface CreateReferidoFormProps {
   onSubmit?: (data: any) => void;
@@ -289,7 +290,7 @@ export const CreateEventForm: React.FC<CreateReferidoFormProps> = ({ onSubmit, o
     formData.append('file', file)
 
     try {
-      const response = await fetch('/api/Empresa', {
+      const response = await fetch(imageUploadRoutes.Empresa, {
         method: 'POST',
         body: formData
       })

@@ -38,6 +38,7 @@ import { GetOffertas } from '@/libs/OffersApi/categoriaRequest'
 import { InsertOffert, UpdateOffert } from '@/libs/OffersApi/ofertaRequest'
 import { useTour } from '@reactour/tour'
 import { validateContentImage } from '@/utils/imageValidation'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type FileProp = {
   name: string
@@ -231,7 +232,7 @@ const DialogCrearOportunidad = ({ open, onClose, onCloseUpdate, data, typeId }: 
 
       formulario.append('file', file)
 
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formulario,
         method: 'POST'
       })

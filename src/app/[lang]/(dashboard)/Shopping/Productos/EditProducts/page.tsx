@@ -89,6 +89,7 @@ import DialogActions from '@mui/material/DialogActions';
 
 import { IsPalaPizza } from '@/utils/palapizza'
 import { validateProductImage } from '@/utils/imageValidation'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 const paginationModel = { page: 0, pageSize: 5 }
 
@@ -1323,7 +1324,7 @@ function EditProductos() {
 
     formulario.append('file', file)
 
-    const resp = await fetch('/api/Empresa', {
+    const resp = await fetch(imageUploadRoutes.Empresa, {
       body: formulario,
       method: 'POST'
     })

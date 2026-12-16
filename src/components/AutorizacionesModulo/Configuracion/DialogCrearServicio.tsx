@@ -17,6 +17,7 @@ import {
 import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { createServicio, updateServicio, getCategoriasServicios } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type DialogCrearServicioProps = {
   open: boolean
@@ -112,7 +113,7 @@ const DialogCrearServicio = ({ open, onClose, onSuccess, editData }: DialogCrear
     formData.append('file', file)
 
     try {
-      const response = await fetch('/api/Empresa', {
+      const response = await fetch(imageUploadRoutes.Empresa, {
         method: 'POST',
         body: formData
       })

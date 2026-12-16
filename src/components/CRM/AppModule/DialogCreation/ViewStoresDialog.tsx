@@ -18,6 +18,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import OptionMenu from '@/@core/components/option-menu'
 import { GetEmpresasTiendaByMarketplace, UpdateEmpresaTienda, ToggleEmpresaTiendaStatus, DeleteEmpresaTienda } from '@/libs/CRMApi/AppsRequests'
 import Swal from 'sweetalert2'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -156,7 +157,7 @@ const ViewStoresDialog = ({ open, handleClose, marketplaceId, marketplaceName }:
 
     formData.append('file', file)
 
-    const response = await fetch('/api/Empresa', {
+    const response = await fetch(imageUploadRoutes.Empresa, {
       method: 'POST',
       body: formData
     })

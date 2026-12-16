@@ -25,6 +25,7 @@ import { CreateServices, GetSucursales, UpdateServices } from '@/libs/Reservacio
 import { useAtom } from 'jotai'
 import { serviciosActualizar } from './atom'
 import { normalizeReservacionesSucursalOptions } from '../Localidades/sucursalContext'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 
 type UnidadTiempo = | 'Años' | 'Meses' | 'Semanas' | 'dias' | 'horas' | 'minutos'
@@ -232,7 +233,7 @@ const DialogCrearServicio = ({ open, setOpen, data, title }: RoleDialogProps) =>
 
       formulario.append('file', file)
 
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formulario,
         method: 'POST'
       })

@@ -2,6 +2,7 @@
 
 import { Ecommerce } from '../ApiConfi'
 import type { OnboardingContent, OnboardingPromotion } from '@/types/apps/Shopping/OnboardingTypes'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 // Usa el mismo servidor de Ecommerce configurado en ApiConfi.js.
 const endpoint = `${Ecommerce.replace(/\/+$/, '')}/Ecommerce/LandingPromo`
@@ -70,7 +71,7 @@ export async function uploadOnboardingImage(file: File): Promise<string> {
 
   body.append('file', file)
 
-  const response = await request('/api/Upload', { method: 'POST', body })
+  const response = await request(imageUploadRoutes.Upload, { method: 'POST', body })
   const result = await response.json()
 
   if (typeof result.url !== 'string' || !/^https?:\/\//i.test(result.url)) {

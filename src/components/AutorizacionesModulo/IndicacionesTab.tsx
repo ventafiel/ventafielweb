@@ -24,6 +24,7 @@ import Buttonexport from '../utils/Buttonexport';
 import DialogoSubirArchivo from './DialogoSubirArchivo';
 import { createArchivoMedico, updateArchivoMedico, deleteArchivoMedico } from '@/libs/Autorizaciones/AutorizacionesApi';
 import { NotificationSendUser } from '@/libs/Notifications/NotificationMain';
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 interface IndicacionesType {
   id: number;
@@ -314,7 +315,7 @@ const IndicacionesTab: React.FC<IndicacionesTabProps> = ({
 
                 formData.append('file', archivo)
 
-                const uploadResponse = await fetch('/api/Empresa', {
+                const uploadResponse = await fetch(imageUploadRoutes.Empresa, {
                   method: 'POST',
                   body: formData
                 })

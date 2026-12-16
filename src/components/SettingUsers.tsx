@@ -19,6 +19,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import { useParams } from 'next/navigation'
 import Avatar from '@mui/material/Avatar'
 import { getInitials } from '@/utils/getInitials'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type RoleDialogProps = {
   open: boolean
@@ -98,7 +99,7 @@ const SettingUsers = ({ open, setOpen, data }: RoleDialogProps) => {
       formulario.append('file', file)
 
       try {
-        const resp = await fetch('/api/Empresa', {
+        const resp = await fetch(imageUploadRoutes.Empresa, {
           body: formulario,
           method: 'POST'
         })
