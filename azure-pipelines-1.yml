@@ -1,7 +1,6 @@
 # Node.js with React
-# Build a Node.js project that uses React.
-# Al hacer merge a master: compila, publica el artefacto y migra el código a GitHub.
-# commentando todo y nada al mismo tiempo
+# Al hacer merge a master: compila para validar y, si todo pasa, migra el código a GitHub.
+
 trigger:
 - master
 
@@ -10,14 +9,10 @@ pool:
 
 variables:
 - group: github-mirror          # Library > grupo con GITHUB_PAT (secreto)
-- name: BUILD_FOLDER
-  value: ''                     # cambia si tu build genera otro folder
-- name: ARTIFACT_NAME
-  value: 'drop'
 - name: GITHUB_REPO
   value: 'ventafiel/ventafielweb'   # repositorio destino en GitHub
 - name: GITHUB_BRANCH
-  value: 'master'               # rama destino en GitHub (master o main)
+  value: 'master'               # rama destino en GitHub
 
 steps:
 # 0️⃣ Checkout con historial completo (necesario para el push a GitHub)
@@ -41,33 +36,12 @@ steps:
     pnpm install
   displayName: 'PNPM install'
 
-# 4️⃣ Build
+# 4️⃣ Build (validación: si falla, no se publica nada en GitHub)
 - script: |
     pnpm run build
   displayName: 'PNPM build'
 
-# 5️⃣ Create artifact folder
-- task: CopyFiles@2
-  inputs:
-    SourceFolder: '$(Build.SourcesDirectory)/$(BUILD_FOLDER)'
-    Contents: |
-      **/*
-      !node_modules/**
-      !.git/**
-      !.next/cache/**
-      !coverage/**
-      !.env*
-    TargetFolder: '$(Build.ArtifactStagingDirectory)/$(BUILD_FOLDER)'
-  displayName: 'Prepare artifact folder'
-
-# 6️⃣ Publish artifact
-- task: PublishBuildArtifacts@1
-  inputs:
-    pathToPublish: '$(Build.ArtifactStagingDirectory)'
-    artifactName: '$(ARTIFACT_NAME)'
-  displayName: 'Publish artifact'
-
-# 7️⃣ Migrar master a GitHub (solo si todo lo anterior pasó)
+# 5️⃣ Migrar master a GitHub (solo si el build pasó)
 - script: |
     set -e
     GITHUB_URL="https://${GITHUB_PAT}@github.com/${GITHUB_REPO}.git"
