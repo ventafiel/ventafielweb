@@ -33,6 +33,7 @@ import CustomSelectSellers from '../CustomSelectSellers'
 import { makeStyles } from '@mui/styles'
 import { GetUserIDBySeller } from '@/libs/CRMApi/NegotiationsRequests'
 import { formatNumberInput, parseNumberInput } from '@/utils/formatNumberInput'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 
 type PropCreate = {
@@ -155,7 +156,7 @@ const DialogEditVendedor = ({ open, onClose, onCloseUpdate, dataProp }: PropCrea
     formulario.append('file', file)
 
     try {
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formulario,
         method: 'POST'
       })

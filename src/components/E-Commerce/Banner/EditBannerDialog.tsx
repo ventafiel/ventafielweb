@@ -30,6 +30,7 @@ import { GetProducts } from '@/libs/ShoppingApi/ProductosRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { BannerRow, BannerStatus } from '@/types/apps/Shopping/BannerTypes'
 import { validateBannerImage } from '@/utils/imageValidation'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type ProductOption = { id: number; nombre: string }
 type SucursalOption = { empresaid: number; nombre: string; rnc?: string }
@@ -203,7 +204,7 @@ const EditBannerDialog = ({ open, onClose, banner, empresaId, rnc, onSave }: Edi
 
     formData.append('file', file)
 
-    const response = await fetch('/api/Empresa', {
+    const response = await fetch(imageUploadRoutes.Empresa, {
       method: 'POST',
       body: formData
     })

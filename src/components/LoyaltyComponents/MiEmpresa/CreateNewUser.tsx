@@ -29,6 +29,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
 import { useTour } from '@reactour/tour'
 import type { SucursalesTypes } from '@/types/apps/Fidelizacion/Sucursales'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 // Prop types
 type Prop = {
@@ -241,7 +242,7 @@ export default function CreateUser({ open, onClose, Filtros, params, Refrescarda
     formulario.append('file', file)
 
     try {
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formulario,
         method: 'POST',
       });

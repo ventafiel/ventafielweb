@@ -17,6 +17,7 @@ import {
 import { useDropzone } from 'react-dropzone'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { createDoctor, updateDoctor, getCategoriasDoctores } from '@/libs/Autorizaciones/AutorizacionesApi'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type DialogCrearDoctorProps = {
   open: boolean
@@ -113,7 +114,7 @@ const DialogCrearDoctor = ({ open, onClose, onSuccess, editData }: DialogCrearDo
     formData.append('file', file)
 
     try {
-      const response = await fetch('/api/Empresa', {
+      const response = await fetch(imageUploadRoutes.Empresa, {
         method: 'POST',
         body: formData
       })

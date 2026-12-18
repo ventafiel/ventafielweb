@@ -35,6 +35,7 @@ import { getAllCountries, getAllCities, getAllStates } from '@/libs/Fidelizacion
 import { UpdateEmpresasContacsInfo, UpdateEmpresasLogo, UpdateBannerUrl, UpdateLogoUrl } from '@/libs/MiEmpresaApi/UserList'
 import Alert from '@mui/material/Alert'
 import PageCustomization from './PageCustomization'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 type Direction = 'ltr' | 'rtl'
@@ -412,7 +413,7 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
 
         formulario.append('file', file)
 
-        const resp = await fetch('/api/Empresa', {
+        const resp = await fetch(imageUploadRoutes.Empresa, {
           body: formulario,
           method: 'POST'
         })
@@ -482,7 +483,7 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
 
       formulario.append('file', file)
 
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formulario,
         method: 'POST'
       })
@@ -515,7 +516,7 @@ const DebouncedColorPicker = (props: DebouncedColorPickerProps) => {
 
       formulario.append('file', file)
 
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formulario,
         method: 'POST'
       })

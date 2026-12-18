@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { UpdateAppPhoto } from '@/libs/CRMApi/AppsRequests'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 interface UploadPhotoDialogProps {
   open: boolean
@@ -57,7 +58,7 @@ const UploadPhotoDialog: React.FC<UploadPhotoDialogProps> = ({
     formData.append('file', file)
 
     try {
-      const response = await fetch('/api/Empresa', {
+      const response = await fetch(imageUploadRoutes.Empresa, {
         method: 'POST',
         body: formData
       })

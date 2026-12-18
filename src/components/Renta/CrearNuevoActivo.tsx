@@ -8,6 +8,7 @@ import Politicas from './NuevoActivo/Politicas';
 import InfoRenta from './NuevoActivo/InfoRenta';
 import Organizacion from './NuevoActivo/Organizacion';
 import { CreateActivo, SaveImage } from '@/libs/Renta/Activo';
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
   // Estados
@@ -53,7 +54,7 @@ const CrearNuevoActivo = ({ onBack }: { onBack: () => void }) => {
     formulario.append('file', file);
 
     try {
-      const resp = await fetch('/api/Empresa', {
+      const resp = await fetch(imageUploadRoutes.Empresa, {
         body: formulario,
         method: 'POST',
       });

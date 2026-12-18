@@ -22,6 +22,7 @@ import { TraduccionPages } from '@/utils/TraduccionPages'
 import Alert from '@mui/material/Alert'
 import { CreateNewDelivery, GetDelivery, UpdateDelivery } from '@/libs/Ecommerce/DeleveryRequestApi'
 import { GetEmpresasTiendaByMarketplace, GetMarketplacesByTienda } from '@/libs/CRMApi/AppsRequests'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 // import type { DeliveryType } from '@/types/apps/Shopping/DeliveryType'
 
@@ -358,7 +359,7 @@ export default function DialogDelivery({ open, onClose, params, Refrescardata, d
       formulario.append('file', file)
 
       try {
-        const resp = await fetch('/api/Empresa', {
+        const resp = await fetch(imageUploadRoutes.Empresa, {
           body: formulario,
           method: 'POST'
         })

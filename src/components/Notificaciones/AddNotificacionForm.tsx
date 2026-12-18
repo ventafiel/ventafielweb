@@ -41,6 +41,7 @@ import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import type { ProductosTypes2 } from '@/types/apps/Shopping/ProductosTypes'
 import type { Sucursal } from '@/types/apps/LineaDeCredito/Reportes'
 import { TraduccionPages } from '@/utils/TraduccionPages'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type SucursalApi = Sucursal & {
     empresaId?: number
@@ -361,7 +362,7 @@ const AddNotificacionForm = ({ onCancel, onSuccess }: Props) => {
 
                     form.append('file', imageFile)
 
-                    const res = await fetch('/api/Empresa', {
+                    const res = await fetch(imageUploadRoutes.Empresa, {
                         method: 'POST',
                         body: form
                     })

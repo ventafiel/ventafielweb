@@ -26,6 +26,7 @@ import Alert from '@mui/material/Alert'
 import { useDropzone } from 'react-dropzone'
 import { makeStyles } from '@mui/styles'
 import { useTour } from '@reactour/tour'
+import { imageUploadRoutes } from '@/libs/imageUploadRoutes'
 
 type Prop = {
   open: boolean
@@ -175,7 +176,7 @@ export default function DialogCreaNewUserTerminal({ open, onClose, params, datos
       formulario.append('file', file)
 
       try {
-        const resp = await fetch('/api/Empresa', {
+        const resp = await fetch(imageUploadRoutes.Empresa, {
           body: formulario,
           method: 'POST'
         })

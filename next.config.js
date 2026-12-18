@@ -28,7 +28,7 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'nyc3.digitaloceanspaces.com/',
+        hostname: 'nyc3.digitaloceanspaces.com',
         port: '',
         pathname: '/**',
       },
