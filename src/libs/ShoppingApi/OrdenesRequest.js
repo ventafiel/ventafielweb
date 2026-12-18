@@ -526,3 +526,31 @@ export const GetOrderStatusHistory = async orderId => {
 
   return response.json()
 }
+
+// Envía una orden a PedidosYa manualmente. Si algo falla, el backend devuelve { success: false, message }.
+export const SendOrderToPedidosYaManual = async (empresaId, orderId) => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/SendOrderToPedidosYaManual?empresaId=${encodeURIComponent(empresaId)}&orderId=${encodeURIComponent(orderId)}`,
+    { method: 'POST' }
+  )
+
+  const body = await response.json().catch(() => null)
+
+  if (!response.ok || !body?.success) throw new Error(body?.message || 'No se pudo enviar la orden a PedidosYa')
+
+  return body
+}
+
+// Envía una orden a Speedy manualmente. Si algo falla, el backend devuelve { success: false, message }.
+export const SendOrderToSpeedyManual = async (empresaId, orderId) => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/SendOrderToSpeedyManual?empresaId=${encodeURIComponent(empresaId)}&orderId=${encodeURIComponent(orderId)}`,
+    { method: 'POST' }
+  )
+
+  const body = await response.json().catch(() => null)
+
+  if (!response.ok || !body?.success) throw new Error(body?.message || 'No se pudo enviar la orden a Speedy')
+
+  return body
+}

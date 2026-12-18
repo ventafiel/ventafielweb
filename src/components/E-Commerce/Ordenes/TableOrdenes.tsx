@@ -40,7 +40,14 @@ import CircularProgress from '@mui/material/CircularProgress'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders, UpdateStatusOrden, CaptureHoldAZulPayment, CancelHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
+import {
+  GetOrders,
+  UpdateStatusOrden,
+  CaptureHoldAZulPayment,
+  CancelHoldAZulPayment,
+  SendOrderToPedidosYaManual,
+  SendOrderToSpeedyManual
+} from '@/libs/ShoppingApi/OrdenesRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { GetInfoKeys } from '@/libs/MiEmpresaApi/UserTerminales'
 import { format } from 'date-fns'
@@ -452,6 +459,91 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
     return isStorePurchase && statusId === 19
   }
+
+  // ---- Envío manual a plataformas de delivery (PedidosYa / Speedy) ----
+
+  // Validaciones que se pueden hacer con los datos de GetOrders. Devuelve el mensaje de error o null.
+  // Las de sucursal activa y coordenadas las hará el backend.
+  const getPlatformSendError = (order: any) => {
+    const statusId = Number(order?.StatusID)
+    const speedyTaskId = Number(order?.OrderTaskId ?? order?.orderTaskId ?? 0)
+    const shippingId = String(order?.shippingId ?? order?.ShippingId ?? '').trim()
+
+    if (statusId === 21) return 'La orden ya fue entregada.'
+    if (speedyTaskId > 0) return `La orden ya está en curso con Speedy (tarea #${speedyTaskId}).`
+    if (shippingId) return `La orden ya está en curso con PedidosYa (envío #${shippingId}).`
+    if (statusId === 19 || statusId === 20) return 'La orden ya fue despachada o está en ruta.'
+
+    return null
+  }
+
+  const handleSendToPlatform = (order: any, platformName: 'PedidosYa' | 'Speedy') => {
+    const error = getPlatformSendError(order)
+
+    if (error) {
+      sweealert.fire({ title: `No se puede enviar a ${platformName}`, text: error, icon: 'error' })
+
+      return
+    }
+
+    // Endpoint de cada plataforma.
+    const sendRequest = platformName === 'PedidosYa' ? SendOrderToPedidosYaManual : SendOrderToSpeedyManual
+
+    sweealert
+      .fire({
+        title: `Enviar a ${platformName}`,
+        text: `¿Deseas enviar la orden #${order.ID} a ${platformName}?`,
+        icon: 'question',
+        showCancelButton: true,
+        cancelButtonText: 'Cancelar',
+        confirmButtonText: 'Sí, enviar',
+        showLoaderOnConfirm: true,
+        allowOutsideClick: () => !sweealert.isLoading(),
+
+        // Llama al backend con el botón en carga; si falla, el mensaje sale en la misma ventana.
+        preConfirm: async () => {
+          try {
+            return await sendRequest(getOrderEmpresaId(order.EmpresaID), order.ID)
+          } catch (err: any) {
+            sweealert.showValidationMessage(err?.message || `No se pudo enviar la orden a ${platformName}`)
+
+            return false
+          }
+        }
+      })
+      .then(result => {
+        if (!result.isConfirmed) return
+
+        sweealert.fire({
+          title: 'Orden enviada',
+          text: result.value?.message || `La orden #${order.ID} se envió a ${platformName}.`,
+          icon: 'success',
+          preConfirm: () => location.reload()
+        })
+      })
+  }
+
+  // Ícono y color de cada plataforma en el menú de acciones (mismo estilo que las demás opciones).
+  // activeField: campo que manda el backend si la plataforma está activa en la sucursal.
+  const PLATFORM_OPTIONS = [
+    { name: 'PedidosYa', icon: 'tabler-motorbike', color: '#FA0050', activeField: 'SucursalTienePedidosYa' },
+    { name: 'Speedy', icon: 'tabler-moped', color: '#05A1DC', activeField: 'SucursalTieneSpeedy' }
+  ] as const
+
+  // Opciones "Enviar a PedidosYa" / "Enviar a Speedy": solo órdenes con delivery
+  // y solo las plataformas activas en la sucursal (Mi empresa > Sucursales).
+  const getPlatformOptions = (order: any) =>
+    canAssignDelivery(order?.IsInStoreSales)
+      ? PLATFORM_OPTIONS.filter(platform => Boolean(order?.[platform.activeField])).map(platform => ({
+          text: `Enviar a ${platform.name}`,
+          icon: `${platform.icon} text-[22px]`,
+          menuItemProps: {
+            className: 'flex items-center gap-5 text-textSecondary',
+            style: { backgroundColor: `${platform.color}29`, color: platform.color, marginBottom: '10px' },
+            onClick: () => handleSendToPlatform(order, platform.name)
+          }
+        }))
+      : []
 
   //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
   const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number, marketPlaceId?: number | null, empresaId?: number | null) => {
@@ -901,7 +993,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         setOpenRetraso(true)
                       }
                     }
-                  }
+                  },
+                  ...getPlatformOptions(row.original)
                 ] : [
                   {
                     text: 'Detalle del cliente',
@@ -1131,7 +1224,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         setOpenRetraso(true)
                       }
                     }
-                  }
+                  },
+                  ...(valor.empresaId !== 1267 ? getPlatformOptions(row.original) : [])
                 ]}
               >
                 {(filteredOptions) => (

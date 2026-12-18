@@ -72,7 +72,7 @@ const pick = (obj: any, ...keys: string[]) => {
 type HistoryContext = { platform: string; repartidor: string }
 
 // Pasos que se muestran en el historial del envío, en orden. Cualquier otro estado se omite.
-type HistoryStep = 'CONFIRMADO' | 'ASIGNADO' | 'EN_LOCAL' | 'RETIRADO' | 'EN_CAMINO'
+type HistoryStep = 'CONFIRMADO' | 'ASIGNADO' | 'EN_LOCAL' | 'RETIRADO' | 'EN_CAMINO' | 'ENTREGADO'
 
 const HISTORY_STEPS: Record<HistoryStep, (ctx: HistoryContext) => Omit<DeliveryStatusEvent, 'fecha'>> = {
   CONFIRMADO: ({ platform }) => ({ titulo: 'Envío confirmado', descripcion: `El local confirmó el pedido en ${platform}.` }),
@@ -82,7 +82,8 @@ const HISTORY_STEPS: Record<HistoryStep, (ctx: HistoryContext) => Omit<DeliveryS
   }),
   EN_LOCAL: () => ({ titulo: 'Repartidor en el local', descripcion: 'El repartidor se presentó en el local.' }),
   RETIRADO: () => ({ titulo: 'Pedido retirado', descripcion: 'El repartidor recogió el pedido.' }),
-  EN_CAMINO: () => ({ titulo: 'En camino', descripcion: 'El repartidor va hacia el cliente.' })
+  EN_CAMINO: () => ({ titulo: 'En camino', descripcion: 'El repartidor va hacia el cliente.' }),
+  ENTREGADO: () => ({ titulo: 'Pedido entregado', descripcion: 'El cliente recibió su pedido.' })
 }
 
 // Estado de PedidosYa (PedidosYaEnviosEventos.Estado) → paso del historial.
@@ -91,7 +92,14 @@ const PEDIDOSYA_STEPS: Record<string, HistoryStep> = {
   IN_PROGRESS: 'ASIGNADO',
   NEAR_PICKUP: 'EN_LOCAL',
   PICKED_UP: 'RETIRADO',
-  NEAR_DROPOFF: 'EN_CAMINO'
+  NEAR_DROPOFF: 'EN_CAMINO',
+  COMPLETED: 'ENTREGADO',
+  
+  // Speedy (SpeedyOrderStatus.Status_name)
+  'PICKUP-IN-TRANSIT': 'ASIGNADO',
+  'PICKUP-COMPLETED': 'RETIRADO',
+  'DELIVERY-IN-TRANSIT': 'EN_CAMINO',
+  'DELIVERY-COMPLETED': 'ENTREGADO'
 }
 
 // Estatus interno (ecommerce_Status_Orden) → paso del historial, para envíos sin eventos de PedidosYa.
@@ -99,7 +107,8 @@ const STATUS_STEPS: Record<number, HistoryStep> = {
   15: 'CONFIRMADO',
   18: 'ASIGNADO',
   19: 'RETIRADO',
-  20: 'EN_CAMINO'
+  20: 'EN_CAMINO',
+  21: 'ENTREGADO'
 }
 
 const getHistoryStep = (item: any): HistoryStep | undefined => {
@@ -113,6 +122,24 @@ const getHistoryStep = (item: any): HistoryStep | undefined => {
 
   return STATUS_STEPS[Number(statusId)]
 }
+
+// Paso del historial → posición en la barra de estatus (STEPS).
+const HISTORY_STEP_INDEX: Record<HistoryStep, number> = {
+  CONFIRMADO: 0,
+  ASIGNADO: 1,
+  EN_LOCAL: 1,
+  RETIRADO: 2,
+  EN_CAMINO: 3,
+  ENTREGADO: 4
+}
+
+// Paso más avanzado según el historial (PedidosYa avisa antes que el estatus interno). -1 si no hay.
+const getHistoryStepIndex = (items: any[]) =>
+  items.reduce<number>((max, item) => {
+    const step = getHistoryStep(item)
+
+    return step ? Math.max(max, HISTORY_STEP_INDEX[step]) : max
+  }, -1)
 
 // Convierte la respuesta del endpoint en los pasos del historial, del más reciente al más antiguo.
 // Cada paso aparece una sola vez, con la hora en que ocurrió por primera vez.
@@ -194,7 +221,9 @@ const DialogDetallePlataformaDelivery = ({ open, onClose, order, platform }: Pro
 
   const statusId = Number(pick(detail, 'statusId', 'StatusId') ?? order.StatusID)
   const statusName = pick(detail, 'nombreEstado', 'NombreEstado') ?? order.NombreEstado
-  const currentStep = getStepIndex(statusId)
+
+  // La barra avanza con lo que vaya más adelantado: el estatus interno o los eventos del historial.
+  const currentStep = Math.max(getStepIndex(statusId), getHistoryStepIndex(historyItems))
   const sucursal = pick(detail, 'sucursal', 'Sucursal')
   const sucursalNombre = pick(sucursal, 'nombre', 'Nombre') ?? order.appName ?? ''
   const sucursalDireccion = pick(sucursal, 'direccion', 'Direccion') ?? ''
