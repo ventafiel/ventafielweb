@@ -40,7 +40,14 @@ import CircularProgress from '@mui/material/CircularProgress'
 import type { Locale } from '@/configs/i18n'
 import { TraduccionPages } from '@/utils/TraduccionPages'
 import Buttonexport from '@/components/utils/Buttonexport'
-import { GetOrders, UpdateStatusOrden, CaptureHoldAZulPayment, CancelHoldAZulPayment } from '@/libs/ShoppingApi/OrdenesRequest'
+import {
+  GetOrders,
+  UpdateStatusOrden,
+  CaptureHoldAZulPayment,
+  CancelHoldAZulPayment,
+  SendOrderToPedidosYaManual,
+  SendOrderToSpeedyManual
+} from '@/libs/ShoppingApi/OrdenesRequest'
 import { GetSucursales } from '@/libs/FidelizacionApi/FidelizacionSucursales'
 import { GetInfoKeys } from '@/libs/MiEmpresaApi/UserTerminales'
 import { format } from 'date-fns'
@@ -50,12 +57,15 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import sweealert from 'sweetalert2'
 import DialogDeliveryAsing from '../DialogDeliveryAsing'
 import DialogNotificarRetraso from './DialogNotificarRetraso'
+import DialogDetallePlataformaDelivery from './DialogDetallePlataformaDelivery'
+import type { DeliveryPlatform } from './DialogDetallePlataformaDelivery'
 import { ACTION_IDS } from '@/const/actionIds'
 import PermisosAcciones from '../../PermisosAcciones'
 import AccionPermisoWrapper from '../../AccionPermisoWrapper'
 import { NotificationSendUser } from '@/libs/Notifications/NotificationMain'
 import { IsPalaPizza } from '@/utils/palapizza'
 import { GetEmpresasTiendaByMarketplace, GetMarketplacesByTienda } from '@/libs/CRMApi/AppsRequests'
+import { deliveryIntegrations } from '@/data/integrationsData'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -161,6 +171,56 @@ const getEmpresaId = (item: any) => Number(item?.cliente_tiendaID ?? item?.Empre
 // El endpoint GetOrders resuelve el origen tanto para marketplaces como para órdenes directas.
 const getOrderAppName = (order: any): string => order?.appName?.trim() || 'Sin nombre'
 
+// Plataforma externa de la que viene el delivery (Speedy, PedidosYa, etc.).
+// Se lee del campo que devuelva GetOrders; si no viene, se intenta deducir del nombre del delivery.
+const normalizePlatformText = (value: unknown) =>
+  String(value ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+
+const findDeliveryIntegration = (value: unknown) => {
+  const normalized = normalizePlatformText(value)
+
+  if (!normalized) return null
+
+  return deliveryIntegrations.find(integration => normalized.includes(normalizePlatformText(integration.name))) ?? null
+}
+
+const findPlatformByName = (name: string) => {
+  const integration = deliveryIntegrations.find(item => item.name === name)
+
+  return { name, logo: integration?.logo }
+}
+
+const getOrderDeliveryPlatform = (order: any): { name: string; logo?: string } | null => {
+  const rawPlatform =
+    order?.PlataformaDelivery ??
+    order?.plataformaDelivery ??
+    order?.DeliveryPlatform ??
+    order?.deliveryPlatform ??
+    order?.ProveedorDelivery ??
+    order?.proveedorDelivery
+
+  if (rawPlatform && String(rawPlatform).trim()) {
+    const integration = findDeliveryIntegration(rawPlatform)
+
+    return integration ? { name: integration.name, logo: integration.logo } : { name: String(rawPlatform).trim() }
+  }
+
+  // GetOrders devuelve o.* de ecommerce_Orden:
+  // - OrderTaskId se guarda cuando la orden se envía a Speedy.
+  // - shippingId se guarda cuando la orden se envía a PedidosYa.
+  const speedyTaskId = Number(order?.OrderTaskId ?? order?.orderTaskId ?? 0)
+  const pedidosYaShippingId = String(order?.shippingId ?? order?.ShippingId ?? '').trim()
+
+  if (speedyTaskId > 0) return findPlatformByName('Speedy')
+  if (pedidosYaShippingId) return findPlatformByName('PedidosYa')
+
+  const integrationByName = findDeliveryIntegration(order?.NombreDelivery ?? order?.DeliveryName)
+
+  return integrationByName ? { name: integrationByName.name, logo: integrationByName.logo } : null
+}
+
 const uniqueOrders = (orders: any[]) => {
   const ordersByKey = new Map<string, any>()
 
@@ -262,6 +322,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [openRetraso, setOpenRetraso] = useState(false)
   const [selectedOrderRetraso, setSelectedOrderRetraso] = useState<any | null>(null)
+  const [plataformaDetalle, setPlataformaDetalle] = useState<{ order: any; platform: DeliveryPlatform } | null>(null)
   const [verboton, setverboton] = useState(false)
   const [datosparams, setdatosparams] = useState({})
 
@@ -276,7 +337,9 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   const [filterYear, setFilterYear] = useState<string>(String(today.getFullYear()))
   const [filterSucursal, setFilterSucursal] = useState<string>('0')
   const [sucursales, setSucursales] = useState<Array<{ empresaid: number | string; nombre: string }>>([])
-  const [orderEmpresaIds, setOrderEmpresaIds] = useState<number[]>([])
+
+  // null = aún no se resolvieron las empresas a consultar; evita cargar las órdenes dos veces al montar.
+  const [orderEmpresaIds, setOrderEmpresaIds] = useState<number[] | null>(null)
   const [isAzulActive, setIsAzulActive] = useState(false)
   const isBranchLimited = Boolean(valor?.userSucursal && Number(valor.userSucursal) !== Number(valor.empresaId))
   const showSucursalFilter = !isBranchLimited
@@ -396,6 +459,91 @@ const TableOrdenes = ({ params, tableData }: Props) => {
 
     return isStorePurchase && statusId === 19
   }
+
+  // ---- Envío manual a plataformas de delivery (PedidosYa / Speedy) ----
+
+  // Validaciones que se pueden hacer con los datos de GetOrders. Devuelve el mensaje de error o null.
+  // Las de sucursal activa y coordenadas las hará el backend.
+  const getPlatformSendError = (order: any) => {
+    const statusId = Number(order?.StatusID)
+    const speedyTaskId = Number(order?.OrderTaskId ?? order?.orderTaskId ?? 0)
+    const shippingId = String(order?.shippingId ?? order?.ShippingId ?? '').trim()
+
+    if (statusId === 21) return 'La orden ya fue entregada.'
+    if (speedyTaskId > 0) return `La orden ya está en curso con Speedy (tarea #${speedyTaskId}).`
+    if (shippingId) return `La orden ya está en curso con PedidosYa (envío #${shippingId}).`
+    if (statusId === 19 || statusId === 20) return 'La orden ya fue despachada o está en ruta.'
+
+    return null
+  }
+
+  const handleSendToPlatform = (order: any, platformName: 'PedidosYa' | 'Speedy') => {
+    const error = getPlatformSendError(order)
+
+    if (error) {
+      sweealert.fire({ title: `No se puede enviar a ${platformName}`, text: error, icon: 'error' })
+
+      return
+    }
+
+    // Endpoint de cada plataforma.
+    const sendRequest = platformName === 'PedidosYa' ? SendOrderToPedidosYaManual : SendOrderToSpeedyManual
+
+    sweealert
+      .fire({
+        title: `Enviar a ${platformName}`,
+        text: `¿Deseas enviar la orden #${order.ID} a ${platformName}?`,
+        icon: 'question',
+        showCancelButton: true,
+        cancelButtonText: 'Cancelar',
+        confirmButtonText: 'Sí, enviar',
+        showLoaderOnConfirm: true,
+        allowOutsideClick: () => !sweealert.isLoading(),
+
+        // Llama al backend con el botón en carga; si falla, el mensaje sale en la misma ventana.
+        preConfirm: async () => {
+          try {
+            return await sendRequest(getOrderEmpresaId(order.EmpresaID), order.ID)
+          } catch (err: any) {
+            sweealert.showValidationMessage(err?.message || `No se pudo enviar la orden a ${platformName}`)
+
+            return false
+          }
+        }
+      })
+      .then(result => {
+        if (!result.isConfirmed) return
+
+        sweealert.fire({
+          title: 'Orden enviada',
+          text: result.value?.message || `La orden #${order.ID} se envió a ${platformName}.`,
+          icon: 'success',
+          preConfirm: () => location.reload()
+        })
+      })
+  }
+
+  // Ícono y color de cada plataforma en el menú de acciones (mismo estilo que las demás opciones).
+  // activeField: campo que manda el backend si la plataforma está activa en la sucursal.
+  const PLATFORM_OPTIONS = [
+    { name: 'PedidosYa', icon: 'tabler-motorbike', color: '#FA0050', activeField: 'SucursalTienePedidosYa' },
+    { name: 'Speedy', icon: 'tabler-moped', color: '#05A1DC', activeField: 'SucursalTieneSpeedy' }
+  ] as const
+
+  // Opciones "Enviar a PedidosYa" / "Enviar a Speedy": solo órdenes con delivery
+  // y solo las plataformas activas en la sucursal (Mi empresa > Sucursales).
+  const getPlatformOptions = (order: any) =>
+    canAssignDelivery(order?.IsInStoreSales)
+      ? PLATFORM_OPTIONS.filter(platform => Boolean(order?.[platform.activeField])).map(platform => ({
+          text: `Enviar a ${platform.name}`,
+          icon: `${platform.icon} text-[22px]`,
+          menuItemProps: {
+            className: 'flex items-center gap-5 text-textSecondary',
+            style: { backgroundColor: `${platform.color}29`, color: platform.color, marginBottom: '10px' },
+            onClick: () => handleSendToPlatform(order, platform.name)
+          }
+        }))
+      : []
 
   //Se agrega clienteId como parámetro opcional para pasar el ID real del cliente
   const handlerClickEvent = (values: number[], StatusId: number, Descripcion: string, clienteId?: number, marketPlaceId?: number | null, empresaId?: number | null) => {
@@ -526,6 +674,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   useEffect(() => {
     let isMounted = true
 
+    setOrderEmpresaIds(null)
+
     const loadOrderEmpresaIds = async () => {
       const currentEmpresaId = Number(valor.empresaId)
       const empresaIds = new Set<number>()
@@ -566,6 +716,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
   }, [valor.empresaId])
 
   useEffect(() => {
+    if (orderEmpresaIds === null) return
+
     const params: any = {
 
       empresaid: valor.empresaId
@@ -841,7 +993,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         setOpenRetraso(true)
                       }
                     }
-                  }
+                  },
+                  ...getPlatformOptions(row.original)
                 ] : [
                   {
                     text: 'Detalle del cliente',
@@ -1071,7 +1224,8 @@ const TableOrdenes = ({ params, tableData }: Props) => {
                         setOpenRetraso(true)
                       }
                     }
-                  }
+                  },
+                  ...(valor.empresaId !== 1267 ? getPlatformOptions(row.original) : [])
                 ]}
               >
                 {(filteredOptions) => (
@@ -1199,18 +1353,50 @@ const TableOrdenes = ({ params, tableData }: Props) => {
       }),
       columnHelper.accessor('NombreDelivery', {
         header: 'Delivery',
-        cell: ({ row }) => (
-          <div className='flex items-center gap-3'>
-            {row.original.FotoDelivery
-              ? <CustomAvatar src={row.original.FotoDelivery} skin='light' size={34} />
-              : <CustomAvatar skin='light' size={34} />}
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
-                {row.original.NombreDelivery}
-              </Typography>
+        cell: ({ row }) => {
+          const platform = Number(row.original.IsInStoreSales) === 1 ? null : getOrderDeliveryPlatform(row.original)
+
+          // Delivery de plataforma externa: se muestra el logo de la plataforma y se abre su detalle al hacer clic.
+          if (platform) {
+            return (
+              <div
+                className='flex items-center gap-3 cursor-pointer'
+                role='button'
+                tabIndex={0}
+                onClick={event => {
+                  event.stopPropagation()
+                  setPlataformaDetalle({ order: row.original, platform })
+                }}
+                onKeyDown={event => {
+                  if (event.key === 'Enter') setPlataformaDetalle({ order: row.original, platform })
+                }}
+              >
+                <CustomAvatar src={platform.logo} alt={platform.name} skin='light' size={34} />
+                <div className='flex flex-col'>
+                  <Typography className='font-medium' color='text.primary'>
+                    {row.original.NombreDelivery?.trim() || platform.name}
+                  </Typography>
+                  <Typography variant='body2' color='primary.main'>
+                    {platform.name}
+                  </Typography>
+                </div>
+              </div>
+            )
+          }
+
+          return (
+            <div className='flex items-center gap-3'>
+              {row.original.FotoDelivery
+                ? <CustomAvatar src={row.original.FotoDelivery} skin='light' size={34} />
+                : <CustomAvatar skin='light' size={34} />}
+              <div className='flex flex-col'>
+                <Typography className='font-medium' color='text.primary'>
+                  {row.original.NombreDelivery}
+                </Typography>
+              </div>
             </div>
-          </div>
-        ),
+          )
+        },
         enableSorting: true
       }),
       columnHelper.accessor('Tipo de pago', {
@@ -1352,6 +1538,7 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         'Método de Pago': order.Pago || 'N/A',
         'Tipo de Entrega': Number(order.IsInStoreSales) === 1 ? 'En tienda' : 'Delivery',
         'Delivery': order.NombreDelivery || order.DeliveryName || 'N/A',
+        'Plataforma Delivery': getOrderDeliveryPlatform(order)?.name || '',
         'Sucursal / App': order.appName || '',
         'Subtotal': Number(order.Subtotal || 0).toFixed(2),
         'Tarifa Envío': Number(order.TarifaEnvio || 0).toFixed(2),
@@ -1364,7 +1551,13 @@ const TableOrdenes = ({ params, tableData }: Props) => {
     const { imagenCliente } = params
 
     if (imagenCliente) {
-      return <CustomAvatar src={imagenCliente} skin='light' size={34} />
+      // Las fotos de Google (lh3.googleusercontent.com) se niegan con 403 si llevan Referer, y "=s1337"
+      // pide la imagen a 1337px: se piden sin Referer y a 96px.
+      const src = imagenCliente.includes('googleusercontent.com')
+        ? imagenCliente.replace(/=s\d+(-c)?$/, '=s96-c')
+        : imagenCliente
+
+      return <CustomAvatar src={src} skin='light' size={34} imgProps={{ referrerPolicy: 'no-referrer' }} />
     } else {
       return <CustomAvatar skin='light' size={34}></CustomAvatar>
     }
@@ -1387,6 +1580,12 @@ const TableOrdenes = ({ params, tableData }: Props) => {
         }}
         order={selectedOrderRetraso}
         empresaIdFallback={valor?.empresaId}
+      />
+      <DialogDetallePlataformaDelivery
+        open={Boolean(plataformaDetalle)}
+        onClose={() => setPlataformaDetalle(null)}
+        order={plataformaDetalle?.order ?? null}
+        platform={plataformaDetalle?.platform ?? null}
       />
       <Card>
         <div className='flex flex-col sm:flex-row is-full sm:is-auto items-start sm:items-center gap-4'>

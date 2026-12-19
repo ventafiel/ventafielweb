@@ -502,3 +502,55 @@ export const UpdateRestrincionesVentaLegacy = async params => {
     throw new Error(error)
   }
 }
+
+// Orden con sucursal (dirección y coordenadas de retiro) y coordenadas de entrega del cliente.
+export const GetOrderWithOrderDetail = async orderId => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/GetOrderWithOrderDetail?orderId=${encodeURIComponent(orderId)}`,
+    { method: 'GET' }
+  )
+
+  if (!response.ok) throw new Error((await response.text()) || 'No se pudo cargar el detalle de la orden')
+
+  return response.json()
+}
+
+// historial de cambios de estado de la orden, incluyendo fecha, hora y usuario que realizó el cambio.
+export const GetOrderStatusHistory = async orderId => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/GetOrderStatusHistory?orderId=${encodeURIComponent(orderId)}`,
+    { method: 'GET' }
+  )
+
+  if (!response.ok) throw new Error((await response.text()) || 'No se pudo cargar el historial de la orden')
+
+  return response.json()
+}
+
+// Envía una orden a PedidosYa manualmente. Si algo falla, el backend devuelve { success: false, message }.
+export const SendOrderToPedidosYaManual = async (empresaId, orderId) => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/SendOrderToPedidosYaManual?empresaId=${encodeURIComponent(empresaId)}&orderId=${encodeURIComponent(orderId)}`,
+    { method: 'POST' }
+  )
+
+  const body = await response.json().catch(() => null)
+
+  if (!response.ok || !body?.success) throw new Error(body?.message || 'No se pudo enviar la orden a PedidosYa')
+
+  return body
+}
+
+// Envía una orden a Speedy manualmente. Si algo falla, el backend devuelve { success: false, message }.
+export const SendOrderToSpeedyManual = async (empresaId, orderId) => {
+  const response = await fetch(
+    `${Ecommerce}/Ecommerce/Ordenes/SendOrderToSpeedyManual?empresaId=${encodeURIComponent(empresaId)}&orderId=${encodeURIComponent(orderId)}`,
+    { method: 'POST' }
+  )
+
+  const body = await response.json().catch(() => null)
+
+  if (!response.ok || !body?.success) throw new Error(body?.message || 'No se pudo enviar la orden a Speedy')
+
+  return body
+}
